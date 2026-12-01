@@ -2,34 +2,44 @@
 
 Organización para todo el proyecto.
 
-Los ficheros de dentro crecerán. La versión actual tiene tres zonas, 97 fichas, treinta actividades y progreso local. Las treinta actividades ofrecen los tres niveles. Monta el ecosistema está en La reserva y su implementación y validación se registran en `docs/plan-ecosistemas.md`.
+La versión actual tiene tres mundos, 97 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
 
 ## Carpetas
 
 ```
 naturalmente/
   lib/
-    ui/            pantallas
-    reglas/        qué respuesta vale y qué frase se devuelve. Sin widgets
-    datos/         leer content/catalog.json y guardar el progreso en el teléfono
-    idiomas/       preferencia local y traducción de textos
-    modelo/        clases: zona, ficha, juego, curso orientativo
-    main.dart      arranque
-  content/         textos. catalog.json es el que lee la app. cobertura.md es la lista de temas
+    ui/              pantallas, juegos e ilustraciones (CustomPainter)
+      explorar/      paisaje de Explorar de cada mundo
+      laboratorio/   laboratorios de cada mundo
+      aula/          Aula, juegos del profesor y ranking
+      perfiles/      «¿Quién juega?», llave mágica y candado
+    reglas/          qué respuesta vale y qué frase se devuelve. Sin widgets
+    datos/           catálogo, progreso por perfil, perfiles y Aula (repositorio y caché)
+    idiomas/         preferencia local, traducción y lectura en voz alta
+    modelo/          clases: zona, ficha, actividad, juegos de Aula
+    panel/           panel web del profesor (punto de entrada: main_panel.dart)
+    web/             audio en el navegador
+    main.dart        arranque de la app
+  content/           catalog.json (lo que lee la app), en.json (inglés), cobertura y licencias
   assets/
-    imagenes/      dibujos nuestros
-    icono/         icono de la app, cuando lo tengamos
+    cromos/          ilustraciones de los cromos
+    ilustraciones/   dibujos de los retos, por juego
+    mundos/, inicio/ dibujos de los mundos y del inicio
+    icono/           icono original (lo usan flutter_launcher_icons y tool/iconos_web.py)
+    sonidos/, fuentes/
+  supabase/          migraciones, permisos (RLS), pruebas pgTAP y script del profesor
   test/
-    reglas/        pruebas de lib/reglas
-    ui/            pruebas de pantallas
-  android/         identificador, icono, firma. No se reescribe aquí la app
-  ios/             igual, para Apple
-  web/             versión web (navegador y proyector), publicada en Cloudflare Pages
-  docs/
-    contexto.md    de qué va, la asignatura y el material de ciencias
-    organizacion.md
-    decisiones.md  decisiones de alcance, con fecha
-    juegos.md      banco de ideas de juegos por zona y nivel
+    datos/           catálogo, reglas de contenido, progreso, idiomas
+    reglas/          pruebas de lib/reglas
+    ui/              pantallas, cierres de los 30 juegos, pantallas estrechas y capturas
+    panel/           panel del profesor
+    integracion/     la app contra un Supabase local
+  tool/              iconos de la web
+  .github/workflows/ CI, publicación web, capturas de referencia y mantenimiento de Supabase
+  android/, ios/     identificador, icono, firma. No se reescribe aquí la app
+  web/               versión web (navegador y proyector), publicada en Cloudflare Pages
+  docs/              contexto, organización, decisiones, guías y planes ya hechos
 ```
 
 `lib/ui` es de David. `lib/reglas` es de Iván. `content/` es de Alfredo. `test/` es de Diego. `android/`, `ios/` y la publicación son de Alejandro. `lib/datos` y `lib/modelo` los toca quien necesite un campo nuevo, y se lo dice al dueño del contenido si cambia el JSON.
@@ -67,15 +77,13 @@ Si nos atrasamos, se mantiene el mapa, las fichas justas, el hábitat, la germin
 
 ## Versión que hay ahora
 
-Los juegos salen de `content/catalog.json`. Una pantalla compartida pinta ubicación, controles y ordenación. Herbario tiene su propia pantalla y dibujo. Lo ya hecho se guarda en el dispositivo.
+- **Inicio:** los tres mundos, Aula, el reto de hoy, el álbum y el armario de Natu. En la cabecera, la Natu del jugador (abre «¿Quién juega?»), el curso y la racha.
+- **Cada mundo:** pestaña Jugar, con sus diez juegos, y Explorar, con el paisaje vivo, el laboratorio del mundo y el resumen de cromos.
+- **Juegos:** salen de `content/catalog.json`. Una pantalla compartida (`lib/ui/juego.dart`) pinta las mecánicas de clasificar, controles y ordenar; los demás juegos tienen su propia pantalla (herbario, ecosistema, digestión, linterna…). Todos usan `FeedbackAcierto` y `FinJuego`.
+- **Progreso:** se guarda en el dispositivo para cada jugador. Con la llave mágica, también en la nube.
+- **Curso:** recomienda un nivel; todos siguen abiertos.
 
-- La reserva: se arrastra el animal a desierto, mar, polo o bosque.
-- El invernadero y el cuerpo usan esa misma pantalla, cada uno con su tipo de juego.
-- La medalla sigue ahí al cerrar y volver a abrir.
-- Herbario desmontable: Fácil con raíz, tallo y hoja; Medio con cinco partes; Difícil con cinco rótulos y preguntas de función. Se puede arrastrar o jugar mediante toques, consultar las partes y repetir.
-- Herbario guarda qué niveles se han superado; completar cualquiera marca la actividad. No cambia los requisitos de la medalla. Salir de una partida incompleta la reinicia al volver.
-
-La implementación y sus comprobaciones se describen en `docs/plan-herbario.md`. Los roles orientan las revisiones y permiten coordinarse; cualquiera puede implementar una tarea.
+Los roles orientan las revisiones y permiten coordinarse; cualquiera puede implementar una tarea.
 
 ## Idiomas
 
@@ -95,7 +103,35 @@ Los ajustes del mapa incluyen Claro, Oscuro y Según el teléfono; esta última 
 
 `NaturalmenteApp` mantiene un único `MaterialApp` durante carga, errores y uso normal. Flutter gestiona el cambio automático con `ThemeMode.system`. La preferencia se lee antes del arranque normal; el splash nativo sigue al teléfono y tiene recursos claros/oscuros en Android e iOS.
 
-Las pruebas de apariencia están en `test/datos/apariencia_test.dart` y `test/ui/apariencia_test.dart`. Las capturas de referencia se guardan en `test/ui/goldens/apariencia/`; se actualizan deliberadamente con `flutter test --update-goldens test/ui/apariencia_test.dart`. Las pruebas de feedback, resultado y cierres recorren ambos temas. Véase [el plan y registro de comprobación](plan-modos-apariencia.md).
+Las pruebas de apariencia están en `test/datos/apariencia_test.dart` y `test/ui/apariencia_test.dart`. Las capturas de referencia se guardan en `test/ui/goldens/apariencia/`; se actualizan deliberadamente con `flutter test --update-goldens test/ui/apariencia_test.dart`, siempre en Linux: en Windows y macOS las fuentes se pintan distinto. Para no depender de Docker, pon la etiqueta `capturas` en el PR. El workflow `.github/workflows/capturas.yml` las regenera con la misma versión de Flutter que el CI, las sube a la rama y vuelve a lanzar el CI. Las pruebas de feedback, resultado y cierres recorren ambos temas. Véase [el plan y registro de comprobación](plan-modos-apariencia.md).
 
 
 El panel de ajustes permanece abierto al elegir opciones. Apariencia ofrece tres botones con iconos en la misma fila (Claro, Oscuro y Auto); el nombre completo del modo automático sigue disponible como ayuda y etiqueta accesible. Los botones de idioma y los tres interruptores se actualizan dentro del panel. La selección tiene un check y una respuesta de pulsación breve, que respeta el movimiento reducido. «Listo», la X, atrás y tocar fuera cierran el panel; los errores de guardado se explican dentro de él y permiten volver a elegir. Las operaciones pendientes bloquean únicamente el grupo que se está guardando.
+
+## Explorar
+
+La pestaña Explorar de cada mundo es un paisaje vivo (`lib/ui/explorar/`). Cada juego del mundo tiene un sitio en el dibujo, que enseña su cromo más avanzado o, si aún no hay ninguno, su silueta. Los animales de «Cada uno a su hogar» y los órganos de «Cada pieza en su sitio» tienen cada uno su propio sitio. Al tocar un sitio se ven el cromo, su curiosidad, los demás cromos del juego con la pista para conseguirlos y un botón para jugar.
+
+Los sitios están en `lugares_explorar.dart`. Al añadir un juego con cromos, dale un sitio: `test/ui/explorar_test.dart` falla si falta alguno o si dos sitios se pisan. Mientras tanto, el juego aparece debajo del dibujo para que no se pierda.
+
+Los iconos de la web (`web/icons`, `web/favicon.png`) se generan desde `assets/icono/icono.png` con `python tool/iconos_web.py`.
+
+## Laboratorios e ilustraciones
+
+Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
+
+Los hábitats de «Cada uno a su hogar» se dibujan con código en `lib/ui/dibujos_habitats.dart`. Los dibujos que aún faltan, con el texto para generarlos y dónde van, están en [ilustraciones-pendientes.md](ilustraciones-pendientes.md). Las situaciones de «¿Cómo me siento?» usan su ilustración en cuanto aparece en `assets/ilustraciones/emociones/`.
+
+## Preguntas sin pistas
+
+Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma palabra o el mismo dibujo. Al escribir o cambiar un juego:
+
+- **Tarjetas de respuesta.** En los juegos de clasificar llevan solo el nombre del grupo, sin subtítulo con la regla ni dibujo de un ejemplo (`opcionSinDibujo` en `lib/ui/opciones_sin_dibujo.dart`). En «Los cinco sentidos», cada sentido se dibuja con lo que percibe, no con su órgano.
+- **Descriptor del reto** (la línea bajo el nombre del espécimen). Describe lo que se observa sin nombrar la categoría ni sus palabras: «Bola rojiza que engorda bajo la tierra», no «Raíz redonda y rojiza».
+- **Paneles de laboratorio y de información.** Muestran el resultado de la prueba sin decir la categoría («no tiene flores ni semillas», no «se reproduce por esporas»). Tampoco nombran la parada o el paso siguiente.
+- **Enunciados.** No contienen la respuesta («Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?» → «Toma el aire»). Un enunciado no debe adelantar la respuesta de la pregunta extra que viene después.
+- **Opción múltiple.** Los distractores son errores verosímiles que cometen los niños, no disparates, y de longitud parecida a la respuesta correcta. Cada uno explica por qué no es.
+- **Ordenar.** Nada en pantalla muestra el orden correcto: ni pestañas ordenadas, ni títulos numerados, ni el primer paso como vista inicial.
+
+`test/datos/catalogo_reglas_test.dart` comprueba lo que se puede comprobar solo: la longitud de las respuestas, que las tarjetas de clasificar no lleven dibujo y que el descriptor no repita las palabras de su respuesta.
+

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -2622,77 +2624,137 @@ class _Sitio extends StatelessWidget {
             destacada: encima || elegido,
             claveAccion: Key('sitio-${opcion.id}'),
             onTap: onElegir,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (elegido)
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          _Miniatura(id: criatura, tamano: 48),
-                          if (acierto)
-                            Positioned(
-                              right: -6,
-                              top: -6,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: context.coloresNaturales.superficie(
-                                    Colors.white,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.check_circle_rounded,
-                                  color: context.coloresNaturales.contenido(
-                                    Color(0xFF16A34A),
-                                  ),
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                        ],
-                      )
-                    else
-                      IconoSitio(id: opcion.id),
-                    const SizedBox(height: 5),
-                    Texto(
-                      opcion.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                        color: context.coloresNaturales.contenido(
-                          Color(0xFF1E293B),
-                        ),
-                      ),
+            // El contenido crece con la tarjeta: en un móvil vertical las
+            // tarjetas son grandes y el dibujo no debe quedarse diminuto.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -.35),
+                  radius: .9,
+                  colors: [
+                    Colors.white.withValues(
+                      alpha: context.coloresNaturales.oscuro ? .06 : .55,
                     ),
-                    if (subtitulo != null) ...[
-                      const SizedBox(height: 2),
-                      Texto(
-                        subtitulo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF475569),
+                    Colors.white.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: LayoutBuilder(
+                  builder: (context, medidas) {
+                    final lado = medidas.hasBoundedHeight
+                        ? math.min(medidas.maxWidth * .62, medidas.maxHeight * .46)
+                              .clamp(44.0, 120.0)
+                        : 62.0;
+                    return Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: math.max(medidas.maxWidth, 110),
+                          child: _ContenidoSitio(
+                            opcion: opcion,
+                            elegido: elegido,
+                            acierto: acierto,
+                            criatura: criatura,
+                            subtitulo: subtitulo,
+                            lado: lado,
                           ),
                         ),
                       ),
-                    ],
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _ContenidoSitio extends StatelessWidget {
+  const _ContenidoSitio({
+    required this.opcion,
+    required this.elegido,
+    required this.acierto,
+    required this.criatura,
+    required this.subtitulo,
+    required this.lado,
+  });
+
+  final Opcion opcion;
+  final bool elegido;
+  final bool acierto;
+  final String criatura;
+  final String? subtitulo;
+
+  /// Tamaño del dibujo, según el espacio de la tarjeta.
+  final double lado;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (elegido)
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _Miniatura(id: criatura, tamano: lado * .9),
+              if (acierto)
+                Positioned(
+                  right: -6,
+                  top: -6,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: colores.superficie(Colors.white),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      color: colores.contenido(const Color(0xFF16A34A)),
+                      size: 22,
+                    ),
+                  ),
+                ),
+            ],
+          )
+        else if (!opcionSinDibujo(opcion.id))
+          SizedBox.square(
+            dimension: lado,
+            child: FittedBox(child: IconoSitio(id: opcion.id)),
+          ),
+        const SizedBox(height: 6),
+        Texto(
+          opcion.nombre,
+          maxLines: 3,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: opcionSinDibujo(opcion.id) && !elegido ? 19 : 16,
+            height: 1.15,
+            color: colores.contenido(const Color(0xFF1E293B)),
+          ),
+        ),
+        if (subtitulo case final texto?) ...[
+          const SizedBox(height: 3),
+          Texto(
+            texto,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 11.5,
+              color: colores.contenido(const Color(0xFF475569)),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -4082,9 +4144,11 @@ class _OrdenState extends State<_Orden> {
               : 'Explora el laboratorio arriba y ordena las etapas de la vida.');
     final finalActual = widget.preguntaFinal ?? nivelActual?.preguntaFinal;
     final idsPasosNivel = {for (final p in pasosNivel) p.id};
-    final etapaPorDefecto = pasosNivel.isNotEmpty
-        ? pasosNivel.first.id
-        : 'celulas';
+    // Al empezar se enseña la primera tarjeta barajada, no el primer paso de
+    // la historia: eso ya sería la respuesta.
+    final etapaPorDefecto = widget.pasosDisponibles.isNotEmpty
+        ? widget.pasosDisponibles.first.id
+        : (pasosNivel.isNotEmpty ? pasosNivel.first.id : 'celulas');
     final focoValido =
         (_etapaFoco != null && idsPasosNivel.contains(_etapaFoco))
         ? _etapaFoco
@@ -4834,17 +4898,17 @@ class Maceta extends StatelessWidget {
 }
 
 String? _pistaReto(String id) => switch (id) {
-  'corazon' => 'Late sin parar para impulsar la sangre',
-  'pulmones' => 'Dos esponjas rosas que toman aire',
-  'estomago' => 'Mezcla y transforma la comida',
-  'cerebro' => 'Piensa, recuerda y dirige el cuerpo',
-  'esqueleto' => 'Huesos que nos sostienen y mueven',
-  'intestinos' => 'Absorben los nutrientes y el agua',
-  'ojos' => 'Captan la luz, las formas y los colores',
-  'orejas' => 'Recogen las vibraciones y los sonidos',
-  'nariz' => 'Detecta los aromas que flotan en el aire',
-  'lengua' => 'Sus papilas distinguen los sabores',
-  'piel' => 'Nota el frío, el calor y las texturas',
+  'corazon' => 'Músculo hueco del tamaño de tu puño',
+  'pulmones' => 'Dos esponjas rosas y blanditas',
+  'estomago' => 'Una bolsa con paredes de músculo',
+  'cerebro' => 'Blando, arrugado y con dos mitades',
+  'esqueleto' => 'Más de 200 piezas duras unidas entre sí',
+  'intestinos' => 'Un tubo larguísimo y enrollado',
+  'ojos' => 'Dos, protegidos por los párpados y las pestañas',
+  'orejas' => 'Dos, a los lados de la cabeza',
+  'nariz' => 'En el centro de la cara, con dos agujeros',
+  'lengua' => 'Dentro de la boca, rosada y húmeda',
+  'piel' => 'Cubre todo el cuerpo por fuera',
   'humo' => 'Un olor fuerte avisa en la cocina',
   'piscina' => 'Notamos de golpe su temperatura al entrar',
   'timbre' => 'Un sonido avisa a toda la clase',
@@ -4860,29 +4924,18 @@ String? _pistaReto(String id) => switch (id) {
   _ => null,
 };
 
+/// Subtítulo bajo el nombre de una tarjeta de respuesta.
+///
+/// Solo se usa donde ayuda a entender la palabra sin dar la respuesta. En los
+/// juegos de clasificar, la tarjeta lleva solo el nombre del grupo: si dijera
+/// la regla («Muelas planas», «Varios tallos duros»), bastaría con buscar las
+/// mismas palabras en la pregunta.
 String? _subtituloSitio(String id) => switch (id) {
-  'cabeza' => 'Cráneo y cerebro',
-  'pecho' => 'Protegido por las costillas',
-  'barriga' => 'Estómago e intestinos',
-  'extremidades' => 'Brazos y piernas en movimiento',
-  // Costumbres y sentidos
   'me-cuida' => 'Me hace sentir bien',
   'no-me-cuida' => 'Mejor cambiarlo',
-  // Sentidos
-  'vista' => 'Ojos · Colores, formas y luz',
-  'oido' => 'Oídos · Sonidos, música y voces',
-  'olfato' => 'Nariz · Aromas y olores del aire',
-  'gusto' => 'Lengua · Sabores dulces o ácidos',
-  'tacto' => 'Piel · Frío, calor y texturas',
-  final otro when idsNuevosJuegos.contains(otro) => subtituloSitioNuevoJuego(
-    otro,
-  ),
-  final otro when idsSitiosVivo.contains(otro) => subtituloSitioVivo(otro),
-  final otro when idsSitiosPlato.contains(otro) => subtituloSitioPlato(otro),
   final otro when idsSitiosEmocion.contains(otro) => subtituloSitioEmocion(
     otro,
   ),
-  // Fin sentidos
   _ => null,
 };
 
@@ -4920,7 +4973,26 @@ String _explicacionPasoVida(String pasoId, String? nivelId) {
   };
 }
 
+/// Fondo y borde de las tarjetas de respiración, órganos y savia, que antes
+/// usaban todas el mismo beige.
+const _coloresSitioTrabajo = <String, (Color, Color)>{
+  'respira-aire': (Color(0xFFE0F2FE), Color(0xFF38BDF8)),
+  'respira-agua': (Color(0xFFDBEAFE), Color(0xFF3B82F6)),
+  'respira-piel': (Color(0xFFDCFCE7), Color(0xFF22C55E)),
+  'trabajo-sangre': (Color(0xFFFFE4E6), Color(0xFFFB7185)),
+  'trabajo-aire': (Color(0xFFE0F2FE), Color(0xFF38BDF8)),
+  'trabajo-comida': (Color(0xFFFEF3C7), Color(0xFFF59E0B)),
+  'trabajo-ordenes': (Color(0xFFF3E8FF), Color(0xFFC084FC)),
+  'parte-raiz': (Color(0xFFFFEDD5), Color(0xFFD97706)),
+  'parte-tallo': (Color(0xFFDCFCE7), Color(0xFF22C55E)),
+  'parte-hoja': (Color(0xFFECFCCB), Color(0xFF65A30D)),
+  'tubo-xilema': (Color(0xFFE0F2FE), Color(0xFF0EA5E9)),
+  'tubo-floema': (Color(0xFFFEF3C7), Color(0xFFF59E0B)),
+  'poro-estomas': (Color(0xFFF1F5F9), Color(0xFF94A3B8)),
+};
+
 Color _colorSitio(String id) {
+  if (_coloresSitioTrabajo[id] case (final fondo, _)) return fondo;
   switch (id) {
     case 'desierto':
       return const Color(0xFFFFF3C4);
@@ -4973,6 +5045,7 @@ Color _colorSitio(String id) {
 }
 
 Color _bordeSitio(String id) {
+  if (_coloresSitioTrabajo[id] case (_, final borde)) return borde;
   switch (id) {
     case 'desierto':
       return const Color(0xFFF59E0B);

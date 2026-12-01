@@ -1,0 +1,65 @@
+name: Capturas de referencia
+
+# Regenera las capturas de test/ui/goldens en Linux, con la misma versión de
+# Flutter que el CI, y las sube a la rama. En Windows y macOS las fuentes se
+# pintan distinto, así que no hay que generarlas en local.
+#
+# Cómo usarlo: pon la etiqueta «capturas» en el PR (o lánzalo a mano desde
+# Actions eligiendo la rama). Al terminar quita la etiqueta y vuelve a pasar
+# el CI sobre el commit nuevo.
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+concurrency:
+  group: capturas-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regenerar:
+    name: Regenerar capturas
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'capturas' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RAMA: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RAMA }}
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Regenerar
+        run: flutter test --update-goldens test/ui/apariencia_test.dart
+      - name: Subir las capturas que cambien
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add test/ui/goldens
+          if git diff --cached --quiet; then
+            echo "Las capturas ya estaban al día."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Capturas de referencia regeneradas en Linux"
+            git push origin "HEAD:$RAMA"
+            # Un push hecho con este token no lanza el CI: se lanza a mano.
+            gh workflow run ci.yml --ref "$RAMA"
+          fi
+      - name: Quitar la etiqueta
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr edit ${{ github.event.pull_request.number }} --remove-label capturas --repo "$GITHUB_REPOSITORY"

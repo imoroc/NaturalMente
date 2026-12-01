@@ -137,15 +137,13 @@ class _FinJuegoState extends State<FinJuego> {
                     child: _ContenidoFinJuego(
                       centrar: esPartida,
                       children: [
-                        if (esPartida)
-                          Image.asset(
-                            'assets/cromos/natu-victoria.webp',
-                            height: 118,
-                            fit: BoxFit.contain,
-                            excludeFromSemantics: true,
-                          )
-                        else
-                          const DibujoMascota(gesto: 'feliz', tamano: 76),
+                        // La Natu del jugador, con su color y su traje.
+                        ExcludeSemantics(
+                          child: DibujoMascota(
+                            gesto: 'feliz',
+                            tamano: esPartida ? 112 : 76,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         Semantics(
                           header: true,

@@ -160,7 +160,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('4. CROMOS · 1/${fichas.length}'), findsOneWidget);
+      expect(find.text('CROMOS · 1/${fichas.length}'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('abrir-cromos-zona')));
       await tester.pumpAndSettle();

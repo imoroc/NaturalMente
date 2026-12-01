@@ -166,7 +166,7 @@ void main() {
     expect(juego.resultado!.estado, 'pregunta');
 
     juego.responder('heces');
-    expect(juego.resultado!.frase, contains('intestino grueso'));
+    expect(juego.resultado!.frase, contains('jugos ácidos'));
     expect(juego.preguntaPendiente, 'boca');
     juego.responder('masticar');
     expect(juego.preguntaPendiente, isNull);

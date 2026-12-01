@@ -321,8 +321,13 @@ class Progreso extends ChangeNotifier {
       ('herbario', 'facil') => const ['raiz', 'tallo', 'hoja'],
       ('herbario', 'medio') => const ['flor'],
       ('herbario', 'dificil') => const ['fruto'],
-      ('piezas', 'facil') => const ['corazon', 'cerebro', 'estomago'],
-      ('piezas', 'medio') => const ['pulmones', 'esqueleto'],
+      ('piezas', 'facil') => const [
+        'corazon',
+        'cerebro',
+        'estomago',
+        'pulmones',
+      ],
+      ('piezas', 'medio') => const ['esqueleto'],
       ('piezas', 'dificil') => const ['intestinos'],
       ('vida', 'facil') => const ['una-vida'],
       ('vida', 'medio') => const ['etapas-vida'],
@@ -439,9 +444,9 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Herbario desmontable» en el nivel Difícil (5º-6º).',
       'corazon' ||
       'cerebro' ||
-      'estomago' =>
+      'estomago' ||
+      'pulmones' =>
         'Se consigue en «Cada pieza en su sitio» desde el nivel Fácil (1º-2º).',
-      'pulmones' ||
       'esqueleto' =>
         'Se consigue en «Cada pieza en su sitio» a partir del nivel Medio (3º-4º).',
       'intestinos' =>

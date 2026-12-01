@@ -277,7 +277,7 @@ void main() {
     final medio = hogar.nivelesLugar[1];
     final dificil = hogar.nivelesLugar[2];
     expect(facil.opciones.length, 4);
-    expect(facil.retos.length, 4);
+    expect(facil.retos.length, 6);
     expect(facil.preguntaAdaptacion, isFalse);
     expect(medio.opciones.length, 6);
     expect(medio.retos.length, 6);
@@ -384,11 +384,11 @@ void main() {
     await progreso.marcarNivelLugar(piezas, 'facil');
     expect(progreso.fichaDesbloqueada('corazon'), isTrue);
     expect(progreso.fichaDesbloqueada('cerebro'), isTrue);
-    expect(progreso.fichaDesbloqueada('pulmones'), isFalse);
+    expect(progreso.fichaDesbloqueada('pulmones'), isTrue);
+    expect(progreso.fichaDesbloqueada('esqueleto'), isFalse);
     expect(progreso.fichaDesbloqueada('intestinos'), isFalse);
 
     await progreso.marcarNivelLugar(piezas, 'medio');
-    expect(progreso.fichaDesbloqueada('pulmones'), isTrue);
     expect(progreso.fichaDesbloqueada('esqueleto'), isTrue);
     expect(progreso.fichaDesbloqueada('intestinos'), isFalse);
 

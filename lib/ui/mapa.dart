@@ -68,17 +68,10 @@ class MapaPage extends StatelessWidget {
               final diasRacha = progreso.rachaActiva();
               final perfiles = PerfilesScope.maybeOf(context);
               final perfil = perfiles?.activo;
-              // Con un solo jugador y Natu sin personalizar se mantiene la
-              // ilustración de siempre.
-              final natuPropia =
-                  progreso.tienePosePersonalizada ||
-                  progreso.trajeEquipado != 'ninguno' ||
-                  (perfil != null &&
-                      (perfil.color != 'naranja' || perfiles!.lista.length > 1));
+              // Siempre el dibujo: refleja el color, el traje y la pose del
+              // jugador, igual que en «¿Quién juega?», el armario y el ranking.
               final natu = ExcludeSemantics(
-                child: natuPropia
-                    ? DibujoMascota(gesto: progreso.poseEquipada, tamano: 58)
-                    : const _IlustracionInicio('natu', ancho: 58, alto: 58),
+                child: DibujoMascota(gesto: progreso.poseEquipada, tamano: 58),
               );
               final marca = Row(
                 children: [

@@ -8,10 +8,10 @@ La decisión y su alcance están en [decisiones.md](decisiones.md) (25 de noviem
 | --- | --- | --- |
 | Perfiles | `lib/datos/perfiles.dart`, `lib/ui/perfiles/` | «¿Quién juega?» se abre tocando a Natu en el inicio. Cada niño tiene su Natu (color del pañuelo, trajes y pose), un mote generado y su propio progreso. El primer perfil usa las claves de siempre. |
 | Aula en la app | `lib/datos/aula/`, `lib/ui/aula/` | Juegos que el profe publica para el curso elegido, con caché para jugar sin conexión, cola de resultados pendientes y ranking por curso. |
-| Plantillas | `lib/modelo/aula/juego_aula.dart` | Opción múltiple y verdadero o falso. La validación es la misma en el panel y en la app. |
+| Tipos de reto | `lib/modelo/aula/juego_aula.dart` | Diez tipos (ver abajo), en el orden que quiera el profe. La validación es la misma en el panel y en la app. |
 | Panel del profe | `lib/main_panel.dart`, `lib/panel/` | Web en Flutter: entrar, crear, publicar, ver resultados y apagar el ranking. La vista previa es la pantalla real del juego. |
 | Base de datos | `supabase/migrations/` | Tablas, permisos (RLS), llave mágica y ranking. |
-| Pruebas de la base | `supabase/tests/aula_test.sql` | 56 comprobaciones de permisos, versiones, fotos, vínculos y sincronización con pgTAP. |
+| Pruebas de la base | `supabase/tests/aula_test.sql` | 61 comprobaciones de permisos, versiones, fotos, vínculos, sincronización y limpieza con pgTAP. |
 
 Cada juego de Aula usa `FeedbackAcierto` y `FinJuego` como el resto. Las semillas se dan solo la primera vez que se completa cada versión del juego. La versión solo sube cuando el profe cambia el contenido de un juego ya publicado: los autoguardados de un borrador no cuentan. Su recorrido de cierre está en `test/ui/cierres_juegos_test.dart` (grupo `aula`).
 
@@ -116,16 +116,17 @@ SUPABASE_PRUEBAS_URL=http://127.0.0.1:54321 SUPABASE_PRUEBAS_ANON=<ANON_KEY> \
 SUPABASE_PRUEBAS_SERVICE=<SERVICE_ROLE_KEY> flutter test test/integracion
 ```
 
-## Ponerlo en marcha de verdad (pendiente)
+## Puesta en marcha (hecha)
 
-1. Crear un proyecto gratuito en supabase.com, en la región **Frankfurt (eu-central-1)**, y aplicar las migraciones con `npx supabase link` y `npx supabase db push`.
-2. En Authentication:
-   - Activar los inicios de sesión anónimos.
-   - Para «Entrar con Microsoft» y «Entrar con Google», registrar las apps en Azure y en Google Cloud y añadir la URL del panel a las redirecciones.
-3. Crear la cuenta del profesor con `crear_profesor.mjs`, usando la clave de servicio del proyecto. Esa clave no se sube nunca al repositorio.
-4. Guardar `SUPABASE_URL` y `SUPABASE_ANON_KEY` (la clave publicable) como variables del repositorio. El CI ya compila el panel con ellas (job `panel`). Publicar `build/panel` en Cloudflare Pages o Vercel.
+El proyecto de Supabase está en la región de Frankfurt, con las migraciones aplicadas, los inicios de sesión anónimos activados y la cuenta del profesor creada. La app y el panel se publican solos al fusionar en `main` (`.github/workflows/web.yml`), con `SUPABASE_URL` y `SUPABASE_ANON_KEY` como variables del repositorio. `supabase-despierto.yml` evita que el plan gratuito se pause tras 7 días sin uso.
+
+Para repetirlo en otro proyecto:
+
+1. Crear el proyecto en la región **Frankfurt (eu-central-1)** y aplicar las migraciones con `npx supabase link` y `npx supabase db push --remote`.
+2. En Authentication, activar los inicios de sesión anónimos. Los botones «Entrar con Microsoft» y «Entrar con Google» del panel solo funcionan si además se registran las apps en Azure y Google Cloud y se añade la URL del panel a las redirecciones.
+3. Crear la cuenta del profesor con `crear_profesor.mjs` usando la clave de servicio. Esa clave no se sube nunca al repositorio ni se pega en ningún chat.
+4. Guardar `SUPABASE_URL` y `SUPABASE_ANON_KEY` (la clave publicable) como variables del repositorio, y `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` como secretos.
 5. Compilar la app de las tiendas con los mismos `--dart-define`.
-6. El plan gratuito de Supabase se pausa tras 7 días sin uso. El workflow `supabase-despierto.yml` lo consulta cada día si las variables existen.
 
 Si el profesor olvida la contraseña: `node supabase/scripts/crear_profesor.mjs --usuario <usuario> --regenerar`.
 
@@ -136,8 +137,8 @@ Si el profesor olvida la contraseña: `node supabase/scripts/crear_profesor.mjs 
 - **Nada más:** ni nombres, ni correos, ni fechas de nacimiento, ni fotos.
 - **Al borrar un jugador** en «¿Quién juega?», se borra primero su perfil de la nube, con sus resultados en cascada, y después lo del dispositivo. Sin conexión no se borra nada y se avisa, para que no queden datos sin dueño.
 
-La llave para recuperar un perfil se guarda cifrada (bcrypt) y no se puede leer desde la app. Antes de publicar en tiendas faltan la política de privacidad y actualizar las fichas de datos de Google Play y Apple.
+La llave para recuperar un perfil se guarda cifrada (bcrypt) y no se puede leer desde la app. La política de privacidad está publicada en `/privacidad.html` (`web/privacidad.html`). Antes de publicar en las tiendas falta rellenar las fichas de datos de Google Play (Data safety) y de Apple (etiquetas de privacidad) con lo que dice esta sección.
 
 ## Capturas de referencia
 
-Al añadir Aula y la Natu del perfil cambió el inicio, así que se regeneraron las capturas `mapa-*` en Linux con la misma versión de Flutter que el CI. En Windows las fuentes se pintan distinto y esas pruebas fallan siempre, también en `main`.
+Las capturas de `test/ui/goldens/` se generan en Linux, con la misma versión de Flutter que el CI. En Windows las fuentes se pintan distinto y esas pruebas fallan siempre. Si un cambio las altera, pon la etiqueta `capturas` en el PR y el workflow `capturas.yml` las regenera y las sube a la rama.

@@ -3,6 +3,7 @@ import 'package:naturalmente/ui/atencion_paso.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:naturalmente/ui/dibujos_habitats.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 
@@ -28,6 +29,7 @@ import 'package:naturalmente/ui/planta.dart';
 import 'package:naturalmente/ui/escena_ecosistema.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
 export 'package:naturalmente/ui/dibujos_natu.dart';
+export 'package:naturalmente/ui/opciones_sin_dibujo.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 // Componentes visuales de la app: medallas circulares/redondeadas para que
@@ -396,11 +398,22 @@ class Criatura extends StatelessWidget {
             ),
           ],
         ),
+        // Con la ilustración en assets/ilustraciones/emociones/<id>.webp se
+        // usa sola; mientras tanto, el icono.
         child: Center(
-          child: Icon(
-            situacion.$1,
-            size: 58,
-            color: context.coloresNaturales.contenido(situacion.$2),
+          child: SizedBox.square(
+            dimension: 70,
+            child: IlustracionEstatica(
+              grupo: 'emociones',
+              id: id,
+              respaldo: Center(
+                child: Icon(
+                  situacion.$1,
+                  size: 58,
+                  color: context.coloresNaturales.contenido(situacion.$2),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -585,6 +598,16 @@ class Criatura extends StatelessWidget {
   }
 }
 
+/// En «Los cinco sentidos», cada sentido se dibuja con lo que percibe y no
+/// con su órgano: en Fácil se pregunta justo a qué sentido ayuda cada órgano.
+const _estimuloSentido = {
+  'vista': (Icons.palette_rounded, Color(0xFF0284C7)),
+  'oido': (Icons.music_note_rounded, Color(0xFF7C3AED)),
+  'olfato': (Icons.local_florist_rounded, Color(0xFF16A34A)),
+  'gusto': (Icons.icecream_rounded, Color(0xFFDB2777)),
+  'tacto': (Icons.thermostat_rounded, Color(0xFFD97706)),
+};
+
 class IconoSitio extends StatelessWidget {
   const IconoSitio({required this.id, super.key});
 
@@ -594,6 +617,24 @@ class IconoSitio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (idsHabitats.contains(id)) return EscenaHabitat(id: id);
+    if (_estimuloSentido[id] case (final icono, final color)) {
+      return Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: context.coloresNaturales.superficie(
+            Colors.white.withValues(alpha: 0.9),
+          ),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icono,
+          size: 30,
+          color: context.coloresNaturales.contenido(color),
+        ),
+      );
+    }
     if (idsSitiosEmocion.contains(id)) return DibujoEmocion(id: id, tamano: 60);
     if (_zonasCuerpo.contains(id)) {
       return Container(
@@ -703,7 +744,7 @@ class IconoSitio extends StatelessWidget {
       'respira-aire' => (Icons.air_rounded, const Color(0xFF0284C7)),
       'respira-agua' => (Icons.water_drop_rounded, const Color(0xFF0369A1)),
       'respira-piel' => (Icons.grain_rounded, const Color(0xFF15803D)),
-      'trabajo-sangre' => (Icons.favorite_rounded, const Color(0xFFE11D48)),
+      'trabajo-sangre' => (Icons.water_drop_rounded, const Color(0xFFE11D48)),
       'trabajo-aire' => (Icons.air_rounded, const Color(0xFF0284C7)),
       'trabajo-comida' => (Icons.restaurant_rounded, const Color(0xFFD97706)),
       'trabajo-ordenes' => (Icons.bolt_rounded, const Color(0xFF8B5CF6)),
@@ -3417,29 +3458,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
 
   @override
   Widget build(BuildContext context) {
-    final pestanas = switch (widget.nivelId) {
-      'medio' => const [
-        ('celulas', Icons.biotech_rounded),
-        ('embrion', Icons.monitor_heart_rounded),
-        ('feto', Icons.pregnant_woman_rounded),
-        ('nace', Icons.child_care_rounded),
-        ('bebe', Icons.child_friendly_rounded),
-      ],
-      'dificil' => const [
-        ('celulas', Icons.biotech_rounded),
-        ('division', Icons.grid_view_rounded),
-        ('tejidos', Icons.hub_rounded),
-        ('utero', Icons.favorite_rounded),
-        ('nace', Icons.child_care_rounded),
-        ('organismo', Icons.accessibility_new_rounded),
-      ],
-      _ => const [
-        ('celulas', Icons.biotech_rounded),
-        ('utero', Icons.favorite_rounded),
-        ('nace', Icons.child_care_rounded),
-        ('cuidados', Icons.family_restroom_rounded),
-      ],
-    };
+    // Sin pestañas: estaban en el orden correcto y daban la solución.
 
     final (titulo, subBotones, nota) = _datosEtapa(
       widget.nivelId,
@@ -3516,34 +3535,6 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
                         ),
                       ),
                     ),
-                    for (final (etapaId, icono) in pestanas)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 2),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(7),
-                          onTap: () => widget.onSeleccionarEtapa(etapaId),
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: context.coloresNaturales.superficie(
-                                widget.etapaActiva == etapaId
-                                    ? const Color(0xFF0284C7)
-                                    : const Color(0xFFE0F2FE),
-                              ),
-                              borderRadius: BorderRadius.circular(7),
-                            ),
-                            child: Icon(
-                              icono,
-                              size: 12.5,
-                              color: context.coloresNaturales.contenido(
-                                widget.etapaActiva == etapaId
-                                    ? Colors.white
-                                    : const Color(0xFF0369A1),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -3619,7 +3610,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
     if (nivelId == 'medio') {
       return switch (etapa) {
         'celulas' => (
-          '1. Fecundación: 2 células se unen en 1',
+          'Fecundación: 2 células se unen en 1',
           ['2 células', 'Fusión', '1ª célula'],
           switch (sub) {
             0 => 'Todo empieza cuando dos células reproductoras muy pequeñas se encuentran.',
@@ -3628,7 +3619,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'embrion' => (
-          '2. Primeros meses (1-2): el embrión',
+          'Primeros meses (1-2): el embrión',
           ['Semana 4', 'Mes 2 · Latido', 'Esbozos'],
           switch (sub) {
             0 => 'En el primer mes el embrión se instala protegido en el interior del útero materno.',
@@ -3637,7 +3628,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'feto' => (
-          '3. En el útero (Meses 3-9): el feto',
+          'En el útero (Meses 3-9): el feto',
           ['Mes 4 · Cordón', 'Mes 6 · Oye voces', 'Mes 9 · Listo'],
           switch (sub) {
             0 => 'A partir del tercer mes se llama feto y recibe alimento y oxígeno por el cordón umbilical.',
@@ -3646,7 +3637,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'nace' => (
-          '4. El nacimiento: primera respiración',
+          'El nacimiento: primera respiración',
           ['Pulmones y aire', 'El ombligo', 'Bienvenida'],
           switch (sub) {
             0 => 'Al salir del útero, el recién nacido llena sus pulmones de aire por primera vez.',
@@ -3655,7 +3646,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         _ => (
-          '5. Bebé y primera infancia',
+          'Bebé y primera infancia',
           ['Lactancia', 'Dientes de leche', 'Primeros pasos'],
           switch (sub) {
             0 => 'Durante los primeros meses se alimenta solo de leche y duerme muchas horas para crecer.',
@@ -3669,7 +3660,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
     if (nivelId == 'dificil') {
       return switch (etapa) {
         'celulas' => (
-          '1. Fecundación: 2 células forman 1 cigoto',
+          'Fecundación: 2 células forman 1 cigoto',
           ['2 gametos', 'Se fusionan', '1 cigoto nuevo'],
           switch (sub) {
             0 => 'Dos células reproductoras diminutas se encuentran para dar comienzo a una nueva vida.',
@@ -3678,7 +3669,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'division' => (
-          '2. Multiplicación: el cigoto hace copias',
+          'Multiplicación: el cigoto hace copias',
           ['1 → 2 copias', '2 → 4 copias', 'Mórula (8+)'],
           switch (sub) {
             0 => '¡La unión no se deshace! Ese cigoto único se duplica y crea 2 células completas iguales.',
@@ -3687,7 +3678,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'tejidos' => (
-          '3. Diferenciación: tejidos y órganos',
+          'Diferenciación: tejidos y órganos',
           ['Tejidos', '1º Latido', 'Embrión'],
           switch (sub) {
             0 => 'Las copias celulares se especializan y se agrupan formando tejidos (muscular, nervioso, óseo).',
@@ -3696,7 +3687,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'utero' => (
-          '4. Etapa fetal y placenta',
+          'Etapa fetal y placenta',
           ['Placenta y cordón', 'Órganos maduros', 'Mes 9'],
           switch (sub) {
             0 => 'A través de la placenta y el cordón umbilical el feto recibe oxígeno y nutrientes.',
@@ -3705,7 +3696,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         'nace' => (
-          '5. Nacimiento y adaptación al aire',
+          'Nacimiento y adaptación al aire',
           ['Alvéolos pulmonares', 'Ombligo', 'Termorregulación'],
           switch (sub) {
             0 => 'Con el primer llanto los pulmones se expanden y captan oxígeno directamente del aire.',
@@ -3714,7 +3705,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           },
         ),
         _ => (
-          '6. Crecimiento: infancia, adolescencia y madurez',
+          'Crecimiento: infancia, adolescencia y madurez',
           ['Infancia', 'Adolescencia', 'Madurez'],
           switch (sub) {
             0 => 'Tras nacer, durante la infancia aprendemos a hablar, caminar y nuestros huesos y músculos crecen.',
@@ -3727,7 +3718,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
 
     return switch (etapa) {
       'celulas' => (
-        'El comienzo: 2 células forman la primera',
+        'Dos células se unen en una sola',
         ['2 células', '1ª célula', 'Muchas copias'],
         switch (sub) {
           0 => 'Dos células diminutas se unen y forman la primera célula con toda la información.',

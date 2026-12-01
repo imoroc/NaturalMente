@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/cromos_zona.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
+import 'package:naturalmente/ui/explorar/paisaje_explorar.dart';
 import 'package:naturalmente/ui/herbario.dart';
 import 'package:naturalmente/ui/juego.dart';
 import 'package:naturalmente/ui/laboratorio_zona.dart';
@@ -354,7 +355,7 @@ class _ContenidoMundo extends StatelessWidget {
                 children: [
                   Texto('Explorar', style: _estiloMundo(colores.tinta, 23)),
                   const SizedBox(height: 8),
-                  BannerEvolucionZona(zona: zona),
+                  PaisajeExplorar(zona: zona, abrirJuego: abrirJuego),
                   const SizedBox(height: 12),
                   TarjetaAccesoLaboratorio(zona: zona),
                   const SizedBox(height: 12),

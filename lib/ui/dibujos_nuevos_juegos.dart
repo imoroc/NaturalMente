@@ -9,6 +9,8 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/opciones_sin_dibujo.dart';
+
 
 const Set<String> idsNuevosJuegos = {
   // Cromos
@@ -235,26 +237,26 @@ bool esDibujoNuevoJuego(String id) => idsNuevosJuegos.contains(id);
 String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'ciervo-bellota' => 'Muelas anchas para moler hojas y bellotas',
   'conejo-prado' => 'Incisivos largos que cortan hierba y tréboles',
-  'lobo-iberico' => 'Colmillos afilados y muelas carniceras',
+  'lobo-iberico' => 'Colmillos largos y afilados, y muelas que cortan como tijeras',
   'lince-cazador' => 'Colmillos largos y garras retráctiles',
   'jabali-bosque' => 'Muelas resistentes: come bellotas, raíces y lombrices',
   'oso-pardo' => 'Come bayas, miel, brotes y también peces',
   'aguila-real' => 'Pico curvo en gancho y garras prensiles fuertes',
   'aguila-imperial' => 'Pico curvo en gancho y garras prensiles fuertes',
   'buho-nocturno' => 'Rapaz nocturna con pico ganchudo y garras curvas',
-  'garza-charca' => 'Pico largo y recto como pinza para pescar',
-  'pato-cuchara' => 'Pico ancho y plano con laminillas para filtrar agua',
+  'garza-charca' => 'Pico largo y recto como una pinza, y patas muy largas',
+  'pato-cuchara' => 'Pico ancho y plano con laminillas como un peine',
   'ardilla-pinar' => 'Incisivos fuertes como cinceles para abrir piñas',
-  'castor-ribera' => 'Grandes incisivos naranjas para roer ramas y corteza',
-  'cabra-montes' => 'Pezuña hendida en dos dedos duros y elásticos',
+  'castor-ribera' => 'Grandes incisivos naranjas que no dejan de crecer',
+  'cabra-montes' => 'Pie con dos dedos duros y elásticos, como una pinza',
   'caballo-galope' => 'Casco duro de una sola pieza para galopar',
-  'lobo-huella' => '4 almohadillas con marcas de uñas fijas delante',
-  'lince-huella' => '4 almohadillas redondeadas sin marcas de uñas',
+  'lobo-huella' => '4 dedos blandos con la marca de las uñas delante',
+  'lince-huella' => '4 dedos blandos y redondeados, sin marca de uñas',
   'nutria-huella' => '5 dedos unidos por membrana para remar en el río',
-  'caballo-prado' => 'Rayos X: cráneo, columna vertebral y costillas',
+  'caballo-prado' => 'Rayos X: cráneo, espina dorsal y costillas',
   'ciguena-nido' => 'Rayos X: esqueleto interno ligero con columna y plumas',
-  'triton-charca' => 'Rayos X: columna vertebral interna y piel húmeda',
-  'sardina-banco' => 'Rayos X: espina central con vértebras',
+  'triton-charca' => 'Rayos X: espina dorsal de huesos y piel húmeda',
+  'sardina-banco' => 'Rayos X: espina central de huesecillos',
   'pulpo-roca' => 'Rayos X: cuerpo blando y flexible sin huesos',
   'escarabajo-corteza' => 'Coraza exterior articulada con 6 patas y sin huesos',
   'cangrejo-rio' || 'cangrejo-playa' => 'Caparazón duro por fuera, 10 patas y sin columna',
@@ -263,8 +265,8 @@ String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'gorrion-rama' => 'Plumas, pico sin dientes, 2 alas y ovíparo',
   'lagartija-sol' || 'lagartija-muro' => 'Escamas secas pegadas al cuerpo y 4 patas',
   'salamandra-musgo' || 'rana-charca' => 'Piel húmeda desnuda y metamorfosis desde larva',
-  'caballito-mar' => 'Pez óseo con aleta dorsal que vibra y branquias',
-  'atun-oceano' || 'salmon-rio' => 'Escamas brillantes, aletas y branquias para el agua',
+  'caballito-mar' => 'Nada erguido y mueve muy deprisa la aleta de la espalda',
+  'atun-oceano' || 'salmon-rio' => 'Escamas brillantes, aletas y una cola fuerte para nadar',
   'abeja-colmena' => '6 patas articuladas, 2 antenas y alas',
   'arana-tela' => '8 patas articuladas y cuerpo sin antenas',
   'caracol-huerta' => 'Cuerpo blando musculoso protegido por una concha',
@@ -282,49 +284,49 @@ String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'nenufar-semilla' || 'nenufar-charca' => 'Bolsita flotante arrastrada por la corriente',
   'cereza-pajaro' || 'cereza-ave' => 'Pulpa roja y dulce que comen los pájaros',
   'cadillo-pelo' || 'cadillo-gancho' => 'Ganchitos como velcro que se pegan al pelaje',
-  'manzano-flor' || 'manzano-fruto' => 'Flores vistosas y semillas dentro de una manzana',
-  'pino-pina' || 'pino-pinonero' => 'Piñones en piñas leñosas sin fruto carnoso',
-  'abeto-cono' || 'abeto-montana' => 'Conos erguidos con semillas aladas desnudas',
-  'helecho-soros' || 'helecho-sombra' => 'Sin flores ni semillas: soros con esporas',
-  'musgo-capsula' || 'musgo-roca' => 'Alfombra verde con cápsulas llenas de esporas',
+  'manzano-flor' || 'manzano-fruto' => 'Flores rosadas en primavera y pepitas dentro de cada manzana',
+  'pino-pina' || 'pino-pinonero' => 'Agujas de dos en dos y piñones escondidos entre escamas de madera',
+  'abeto-cono' || 'abeto-montana' => 'Conos que apuntan al cielo con semillas con alas a la vista',
+  'helecho-soros' || 'helecho-sombra' => 'Ninguna flor y muchos puntitos marrones bajo las hojas',
+  'musgo-capsula' || 'musgo-roca' => 'Alfombra verde y blanda con capsulitas en lo alto de unos hilos',
   'haya-otono' || 'haya-bosque' => 'Hojas cobrizas en otoño y ramas desnudas en invierno',
   'roble-bosque' || 'roble-otono' => 'Tira sus hojas lobuladas cuando llega el frío',
   'cerezo-valle' || 'cerezo-flor' => 'Flores en primavera y sin hojas en invierno',
   'pino-verde' => 'Agujas verdes que resisten la nieve todo el año',
   'encina-dehesa' => 'Copa siempre verde en las cuatro estaciones',
   'olivo-campo' => 'Hojas verde-plateadas durante todo el año',
-  'pino-acicula' => 'Acículas largas y muy finas en pares que no caen en invierno',
-  'cedro-aguja' => 'Ramilletes de agujas cortas y duras siempre verdes',
-  'roble-lobulada' => 'Hoja ancha con entrantes redondeados (lóbulos) que cae en otoño',
+  'pino-acicula' => 'Hojas largas y finísimas, de dos en dos, que no caen en invierno',
+  'cedro-aguja' => 'Ramilletes de hojitas cortas, finas y duras, siempre verdes',
+  'roble-lobulada' => 'Hoja grande con entrantes redondeados en el borde que cae en otoño',
   'castano-aserrada' => 'Hoja grande con borde de dientes de sierra que cae en otoño',
-  'encina-coriacea' => 'Hoja dura, entera y con pelusilla blanca debajo todo el año',
-  'olivo-lanceolada' => 'Hoja alargada de borde liso y dura que resiste el sol',
-  'hayedo-niebla' => 'Clima húmedo y suave: hojas anchas y finas que caen en otoño',
+  'encina-coriacea' => 'Hoja pequeña y rígida, de borde liso, con pelusilla blanca debajo',
+  'olivo-lanceolada' => 'Hoja alargada, rígida y de borde liso, verde por arriba y plateada por abajo',
+  'hayedo-niebla' => 'Mucha lluvia y niebla: hojas grandes y blandas que caen en otoño',
   'robledal-humedo' => 'Suelos frescos y lluviosos: reposo invernal sin hojas',
-  'encinar-seco' => 'Veranos muy secos y calurosos: hojas duras que ahorran agua',
-  'alcornocal-corcho' => 'Clima mediterráneo: corteza gruesa de corcho y hoja perenne',
-  'pinar-cumbre' => 'Alta montaña con heladas: agujas con resina y copa cónica',
-  'abetal-nieve' => 'Cumbres nevadas: porte piramidal para que resbale la nieve',
+  'encinar-seco' => 'Veranos largos y calurosos sin apenas lluvia: hojas pequeñas y rígidas',
+  'alcornocal-corcho' => 'Veranos calurosos y sin lluvia: corteza gruesa de corcho y hojas todo el año',
+  'pinar-cumbre' => 'Inviernos de heladas: agujas con resina y copa en forma de cono',
+  'abetal-nieve' => 'Mucha nieve en invierno: forma de pirámide para que resbale',
   'zanahoria-raiz' => 'Crece bajo tierra con pelitos absorbentes y guarda reservas',
-  'rabano-raiz' => 'Raíz redonda y rojiza que engorda bajo la tierra del huerto',
+  'rabano-raiz' => 'Bola rojiza que engorda bajo la tierra del huerto',
   'esparrago-tallo' => 'Brote tierno que sube recto desde el suelo con yema en la punta',
   'lechuga-hoja' => 'Láminas verdes y frescas abiertas al sol en roseta',
-  'espinaca-hoja' => 'Hojas verdes y tiernas con nervios que hacen la fotosíntesis',
+  'espinaca-hoja' => 'Láminas verdes y tiernas con nervios que hacen la fotosíntesis',
   'alcachofa-flor' => 'Capullo en lo alto del tallo formado por brácteas antes de abrirse',
   'tomate-fruto' => 'Nace de la flor fecundada y guarda pepitas en su pulpa',
   'fresa-fruto' => 'Nace de la flor blanca y madura roja y dulce con aquenios',
   'guisante-vaina' || 'guisante-semilla' => 'Bolitas verdes dentro de la vaina que germinan',
-  'patata-tuberculo' => 'Tallo subterráneo (tubérculo) con yemas que almacena almidón',
-  'remolacha-raiz' => 'Raíz gruesa subterránea muy rica en azúcares naturales',
-  'cebolla-bulbo' => 'Bulbo subterráneo de capas carnosas superpuestas',
-  'trigo-harina' => 'Espiga de cereal cuyos granos secos se muelen en harina',
-  'algodon-fibra' => 'Cápsula blanca cuyas fibras envuelven las semillas para hilar tela',
-  'aceituna-aceite' => 'Fruto del olivo que se prensa en la almazara para obtener aceite',
-  'absorcion-raiz' => 'Agua y sales minerales que entran desde el suelo',
-  'subida-xilema' || 'ascenso-tallo' => 'Vasos leñosos que suben agua y sales a las hojas',
+  'patata-tuberculo' => 'Crece bajo tierra, tiene «ojos» y guarda mucho almidón',
+  'remolacha-raiz' => 'Pieza gruesa y morada que crece bajo tierra, muy dulce',
+  'cebolla-bulbo' => 'Crece bajo tierra y está hecha de capas jugosas',
+  'trigo-harina' => 'Espiga dorada cuyas semillas secas se muelen en el molino',
+  'algodon-fibra' => 'Bolas blancas y esponjosas que salen de unas cápsulas',
+  'aceituna-aceite' => 'Pequeña, verde o negra, y se lleva a la almazara',
+  'absorcion-raiz' => 'Pelitos finísimos que crecen bajo tierra',
+  'subida-xilema' || 'ascenso-tallo' => 'Tubitos finísimos, como pajitas',
   'captura-luz-sol' || 'clorofila-sol' => 'Pigmento verde que capta la energía del Sol',
   'entrada-co2-hoja' || 'estomas-aire' => 'Poros que permiten el intercambio de dióxido de carbono, oxígeno y vapor de agua',
-  'reparto-floema' || 'reparto-planta' => 'Azúcares que viajan desde la hoja a toda la planta',
+  'reparto-floema' || 'reparto-planta' => 'Savia espesa y dulce, llena de azúcares',
   _ => 'Observa sus características en el visor interactivo',
 };
 
@@ -5101,22 +5103,22 @@ class _InspectorInteractivoNuevoJuegoState
           return resp == 'huella-pezuna'
               ? 'En el barro quedan marcados estuches córneos duros sin uñas sueltas.'
               : resp == 'huella-garra'
-              ? 'En el barro aparecen 4 almohadillas redondas delante de un cojinete plantar.'
+              ? 'En el barro aparecen 4 dedos redondos y blandos delante de uno más grande.'
               : 'En la orilla húmeda se ve el abanico de piel que une los dedos entre sí.';
         }
         if (_modoHerramienta == 1) {
           return id == 'lince-huella'
-              ? '¡Detalle clave! Sus uñas son retráctiles: las esconde al caminar para no hacer ruido.'
+              ? '¡Detalle clave! Sus uñas son retráctiles: no aparecen en la huella.'
               : id == 'lobo-huella'
-              ? 'Sus uñas no se esconden: quedan 4 puntitos marcados delante de las almohadillas.'
+              ? 'Sus uñas no se esconden: quedan 4 puntitos marcados delante de los dedos.'
               : resp == 'huella-pezuna'
-              ? 'Pezuña de queratina muy resistente: protege la punta de los dedos.'
+              ? 'Cubierta de queratina muy dura que protege la punta de los dedos.'
               : 'Membrana interdigital flexible estirada entre los dedos de la pata.';
         }
         return resp == 'huella-pezuna'
             ? 'Le sirve para trepar por riscos de piedra o galopar sin desgastarse los dedos.'
             : resp == 'huella-garra'
-            ? 'Camina en silencio sobre las almohadillas y usa las garras para sujetar.'
+            ? 'Camina sin hacer ruido y saca las uñas para sujetar a su presa.'
             : 'Funciona como un remo natural para impulsarse dentro del agua.';
       }
 
@@ -5130,10 +5132,10 @@ class _InspectorInteractivoNuevoJuegoState
         if (resp == 'dieta-carnivoro' ||
             resp == 'boca-carnivoro' ||
             resp == 'adaptacion-desgarrar') {
-          return 'Rayos X: grandes colmillos puntiagudos o pico ganchudo afilado para desgarrar.';
+          return 'Rayos X: grandes colmillos puntiagudos o un pico ganchudo y muy afilado.';
         }
         if (resp == 'adaptacion-filtrar-pescar') {
-          return 'Rayos X: pico largo como pinza de pesca o con laminillas finas para colar el agua.';
+          return 'Rayos X: pico largo como una pinza o ancho con laminillas como un peine.';
         }
         return 'Rayos X: dentadura mixta o pico versátil que combina corte y trituración.';
       }
@@ -5159,19 +5161,19 @@ class _InspectorInteractivoNuevoJuegoState
     if (widget.actividadId == 'grupos') {
       if (_modoHerramienta == 0) {
         if (resp == 'grupo-vertebrado' || resp.startsWith('vert-')) {
-          return 'Escáner de Rayos X: ¡Brilla una columna vertebral con cráneo y huesos internos!';
+          return 'Escáner de Rayos X: ¡brilla una espina dorsal de huesos con cráneo y costillas!';
         }
-        return 'Escáner de Rayos X: NO hay columna vertebral ni huesos dentro de su cuerpo.';
+        return 'Escáner de Rayos X: no aparece ningún hueso dentro de su cuerpo.';
       }
       if (_modoHerramienta == 1) {
         if (resp == 'vert-mamifero' || resp == 'vert-mamifero-ave') {
-          return 'Lupa de piel: cuerpo cubierto de pelo (mamífero) o plumas ligeras (ave); mantienen su calor.';
+          return 'Lupa de piel: cuerpo cubierto de pelo o de plumas ligeras que mantienen su calor.';
         }
         if (resp == 'vert-ave') {
           return 'Lupa de piel: cuerpo cubierto de plumas ligeras y pico córneo sin dientes.';
         }
         if (resp == 'vert-reptil' || resp == 'vert-reptil-anfibio') {
-          return 'Lupa de piel: escamas duras e impermeables (reptil) o piel desnuda y húmeda (anfibio).';
+          return 'Lupa de piel: escamas duras e impermeables, o piel desnuda y húmeda.';
         }
         if (resp == 'vert-anfibio') {
           return 'Lupa de piel: piel desnuda, fina y siempre húmeda; sufre metamorfosis.';
@@ -5192,10 +5194,10 @@ class _InspectorInteractivoNuevoJuegoState
       }
       // Modo 2: Contar patas y alas
       if (id == 'arana-tela') {
-        return 'Contador: 8 patas articuladas y 0 antenas (arácnido dentro de los artrópodos).';
+        return 'Contador: 8 patas articuladas y ninguna antena.';
       }
       if (id == 'cangrejo-playa' || id == 'cangrejo-rio') {
-        return 'Contador: 10 patas articuladas (las 2 primeras son pinzas: crustáceo artrópodo).';
+        return 'Contador: 10 patas articuladas; las 2 primeras son pinzas.';
       }
       if (id == 'abeja-colmena' ||
           id == 'mariposa-flor' ||
@@ -5254,20 +5256,20 @@ class _InspectorInteractivoNuevoJuegoState
         }
         if (_modoHerramienta == 1) {
           return resp == 'viaje-agua'
-              ? '¡Flota sin hundirse! Tiene cámaras de aire o fibras impermeables para viajar por el agua.'
-              : 'En el agua no es su medio principal: prefiere viajar por el aire o con animales.';
+              ? '¡Flota sin hundirse! Tiene cámaras de aire o fibras impermeables.'
+              : 'Prueba de flotar: se hunde o se empapa enseguida.';
         }
         return resp == 'viaje-animal'
-            ? '¡Viaja con animales! O bien se engancha al pelo como velcro o es un fruto carnoso.'
+            ? '¡Se va de paseo! Se engancha al pelo como el velcro o es un fruto que alguien se come.'
             : pistaRetoNuevoJuego(id, widget.actividadId);
       }
       // dificil de polinizacion
       if (_modoHerramienta == 0) {
         return resp == 'planta-angiosperma'
-            ? 'Al cortarlo vemos un fruto cerrado y jugoso que guarda las semillas protegidas dentro.'
+            ? 'Al cortarlo vemos una parte jugosa que guarda las semillas protegidas dentro.'
             : resp == 'planta-gimnosperma'
             ? 'No hay fruto carnoso: las semillas (piñones) están apoyadas entre escamas de madera.'
-            : 'No tiene flores ni semillas: se reproduce mediante diminutas esporas.';
+            : 'No tiene flores ni semillas: bajo las hojas o en sus cápsulas hay un polvillo finísimo.';
       }
       return pistaRetoNuevoJuego(id, widget.actividadId);
     }
@@ -5291,29 +5293,29 @@ class _InspectorInteractivoNuevoJuegoState
       if (widget.nivel == 'medio') {
         if (_modoHerramienta == 0) {
           return id == 'roble-lobulada'
-              ? 'Lupa botánica: hoja ancha y blanda con lóbulos redondeados junto a una bellota.'
+              ? 'Lupa botánica: hoja grande y blanda con entrantes redondeados junto a una bellota.'
               : id == 'castano-aserrada'
-              ? 'Lupa botánica: hoja grande y fina con borde en dientes de sierra y erizo de castaña.'
+              ? 'Lupa botánica: hoja grande con el borde en dientes de sierra junto a un erizo de castaña.'
               : id == 'encina-coriacea'
               ? 'Lupa botánica: hoja pequeña, gruesa como el cuero y con pelillos blancos en el envés.'
               : id == 'olivo-lanceolada'
               ? 'Lupa botánica: hoja alargada de haz verde y envés plateado junto a las aceitunas.'
               : id == 'pino-acicula'
-              ? 'Lupa botánica: agujas largas unidas de dos en dos en la base junto a una piña leñosa.'
-              : 'Lupa botánica: ramilletes de agujas cortas y rígidas junto a una piña erguida en barril.';
+              ? 'Lupa botánica: hojas largas y finísimas, de dos en dos, junto a una piña leñosa.'
+              : 'Lupa botánica: ramilletes de hojitas cortas y rígidas junto a una piña erguida en barril.';
         }
         if (_modoHerramienta == 1) {
           return resp == 'hoja-lobulada-aserrada'
-              ? 'Calor de verano (38 °C): al ser tan ancha y fina, evapora mucha agua si el aire está seco.'
+              ? 'Calor de verano (38 °C): al ser tan grande y blanda, pierde mucha agua si el aire está seco.'
               : resp == 'hoja-entera-dura'
-              ? 'Calor de verano (38 °C): su cubierta de cera refleja el sol y cierra los poros para retener el agua.'
-              : 'Calor de verano (38 °C): al tener forma de aguja muy estrecha, apenas pierde humedad.';
+              ? 'Calor de verano (38 °C): su superficie brillante refleja el sol y cierra los poros para retener el agua.'
+              : 'Calor de verano (38 °C): al ser tan estrecha y fina, apenas pierde humedad.';
         }
         return resp == 'hoja-lobulada-aserrada'
             ? 'Frío de invierno: tira todas sus hojas en otoño para no helarse y deja las yemas protegidas.'
             : resp == 'hoja-entera-dura'
-            ? 'Frío de invierno: conserva sus hojas duras en la copa durante todo el año.'
-            : 'Frío de invierno: sus hojas aciculares y la forma de su copa ayudan a soportar el frío y la nieve.';
+            ? 'Frío de invierno: conserva sus hojas en la copa durante todo el año.'
+            : 'Frío de invierno: sus hojas estrechas y la forma de su copa le ayudan a soportar el frío y la nieve.';
       }
       // dificil de estaciones (bosques y clima)
       if (_modoHerramienta == 0) {
@@ -5349,7 +5351,7 @@ class _InspectorInteractivoNuevoJuegoState
           return resp == 'recurso-tuberculo-raiz'
               ? 'En el campo: el órgano engrosado crece enterrado bajo el suelo acumulando nutrientes.'
               : id == 'cebolla-bulbo'
-              ? 'En el campo: el bulbo redondo se forma bajo tierra en la base de las hojas verdes.'
+              ? 'En el campo: una bola redonda se forma bajo tierra en la base de las hojas verdes.'
               : id == 'trigo-harina'
               ? 'En el campo: planta herbácea de tallo fino rematada en una espiga dorada al sol.'
               : id == 'algodon-fibra'
@@ -5358,22 +5360,22 @@ class _InspectorInteractivoNuevoJuegoState
         }
         if (_modoHerramienta == 1) {
           return id == 'patata-tuberculo'
-              ? 'Lupa interior: es un tallo subterráneo (tubérculo) con yemas ("ojos") rico en almidón.'
+              ? 'Lupa interior: tiene yemas («ojos») de las que brotan tallos, y está llena de almidón.'
               : id == 'remolacha-raiz'
-              ? 'Lupa interior: es una raíz carnosa de color morado muy rica en sacarosa (azúcar).'
+              ? 'Lupa interior: carne morada y jugosa, muy rica en sacarosa (azúcar).'
               : id == 'cebolla-bulbo'
               ? 'Lupa interior: formado por capas (túnicas) carnosas superpuestas que guardan reservas.'
               : id == 'trigo-harina'
-              ? 'Lupa interior: granos secos de cereal ricos en hidratos de carbono.'
+              ? 'Lupa interior: semillas secas muy ricas en hidratos de carbono.'
               : id == 'algodon-fibra'
               ? 'Lupa interior: largas hebras blancas de celulosa vegetal que envuelven las semillas.'
-              : 'Lupa interior: pulpa carnosa rica en gotitas de aceite vegetal y hueso central.';
+              : 'Lupa interior: pulpa carnosa llena de gotitas grasas y un hueso en el centro.';
         }
         return resp == 'recurso-tuberculo-raiz'
-            ? 'Recurso: alimento energético directo y obtención de almidón o azúcar.'
+            ? 'Recurso: la comemos cocinada o se saca de ella almidón o azúcar.'
             : resp == 'recurso-bulbo-cereal'
-            ? 'Recurso: hortaliza de bulbo para cocina o molienda del grano para hacer harina y pan.'
-            : 'Recurso: hilado de fibras para fabricar tejidos de ropa o prensado para aceite de oliva.';
+            ? 'Recurso: se usa en la cocina o se muele para hacer harina y pan.'
+            : 'Recurso: se hila para fabricar ropa o se prensa para sacar un líquido dorado.';
       }
       // facil y medio de huerta
       if (_modoHerramienta == 0) {
@@ -5381,28 +5383,28 @@ class _InspectorInteractivoNuevoJuegoState
           return 'Surco del huerto: crece bajo tierra con pelitos absorbentes y asoma el penacho de hojas.';
         }
         if (id == 'esparrago-tallo') {
-          return 'Surco del huerto: es un tallo tierno vertical que brota recto desde la tierra.';
+          return 'Surco del huerto: es un brote tierno que sube recto desde la tierra.';
         }
         if (resp == 'huerta-hoja' || id == 'lechuga-hoja' || id == 'espinaca-hoja') {
           return 'Surco del huerto: son las láminas verdes abiertas a la luz del sol sobre el suelo.';
         }
         if (id == 'alcachofa-flor') {
-          return 'Surco del huerto: crece en lo alto del tallo como un capullo floral antes de abrirse.';
+          return 'Surco del huerto: crece en lo alto del tallo como un capullo antes de abrirse.';
         }
         return 'Surco del huerto: cuelga de las ramas aéreas tras transformarse la flor fecundada.';
       }
       if (_modoHerramienta == 1) {
         if (resp == 'huerta-fruto' || resp == 'huerto-fruto-semilla') {
           return id == 'guisante-vaina'
-              ? 'Al abrir la vaina encontramos la fila de semillas redondas (guisantes) listas para germinar.'
+              ? 'Al abrir la vaina encontramos una fila de bolitas verdes listas para germinar.'
               : 'Al cortarlo por la mitad vemos la pulpa jugosa que protege las semillas (pepitas).';
         }
         if (resp == 'huerta-hoja' || resp == 'huerto-hoja-flor') {
           return id == 'alcachofa-flor'
-              ? 'Al cortarla vemos las hojitas tiernas (brácteas) del capullo floral, sin semillas.'
+              ? 'Al cortarla vemos las hojitas tiernas (brácteas) del capullo, sin semillas.'
               : 'Al cortarla vemos láminas verdes con nervios y sin semillas en su interior.';
         }
-        return 'Al cortarlo vemos anillos macizos y crujientes de raíz o tallo, sin semillas dentro.';
+        return 'Al cortarlo vemos una carne maciza y crujiente, sin semillas dentro.';
       }
       return pistaRetoNuevoJuego(id, widget.actividadId);
     }
@@ -5870,7 +5872,7 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
   Widget build(BuildContext context) {
     final fondoBase = colorSitioNuevoJuego(opcion.id);
     final bordeBase = bordeSitioNuevoJuego(opcion.id);
-    final subtitulo = subtituloSitioNuevoJuego(opcion.id);
+    // Solo el nombre del grupo: la regla no se escribe en la tarjeta.
 
     return DragTarget<String>(
       onWillAcceptWithDetails: (_) => !bloqueado,
@@ -5907,15 +5909,17 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  DibujoNuevoJuego(id: opcion.id, tamano: 36),
-                  const SizedBox(height: 4),
+                  if (!opcionSinDibujo(opcion.id)) ...[
+                    DibujoNuevoJuego(id: opcion.id, tamano: 36),
+                    const SizedBox(height: 4),
+                  ],
                   Text(
                     context.traducir(opcion.nombre),
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: opcionSinDibujo(opcion.id) ? 14 : 12,
                       height: 1.12,
                       fontWeight: FontWeight.w900,
                       color: context.coloresNaturales.contenido(
@@ -5923,23 +5927,6 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (subtitulo.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      context.traducir(subtitulo),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.1,
-                        fontWeight: FontWeight.w700,
-                        color: context.coloresNaturales.contenido(
-                          Color(0xFF475569),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

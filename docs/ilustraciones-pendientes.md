@@ -1,0 +1,56 @@
+# Ilustraciones pendientes
+
+Estos dibujos se pintan ahora con código o con un icono. Si se generan con la misma herramienta que el resto, la app gana mucho. Cada sección dice dónde va el fichero y qué pasa al añadirlo.
+
+## Estilo común
+
+Copia este texto al principio de cada petición y añade después la descripción del dibujo:
+
+> Ilustración infantil para una app educativa de primaria. Dibujo a mano con contorno marrón oscuro grueso y redondeado, relleno con textura suave de lápiz de color, colores cálidos y alegres, formas sencillas y amables. Fondo totalmente transparente, sin marco, sin texto ni letras. Un único elemento o escena pequeña centrada, con un poco de suelo o hierba debajo si hace falta. Formato cuadrado.
+
+Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/cromos/empatia.webp` y `assets/cromos/hoja-caduca.webp`.
+
+**Formato del fichero:** WebP con transparencia, 460 × 460 px, de unos 40 KB como máximo.
+
+## 1. Cromos (12)
+
+- **Dónde:** `assets/cromos/<id>.webp`.
+- **Para que se usen:** añadir el id a `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`. Pásame los ficheros y lo hago yo.
+
+| id | Juego | Qué dibujar |
+| --- | --- | --- |
+| `partes-del-cuerpo` | Linterna y microscopio | Un niño de pie, de frente, con la cabeza, el tronco, los brazos y las piernas bien marcados por colores suaves distintos. |
+| `huesos-articulaciones` | Linterna y microscopio | Un esqueleto infantil simpático, de pie, saludando, con las rodillas y los codos marcados con un círculo. |
+| `partes-de-la-celula` | Linterna y microscopio | Una célula redonda vista al microscopio: borde (membrana) rosado, interior (citoplasma) gelatinoso y un núcleo morado en el centro. |
+| `semilla-brote-planta` | La película de la planta | Tres momentos en fila sobre la tierra: una semilla, la misma semilla con un brote y una plantita con dos hojas. |
+| `ciclo-de-la-planta` | La película de la planta | Ciclo circular con flechas: semilla, planta que crece, flor y fruto con semillas. |
+| `de-semilla-a-semilla` | La película de la planta | Una flor con una abeja llevando polen y, al lado, un fruto abierto del que salen semillas que se lleva el viento. |
+| `planta-y-luz` | La planta a oscuras | Dos macetas juntas: una al sol, verde y fuerte; otra en una caja oscura, pálida, amarilla y caída. |
+| `crece-hacia-la-luz` | La planta a oscuras | Una maceta junto a una ventana, con el tallo doblado hacia los rayos de sol que entran por un lado. |
+| `hoja-fabrica` | La planta a oscuras | Una hoja verde grande y sonriente bajo el sol, con gotas de agua que entran, un azucarillo dentro y burbujitas de oxígeno que salen. |
+| `vuela-nada-anda` | Carrera de relevos | Un pájaro volando, un pez nadando y un caballo andando, juntos en una escena con cielo, agua y prado. |
+| `formas-de-moverse` | Carrera de relevos | Una ardilla trepando un tronco, una rana saltando y una serpiente reptando. |
+| `cuerpo-movimiento` | Carrera de relevos | Las alas de un pájaro, la aleta de un pez, las patas largas de un saltamontes y un caracol con su rastro de baba. |
+
+## 2. Situaciones de «¿Cómo me siento?» (14)
+
+- **Dónde:** `assets/ilustraciones/emociones/<id>.webp`.
+- **Para que se usen:** nada más. El juego las usa solas en cuanto existen y, mientras tanto, enseña el icono. Para estas, el formato es cuadrado y de 400 × 400 px.
+- **Cuidado:** la cara del niño no debe dar la respuesta. Que se entienda la situación y que sea el niño quien piense cómo se siente.
+
+| id | Qué dibujar |
+| --- | --- |
+| `columpio` | Un parque con un columpio y un niño que se cuela delante de otro que esperaba en la fila. |
+| `cumpleanos` | Una tarta con velas, globos y amigos con un regalo de sorpresa. |
+| `tormenta` | Una ventana de noche con rayos y lluvia, y una cama con una manta. |
+| `perro-perdido` | Una calle con un cartel de «se busca» con un perrito dibujado y una correa vacía en el suelo. |
+| `libros-suelo` | Libros y cuadernos desparramados por el suelo de una clase. |
+| `funcion-cole` | Un escenario de colegio con telón rojo y un disfraz colgado esperando. |
+| `amiga-se-va` | Un coche cargado de cajas de mudanza y una niña diciendo adiós por la ventanilla. |
+| `gana-partido` | Un balón entrando en la portería y un marcador que cambia en el último minuto. |
+| `dibujo-roto` | Un dibujo de colores roto en dos trozos sobre un pupitre. |
+| `equipo-solo` | Un patio de recreo con dos equipos formados y un niño apartado a un lado. |
+| `examen` | Un pupitre con un examen, un lápiz y unas manos que tiemblan (líneas de movimiento). |
+| `leer-en-voz-alta` | Un niño de pie en clase leyendo un libro y compañeros sentados mirándole. |
+| `balon-quitado` | Un balón en manos de un niño que se aleja y otra niña que lo señala. |
+| `ruidos-noche` | Una tienda de campaña de noche, con una linterna dentro y sombras de ramas fuera. |

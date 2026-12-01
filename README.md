@@ -8,6 +8,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-Stable-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.13%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![Web](https://img.shields.io/badge/Web-naturalmente.pages.dev-F38020?logo=cloudflare&logoColor=white)](https://naturalmente.pages.dev)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Android%20%7C%20iOS%20%7C%20Web-2E7D32)](#comandos-de-desarrollo-y-compilación)
 [![Modo](https://img.shields.io/badge/Arquitectura-Sin%20conexi%C3%B3n%20%C2%B7%20Ni%C3%B1os%20sin%20cuentas-15803D)](#arquitectura-del-proyecto)
 
@@ -17,9 +18,9 @@
 
 ## Descripción general
 
-**NaturalMente** es una aplicación educativa de Ciencias de la Naturaleza para niños y niñas de Educación Primaria (**6 a 12 años**), desarrollada en **Flutter** con una única base de código para **Android** e **iOS** (y soporte en navegador para desarrollo). Todos los minijuegos funcionan **sin conexión** y sin cuentas, sin anuncios y sin recoger datos personales de los niños. La sección opcional **Aula** se conecta a Supabase (alojado en la UE) para mostrar los juegos que crea el profesor y un ranking por curso. Los niños aparecen solo con un mote generado y su Natu. Ver [`docs/aula.md`](docs/aula.md).
+**NaturalMente** es una aplicación educativa de Ciencias de la Naturaleza para niños y niñas de Educación Primaria (**6 a 12 años**), desarrollada en **Flutter** con una única base de código para **Android**, **iOS** y el **navegador** (https://naturalmente.pages.dev, pensada también para el proyector y la pizarra digital). Todos los minijuegos funcionan **sin conexión** y sin cuentas, sin anuncios y sin recoger datos personales de los niños. La sección opcional **Aula** se conecta a Supabase (alojado en la UE) para mostrar los juegos que crea el profesor y un ranking por curso. Los niños aparecen solo con un mote generado y su Natu, y varios pueden compartir un dispositivo con su propio perfil. El profesor crea esos juegos desde un panel web (https://naturalmente-profe.pages.dev). Ver [`docs/aula.md`](docs/aula.md).
 
-Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividades interactivas**, cada una con **3 niveles de dificultad adaptados por ciclo** (`Fácil · 1.º-2.º`, `Medio · 3.º-4.º` y `Difícil · 5.º-6.º`), que suman **90 combinaciones de actividad y nivel**, y coleccionan **97 cromos** con curiosidades científicas en su álbum personal.
+Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividades interactivas**, cada una con **3 niveles de dificultad adaptados por ciclo** (`Fácil · 1.º-2.º`, `Medio · 3.º-4.º` y `Difícil · 5.º-6.º`), que suman **90 combinaciones de actividad y nivel**, y coleccionan **97 cromos** con curiosidades científicas en su álbum personal. En la pestaña **Explorar** de cada mundo, cada juego despierta un habitante de un paisaje vivo.
 
 ### Principios de diseño pedagógico y técnico
 
@@ -29,41 +30,46 @@ Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividad
   - **Medio (3.º-4.º)**: ampliación de elementos y preguntas de comprensión tras resolver cada reto.
   - **Difícil (5.º-6.º)**: vocabulario científico de tercer ciclo (vertebrados e invertebrados, fotosíntesis, aparatos y sistemas, cigoto y multiplicación celular) y retos de razonamiento.
 - **Contenido y traducciones**: el catálogo [`content/catalog.json`](content/catalog.json) reúne las fichas y la configuración de las actividades; [`content/en.json`](content/en.json) contiene sus traducciones al inglés. Los módulos de reglas (`lib/reglas/`) y las pantallas (`lib/ui/`) consumen esos datos. Las mecánicas especializadas también generan algunos mensajes de estado desde su propio código.
+- **Preguntas sin pistas**: la respuesta sale de lo que el niño sabe, no de buscar la misma palabra o el mismo dibujo. Las tarjetas de clasificar llevan solo el nombre del grupo, los distractores son errores verosímiles y las reglas automáticas del catálogo lo vigilan (ver [`docs/organizacion.md`](docs/organizacion.md#preguntas-sin-pistas)).
 - **Ilustración vectorial e interactividad propia**: escenarios, laboratorio de germinación, modelo anatómico con colocación por arrastre o toque (*drag & drop* + *tap*) y visor de etapas de la vida renderizados mediante `CustomPainter` en Flutter.
 
 ---
 
 ## Mundos, actividades y niveles
 
-| Mundo | Actividad | Mecánica principal | Fácil (1.º-2.º) | Medio (3.º-4.º) | Difícil (5.º-6.º) | Cromos (85) |
+| Mundo | Actividad | Mecánica principal | Fácil (1.º-2.º) | Medio (3.º-4.º) | Difícil (5.º-6.º) | Cromos (97) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **La reserva**<br>*(Animales)* | **Cada uno a su hogar** (`hogar`) | Clasificación de animales en su hábitat y adaptaciones al medio | 4 hábitats y 4 animales (*camello, delfín, pingüino, oso*) | 6 hábitats (+ *selva, río*) y 6 animales (+ *rana, tucán*) con pregunta de adaptación | 6 ecosistemas y 7 animales (+ *pulpo*, invertebrado marino) con preguntas de clasificación científica | 7 |
+| **La reserva**<br>*(Animales)* | **Cada uno a su hogar** (`hogar`) | Clasificación de animales en su hábitat y adaptaciones al medio | 4 hábitats y 6 animales (*camello, delfín, pingüino, oso, ardilla, sardina*) | 6 hábitats (+ *selva, río*) y 6 animales (+ *rana, tucán*) con pregunta de adaptación | 6 ecosistemas y 7 animales (+ *pulpo*, invertebrado marino) con preguntas de clasificación científica | 7 |
 | **La reserva**<br>*(Animales)* | **¿Huevo o barriga?** (`nacimiento`) | Separar animales por cómo nacen y ordenar ciclos de vida, por arrastre o toque | 6 animales al *huevo* o a la *barriga de su madre* (*pingüino, tucán, rana · camello, delfín, oso*) | Ciclos de la *rana* y la *mariposa* en 4 pasos + pregunta de comprensión por ciclo | Metamorfosis de la *rana* en 5 fases y de la *mariposa* (larva, pupa, adulto) + preguntas de razonamiento (anfibio, en qué se parecen) | 3 |
 | **La reserva**<br>*(Animales)* | **Picos, dientes y huellas** (`dieta`) | Investigar cada animal con lupa dental, probador de picos y molde de huellas | Herbívoro, carnívoro u omnívoro (*ciervo, lobo, jabalí, conejo, lince, oso pardo*) | Cómo consigue el alimento según pico, dientes y patas (*águila, garza, ardilla, búho, pato cuchara, castor*) | Cómo se desplaza según la huella y la pata + pregunta extra | 3 |
 | **La reserva**<br>*(Animales)* | **¿Huesos o caparazón?** (`grupos`) | Clasificar con visor de rayos X, lupa de piel y contador de patas | Vertebrado o invertebrado (6 animales) | Grupos de vertebrados (*mamíferos y aves, reptiles y anfibios, peces*) | Artrópodos, moluscos y anélidos o cnidarios + pregunta extra | 3 |
 | **La reserva**<br>*(Ecosistemas)* | **Monta el ecosistema** (`ecosistemas`) | Dar vida a un claro del bosque y descubrir conexiones | Hierba, conejo y zorro por arrastre o toque | Dos relaciones alimentarias con flechas explicadas | Dos predicciones y comparación antes/después | 1 |
 | **La reserva**<br>*(Seres vivos)* | **¿Vivo o no vivo?** (`vivo`) | Separar lo vivo de lo que no lo está, por arrastre o toque | 6 cosas del entorno (*gato, piedra, árbol, agua, nube, mariquita*) | 6 casos que despistan (*semilla, seta, fuego, robot, musgo, cristal de sal*) + pregunta «¿por qué?» | 6 seres vivos en su reino (*animales, plantas, hongos, seres muy pequeños*) | 3 |
 | **La reserva**<br>*(Animales y conservación)* | **Cuida la reserva** (`cuida-reserva`) | Proteger el bosque y el río, clasificar residuos y conocer especies amenazadas | Recoger residuos de una escena natural | Separar residuos en cuatro contenedores | Identificar amenazas y medidas de protección para cuatro especies | 3 |
-| **La reserva**<br>*(Animales)* | **¿Cómo respira?** (`respiracion`) | Relacionar animales con sus órganos o mecanismos de respiración | Distinguir animales que respiran aire o bajo el agua | Reconocer la respiración por la piel y otras estructuras | Identificar mecanismos como las tráqueas y la respiración cutánea | 3 |
+| **La reserva**<br>*(Animales)* | **¿Cómo respira?** (`respiracion`) | Relacionar animales con sus órganos o mecanismos de respiración | Distinguir animales que respiran aire o bajo el agua | 5 animales: también la respiración por la piel (*lombriz*) y las branquias del *pulpo* y el *cangrejo* | Identificar mecanismos como las tráqueas y la respiración cutánea | 3 |
 | **La reserva**<br>*(Animales)* | **¿Quién soy?** (`quien-soy`) | Adivinar animales a partir de pistas sobre su aspecto y su forma de vivir | Identificar mamíferos, aves y peces con tres opciones ilustradas | Relacionar pistas con alimentación, desplazamiento y nacimiento | Clasificar vertebrados e invertebrados a partir de pistas | 3 |
+| **La reserva**<br>*(Animales)* | **Carrera de relevos** (`carrera`) | Colocar a cada corredor en el tramo donde mejor se mueve y pulsar «¡Ya!» | Tres tramos: cielo, prado y agua | Cinco tramos: volar, trepar, saltar, reptar y nadar | Con la lupa solo se ve una parte del cuerpo: ¿para qué movimiento sirve? | 3 |
 | **El invernadero**<br>*(Plantas)* | **Haz crecer la semilla** (`germinacion`) | Simulación experimental día a día (Días 1, 3, 5 y 7) en bote transparente | 3 variables (*sustrato, agua, luz*) hasta lograr el brote en tierra o algodón | Experimento de 4 etapas + pregunta final sobre el papel de las sales minerales del suelo | 4 variables (+ *temperatura en °C*) + pregunta científica sobre fotosíntesis y germinación | 3 |
 | **El invernadero**<br>*(Plantas)* | **Herbario desmontable** (`herbario`) | Montaje interactivo de las partes de la planta por arrastre o toque | 3 partes (*raíz, tallo, hoja*) sobre el modelo botánico | 5 partes (+ *flor, fruto*) con sus funciones y curiosidades | 5 partes + cuestionario sobre la función de cada órgano vegetal | 5 |
 | **El invernadero**<br>*(Plantas)* | **Árbol, arbusto o hierba** (`plantas`) | Llevar plantas del entorno a su grupo | Árbol o hierba (*encina, chopo, césped, amapola*) | Árbol, arbusto o hierba | Además, cultivada o silvestre | 3 |
 | **El invernadero**<br>*(Plantas)* | **Polen y semillas viajeras** (`polinizacion`) | Lupa floral, túnel de viento y agua y vuelo de la abeja | Partes de la flor (*cáliz y corola, estambres, pistilo*) | Cómo viaja cada semilla (*viento, agua, animales*) | Con fruto, con piñas o con esporas + pregunta extra | 3 |
 | **El invernadero**<br>*(Plantas)* | **Los árboles y las estaciones** (`estaciones`) | Rueda de estaciones, lupa de hojas y climograma | Hoja caduca o perenne (6 árboles) | Forma y textura de la hoja (ancha, dura con cera, aguja) | A qué bosque pertenece cada árbol según el clima + pregunta extra | 3 |
 | **El invernadero**<br>*(Plantas)* | **Del huerto a la mesa** (`huerta`) | Corte de la huerta para ver qué parte de la planta comemos | Raíz, hoja o fruto (6 alimentos) | Raíz o tallo, hoja o flor, fruto o semilla | Reservas, cereales, fibras y aceites + pregunta extra | 3 |
-| **El invernadero**<br>*(Plantas)* | **El viaje de la savia** (`savia`) | Relacionar las partes de la planta con el transporte de agua y alimento | Reconocer cómo la planta toma agua y fabrica alimento | Identificar qué parte realiza cada función | Distinguir xilema, floema y estomas | 3 |
+| **El invernadero**<br>*(Plantas)* | **El viaje de la savia** (`savia`) | Relacionar las partes de la planta con el transporte de agua y alimento | 5 retos: cómo la planta toma agua, la sube, fabrica alimento y lo reparte | Identificar qué parte realiza cada función | Distinguir xilema, floema y estomas | 3 |
 | **El invernadero**<br>*(Plantas)* | **Memoria de las plantas** (`memoria-plantas`) | Juego de memoria que empareja dibujos con funciones de la planta | 6 cartas sobre partes de la planta y sus funciones | 10 cartas sobre polinización, savia y hojas | 12 cartas sobre nutrición y reproducción vegetal | 3 |
-| **El cuerpo**<br>*(Cuerpo humano)* | **Cada pieza en su sitio** (`piezas`) | Atlas anatómico interactivo: arrastrar o tocar órganos hacia su cavidad | 3 órganos en 3 zonas: *cerebro* (Cabeza), *corazón* (Pecho) y *estómago* (Abdomen) | 5 piezas en 4 zonas (+ *pulmones* en Pecho y *músculos y huesos* en Extremidades) + reto de función | 6 piezas (+ *intestinos* en Abdomen) + preguntas sobre aparatos y sistemas del cuerpo humano | 6 |
+| **El invernadero**<br>*(Plantas)* | **La película de la planta** (`pelicula`) | Poner cada fotograma de la vida de la planta en su sitio | Tres fotogramas: semilla, brote y planta | Cinco fotogramas: germina, crece, florece y da fruto | Una rueda de seis fotogramas: quién lleva el polen y cómo viajan las semillas | 3 |
+| **El invernadero**<br>*(Plantas)* | **La planta a oscuras** (`oscuras`) | Colocar la maceta, dejar pasar los días y observar a la planta | Ventana o armario: con luz y sin luz | Una caja con un agujero: la planta crece hacia la luz | Predecir cómo saldrá la planta y cómo fabrica su alimento la hoja | 3 |
+| **El cuerpo**<br>*(Cuerpo humano)* | **Cada pieza en su sitio** (`piezas`) | Atlas anatómico interactivo: arrastrar o tocar órganos hacia su cavidad | 4 órganos en 3 zonas: *cerebro* (Cabeza), *corazón* y *pulmones* (Pecho) y *estómago* (Abdomen) | 5 piezas en 4 zonas (+ *músculos y huesos* en Extremidades) + reto de función | 6 piezas (+ *intestinos* en Abdomen) + preguntas sobre aparatos y sistemas del cuerpo humano | 6 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **El viaje de la comida** (`digestion`) | Llevar un bocado por el aparato digestivo tocando el cuerpo, los botones o arrastrándolo | *Boca* y *barriga*, con tres mordiscos para masticar y el pulmón como despiste | 4 paradas (*boca, esófago, estómago, intestino*) con pulmones y corazón como despistes + pregunta final | 5 partes (+ *intestino delgado y grueso*) + qué pasa en cada parada (*bolo, quimo, absorción, heces*) | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **Así empieza una vida** (`vida`) | Línea temporal interactiva con visor de subetapas y explicación biológica | 4 viñetas: *unión de dos células, crecimiento en el útero, nacimiento y cuidados* | 5 fases (*fecundación, embrión con latido, feto con cordón, nacimiento y bebé*) + pregunta vivíparos | 6 fases (*cigoto, multiplicación celular, tejidos y órganos, placenta, parto y crecimiento por etapas*) | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **Los cinco sentidos** (`sentidos`) | Unir órganos y situaciones con su sentido | Ojos, orejas, nariz, lengua y piel con su sentido | 6 situaciones de aviso | 5 avisos + pregunta sobre nervios, cerebro y actos reflejos | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **Un plato que cuida** (`plato`) | Llevar alimentos a su sitio, por arrastre o toque, mientras se llena la bandeja | Merienda «para cada día» o «de vez en cuando» (*manzana, bollo, yogur, chuches, bocadillo, refresco*) | Llenar el plato por partes: mitad verduras y frutas, un cuarto proteínas, un cuarto cereales | Leer etiquetas (azúcar, sal y grasa en 100 g) + comparar con otro producto | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **¿Me cuida o no?** (`habitos`) | Separar costumbres en «Me cuida» o «No me cuida» | Higiene, merienda y juego | Sueño, pantallas, actividad física y calma | Oído, vista, postura y descanso + qué parte se cuida | 3 |
-| **El cuerpo**<br>*(Cuerpo humano)* | **¿Qué parte cuido?** (`cuidados`) | Relacionar hábitos de cuidado con la parte del cuerpo a la que protegen | Cabeza, abdomen y extremidades | También el pecho, el corazón y los pulmones | Hábitos relacionados con cerebro, corazón, intestinos y músculos | 3 |
-| **El cuerpo**<br>*(Cuerpo humano)* | **Cada órgano, su trabajo** (`organos`) | Relacionar órganos con las funciones que realizan | Corazón, pulmones y estómago | Ampliar las funciones y relaciones entre órganos | Comprender cómo trabajan juntos los órganos | 3 |
+| **El cuerpo**<br>*(Cuerpo humano)* | **¿Qué parte cuido?** (`cuidados`) | Relacionar hábitos de cuidado con la parte del cuerpo a la que protegen | 6 cuidados para la cabeza, el abdomen y las extremidades | También el pecho, el corazón y los pulmones | Hábitos relacionados con cerebro, corazón, intestinos y músculos | 3 |
+| **El cuerpo**<br>*(Cuerpo humano)* | **Cada órgano, su trabajo** (`organos`) | Relacionar órganos con las funciones que realizan | Corazón, pulmones, estómago e intestinos | Ampliar las funciones y relaciones entre órganos | Comprender cómo trabajan juntos los órganos | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **¿Cómo me siento?** (`emociones`) | Reconocer emociones en situaciones cotidianas y pensar cómo apoyar a otras personas | Alegría, tristeza, enfado y miedo | Añadir vergüenza y nervios | Identificar emociones ajenas y elegir formas de ayudar | 3 |
 
+| **El cuerpo**<br>*(Cuerpo humano)* | **Linterna y microscopio** (`linterna`) | Mover la luz por un dibujo a oscuras y tocar lo que se pide | Linterna en un cuarto a oscuras: partes del cuerpo | Linterna de rayos X: huesos y articulaciones | Microscopio: partes de la célula y de qué está hecho el cuerpo | 3 |
 ---
 
 ## Arquitectura del proyecto
@@ -90,8 +96,8 @@ flowchart LR
   end
 
   subgraph Interfaz["4. Interfaz Gráfica (Flutter UI)"]
-    MAPA["lib/ui/mapa.dart\n(Mundos y álbum de 85 cromos)"]
-    ZONA["lib/ui/zona.dart\n(Misiones del mundo)"]
+    MAPA["lib/ui/mapa.dart\n(Mundos, Aula, reto y álbum de 97 cromos)"]
+    ZONA["lib/ui/zona.dart y lib/ui/explorar/\n(Jugar y Explorar en cada mundo)"]
     JUEGO["lib/ui/juego.dart y módulos específicos\n(30 actividades · 90 combinaciones de actividad y nivel)"]
     DIB["lib/ui/dibujos.dart y módulos de ilustración\n(CustomPainters e ilustraciones)"]
   end
@@ -114,7 +120,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A["Mapa principal (MapaPage)\nProgreso por nivel · Álbum (85 cromos)"] --> B["Pantalla de Mundo (ZonaPage)\nLa reserva · El invernadero · El cuerpo"]
+  A["Mapa principal (MapaPage)\nProgreso por nivel · Álbum (97 cromos) · Aula"] --> B["Pantalla de Mundo (ZonaPage)\nLa reserva · El invernadero · El cuerpo"]
   A --> C["Álbum de Cromos\nFiltro por mundo · Estado bloqueado/desbloqueado · Curiosidades"]
   B --> D["Selector de dificultad\nFácil (1.º-2.º) · Medio (3.º-4.º) · Difícil (5.º-6.º)"]
   D --> E["Actividad interactiva\nArrastrar / Tocar / Experimentar / Ordenar"]
@@ -140,16 +146,24 @@ flowchart TD
 | [`lib/ui/dibujos.dart`](lib/ui/dibujos.dart) y [`assets/icono/`](assets/icono/) | Ilustraciones vectoriales de personajes (`Natu`, animales) e icono de la aplicación | David |
 | [`test/`](test/) | Pruebas unitarias de catálogo/reglas (`test/datos/`) y pruebas de integración de UI (`test/ui/`) | Diego |
 | [`android/`](android/) e [`ios/`](ios/) | Configuración nativa, identificador (`com.naturalmente.naturalmente`), iconos y firmas | Alejandro |
-| [`web/`](web/) | Soporte de ejecución local en Chrome durante el desarrollo | Equipo |
+| [`web/`](web/) | App en el navegador (https://naturalmente.pages.dev), pantalla de carga, iconos y política de privacidad | Equipo |
+| [`lib/ui/explorar/`](lib/ui/explorar/) | Paisaje de Explorar: un sitio por juego en cada mundo | Equipo |
+| [`lib/ui/aula/`](lib/ui/aula/), [`lib/datos/aula/`](lib/datos/aula/) y [`lib/ui/perfiles/`](lib/ui/perfiles/) | Aula, ranking, «¿Quién juega?», llave mágica y candado | Equipo |
+| [`lib/panel/`](lib/panel/) y [`lib/main_panel.dart`](lib/main_panel.dart) | Panel web del profesor (https://naturalmente-profe.pages.dev) | Equipo |
+| [`supabase/`](supabase/) | Base de datos de Aula: migraciones, permisos (RLS), pruebas pgTAP y script para crear al profesor | Equipo |
+| [`tool/`](tool/) y [`.github/workflows/`](.github/workflows/) | Generador de iconos web y CI: pruebas, compilaciones, publicación web y capturas de referencia | Equipo |
 | [`docs/`](docs/) | Documentación de contexto, organización, decisiones de alcance y diseño de juegos | Todos |
 
 ### Documentación adicional en `docs/`
 
 - **[`docs/contexto.md`](docs/contexto.md)**: objetivos de la asignatura, adecuación curricular y criterios pedagógicos.
-- **[`docs/organizacion.md`](docs/organizacion.md)**: reparto detallado de tareas, estructura del proyecto e hitos del calendario.
-- **[`docs/decisiones.md`](docs/decisiones.md)**: registro de decisiones de alcance, niveles de dificultad y qué contenidos quedan fuera.
-- **[`docs/juegos.md`](docs/juegos.md)**: diseño detallado de las mecánicas de cada actividad por mundo y ciclo.
-- **[`docs/plan-herbario.md`](docs/plan-herbario.md)**: especificación técnica y validación de la actividad *Herbario desmontable*.
+- **[`docs/organizacion.md`](docs/organizacion.md)**: estructura del proyecto, reparto de tareas, idiomas, apariencia, Explorar y la guía de **preguntas sin pistas**.
+- **[`docs/decisiones.md`](docs/decisiones.md)**: registro fechado de decisiones de alcance. Si algo choca con otro documento, manda este.
+- **[`docs/feedback-y-cierre.md`](docs/feedback-y-cierre.md)**: cómo integra cada juego el check de acierto y la pantalla final (obligatorio).
+- **[`docs/aula.md`](docs/aula.md)**: Aula, panel del profesor, perfiles, llave mágica, sincronización y versión web.
+- **[`docs/ilustraciones-pendientes.md`](docs/ilustraciones-pendientes.md)**: dibujos que faltan, con el estilo y qué dibujar en cada uno.
+- **[`docs/juegos.md`](docs/juegos.md)**: banco de ideas de juegos por mundo y ciclo (lo que hay ahora está en la tabla de arriba).
+- **`docs/plan-*.md`**: planes y registros de comprobación de cada mejora ya hecha (herbario, ecosistemas, apariencia, Aula…). Se conservan como historia.
 
 ---
 
@@ -216,7 +230,20 @@ flutter devices
 flutter run -d android
 ```
 
-### 3. Generar paquetes de distribución (Release)
+### 3. Versión web y panel del profesor
+
+```powershell
+flutter build web --release --wasm -o build/app_web
+flutter build web --release -t lib/main_panel.dart -o build/panel
+```
+
+Al fusionar en `main`, el workflow [`web.yml`](.github/workflows/web.yml) compila los dos y los publica en Cloudflare Pages. Para que Aula funcione hay que pasar `--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…` (ver [`docs/aula.md`](docs/aula.md)).
+
+### 4. Capturas de referencia
+
+Las capturas de `test/ui/goldens/` se generan en Linux. Si un cambio visual las altera, pon la etiqueta `capturas` en el PR: el workflow [`capturas.yml`](.github/workflows/capturas.yml) las regenera, las sube a la rama y vuelve a lanzar el CI. En Windows esas pruebas fallan siempre por cómo se pintan las fuentes.
+
+### 5. Generar paquetes de distribución (Release)
 
 Para compilar, instalar y abrir una versión optimizada en el Android conectado,
 desde Bash (Linux/macOS, con Flutter y el SDK de Android):

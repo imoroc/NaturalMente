@@ -99,7 +99,7 @@ class ResumenCromosZona extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Texto(
-                      '4. CROMOS · ${conseguidas.length}/$total',
+                      'CROMOS · ${conseguidas.length}/$total',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: context.coloresNaturales.contenido(_ambarOscuro),
                         fontWeight: FontWeight.w900,

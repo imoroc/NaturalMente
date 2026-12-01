@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -2622,77 +2624,137 @@ class _Sitio extends StatelessWidget {
             destacada: encima || elegido,
             claveAccion: Key('sitio-${opcion.id}'),
             onTap: onElegir,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (elegido)
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          _Miniatura(id: criatura, tamano: 48),
-                          if (acierto)
-                            Positioned(
-                              right: -6,
-                              top: -6,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: context.coloresNaturales.superficie(
-                                    Colors.white,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.check_circle_rounded,
-                                  color: context.coloresNaturales.contenido(
-                                    Color(0xFF16A34A),
-                                  ),
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                        ],
-                      )
-                    else
-                      IconoSitio(id: opcion.id),
-                    const SizedBox(height: 5),
-                    Texto(
-                      opcion.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                        color: context.coloresNaturales.contenido(
-                          Color(0xFF1E293B),
-                        ),
-                      ),
+            // El contenido crece con la tarjeta: en un móvil vertical las
+            // tarjetas son grandes y el dibujo no debe quedarse diminuto.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -.35),
+                  radius: .9,
+                  colors: [
+                    Colors.white.withValues(
+                      alpha: context.coloresNaturales.oscuro ? .06 : .55,
                     ),
-                    if (subtitulo != null) ...[
-                      const SizedBox(height: 2),
-                      Texto(
-                        subtitulo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF475569),
+                    Colors.white.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: LayoutBuilder(
+                  builder: (context, medidas) {
+                    final lado = medidas.hasBoundedHeight
+                        ? math.min(medidas.maxWidth * .62, medidas.maxHeight * .46)
+                              .clamp(44.0, 120.0)
+                        : 62.0;
+                    return Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: math.max(medidas.maxWidth, 110),
+                          child: _ContenidoSitio(
+                            opcion: opcion,
+                            elegido: elegido,
+                            acierto: acierto,
+                            criatura: criatura,
+                            subtitulo: subtitulo,
+                            lado: lado,
                           ),
                         ),
                       ),
-                    ],
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _ContenidoSitio extends StatelessWidget {
+  const _ContenidoSitio({
+    required this.opcion,
+    required this.elegido,
+    required this.acierto,
+    required this.criatura,
+    required this.subtitulo,
+    required this.lado,
+  });
+
+  final Opcion opcion;
+  final bool elegido;
+  final bool acierto;
+  final String criatura;
+  final String? subtitulo;
+
+  /// Tamaño del dibujo, según el espacio de la tarjeta.
+  final double lado;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (elegido)
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _Miniatura(id: criatura, tamano: lado * .9),
+              if (acierto)
+                Positioned(
+                  right: -6,
+                  top: -6,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: colores.superficie(Colors.white),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      color: colores.contenido(const Color(0xFF16A34A)),
+                      size: 22,
+                    ),
+                  ),
+                ),
+            ],
+          )
+        else
+          SizedBox.square(
+            dimension: lado,
+            child: FittedBox(child: IconoSitio(id: opcion.id)),
+          ),
+        const SizedBox(height: 6),
+        Texto(
+          opcion.nombre,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 16,
+            height: 1.15,
+            color: colores.contenido(const Color(0xFF1E293B)),
+          ),
+        ),
+        if (subtitulo case final texto?) ...[
+          const SizedBox(height: 3),
+          Texto(
+            texto,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 11.5,
+              color: colores.contenido(const Color(0xFF475569)),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

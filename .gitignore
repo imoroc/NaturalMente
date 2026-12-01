@@ -34,3 +34,6 @@ ios/Pods/
 
 # Caché local de Cloudflare (wrangler): datos de la cuenta, no se sube.
 .wrangler/
+
+# Diferencias que deja una captura de referencia que no coincide.
+test/ui/failures/

@@ -22,10 +22,6 @@ import 'package:naturalmente/ui/juego.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/nacimiento.dart';
 import 'package:naturalmente/ui/rescate.dart';
-import 'package:naturalmente/ui/carrera.dart';
-import 'package:naturalmente/ui/linterna.dart';
-import 'package:naturalmente/ui/oscuras.dart';
-import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/memoria.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,20 +36,10 @@ import 'package:naturalmente/ui/aula/juego_aula_page.dart';
 
 import 'package:naturalmente/ui/feedback_acierto.dart';
 
-Widget _pagina(Actividad actividad) => switch (actividad.tipo) {
-  'herbario' => HerbarioPage(actividad: actividad),
-  'nacimiento' => NacimientoPage(actividad: actividad),
-  'viaje' => ViajePage(actividad: actividad),
-  'ecosistema' => EcosistemaPage(actividad: actividad),
-  'rescate' => RescatePage(actividad: actividad),
-  'carrera' => CarreraPage(actividad: actividad),
-  'linterna' => LinternaPage(actividad: actividad),
-  'pelicula' => PeliculaPage(actividad: actividad),
-  'oscuras' => OscurasPage(actividad: actividad),
-  'memoria' => MemoriaPage(actividad: actividad),
-  'adivinanza' => AdivinanzaPage(actividad: actividad),
-  _ => JuegoPage(actividad: actividad),
-};
+import '../soporte/recorrido_juegos.dart';
+
+Widget _pagina(Actividad actividad) => paginaJuego(actividad);
+
 
 /// Resuelve un paso del reto diario según su formato.
 Future<void> _resolverPasoDiario(
@@ -69,259 +55,11 @@ Future<void> _resolverPasoDiario(
   }
 }
 
-Future<void> _tocar(WidgetTester tester, String clave) async {
-  final finder = find.byKey(Key(clave));
-  if (finder.evaluate().isEmpty && clave.startsWith('paso-')) {
-    await tester.scrollUntilVisible(
-      finder,
-      140,
-      scrollable: find.byType(Scrollable).last,
-    );
-  }
-  expect(finder, findsOneWidget, reason: 'Falta $clave');
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
+Future<void> _tocar(WidgetTester tester, String clave) =>
+    tocarClave(tester, clave);
 
-Future<void> _jugar(
-  WidgetTester tester,
-  Actividad actividad,
-  String nivelId,
-) async {
-  switch (actividad.tipo) {
-    case 'lugar':
-      final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
-      for (final reto in nivel.retos) {
-        await _tocar(tester, 'sitio-${reto.respuesta}');
-        if (nivel.preguntaAdaptacion && reto.adaptacion != null) {
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(
-            tester,
-            'adaptacion-${reto.id}-${reto.adaptacion!.respuesta}',
-          );
-        }
-      }
-    case 'controles':
-      final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
-      for (final control in nivel.controles) {
-        await _tocar(
-          tester,
-          'control-${control.id}-${respuestaOptimaControl(control.id)}',
-        );
-      }
-      for (var dia = 0; dia < 3; dia++) {
-        if (dia > 0) await _tocar(tester, 'control-agua-justa');
-        await _tocar(tester, 'avanzar');
-      }
-      if (nivel.preguntaFinal != null) {
-        expect(find.byType(FinJuego), findsNothing);
-        await _tocar(
-          tester,
-          'final-${actividad.id}-${nivel.preguntaFinal!.respuesta}',
-        );
-      }
-    case 'orden':
-      final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
-      for (final paso
-          in nivel.respuesta.isNotEmpty
-              ? nivel.respuesta
-              : actividad.respuesta) {
-        await _tocar(tester, 'paso-$paso');
-      }
-      await _tocar(tester, 'comprobar');
-      if (nivel.preguntaFinal != null) {
-        expect(find.byType(FinJuego), findsNothing);
-        await _tocar(
-          tester,
-          'final-${actividad.id}-${nivel.preguntaFinal!.respuesta}',
-        );
-      }
-    case 'herbario':
-      final herbario = actividad.herbario!;
-      final nivel = herbario.niveles.firstWhere((n) => n.id == nivelId);
-      for (final parte in nivel.partes) {
-        await _tocar(tester, 'pieza-$parte');
-        await _tocar(tester, 'destino-$parte');
-      }
-      if (nivel.preguntaFunciones) {
-        expect(find.byType(FinJuego), findsNothing);
-        for (final parte in nivel.partes) {
-          await _tocar(
-            tester,
-            'funcion-$parte-${herbario.parte(parte).pregunta.respuesta}',
-          );
-        }
-      }
-    case 'nacimiento':
-      final nacimiento = actividad.nacimiento!;
-      final nivel = nacimiento.niveles.firstWhere((n) => n.id == nivelId);
-      if (nivel.animales.isNotEmpty) {
-        for (final animal in nivel.animales) {
-          await _tocar(tester, 'animal-$animal');
-          await _tocar(tester, 'nido-${nacimiento.animal(animal).respuesta}');
-        }
-      } else {
-        for (final ciclo in nivel.ciclos) {
-          for (final paso in ciclo.respuesta) {
-            await _tocar(tester, 'paso-$paso');
-          }
-          await _tocar(tester, 'comprobar-ciclo');
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(
-            tester,
-            'respuesta-${ciclo.id}-${ciclo.pregunta.respuesta}',
-          );
-        }
-      }
-    case 'viaje':
-      final nivel = actividad.viaje!.niveles.firstWhere((n) => n.id == nivelId);
-      for (final parada in nivel.paradas) {
-        await _tocar(tester, 'destino-${parada.id}');
-        if (parada.id == 'boca' && nivel.masticar) {
-          for (var i = 0; i < mordiscosNecesarios; i++) {
-            await _tocar(tester, 'masticar');
-          }
-        }
-        if (parada.pregunta != null) {
-          await _tocar(
-            tester,
-            'respuesta-${parada.id}-${parada.pregunta!.respuesta}',
-          );
-        }
-      }
-      if (nivel.preguntaFinal != null) {
-        expect(find.byType(FinJuego), findsNothing);
-        await _tocar(
-          tester,
-          'respuesta-final-${nivel.preguntaFinal!.respuesta}',
-        );
-      }
-    case 'ecosistema':
-      final nivel = actividad.ecosistema!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final pieza in ['hierba', 'conejo', 'zorro']) {
-        await _tocar(tester, 'eco-pieza-$pieza');
-        await _tocar(tester, 'eco-destino-$pieza');
-      }
-      for (final reto in nivel.retos) {
-        await _tocar(tester, 'eco-respuesta-${reto.respuesta}');
-        if (find.byKey(const Key('eco-restaurar')).evaluate().isNotEmpty) {
-          await _tocar(tester, 'eco-restaurar');
-        }
-      }
-    case 'rescate':
-      final nivel = actividad.rescate!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final objeto in nivel.objetos.where((o) => o.basura)) {
-        await _tocar(tester, 'objeto-${objeto.id}');
-      }
-      for (final residuo in nivel.residuos) {
-        await _tocar(tester, 'contenedor-${residuo.contenedor}');
-      }
-      for (final especie in nivel.especies) {
-        await _tocar(
-          tester,
-          'respuesta-${especie.id}-${especie.amenaza.respuesta}',
-        );
-        expect(find.byType(FinJuego), findsNothing);
-        await _tocar(tester, 'continuar-paso');
-        await _tocar(
-          tester,
-          'respuesta-${especie.id}-${especie.ayuda.respuesta}',
-        );
-        if (especie != nivel.especies.last) {
-          await _tocar(tester, 'continuar-paso');
-        }
-      }
-    case 'linterna':
-      final nivel = actividad.linterna!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final escena in nivel.escenas) {
-        for (final objetivo in escena.objetivos) {
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(tester, 'zona-${objetivo.id}-0');
-        }
-        if (escena != nivel.escenas.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(tester, 'continuar-paso');
-        }
-      }
-    case 'pelicula':
-      final nivel = actividad.pelicula!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final rollo in nivel.rollos) {
-        for (final fotograma in rollo.fotogramas) {
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(tester, 'carta-${fotograma.id}');
-        }
-        if (rollo != nivel.rollos.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(tester, 'continuar-paso');
-        }
-      }
-    case 'oscuras':
-      final nivel = actividad.oscuras!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final reto in nivel.retos) {
-        expect(find.byType(FinJuego), findsNothing);
-        if (reto.tipo == 'fabricar') {
-          for (final ingrediente in reto.ingredientes) {
-            if (ingrediente.entra) {
-              await _tocar(tester, 'ingrediente-${ingrediente.id}');
-            }
-          }
-        } else {
-          await _tocar(tester, 'opcion-${reto.respuesta}');
-        }
-        await _tocar(tester, 'oscuras-probar');
-        if (reto != nivel.retos.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          await _tocar(tester, 'continuar-paso');
-        }
-      }
-    case 'carrera':
-      final nivel = actividad.carrera!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final ronda in nivel.rondas) {
-        for (final corredor in ronda.corredores) {
-          await _tocar(tester, 'corredor-${corredor.id}');
-          await _tocar(tester, 'tramo-${corredor.tramo}');
-        }
-        expect(find.byType(FinJuego), findsNothing);
-        await _tocar(tester, 'carrera-ya');
-        if (ronda != nivel.rondas.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          if (nivel.lupa) await _tocar(tester, 'continuar-paso');
-        }
-      }
-    case 'memoria':
-      final nivel = actividad.memoria!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final pareja in nivel.parejas) {
-        await _tocar(tester, 'carta-${pareja.id}-a');
-        await _tocar(tester, 'carta-${pareja.id}-b');
-      }
-    case 'adivinanza':
-      final nivel = actividad.adivinanza!.niveles.firstWhere(
-        (n) => n.id == nivelId,
-      );
-      for (final ronda in nivel.rondas) {
-        await _tocar(tester, 'adivina-${ronda.respuesta}');
-        if (ronda != nivel.rondas.last) await _tocar(tester, 'continuar-paso');
-      }
-    default:
-      fail('Tipo de juego sin recorrido de cierre: ${actividad.tipo}');
-  }
-}
+Future<void> _jugar(WidgetTester tester, Actividad actividad, String nivelId) =>
+    jugarNivel(tester, actividad, nivelId);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

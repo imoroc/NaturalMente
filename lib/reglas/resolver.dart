@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:naturalmente/modelo/actividad.dart';
 
 class BarajadorOpciones {
-  static final Random _azar = Random();
+  static Random _azar = Random();
   // La posición de la última respuesta correcta se recuerda por tipo de
   // pregunta (lo que va antes del primer guion de la clave). Así la pregunta
   // extra no depende de dónde cayó el sitio correcto y no se repite seguida.
@@ -13,6 +13,12 @@ class BarajadorOpciones {
   static void reiniciarMemoria() {
     _ultimasPosCorrectas.clear();
     _ultimasFirmas.clear();
+  }
+
+  /// Solo para pruebas: baraja siempre igual para que el resultado se repita.
+  static void fijarSemilla(int semilla) {
+    _azar = Random(semilla);
+    reiniciarMemoria();
   }
 
   static List<T> barajarConRespuesta<T>({
@@ -310,8 +316,8 @@ ResultadoPasoGerminacion resolverPasoGerminacion({
   if (etapaActual == 1) {
     final fraseDia3 = switch (suelo) {
       'arena' => '¡Día 3! Con el primer riego la semilla se ha hinchado y asoma su primera raíz. Pero fíjate: en la arena el agua se escapa hacia abajo muy rápido.',
-      'algodon' => '¡Día 3! El algodón húmedo ablandó la semilla y ya sale la primera raíz hacia abajo. Como ha bebido el agua para crecer, vuelve a elegir «Riego suave» hoy.',
-      _ => '¡Día 3! La semilla ha bebido agua en la tierra, se ha hinchado y ya asoma la raíz blanca. ¡Vuelve a darle un «Riego suave» hoy para que suba el tallo!',
+      'algodon' => '¡Día 3! El algodón húmedo ablandó la semilla y ya sale la primera raíz hacia abajo. Se ha bebido el agua para crecer: ¿qué necesita hoy?',
+      _ => '¡Día 3! La semilla ha bebido agua en la tierra, se ha hinchado y ya asoma la raíz blanca. ¿Qué necesita hoy para que suba el tallo?',
     };
     return ResultadoPasoGerminacion(
       etapaAlcanzada: 2,
@@ -339,8 +345,8 @@ ResultadoPasoGerminacion resolverPasoGerminacion({
 
   if (etapaActual == 2) {
     final fraseDia5 = luz == 'poca'
-        ? '¡Día 5! El tallo ya asoma hacia arriba, aunque sube amarillento porque la cortina está cerrada. ¡Vuelve a darle «Riego suave» y abre la ventana al sol!'
-        : '¡Día 5! La raíz sujetó la planta y el tallo ya sube buscando el sol de la ventana. ¡Dale un último «Riego suave» para que abra sus hojas en el Día 7!';
+        ? '¡Día 5! El tallo ya asoma hacia arriba, aunque sube amarillento porque la cortina está cerrada. ¿Qué cambiarías hoy?'
+        : '¡Día 5! La raíz sujetó la planta y el tallo ya sube buscando el sol de la ventana. ¿Qué necesita hoy para abrir sus hojas en el Día 7?';
     return ResultadoPasoGerminacion(
       etapaAlcanzada: 3,
       avanzaEtapa: true,

@@ -1128,6 +1128,7 @@
         { "etiqueta": "Ejemplo", "valor": "Extremidades" }
       ],
       "zona": "cuerpo",
+      "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Linterna y microscopio",
       "titulo": "Las partes del cuerpo",
@@ -1141,6 +1142,7 @@
         { "etiqueta": "Función", "valor": "Proteger órganos" }
       ],
       "zona": "cuerpo",
+      "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Linterna y microscopio",
       "titulo": "Huesos y articulaciones",
@@ -1154,6 +1156,7 @@
         { "etiqueta": "Ejemplo", "valor": "Membrana" }
       ],
       "zona": "cuerpo",
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Linterna y microscopio",
       "titulo": "Las partes de la célula",
@@ -1209,6 +1212,7 @@
         { "etiqueta": "Ejemplo", "valor": "Brote" }
       ],
       "zona": "invernadero",
+      "arteCromo": true,
       "curso": "1º-2º",
       "juego": "La película de la planta",
       "titulo": "De semilla a planta",
@@ -1222,6 +1226,7 @@
         { "etiqueta": "Ejemplo", "valor": "Floración" }
       ],
       "zona": "invernadero",
+      "arteCromo": true,
       "curso": "3º-4º",
       "juego": "La película de la planta",
       "titulo": "El ciclo de una planta",
@@ -1235,6 +1240,7 @@
         { "etiqueta": "Ejemplo", "valor": "Dispersión" }
       ],
       "zona": "invernadero",
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "La película de la planta",
       "titulo": "De semilla a semilla",
@@ -1247,6 +1253,7 @@
         { "etiqueta": "Función", "valor": "Crecer con luz" }
       ],
       "zona": "invernadero",
+      "arteCromo": true,
       "curso": "1º-2º",
       "juego": "La planta a oscuras",
       "titulo": "Las plantas necesitan luz",
@@ -1260,6 +1267,7 @@
         { "etiqueta": "Función", "valor": "Buscar la luz" }
       ],
       "zona": "invernadero",
+      "arteCromo": true,
       "curso": "3º-4º",
       "juego": "La planta a oscuras",
       "titulo": "Crece hacia la luz",
@@ -1273,6 +1281,7 @@
         { "etiqueta": "Ejemplo", "valor": "Azúcar" }
       ],
       "zona": "invernadero",
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "La planta a oscuras",
       "titulo": "La hoja fabrica el alimento",
@@ -1328,6 +1337,7 @@
         { "etiqueta": "Ejemplo", "valor": "Volar" }
       ],
       "zona": "reserva",
+      "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Carrera de relevos",
       "titulo": "Vuela, nada o anda",
@@ -1341,6 +1351,7 @@
         { "etiqueta": "Ejemplo", "valor": "Trepar" }
       ],
       "zona": "reserva",
+      "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Carrera de relevos",
       "titulo": "Formas de moverse",
@@ -1354,6 +1365,7 @@
         { "etiqueta": "Ejemplo", "valor": "Aletas" }
       ],
       "zona": "reserva",
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Carrera de relevos",
       "titulo": "Cada cuerpo, su movimiento",

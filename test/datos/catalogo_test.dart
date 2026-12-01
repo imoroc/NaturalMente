@@ -7,6 +7,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/reglas/resolver.dart';
+import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -17,10 +18,9 @@ void main() {
     catalogo = Catalogo.desdeTexto(File('content/catalog.json').readAsStringSync());
   });
 
-  test('los 85 cromos tienen su propio arte incluido en la app', () async {
+  test('todos los cromos tienen su propio arte incluido en la app', () async {
     final camello = catalogo.fichas.firstWhere((ficha) => ficha.id == 'camello');
     expect(camello.acabado, AcabadoCromo.laton);
-    expect(camello.arteCromo, isTrue);
     final especiales = catalogo.fichas.where(
       (ficha) => ficha.acabado == AcabadoCromo.nacar,
     );
@@ -31,13 +31,11 @@ void main() {
     final recursos = (await AssetManifest.loadFromAssetBundle(rootBundle))
         .listAssets()
         .toSet();
-    final cromosConWebp = catalogo.fichas.where((ficha) => ficha.arteCromo);
-    expect(cromosConWebp, hasLength(85));
-    for (final ficha in cromosConWebp) {
+    for (final ficha in catalogo.fichas) {
+      expect(ficha.arteCromo, isTrue, reason: ficha.id);
+      expect(hayCromoWebp(ficha.id), isTrue, reason: ficha.id);
       final ruta = 'assets/cromos/${ficha.id}.webp';
       expect(recursos.contains(ruta), isTrue, reason: ruta);
-    }
-    for (final ficha in catalogo.fichas) {
       expect(ficha.resumenCromo, hasLength(inInclusiveRange(1, 2)));
     }
     final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');

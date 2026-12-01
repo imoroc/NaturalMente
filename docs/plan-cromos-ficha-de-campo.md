@@ -1,6 +1,6 @@
 # Cromos con diseño de ficha de campo
 
-**Estado.** Implementación y verificación completas en la vista previa y la celebración. Las 97 fichas tienen un resumen en español e inglés. Las 85 cartas del rediseño usan sus ilustraciones WebP y las 12 incorporadas después usan sus dibujos de Flutter. La primera maqueta es la referencia para la cabecera, los contornos y la banda inferior. [Maqueta elegida del Pulpo](prototipos/cromo-ficha-de-campo.webp).
+**Estado.** Implementación y verificación completas en la vista previa y la celebración. Las 97 fichas tienen un resumen en español e inglés y su propia ilustración WebP en el álbum. La primera maqueta es la referencia para la cabecera, los contornos y la banda inferior. [Maqueta elegida del Pulpo](prototipos/cromo-ficha-de-campo.webp).
 
 ## Diseño del cromo
 

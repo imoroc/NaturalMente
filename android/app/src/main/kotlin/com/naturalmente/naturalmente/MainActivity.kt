@@ -5,7 +5,9 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaPlayer
+import android.media.SoundPool
 import android.os.Build
+import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -34,6 +36,25 @@ class MainActivity : FlutterActivity() {
     private var reproductorMusica: MediaPlayer? = null
     @Volatile
     private var musicaActiva: Boolean = false
+    @Volatile
+    private var volumenMusica: Float = 1f
+
+    // Efectos cortos: se cargan una vez y suenan sin la espera de MediaPlayer.
+    // Todo lo de SoundPool ocurre en el hilo principal, donde llega el canal.
+    private var poolEfectos: SoundPool? = null
+    private val sonidosPool = HashMap<String, Int>()
+    private val sonidosCargados = HashSet<Int>()
+    private val esperandoCarga = HashMap<Int, () -> Unit>()
+    private val flujosEfecto = HashMap<String, Int>()
+    private val pistasEfecto = ConcurrentHashMap<String, AudioTrack>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Los botones de Flutter piden el clic del sistema en cada toque. La app
+        // ya tiene su propio sonido, que respeta el ajuste y el volumen: sin esto
+        // sonarían dos clics, y uno de ellos aunque el sonido esté apagado.
+        window.decorView.isSoundEffectsEnabled = false
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -56,18 +77,28 @@ class MainActivity : FlutterActivity() {
             "naturalmente/audio"
         ).setMethodCallHandler { llamada, resultado ->
             when (llamada.method) {
+                "precargarArchivo" -> {
+                    val id = llamada.argument<String>("id") ?: "efecto"
+                    val bytes = llamada.argument<ByteArray>("bytes")
+                    val ext = llamada.argument<String>("ext") ?: "mp3"
+                    if (bytes != null && bytes.isNotEmpty()) {
+                        sonidoEnPool(id, bytes, ext)
+                    }
+                    resultado.success(null)
+                }
                 "reproducirArchivo" -> {
                     val id = llamada.argument<String>("id") ?: "efecto"
                     val bytes = llamada.argument<ByteArray>("bytes")
                     val ext = llamada.argument<String>("ext") ?: "mp3"
                     if (bytes != null && bytes.isNotEmpty()) {
-                        reproducirArchivo(id, bytes, ext)
+                        reproducirArchivo(id, bytes, ext, volumenDe(llamada.argument("volumen")), cortesDe(llamada.argument("cortar")))
                     }
                     resultado.success(null)
                 }
                 "iniciarMusicaArchivo" -> {
                     val bytes = llamada.argument<ByteArray>("bytes")
                     val ext = llamada.argument<String>("ext") ?: "mp3"
+                    volumenMusica = volumenDe(llamada.argument("volumen"))
                     if (bytes != null && bytes.isNotEmpty()) {
                         iniciarMusicaArchivo(bytes, ext)
                     }
@@ -88,16 +119,22 @@ class MainActivity : FlutterActivity() {
                         null
                     }
                     if (pcm != null && pcm.isNotEmpty()) {
-                        reproducirPcm(pcm, sampleRate)
+                        reproducirPcm(id ?: "efecto", pcm, sampleRate, volumenDe(llamada.argument("volumen")), cortesDe(llamada.argument("cortar")))
                     }
                     resultado.success(null)
                 }
                 "iniciarMusicaPcm" -> {
                     val pcm = llamada.argument<ByteArray>("pcm")
                     val sampleRate = llamada.argument<Int>("sampleRate") ?: 44100
+                    volumenMusica = volumenDe(llamada.argument("volumen"))
                     if (pcm != null && pcm.isNotEmpty()) {
                         iniciarMusicaPcm(pcm, sampleRate)
                     }
+                    resultado.success(null)
+                }
+                "volumenMusica" -> {
+                    volumenMusica = volumenDe(llamada.argument("volumen"))
+                    aplicarVolumenMusica()
                     resultado.success(null)
                 }
                 "detenerMusicaPcm" -> {
@@ -134,32 +171,74 @@ class MainActivity : FlutterActivity() {
         return true
     }
 
-    private fun reproducirArchivo(id: String, bytes: ByteArray, ext: String) {
-        ejecutorAudio.execute {
-            try {
-                val clave = "$id.$ext"
-                val archivo = cacheArchivos.getOrPut(clave) {
-                    val f = File(cacheDir, "sonido_$clave")
-                    f.writeBytes(bytes)
-                    f
+    private fun volumenDe(valor: Any?): Float =
+        ((valor as? Number)?.toFloat() ?: 1f).coerceIn(0f, 1f)
+
+    private fun cortesDe(valor: Any?): List<String> =
+        (valor as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+
+    private fun pool(): SoundPool = poolEfectos ?: SoundPool.Builder()
+        .setMaxStreams(6)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        )
+        .build()
+        .also { nuevo ->
+            nuevo.setOnLoadCompleteListener { _, sonido, estado ->
+                val pendiente = esperandoCarga.remove(sonido)
+                if (estado == 0) {
+                    sonidosCargados.add(sonido)
+                    pendiente?.invoke()
                 }
-                val mp = MediaPlayer()
-                mp.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                mp.setDataSource(archivo.absolutePath)
-                mp.setOnCompletionListener { it.release() }
-                mp.setOnErrorListener { player, _, _ ->
-                    player.release()
-                    true
-                }
-                mp.prepare()
-                mp.start()
-            } catch (_: Throwable) {
             }
+            poolEfectos = nuevo
+        }
+
+    private fun sonidoEnPool(id: String, bytes: ByteArray, ext: String): Int {
+        val clave = "$id.$ext"
+        sonidosPool[clave]?.let { return it }
+        val archivo = cacheArchivos.getOrPut(clave) {
+            File(cacheDir, "sonido_$clave").also {
+                if (!it.exists() || it.length() != bytes.size.toLong()) it.writeBytes(bytes)
+            }
+        }
+        return pool().load(archivo.absolutePath, 1).also { sonidosPool[clave] = it }
+    }
+
+    /// Para los efectos que se nombran y que aún suenen. Así el «ding» del
+    /// acierto no se mezcla con el clic del botón que lo provocó.
+    private fun cortarEfectos(ids: Collection<String>) {
+        for (id in ids) {
+            flujosEfecto.remove(id)?.let { poolEfectos?.stop(it) }
+            pistasEfecto.remove(id)?.let {
+                try {
+                    it.pause()
+                    it.flush()
+                } catch (_: Throwable) {
+                }
+            }
+        }
+    }
+
+    private fun reproducirArchivo(
+        id: String,
+        bytes: ByteArray,
+        ext: String,
+        volumen: Float,
+        cortar: List<String>,
+    ) {
+        try {
+            val sonido = sonidoEnPool(id, bytes, ext)
+            val tocar: () -> Unit = {
+                cortarEfectos(cortar + id)
+                val flujo = pool().play(sonido, volumen, volumen, 1, 0, 1f)
+                if (flujo != 0) flujosEfecto[id] = flujo
+            }
+            if (sonido in sonidosCargados) tocar() else esperandoCarga[sonido] = tocar
+        } catch (_: Throwable) {
         }
     }
 
@@ -186,7 +265,7 @@ class MainActivity : FlutterActivity() {
                     )
                     mp.setDataSource(archivo.absolutePath)
                     mp.isLooping = true
-                    mp.setVolume(0.55f, 0.55f)
+                    mp.setVolume(0.55f * volumenMusica, 0.55f * volumenMusica)
                     mp.prepare()
                     if (musicaActiva) {
                         mp.start()
@@ -200,7 +279,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun reproducirPcm(pcm: ByteArray, sampleRate: Int) {
+    private fun reproducirPcm(
+        id: String,
+        pcm: ByteArray,
+        sampleRate: Int,
+        volumen: Float,
+        cortar: List<String>,
+    ) {
+        cortarEfectos(cortar + id)
         ejecutorAudio.execute {
             try {
                 val minBuffer = AudioTrack.getMinBufferSize(
@@ -228,10 +314,12 @@ class MainActivity : FlutterActivity() {
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
                 pista.write(datos, 0, datos.size)
-                pista.setVolume(1.0f)
+                pista.setVolume(volumen)
+                pistasEfecto[id] = pista
                 pista.play()
                 val duracionMs = (datos.size.toLong() * 500L) / sampleRate.toLong() + 80L
                 Thread.sleep(duracionMs)
+                pistasEfecto.remove(id, pista)
                 pista.stop()
                 pista.release()
             } catch (_: Throwable) {
@@ -271,7 +359,7 @@ class MainActivity : FlutterActivity() {
                         .build()
                     pista.write(pcm, 0, pcm.size)
                     pista.setLoopPoints(0, totalFrames, -1)
-                    pista.setVolume(0.65f)
+                    pista.setVolume(0.65f * volumenMusica)
                     if (musicaActiva) {
                         pista.play()
                         pistaMusica = pista
@@ -281,6 +369,15 @@ class MainActivity : FlutterActivity() {
                 } catch (_: Throwable) {
                 }
             }
+        }
+    }
+
+    @Synchronized
+    private fun aplicarVolumenMusica() {
+        try {
+            reproductorMusica?.setVolume(0.55f * volumenMusica, 0.55f * volumenMusica)
+            pistaMusica?.setVolume(0.65f * volumenMusica)
+        } catch (_: Throwable) {
         }
     }
 
@@ -342,6 +439,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         detenerMusicaPcm()
+        poolEfectos?.release()
+        poolEfectos = null
         super.onDestroy()
     }
 }

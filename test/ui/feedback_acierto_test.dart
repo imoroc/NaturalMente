@@ -22,7 +22,19 @@ class _JuegoPruebaState extends State<_JuegoPrueba>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Ejercicio')),
+    appBar: AppBar(
+      title: const Text('Ejercicio'),
+      actions: [
+        TextButton(onPressed: context.sonidoToque, child: const Text('Clic')),
+        TextButton(
+          onPressed: () {
+            context.sonidoToque();
+            mostrarAcierto();
+          },
+          child: const Text('Clic y acierto'),
+        ),
+      ],
+    ),
     body: SingleChildScrollView(
       child: Column(
         children: [
@@ -111,7 +123,8 @@ void main() {
         vibraciones.clear();
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(canalAudio, (llamada) async {
-              llamadas.add(llamada);
+              // La precarga no suena: solo cuentan las reproducciones.
+              if (llamada.method != 'precargarArchivo') llamadas.add(llamada);
               return null;
             });
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -149,7 +162,7 @@ void main() {
           'vibracion': vibracion,
         });
         final idioma = Idioma(await SharedPreferences.getInstance(), const {});
-        await tester.runAsync(idioma.prepararAciertos);
+        await tester.runAsync(idioma.prepararEfectos);
         await tester.pumpWidget(
           IdiomaScope(
             idioma: idioma,
@@ -360,6 +373,26 @@ void main() {
         await tester.pumpAndSettle();
         expect(getCheck(), findsNothing);
         expect(llamadas, hasLength(1));
+      });
+
+      testWidgets('el acierto sustituye al clic del botón que lo provocó', (
+        tester,
+      ) async {
+        await abrir(tester);
+        await tester.tap(find.text('Clic'));
+        await tester.pump();
+        expect(llamadas.single.arguments['id'], 'toque');
+        llamadas.clear();
+
+        await tester.tap(find.text('Clic y acierto'));
+        await tester.pump();
+        expect(llamadas.map((l) => l.arguments['id']), ['acierto']);
+        expect(
+          llamadas.single.arguments['cortar'],
+          containsAll(<String>['toque', 'seleccion', 'pista', 'acierto']),
+        );
+        expect(llamadas.single.arguments['cortar'], isNot(contains('celebracion')));
+        await tester.pumpAndSettle();
       });
 
       testWidgets('el trazo conserva un verde intenso sobre el círculo claro', (

@@ -218,8 +218,14 @@ class Idioma extends ChangeNotifier {
     }
   }
 
-  /// Prepara los dos efectos de feedback sin reproducirlos.
-  Future<void> prepararAciertos() => _SintetizadorMelodico.prepararAciertos();
+  /// Carga todos los efectos sin reproducirlos, para que el primero no se
+  /// retrase respecto a lo que ve el niño.
+  Future<void> prepararEfectos() => _SintetizadorMelodico.prepararEfectos();
+
+  /// Descarta el clic que el toque actual dejó pendiente. Lo llama
+  /// `FeedbackAcierto` al empezar un acierto: el «ding» llega un fotograma
+  /// después y el clic, si sonara, se pisaría con él.
+  void cancelarToquePendiente() => _secuenciaSonido++;
 
   void reproducirPista() {
     _secuenciaSonido++;
@@ -437,19 +443,50 @@ class _SintetizadorMelodico {
   static final Map<_EfectoSonoro, Uint8List> _cache = {};
   static final Map<String, (Uint8List, String)?> _cacheArchivos = {};
   static Uint8List? _cacheMusica;
-  static Future<void>? _preparacionAciertos;
+  static Future<void>? _preparacion;
 
-  static Future<void> prepararAciertos() => _preparacionAciertos ??= () async {
-    for (final efecto in const [
-      _EfectoSonoro.acierto,
-      _EfectoSonoro.celebracion,
-    ]) {
+  static Future<void> prepararEfectos() => _preparacion ??= () async {
+    for (final efecto in _EfectoSonoro.values) {
       final archivo = await _cargarArchivoPersonalizado(_candidatosEfecto(efecto));
       if (archivo == null) {
         _cache.putIfAbsent(efecto, () => _generarEfecto(efecto));
+        continue;
       }
+      await _canal
+          .invokeMethod<void>('precargarArchivo', <String, Object>{
+            'id': efecto.name,
+            'bytes': archivo.$1,
+            'ext': archivo.$2,
+          })
+          .catchError((_) {});
     }
   }();
+
+  /// Cuánto pesa cada efecto. Al empezar, un efecto corta los de menos peso
+  /// que sigan sonando y a sí mismo: el acierto corta el clic, la fanfarria
+  /// corta el acierto, y dos clics seguidos no se apilan.
+  static int _peso(_EfectoSonoro efecto) => switch (efecto) {
+    _EfectoSonoro.toque => 0,
+    _EfectoSonoro.seleccion ||
+    _EfectoSonoro.quitar ||
+    _EfectoSonoro.paso1 ||
+    _EfectoSonoro.paso2 ||
+    _EfectoSonoro.paso3 ||
+    _EfectoSonoro.paso4 ||
+    _EfectoSonoro.paso5 ||
+    _EfectoSonoro.paso6 => 1,
+    _EfectoSonoro.pista || _EfectoSonoro.descubrimiento => 2,
+    _EfectoSonoro.acierto => 3,
+    _EfectoSonoro.celebracion => 4,
+  };
+
+  static List<String> _efectosQueCorta(String nombre) {
+    final efecto = _EfectoSonoro.values.byName(nombre);
+    return [
+      for (final otro in _EfectoSonoro.values)
+        if (otro == efecto || _peso(otro) < _peso(efecto)) otro.name,
+    ];
+  }
 
   static List<String> _candidatosEfecto(_EfectoSonoro efecto) => switch (efecto) {
     _EfectoSonoro.paso1 ||
@@ -503,6 +540,7 @@ class _SintetizadorMelodico {
             'bytes': personalizado.$1,
             'ext': personalizado.$2,
             'volumen': volumenEfectos,
+            'cortar': _efectosQueCorta(efecto.name),
           })
           .catchError((_) {});
       return;
@@ -514,6 +552,7 @@ class _SintetizadorMelodico {
           'pcm': pcm,
           'sampleRate': _frecuenciaMuestreo,
           'volumen': volumenEfectos,
+          'cortar': _efectosQueCorta(efecto.name),
         })
         .catchError((_) {});
   }

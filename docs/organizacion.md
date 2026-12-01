@@ -2,34 +2,44 @@
 
 Organización para todo el proyecto.
 
-Los ficheros de dentro crecerán. La versión actual tiene tres zonas, 97 fichas, treinta actividades y progreso local. Las treinta actividades ofrecen los tres niveles. Monta el ecosistema está en La reserva y su implementación y validación se registran en `docs/plan-ecosistemas.md`.
+La versión actual tiene tres mundos, 97 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
 
 ## Carpetas
 
 ```
 naturalmente/
   lib/
-    ui/            pantallas
-    reglas/        qué respuesta vale y qué frase se devuelve. Sin widgets
-    datos/         leer content/catalog.json y guardar el progreso en el teléfono
-    idiomas/       preferencia local y traducción de textos
-    modelo/        clases: zona, ficha, juego, curso orientativo
-    main.dart      arranque
-  content/         textos. catalog.json es el que lee la app. cobertura.md es la lista de temas
+    ui/              pantallas, juegos e ilustraciones (CustomPainter)
+      explorar/      paisaje de Explorar de cada mundo
+      laboratorio/   laboratorios de cada mundo
+      aula/          Aula, juegos del profesor y ranking
+      perfiles/      «¿Quién juega?», llave mágica y candado
+    reglas/          qué respuesta vale y qué frase se devuelve. Sin widgets
+    datos/           catálogo, progreso por perfil, perfiles y Aula (repositorio y caché)
+    idiomas/         preferencia local, traducción y lectura en voz alta
+    modelo/          clases: zona, ficha, actividad, juegos de Aula
+    panel/           panel web del profesor (punto de entrada: main_panel.dart)
+    web/             audio en el navegador
+    main.dart        arranque de la app
+  content/           catalog.json (lo que lee la app), en.json (inglés), cobertura y licencias
   assets/
-    imagenes/      dibujos nuestros
-    icono/         icono de la app, cuando lo tengamos
+    cromos/          ilustraciones de los cromos
+    ilustraciones/   dibujos de los retos, por juego
+    mundos/, inicio/ dibujos de los mundos y del inicio
+    icono/           icono original (lo usan flutter_launcher_icons y tool/iconos_web.py)
+    sonidos/, fuentes/
+  supabase/          migraciones, permisos (RLS), pruebas pgTAP y script del profesor
   test/
-    reglas/        pruebas de lib/reglas
-    ui/            pruebas de pantallas
-  android/         identificador, icono, firma. No se reescribe aquí la app
-  ios/             igual, para Apple
-  web/             versión web (navegador y proyector), publicada en Cloudflare Pages
-  docs/
-    contexto.md    de qué va, la asignatura y el material de ciencias
-    organizacion.md
-    decisiones.md  decisiones de alcance, con fecha
-    juegos.md      banco de ideas de juegos por zona y nivel
+    datos/           catálogo, reglas de contenido, progreso, idiomas
+    reglas/          pruebas de lib/reglas
+    ui/              pantallas, cierres de los 30 juegos, pantallas estrechas y capturas
+    panel/           panel del profesor
+    integracion/     la app contra un Supabase local
+  tool/              iconos de la web
+  .github/workflows/ CI, publicación web, capturas de referencia y mantenimiento de Supabase
+  android/, ios/     identificador, icono, firma. No se reescribe aquí la app
+  web/               versión web (navegador y proyector), publicada en Cloudflare Pages
+  docs/              contexto, organización, decisiones, guías y planes ya hechos
 ```
 
 `lib/ui` es de David. `lib/reglas` es de Iván. `content/` es de Alfredo. `test/` es de Diego. `android/`, `ios/` y la publicación son de Alejandro. `lib/datos` y `lib/modelo` los toca quien necesite un campo nuevo, y se lo dice al dueño del contenido si cambia el JSON.
@@ -67,15 +77,13 @@ Si nos atrasamos, se mantiene el mapa, las fichas justas, el hábitat, la germin
 
 ## Versión que hay ahora
 
-Los juegos salen de `content/catalog.json`. Una pantalla compartida pinta ubicación, controles y ordenación. Herbario tiene su propia pantalla y dibujo. Lo ya hecho se guarda en el dispositivo.
+- **Inicio:** los tres mundos, Aula, el reto de hoy, el álbum y el armario de Natu. En la cabecera, la Natu del jugador (abre «¿Quién juega?»), el curso y la racha.
+- **Cada mundo:** pestaña Jugar, con sus diez juegos, y Explorar, con el paisaje vivo, el laboratorio del mundo y el resumen de cromos.
+- **Juegos:** salen de `content/catalog.json`. Una pantalla compartida (`lib/ui/juego.dart`) pinta las mecánicas de clasificar, controles y ordenar; los demás juegos tienen su propia pantalla (herbario, ecosistema, digestión, linterna…). Todos usan `FeedbackAcierto` y `FinJuego`.
+- **Progreso:** se guarda en el dispositivo para cada jugador. Con la llave mágica, también en la nube.
+- **Curso:** recomienda un nivel; todos siguen abiertos.
 
-- La reserva: se arrastra el animal a desierto, mar, polo o bosque.
-- El invernadero y el cuerpo usan esa misma pantalla, cada uno con su tipo de juego.
-- La medalla sigue ahí al cerrar y volver a abrir.
-- Herbario desmontable: Fácil con raíz, tallo y hoja; Medio con cinco partes; Difícil con cinco rótulos y preguntas de función. Se puede arrastrar o jugar mediante toques, consultar las partes y repetir.
-- Herbario guarda qué niveles se han superado; completar cualquiera marca la actividad. No cambia los requisitos de la medalla. Salir de una partida incompleta la reinicia al volver.
-
-La implementación y sus comprobaciones se describen en `docs/plan-herbario.md`. Los roles orientan las revisiones y permiten coordinarse; cualquiera puede implementar una tarea.
+Los roles orientan las revisiones y permiten coordinarse; cualquiera puede implementar una tarea.
 
 ## Idiomas
 

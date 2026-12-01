@@ -2722,7 +2722,7 @@ class _ContenidoSitio extends StatelessWidget {
                 ),
             ],
           )
-        else
+        else if (!opcionSinDibujo(opcion.id))
           SizedBox.square(
             dimension: lado,
             child: FittedBox(child: IconoSitio(id: opcion.id)),
@@ -2730,12 +2730,12 @@ class _ContenidoSitio extends StatelessWidget {
         const SizedBox(height: 6),
         Texto(
           opcion.nombre,
-          maxLines: 2,
+          maxLines: 3,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontWeight: FontWeight.w900,
-            fontSize: 16,
+            fontSize: opcionSinDibujo(opcion.id) && !elegido ? 19 : 16,
             height: 1.15,
             color: colores.contenido(const Color(0xFF1E293B)),
           ),
@@ -4144,9 +4144,11 @@ class _OrdenState extends State<_Orden> {
               : 'Explora el laboratorio arriba y ordena las etapas de la vida.');
     final finalActual = widget.preguntaFinal ?? nivelActual?.preguntaFinal;
     final idsPasosNivel = {for (final p in pasosNivel) p.id};
-    final etapaPorDefecto = pasosNivel.isNotEmpty
-        ? pasosNivel.first.id
-        : 'celulas';
+    // Al empezar se enseña la primera tarjeta barajada, no el primer paso de
+    // la historia: eso ya sería la respuesta.
+    final etapaPorDefecto = widget.pasosDisponibles.isNotEmpty
+        ? widget.pasosDisponibles.first.id
+        : (pasosNivel.isNotEmpty ? pasosNivel.first.id : 'celulas');
     final focoValido =
         (_etapaFoco != null && idsPasosNivel.contains(_etapaFoco))
         ? _etapaFoco
@@ -4896,17 +4898,17 @@ class Maceta extends StatelessWidget {
 }
 
 String? _pistaReto(String id) => switch (id) {
-  'corazon' => 'Late sin parar para impulsar la sangre',
-  'pulmones' => 'Dos esponjas rosas que toman aire',
-  'estomago' => 'Mezcla y transforma la comida',
-  'cerebro' => 'Piensa, recuerda y dirige el cuerpo',
-  'esqueleto' => 'Huesos que nos sostienen y mueven',
-  'intestinos' => 'Absorben los nutrientes y el agua',
-  'ojos' => 'Captan la luz, las formas y los colores',
-  'orejas' => 'Recogen las vibraciones y los sonidos',
-  'nariz' => 'Detecta los aromas que flotan en el aire',
-  'lengua' => 'Sus papilas distinguen los sabores',
-  'piel' => 'Nota el frío, el calor y las texturas',
+  'corazon' => 'Músculo hueco del tamaño de tu puño',
+  'pulmones' => 'Dos esponjas rosas y blanditas',
+  'estomago' => 'Una bolsa con paredes de músculo',
+  'cerebro' => 'Blando, arrugado y con dos mitades',
+  'esqueleto' => 'Más de 200 piezas duras unidas entre sí',
+  'intestinos' => 'Un tubo larguísimo y enrollado',
+  'ojos' => 'Dos, protegidos por los párpados y las pestañas',
+  'orejas' => 'Dos, a los lados de la cabeza',
+  'nariz' => 'En el centro de la cara, con dos agujeros',
+  'lengua' => 'Dentro de la boca, rosada y húmeda',
+  'piel' => 'Cubre todo el cuerpo por fuera',
   'humo' => 'Un olor fuerte avisa en la cocina',
   'piscina' => 'Notamos de golpe su temperatura al entrar',
   'timbre' => 'Un sonido avisa a toda la clase',
@@ -4922,29 +4924,18 @@ String? _pistaReto(String id) => switch (id) {
   _ => null,
 };
 
+/// Subtítulo bajo el nombre de una tarjeta de respuesta.
+///
+/// Solo se usa donde ayuda a entender la palabra sin dar la respuesta. En los
+/// juegos de clasificar, la tarjeta lleva solo el nombre del grupo: si dijera
+/// la regla («Muelas planas», «Varios tallos duros»), bastaría con buscar las
+/// mismas palabras en la pregunta.
 String? _subtituloSitio(String id) => switch (id) {
-  'cabeza' => 'Cráneo y cerebro',
-  'pecho' => 'Protegido por las costillas',
-  'barriga' => 'Estómago e intestinos',
-  'extremidades' => 'Brazos y piernas en movimiento',
-  // Costumbres y sentidos
   'me-cuida' => 'Me hace sentir bien',
   'no-me-cuida' => 'Mejor cambiarlo',
-  // Sentidos
-  'vista' => 'Ojos · Colores, formas y luz',
-  'oido' => 'Oídos · Sonidos, música y voces',
-  'olfato' => 'Nariz · Aromas y olores del aire',
-  'gusto' => 'Lengua · Sabores dulces o ácidos',
-  'tacto' => 'Piel · Frío, calor y texturas',
-  final otro when idsNuevosJuegos.contains(otro) => subtituloSitioNuevoJuego(
-    otro,
-  ),
-  final otro when idsSitiosVivo.contains(otro) => subtituloSitioVivo(otro),
-  final otro when idsSitiosPlato.contains(otro) => subtituloSitioPlato(otro),
   final otro when idsSitiosEmocion.contains(otro) => subtituloSitioEmocion(
     otro,
   ),
-  // Fin sentidos
   _ => null,
 };
 

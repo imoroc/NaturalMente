@@ -66,7 +66,7 @@ void main() {
         findsOneWidget,
       );
       await tocar(tester, 'adaptacion-incendio-sangre');
-      expect(find.textContaining('viajan por los nervios'), findsOneWidget);
+      expect(find.textContaining('viaja por los nervios'), findsOneWidget);
       await tocar(tester, 'adaptacion-incendio-nervios');
       // Tras responder la pregunta extra, avanza directamente al siguiente estímulo
       expect(find.text('Siguiente', skipOffstage: false), findsNothing);

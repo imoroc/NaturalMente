@@ -72,30 +72,30 @@ class PartidaViaje {
     if (aqui == null) return 'Alimento en el plato';
     final esFacil = nivel.id == 'facil';
     final pendiente = preguntaPendiente;
+    // Mientras falta la pregunta de la parada, solo se dice dónde está la
+    // comida: el nombre de la fase («Bolo con jugos gástricos») ya sería la
+    // respuesta.
+    if (pendiente != null && pendiente == aqui) {
+      return switch (aqui) {
+        'boca' => 'En la boca',
+        'esofago' => 'En el esófago',
+        'estomago' => 'En el estómago',
+        'intestino-delgado' => 'En el intestino delgado',
+        'intestino-grueso' => 'En el intestino grueso',
+        _ => 'En el cuerpo',
+      };
+    }
     return switch (aqui) {
       'boca' =>
         faltaMasticar
             ? (_mordiscos == 0 ? 'Alimento entero' : 'Trozos masticándose')
-            : (esFacil
-                  ? 'Comida masticada'
-                  : (pendiente == 'boca'
-                        ? 'Comida triturada con saliva'
-                        : 'Fase 1: Bolo alimenticio')),
+            : (esFacil ? 'Comida masticada' : 'Fase 1: Bolo alimenticio'),
       'esofago' => 'Fase 1: Bolo alimenticio',
       'barriga' => 'Papilla en el estómago',
-      'estomago' =>
-        pendiente == 'estomago'
-            ? 'Bolo con jugos gástricos'
-            : 'Fase 2: Quimo',
+      'estomago' => 'Fase 2: Quimo',
       'intestino' => 'Fase 3: Absorción de nutrientes',
-      'intestino-delgado' =>
-        pendiente == 'intestino-delgado'
-            ? 'Quimo en el intestino delgado'
-            : 'Fase 3: Absorción de nutrientes',
-      'intestino-grueso' =>
-        pendiente == 'intestino-grueso'
-            ? 'Restos no digeridos'
-            : 'Fase 4: Heces',
+      'intestino-delgado' => 'Fase 3: Absorción de nutrientes',
+      'intestino-grueso' => 'Fase 4: Heces',
       _ => 'Nutrientes',
     };
   }
@@ -106,19 +106,23 @@ class PartidaViaje {
     if (aqui == null) {
       return 'Trozo de manzana listo para empezar la digestión.';
     }
+    if (preguntaPendiente != null && preguntaPendiente == aqui) {
+      return 'Contesta la pregunta para descubrir qué le pasa aquí a la comida.';
+    }
+    // Sin nombrar la parada siguiente: es justo lo que se pregunta después.
     return switch (aqui) {
       'boca' =>
         faltaMasticar
             ? 'Los dientes cortan y trituran; la saliva ablanda la comida.'
             : 'Masa blanda formada al masticar y mezclar con saliva, lista para tragar.',
       'esofago' =>
-        'El bolo baja empujado desde la garganta hasta el estómago.',
+        'El bolo baja por un tubo empujado por sus músculos.',
       'barriga' =>
         'El estómago remueve y deshace la comida como una papilla.',
       'estomago' =>
         'Papilla ácida formada al mezclar el bolo con los jugos gástricos.',
       'intestino' =>
-        'En el intestino delgado se absorbe la mayoría de los nutrientes y pasan a la sangre; los restos siguen hacia el intestino grueso.',
+        'En el intestino delgado se absorbe la mayoría de los nutrientes, que pasan a la sangre.',
       'intestino-delgado' =>
         'En el intestino delgado se completa la digestión y se absorben los nutrientes. La mayoría pasa a la sangre; parte de las grasas entra primero en la linfa.',
       'intestino-grueso' =>

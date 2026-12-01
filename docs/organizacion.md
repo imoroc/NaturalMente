@@ -113,3 +113,17 @@ Los iconos de la web (`web/icons`, `web/favicon.png`) se generan desde `assets/i
 Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
 
 Los hábitats de «Cada uno a su hogar» se dibujan con código en `lib/ui/dibujos_habitats.dart`. Los dibujos que aún faltan, con el texto para generarlos y dónde van, están en [ilustraciones-pendientes.md](ilustraciones-pendientes.md). Las situaciones de «¿Cómo me siento?» usan su ilustración en cuanto aparece en `assets/ilustraciones/emociones/`.
+
+## Preguntas sin pistas
+
+Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma palabra o el mismo dibujo. Al escribir o cambiar un juego:
+
+- **Tarjetas de respuesta.** En los juegos de clasificar llevan solo el nombre del grupo, sin subtítulo con la regla ni dibujo de un ejemplo (`opcionSinDibujo` en `lib/ui/opciones_sin_dibujo.dart`). En «Los cinco sentidos», cada sentido se dibuja con lo que percibe, no con su órgano.
+- **Descriptor del reto** (la línea bajo el nombre del espécimen). Describe lo que se observa sin nombrar la categoría ni sus palabras: «Bola rojiza que engorda bajo la tierra», no «Raíz redonda y rojiza».
+- **Paneles de laboratorio y de información.** Muestran el resultado de la prueba sin decir la categoría («no tiene flores ni semillas», no «se reproduce por esporas»). Tampoco nombran la parada o el paso siguiente.
+- **Enunciados.** No contienen la respuesta («Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?» → «Toma el aire»). Un enunciado no debe adelantar la respuesta de la pregunta extra que viene después.
+- **Opción múltiple.** Los distractores son errores verosímiles que cometen los niños, no disparates, y de longitud parecida a la respuesta correcta. Cada uno explica por qué no es.
+- **Ordenar.** Nada en pantalla muestra el orden correcto: ni pestañas ordenadas, ni títulos numerados, ni el primer paso como vista inicial.
+
+`test/datos/catalogo_reglas_test.dart` comprueba lo que se puede comprobar solo: la longitud de las respuestas, que las tarjetas de clasificar no lleven dibujo y que el descriptor no repita las palabras de su respuesta.
+

@@ -42,7 +42,6 @@ flutter:
   assets:
     - content/catalog.json
     - content/en.json
-    - assets/icono/
     - assets/sonidos/
     - assets/mundos/
     - assets/cromos/

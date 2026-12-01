@@ -137,24 +137,37 @@ class ResumenCromosZona extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  for (final ficha in muestra) ...[
-                    _Miniatura(
-                      ficha: ficha,
-                      desbloqueada: conseguidas.contains(ficha),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  if (total > muestra.length)
-                    Texto(
-                      '+${total - muestra.length}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: context.coloresNaturales.contenido(_ambarTexto),
-                      ),
-                    ),
-                ],
+              // Caben las miniaturas que permita el ancho (en un móvil de
+              // 320 px, cuatro) y el resto se resume en «+N».
+              LayoutBuilder(
+                builder: (context, medidas) {
+                  final caben = ((medidas.maxWidth - 40) / 48).floor().clamp(
+                    1,
+                    muestra.length,
+                  );
+                  final vistas = muestra.take(caben).toList();
+                  return Row(
+                    children: [
+                      for (final ficha in vistas) ...[
+                        _Miniatura(
+                          ficha: ficha,
+                          desbloqueada: conseguidas.contains(ficha),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      if (total > vistas.length)
+                        Texto(
+                          '+${total - vistas.length}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            color: context.coloresNaturales.contenido(
+                              _ambarTexto,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 10),
               Texto(

@@ -279,7 +279,7 @@ void main() {
     final medio = hogar.nivelesLugar[1];
     final dificil = hogar.nivelesLugar[2];
     expect(facil.opciones.length, 4);
-    expect(facil.retos.length, 4);
+    expect(facil.retos.length, 6);
     expect(facil.preguntaAdaptacion, isFalse);
     expect(medio.opciones.length, 6);
     expect(medio.retos.length, 6);

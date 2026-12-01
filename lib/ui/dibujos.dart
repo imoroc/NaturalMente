@@ -3,6 +3,7 @@ import 'package:naturalmente/ui/atencion_paso.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:naturalmente/ui/dibujos_habitats.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 
@@ -396,11 +397,22 @@ class Criatura extends StatelessWidget {
             ),
           ],
         ),
+        // Con la ilustración en assets/ilustraciones/emociones/<id>.webp se
+        // usa sola; mientras tanto, el icono.
         child: Center(
-          child: Icon(
-            situacion.$1,
-            size: 58,
-            color: context.coloresNaturales.contenido(situacion.$2),
+          child: SizedBox.square(
+            dimension: 70,
+            child: IlustracionEstatica(
+              grupo: 'emociones',
+              id: id,
+              respaldo: Center(
+                child: Icon(
+                  situacion.$1,
+                  size: 58,
+                  color: context.coloresNaturales.contenido(situacion.$2),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -594,6 +606,7 @@ class IconoSitio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (idsHabitats.contains(id)) return EscenaHabitat(id: id);
     if (idsSitiosEmocion.contains(id)) return DibujoEmocion(id: id, tamano: 60);
     if (_zonasCuerpo.contains(id)) {
       return Container(

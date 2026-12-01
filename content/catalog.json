@@ -366,7 +366,7 @@
       ],
       "zona": "cuerpo",
       "arteCromo": true,
-      "curso": "3º-4º",
+      "curso": "1º-2º",
       "juego": "Cada pieza en su sitio",
       "titulo": "Pulmones",
       "frase": "Son dos órganos esponjosos del pecho que toman el oxígeno del aire que respiramos.",
@@ -5114,7 +5114,7 @@
           "id": "facil",
           "nombre": "Fácil",
           "curso": "1º-2º",
-          "resumen": "Tres partes del cuerpo y tres órganos principales.",
+          "resumen": "Tres partes del cuerpo y cuatro órganos principales.",
           "preguntaAdaptacion": false,
           "opciones": [
             {
@@ -5168,6 +5168,19 @@
                 "barriga": "¡Genial! El estómago está en el abdomen y se encarga de empezar a deshacer la comida.",
                 "cabeza": "En la boca masticamos la comida con los dientes, pero luego baja hasta el abdomen.",
                 "pecho": "En el pecho está el corazón. El estómago trabaja más abajo, en el abdomen."
+              }
+            },
+            {
+              "id": "pulmones",
+              "nombre": "Los pulmones",
+              "pregunta": "¿En qué parte del cuerpo están los pulmones?",
+              "respuesta": "pecho",
+              "pista": "Cuando respiras hondo, notas cómo se hincha tu pecho.",
+              "curiosidad": "Al inspirar, el pecho se ensancha porque los pulmones se llenan de aire como dos globos suaves.",
+              "frases": {
+                "pecho": "¡Eso es! Los pulmones están en el pecho, junto al corazón.",
+                "cabeza": "El aire entra por la nariz, pero baja hasta los pulmones, en el pecho.",
+                "barriga": "En el abdomen se deshace la comida. Los pulmones están más arriba, en el pecho."
               }
             }
           ]
@@ -9244,6 +9257,45 @@
                 "cabeza": "En la cabeza están el cerebro y la boca, pero la comida se digiere en la barriga.",
                 "extremidades": "Los brazos y las piernas no digieren: la comida se digiere en la barriga."
               }
+            },
+            {
+              "id": "dormir-diez-horas",
+              "nombre": "Dormir bien",
+              "pregunta": "Por la noche duermes muchas horas. ¿Qué parte del cuerpo descansa y guarda lo que has aprendido?",
+              "respuesta": "cabeza",
+              "pista": "Lo que piensas y lo que recuerdas está dentro de tu cabeza.",
+              "curiosidad": "Mientras duermes, el cerebro guarda lo que has aprendido durante el día.",
+              "frases": {
+                "cabeza": "¡Eso es! Al dormir descansa el cerebro, que está en la cabeza.",
+                "barriga": "La barriga también descansa, pero lo que aprendes lo guarda el cerebro, en la cabeza.",
+                "extremidades": "Los brazos y las piernas descansan, pero lo que aprendes lo guarda el cerebro, en la cabeza."
+              }
+            },
+            {
+              "id": "desayuno-completo",
+              "nombre": "Desayunar bien",
+              "pregunta": "Por la mañana desayunas leche, pan y fruta. ¿En qué parte del cuerpo se deshace la comida?",
+              "respuesta": "barriga",
+              "pista": "La comida baja hasta el estómago, que está dentro de la barriga.",
+              "curiosidad": "Un buen desayuno te da energía para jugar y aprender toda la mañana.",
+              "frases": {
+                "barriga": "¡Muy bien! El estómago, en la barriga, deshace el desayuno.",
+                "cabeza": "La comida entra por la boca, pero se deshace más abajo, en la barriga.",
+                "extremidades": "Los brazos y las piernas usan la energía, pero la comida se deshace en la barriga."
+              }
+            },
+            {
+              "id": "calentar-deporte",
+              "nombre": "Calentar antes de jugar",
+              "pregunta": "Antes de jugar al fútbol mueves los brazos y las piernas despacio. ¿Qué partes del cuerpo preparas?",
+              "respuesta": "extremidades",
+              "pista": "Los brazos y las piernas son las extremidades.",
+              "curiosidad": "Al calentar, los músculos se preparan y es más difícil hacerse daño.",
+              "frases": {
+                "extremidades": "¡Eso es! Calientas las extremidades: los brazos y las piernas.",
+                "cabeza": "La cabeza también juega, pero al calentar mueves los brazos y las piernas.",
+                "barriga": "La barriga no corre ni chuta: al calentar mueves los brazos y las piernas."
+              }
             }
           ]
         },
@@ -9638,6 +9690,19 @@
                 "respira-aire": "La lombriz no tiene pulmones. Respira a través de la piel.",
                 "respira-agua": "No vive bajo el agua ni tiene branquias. Respira por la piel húmeda."
               }
+            },
+            {
+              "id": "pulpo-roca",
+              "nombre": "Pulpo",
+              "pregunta": "El pulpo vive entre las rocas del fondo del mar. ¿Cómo respira?",
+              "respuesta": "respira-agua",
+              "pista": "Nunca sale a la superficie: toma el oxígeno que hay en el agua.",
+              "curiosidad": "El pulpo tiene tres corazones y la sangre azul.",
+              "frases": {
+                "respira-agua": "¡Eso es! El pulpo toma el oxígeno del agua con sus branquias.",
+                "respira-aire": "El pulpo no sube a respirar como el delfín: usa branquias dentro del agua.",
+                "respira-piel": "Su piel es blanda, pero respira con las branquias que tiene dentro del cuerpo."
+              }
             }
           ]
         },
@@ -9854,6 +9919,32 @@
                 "proceso-savia-elaborada": "¡Eso es! La planta reparte el alimento para que crezca entera.",
                 "proceso-savia-bruta": "El agua sube de la raíz a las hojas, pero esto es otro viaje: el del alimento.",
                 "proceso-fotosintesis": "Fabricar el alimento ocurre en las hojas. Aquí el alimento ya se está repartiendo."
+              }
+            },
+            {
+              "id": "ascenso-tallo",
+              "nombre": "El tallo",
+              "pregunta": "El tallo es como una pajita que sube el agua desde la raíz. ¿Qué trabajo hace?",
+              "respuesta": "proceso-savia-bruta",
+              "pista": "Piensa en lo que viaja hacia arriba: el agua y las sales de la tierra.",
+              "curiosidad": "Si pones una flor blanca en agua con colorante, sus pétalos se tiñen porque el tallo sube el agua.",
+              "frases": {
+                "proceso-savia-bruta": "¡Eso es! El tallo sube el agua y las sales hasta las hojas.",
+                "proceso-fotosintesis": "El alimento se fabrica en las hojas verdes. El tallo sube el agua.",
+                "proceso-savia-elaborada": "Aquí el agua viaja hacia arriba, desde la raíz: el tallo sube el agua y las sales."
+              }
+            },
+            {
+              "id": "clorofila-sol",
+              "nombre": "Hojas verdes",
+              "pregunta": "Las hojas verdes usan la luz del sol, el agua y el aire. ¿Qué trabajo hacen?",
+              "respuesta": "proceso-fotosintesis",
+              "pista": "Con la luz del sol, la planta prepara su propia comida.",
+              "curiosidad": "Las hojas son verdes por la clorofila, que atrapa la luz del sol.",
+              "frases": {
+                "proceso-fotosintesis": "¡Muy bien! Las hojas fabrican el alimento de la planta con la luz del sol.",
+                "proceso-savia-bruta": "El agua y las sales suben por la raíz y el tallo. Las hojas fabrican el alimento.",
+                "proceso-savia-elaborada": "El alimento se reparte después, pero antes las hojas tienen que fabricarlo."
               }
             }
           ]
@@ -10173,6 +10264,19 @@
                 "trabajo-sangre": "El estómago no mueve la sangre: trabaja con la comida.",
                 "trabajo-aire": "El aire va a los pulmones. El estómago trabaja con la comida."
               }
+            },
+            {
+              "id": "intestinos",
+              "nombre": "Intestinos",
+              "pregunta": "Después del estómago, la comida pasa por un tubo muy largo. ¿Cuál es su trabajo?",
+              "respuesta": "trabajo-comida",
+              "pista": "En ese tubo se aprovecha lo bueno de lo que comes.",
+              "curiosidad": "Los intestinos van enrollados dentro de la barriga porque son muy largos.",
+              "frases": {
+                "trabajo-comida": "¡Muy bien! Los intestinos aprovechan lo bueno de la comida.",
+                "trabajo-sangre": "La sangre la empuja el corazón. Los intestinos aprovechan la comida.",
+                "trabajo-aire": "El aire va a los pulmones. Los intestinos aprovechan la comida."
+              }
             }
           ]
         },
@@ -10255,6 +10359,20 @@
                 "trabajo-sangre": "El corazón mueve la sangre, pero el aire entra en los pulmones.",
                 "trabajo-comida": "El aire no va al estómago: va a los pulmones.",
                 "trabajo-ordenes": "El cerebro manda las órdenes, pero el aire entra en los pulmones."
+              }
+            },
+            {
+              "id": "estomago",
+              "nombre": "Estómago",
+              "pregunta": "Al tragar, la comida llega a una bolsa con músculos que la amasa. ¿Qué trabajo hace?",
+              "respuesta": "trabajo-comida",
+              "pista": "Sus jugos y sus músculos convierten la comida en una papilla.",
+              "curiosidad": "El estómago se estira como un globo cuando comes mucho.",
+              "frases": {
+                "trabajo-comida": "¡Eso es! El estómago amasa la comida y la deshace con sus jugos.",
+                "trabajo-sangre": "La sangre la empuja el corazón. El estómago trabaja con la comida.",
+                "trabajo-aire": "El aire va a los pulmones. El estómago trabaja con la comida.",
+                "trabajo-ordenes": "Las órdenes las manda el cerebro. El estómago trabaja con la comida."
               }
             }
           ]

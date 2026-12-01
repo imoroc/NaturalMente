@@ -386,11 +386,11 @@ void main() {
     await progreso.marcarNivelLugar(piezas, 'facil');
     expect(progreso.fichaDesbloqueada('corazon'), isTrue);
     expect(progreso.fichaDesbloqueada('cerebro'), isTrue);
-    expect(progreso.fichaDesbloqueada('pulmones'), isFalse);
+    expect(progreso.fichaDesbloqueada('pulmones'), isTrue);
+    expect(progreso.fichaDesbloqueada('esqueleto'), isFalse);
     expect(progreso.fichaDesbloqueada('intestinos'), isFalse);
 
     await progreso.marcarNivelLugar(piezas, 'medio');
-    expect(progreso.fichaDesbloqueada('pulmones'), isTrue);
     expect(progreso.fichaDesbloqueada('esqueleto'), isTrue);
     expect(progreso.fichaDesbloqueada('intestinos'), isFalse);
 

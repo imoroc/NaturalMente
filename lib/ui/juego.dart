@@ -4920,7 +4920,26 @@ String _explicacionPasoVida(String pasoId, String? nivelId) {
   };
 }
 
+/// Fondo y borde de las tarjetas de respiración, órganos y savia, que antes
+/// usaban todas el mismo beige.
+const _coloresSitioTrabajo = <String, (Color, Color)>{
+  'respira-aire': (Color(0xFFE0F2FE), Color(0xFF38BDF8)),
+  'respira-agua': (Color(0xFFDBEAFE), Color(0xFF3B82F6)),
+  'respira-piel': (Color(0xFFDCFCE7), Color(0xFF22C55E)),
+  'trabajo-sangre': (Color(0xFFFFE4E6), Color(0xFFFB7185)),
+  'trabajo-aire': (Color(0xFFE0F2FE), Color(0xFF38BDF8)),
+  'trabajo-comida': (Color(0xFFFEF3C7), Color(0xFFF59E0B)),
+  'trabajo-ordenes': (Color(0xFFF3E8FF), Color(0xFFC084FC)),
+  'parte-raiz': (Color(0xFFFFEDD5), Color(0xFFD97706)),
+  'parte-tallo': (Color(0xFFDCFCE7), Color(0xFF22C55E)),
+  'parte-hoja': (Color(0xFFECFCCB), Color(0xFF65A30D)),
+  'tubo-xilema': (Color(0xFFE0F2FE), Color(0xFF0EA5E9)),
+  'tubo-floema': (Color(0xFFFEF3C7), Color(0xFFF59E0B)),
+  'poro-estomas': (Color(0xFFF1F5F9), Color(0xFF94A3B8)),
+};
+
 Color _colorSitio(String id) {
+  if (_coloresSitioTrabajo[id] case (final fondo, _)) return fondo;
   switch (id) {
     case 'desierto':
       return const Color(0xFFFFF3C4);
@@ -4973,6 +4992,7 @@ Color _colorSitio(String id) {
 }
 
 Color _bordeSitio(String id) {
+  if (_coloresSitioTrabajo[id] case (_, final borde)) return borde;
   switch (id) {
     case 'desierto':
       return const Color(0xFFF59E0B);

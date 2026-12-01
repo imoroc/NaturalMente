@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:naturalmente/ui/tema.dart';
 
@@ -12,6 +13,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/accion_natu.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
+import 'package:naturalmente/ui/sobre_cromos.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
 
@@ -476,10 +478,18 @@ PageRoute<void> _rutaCromo(BuildContext context, Widget pagina) {
   );
 }
 
-Future<void> abrirCelebracionCromos(BuildContext context, List<Ficha> fichas) {
-  context.sonidoToque();
+Future<void> abrirCelebracionCromos(
+  BuildContext context,
+  List<Ficha> fichas, {
+  bool conSobre = false,
+}) {
+  if (fichas.isEmpty) return Future.value();
+  if (!conSobre) context.sonidoToque();
   return Navigator.of(context).push(
-    _rutaCromo(context, _CelebracionCromos(fichas: List.unmodifiable(fichas))),
+    _rutaCromo(
+      context,
+      _CelebracionCromos(fichas: List.unmodifiable(fichas), conSobre: conSobre),
+    ),
   );
 }
 
@@ -624,12 +634,16 @@ class _PantallaAlbum extends StatelessWidget {
     required this.titulo,
     required this.construir,
     this.anchoMaximo = 560,
+    this.pie,
+    this.centrarContenido = false,
     super.key,
   });
 
   final String titulo;
   final Widget Function(BoxConstraints medidas) construir;
   final double anchoMaximo;
+  final Widget? pie;
+  final bool centrarContenido;
 
   @override
   Widget build(BuildContext context) {
@@ -654,16 +668,29 @@ class _PantallaAlbum extends StatelessWidget {
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, medidas) {
+                      const margen = EdgeInsets.fromLTRB(12, 4, 12, 20);
+                      final contenido = construir(medidas);
                       return SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+                        padding: margen,
                         child: DefaultTextStyle.merge(
                           style: const TextStyle(fontFamily: 'NunitoInicio'),
-                          child: construir(medidas),
+                          child: centrarContenido
+                              ? ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: math.max(
+                                      0,
+                                      medidas.maxHeight - margen.vertical,
+                                    ),
+                                  ),
+                                  child: Center(child: contenido),
+                                )
+                              : contenido,
                         ),
                       );
                     },
                   ),
                 ),
+                ?pie,
               ],
             ),
           ),
@@ -709,137 +736,362 @@ class _EtiquetaAcabado extends StatelessWidget {
 }
 
 class _CelebracionCromos extends StatefulWidget {
-  const _CelebracionCromos({required this.fichas});
+  const _CelebracionCromos({required this.fichas, required this.conSobre});
+
   final List<Ficha> fichas;
+  final bool conSobre;
 
   @override
   State<_CelebracionCromos> createState() => _CelebracionCromosState();
 }
 
-class _CelebracionCromosState extends State<_CelebracionCromos> {
-  int _indice = 0;
+class _CelebracionCromosState extends State<_CelebracionCromos>
+    with TickerProviderStateMixin {
+  late final _entrada = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+  late final _rasgado = AnimationController(vsync: this, upperBound: 2);
+  late final _revelacion = AnimationController(vsync: this, value: 1);
+  late final _desplazamiento = AnimationController(
+    vsync: this,
+    lowerBound: -1,
+    value: 0,
+  );
 
-  void _mover(int cantidad) {
-    context.sonidoToque();
-    setState(() => _indice += cantidad);
+  late bool _abierto = !widget.conSobre;
+  bool _animando = false;
+  bool _desdeSobre = false;
+  int _direccion = 1;
+  int _indice = 0;
+  int _ultimoRevelado = 0;
+
+  bool get _reducido => MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_reducido || !widget.conSobre) {
+      _entrada.value = 1;
+    } else if (_entrada.value == 0 && !_entrada.isAnimating) {
+      _entrada.animateTo(1, curve: Curves.easeOutCubic);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    _entrada.dispose();
+    _rasgado.dispose();
+    _revelacion.dispose();
+    _desplazamiento.dispose();
+    super.dispose();
+  }
+
+  void _avanzarRasgado(double delta) {
+    if (_animando || delta <= 0) return;
+    _rasgado.value = math.min(1, _rasgado.value + delta);
+    if (_rasgado.value == 1) _abrir();
+  }
+
+  Future<void> _abrir() async {
+    if (_abierto || _animando) return;
+    final reducido = _reducido;
+    context.sonidoToque();
+    setState(() => _animando = true);
+    if (!reducido) {
+      if (_rasgado.value < 1) {
+        await _rasgado.animateTo(
+          1,
+          duration: Duration(
+            milliseconds: (360 * (1 - _rasgado.value)).round(),
+          ),
+          curve: Curves.easeOutCubic,
+        );
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      }
+      // La boca queda libre antes de que la tira termine de caer.
+      await _rasgado.animateTo(
+        1.36,
+        duration: const Duration(milliseconds: 108),
+      );
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    }
+    setState(() {
+      _abierto = true;
+      _desdeSobre = true;
+      _revelacion.value = reducido ? 1 : 0;
+    });
+    if (reducido) {
+      _rasgado.value = 2;
+      await _mostrarCarta(true);
+      return;
+    }
+    await Future.wait<void>([
+      _rasgado.animateTo(2, duration: const Duration(milliseconds: 192)),
+      _mostrarCarta(false),
+    ]);
+  }
+
+  Future<void> _mostrarCarta(bool reducido) async {
+    if (!reducido) {
+      final duracion = _desdeSobre ? 650 : 250;
+      await _revelacion.animateTo(
+        1,
+        duration: Duration(milliseconds: duracion),
+      );
+      if (!mounted) return;
+    }
+    setState(() => _animando = false);
+  }
+
+  bool _hayCarta(int paso) =>
+      _indice + paso >= 0 && _indice + paso < widget.fichas.length;
+
+  Future<void> _mover(int paso) async {
+    if (_animando || !_hayCarta(paso)) return;
+    final direccion = paso.sign;
+    final reducido = _reducido;
+    context.sonidoToque();
+    setState(() => _animando = true);
+    if (!reducido) {
+      await _desplazamiento.animateTo(
+        -direccion.toDouble(),
+        duration: const Duration(milliseconds: 175),
+        curve: Curves.easeInCubic,
+      );
+      if (!mounted) return;
+    }
+    _desplazamiento.value = 0;
+    setState(() {
+      _indice += paso;
+      _direccion = direccion;
+      _desdeSobre = widget.conSobre && _indice > _ultimoRevelado;
+      _ultimoRevelado = math.max(_ultimoRevelado, _indice);
+      _revelacion.value = reducido ? 1 : 0;
+    });
+    await _mostrarCarta(reducido);
+  }
+
+  void _centrarCarta() {
+    if (_animando) return;
+    _desplazamiento.animateTo(
+      0,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _salir() {
+    context.sonidoToque();
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, medidas) => _construirCelebracion(context, medidas),
+  );
+
+  Widget _construirCelebracion(BuildContext context, BoxConstraints pantalla) {
     final ficha = widget.fichas[_indice];
     final total = widget.fichas.length;
-    final zona = Alcance.of(context).catalogo.zonas
-        .where((z) => z.id == ficha.zona)
-        .firstOrNull;
-    final reducido = MediaQuery.disableAnimationsOf(context);
+    final quedanCromos = widget.conSobre && _ultimoRevelado < total - 1;
+    final zonas = Alcance.of(context).catalogo.zonas;
+    final zona = zonas.where((z) => z.id == ficha.zona).firstOrNull;
+    final zonaPaquete = widget.fichas.first.zona;
     final rotuloExterior = RotuloExteriorCromo.necesario(context);
-    final titulo = Semantics(
-      header: true,
-      child: Texto(
-        '¡Nuevo cromo!',
-        textAlign: TextAlign.center,
-        style: _tituloAlbum(
-          context,
-          26,
-        ).copyWith(color: rotuloExterior ? null : const Color(0xFF34421E)),
-      ),
+    final altoPantalla =
+        pantalla.maxHeight - MediaQuery.paddingOf(context).vertical;
+    final controlesEnContenido = altoPantalla < 480;
+    final abrir = FilledButton(
+      key: const Key('abrir-sobre-cromos'),
+      onPressed: _animando ? null : _abrir,
+      child: const Texto('Abrir paquete'),
     );
+    final indicacion = _reducido
+        ? null
+        : const Texto('Desliza para rasgar', textAlign: TextAlign.center);
     return _PantallaAlbum(
       titulo: 'Mis cromos',
       anchoMaximo: 480,
+      centrarContenido: true,
       key: const Key('celebracion-cromos'),
-      construir: (medidas) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ArteCromo('natu-victoria', alto: 74),
-          if (rotuloExterior)
-            Padding(padding: const EdgeInsets.only(bottom: 16), child: titulo)
-          else
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Image.asset(
-                  'assets/cromos/banda.webp',
-                  height: 64,
-                  width: 260,
-                  fit: BoxFit.fill,
-                  excludeFromSemantics: true,
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(36, 8, 36, 24),
-                  child: titulo,
-                ),
-              ],
-            ),
-          Center(
-            child: SizedBox(
-              width: _anchoCarta(medidas),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: reducido ? 1 : .91, end: 1),
-                curve: Curves.easeOutCubic,
-                duration: Duration(milliseconds: reducido ? 0 : 260),
-                builder: (_, escala, child) =>
-                    Transform.scale(scale: escala, child: child),
-                child: CromoColeccionable(
-                  ficha: ficha,
-                  conseguida: true,
-                  mundo: zona?.nombre,
-                ),
+      pie: _abierto
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!controlesEnContenido) ...[?indicacion, abrir],
+                  TextButton(
+                    key: const Key('omitir-sobre-cromos'),
+                    onPressed: _salir,
+                    child: const Texto('Omitir apertura'),
+                  ),
+                ],
               ),
             ),
+      construir: (medidas) {
+        final ancho = math.min(
+          _anchoCarta(medidas.copyWith(maxHeight: altoPantalla)),
+          math.max(120.0, altoPantalla * .38),
+        );
+        final titulo = Semantics(
+          header: true,
+          child: Texto(
+            !_abierto && total > 1 ? '¡Nuevos cromos!' : '¡Nuevo cromo!',
+            textAlign: TextAlign.center,
+            style: _tituloAlbum(context, 26),
           ),
-          if (rotuloExterior)
-            RotuloExteriorCromo(
-              titulo: ficha.titulo,
-              mundo: zona?.nombre,
-              datos: ficha.resumenCromo,
-              color: context.coloresNaturales.tinta,
-            ),
-          if (total > 1)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  key: const Key('cromo-nuevo-anterior'),
-                  tooltip: context.tr('Cromo anterior'),
-                  onPressed: _indice > 0 ? () => _mover(-1) : null,
-                  icon: const Icon(Icons.chevron_left_rounded),
-                ),
-                Flexible(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Texto(
-                      'Cromo ${_indice + 1} de $total',
-                      textAlign: TextAlign.center,
+        );
+        final puedeRasgar = !_abierto && !_animando && !_reducido;
+        final puedeDeslizar = _abierto && total > 1 && !_animando;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            titulo,
+            if (!_abierto && controlesEnContenido) ...[?indicacion, abrir],
+            GestureDetector(
+              key: const Key('escena-sobre-cromos'),
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onHorizontalDragUpdate: puedeDeslizar
+                  ? (detalle) {
+                      _desplazamiento.stop();
+                      final siguiente =
+                          _desplazamiento.value +
+                          detalle.delta.dx / (ancho * 1.65);
+                      final paso = siguiente < 0 ? 1 : -1;
+                      _desplazamiento.value = _hayCarta(paso)
+                          ? siguiente
+                          : siguiente.clamp(-.06, .06);
+                    }
+                  : null,
+              onHorizontalDragCancel: puedeDeslizar ? _centrarCarta : null,
+              onHorizontalDragEnd: puedeDeslizar
+                  ? (detalle) {
+                      final recorrido = _desplazamiento.value;
+                      final velocidad = detalle.primaryVelocity ?? 0;
+                      final paso = (recorrido == 0 ? velocidad : recorrido) < 0
+                          ? 1
+                          : -1;
+                      if (_hayCarta(paso) &&
+                          (recorrido.abs() >= .16 || velocidad.abs() >= 500)) {
+                        _mover(paso);
+                      } else {
+                        _centrarCarta();
+                      }
+                    }
+                  : null,
+              child: ExcludeSemantics(
+                excluding: _animando || !_abierto,
+                child: EscenaSobreCromos(
+                  anchoCarta: ancho,
+                  entrada: _entrada,
+                  rasgado: _rasgado,
+                  revelacion: _revelacion,
+                  desplazamiento: _desplazamiento,
+                  conSobre: widget.conSobre,
+                  abierto: _abierto,
+                  primeraSalida: _indice == 0 && _desdeSobre,
+                  desdeSobre: _desdeSobre,
+                  direccion: _direccion,
+                  zona: zonaPaquete,
+                  nombreZona: zonas
+                      .where((z) => z.id == zonaPaquete)
+                      .firstOrNull
+                      ?.nombre,
+                  onRasgar: puedeRasgar ? _avanzarRasgado : null,
+                  carta: Semantics(
+                    liveRegion: total == 1 && _abierto && !_animando,
+                    child: CromoColeccionable(
+                      key: ValueKey(ficha.id),
+                      ficha: ficha,
+                      conseguida: true,
+                      mundo: zona?.nombre,
                     ),
                   ),
                 ),
-                IconButton(
-                  key: const Key('cromo-nuevo-siguiente'),
-                  tooltip: context.tr('Siguiente cromo'),
-                  onPressed: _indice + 1 < total ? () => _mover(1) : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ),
+            if (_abierto) ...[
+              if (rotuloExterior)
+                RotuloExteriorCromo(
+                  titulo: ficha.titulo,
+                  mundo: zona?.nombre,
+                  datos: ficha.resumenCromo,
+                  color: context.coloresNaturales.tinta,
                 ),
-              ],
-            ),
-          const SizedBox(height: 14),
-          if (zona != null)
-            AccionNatu(
-              key: const Key('celebracion-abrir-album'),
-              onTap: () {
-                context.sonidoToque();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        CromosZonaPage(zona: zona, destacado: ficha.id),
-                  ),
-                );
-              },
-              arte: 'libro-abierto',
-              titulo: 'Ver en mi álbum',
-            ),
-        ],
-      ),
+              if (total > 1)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      key: const Key('cromo-nuevo-anterior'),
+                      tooltip: context.tr('Cromo anterior'),
+                      onPressed: !_animando && _hayCarta(-1)
+                          ? () => _mover(-1)
+                          : null,
+                      icon: const Icon(Icons.chevron_left_rounded),
+                    ),
+                    Flexible(
+                      child: Semantics(
+                        liveRegion: !_animando,
+                        label: _animando ? null : context.tr(ficha.titulo),
+                        child: Texto(
+                          'Cromo ${_indice + 1} de $total',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('cromo-nuevo-siguiente'),
+                      tooltip: context.tr('Siguiente cromo'),
+                      onPressed: !_animando && _hayCarta(1)
+                          ? () => _mover(1)
+                          : null,
+                      icon: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 8),
+              if (quedanCromos)
+                AccionNatu(
+                  key: const Key('celebracion-sacar-cromo'),
+                  onTap: _animando
+                      ? null
+                      : () => _mover(_ultimoRevelado + 1 - _indice),
+                  icono: Icons.style_rounded,
+                  titulo: 'Sacar otro cromo',
+                )
+              else if (zona != null && _animando)
+                const SizedBox(height: 62)
+              else if (zona != null)
+                AccionNatu(
+                  key: const Key('celebracion-abrir-album'),
+                  onTap: () {
+                    context.sonidoToque();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            CromosZonaPage(zona: zona, destacado: ficha.id),
+                      ),
+                    );
+                  },
+                  arte: 'libro-abierto',
+                  titulo: 'Ver en mi álbum',
+                ),
+              TextButton(
+                key: const Key('celebracion-continuar'),
+                onPressed: _salir,
+                child: const Texto('Continuar'),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

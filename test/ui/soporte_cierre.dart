@@ -12,8 +12,16 @@ Future<void> seguirExplorando(WidgetTester tester) async {
     await tester.pump(AnimacionAcierto.duracionFinal);
     await tester.pumpAndSettle();
   }
+  await omitirSobreSiAparece(tester);
   final cerrar = find.byKey(const Key('fin-seguir'));
   if (cerrar.evaluate().isEmpty) return;
   await tester.tap(cerrar);
+  await tester.pumpAndSettle();
+}
+
+Future<void> omitirSobreSiAparece(WidgetTester tester) async {
+  final omitir = find.byKey(const Key('omitir-sobre-cromos'));
+  if (omitir.evaluate().isEmpty) return;
+  await tester.tap(omitir);
   await tester.pumpAndSettle();
 }

@@ -21,6 +21,7 @@ void registrarAudioWeb() {
 class _AudioWeb {
   web.AudioContext? _contexto;
   final Map<String, web.AudioBuffer> _decodificados = {};
+  final Map<String, web.AudioBufferSourceNode> _sonando = {};
   web.AudioBufferSourceNode? _musica;
   web.GainNode? _gananciaMusica;
   double _volumenMusica = 1;
@@ -31,14 +32,16 @@ class _AudioWeb {
     try {
       final args = (llamada.arguments as Map?)?.cast<String, Object?>() ?? const {};
       switch (llamada.method) {
+        case 'precargarArchivo':
+          await _archivo(args['id']! as String, args['bytes']! as Uint8List);
         case 'reproducirArchivo':
           final buffer = await _archivo(args['id']! as String, args['bytes']! as Uint8List);
-          _sonar(buffer, volumen: _volumen(args));
+          _sonar(args, buffer);
         case 'reproducirPcm':
           final clave = 'pcm-${args['id']}';
           final buffer = _decodificados[clave] ??=
               _pcm(args['pcm']! as Uint8List, args['sampleRate']! as int);
-          _sonar(buffer, volumen: _volumen(args));
+          _sonar(args, buffer);
         case 'iniciarMusicaArchivo':
           final buffer = await _archivo('musica', args['bytes']! as Uint8List);
           _volumenMusica = _volumen(args);
@@ -85,15 +88,24 @@ class _AudioWeb {
     return buffer;
   }
 
-  void _sonar(web.AudioBuffer buffer, {required double volumen}) {
+  /// Como en Android: antes de sonar, para los efectos de `cortar` que sigan
+  /// sonando, para que el acierto no se mezcle con el clic que lo provocó.
+  void _sonar(Map<String, Object?> args, web.AudioBuffer buffer) {
     final ctx = _ctx;
     if (ctx.state == 'suspended') ctx.resume();
+    final id = args['id'] as String? ?? 'efecto';
+    for (final otro in [...?(args['cortar'] as List?)?.cast<String>(), id]) {
+      try {
+        _sonando.remove(otro)?.stop();
+      } catch (_) {}
+    }
     final fuente = ctx.createBufferSource()..buffer = buffer;
-    final ganancia = ctx.createGain()..gain.value = volumen;
+    final ganancia = ctx.createGain()..gain.value = _volumen(args);
     fuente
       ..connect(ganancia)
       ..start();
     ganancia.connect(ctx.destination);
+    _sonando[id] = fuente;
   }
 
   void _iniciarMusica(web.AudioBuffer buffer) {

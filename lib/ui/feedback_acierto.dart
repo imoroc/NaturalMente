@@ -317,7 +317,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Carga el audio antes de la respuesta para evitar la espera del primer uso.
-    IdiomaScope.of(context)?.prepararAciertos();
+    IdiomaScope.of(context)?.prepararEfectos();
   }
 
   void mostrarAcierto({bool finalDeNivel = false, VoidCallback? alTerminar}) {
@@ -337,6 +337,8 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
       _guardarDeNuevo = null;
     }
     final idioma = IdiomaScope.of(context);
+    // El botón que dio la respuesta ya pidió su clic; el acierto lo sustituye.
+    idioma?.cancelarToquePendiente();
     late final OverlayEntry entrada;
     entrada = OverlayEntry(
       builder: (_) {

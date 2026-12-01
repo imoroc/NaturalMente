@@ -7,7 +7,6 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/zona.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/aula/aula_page.dart';
-import 'package:naturalmente/ui/aula/ilustracion_aula.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:naturalmente/ui/perfiles/quien_juega.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
@@ -237,7 +236,11 @@ class MapaPage extends StatelessWidget {
                           onTap: () => abrir(const AulaPage()),
                           child: Row(
                             children: [
-                              const IlustracionAula(),
+                              const _IlustracionInicio(
+                                'aula',
+                                ancho: 76,
+                                alto: 54,
+                              ),
                               const SizedBox(width: 12),
                               const Expanded(
                                 child: _TextoAcceso(

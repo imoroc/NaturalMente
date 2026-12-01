@@ -149,13 +149,13 @@ Android tiene un canal nativo de vibración y el permiso `VIBRATE`; los demás c
 6. Salir o reiniciar durante una celebración no deja overlays, relojes o pantallas pendientes.
 7. Las opciones funcionan con texto ampliado, pantalla pequeña u horizontal, español e inglés, movimiento reducido y los ajustes independientes de audio/vibración.
 
-Extiende [`test/ui/cierres_juegos_test.dart`](../test/ui/cierres_juegos_test.dart) con el recorrido del nuevo juego y de todos sus niveles. Ese archivo recorre las actividades del catálogo; si incorporas una mecánica nueva, añade su caso al ayudante `_jugar`.
+Extiende [`test/ui/cierres_juegos_test.dart`](../test/ui/cierres_juegos_test.dart) con el recorrido del nuevo juego y de todos sus niveles. Ese archivo recorre las actividades del catálogo con `jugarNivel`, de [`test/soporte/recorrido_juegos.dart`](../test/soporte/recorrido_juegos.dart); si incorporas una mecánica nueva, añade allí su caso. El mismo recorrido lo usa [`sin_pistas_test.dart`](../test/ui/sin_pistas_test.dart) para buscar pistas en las respuestas.
 
 Las pruebas del componente están en [`feedback_acierto_test.dart`](../test/ui/feedback_acierto_test.dart) y [`fin_juego_test.dart`](../test/ui/fin_juego_test.dart). Para las pruebas del contenido que continúan tras una victoria, [`soporte_cierre.dart`](../test/ui/soporte_cierre.dart) permite elegir seguir explorando; no lo uses para ocultar las comprobaciones específicas del cierre.
 
 ```bash
 dart analyze --fatal-infos
-flutter test test/ui/feedback_acierto_test.dart test/ui/fin_juego_test.dart test/ui/cierres_juegos_test.dart
+flutter test test/ui/feedback_acierto_test.dart test/ui/fin_juego_test.dart test/ui/cierres_juegos_test.dart test/ui/sin_pistas_test.dart
 flutter test
 ```
 

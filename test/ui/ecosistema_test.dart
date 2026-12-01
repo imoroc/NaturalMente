@@ -199,6 +199,7 @@ void main() {
       await tocar(t, 'eco-restaurar');
       await tocar(t, 'eco-respuesta-menos-presas');
       await tocar(t, 'eco-restaurar');
+      await omitirSobreSiAparece(t);
       await t.ensureVisible(find.text('Game summary'));
       await t.pumpAndSettle();
       await t.tap(find.text('Game summary'));

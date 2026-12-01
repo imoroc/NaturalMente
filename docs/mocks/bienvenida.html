@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienvenida de NaturalMente</title>
+<style>
+@font-face {
+  font-family: NunitoInicio;
+  src: url("../../assets/fuentes/Nunito-900.ttf") format("truetype");
+  font-weight: 900;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.35 system-ui, sans-serif; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #2F78B7; outline-offset: 3px; }
+.pantalla {
+  --fondo: #faf5ec;
+  --tinta: #1d3528;
+  --tenue: #344e41;
+  --verde: #1b8045;
+  --borde: #d6cfc0;
+  width: min(100%, 390px);
+  min-height: 700px;
+  margin: 0 auto;
+  padding: 14px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--tinta);
+  border-radius: 24px;
+}
+.cabecera {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: 64px 1fr 64px;
+  min-height: 48px;
+}
+.accion {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--tenue);
+  font-weight: 700;
+  font-size: .875rem;
+  border-radius: 24px;
+}
+.atras { justify-self: start; font-size: 1.4rem; }
+.saltar { justify-self: end; }
+.progreso { display: flex; gap: 6px; align-items: center; }
+.progreso span {
+  width: 8px;
+  height: 8px;
+  border-radius: 9px;
+  background: var(--borde);
+}
+.progreso [data-actual] { width: 23px; background: var(--verde); }
+.paso { flex: 1; align-content: center; padding: 19px 0 24px; }
+h1, h2, .curso strong, .principal {
+  font-family: NunitoInicio, system-ui, sans-serif;
+  font-weight: 900;
+}
+h1 { margin: 0; font-size: 1.94rem; line-height: 1.08; letter-spacing: -.025em; }
+h2 { margin: 0; font-size: 1.15rem; line-height: 1.1; }
+p { margin: 0; color: var(--tenue); }
+.entrada { margin-bottom: 20px; }
+.entrada p { margin-top: 9px; }
+.paisaje {
+  border: 1px solid #d5dfbf;
+  border-radius: 20px;
+  background: #eaf0d8;
+  padding: 14px 0 0;
+  margin: 0 0 18px;
+  overflow: hidden;
+}
+.paisaje img { display: block; width: 100%; }
+.mundos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mundo {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  border: 1px solid var(--tono);
+  border-radius: 16px;
+  background: var(--suave);
+  padding: 9px 3px 8px;
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 750;
+}
+.mundo img { width: 49px; height: 40px; object-fit: contain; }
+.ayuda-mapa { margin-top: 13px; font-size: .875rem; }
+.reserva { --tono: #b6d59e; --suave: #eaf0d8; }
+.invernadero { --tono: #e9bd7a; --suave: #ffedd4; }
+.cuerpo { --tono: #a4d5e7; --suave: #e3f1fb; }
+.recompensa {
+  display: grid;
+  grid-template-columns: minmax(70px, 36%) 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 128px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--tono);
+  border-radius: 20px;
+  background: var(--suave);
+}
+.recompensa img { width: 100%; }
+.recompensa p { margin-top: 5px; font-size: .875rem; }
+.entrada-curso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28%;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.entrada-curso img { width: 100%; }
+.entrada-curso p { margin-top: 9px; }
+.cursos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.curso {
+  --tono-curso: #f59e0b;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 69px;
+  padding: 8px 3px;
+  color: var(--tinta);
+  background: #fffdf7;
+  border: 2px solid var(--tono-curso);
+  border-radius: 15px;
+}
+.curso:nth-child(-n + 2) { --tono-curso: #16a34a; }
+.curso:nth-child(n + 5) { --tono-curso: #e11d48; }
+.curso strong { color: var(--tono-curso); font-size: 1.5rem; line-height: 1; }
+.curso span { color: var(--tenue); font-size: .69rem; }
+.curso[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tono-curso) 16%, var(--fondo));
+  box-shadow: inset 0 0 0 1px var(--tono-curso);
+}
+.curso[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: .65rem;
+  line-height: 15px;
+  color: white;
+  background: var(--tono-curso);
+}
+.recomendacion {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #eaf0d8;
+  color: var(--tinta);
+  font-size: .8125rem;
+  min-height: 56px;
+}
+.ajustes { margin-top: 7px; font-size: .75rem; }
+.principal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  width: 100%;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--verde);
+  color: white;
+  font-size: 1rem;
+  box-shadow: 0 4px #136238;
+  transition: transform 105ms ease-out, box-shadow 105ms ease-out;
+}
+.principal:enabled:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 #136238;
+  transition-duration: 55ms;
+}
+.principal:disabled {
+  background: #fffdf7;
+  color: #536056;
+  box-shadow: 0 4px var(--borde);
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .principal { transition: none; }
+  .principal:enabled:active { transform: none; box-shadow: 0 4px #136238; }
+}
+.flecha { font: 1.2rem/1 system-ui, sans-serif; }
+.mapa h1 { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<main class="pantalla" aria-label="Prototipo de bienvenida de NaturalMente">
+  <header class="cabecera">
+    <button class="accion atras" type="button" aria-label="Atrás">‹</button>
+    <div class="progreso" role="img" aria-label="Paso 1 de 3">
+      <span></span><span></span><span></span>
+    </div>
+    <button class="accion saltar" type="button">Saltar</button>
+  </header>
+  <section class="paso" aria-labelledby="hola">
+    <div class="entrada">
+      <h1 id="hola">¡Hola! Soy Natu</h1>
+      <p>Vamos a explorar la naturaleza, el cuerpo humano y los animales jugando.</p>
+    </div>
+    <figure class="paisaje">
+      <img src="../../assets/mundos/paisaje-reserva.webp" alt="">
+    </figure>
+    <div class="mundos">
+      <div class="mundo reserva">
+        <img src="../../assets/inicio/animales.webp" alt="">La reserva
+      </div>
+      <div class="mundo invernadero">
+        <img src="../../assets/inicio/plantas.webp" alt="">El invernadero
+      </div>
+      <div class="mundo cuerpo">
+        <img src="../../assets/inicio/cuerpo.webp" alt="">Cuerpo humano
+      </div>
+    </div>
+    <p class="ayuda-mapa">Toca un mundo del mapa para ver sus juegos.</p>
+  </section>
+  <section class="paso" aria-labelledby="premios" hidden>
+    <div class="entrada">
+      <h1 id="premios">Gana cromos y semillas</h1>
+    </div>
+    <div class="recompensa reserva">
+      <img src="../../assets/inicio/cromos.webp" alt="">
+      <div><h2>Mis cromos</h2><p>Cada nivel que superas te da cromos para tu álbum.</p></div>
+    </div>
+    <div class="recompensa invernadero">
+      <img src="../../assets/inicio/armario.webp" alt="">
+      <div><h2>Vestir a Natu</h2><p>Con las semillas puedes vestir a Natu en su armario.</p></div>
+    </div>
+  </section>
+  <section class="paso" aria-labelledby="pregunta" hidden>
+    <div class="entrada-curso">
+      <div>
+        <h1 id="pregunta">¿En qué curso estás?</h1>
+        <p>Así te recomiendo el nivel de cada juego.</p>
+      </div>
+      <img src="../../assets/cromos/natu-victoria.webp" alt="">
+    </div>
+    <div class="cursos" aria-label="Curso de primaria" role="group">
+      <button class="curso" type="button" aria-pressed="false"><strong>1º</strong><span>de primaria</span></button>
+      <button class="curso" type="button" aria-pressed="false"><strong>2º</strong><span>de primaria</span></button>
+      <button class="curso" type="button" aria-pressed="false"><strong>3º</strong><span>de primaria</span></button>
+      <button class="curso" type="button" aria-pressed="false"><strong>4º</strong><span>de primaria</span></button>
+      <button class="curso" type="button" aria-pressed="false"><strong>5º</strong><span>de primaria</span></button>
+      <button class="curso" type="button" aria-pressed="false"><strong>6º</strong><span>de primaria</span></button>
+    </div>
+    <p class="recomendacion" role="status">Puedes jugar todos los niveles.</p>
+    <p class="ajustes">Podrás cambiarlo en Ajustes de Natu.</p>
+  </section>
+  <section class="paso mapa" aria-labelledby="mapa" hidden>
+    <h1 id="mapa">NaturalMente</h1>
+    <figure class="paisaje">
+      <img src="../../assets/mundos/paisaje-reserva.webp" alt="">
+    </figure>
+    <p>Ya puedes explorar el mapa.</p>
+  </section>
+  <footer>
+    <button class="principal" type="button">
+      <span class="etiqueta">Siguiente</span><span class="flecha" aria-hidden="true">→</span>
+    </button>
+  </footer>
+</main>
+<script>
+const pasos = [...document.querySelectorAll('.paso')];
+const puntos = [...document.querySelectorAll('.progreso span')];
+const cursos = [...document.querySelectorAll('.curso')];
+const cabecera = document.querySelector('.cabecera');
+const progreso = document.querySelector('.progreso');
+const atras = document.querySelector('.atras');
+const saltar = document.querySelector('.saltar');
+const principal = document.querySelector('.principal');
+const etiqueta = document.querySelector('.etiqueta');
+const flecha = document.querySelector('.flecha');
+const recomendacion = document.querySelector('.recomendacion');
+let paso = 0;
+let curso = null;
+
+function mostrar({ enfocar = true } = {}) {
+  pasos.forEach((seccion, indice) => { seccion.hidden = indice !== paso; });
+  puntos.forEach((punto, indice) => punto.toggleAttribute('data-actual', indice === paso));
+  progreso.setAttribute('aria-label', `Paso ${paso + 1} de 3`);
+  cabecera.style.visibility = paso === 3 ? 'hidden' : '';
+  atras.style.visibility = paso === 0 || paso === 3 ? 'hidden' : '';
+  principal.disabled = paso === 2 && curso === null;
+  etiqueta.textContent = ['Siguiente', 'Siguiente', '¡A jugar!', 'Volver a ver la bienvenida'][paso];
+  flecha.textContent = ['→', '→', '▶', '↺'][paso];
+  cursos.forEach((boton, indice) => boton.setAttribute('aria-pressed', String(indice === curso)));
+  if (enfocar) {
+    const titulo = pasos[paso].querySelector('h1');
+    titulo.tabIndex = -1;
+    titulo.focus();
+  }
+}
+
+atras.addEventListener('click', () => { paso -= 1; mostrar(); });
+saltar.addEventListener('click', () => { paso = 3; mostrar(); });
+principal.addEventListener('click', () => {
+  if (paso === 3) {
+    curso = null;
+    recomendacion.textContent = 'Puedes jugar todos los niveles.';
+  }
+  paso = (paso + 1) % pasos.length;
+  mostrar();
+});
+cursos.forEach((boton, indice) => boton.addEventListener('click', () => {
+  curso = indice;
+  const nivel = ['Fácil', 'Medio', 'Difícil'][Math.floor(indice / 2)];
+  recomendacion.textContent = `Te recomendaremos el nivel ${nivel}. Puedes jugar todos.`;
+  mostrar({ enfocar: false });
+}));
+mostrar({ enfocar: false });
+</script>
+</body>
+</html>

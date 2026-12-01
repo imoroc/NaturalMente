@@ -190,13 +190,14 @@ void main() {
       'Saltar',
       '¡A jugar!',
       '¡Hola! Soy Natu',
-      'Vamos a explorar la naturaleza y tu cuerpo jugando.',
+      'Vamos a explorar la naturaleza, el cuerpo humano y los animales jugando.',
       'Toca un mundo del mapa para ver sus juegos.',
       'Gana cromos y semillas',
       'Cada nivel que superas te da cromos para tu álbum.',
       'Con las semillas puedes vestir a Natu en su armario.',
       '¿En qué curso estás?',
       'Así te recomiendo el nivel de cada juego.',
+      'Puedes jugar todos los niveles.',
       'Podrás cambiarlo en Ajustes de Natu.',
     ];
     for (final texto in textos) {

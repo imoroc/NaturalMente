@@ -1,7 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
-import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/boton_con_relieve.dart';
 import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -56,11 +58,14 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
   }
 
   /// Guarda el curso (si hay) y que ya ha visto la bienvenida; luego abre el
-  /// mapa. Si no se puede guardar, entra igual y avisa la próxima vez.
+  /// mapa. Si falla el guardado del curso, permite reintentar.
   Future<void> _terminar({required bool saltar}) async {
     if (_saliendo) return;
     final progreso = Alcance.of(context).progreso;
-    setState(() => _saliendo = true);
+    setState(() {
+      _saliendo = true;
+      _error = false;
+    });
     context.sonidoToque();
     var guardado = true;
     final curso = _curso;
@@ -91,9 +96,11 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     final ultima = _pagina == _paginas - 1;
+    final habilitado = !_saliendo && (!ultima || _curso != null);
+    final esquema = Theme.of(context).colorScheme;
     return Scaffold(
       key: const Key('bienvenida'),
-      backgroundColor: colores.fondo,
+      backgroundColor: colores.oscuro ? colores.fondo : const Color(0xFFFAF5EC),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -101,27 +108,41 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: Row(
                     children: [
-                      if (_pagina > 0)
-                        IconButton(
-                          key: const Key('bienvenida-atras'),
-                          tooltip: context.tr('Atrás'),
-                          onPressed: () => _irA(_pagina - 1),
-                          icon: const Icon(Icons.arrow_back_rounded),
-                        )
-                      else
-                        const SizedBox(width: 48),
-                      const Spacer(),
-                      TextButton(
-                        key: const Key('bienvenida-saltar'),
-                        onPressed: _saliendo
-                            ? null
-                            : () => _terminar(saltar: true),
-                        child: const Texto(
-                          'Saltar',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _pagina == 0
+                              ? const SizedBox(height: 48)
+                              : IconButton(
+                                  key: const Key('bienvenida-atras'),
+                                  tooltip: context.tr('Atrás'),
+                                  onPressed: _saliendo
+                                      ? null
+                                      : () => _irA(_pagina - 1),
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                ),
+                        ),
+                      ),
+                      _Puntos(actual: _pagina, total: _paginas),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            key: const Key('bienvenida-saltar'),
+                            onPressed: _saliendo
+                                ? null
+                                : () => _terminar(saltar: true),
+                            child: Texto(
+                              'Saltar',
+                              style: TextStyle(
+                                color: _saliendo ? null : colores.tenue,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -130,30 +151,13 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
                 Expanded(
                   child: PageView(
                     controller: _controlador,
+                    physics: _saliendo
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
                     onPageChanged: (p) => setState(() => _pagina = p),
                     children: [
-                      const _PaginaBienvenida(
-                        gesto: 'hola',
-                        titulo: '¡Hola! Soy Natu',
-                        frase: 'Vamos a explorar la naturaleza y tu cuerpo jugando.',
-                        dibujos: [
-                          InsigniaIlustradaZona(id: 'reserva', tamano: 64),
-                          InsigniaIlustradaZona(id: 'invernadero', tamano: 64),
-                          InsigniaIlustradaZona(id: 'cuerpo', tamano: 64),
-                        ],
-                        explicacion:
-                            'Toca un mundo del mapa para ver sus juegos.',
-                      ),
-                      const _PaginaBienvenida(
-                        gesto: 'feliz',
-                        titulo: 'Gana cromos y semillas',
-                        frase: 'Cada nivel que superas te da cromos para tu álbum.',
-                        dibujos: [
-                          InsigniaIlustradaZona(id: 'album', tamano: 64),
-                          IconoSemilla(tamano: 56),
-                        ],
-                        explicacion: 'Con las semillas puedes vestir a Natu en su armario.',
-                      ),
+                      const _PaginaMundos(),
+                      const _PaginaRecompensas(),
                       _PaginaCurso(
                         curso: _curso,
                         onElegir: _saliendo ? null : _elegirCurso,
@@ -161,7 +165,7 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
                     ],
                   ),
                 ),
-                if (_error)
+                if (_error && ultima)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                     child: Semantics(
@@ -174,34 +178,54 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
                       ),
                     ),
                   ),
-                _Puntos(actual: _pagina, total: _paginas),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      key: const Key('bienvenida-siguiente'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(54),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
+                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
+                  child: BotonConRelieve(
+                    key: const Key('bienvenida-siguiente'),
+                    fondo: habilitado ? esquema.primary : colores.tarjeta,
+                    borde: habilitado ? esquema.primary : colores.contorno,
+                    sombra: habilitado
+                        ? colores.sombra(const Color(0xFF136238))
+                        : colores.contorno,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    onTap: !habilitado
+                        ? null
+                        : ultima
+                        ? () => _terminar(saltar: false)
+                        : () => _irA(_pagina + 1),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 28),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Texto(
+                              ultima ? '¡A jugar!' : 'Siguiente',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: habilitado
+                                    ? esquema.onPrimary
+                                    : colores.tenue,
+                                fontFamily: 'NunitoInicio',
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            ultima
+                                ? Icons.play_arrow_rounded
+                                : Icons.arrow_forward_rounded,
+                            color: habilitado
+                                ? esquema.onPrimary
+                                : colores.tenue,
+                          ),
+                        ],
                       ),
-                      onPressed: _saliendo || (ultima && _curso == null)
-                          ? null
-                          : ultima
-                          ? () => _terminar(saltar: false)
-                          : () => _irA(_pagina + 1),
-                      icon: Icon(
-                        ultima
-                            ? Icons.play_arrow_rounded
-                            : Icons.arrow_forward_rounded,
-                      ),
-                      label: Texto(ultima ? '¡A jugar!' : 'Siguiente'),
                     ),
                   ),
                 ),
@@ -214,73 +238,269 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
   }
 }
 
-class _PaginaBienvenida extends StatelessWidget {
-  const _PaginaBienvenida({
-    required this.gesto,
-    required this.titulo,
-    required this.frase,
-    required this.dibujos,
-    required this.explicacion,
-  });
+/// Centra el contenido mientras cabe y permite recorrerlo en pantallas bajas.
+class _ContenidoPaso extends StatelessWidget {
+  const _ContenidoPaso({required this.hijos});
 
-  final String gesto;
+  final List<Widget> hijos;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, espacio) => SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: math.max(0, espacio.maxHeight - 28),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: hijos,
+        ),
+      ),
+    ),
+  );
+}
+
+class _TituloPaso extends StatelessWidget {
+  const _TituloPaso(this.titulo);
+
   final String titulo;
-  final String frase;
-  final List<Widget> dibujos;
-  final String explicacion;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Texto(
+      titulo,
+      style: TextStyle(
+        color: context.coloresNaturales.tinta,
+        fontFamily: 'NunitoInicio',
+        fontSize: 31,
+        fontWeight: FontWeight.w900,
+        height: 1.08,
+        letterSpacing: -.5,
+      ),
+    ),
+  );
+}
+
+class _PaginaMundos extends StatelessWidget {
+  const _PaginaMundos();
 
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-      child: Column(
-        children: [
-          DibujoMascota(gesto: gesto, tamano: 150),
-          const SizedBox(height: 20),
-          Semantics(
-            header: true,
-            child: Texto(
-              titulo,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colores.tinta,
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                height: 1.15,
+    return _ContenidoPaso(
+      hijos: [
+        const _TituloPaso('¡Hola! Soy Natu'),
+        const SizedBox(height: 9),
+        const Texto(
+          'Vamos a explorar la naturaleza, el cuerpo humano y los animales jugando.',
+        ),
+        const SizedBox(height: 20),
+        Container(
+          decoration: BoxDecoration(
+            color: colores.superficie(const Color(0xFFEAF0D8)),
+            border: Border.all(color: colores.borde(const Color(0xFFD5DFBF))),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.only(top: 14),
+          child: AspectRatio(
+            aspectRatio: 832 / 237,
+            child: Image.asset(
+              'assets/mundos/paisaje-reserva.webp',
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        const _Mundos(),
+        const SizedBox(height: 13),
+        const Texto('Toca un mundo del mapa para ver sus juegos.'),
+      ],
+    );
+  }
+}
+
+class _Mundos extends StatelessWidget {
+  const _Mundos();
+
+  @override
+  Widget build(BuildContext context) {
+    const mundos = [
+      ('La reserva', 'animales', _PaletaBienvenida.reserva),
+      ('El invernadero', 'plantas', _PaletaBienvenida.invernadero),
+      ('Cuerpo humano', 'cuerpo', _PaletaBienvenida.cuerpo),
+    ];
+    final colores = context.coloresNaturales;
+    final tarjetas = [
+      for (final (nombre, dibujo, paleta) in mundos)
+        _TarjetaIlustrada(
+          paleta: paleta,
+          radio: 16,
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 9),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _DibujoInicio(dibujo, alto: 40),
+              const SizedBox(height: 5),
+              Texto(
+                nombre,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colores.tinta,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 10),
-          Texto(
-            frase,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: colores.tenue, fontSize: 17, height: 1.3),
-          ),
-          const SizedBox(height: 26),
-          ExcludeSemantics(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
-              children: dibujos,
-            ),
-          ),
-          const SizedBox(height: 22),
-          Texto(
-            explicacion,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colores.tinta,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              height: 1.3,
+        ),
+    ];
+    if (MediaQuery.textScalerOf(context).scale(12) > 18) {
+      return Column(
+        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: tarjetas,
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final tarjeta in tarjetas) Expanded(child: tarjeta)],
+      ),
+    );
+  }
+}
+
+class _PaginaRecompensas extends StatelessWidget {
+  const _PaginaRecompensas();
+
+  @override
+  Widget build(BuildContext context) => const _ContenidoPaso(
+    hijos: [
+      _TituloPaso('Gana cromos y semillas'),
+      SizedBox(height: 20),
+      _Recompensa(
+        titulo: 'Mis cromos',
+        texto: 'Cada nivel que superas te da cromos para tu álbum.',
+        dibujo: 'cromos',
+        paleta: _PaletaBienvenida.reserva,
+      ),
+      SizedBox(height: 12),
+      _Recompensa(
+        titulo: 'Vestir a Natu',
+        texto: 'Con las semillas puedes vestir a Natu en su armario.',
+        dibujo: 'armario',
+        paleta: _PaletaBienvenida.invernadero,
+      ),
+    ],
+  );
+}
+
+class _Recompensa extends StatelessWidget {
+  const _Recompensa({
+    required this.titulo,
+    required this.texto,
+    required this.dibujo,
+    required this.paleta,
+  });
+
+  final String titulo;
+  final String texto;
+  final String dibujo;
+  final _PaletaBienvenida paleta;
+
+  @override
+  Widget build(BuildContext context) => _TarjetaIlustrada(
+    paleta: paleta,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 100),
+      child: Row(
+        children: [
+          Expanded(flex: 4, child: _DibujoInicio(dibujo, alto: 94)),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 7,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Texto(
+                  titulo,
+                  style: TextStyle(
+                    color: context.coloresNaturales.tinta,
+                    fontFamily: 'NunitoInicio',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    height: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Texto(texto),
+              ],
             ),
           ),
         ],
       ),
+    ),
+  );
+}
+
+enum _PaletaBienvenida {
+  reserva(Color(0xFFEAF0D8), Color(0xFFB6D59E)),
+  invernadero(Color(0xFFFFEDD4), Color(0xFFE9BD7A)),
+  cuerpo(Color(0xFFE3F1FB), Color(0xFFA4D5E7));
+
+  const _PaletaBienvenida(this.fondo, this.borde);
+
+  final Color fondo;
+  final Color borde;
+}
+
+class _TarjetaIlustrada extends StatelessWidget {
+  const _TarjetaIlustrada({
+    required this.paleta,
+    required this.child,
+    this.radio = 20,
+    this.padding = const EdgeInsets.all(14),
+  });
+
+  final _PaletaBienvenida paleta;
+  final Widget child;
+  final double radio;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: colores.superficie(paleta.fondo),
+        borderRadius: BorderRadius.circular(radio),
+        border: Border.all(color: colores.borde(paleta.borde)),
+      ),
+      child: child,
     );
   }
+}
+
+class _DibujoInicio extends StatelessWidget {
+  const _DibujoInicio(this.nombre, {required this.alto});
+
+  final String nombre;
+  final double alto;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/inicio/$nombre.webp',
+    height: alto,
+    fit: BoxFit.contain,
+    excludeFromSemantics: true,
+  );
 }
 
 class _PaginaCurso extends StatelessWidget {
@@ -292,69 +512,80 @@ class _PaginaCurso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      child: Column(
-        children: [
-          DibujoMascota(
-            gesto: curso == null ? 'pensando' : 'feliz',
-            tamano: 110,
-          ),
-          const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            child: Texto(
-              '¿En qué curso estás?',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colores.tinta,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
+    return _ContenidoPaso(
+      hijos: [
+        Row(
+          children: [
+            const Expanded(
+              flex: 5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _TituloPaso('¿En qué curso estás?'),
+                  SizedBox(height: 9),
+                  Texto('Así te recomiendo el nivel de cada juego.'),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Texto(
-            'Así te recomiendo el nivel de cada juego.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: colores.tenue, fontSize: 16, height: 1.3),
-          ),
-          const SizedBox(height: 18),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.15,
-            children: [
-              for (var c = 1; c <= 6; c++)
-                _BotonCurso(
-                  curso: c,
-                  seleccionado: curso == c,
-                  onTap: onElegir == null ? null : () => onElegir!(c),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Texto(
-            textoCursoRecomendado(curso),
-            key: const Key('bienvenida-recomendacion'),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colores.tinta,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: Image.asset(
+                'assets/cromos/natu-victoria.webp',
+                height: 94,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, espacio) {
+            final textoGrande = MediaQuery.textScalerOf(context).scale(12) > 18;
+            final columnas = textoGrande ? 2 : 3;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var c = 1; c <= 6; c++)
+                  SizedBox(
+                    width: (espacio.maxWidth - 8 * (columnas - 1)) / columnas,
+                    child: _BotonCurso(
+                      curso: c,
+                      seleccionado: curso == c,
+                      onTap: onElegir == null ? null : () => onElegir!(c),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          liveRegion: true,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: curso == null ? colores.tarjeta : colores.fondoAcierto,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Texto(
+              curso == null
+                  ? 'Puedes jugar todos los niveles.'
+                  : textoCursoRecomendado(curso),
+              key: const Key('bienvenida-recomendacion'),
+              style: TextStyle(color: colores.tinta, fontSize: 14),
             ),
           ),
-          const SizedBox(height: 4),
-          Texto(
-            'Podrás cambiarlo en Ajustes de Natu.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: colores.tenue, fontSize: 13),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 7),
+        const Texto(
+          'Podrás cambiarlo en Ajustes de Natu.',
+          style: TextStyle(fontSize: 13),
+        ),
+      ],
     );
   }
 }
@@ -370,38 +601,45 @@ class _BotonCurso extends StatelessWidget {
   final bool seleccionado;
   final VoidCallback? onTap;
 
-  // Mismos colores de los niveles: verde fácil, ámbar medio, rojo difícil.
-  Color get _color => switch (curso) {
-    1 || 2 => const Color(0xFF16A34A),
-    3 || 4 => const Color(0xFFF59E0B),
-    _ => const Color(0xFFE11D48),
-  };
-
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    final color = colores.borde(_color);
+    final tono = switch (curso) {
+      1 || 2 => const Color(0xFF16A34A),
+      3 || 4 => const Color(0xFFF59E0B),
+      _ => const Color(0xFFE11D48),
+    };
+    final color = colores.borde(tono);
+    final radio = BorderRadius.circular(15);
     return Semantics(
       button: true,
+      enabled: onTap != null,
       selected: seleccionado,
       inMutuallyExclusiveGroup: true,
       label: context.tr('$cursoº de primaria'),
       child: Material(
         color: seleccionado
-            ? colores.superficie(_color.withValues(alpha: .16))
+            ? colores.superficie(tono.withValues(alpha: .16))
             : colores.tarjeta,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: color, width: seleccionado ? 3.5 : 2),
+          borderRadius: radio,
+          side: BorderSide(color: color, width: seleccionado ? 3 : 2),
         ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: Key('bienvenida-curso-$curso'),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: radio,
           onTap: onTap,
           child: ExcludeSemantics(
             child: Stack(
               children: [
-                Center(
+                Container(
+                  alignment: Alignment.center,
+                  constraints: const BoxConstraints(minHeight: 70),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 8,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -409,30 +647,28 @@ class _BotonCurso extends StatelessWidget {
                         '$cursoº',
                         style: TextStyle(
                           color: color,
-                          fontSize: 30,
+                          fontFamily: 'NunitoInicio',
+                          fontSize: 25,
                           fontWeight: FontWeight.w900,
                           height: 1,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Texto(
+                      const Texto(
                         'de primaria',
-                        style: TextStyle(
-                          color: colores.tenue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12),
                       ),
                     ],
                   ),
                 ),
                 if (seleccionado)
-                  Positioned(
-                    top: 6,
-                    right: 6,
+                  PositionedDirectional(
+                    top: 5,
+                    end: 5,
                     child: Icon(
                       Icons.check_circle_rounded,
-                      size: 20,
+                      size: 16,
                       color: color,
                     ),
                   ),

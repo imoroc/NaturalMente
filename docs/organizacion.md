@@ -128,7 +128,7 @@ Los widgets se importan de `package:material_ui/material_ui.dart` (y de `package
 
 Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
 
-Los hábitats de «Cada uno a su hogar» se dibujan con código en `lib/ui/dibujos_habitats.dart`. Los dibujos que aún faltan, con el texto para generarlos y dónde van, están en [ilustraciones-pendientes.md](ilustraciones-pendientes.md). Las situaciones de «¿Cómo me siento?» usan su ilustración en cuanto aparece en `assets/ilustraciones/emociones/`.
+Los hábitats de «Cada uno a su hogar» y las situaciones de «¿Cómo me siento?» cargan sus WebP desde `assets/ilustraciones/habitats/` y `assets/ilustraciones/emociones/`. Los criterios de estilo y formatos están en la [guía de ilustraciones](ilustraciones-pendientes.md).
 
 ## Preguntas sin pistas
 

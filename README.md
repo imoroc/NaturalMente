@@ -161,7 +161,7 @@ flowchart TD
 - **[`docs/decisiones.md`](docs/decisiones.md)**: registro fechado de decisiones de alcance. Si algo choca con otro documento, manda este.
 - **[`docs/feedback-y-cierre.md`](docs/feedback-y-cierre.md)**: cómo integra cada juego el check de acierto y la pantalla final (obligatorio).
 - **[`docs/aula.md`](docs/aula.md)**: Aula, panel del profesor, perfiles, llave mágica, sincronización y versión web.
-- **[`docs/ilustraciones-pendientes.md`](docs/ilustraciones-pendientes.md)**: dibujos que faltan, con el estilo y qué dibujar en cada uno.
+- **[`docs/ilustraciones-pendientes.md`](docs/ilustraciones-pendientes.md)**: estilo, formatos y referencias de las ilustraciones de los juegos.
 - **[`docs/juegos.md`](docs/juegos.md)**: banco de ideas de juegos por mundo y ciclo (lo que hay ahora está en la tabla de arriba).
 - **`docs/plan-*.md`**: planes y registros de comprobación de cada mejora ya hecha (herbario, ecosistemas, apariencia, Aula…). Se conservan como historia.
 

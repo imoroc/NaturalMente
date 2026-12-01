@@ -1,6 +1,6 @@
-# Ilustraciones pendientes
+# Ilustraciones de los juegos
 
-Estos dibujos se pintan ahora con código o con un icono. Si se generan con la misma herramienta que el resto, la app gana mucho. Cada sección dice dónde va el fichero y qué pasa al añadirlo.
+Las 12 ilustraciones de cromos y las 14 situaciones de «¿Cómo me siento?» de esta lista ya están en la app. También tienen WebP los seis hábitats de «Cada uno a su hogar» y las cuatro portadas que se habían compuesto con dibujos de Flutter. La lista conserva las referencias para futuras ilustraciones.
 
 ## Estilo común
 
@@ -15,7 +15,7 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 ## 1. Cromos (12)
 
 - **Dónde:** `assets/cromos/<id>.webp`.
-- **Para que se usen:** añadir el id a `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`. Pásame los ficheros y lo hago yo.
+- **Para añadir otro cromo:** registrar el id en `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`.
 
 | id | Juego | Qué dibujar |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 ## 2. Situaciones de «¿Cómo me siento?» (14)
 
 - **Dónde:** `assets/ilustraciones/emociones/<id>.webp`.
-- **Para que se usen:** nada más. El juego las usa solas en cuanto existen y, mientras tanto, enseña el icono. Para estas, el formato es cuadrado y de 400 × 400 px.
+- **Formato:** WebP cuadrado de 400 × 400 px. El juego recurre al icono durante la carga o si falta el recurso.
 - **Cuidado:** la cara del niño no debe dar la respuesta. Que se entienda la situación y que sea el niño quien piense cómo se siente.
 
 | id | Qué dibujar |
@@ -54,3 +54,11 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 | `leer-en-voz-alta` | Un niño de pie en clase leyendo un libro y compañeros sentados mirándole. |
 | `balon-quitado` | Un balón en manos de un niño que se aleja y otra niña que lo señala. |
 | `ruidos-noche` | Una tienda de campaña de noche, con una linterna dentro y sombras de ramas fuera. |
+
+## 3. Hábitats de «Cada uno a su hogar» (6)
+
+Las tarjetas cargan el desierto, el mar, el polo, el bosque, la selva y el río desde `assets/ilustraciones/habitats/`. Los paisajes llenan el recuadro y representan el entorno sin dibujar a los animales que hay que colocar.
+
+## 4. Portadas de juegos recientes (4)
+
+Las portadas de Carrera de relevos, Linterna y microscopio, La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

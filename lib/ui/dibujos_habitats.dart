@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 /// Hábitats de «Cada uno a su hogar» que tienen escena propia.
 const idsHabitats = {'desierto', 'mar', 'polo', 'bosque', 'selva', 'rio'};
@@ -23,7 +24,11 @@ class EscenaHabitat extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(tamano * .24),
-        child: CustomPaint(painter: _PintorHabitat(id)),
+        child: IlustracionEstatica(
+          grupo: 'habitats',
+          id: id,
+          respaldo: CustomPaint(painter: _PintorHabitat(id)),
+        ),
       ),
     ),
   );

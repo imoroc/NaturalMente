@@ -822,13 +822,16 @@ class _PeliculaPageState extends State<PeliculaPage>
                   ),
                 ),
                 const SizedBox(width: 4),
-                Texto(
-                  'Y vuelta a empezar',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: context.coloresNaturales.contenido(
-                      const Color(0xFF15803D),
+                Flexible(
+                  child: Texto(
+                    'Y vuelta a empezar',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                      color: context.coloresNaturales.contenido(
+                        const Color(0xFF15803D),
+                      ),
                     ),
                   ),
                 ),

@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
+import 'package:naturalmente/ui/opciones_sin_dibujo.dart';
 
 /// Reglas de contenido que se comprueban al escribir el catálogo, para que un
 /// nivel mal hecho falle en el CI y no al jugar.
@@ -87,6 +90,102 @@ void main() {
           contains('«${ficha.juego}»'),
           reason: ficha.id,
         );
+      }
+    });
+  });
+
+  group('sin pistas en las respuestas', () {
+    final crudo = jsonDecode(File('content/catalog.json').readAsStringSync());
+
+    // Todas las preguntas de elegir una respuesta, estén donde estén.
+    final preguntas = <Map<String, dynamic>>[];
+    void recorrer(Object? o) {
+      if (o is Map<String, dynamic>) {
+        final opciones = o['opciones'];
+        if (opciones is List &&
+            opciones.isNotEmpty &&
+            opciones.first is Map &&
+            o['respuesta'] is String &&
+            (o.containsKey('enunciado') || o.containsKey('pregunta'))) {
+          preguntas.add(o);
+        }
+        o.values.forEach(recorrer);
+      } else if (o is List) {
+        o.forEach(recorrer);
+      }
+    }
+
+    recorrer(crudo['actividades']);
+
+    test('la respuesta correcta no destaca por ser mucho más larga', () {
+      expect(preguntas.length, greaterThan(100));
+      for (final p in preguntas) {
+        final opciones = (p['opciones'] as List).cast<Map<String, dynamic>>();
+        final correcta = opciones
+            .firstWhere((o) => o['id'] == p['respuesta'])['nombre'] as String;
+        final otras = [
+          for (final o in opciones)
+            if (o['id'] != p['respuesta']) (o['nombre'] as String).length,
+        ];
+        if (correcta.length <= 25 || otras.isEmpty) continue;
+        final mayor = otras.reduce((a, b) => a > b ? a : b);
+        expect(
+          correcta.length,
+          lessThanOrEqualTo(mayor * 1.5),
+          reason: 'Demasiado larga frente a las demás: «$correcta»',
+        );
+      }
+    });
+
+    test('las tarjetas de clasificar no llevan un dibujo de los ejemplos', () {
+      const juegos = {
+        'dieta', 'grupos', 'polinizacion', 'estaciones', 'huerta', 'vivo',
+        'plato', 'savia',
+      };
+      for (final actividad in catalogo.actividades) {
+        if (!juegos.contains(actividad.id)) continue;
+        for (final nivel in actividad.nivelesLugar) {
+          for (final opcion in nivel.opciones) {
+            expect(opcionSinDibujo(opcion.id), isTrue, reason: opcion.id);
+          }
+        }
+      }
+    });
+
+    test('el descriptor de un ejemplo no nombra su grupo', () {
+      String limpia(String t) => t
+          .toLowerCase()
+          .replaceAll(RegExp('[áà]'), 'a')
+          .replaceAll(RegExp('[éè]'), 'e')
+          .replaceAll(RegExp('[íì]'), 'i')
+          .replaceAll(RegExp('[óò]'), 'o')
+          .replaceAll(RegExp('[úùü]'), 'u');
+      Set<String> raices(String t) => {
+        for (final p in RegExp('[a-zñ]+').allMatches(limpia(t)))
+          if (p[0]!.length >= 5) p[0]!.substring(0, 5),
+      };
+      for (final actividad in catalogo.actividades) {
+        for (final nivel in actividad.nivelesLugar) {
+          final opciones = nivel.opciones.isNotEmpty
+              ? nivel.opciones
+              : actividad.opciones;
+          for (final reto in nivel.retos) {
+            final descriptor = pistaRetoNuevoJuego(reto.id, actividad.id);
+            final correcta = opciones.firstWhere((o) => o.id == reto.respuesta);
+            final otras = {
+              for (final o in opciones)
+                if (o.id != correcta.id) ...raices(o.nombre),
+            };
+            final eco = raices(descriptor)
+                .intersection(raices(correcta.nombre))
+                .difference(otras);
+            expect(
+              eco,
+              isEmpty,
+              reason: '${actividad.id}/${reto.id}: «$descriptor» → «${correcta.nombre}»',
+            );
+          }
+        }
       }
     });
   });

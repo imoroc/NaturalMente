@@ -209,7 +209,7 @@ void main() {
     expect(find.byKey(const Key('siguiente-ciclo')), findsNothing);
 
     await tocar(tester, 'respuesta-rana-arbol');
-    expect(find.textContaining('Todavía no tiene patas'), findsOneWidget);
+    expect(find.textContaining('Aún no tiene patas'), findsOneWidget);
     await tocar(tester, 'curiosidad-ciclo');
     expect(find.textContaining('branquias'), findsWidgets);
     await tocar(tester, 'cerrar-curiosidad');

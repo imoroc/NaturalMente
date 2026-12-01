@@ -205,7 +205,7 @@ void main() {
     expect(find.byKey(const Key('pregunta-final')), findsOneWidget);
     expect(find.byKey(const Key('viaje-completo')), findsNothing);
     await tocar(tester, 'respuesta-final-aire');
-    expect(find.textContaining('otro camino'), findsOneWidget);
+    expect(find.textContaining('hacer sitio'), findsOneWidget);
     await tocar(tester, 'respuesta-final-energia');
     expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('aparato-digestivo'), isTrue);
@@ -227,7 +227,7 @@ void main() {
     await tocar(tester, 'destino-esofago');
     expect(find.textContaining('responde qué pasa'), findsOneWidget);
     await tocar(tester, 'respuesta-boca-nutrientes');
-    expect(find.textContaining('intestino delgado'), findsWidgets);
+    expect(find.textContaining('nota los sabores'), findsOneWidget);
     await tocar(tester, 'respuesta-boca-masticar');
     expect(find.textContaining('bolo alimenticio'), findsOneWidget);
     final nivel = actividad.viaje!.niveles[2];

@@ -1612,22 +1612,22 @@
                 "opciones": [
                   {
                     "id": "joroba",
-                    "nombre": "Guarda grasa en la joroba y tiene patas anchas para no hundirse en la arena"
+                    "nombre": "Guarda grasa en la joroba y sus patas anchas no se hunden en la arena"
                   },
                   {
                     "id": "branquias",
-                    "nombre": "Respira bajo el agua gracias a unas branquias ocultas"
+                    "nombre": "Guarda agua en la joroba y así puede pasar semanas sin beber"
                   },
                   {
                     "id": "hielo",
-                    "nombre": "Tiene plumas impermeables para deslizarse por el hielo"
+                    "nombre": "Tiene el pelo muy corto y fino para no pasar calor durante el día"
                   }
                 ],
                 "respuesta": "joroba",
                 "frases": {
                   "joroba": "¡Exacto! La grasa de su joroba le da energía cuando escasea la comida y sus patas anchas pisan firme sobre la arena.",
-                  "branquias": "Las branquias son propias de los peces acuáticos; el camello es un mamífero terrestre y respira por pulmones.",
-                  "hielo": "El camello tiene pelo, no plumas, y sus patas están hechas para la arena cálida."
+                  "branquias": "Mucha gente lo cree, pero la joroba no guarda agua, sino grasa, que le da energía cuando no encuentra comida.",
+                  "hielo": "Su pelo es espeso: le protege del sol del día y del frío de la noche, que en el desierto es muy fuerte."
                 }
               }
             },
@@ -1651,7 +1651,7 @@
                 "opciones": [
                   {
                     "id": "escamas",
-                    "nombre": "Tiene escamas duras y respira sin salir nunca a la superficie"
+                    "nombre": "Tiene branquias detrás de la cabeza para respirar sin salir del agua"
                   },
                   {
                     "id": "espiraculo",
@@ -1659,14 +1659,14 @@
                   },
                   {
                     "id": "patas",
-                    "nombre": "Tiene cuatro patas con pezuñas para caminar por el fondo"
+                    "nombre": "Tiene una capa de escamas duras que lo protege del agua fría"
                   }
                 ],
                 "respuesta": "espiraculo",
                 "frases": {
                   "espiraculo": "¡Muy bien! Como es un mamífero marino, tiene pulmones y sube a tomar aire por su espiráculo.",
-                  "escamas": "Los peces tienen escamas y branquias, pero el delfín tiene piel lisa y pulmones.",
-                  "patas": "El delfín no tiene patas; su cuerpo hidrodinámico y sus aletas le permiten deslizarse por el agua."
+                  "escamas": "El delfín no tiene branquias: es un mamífero y sube a la superficie a respirar aire.",
+                  "patas": "Su piel es lisa y sin escamas; lo que le protege del frío es una gruesa capa de grasa."
                 }
               }
             },
@@ -1690,11 +1690,11 @@
                 "opciones": [
                   {
                     "id": "arena",
-                    "nombre": "Se entierra bajo la arena caliente cuando baja la temperatura"
+                    "nombre": "Se mete bajo la nieve, donde no llega el viento helado"
                   },
                   {
                     "id": "hojas",
-                    "nombre": "Construye un nido cerrado con hojas grandes de la selva"
+                    "nombre": "Pasa el invierno nadando en el mar, que está menos frío que el hielo"
                   },
                   {
                     "id": "plumas",
@@ -1704,8 +1704,8 @@
                 "respuesta": "plumas",
                 "frases": {
                   "plumas": "¡Eso es! Sus plumas impermeables, su grasa corporal y el calor del grupo lo protegen del frío extremo.",
-                  "arena": "En su hábitat hay hielo y nieve, no dunas de arena caliente.",
-                  "hojas": "En el hielo antártico no crecen árboles con hojas grandes."
+                  "arena": "El pingüino emperador no se mete bajo la nieve: aguanta el frío con sus plumas, su grasa y apretándose contra los demás.",
+                  "hojas": "Precisamente en invierno se queda en el hielo para criar: allí resiste gracias a sus plumas, su grasa y el grupo."
                 }
               }
             },
@@ -1729,7 +1729,7 @@
                 "opciones": [
                   {
                     "id": "vuela",
-                    "nombre": "Despliega unas alas ocultas y vuela hasta el desierto"
+                    "nombre": "Viaja hacia el sur, a lugares más cálidos, como hacen muchas aves"
                   },
                   {
                     "id": "osera",
@@ -1737,14 +1737,14 @@
                   },
                   {
                     "id": "agua",
-                    "nombre": "Se sumerge en el fondo del mar hasta que vuelve la primavera"
+                    "nombre": "Sigue buscando comida durante todo el invierno, aunque haya nieve"
                   }
                 ],
                 "respuesta": "osera",
                 "frases": {
                   "osera": "¡Exacto! Su pelaje espeso lo abriga y en invierno permanece resguardado en su cueva u osera.",
-                  "vuela": "El oso pardo es un mamífero pesado sin alas; no puede volar.",
-                  "agua": "Respira aire con pulmones y vive en tierra firme, así que no puede pasar el invierno bajo el agua."
+                  "vuela": "Algunas aves migran, pero el oso pardo se queda en su bosque y descansa en la osera.",
+                  "agua": "Con nieve casi no hay comida, así que pasa el invierno en la osera gastando la grasa que guardó en otoño."
                 }
               }
             },
@@ -1768,22 +1768,22 @@
                 "opciones": [
                   {
                     "id": "patas",
-                    "nombre": "Tiene piel húmeda y patas traseras largas y fuertes para saltar y nadar"
+                    "nombre": "Tiene patas traseras largas y fuertes para saltar y nadar"
                   },
                   {
                     "id": "pelaje",
-                    "nombre": "Tiene un pelaje muy grueso de lana para no mojarse nunca"
+                    "nombre": "Tiene escamas secas que la protegen cuando sale de la charca"
                   },
                   {
                     "id": "pico",
-                    "nombre": "Usa un pico largo de ave para partir nueces en lo alto de los pinos"
+                    "nombre": "Respira siempre con branquias, también cuando está en la orilla"
                   }
                 ],
                 "respuesta": "patas",
                 "frases": {
                   "patas": "¡Muy bien! Sus patas traseras musculosas impulsan grandes saltos en la orilla y brazadas en el agua.",
-                  "pelaje": "Los anfibios tienen la piel desnuda y húmeda, sin pelo ni plumas.",
-                  "pico": "Las ranas no tienen pico; atrapan pequeños insectos con su lengua rápida y pegajosa."
+                  "pelaje": "Las escamas secas son de los reptiles, como la lagartija. La rana tiene la piel desnuda y húmeda.",
+                  "pico": "Solo el renacuajo tiene branquias. La rana adulta respira con pulmones y a través de la piel."
                 }
               }
             },
@@ -1811,18 +1811,18 @@
                   },
                   {
                     "id": "excavar",
-                    "nombre": "Para excavar túneles profundos debajo del hielo polar"
+                    "nombre": "Para pescar en los ríos de la selva, como hace el martín pescador"
                   },
                   {
                     "id": "bucear",
-                    "nombre": "Para respirar como un tubo de buceo en el fondo del océano"
+                    "nombre": "Para picar la madera de los troncos, como hace el pájaro carpintero"
                   }
                 ],
                 "respuesta": "fruta",
                 "frases": {
                   "fruta": "¡Exacto! Aunque parece pesado, su pico es muy ligero y le permite coger frutos sin que las ramas finas se doblen.",
-                  "excavar": "Su pico es ligero como una esponja dura; no sirve para picar hielo ni roca.",
-                  "bucear": "El tucán vuela y salta entre las ramas de los árboles, no bucea en el océano."
+                  "excavar": "El tucán come sobre todo frutas; su pico largo y ligero le permite cogerlas en las ramas más finas.",
+                  "bucear": "Su pico es ligero y hueco por dentro: no sirve para picar madera. Le sirve para alcanzar frutas."
                 }
               }
             }
@@ -1864,7 +1864,7 @@
             {
               "id": "camello",
               "nombre": "El camello",
-              "pregunta": "Mamífero herbívoro con reservas de lípidos en el dorso y pestañas dobles. ¿Cuál es su ecosistema?",
+              "pregunta": "Tiene pestañas dobles, orificios nasales que se cierran y patas anchas. ¿Cuál es su ecosistema?",
               "respuesta": "desierto",
               "pista": "Piensa en un sitio seco, con mucho sol y poca agua.",
               "curiosidad": "Puede perder mucha más proporción de agua corporal que otros mamíferos sin ponerse enfermo y recuperarla bebiendo en pocos minutos.",
@@ -1881,29 +1881,29 @@
                 "opciones": [
                   {
                     "id": "herbivoro",
-                    "nombre": "Es un mamífero vertebrado y herbívoro que transforma la grasa de su joroba en energía"
+                    "nombre": "Es un mamífero herbívoro que saca energía de la grasa de su joroba"
                   },
                   {
                     "id": "invertebrado",
-                    "nombre": "Es un animal invertebrado que fabrica su propio alimento con la luz del sol"
+                    "nombre": "Es un mamífero herbívoro que guarda agua de reserva en su joroba"
                   },
                   {
                     "id": "oviparo",
-                    "nombre": "Es un reptil ovíparo que guarda litros de agua líquida dentro de la joroba"
+                    "nombre": "Es un mamífero omnívoro que caza pequeños animales del desierto"
                   }
                 ],
                 "respuesta": "herbivoro",
                 "frases": {
                   "herbivoro": "¡Excelente! Como mamífero vertebrado y herbívoro, se alimenta de plantas resistentes a la sequía y almacena grasa en su joroba.",
-                  "invertebrado": "El camello tiene esqueleto interno con columna vertebral y, como todos los animales, necesita alimentarse de otros seres vivos.",
-                  "oviparo": "Es un mamífero vivíparo, no un reptil, y su joroba contiene tejido graso, no agua suelta."
+                  "invertebrado": "Es herbívoro, pero la joroba guarda grasa, no agua: de esa grasa saca energía.",
+                  "oviparo": "El camello no caza: come hierbas, hojas y ramas espinosas. Es herbívoro."
                 }
               }
             },
             {
               "id": "delfin",
               "nombre": "El delfín",
-              "pregunta": "Vertebrado vivíparo de piel lisa, con pulmones y ecolocalización. ¿Cuál es su ecosistema?",
+              "pregunta": "Tiene la piel lisa, aletas y se orienta con ecos de sus propios sonidos. ¿Cuál es su ecosistema?",
               "respuesta": "mar",
               "pista": "Aunque tiene forma hidrodinámica parecida a un pez, es un mamífero marino.",
               "curiosidad": "Sus crías nacen del vientre materno dentro del agua y se alimentan de leche materna durante sus primeros meses.",
@@ -1924,25 +1924,25 @@
                   },
                   {
                     "id": "branquias",
-                    "nombre": "Respira el oxígeno disuelto en el agua mediante branquias y pone huevos sin cáscara"
+                    "nombre": "Es un pez grande: respira con branquias y pone huevos en el agua"
                   },
                   {
                     "id": "anfibio",
-                    "nombre": "Es un anfibio que nace como renacuajo y de adulto sale a vivir al bosque"
+                    "nombre": "Es un mamífero, pero pone huevos y respira con branquias al nacer"
                   }
                 ],
                 "respuesta": "mamifero",
                 "frases": {
                   "mamifero": "¡Brillante! Aunque vive en el mar y tiene aletas, pertenece al grupo de los mamíferos por sus pulmones y su reproducción vivípara.",
-                  "branquias": "Esas características pertenecen a la mayoría de los peces, no a los mamíferos marinos como el delfín.",
-                  "anfibio": "El delfín pasa toda su vida en el mar y no sufre metamorfosis como los anfibios."
+                  "branquias": "Aunque viva en el mar como los peces, el delfín no tiene branquias ni pone huevos: es un mamífero.",
+                  "anfibio": "Las crías del delfín nacen vivas, toman leche y respiran aire desde el primer momento."
                 }
               }
             },
             {
               "id": "pinguino",
               "nombre": "El pingüino emperador",
-              "pregunta": "Ave marina ovípara no voladora con densa capa de grasa subcutánea. ¿Dónde forma sus colonias?",
+              "pregunta": "No vuela, nada muy bien y tiene una densa capa de grasa bajo la piel. ¿Dónde forma sus colonias?",
               "respuesta": "polo",
               "pista": "Sus alas actúan como aletas para bucear bajo aguas heladas y cría sobre el hielo antártico.",
               "curiosidad": "El padre incuba el único huevo sobre sus patas, tapándolo con un pliegue de piel emplumada durante el invierno polar.",
@@ -1959,29 +1959,29 @@
                 "opciones": [
                   {
                     "id": "ave",
-                    "nombre": "Al grupo de las aves: tiene pico, el cuerpo cubierto de plumas y se reproduce por huevos"
+                    "nombre": "A las aves: tiene pico y plumas y pone huevos"
                   },
                   {
                     "id": "pez",
-                    "nombre": "Al grupo de los peces, porque pasa mucho tiempo nadando y comiendo en el agua"
+                    "nombre": "A los peces, porque nada muy bien y pasa mucho tiempo en el agua"
                   },
                   {
                     "id": "mamifero",
-                    "nombre": "Al grupo de los mamíferos, porque tiene pelo corto y es vivíparo"
+                    "nombre": "A los mamíferos, porque tiene una capa de grasa y cuida de su cría"
                   }
                 ],
                 "respuesta": "ave",
                 "frases": {
                   "ave": "¡Exacto! Tener plumas, pico córneo y ser ovíparo lo sitúa en el grupo de las aves, con alas adaptadas al buceo.",
-                  "pez": "Nadar muy bien no lo convierte en pez: tiene pulmones, plumas y mantiene caliente su cuerpo.",
-                  "mamifero": "Lo que recubre su cuerpo no es pelo sino un plumaje muy corto y tupido, y nace de un huevo."
+                  "pez": "Nadar bien no lo convierte en pez: tiene plumas, pico y pulmones y pone huevos, como las aves.",
+                  "mamifero": "Muchos animales tienen grasa y cuidan de sus crías. El pingüino tiene plumas y pone huevos: es un ave."
                 }
               }
             },
             {
               "id": "oso",
               "nombre": "El oso pardo",
-              "pregunta": "Mamífero omnívoro plantígrado de pelaje castaño que pasa el invierno en una osera. ¿Cuál es su ecosistema?",
+              "pregunta": "Pelaje castaño, apoya toda la planta del pie y pasa el invierno en una osera. ¿Cuál es su ecosistema?",
               "respuesta": "bosque",
               "pista": "No lo confundas con el oso polar: este vive entre árboles caducifolios y coníferas de montaña.",
               "curiosidad": "Al comer frutos carnosos y caminar kilómetros por el bosque, dispersa las semillas y ayuda a que nazcan nuevos árboles.",
@@ -2002,25 +2002,25 @@
                   },
                   {
                     "id": "herbivoro",
-                    "nombre": "Es herbívoro estricto, porque únicamente puede digerir hojas verdes"
+                    "nombre": "Es herbívoro, porque la mayor parte de lo que come son plantas"
                   },
                   {
                     "id": "descomponedor",
-                    "nombre": "Es un hongo descomponedor que transforma las hojas secas en humus"
+                    "nombre": "Es carnívoro, porque pesca peces y tiene grandes colmillos"
                   }
                 ],
                 "respuesta": "omnivoro",
                 "frases": {
                   "omnivoro": "¡Muy bien! Su dieta variada de origen vegetal y animal es propia de un mamífero omnívoro y le permite aprovechar cada estación del bosque.",
-                  "herbivoro": "Aunque come muchos frutos y raíces, también captura peces e insectos, por lo que su dieta es omnívora.",
-                  "descomponedor": "El oso es un animal consumidor dentro del ecosistema del bosque, no un hongo descomponedor."
+                  "herbivoro": "Come muchas plantas, pero también insectos y peces. Quien come de los dos tipos es omnívoro.",
+                  "descomponedor": "Pesca peces, pero también come bayas, raíces y miel. Por eso es omnívoro."
                 }
               }
             },
             {
               "id": "rana",
               "nombre": "La rana",
-              "pregunta": "Vertebrado ovíparo de piel desnuda que nace con branquias en el agua y desarrolla pulmones al crecer. ¿Dónde vive?",
+              "pregunta": "Tiene la piel desnuda y húmeda, y unas patas traseras largas para saltar. ¿Dónde vive?",
               "respuesta": "rio",
               "pista": "Su ciclo vital empieza en el agua dulce como renacuajo y de adulta vive entre el agua y la orilla.",
               "curiosidad": "Al alimentarse de mosquitos y otros pequeños invertebrados, las ranas ayudan a mantener el equilibrio del ecosistema de la charca.",
@@ -2041,25 +2041,25 @@
                   },
                   {
                     "id": "fotosintesis",
-                    "nombre": "Fotosíntesis, con la que las hojas fabrican alimento usando la luz"
+                    "nombre": "Muda, como cuando la serpiente cambia de piel al crecer"
                   },
                   {
                     "id": "polinizacion",
-                    "nombre": "Polinización, cuando el polen viaja de una flor a otra"
+                    "nombre": "Crecimiento, igual que el de un gatito hasta hacerse adulto"
                   }
                 ],
                 "respuesta": "metamorfosis",
                 "frases": {
                   "metamorfosis": "¡Excelente! Los anfibios como la rana experimentan la metamorfosis para pasar de la vida acuática del renacuajo a la vida adulta.",
-                  "fotosintesis": "La fotosíntesis la realizan las plantas para fabricar su alimento, aunque la piel de la rana sea verde para camuflarse.",
-                  "polinizacion": "La polinización forma parte de la reproducción de las plantas con flor."
+                  "fotosintesis": "Al mudar, la serpiente solo cambia de piel. El renacuajo cambia de forma por completo: es la metamorfosis.",
+                  "polinizacion": "Un gatito crece sin cambiar de forma. La rana cambia tanto que tiene un nombre propio: metamorfosis."
                 }
               }
             },
             {
               "id": "tucan",
               "nombre": "El tucán",
-              "pregunta": "Ave arborícola frugívora con dos dedos hacia delante y dos hacia atrás para agarrarse a las ramas. ¿Cuál es su ecosistema?",
+              "pregunta": "Tiene dos dedos hacia delante y dos hacia atrás para agarrarse a las ramas. ¿Cuál es su ecosistema?",
               "respuesta": "selva",
               "pista": "Habita en el ecosistema terrestre con mayor biodiversidad, lluvias abundantes y temperaturas cálidas todo el año.",
               "curiosidad": "Cuando come frutos de la selva y vuela a otros árboles, devuelve las semillas intactas al suelo y ayuda a regenerar la selva.",
@@ -2076,29 +2076,29 @@
                 "opciones": [
                   {
                     "id": "semillas",
-                    "nombre": "El tucán obtiene alimento y, al volar a otras ramas, dispersa las semillas de las plantas"
+                    "nombre": "Come sus frutos y, al volar a otros árboles, esparce sus semillas"
                   },
                   {
                     "id": "raices",
-                    "nombre": "El tucán absorbe agua del suelo por sus patas y se la entrega a las raíces"
+                    "nombre": "Poliniza sus flores al meter el pico para beber el néctar"
                   },
                   {
                     "id": "hibernacion",
-                    "nombre": "El tucán hace que todos los árboles de la selva pierdan las hojas bajo la nieve"
+                    "nombre": "Protege a los árboles comiéndose los insectos que dañan sus hojas"
                   }
                 ],
                 "respuesta": "semillas",
                 "frases": {
                   "semillas": "¡Fenomenal! En los ecosistemas los seres vivos se relacionan: el tucán se alimenta del fruto y ayuda a la planta a llevar sus semillas lejos.",
-                  "raices": "Son las raíces de las plantas las que absorben el agua y las sales minerales del suelo.",
-                  "hibernacion": "En la selva tropical hace calor y llueve todo el año, por lo que la vegetación se mantiene siempre verde."
+                  "raices": "Eso lo hacen los colibríes. El tucán come frutos y ayuda a los árboles esparciendo sus semillas.",
+                  "hibernacion": "Algún insecto come, pero su gran ayuda está en los frutos: esparce sus semillas por la selva."
                 }
               }
             },
             {
               "id": "pulpo",
               "nombre": "El pulpo",
-              "pregunta": "Molusco marino de cuerpo blando, con branquias y ocho brazos cubiertos de ventosas. ¿Cuál es su ecosistema?",
+              "pregunta": "Tiene ocho brazos cubiertos de ventosas y tres corazones. ¿Cuál es su ecosistema?",
               "respuesta": "mar",
               "pista": "Se esconde entre las rocas del fondo marino, camufla su piel y respira el oxígeno del agua salada.",
               "curiosidad": "Tiene tres corazones, cambia el color y la textura de su piel en segundos para camuflarse y lanza una nube de tinta para escapar.",
@@ -2115,22 +2115,22 @@
                 "opciones": [
                   {
                     "id": "molusco",
-                    "nombre": "Porque carece de columna vertebral y de esqueleto interno con huesos: es un molusco de cuerpo blando"
+                    "nombre": "Porque no tiene columna vertebral ni huesos: es un molusco de cuerpo blando"
                   },
                   {
                     "id": "huesos",
-                    "nombre": "Porque tiene una columna vertebral muy larga y huesos duros dentro de cada brazo"
+                    "nombre": "Porque vive en el mar y todos los animales marinos son invertebrados"
                   },
                   {
                     "id": "mamifero",
-                    "nombre": "Porque es un mamífero vivíparo cubierto de pelo que respira aire con pulmones"
+                    "nombre": "Porque tiene ocho patas articuladas, como las arañas y los cangrejos"
                   }
                 ],
                 "respuesta": "molusco",
                 "frases": {
                   "molusco": "¡Excelente! El pulpo es un molusco invertebrado: como no tiene huesos ni columna vertebral, puede colarse por grietas estrechísimas entre las rocas del mar.",
-                  "huesos": "Sus ocho brazos están formados por músculos y tienen ventosas; no poseen huesos ni columna vertebral.",
-                  "mamifero": "El pulpo es un molusco ovíparo que respira por branquias bajo el mar, no un mamífero."
+                  "huesos": "No todos: los peces y los delfines viven en el mar y son vertebrados. El pulpo no tiene huesos.",
+                  "mamifero": "Tiene ocho brazos blandos con ventosas, no patas articuladas. Es un molusco, no un artrópodo."
                 }
               }
             }
@@ -2301,18 +2301,18 @@
                     },
                     {
                       "id": "arbol",
-                      "nombre": "En lo alto de un árbol"
+                      "nombre": "En la orilla, entre la hierba húmeda"
                     },
                     {
                       "id": "tierra",
-                      "nombre": "Bajo tierra, como un topo"
+                      "nombre": "En el barro del fondo, sin moverse"
                     }
                   ],
                   "respuesta": "agua",
                   "frases": {
                     "agua": "¡Exacto! El renacuajo nada en la charca y respira dentro del agua.",
-                    "arbol": "Todavía no tiene patas para trepar: nada en el agua con su cola.",
-                    "tierra": "Sin patas no puede cavar. El renacuajo vive en el agua de la charca."
+                    "arbol": "Aún no tiene patas ni pulmones: necesita el agua para nadar y respirar con branquias.",
+                    "tierra": "Al salir del huevo se mueve mucho: nada por la charca con su cola."
                   }
                 }
               },
@@ -2362,18 +2362,18 @@
                     },
                     {
                       "id": "volar",
-                      "nombre": "Para poder volar enseguida"
+                      "nombre": "Para tener fuerza y escapar de los pájaros"
                     },
                     {
                       "id": "nadar",
-                      "nombre": "Para nadar mejor en la charca"
+                      "nombre": "Porque de mariposa ya no podrá comer nada"
                     }
                   ],
                   "respuesta": "crecer",
                   "frases": {
                     "crecer": "¡Muy bien! La oruga come y crece mucho antes de convertirse en crisálida.",
-                    "volar": "La oruga aún no tiene alas: primero come, crece y después cambia en la crisálida.",
-                    "nadar": "La oruga vive sobre las plantas, no en el agua: come hojas para crecer."
+                    "volar": "Comer no la hace más rápida: come para crecer y guardar energía para convertirse en mariposa.",
+                    "nadar": "La mariposa sí se alimenta: bebe el néctar de las flores. La oruga come para crecer y prepararse."
                   }
                 }
               }
@@ -2434,22 +2434,22 @@
                   "opciones": [
                     {
                       "id": "doble",
-                      "nombre": "Que tiene una doble vida: de renacuajo en el agua y de adulta también en tierra"
+                      "nombre": "Que vive dos vidas: de pequeña en el agua y de adulta también en tierra"
                     },
                     {
                       "id": "mamifero",
-                      "nombre": "Que crece dentro de su madre y toma leche al nacer"
+                      "nombre": "Que puede vivir en cualquier sitio, en el agua o en el desierto"
                     },
                     {
                       "id": "plumas",
-                      "nombre": "Que tiene plumas impermeables para nadar"
+                      "nombre": "Que es un animal de agua dulce que nunca sale de la charca"
                     }
                   ],
                   "respuesta": "doble",
                   "frases": {
                     "doble": "¡Exacto! Anfibio significa «doble vida»: respira con branquias en el agua y, de adulta, con pulmones y piel.",
-                    "mamifero": "Eso es propio de los mamíferos vivíparos. La rana es ovípara: nace de un huevo en el agua.",
-                    "plumas": "Las plumas son de las aves. La rana tiene la piel desnuda y húmeda."
+                    "mamifero": "Necesita humedad, porque su piel se seca enseguida. «Anfibio» significa «doble vida»: en el agua y en tierra.",
+                    "plumas": "La rana adulta sale de la charca y caza en la orilla. Por eso tiene una doble vida."
                   }
                 }
               },
@@ -2499,18 +2499,18 @@
                     },
                     {
                       "id": "vertebrados",
-                      "nombre": "Las dos son vertebrados con esqueleto de huesos"
+                      "nombre": "Las dos ponen huevos y de cada uno sale ya un adulto pequeñito"
                     },
                     {
                       "id": "leche",
-                      "nombre": "Las dos alimentan a sus crías con leche"
+                      "nombre": "Las dos nacen en el agua y de adultas viven en tierra"
                     }
                   ],
                   "respuesta": "metamorfosis",
                   "frases": {
                     "metamorfosis": "¡Muy bien! Nacen de un huevo y sus crías no se parecen a sus padres hasta completar la metamorfosis.",
-                    "vertebrados": "La rana es un vertebrado, pero la mariposa es un insecto, un invertebrado sin huesos.",
-                    "leche": "Dar leche a las crías es propio de los mamíferos. Ni la rana ni la mariposa lo hacen."
+                    "vertebrados": "De sus huevos no sale un adulto pequeño: salen un renacuajo y una oruga, que cambian mucho de forma.",
+                    "leche": "Eso vale para la rana, pero la oruga nace en una hoja. Lo que comparten es la metamorfosis."
                   }
                 }
               }
@@ -2825,15 +2825,15 @@
               "adaptacion": {
                 "enunciado": "¿Por qué la pezuña de la cabra montés está dividida en dos partes móviles con base gomosa?",
                 "opciones": [
-                  { "id": "bucear", "nombre": "Para impulsar el cuerpo al bucear por el fondo de los lagos de alta montaña" },
+                  { "id": "bucear", "nombre": "Para correr muy deprisa por las llanuras sin cansarse" },
                   { "id": "roca", "nombre": "Para hacer pinza sobre los salientes de la roca y no resbalar en la montaña" },
-                  { "id": "nido", "nombre": "Para entrelazar ramas secas y tejer nidos redondos en las copas de los pinos" }
+                  { "id": "nido", "nombre": "Para cavar en la nieve y encontrar la hierba de debajo" }
                 ],
                 "respuesta": "roca",
                 "frases": {
                   "roca": "¡Exacto! Sus dos dedos se abren y amortiguan el salto sobre las piedras.",
-                  "bucear": "La cabra montés es un mamífero terrestre de alta montaña.",
-                  "nido": "Las cabras no construyen nidos en las copas de los árboles."
+                  "bucear": "Para correr en llano sirve mejor un casco de una pieza, como el del caballo. La cabra trepa por las rocas.",
+                  "nido": "Puede apartar algo de nieve, pero su pezuña está hecha para agarrarse a las rocas sin resbalar."
                 }
               }
             },
@@ -2853,14 +2853,14 @@
                 "enunciado": "¿Cómo se distingue en el barro la huella de un cánido como el lobo de la de un felino como el lince?",
                 "opciones": [
                   { "id": "unas", "nombre": "El lobo marca las puntas de las uñas delante de los dedos y el lince las guarda" },
-                  { "id": "casco", "nombre": "El lobo deja marcado un casco redondo de hueso y el lince una pezuña hendida" },
-                  { "id": "alas", "nombre": "El lobo deja marcas de plumas largas alrededor del talón al posarse en el barro" }
+                  { "id": "casco", "nombre": "El lince marca las uñas delante de los dedos y el lobo las guarda" },
+                  { "id": "alas", "nombre": "Los dos marcan las uñas; solo cambia el tamaño de la huella" }
                 ],
                 "respuesta": "unas",
                 "frases": {
                   "unas": "¡Sobresaliente! Las uñas del lobo no son retráctiles y le dan tracción al correr.",
-                  "casco": "Ninguno de los dos tiene pezuñas; ambos tienen almohadillas plantares.",
-                  "alas": "El lobo es un mamífero cuadrúpedo y está cubierto de pelo, no de plumas."
+                  "casco": "Es al revés: el lince, como los gatos, guarda las uñas al caminar; el lobo no puede.",
+                  "alas": "El tamaño ayuda, pero la clave son las uñas: el lobo las marca y el lince no."
                 }
               }
             },
@@ -2879,15 +2879,15 @@
               "adaptacion": {
                 "enunciado": "¿Para qué sirve la membrana de piel que une los dedos en los animales semiacuáticos como la nutria o el pato?",
                 "opciones": [
-                  { "id": "trepar", "nombre": "Sirve para sujetarse a las ramas altas y abrir piñas duras en los bosques" },
-                  { "id": "volar", "nombre": "Sirve para planear entre los árboles igual que las alas de los murciélagos" },
+                  { "id": "trepar", "nombre": "Sirve para mantener calientes las patas en el agua fría del río" },
+                  { "id": "volar", "nombre": "Sirve para sujetar los peces que caza con las patas" },
                   { "id": "remo", "nombre": "Aumenta la superficie de la pata para empujar más agua al nadar sin hundirse" }
                 ],
                 "respuesta": "remo",
                 "frases": {
                   "remo": "¡Exacto! Funciona igual que las aletas de un buceador al impulsar el cuerpo en el agua.",
-                  "trepar": "Las patas palmeadas están adaptadas al medio acuático y a las orillas húmedas.",
-                  "volar": "La membrana interdigital de la nutria es para nadar en ríos y lagos."
+                  "trepar": "Lo que la protege del frío es su pelo espeso. La membrana hace la pata más ancha para nadar.",
+                  "volar": "Atrapa los peces con la boca. La membrana convierte la pata en un remo para nadar."
                 }
               }
             },
@@ -2906,15 +2906,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué ventaja le da al caballo apoyar la pata sobre un único casco duro?",
                 "opciones": [
-                  { "id": "trepar", "nombre": "Le permite sujetarse con fuerza a las cortezas verticales de los grandes árboles" },
-                  { "id": "excavar", "nombre": "Le sirve para cavar galerías profundas y refugios subterráneos durante el invierno" },
+                  { "id": "trepar", "nombre": "Le permite trepar por rocas empinadas haciendo pinza con el casco" },
+                  { "id": "excavar", "nombre": "Le ayuda a nadar mejor al cruzar ríos y zonas encharcadas" },
                   { "id": "galope", "nombre": "Le permite correr a gran velocidad por terrenos duros resistiendo el desgaste" }
                 ],
                 "respuesta": "galope",
                 "frases": {
                   "galope": "¡Muy bien! Los ungulados como el caballo están adaptados a recorrer largas distancias corriendo.",
-                  "trepar": "Un casco rígido no puede rodear ramas para trepar.",
-                  "excavar": "Los caballos viven al aire libre en praderas y dehesas, no en madrigueras."
+                  "trepar": "Para trepar sirve una pezuña de dos dedos, como la de la cabra. El casco de una pieza es para correr.",
+                  "excavar": "Para nadar ayuda una pata ancha con membrana. El casco duro está hecho para correr en suelo firme."
                 }
               }
             },
@@ -2933,15 +2933,15 @@
               "adaptacion": {
                 "enunciado": "¿Por qué los felinos como el lince mantienen sus garras guardadas dentro de la pata al caminar?",
                 "opciones": [
-                  { "id": "nadar", "nombre": "Para flotar mejor sobre la corriente al cruzar los ríos profundos del bosque" },
-                  { "id": "filo", "nombre": "Para avanzar en silencio sin desgastar la punta afilada de las uñas en el suelo" },
-                  { "id": "roer", "nombre": "Para poder triturar cortezas y bellotas duras usando las almohadillas plantares" }
+                  { "id": "nadar", "nombre": "Para no hacerse daño en las patas al pisar piedras" },
+                  { "id": "filo", "nombre": "Para no hacer ruido y que sus uñas sigan afiladas" },
+                  { "id": "roer", "nombre": "Para poder trepar mejor a los árboles" }
                 ],
                 "respuesta": "filo",
                 "frases": {
                   "filo": "¡Muy bien! Así sus garras siguen curvas y afiladas cuando necesitan sujetar una presa.",
-                  "nadar": "Guardar las uñas sirve para el acecho silencioso y para conservar su filo en tierra.",
-                  "roer": "Las garras sujetan presas; la comida se desgarra en la boca con los dientes."
+                  "nadar": "Lo que protege sus pies son las almohadillas. Guarda las uñas para que sigan afiladas y no hagan ruido.",
+                  "roer": "Para trepar las saca, no las guarda. Al caminar las esconde para que no se desgasten ni hagan ruido."
                 }
               }
             }
@@ -3241,15 +3241,15 @@
               "adaptacion": {
                 "enunciado": "¿Cómo distinguimos a un insecto como la abeja de un arácnido como la araña?",
                 "opciones": [
-                  { "id": "huesos", "nombre": "Los insectos poseen una columna vertebral interna y las arañas carecen de ella" },
+                  { "id": "huesos", "nombre": "Los insectos tienen 8 patas y antenas, y los arácnidos 6 patas" },
                   { "id": "seis", "nombre": "Los insectos tienen 6 patas y 2 antenas, y los arácnidos 8 patas sin antenas" },
-                  { "id": "concha", "nombre": "Las arañas protegen su abdomen dentro de una concha calcárea en espiral" }
+                  { "id": "concha", "nombre": "Los insectos tienen alas y los arácnidos no, y no hay más diferencias" }
                 ],
                 "respuesta": "seis",
                 "frases": {
                   "seis": "¡Exacto! Contar las patas (6 en insectos, 8 en arácnidos) es el truco infalible.",
-                  "huesos": "Ambos son artrópodos invertebrados, ninguno tiene columna vertebral.",
-                  "concha": "La concha en espiral es propia de muchos moluscos, no de los arácnidos."
+                  "huesos": "Es al revés: los insectos tienen 6 patas y los arácnidos, como la araña, 8.",
+                  "concha": "Hay insectos sin alas, como las hormigas obreras. Lo que siempre los distingue son las patas y las antenas."
                 }
               }
             },
@@ -3268,15 +3268,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué tienen en común el caracol, la almeja y el pulpo para ser todos moluscos?",
                 "opciones": [
-                  { "id": "blando", "nombre": "Tienen el cuerpo blando y musculoso, a menudo protegido por una o dos conchas" },
-                  { "id": "seis", "nombre": "Todos caminan sobre seis patas articuladas y tienen dos antenas sensoriales" },
-                  { "id": "columna", "nombre": "Todos poseen una columna vertebral flexible formada por pequeños huesos" }
+                  { "id": "blando", "nombre": "Tienen el cuerpo blando y musculoso, a veces con concha" },
+                  { "id": "seis", "nombre": "Todos tienen una concha dura que protege su cuerpo" },
+                  { "id": "columna", "nombre": "Todos viven en el mar y respiran con branquias" }
                 ],
                 "respuesta": "blando",
                 "frases": {
                   "blando": "¡Bravo! Todos los moluscos comparten ese cuerpo blando y musculoso.",
-                  "seis": "Las seis patas articuladas son de los insectos.",
-                  "columna": "Los moluscos son invertebrados y carecen de columna vertebral."
+                  "seis": "El pulpo no tiene concha. Lo que comparten es el cuerpo blando y musculoso.",
+                  "columna": "El caracol de huerta vive en tierra y respira aire. Lo que los une es el cuerpo blando."
                 }
               }
             },
@@ -3295,15 +3295,15 @@
               "adaptacion": {
                 "enunciado": "¿Para qué utiliza la medusa los tentáculos que cuelgan de su sombrilla?",
                 "opciones": [
-                  { "id": "caminar", "nombre": "Para caminar rápido sobre las rocas secas de la costa cuando baja la marea" },
+                  { "id": "caminar", "nombre": "Para nadar, moviéndolos como si fueran aletas" },
                   { "id": "capturar", "nombre": "Para defenderse y atrapar pequeño alimento mientras flota en el agua marina" },
-                  { "id": "roer", "nombre": "Para triturar conchas duras y excavar galerías profundas bajo la arena" }
+                  { "id": "roer", "nombre": "Para sujetarse a las rocas y no ser arrastrada por las olas" }
                 ],
                 "respuesta": "capturar",
                 "frases": {
                   "capturar": "¡Muy bien! Sus tentáculos tienen células especiales para atrapar su alimento en el mar.",
-                  "caminar": "Las medusas viven flotando y nadando suavemente en el agua marina.",
-                  "roer": "Las medusas son animales marinos sin dientes ni mandíbulas."
+                  "caminar": "La medusa nada abriendo y cerrando su sombrilla. Los tentáculos pican para cazar y defenderse.",
+                  "roer": "Eso lo hacen las anémonas con su pie. La medusa flota y usa los tentáculos para cazar y defenderse."
                 }
               }
             },
@@ -3322,15 +3322,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué significa la palabra «artrópodo»?",
                 "opciones": [
-                  { "id": "blando", "nombre": "Significa «cuerpo gelatinoso con largos tentáculos para flotar en el mar»" },
-                  { "id": "plumas", "nombre": "Significa «animal terrestre cubierto de plumas impermeables y pico duro»" },
+                  { "id": "blando", "nombre": "Significa «cuerpo con anillos», como el de la lombriz" },
+                  { "id": "plumas", "nombre": "Significa «animal con muchas patas», sean como sean" },
                   { "id": "articuladas", "nombre": "Significa «patas articuladas», unidas a un esqueleto externo protector" }
                 ],
                 "respuesta": "articuladas",
                 "frases": {
                   "articuladas": "¡Muy bien! Insectos, arácnidos, crustáceos y miriápodos comparten sus patas articuladas.",
-                  "blando": "El cuerpo gelatinoso con tentáculos corresponde a las medusas.",
-                  "plumas": "Las plumas son exclusivas de las aves vertebradas."
+                  "blando": "Los animales con el cuerpo en anillos son los anélidos. «Artrópodo» significa «patas articuladas».",
+                  "plumas": "No importa cuántas: lo que los define es que sus patas tienen articulaciones, como bisagras."
                 }
               }
             },
@@ -3349,15 +3349,15 @@
               "adaptacion": {
                 "enunciado": "¿Por qué la lombriz de tierra pertenece al grupo de los anélidos?",
                 "opciones": [
-                  { "id": "alas", "nombre": "Porque despliega cuatro alas transparentes cuando sale a la superficie" },
-                  { "id": "branquias", "nombre": "Porque tiene el cuerpo cubierto de escamas duras y aletas para nadar" },
+                  { "id": "alas", "nombre": "Porque vive bajo tierra y no tiene patas ni huesos" },
+                  { "id": "branquias", "nombre": "Porque su cuerpo es blando y lleva una pequeña concha" },
                   { "id": "anillos", "nombre": "Porque su cuerpo blando y cilíndrico está dividido en muchos anillos" }
                 ],
                 "respuesta": "anillos",
                 "frases": {
                   "anillos": "¡Exacto! La palabra «anélido» viene precisamente de esos pequeños anillos.",
-                  "alas": "La lombriz no tiene ni alas ni patas.",
-                  "branquias": "Vive en la tierra húmeda y respira a través de su piel."
+                  "alas": "Hay otros animales sin patas ni huesos que no son anélidos. La clave son los anillos de su cuerpo.",
+                  "branquias": "La lombriz no tiene concha; eso es de algunos moluscos. Su cuerpo está dividido en anillos."
                 }
               }
             }
@@ -3601,22 +3601,22 @@
             "opciones": [
               {
                 "id": "calor",
-                "nombre": "Porque el algodón congela las hojas cuando salen"
+                "nombre": "El algodón se seca enseguida y en la tierra el agua dura mucho más"
               },
               {
                 "id": "humedad",
-                "nombre": "Porque al principio usa el agua del algodón y las reservas de la semilla, pero luego necesita las sales minerales de la tierra"
+                "nombre": "Al principio le bastan el agua y su reserva; luego necesita las sales de la tierra"
               },
               {
                 "id": "oscuridad",
-                "nombre": "Porque en la tierra de jardín las plantas nunca necesitan agua"
+                "nombre": "En la tierra hace más calor y la planta crece más deprisa que en algodón"
               }
             ],
             "respuesta": "humedad",
             "frases": {
               "humedad": "¡Eso es! Para despertar le bastan el agua y las reservas de la semilla, pero cuando crece necesita las sales minerales de la tierra.",
-              "calor": "El algodón no enfría la planta; simplemente no tiene las sales minerales que sí hay en la tierra de jardín.",
-              "oscuridad": "Todas las plantas necesitan agua tanto en algodón como en tierra de jardín."
+              "calor": "El algodón guarda bien la humedad. Lo que le falta son las sales minerales que hay en la tierra.",
+              "oscuridad": "La temperatura es parecida. La diferencia es que la tierra tiene sales minerales y el algodón no."
             }
           }
         },
@@ -3722,22 +3722,22 @@
             "opciones": [
               {
                 "id": "semillas",
-                "nombre": "Porque las raíces solo salen cuando ven la luna por la ventana"
+                "nombre": "La luz solo hace falta para que la planta crezca recta hacia arriba"
               },
               {
                 "id": "secar",
-                "nombre": "Porque el sol sirve para secar todas las hojas de la planta"
+                "nombre": "Con luz la tierra se calienta y las raíces pueden beber mejor el agua"
               },
               {
                 "id": "alimento",
-                "nombre": "Porque bajo tierra se alimenta de las reservas de la semilla, pero al sacar las hojas necesita luz para ponerse verde y fabricar su alimento"
+                "nombre": "Bajo tierra usa la reserva de la semilla; con hojas, necesita luz para fabricar su alimento"
               }
             ],
             "respuesta": "alimento",
             "frases": {
               "alimento": "¡Excelente! Mientras está bajo tierra usa las reservas de la semilla; cuando salen las hojas necesita la luz del sol para hacer la fotosíntesis.",
-              "semillas": "Las raíces crecen hacia abajo buscando humedad y no dependen de la luz para salir el primer día.",
-              "secar": "La luz del sol suave no seca las hojas: les da energía para hacer la fotosíntesis y fabricar su alimento."
+              "semillas": "Sin luz crece igual, pero pálida y débil: necesita luz para que sus hojas fabriquen alimento.",
+              "secar": "La luz no sirve para calentar las raíces: las hojas la usan para fabricar el alimento de la planta."
             }
           }
         }
@@ -4049,15 +4049,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué diferencia principal hay entre una angiosperma como el manzano y una gimnosperma como el pino?",
                 "opciones": [
-                  { "id": "raices", "nombre": "Los manzanos absorben toda el agua por las hojas y los pinos no tienen raíces" },
+                  { "id": "raices", "nombre": "Las angiospermas tienen hojas anchas y las gimnospermas, siempre agujas" },
                   { "id": "fruto", "nombre": "Las angiospermas guardan las semillas en frutos y las gimnospermas en piñas" },
-                  { "id": "esporas", "nombre": "Los manzanos se reproducen por esporas microscópicas sin llegar a dar semillas" }
+                  { "id": "esporas", "nombre": "Las angiospermas pierden las hojas en otoño y las gimnospermas no" }
                 ],
                 "respuesta": "fruto",
                 "frases": {
                   "fruto": "¡Exacto! En las angiospermas el ovario de la flor se convierte en un fruto que envuelve las semillas.",
-                  "raices": "Tanto los manzanos como los pinos son árboles con raíz, tronco y hojas.",
-                  "esporas": "Las manzanas guardan dentro las semillas (pepitas) del manzano."
+                  "raices": "Muchas gimnospermas tienen agujas, pero no todas. La clave es dónde van las semillas: en un fruto o en una piña.",
+                  "esporas": "La encina es angiosperma y no pierde las hojas. Lo que las distingue es que las semillas estén en un fruto."
                 }
               }
             },
@@ -4076,15 +4076,15 @@
               "adaptacion": {
                 "enunciado": "¿Dónde se encuentran las semillas de un pino?",
                 "opciones": [
-                  { "id": "pulpa", "nombre": "Encerradas dentro de un fruto carnoso y muy jugoso como el melocotón" },
-                  { "id": "soros", "nombre": "En diminutos saquitos de esporas alineados bajo las hojas del árbol" },
+                  { "id": "pulpa", "nombre": "Dentro de un fruto duro, como la cáscara de una nuez" },
+                  { "id": "soros", "nombre": "Escondidas en la base de las agujas, junto a la rama" },
                   { "id": "pina", "nombre": "Apoyadas directamente entre las escamas leñosas de las piñas" }
                 ],
                 "respuesta": "pina",
                 "frases": {
                   "pina": "¡Muy bien! Por eso «gimnosperma» significa planta de semilla desnuda.",
-                  "pulpa": "Las gimnospermas no forman frutos carnosos.",
-                  "soros": "Los soros con esporas son propios de los helechos."
+                  "pulpa": "El pino no tiene frutos: sus semillas, los piñones, van al descubierto entre las escamas de la piña.",
+                  "soros": "Las agujas son sus hojas. Las semillas están en las piñas, entre sus escamas de madera."
                 }
               }
             },
@@ -4103,15 +4103,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué son los puntitos oscuros (soros) que aparecen debajo de las hojas de los helechos?",
                 "opciones": [
-                  { "id": "semillas", "nombre": "Pequeños piñones leñosos idénticos a los que maduran en las piñas del pino" },
+                  { "id": "semillas", "nombre": "Manchas de una enfermedad que ataca a las hojas del helecho" },
                   { "id": "esporas", "nombre": "Pequeños saquitos llenos de esporas con las que el helecho se reproduce" },
-                  { "id": "flores", "nombre": "Capullos de flores diminutas que esperan a las abejas para formar frutos" }
+                  { "id": "flores", "nombre": "Semillas diminutas que caen al suelo y se convierten en helechos" }
                 ],
                 "respuesta": "esporas",
                 "frases": {
                   "esporas": "¡Sobresaliente! Cuando maduran, los soros se abren y el viento reparte las esporas por el suelo húmedo.",
-                  "semillas": "Los helechos no fabrican semillas.",
-                  "flores": "Los helechos son plantas sin flores."
+                  "semillas": "Parecen manchas, pero el helecho está sano: son saquitos llenos de esporas para reproducirse.",
+                  "flores": "Los helechos no tienen semillas. Esos puntitos guardan esporas, que son mucho más pequeñas."
                 }
               }
             },
@@ -4131,14 +4131,14 @@
                 "enunciado": "¿Cómo suele polinizarse la mayoría de las gimnospermas como los pinos y abetos?",
                 "opciones": [
                   { "id": "viento", "nombre": "Gracias al viento, que lleva los granos de polen de árbol en árbol" },
-                  { "id": "peces", "nombre": "Gracias a los peces de río, que llevan las piñas bajo la corriente" },
-                  { "id": "raices", "nombre": "Intercambiando el polen bajo la tierra húmeda mediante las raíces" }
+                  { "id": "peces", "nombre": "Gracias a las abejas, que visitan sus piñas buscando néctar" },
+                  { "id": "raices", "nombre": "Gracias a la lluvia, que arrastra el polen hasta otras piñas" }
                 ],
                 "respuesta": "viento",
                 "frases": {
                   "viento": "¡Exacto! Como no necesitan atraer insectos, no tienen pétalos de colores y usan el viento.",
-                  "peces": "Son árboles terrestres y su polen viaja por el aire.",
-                  "raices": "El polen siempre viaja por el exterior desde los conos masculinos a los femeninos."
+                  "peces": "Las piñas no tienen néctar ni colores para atraer a las abejas. El polen lo lleva el viento.",
+                  "raices": "La lluvia más bien estropea el polen. En pinos y abetos lo reparte el viento."
                 }
               }
             },
@@ -4157,15 +4157,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué tienen en común los musgos y los helechos?",
                 "opciones": [
-                  { "id": "frutos", "nombre": "Ambos producen flores perfumadas en primavera y frutos dulces en verano" },
-                  { "id": "pinas", "nombre": "Ambos guardan sus semillas desnudas entre las escamas duras de una piña" },
+                  { "id": "frutos", "nombre": "Son plantas pequeñas que siempre viven a la sombra de los árboles" },
+                  { "id": "pinas", "nombre": "Son plantas sin raíces que toman el agua solo por las hojas" },
                   { "id": "sinflor", "nombre": "Son plantas sin flores ni semillas que se reproducen mediante esporas" }
                 ],
                 "respuesta": "sinflor",
                 "frases": {
                   "sinflor": "¡Muy bien! Ambos grupos pertenecen a las plantas sin flores y necesitan ambientes húmedos.",
-                  "frutos": "Solo las angiospermas producen frutos.",
-                  "pinas": "Las piñas son exclusivas de las gimnospermas."
+                  "frutos": "Hay helechos grandes y musgos al sol sobre las rocas. Lo que comparten es reproducirse con esporas.",
+                  "pinas": "Los helechos sí tienen raíces. Lo que tienen en común es que no dan flores ni semillas, sino esporas."
                 }
               }
             }
@@ -4466,14 +4466,14 @@
                 "enunciado": "¿Por qué los árboles del bosque caducifolio como el haya tiran todas sus hojas en otoño?",
                 "opciones": [
                   { "id": "heladas", "nombre": "Para ahorrar energía y evitar que el hielo estropee sus hojas tan finas" },
-                  { "id": "sequia", "nombre": "Para que las raíces absorban arena seca del suelo durante todo el invierno" },
-                  { "id": "flores", "nombre": "Porque en invierno transforman todas sus hojas verdes en frutos tropicales" }
+                  { "id": "sequia", "nombre": "Porque las hojas se mueren de viejas y ya no sirven para nada" },
+                  { "id": "flores", "nombre": "Para que las hojas caídas den calor a sus raíces en invierno" }
                 ],
                 "respuesta": "heladas",
                 "frases": {
                   "heladas": "¡Exacto! Con menos horas de luz y heladas invernales, desprenderse de las hojas finas evita daños y pérdida de agua.",
-                  "sequia": "Las raíces absorben agua y sales minerales disueltas en el suelo; la arena seca no les aporta agua.",
-                  "flores": "En invierno el árbol entra en reposo y espera a la primavera para brotar."
+                  "sequia": "No es por vejez: el árbol las suelta a propósito para ahorrar energía y protegerse del frío.",
+                  "flores": "La hojarasca abriga un poco el suelo, pero no es el motivo: así ahorra energía y evita que el hielo dañe las hojas."
                 }
               }
             },
@@ -4492,15 +4492,15 @@
               "adaptacion": {
                 "enunciado": "¿Cómo logran las encinas resistir los veranos largos, secos y calurosos del clima mediterráneo?",
                 "opciones": [
-                  { "id": "caduca", "nombre": "Pierden el tronco y las raíces cada verano y vuelven a brotar en septiembre" },
+                  { "id": "caduca", "nombre": "Pierden todas las hojas en verano para no gastar agua" },
                   { "id": "coriacea", "nombre": "Tienen hojas pequeñas y duras con pelitos debajo que reducen la evaporación" },
-                  { "id": "hielo", "nombre": "Fabrican bloques de hielo bajo las bellotas para enfriar la tierra reseca" }
+                  { "id": "hielo", "nombre": "Tienen hojas grandes que dan sombra y mantienen fresco el suelo" }
                 ],
                 "respuesta": "coriacea",
                 "frases": {
                   "coriacea": "¡Sobresaliente! Sus hojas coriáceas y sus raíces profundas evitan que el árbol se seque en verano.",
-                  "caduca": "El tronco y las raíces principales suelen mantenerse mientras el árbol crece.",
-                  "hielo": "Ningún árbol fabrica hielo; se protegen evitando perder humedad por las hojas."
+                  "caduca": "La encina mantiene sus hojas todo el año: son pequeñas y duras para perder poca agua.",
+                  "hielo": "Las hojas grandes perderían mucha agua con el calor. Las de la encina son pequeñas y duras."
                 }
               }
             },
@@ -4520,14 +4520,14 @@
                 "enunciado": "¿Por qué muchos pinos y abetos de alta montaña tienen la copa con forma de cono o pirámide?",
                 "opciones": [
                   { "id": "cono", "nombre": "Para que la nieve resbale hacia el suelo sin acumular peso ni romper ramas" },
-                  { "id": "viento", "nombre": "Para atrapar toda la nieve encima de la copa y tapar la luz todo el año" },
-                  { "id": "raiz", "nombre": "Porque sus raíces crecen hacia arriba buscando las nubes de las montañas" }
+                  { "id": "viento", "nombre": "Para que el viento pase entre las ramas sin arrancar el árbol" },
+                  { "id": "raiz", "nombre": "Para que todas las ramas reciban la misma cantidad de lluvia" }
                 ],
                 "respuesta": "cono",
                 "frases": {
                   "cono": "¡Muy bien! Sus ramas flexibles e inclinadas dejan caer la nieve como si fueran un tejado empinado.",
-                  "viento": "Si acumularan toda la nieve encima, el peso partiría las ramas.",
-                  "raiz": "Sus raíces crecen bajo tierra y se sujetan con fuerza entre las grietas de la roca."
+                  "viento": "Su forma ayuda algo con el viento, pero sobre todo hace que la nieve resbale sin romper las ramas.",
+                  "raiz": "La lluvia no es el problema en la montaña. La forma de cono hace que la nieve resbale."
                 }
               }
             },
@@ -4546,15 +4546,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué ventaja ofrecen las hojas grandes y finas del roble y del haya durante la primavera y el verano?",
                 "opciones": [
-                  { "id": "nieve", "nombre": "Acumulan grandes bloques de nieve encima para calentar las ramas en julio" },
+                  { "id": "nieve", "nombre": "Guardan mucha agua para resistir los veranos secos" },
                   { "id": "luz", "nombre": "Presentan una gran superficie verde para captar mucha luz en primavera" },
-                  { "id": "sal", "nombre": "Filtran el agua salada de las olas cuando sube la marea hasta la montaña" }
+                  { "id": "sal", "nombre": "Dan mucha sombra para que no crezcan otras plantas debajo" }
                 ],
                 "respuesta": "luz",
                 "frases": {
                   "luz": "¡Muy bien! Como en su clima no falta el agua en verano, pueden desplegar hojas anchas que aprovechan al máximo la luz solar.",
-                  "nieve": "En primavera y verano no nieva en el robledal.",
-                  "sal": "Los robledales crecen tierra adentro con agua dulce de lluvia."
+                  "nieve": "Las hojas finas pierden agua con facilidad; por eso estos árboles viven donde llueve mucho. Sirven para captar luz.",
+                  "sal": "Bajo los robles crecen muchas plantas. Las hojas son grandes para captar mucha luz y fabricar alimento."
                 }
               }
             },
@@ -4573,22 +4573,22 @@
               "adaptacion": {
                 "enunciado": "¿Qué función cumple la gruesa corteza de corcho del alcornoque en su entorno natural?",
                 "opciones": [
-                  { "id": "flotar", "nombre": "Permite que el árbol entero se suelte del suelo y navegue por los arroyos" },
-                  { "id": "polen", "nombre": "Sustituye a las hojas verdes porque el alcornoque nunca tiene ramas altas" },
+                  { "id": "flotar", "nombre": "Guarda agua dentro como una esponja para los meses sin lluvia" },
+                  { "id": "polen", "nombre": "Hace el tronco más pesado para que el viento no lo tumbe" },
                   { "id": "corcho", "nombre": "Aísla y protege el interior del tronco frente al calor extremo y la sequía" }
                 ],
                 "respuesta": "corcho",
                 "frases": {
                   "corcho": "¡Exacto! El corcho es un aislante natural extraordinario que resguarda los tejidos vivos del tronco.",
-                  "flotar": "Aunque el corcho flota, el árbol vive firmemente enraizado en la tierra.",
-                  "polen": "El alcornoque tiene una copa frondosa llena de hojas verdes todo el año."
+                  "flotar": "El corcho está lleno de aire, no de agua. Por eso aísla el tronco del calor y del fuego.",
+                  "polen": "El corcho es muy ligero. Su función es aislar el tronco del calor y de los incendios."
                 }
               }
             },
             {
               "id": "abetal-nieve",
               "nombre": "Abeto blanco",
-              "pregunta": "Revisa el climograma de montaña y el porte piramidal del abeto blanco frente a las ventiscas. ¿A qué bosque pertenece?",
+              "pregunta": "Revisa el climograma y el porte piramidal del abeto blanco frente a las ventiscas. ¿A qué bosque pertenece?",
               "respuesta": "bosque-montana",
               "pista": "Es una conífera de valles fríos y laderas altas de montaña con inviernos nevados.",
               "curiosidad": "En los abetales de montaña encuentran refugio animales como el urogallo y el pito negro.",
@@ -4600,15 +4600,15 @@
               "adaptacion": {
                 "enunciado": "¿Cómo soportan las hojas de las coníferas de montaña las heladas del invierno sin congelarse?",
                 "opciones": [
-                  { "id": "caida", "nombre": "Se deshacen con la primera lluvia de otoño y dejan el abeto sin corteza" },
+                  { "id": "caida", "nombre": "Se caen en otoño y vuelven a salir en primavera" },
                   { "id": "cera", "nombre": "Son agujas gruesas cubiertas de cera con savia que resiste las heladas" },
-                  { "id": "calor", "nombre": "Calientan el aire del valle desprendiendo vapor hirviendo por las raíces" }
+                  { "id": "calor", "nombre": "Quedan siempre bajo la nieve, que las abriga del frío" }
                 ],
                 "respuesta": "cera",
                 "frases": {
                   "cera": "¡Fantástico! Su reducida superficie, su cutícula de cera y su savia espesa impiden que el hielo las dañe.",
-                  "caida": "Conservan tanto su corteza como sus agujas durante todo el invierno.",
-                  "calor": "Las plantas no desprenden vapor hirviendo; resisten el frío gracias a la estructura de sus agujas."
+                  "caida": "Pinos y abetos son perennes: no pierden las agujas en invierno, las protegen con cera.",
+                  "calor": "La copa sobresale de la nieve. Lo que protege las agujas es la cera y una savia que no se congela."
                 }
               }
             }
@@ -4910,7 +4910,7 @@
             {
               "id": "patata-tuberculo",
               "nombre": "Patata",
-              "pregunta": "Examina en el laboratorio cómo crece la patata bajo tierra y sus «ojos» o yemas. ¿En qué grupo va?",
+              "pregunta": "Examina en el laboratorio cómo crece la patata bajo tierra. ¿En qué grupo va?",
               "respuesta": "recurso-tuberculo-raiz",
               "pista": "Es un tallo subterráneo engrosado (tubérculo) lleno de reservas de almidón.",
               "curiosidad": "Si dejas una patata en la despensa mucho tiempo, de sus pequeñas yemas («ojos») empiezan a brotar tallos nuevos.",
@@ -4923,14 +4923,14 @@
                 "enunciado": "¿Por qué los botánicos explican que la patata es un tallo subterráneo (tubérculo) y no una raíz?",
                 "opciones": [
                   { "id": "yemas", "nombre": "Porque tiene yemas («ojos») de las que brotan tallos y hojas si germina" },
-                  { "id": "flores", "nombre": "Porque crece colgada de las ramas más altas después de caerse los pétalos" },
-                  { "id": "semilla", "nombre": "Porque cada patata es un fruto hueco lleno de pepitas dulces en el centro" }
+                  { "id": "flores", "nombre": "Porque crece bajo tierra, igual que la zanahoria y el rábano" },
+                  { "id": "semilla", "nombre": "Porque es muy grande y guarda más almidón que una raíz" }
                 ],
                 "respuesta": "yemas",
                 "frases": {
                   "yemas": "¡Exacto! La patata es un tubérculo: un tallo subterráneo con yemas que pueden formar nuevos brotes.",
-                  "flores": "Las patatas se forman bajo tierra en los estolones subterráneos.",
-                  "semilla": "Por dentro es maciza y acumula almidón, no pepitas."
+                  "flores": "Crecer bajo tierra no la convierte en raíz: la patata tiene yemas, los «ojos», de las que brotan tallos.",
+                  "semilla": "Las raíces también guardan almidón, como la batata. La clave son las yemas, que solo tienen los tallos."
                 }
               }
             },
@@ -4949,15 +4949,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué son en realidad las capas blancas y jugosas que vemos al cortar una cebolla por la mitad?",
                 "opciones": [
-                  { "id": "cortezas", "nombre": "Son anillos de madera leñosa idénticos al tronco de los pinos centenarios" },
-                  { "id": "frutos", "nombre": "Son pétalos de colores que se cierran bajo el barro cuando llega el frío" },
+                  { "id": "cortezas", "nombre": "Son raíces gruesas que crecen unas encima de otras" },
+                  { "id": "frutos", "nombre": "Son la piel de la cebolla, que se renueva cada año" },
                   { "id": "capas", "nombre": "Son hojas subterráneas modificadas y engrosadas para guardar nutrientes" }
                 ],
                 "respuesta": "capas",
                 "frases": {
                   "capas": "¡Sobresaliente! En los bulbos, la base de las hojas se vuelve gruesa y carnosa bajo tierra para almacenar reservas.",
-                  "cortezas": "La cebolla es una planta herbácea sin madera.",
-                  "frutos": "La flor de la cebolla sale arriba en un tallo alto, no bajo tierra."
+                  "cortezas": "Las raíces de la cebolla son los pelitos de abajo. Las capas son hojas engrosadas que guardan alimento.",
+                  "frutos": "La piel es solo la capa seca de fuera. Las capas jugosas son hojas que guardan alimento."
                 }
               }
             },
@@ -4976,15 +4976,15 @@
               "adaptacion": {
                 "enunciado": "¿Qué función tienen para la propia planta del algodón las fibras blancas que envuelven sus semillas?",
                 "opciones": [
-                  { "id": "abrigo", "nombre": "Calientan las raíces bajo la tierra cuando nieva en los prados de montaña" },
+                  { "id": "abrigo", "nombre": "Protegen las semillas del frío del invierno, como un abrigo" },
                   { "id": "viento", "nombre": "Envuelven las semillas para que el viento las disperse al abrirse la cápsula" },
-                  { "id": "nectar", "nombre": "Alimentan a las lombrices del suelo con zumo dulce durante la primavera" }
+                  { "id": "nectar", "nombre": "Atraen a las abejas para que lleven el polen de flor en flor" }
                 ],
                 "respuesta": "viento",
                 "frases": {
                   "viento": "¡Muy bien! Esos filamentos ligeros ayudan a que las semillas vuelen con la brisa, y las personas los hilamos para hacer tela.",
-                  "abrigo": "El algodón crece en climas cálidos y sus fibras salen en las cápsulas aéreas.",
-                  "nectar": "Son fibras secas de celulosa, no zumo ni néctar."
+                  "abrigo": "Abrigan un poco, pero su función principal es que el viento se lleve las semillas lejos.",
+                  "nectar": "Las fibras salen cuando ya hay semillas, después de la flor. Sirven para que el viento las disperse."
                 }
               }
             },
@@ -5003,15 +5003,15 @@
               "adaptacion": {
                 "enunciado": "¿Para qué engrosan tanto su raíz principal plantas como la remolacha o la zanahoria?",
                 "opciones": [
-                  { "id": "piedras", "nombre": "Para empujar las rocas del camino y salir caminando hacia otros terrenos" },
+                  { "id": "piedras", "nombre": "Para sujetarse mejor al suelo y que el viento no las arranque" },
                   { "id": "reserva", "nombre": "Para almacenar agua y azúcares de reserva que la planta fabricó con sol" },
-                  { "id": "polen", "nombre": "Para atraer abejas bajo la tierra y polinizar las raíces en la oscuridad" }
+                  { "id": "polen", "nombre": "Para absorber más agua del suelo cuando llueve poco" }
                 ],
                 "respuesta": "reserva",
                 "frases": {
                   "reserva": "¡Muy bien! Guardan bajo tierra los nutrientes fabricados en las hojas para resistir el invierno y florecer después.",
-                  "piedras": "Las plantas viven fijas en el suelo y no se desplazan.",
-                  "polen": "Las abejas visitan las flores aéreas, nunca las raíces subterráneas."
+                  "piedras": "Sujetarse lo hacen todas las raíces. Estas engordan para guardar la reserva de azúcares de la planta.",
+                  "polen": "El agua la toman sobre todo los pelitos finos de la raíz. Engordan para guardar reservas."
                 }
               }
             },
@@ -5031,14 +5031,14 @@
                 "enunciado": "¿Por qué los granos de cereales como el trigo, el arroz o el maíz son tan importantes en nuestra alimentación?",
                 "opciones": [
                   { "id": "almidon", "nombre": "Sus semillas guardan abundantes hidratos de carbono que nos dan energía" },
-                  { "id": "sal", "nombre": "Sus hojas saladas sirven para fabricar cristal y herramientas de herrería" },
-                  { "id": "esporas", "nombre": "Sus raíces producen leche líquida sin necesidad de moler ni cocer el pan" }
+                  { "id": "sal", "nombre": "Sus semillas tienen muchas vitaminas y casi nada más" },
+                  { "id": "esporas", "nombre": "Sus granos tienen tanta proteína como la carne y el pescado" }
                 ],
                 "respuesta": "almidon",
                 "frases": {
                   "almidon": "¡Exacto! La planta llena sus semillas de almidón para alimentar al embrión, y nosotros lo aprovechamos como fuente de energía.",
-                  "sal": "Los cereales son cultivos alimentarios, no minerales ni metales.",
-                  "esporas": "Del trigo aprovechamos los granos de la espiga molidos en harina."
+                  "sal": "Tienen algo de vitaminas, pero sobre todo almidón: hidratos de carbono que nos dan energía.",
+                  "esporas": "Tienen algo de proteína, pero mucha menos que la carne. Lo que más guardan es almidón para darnos energía."
                 }
               }
             },
@@ -5057,15 +5057,15 @@
               "adaptacion": {
                 "enunciado": "¿De qué parte del olivo se obtiene el aceite de oliva en la almazara?",
                 "opciones": [
-                  { "id": "tronco", "nombre": "De la corteza seca del tronco, raspando la madera vieja durante el otoño" },
-                  { "id": "raiz", "nombre": "De los pelos absorbentes de la raíz, hirviendo la tierra húmeda del olivar" },
+                  { "id": "tronco", "nombre": "De las semillas del olivo, igual que el aceite de girasol" },
+                  { "id": "raiz", "nombre": "De las hojas del olivo, prensándolas cuando están verdes" },
                   { "id": "pulpa", "nombre": "Del fruto maduro del olivo, prensando la pulpa carnosa de la aceituna" }
                 ],
                 "respuesta": "pulpa",
                 "frases": {
                   "pulpa": "¡Fenomenal! El aceite de oliva es el zumo oleoso natural que guarda la pulpa de la aceituna.",
-                  "tronco": "La madera del olivo es dura y compacta, pero el aceite está en las aceitunas.",
-                  "raiz": "Las raíces absorben agua y sales minerales; el aceite se acumula en el fruto."
+                  "tronco": "El de girasol sí sale de las semillas, pero el de oliva se saca de la pulpa del fruto.",
+                  "raiz": "Las hojas no dan aceite. Se obtiene prensando la pulpa de las aceitunas maduras."
                 }
               }
             }
@@ -5256,7 +5256,7 @@
                 "opciones": [
                   {
                     "id": "masticar",
-                    "nombre": "Triturar los alimentos sólidos que tomamos en la comida"
+                    "nombre": "Limpiar la sangre y quitarle lo que el cuerpo no necesita"
                   },
                   {
                     "id": "sangre",
@@ -5264,14 +5264,14 @@
                   },
                   {
                     "id": "oir",
-                    "nombre": "Escuchar los sonidos que llegan desde el exterior"
+                    "nombre": "Fabricar la sangre que recorre todo el cuerpo"
                   }
                 ],
                 "respuesta": "sangre",
                 "frases": {
                   "sangre": "¡Exacto! El corazón funciona como una bomba muscular que impulsa la sangre con cada latido.",
-                  "masticar": "De triturar la comida se encargan los dientes en la boca.",
-                  "oir": "Los sonidos los captamos con el sentido del oído."
+                  "masticar": "Eso lo hacen los riñones. El corazón es un músculo que empuja la sangre por todo el cuerpo.",
+                  "oir": "La sangre se fabrica dentro de algunos huesos. El corazón la empuja para que circule."
                 }
               }
             },
@@ -5293,7 +5293,7 @@
                 "opciones": [
                   {
                     "id": "digerir",
-                    "nombre": "Mezcla la comida con jugos dentro del abdomen"
+                    "nombre": "Solo se ocupa de pensar y recordar lo que aprendemos"
                   },
                   {
                     "id": "dirigir",
@@ -5301,14 +5301,14 @@
                   },
                   {
                     "id": "bombear",
-                    "nombre": "Empuja la sangre con latidos desde el centro del pecho"
+                    "nombre": "Mueve los músculos él solo, sin necesitar los nervios"
                   }
                 ],
                 "respuesta": "dirigir",
                 "frases": {
                   "dirigir": "¡Así es! El cerebro interpreta lo que captamos y coordina nuestros pensamientos y movimientos.",
-                  "digerir": "De mezclar la comida en el abdomen se encarga el estómago.",
-                  "bombear": "El órgano que late en el pecho para impulsar la sangre es el corazón."
+                  "digerir": "Piensa y recuerda, pero también recibe lo que notan los sentidos y manda órdenes para movernos.",
+                  "bombear": "Las órdenes viajan por los nervios hasta los músculos. Sin nervios, el mensaje no llegaría."
                 }
               }
             },
@@ -5330,22 +5330,22 @@
                 "opciones": [
                   {
                     "id": "digerir",
-                    "nombre": "Los mezcla y los deshace en partes muy pequeñas para aprovechar sus nutrientes"
+                    "nombre": "Los mezcla con sus jugos y los convierte en una papilla"
                   },
                   {
                     "id": "respirar",
-                    "nombre": "Se hincha con el aire que entra por la nariz al respirar"
+                    "nombre": "Absorbe todos sus nutrientes y los pasa a la sangre"
                   },
                   {
                     "id": "ver",
-                    "nombre": "Distingue los colores y las formas de las cosas"
+                    "nombre": "Los guarda varios días hasta que el cuerpo los necesita"
                   }
                 ],
                 "respuesta": "digerir",
                 "frases": {
                   "digerir": "¡Fantástico! El estómago forma parte de la digestión para transformar los alimentos en nutrientes.",
-                  "respirar": "Los órganos que se llenan de aire al respirar son los pulmones.",
-                  "ver": "Distinguimos los colores y las formas gracias al sentido de la vista."
+                  "respirar": "La mayoría de los nutrientes pasan a la sangre más adelante, en el intestino delgado. El estómago deshace la comida.",
+                  "ver": "La comida pasa unas horas en el estómago, no días: allí se mezcla con jugos y se deshace."
                 }
               }
             },
@@ -5367,22 +5367,22 @@
                 "opciones": [
                   {
                     "id": "pensar",
-                    "nombre": "Recordar canciones y aprender juegos nuevos"
+                    "nombre": "Mover la sangre por todo el cuerpo con cada respiración"
                   },
                   {
                     "id": "doblar",
-                    "nombre": "Doblar las rodillas y los codos al saltar"
+                    "nombre": "Fabricar el aire que necesita nuestro cuerpo"
                   },
                   {
                     "id": "respirar",
-                    "nombre": "Tomar el oxígeno del aire que respiramos y expulsar el aire que ya no necesitamos"
+                    "nombre": "Tomar el oxígeno del aire y expulsar el aire que ya no necesitamos"
                   }
                 ],
                 "respuesta": "respirar",
                 "frases": {
                   "respirar": "¡Muy bien! Los pulmones pasan a la sangre el oxígeno del aire cuando inspiramos.",
-                  "pensar": "De pensar, recordar y aprender se encarga el cerebro.",
-                  "doblar": "Para doblar rodillas y codos utilizamos las articulaciones y los músculos."
+                  "pensar": "La sangre la empuja el corazón. Los pulmones toman el oxígeno del aire y sacan el aire usado.",
+                  "doblar": "Los pulmones no fabrican aire: lo toman de fuera, se quedan con el oxígeno y expulsan el resto."
                 }
               }
             },
@@ -5404,22 +5404,22 @@
                 "opciones": [
                   {
                     "id": "aire",
-                    "nombre": "Los huesos se hinchan de aire como globos para hacernos flotar"
+                    "nombre": "Los huesos se doblan como gomas y los músculos los sujetan"
                   },
                   {
                     "id": "sabores",
-                    "nombre": "Las rodillas detectan si un alimento es dulce o salado"
+                    "nombre": "Los músculos empujan a los huesos desde dentro de ellos"
                   },
                   {
                     "id": "equipo",
-                    "nombre": "Los huesos sostienen el cuerpo y los músculos tiran de ellos en las articulaciones"
+                    "nombre": "Los huesos sostienen el cuerpo y los músculos tiran de ellos"
                   }
                 ],
                 "respuesta": "equipo",
                 "frases": {
                   "equipo": "¡Muy bien! El esqueleto nos sostiene y los músculos se contraen y estiran para mover los huesos.",
-                  "aire": "Los que se llenan de aire al respirar son los pulmones, no los huesos.",
-                  "sabores": "Los sabores los notamos con la lengua gracias al sentido del gusto."
+                  "aire": "Los huesos son duros y no se doblan: se mueven en las articulaciones cuando los músculos tiran de ellos.",
+                  "sabores": "Los músculos están por fuera, unidos a los huesos, y los mueven tirando de ellos, no empujando."
                 }
               }
             }
@@ -5453,7 +5453,7 @@
             {
               "id": "corazon",
               "nombre": "El corazón",
-              "pregunta": "Órgano muscular hueco que impulsa la sangre por los vasos sanguíneos. ¿Dónde se aloja?",
+              "pregunta": "Órgano muscular hueco, del tamaño de un puño, que late sin parar. ¿Dónde se aloja?",
               "respuesta": "pecho",
               "pista": "Está en la cavidad torácica, en el pecho, entre los dos pulmones.",
               "curiosidad": "Cuando corres o juegas, tu corazón late más deprisa para llevar más oxígeno a los músculos.",
@@ -5468,29 +5468,29 @@
                 "opciones": [
                   {
                     "id": "circulatorio",
-                    "nombre": "En el aparato circulatorio, repartiendo oxígeno y nutrientes por todo el cuerpo"
+                    "nombre": "En el circulatorio, que reparte oxígeno y nutrientes por el cuerpo"
                   },
                   {
                     "id": "digestivo",
-                    "nombre": "En el aparato digestivo, transformando los alimentos en el estómago"
+                    "nombre": "En el respiratorio, porque lleva el aire a los pulmones"
                   },
                   {
                     "id": "locomotor",
-                    "nombre": "En el aparato locomotor, uniendo los huesos de la rodilla"
+                    "nombre": "En el nervioso, porque sus latidos mandan órdenes al cuerpo"
                   }
                 ],
                 "respuesta": "circulatorio",
                 "frases": {
                   "circulatorio": "¡Excelente! El aparato circulatorio transporta nutrientes y oxígeno a todas las células gracias al impulso del corazón.",
-                  "digestivo": "El aparato digestivo obtiene los nutrientes de los alimentos, pero quien los reparte por la sangre es el circulatorio.",
-                  "locomotor": "El aparato locomotor está formado por los huesos, las articulaciones y los músculos."
+                  "digestivo": "El aire llega a los pulmones por la nariz y la tráquea. El corazón, con arterias y venas, forma el circulatorio.",
+                  "locomotor": "Las órdenes las manda el cerebro por los nervios. El corazón, las arterias y las venas forman el circulatorio."
                 }
               }
             },
             {
               "id": "cerebro",
               "nombre": "El cerebro",
-              "pregunta": "Órgano principal de la función de relación que interpreta los sentidos y elabora respuestas. ¿Dónde está?",
+              "pregunta": "Órgano blando y arrugado, con dos mitades, protegido por huesos. ¿Dónde está?",
               "respuesta": "cabeza",
               "pista": "Está protegido dentro del cráneo, en la cabeza.",
               "curiosidad": "Aunque estés durmiendo por la noche, tu cerebro sigue activo y haciendo que sueñes.",
@@ -5505,22 +5505,22 @@
                 "opciones": [
                   {
                     "id": "relacion",
-                    "nombre": "Los órganos de los sentidos envían la información por los nervios al cerebro y este manda la orden a los músculos"
+                    "nombre": "Los sentidos avisan al cerebro por los nervios y él manda la orden a los músculos"
                   },
                   {
                     "id": "pulmon",
-                    "nombre": "Los ojos bombean sangre directamente hasta los talones sin pasar por los nervios"
+                    "nombre": "Los músculos notan la pelota y se mueven solos, sin avisar al cerebro"
                   },
                   {
                     "id": "estomago",
-                    "nombre": "El estómago decide qué color tiene la pelota y mueve los huesos solo"
+                    "nombre": "Los sentidos mandan la orden directamente a los músculos"
                   }
                 ],
                 "respuesta": "relacion",
                 "frases": {
                   "relacion": "¡Magnífico! Sentidos, sistema nervioso y aparato locomotor cooperan en la función de relación.",
-                  "pulmon": "Los ojos captan la luz; quien envía las señales al cerebro son los nervios.",
-                  "estomago": "El estómago participa en la nutrición, mientras que el cerebro dirige la función de relación."
+                  "pulmon": "Los músculos no notan nada por sí solos: obedecen las órdenes que el cerebro manda por los nervios.",
+                  "estomago": "Los sentidos solo captan la información; el que decide y manda la orden es el cerebro."
                 }
               }
             },
@@ -5542,29 +5542,29 @@
                 "opciones": [
                   {
                     "id": "equipo",
-                    "nombre": "Los nutrientes pasan a la sangre y el aparato circulatorio los reparte a todas las células"
+                    "nombre": "Con el circulatorio: los nutrientes pasan a la sangre, que los reparte"
                   },
                   {
                     "id": "aislado",
-                    "nombre": "Los alimentos se quedan guardados para siempre dentro del estómago sin salir"
+                    "nombre": "Con el respiratorio: los pulmones reparten los nutrientes"
                   },
                   {
                     "id": "oido",
-                    "nombre": "Los nutrientes viajan directamente por las orejas hasta el exterior"
+                    "nombre": "Con el nervioso: los nervios llevan los nutrientes a cada parte"
                   }
                 ],
                 "respuesta": "equipo",
                 "frases": {
                   "equipo": "¡Bravo! Nuestros aparatos trabajan en equipo: el digestivo extrae los nutrientes y el circulatorio los reparte por la sangre.",
-                  "aislado": "Los nutrientes no se quedan quietos en el estómago: pasan a la sangre para alimentar todo el cuerpo.",
-                  "oido": "Las orejas forman parte del sentido del oído, no del transporte de nutrientes."
+                  "aislado": "Los pulmones toman oxígeno, pero no reparten nutrientes. Eso lo hace la sangre del aparato circulatorio.",
+                  "oido": "Los nervios llevan mensajes, no nutrientes. Los reparte la sangre del aparato circulatorio."
                 }
               }
             },
             {
               "id": "pulmones",
               "nombre": "Los pulmones",
-              "pregunta": "Dos órganos esponjosos donde el oxígeno del aire pasa a la sangre. ¿Dónde se encuentran?",
+              "pregunta": "Dos órganos esponjosos que se hinchan y se deshinchan sin parar. ¿Dónde se encuentran?",
               "respuesta": "pecho",
               "pista": "Se encuentran protegidos por las costillas en el pecho.",
               "curiosidad": "Al inspirar, el pecho se ensancha porque los pulmones se llenan de aire como dos globos suaves.",
@@ -5579,22 +5579,22 @@
                 "opciones": [
                   {
                     "id": "respiratorio",
-                    "nombre": "Al aparato respiratorio: captan el oxígeno del aire y expulsan el dióxido de carbono"
+                    "nombre": "Al respiratorio: toman el oxígeno del aire y expulsan el dióxido de carbono"
                   },
                   {
                     "id": "nervioso",
-                    "nombre": "Al sistema nervioso: transmiten impulsos desde la médula espinal"
+                    "nombre": "Al circulatorio: bombean la sangre hacia todo el cuerpo"
                   },
                   {
                     "id": "digestivo",
-                    "nombre": "Al aparato digestivo: mastican y ensalivan los alimentos"
+                    "nombre": "Al respiratorio: fabrican el oxígeno que necesita la sangre"
                   }
                 ],
                 "respuesta": "respiratorio",
                 "frases": {
                   "respiratorio": "¡Fenomenal! En el aparato respiratorio se realiza el intercambio de gases para que nuestras células tengan oxígeno.",
-                  "nervioso": "El sistema nervioso coordina el cuerpo mediante el cerebro y los nervios.",
-                  "digestivo": "Masticar y ensalivar ocurre en la boca, al comienzo del aparato digestivo."
+                  "nervioso": "La sangre la bombea el corazón. Los pulmones son del aparato respiratorio: cambian el aire.",
+                  "digestivo": "Son del respiratorio, pero no fabrican oxígeno: lo toman del aire que respiramos."
                 }
               }
             },
@@ -5616,29 +5616,29 @@
                 "opciones": [
                   {
                     "id": "locomotor",
-                    "nombre": "El aparato locomotor, que ejecuta los movimientos ordenados por el sistema nervioso"
+                    "nombre": "El aparato locomotor, que hace los movimientos que ordena el cerebro"
                   },
                   {
                     "id": "respiratorio",
-                    "nombre": "El aparato respiratorio, que toma oxígeno del aire"
+                    "nombre": "El sistema nervioso, porque los músculos deciden cómo movernos"
                   },
                   {
                     "id": "digestivo",
-                    "nombre": "El aparato digestivo, que descompone los alimentos"
+                    "nombre": "El aparato circulatorio, porque los músculos necesitan sangre"
                   }
                 ],
                 "respuesta": "locomotor",
                 "frases": {
                   "locomotor": "¡Perfecto! El sistema óseo y el sistema muscular forman el aparato locomotor.",
-                  "respiratorio": "El aparato respiratorio se encarga de obtener oxígeno en los pulmones.",
-                  "digestivo": "El aparato digestivo transforma los alimentos para obtener nutrientes."
+                  "respiratorio": "Decidir es cosa del sistema nervioso. Huesos y músculos forman el aparato locomotor, que obedece.",
+                  "digestivo": "Los músculos reciben sangre, pero junto con los huesos forman el aparato locomotor."
                 }
               }
             },
             {
               "id": "intestinos",
               "nombre": "Los intestinos",
-              "pregunta": "Conductos muy largos y plegados (intestino delgado y grueso) donde se absorben los nutrientes y el agua tras salir del estómago. ¿Dónde se alojan?",
+              "pregunta": "Conductos muy largos y plegados que empiezan justo después del estómago. ¿Dónde se alojan?",
               "respuesta": "barriga",
               "pista": "Están muy bien doblados ocupando gran parte del abdomen, justo debajo del estómago.",
               "curiosidad": "El intestino delgado mide varios metros y tiene millones de pequeños pliegues para absorber los nutrientes y pasarlos a la sangre.",
@@ -5653,22 +5653,22 @@
                 "opciones": [
                   {
                     "id": "absorber",
-                    "nombre": "Absorber los nutrientes para pasarlos a la sangre y recuperar el agua antes de expulsar los restos que el cuerpo no necesita"
+                    "nombre": "Pasar los nutrientes a la sangre y recuperar el agua antes de expulsar los restos"
                   },
                   {
                     "id": "inspirar",
-                    "nombre": "Hacer entrar el aire desde la nariz y separar el oxígeno en los alvéolos"
+                    "nombre": "Deshacer la comida con jugos ácidos hasta convertirla en papilla"
                   },
                   {
                     "id": "impulso",
-                    "nombre": "Enviar órdenes eléctricas por los nervios para doblar las articulaciones"
+                    "nombre": "Guardar la comida que sobra para usarla cuando tengamos hambre"
                   }
                 ],
                 "respuesta": "absorber",
                 "frases": {
                   "absorber": "¡Sobresaliente! En el intestino delgado los nutrientes pasan a la sangre y en el intestino grueso se absorbe el agua antes de eliminar los desechos.",
-                  "inspirar": "Captar el oxígeno del aire en los alvéolos es tarea de los pulmones en el aparato respiratorio.",
-                  "impulso": "Enviar órdenes por los nervios corresponde al cerebro y al sistema nervioso."
+                  "inspirar": "Eso ocurre en el estómago. En los intestinos los nutrientes pasan a la sangre y se recupera el agua.",
+                  "impulso": "Los intestinos no guardan comida: aprovechan los nutrientes y el agua, y el resto sale como heces."
                 }
               }
             }
@@ -5753,7 +5753,7 @@
               {
                 "id": "esofago",
                 "nombre": "Esófago",
-                "llegada": "Ya soy el bolo alimenticio. Al tragar bajo por el esófago, un tubo que me empuja desde la garganta hasta el estómago.",
+                "llegada": "Ya soy el bolo alimenticio. Al tragar bajo por el esófago, un tubo que me empuja hacia abajo.",
                 "pista": "Busca el tubo largo que baja por el cuello y el pecho.",
                 "salto": "No puedo saltar hasta ahí: primero tengo que bajar por el tubo que une la boca con el estómago."
               },
@@ -5780,18 +5780,18 @@
                 },
                 {
                   "id": "aire",
-                  "nombre": "Para llevar aire a los pulmones"
+                  "nombre": "Para que la comida baje y deje sitio en la boca y el estómago"
                 },
                 {
                   "id": "sangre",
-                  "nombre": "Para que el corazón tenga más espacio"
+                  "nombre": "Para convertir toda la comida en sangre nueva para el cuerpo"
                 }
               ],
               "respuesta": "energia",
               "frases": {
                 "energia": "¡Muy bien! El aparato digestivo transforma la comida para que el cuerpo aproveche sus nutrientes.",
-                "aire": "El aire entra por la nariz hasta los pulmones; la comida hace otro camino.",
-                "sangre": "El corazón no necesita espacio: la comida viaja para que el cuerpo la aproveche."
+                "aire": "No es solo para hacer sitio: en el viaje se sacan los nutrientes que el cuerpo necesita para crecer.",
+                "sangre": "La comida no se convierte en sangre: sus nutrientes pasan a la sangre, que los reparte por el cuerpo."
               }
             }
           },
@@ -5821,22 +5821,22 @@
                   "opciones": [
                     {
                       "id": "masticar",
-                      "nombre": "Los dientes me trituran y la saliva empieza a deshacerme hasta formar una bola blanda"
+                      "nombre": "Los dientes me trituran y la saliva me ablanda hasta formar una bola"
                     },
                     {
                       "id": "nutrientes",
-                      "nombre": "La sangre recoge mis nutrientes"
+                      "nombre": "La lengua absorbe mis nutrientes y los pasa a la sangre"
                     },
                     {
                       "id": "heces",
-                      "nombre": "Me convierto en heces"
+                      "nombre": "Unos jugos ácidos me deshacen hasta convertirme en papilla"
                     }
                   ],
                   "respuesta": "masticar",
                   "frases": {
                     "masticar": "¡Exacto! Esa bola de comida masticada y ensalivada se llama bolo alimenticio.",
-                    "nutrientes": "Eso ocurre más adelante, en el intestino delgado.",
-                    "heces": "Eso pasa al final del viaje, en el intestino grueso."
+                    "nutrientes": "La lengua nota los sabores y mueve la comida, pero los nutrientes pasan a la sangre en el intestino.",
+                    "heces": "Los jugos ácidos están en el estómago. En la boca me trituran los dientes y me ablanda la saliva."
                   }
                 }
               },
@@ -5851,11 +5851,11 @@
                   "opciones": [
                     {
                       "id": "musculos",
-                      "nombre": "Sus músculos se contraen como una ola y lo empujan hacia el estómago"
+                      "nombre": "Sus músculos se contraen como una ola y lo empujan hacia abajo"
                     },
                     {
                       "id": "aire",
-                      "nombre": "Lo empuja el aire de los pulmones"
+                      "nombre": "Lo empuja hacia abajo el aire que tragamos mientras comemos"
                     },
                     {
                       "id": "cae",
@@ -5865,7 +5865,7 @@
                   "respuesta": "musculos",
                   "frases": {
                     "musculos": "¡Muy bien! Esos movimientos en ola se llaman peristálticos: por eso podemos tragar incluso tumbados.",
-                    "aire": "El aire va por la tráquea, otro tubo distinto; el esófago empuja la comida con sus músculos.",
+                    "aire": "El aire que tragamos no lo empuja: lo hacen los músculos del esófago, como una ola.",
                     "cae": "No es solo la gravedad: los músculos del esófago empujan el bolo y por eso tragamos aunque estemos tumbados."
                   }
                 }
@@ -5885,18 +5885,18 @@
                     },
                     {
                       "id": "absorbe",
-                      "nombre": "Absorbe el agua y forma las heces"
+                      "nombre": "Absorbe la mayoría de sus nutrientes y los pasa a la sangre"
                     },
                     {
                       "id": "tritura",
-                      "nombre": "Lo tritura con dientes"
+                      "nombre": "Lo tritura con fuerza, como hacen los dientes en la boca"
                     }
                   ],
                   "respuesta": "jugos",
                   "frases": {
-                    "jugos": "¡Sobresaliente! El quimo pasa poco a poco al intestino delgado.",
-                    "absorbe": "El intestino grueso absorbe parte del agua que queda y compacta los restos para formar las heces.",
-                    "tritura": "El estómago no tiene dientes: mezcla y deshace la comida con sus músculos y sus jugos."
+                    "jugos": "¡Sobresaliente! El estómago convierte el bolo en una papilla llamada quimo.",
+                    "absorbe": "Eso ocurre después, en el intestino delgado. El estómago mezcla el bolo con jugos y forma el quimo.",
+                    "tritura": "El estómago no tiene dientes: amasa el bolo con sus músculos y lo deshace con jugos ácidos."
                   }
                 }
               },
@@ -5911,22 +5911,22 @@
                   "opciones": [
                     {
                       "id": "absorcion",
-                      "nombre": "En el intestino delgado se absorben los nutrientes: la mayoría pasa a la sangre y parte de las grasas entra primero en la linfa."
+                      "nombre": "Se absorben los nutrientes, que pasan a la sangre para llegar a todo el cuerpo"
                     },
                     {
                       "id": "respira",
-                      "nombre": "Se toma oxígeno del aire"
+                      "nombre": "Se absorbe casi toda el agua y se forman las heces"
                     },
                     {
                       "id": "saliva",
-                      "nombre": "Se fabrica la saliva"
+                      "nombre": "Se mezcla con jugos ácidos y se convierte en una papilla"
                     }
                   ],
                   "respuesta": "absorcion",
                   "frases": {
                     "absorcion": "¡Exacto! En el intestino delgado se absorben los nutrientes. La mayoría pasa a la sangre; parte de las grasas entra primero en la linfa.",
-                    "respira": "El oxígeno entra por los pulmones, no por el intestino.",
-                    "saliva": "La saliva se fabrica en la boca, al principio del viaje."
+                    "respira": "Eso pasa en el intestino grueso. En el delgado se absorben los nutrientes.",
+                    "saliva": "La papilla ácida, el quimo, se forma en el estómago. En el intestino delgado se absorben los nutrientes."
                   }
                 }
               },
@@ -5944,18 +5944,18 @@
                     },
                     {
                       "id": "quimo",
-                      "nombre": "Se forma el quimo"
+                      "nombre": "Se absorben casi todos los nutrientes de la comida"
                     },
                     {
                       "id": "dientes",
-                      "nombre": "Se trituran los alimentos"
+                      "nombre": "Los restos se guardan durante semanas hasta que el cuerpo los usa"
                     }
                   ],
                   "respuesta": "agua",
                   "frases": {
                     "agua": "¡Viaje completo! Boca, esófago, estómago, intestino delgado e intestino grueso: así funciona el aparato digestivo.",
-                    "quimo": "El quimo se forma antes, en el estómago.",
-                    "dientes": "Eso pasa en la boca, al principio del viaje."
+                    "quimo": "La mayoría de los nutrientes ya se absorbieron en el intestino delgado. Aquí se recupera el agua.",
+                    "dientes": "El cuerpo no usa esos restos: se les quita el agua y salen como heces."
                   }
                 }
               }
@@ -6352,18 +6352,18 @@
                   },
                   {
                     "id": "sangre",
-                    "nombre": "La sangre, que lo lleva hasta los pulmones"
+                    "nombre": "La sangre, que recoge el olor en la nariz y lo sube al cerebro"
                   },
                   {
                     "id": "aire",
-                    "nombre": "El propio aire, que sube directo al cerebro"
+                    "nombre": "El aire que respiramos, que sube por la nariz hasta el cerebro"
                   }
                 ],
                 "respuesta": "nervios",
                 "frases": {
                   "nervios": "¡Muy bien! Los nervios llevan el mensaje y el cerebro lo interpreta: ¡peligro, humo!",
-                  "sangre": "La sangre reparte oxígeno y nutrientes; los mensajes de los sentidos viajan por los nervios.",
-                  "aire": "El aire entra por la nariz o la boca y llega a los pulmones; los nervios transmiten señales al cerebro."
+                  "sangre": "La sangre lleva oxígeno y nutrientes, no mensajes. El aviso viaja por los nervios.",
+                  "aire": "El aire no llega al cerebro: la nariz capta el olor y los nervios llevan el aviso."
                 }
               }
             },
@@ -6390,18 +6390,18 @@
                   },
                   {
                     "id": "cerebro",
-                    "nombre": "Porque el cerebro piensa mucho la respuesta"
+                    "nombre": "Porque el cerebro decide muy deprisa que hay que apartarla"
                   },
                   {
                     "id": "mano",
-                    "nombre": "Porque la mano decide sola"
+                    "nombre": "Porque la piel de la mano mueve los músculos ella sola"
                   }
                 ],
                 "respuesta": "reflejo",
                 "frases": {
                   "reflejo": "¡Sobresaliente! Los actos reflejos son muy rápidos y nos protegen del peligro.",
-                  "cerebro": "Si esperáramos a pensarlo nos quemaríamos: la orden la da la médula espinal, sin pensar.",
-                  "mano": "La mano no decide: obedece una orden que llega por los nervios desde la médula espinal."
+                  "cerebro": "Es más rápido que eso: la médula espinal da la orden sin esperar a que el cerebro decida.",
+                  "mano": "La piel solo nota el calor. La orden de apartar la mano sale de la médula espinal."
                 }
               }
             },
@@ -6432,14 +6432,14 @@
                   },
                   {
                     "id": "garganta",
-                    "nombre": "En la garganta"
+                    "nombre": "En el oído interno, que reconoce cada palabra que escucha"
                   }
                 ],
                 "respuesta": "cerebro",
                 "frases": {
                   "cerebro": "¡Exacto! El oído capta el sonido, pero es el cerebro quien lo reconoce.",
                   "oreja": "La oreja solo recoge el sonido; entender las palabras es trabajo del cerebro.",
-                  "garganta": "La garganta sirve para hablar y tragar; el sonido se entiende en el cerebro."
+                  "garganta": "El oído capta el sonido y lo manda por los nervios; quien entiende que es tu nombre es el cerebro."
                 }
               }
             },
@@ -6470,14 +6470,14 @@
                   },
                   {
                     "id": "luz",
-                    "nombre": "Los ojos fabrican la luz verde"
+                    "nombre": "Los ojos lanzan una luz que rebota en el semáforo y vuelve"
                   }
                 ],
                 "respuesta": "receptores",
                 "frases": {
                   "receptores": "¡Muy bien! Los ojos reciben la luz y el cerebro construye lo que vemos.",
                   "solos": "Sin el cerebro no veríamos: es él quien interpreta los mensajes de los ojos.",
-                  "luz": "La luz viene del semáforo; los ojos solo la reciben."
+                  "luz": "Los ojos no lanzan luz: la reciben. La luz del semáforo entra en el ojo y el cerebro forma la imagen."
                 }
               }
             },
@@ -6622,22 +6622,22 @@
             "opciones": [
               {
                 "id": "huevo",
-                "nombre": "Crecemos dentro de un huevo con cáscara dura fuera de la madre"
+                "nombre": "Nos formamos en un huevo dentro de la madre y nacemos al romperse"
               },
               {
                 "id": "viviparo",
-                "nombre": "Somos mamíferos vivíparos: nos formamos en el útero alimentados por el cordón umbilical y al nacer tomamos leche y vamos creciendo"
+                "nombre": "Nos formamos en el útero, alimentados por el cordón, y al nacer tomamos leche"
               },
               {
                 "id": "semilla",
-                "nombre": "Hacemos metamorfosis con alas como las mariposas al salir del útero"
+                "nombre": "En el útero nos alimentamos con la leche que toma la madre"
               }
             ],
             "respuesta": "viviparo",
             "frases": {
               "viviparo": "¡Muy bien! Somos mamíferos vivíparos: pasamos de embrión a feto gracias al cordón umbilical y, tras nacer, crecemos por las etapas de la vida.",
-              "huevo": "Desarrollarse en un huevo con cáscara dura es propio de animales ovíparos como las aves o las tortugas.",
-              "semilla": "Los seres humanos no hacemos metamorfosis; nos formamos en el útero materno y crecemos poco a poco."
+              "huevo": "Los seres humanos no nos formamos en un huevo: crecemos en el útero, unidos a la madre por el cordón.",
+              "semilla": "En el útero el bebé recibe el alimento por el cordón umbilical. La leche la toma después de nacer."
             }
           }
         },
@@ -6696,22 +6696,22 @@
             "opciones": [
               {
                 "id": "hueso",
-                "nombre": "Porque las dos células iniciales se arrepienten y se vuelven a separar deshaciendo la unión"
+                "nombre": "Porque el cigoto se parte en dos y vuelven a quedar las dos células de antes"
               },
               {
                 "id": "organo",
-                "nombre": "Porque una única célula gigante se hincha como un globo sin multiplicarse nunca"
+                "nombre": "Porque la primera célula crece hasta tener el tamaño de un bebé"
               },
               {
                 "id": "unidad",
-                "nombre": "Porque esa primera célula nueva hace copias de sí misma (1 pasa a 2, 4, 8...) que se agrupan en tejidos, órganos y sistemas"
+                "nombre": "Porque esa primera célula hace copias de sí misma: 1, 2, 4, 8… y forman tejidos"
               }
             ],
             "respuesta": "unidad",
             "frases": {
               "unidad": "¡Exacto! Dividirse en biología significa multiplicarse: la primera célula se duplica una y otra vez para construir tejidos y órganos.",
-              "hueso": "La unión no se revierte: el cigoto es una célula nueva que se duplica para crear cada vez más células.",
-              "organo": "Las células son microscópicas; para formar el cuerpo, el cigoto se divide repetidamente y produce muchísimas células."
+              "hueso": "El cigoto no vuelve atrás: se divide para hacer copias nuevas de sí mismo, cada vez más.",
+              "organo": "Una sola célula no crece tanto: el bebé está formado por billones de células, copias de la primera."
             }
           }
         }
@@ -7446,7 +7446,7 @@
           {
             "id": "hierba",
             "nombre": "Hierba",
-            "instruccion": "¿Qué ser vivo necesita la luz del sol y el agua del suelo para fabricar su propio alimento?",
+            "instruccion": "¿Qué ser vivo fabrica su propio alimento?",
             "explicacion": "La hierba es una planta productora: con luz del sol, agua y tierra fabrica su propio alimento.",
             "pista": "Busca las hojas verdes junto al suelo.",
             "observacion": "La hierba es la planta productora del claro: crece en el puesto 1 (Suelo al sol)."
@@ -7454,7 +7454,7 @@
           {
             "id": "conejo",
             "nombre": "Conejo",
-            "instruccion": "Ahora buscamos un herbívoro: ¿qué animal de orejas largas se alimenta de las plantas de la pradera?",
+            "instruccion": "¿Qué animal de orejas largas come esas plantas?",
             "explicacion": "El conejo come hierba y otras plantas tiernas del claro: es un animal herbívoro.",
             "pista": "Elige al herbívoro de orejas largas y llévalo a la pradera central.",
             "observacion": "El conejo es herbívoro: su lugar es el puesto 2 (Pradera), junto a las plantas que come."
@@ -7462,7 +7462,7 @@
           {
             "id": "zorro",
             "nombre": "Zorro",
-            "instruccion": "Para completar la cadena, ¿qué animal cazador vigila desde los árboles y puede alimentarse del conejo?",
+            "instruccion": "Para completar la cadena, ¿qué animal puede alimentarse del conejo?",
             "explicacion": "El zorro puede alimentarse de conejos y también come otros animales pequeños y frutos del bosque.",
             "pista": "Elige al cazador de cola tupida y llévalo junto a los árboles.",
             "observacion": "El zorro es un cazador del bosque: su lugar es el puesto 3 (Árboles), desde donde observa el claro."
@@ -7595,18 +7595,18 @@
                 "opciones": [
                   {
                     "id": "menos-comida",
-                    "nombre": "Tendría menos alimento",
-                    "frase": "Con menos hierba, el conejo tendría menos alimento disponible. Mira cómo cambia la escena."
+                    "nombre": "Pasaría hambre, porque le costaría encontrar comida",
+                    "frase": "Con menos hierba, el conejo encuentra menos comida y pasa hambre. Mira cómo cambia la escena."
                   },
                   {
                     "id": "mas-comida",
-                    "nombre": "Tendría más alimento",
-                    "frase": "La hierba es su alimento. Si hay menos, no tiene más para comer."
+                    "nombre": "Comería más, porque habría más sitio para correr",
+                    "frase": "Tener más sitio no le da comida: si hay poca hierba, el conejo no encuentra qué comer."
                   },
                   {
                     "id": "sin-relacion",
-                    "nombre": "No cambiaría nada",
-                    "frase": "El conejo depende de las plantas para alimentarse. Sí hay una conexión."
+                    "nombre": "Nada, porque el conejo también come carne",
+                    "frase": "El conejo es herbívoro: solo come plantas. Si falta hierba, pasa hambre."
                   }
                 ]
               },
@@ -7619,18 +7619,18 @@
                 "opciones": [
                   {
                     "id": "menos-presas",
-                    "nombre": "Tendría menos conejos para comer",
+                    "nombre": "Le costaría más encontrar comida",
                     "frase": "El zorro tendría menos conejos disponibles. Podría buscar otros alimentos: el bosque tiene más conexiones."
                   },
                   {
                     "id": "mas-conejos",
-                    "nombre": "Encontraría más conejos",
-                    "frase": "Si hay menos conejos, no habría más conejos para encontrar."
+                    "nombre": "Cazaría con más facilidad los que quedan",
+                    "frase": "Con menos conejos, encontrarlos es más difícil, no más fácil."
                   },
                   {
                     "id": "solo-hierba",
-                    "nombre": "Solo podría comer hierba",
-                    "frase": "El zorro también come otros animales y frutos. No depende solo de la hierba."
+                    "nombre": "Empezaría a comer solo hierba",
+                    "frase": "El zorro come sobre todo otros animales y algunos frutos; la hierba no le alimenta."
                   }
                 ]
               }
@@ -7857,7 +7857,7 @@
                 "opciones": [
                   {
                     "id": "dura",
-                    "nombre": "Porque es dura y pequeña"
+                    "nombre": "Porque se mueve sola cuando sopla el viento"
                   },
                   {
                     "id": "germina",
@@ -7865,14 +7865,14 @@
                   },
                   {
                     "id": "mano",
-                    "nombre": "Porque se puede llevar en la mano"
+                    "nombre": "Porque se puede comer, como otros alimentos"
                   }
                 ],
                 "respuesta": "germina",
                 "frases": {
                   "germina": "¡Exacto! Con agua y calor, la planta que lleva dentro germina y crece.",
-                  "dura": "Una piedra también es dura y pequeña. Lo que cuenta es que la semilla germina y crece.",
-                  "mano": "Una canica también se lleva en la mano. Lo que cuenta es que la semilla germina y crece."
+                  "dura": "La mueve el viento, no ella. Está viva porque dentro hay una plantita que germina y crece.",
+                  "mano": "También comemos sal, y no está viva. La semilla lo está porque dentro hay una planta que crecerá."
                 }
               }
             },
@@ -7896,7 +7896,7 @@
                   },
                   {
                     "id": "blanca",
-                    "nombre": "Tiene un color bonito"
+                    "nombre": "Tiene forma de paraguas y vive en el bosque"
                   },
                   {
                     "id": "esporas",
@@ -7907,7 +7907,7 @@
                 "frases": {
                   "esporas": "¡Eso es! Nace de esporas, toma alimento del suelo y crece. Es un ser vivo.",
                   "lluvia": "Los charcos también salen con la lluvia y no están vivos. La seta nace, se alimenta y crece.",
-                  "blanca": "El color no dice si algo está vivo. La seta nace, se alimenta y crece."
+                  "blanca": "La forma no dice si algo está vivo. La seta nace de esporas, se alimenta y crece."
                 }
               }
             },
@@ -7927,7 +7927,7 @@
                 "opciones": [
                   {
                     "id": "moverse",
-                    "nombre": "Le falta moverse"
+                    "nombre": "Le falta moverse: se queda siempre en el mismo sitio"
                   },
                   {
                     "id": "nutrirse",
@@ -7935,14 +7935,14 @@
                   },
                   {
                     "id": "crecer",
-                    "nombre": "Le falta crecer"
+                    "nombre": "Le falta crecer: siempre tiene el mismo tamaño"
                   }
                 ],
                 "respuesta": "nutrirse",
                 "frases": {
                   "nutrirse": "¡Exacto! Quemar no es alimentarse, y el fuego no tiene crías. No está vivo.",
-                  "moverse": "El fuego sí se mueve. Lo que le falta es alimentarse y tener crías.",
-                  "crecer": "El fuego sí se hace más grande. Lo que le falta es alimentarse y tener crías."
+                  "moverse": "El fuego sí se extiende de un sitio a otro. No está vivo porque no se alimenta ni tiene crías.",
+                  "crecer": "El fuego puede hacerse más grande, pero no crece como un ser vivo: no se alimenta ni tiene crías."
                 }
               }
             },
@@ -7962,11 +7962,11 @@
                 "opciones": [
                   {
                     "id": "colores",
-                    "nombre": "Porque es de colores"
+                    "nombre": "Porque está hecho de metal y de plástico duro"
                   },
                   {
                     "id": "pequeno",
-                    "nombre": "Porque es pequeño"
+                    "nombre": "Porque solo se mueve cuando alguien lo enciende"
                   },
                   {
                     "id": "pilas",
@@ -7976,8 +7976,8 @@
                 "respuesta": "pilas",
                 "frases": {
                   "pilas": "¡Eso es! Moverse no basta: los seres vivos nacen, crecen y tienen crías.",
-                  "colores": "Muchos seres vivos también son de colores. El robot no nace, no crece ni tiene crías.",
-                  "pequeno": "Una hormiga es pequeña y está viva. El robot no nace, no crece ni tiene crías."
+                  "colores": "Lo importante no es el material: no está vivo porque no nace, no crece ni tiene crías.",
+                  "pequeno": "Aunque se moviera solo, seguiría sin estar vivo: no nace, no se alimenta, no crece ni tiene crías."
                 }
               }
             },
@@ -7997,11 +7997,11 @@
                 "opciones": [
                   {
                     "id": "suave",
-                    "nombre": "Es suave al tocarlo"
+                    "nombre": "Es verde, como las hojas de los árboles"
                   },
                   {
                     "id": "piedra",
-                    "nombre": "Está siempre encima de la misma piedra"
+                    "nombre": "Está húmedo y blando cuando lo tocas"
                   },
                   {
                     "id": "agua",
@@ -8011,8 +8011,8 @@
                 "respuesta": "agua",
                 "frases": {
                   "agua": "¡Exacto! Toma agua, crece y se reproduce. Es un ser vivo.",
-                  "suave": "Un cojín también es suave. El musgo está vivo porque toma agua, crece y se reproduce.",
-                  "piedra": "Quedarse en un sitio no dice nada: los árboles tampoco andan. El musgo toma agua y crece."
+                  "suave": "Hay cosas verdes que no están vivas. El musgo toma agua, crece y forma nuevos musgos.",
+                  "piedra": "Una esponja también es húmeda y blanda. El musgo está vivo porque toma agua, crece y se reproduce."
                 }
               }
             },
@@ -8032,7 +8032,7 @@
                 "opciones": [
                   {
                     "id": "color",
-                    "nombre": "Porque no tiene color"
+                    "nombre": "Porque no tiene boca ni ningún sitio por donde comer"
                   },
                   {
                     "id": "sal",
@@ -8040,14 +8040,14 @@
                   },
                   {
                     "id": "quieto",
-                    "nombre": "Porque no se mueve"
+                    "nombre": "Porque se queda siempre quieto en el fondo del vaso"
                   }
                 ],
                 "respuesta": "sal",
                 "frases": {
                   "sal": "¡Exacto! Se le pega sal por fuera, pero no se alimenta ni tiene cristales hijos.",
-                  "color": "El color no dice si algo está vivo. El cristal no se alimenta ni se reproduce.",
-                  "quieto": "Los árboles tampoco se mueven y están vivos. El cristal no se alimenta ni se reproduce."
+                  "color": "Las plantas tampoco tienen boca y están vivas. El cristal crece solo porque se le pega más sal.",
+                  "quieto": "Los árboles tampoco cambian de sitio y están vivos. El cristal no se alimenta ni se reproduce."
                 }
               }
             }
@@ -8495,11 +8495,11 @@
                 "opciones": [
                   {
                     "id": "patatas",
-                    "nombre": "Las patatas de bolsa, porque crujen más"
+                    "nombre": "Las patatas de bolsa, porque tienen menos azúcar"
                   },
                   {
                     "id": "iguales",
-                    "nombre": "Son iguales, los dos son para picar"
+                    "nombre": "Las dos igual, porque las dos llevan aceite"
                   },
                   {
                     "id": "palomitas",
@@ -8509,8 +8509,8 @@
                 "respuesta": "palomitas",
                 "frases": {
                   "palomitas": "¡Exacto! 10 g de grasa frente a 33 g: las palomitas caseras cuidan más.",
-                  "patatas": "Crujir no alimenta. Las patatas tienen 33 g de grasa y las palomitas 10 g.",
-                  "iguales": "Compara los números: 33 g de grasa en las patatas y 10 g en las palomitas."
+                  "patatas": "Las dos tienen poco azúcar. La gran diferencia es la grasa: 33 g frente a 10 g.",
+                  "iguales": "Las dos llevan aceite, pero las palomitas caseras tienen mucha menos grasa."
                 }
               }
             },
@@ -8569,7 +8569,7 @@
                 "opciones": [
                   {
                     "id": "dibujos",
-                    "nombre": "Los cereales de colores, porque la caja tiene dibujos"
+                    "nombre": "Los cereales de colores, porque tienen menos grasa"
                   },
                   {
                     "id": "avena",
@@ -8577,14 +8577,14 @@
                   },
                   {
                     "id": "igual",
-                    "nombre": "Da igual, llevan lo mismo"
+                    "nombre": "Da igual, porque los dos son cereales"
                   }
                 ],
                 "respuesta": "avena",
                 "frases": {
                   "avena": "¡Exacto! La avena casi no tiene azúcar y te da energía durante más tiempo.",
-                  "dibujos": "Los dibujos no alimentan. La avena tiene 1 g de azúcar frente a 35 g.",
-                  "igual": "Compara los números: 1 g de azúcar en la avena y 35 g en los cereales."
+                  "dibujos": "Tienen algo menos de grasa, pero 35 g de azúcar en 100 g es muchísimo. La avena casi no tiene.",
+                  "igual": "Los dos son cereales, pero los de colores llevan mucho azúcar añadido."
                 }
               }
             },
@@ -8606,7 +8606,7 @@
                 "opciones": [
                   {
                     "id": "chorizo",
-                    "nombre": "Las de chorizo, porque tienen más sabor"
+                    "nombre": "Las de chorizo, porque tienen más proteínas"
                   },
                   {
                     "id": "solas",
@@ -8614,14 +8614,14 @@
                   },
                   {
                     "id": "ninguna",
-                    "nombre": "Ninguna, las legumbres no alimentan"
+                    "nombre": "Las dos igual, porque las dos son legumbres"
                   }
                 ],
                 "respuesta": "solas",
                 "frases": {
                   "solas": "¡Exacto! Las de chorizo pasan de 1,5 g de sal. Las solas cuidan más.",
-                  "chorizo": "El sabor no lo es todo: las de chorizo tienen 2 g de sal y 12 g de grasa.",
-                  "ninguna": "Las legumbres alimentan mucho: dan proteínas. Las solas tienen menos sal y grasa."
+                  "chorizo": "Las dos tienen la proteína de las lentejas. Las de chorizo añaden mucha sal y grasa.",
+                  "ninguna": "Las lentejas son las mismas, pero el chorizo añade sal y grasa: 2 g de sal y 12 g de grasa."
                 }
               }
             },
@@ -9771,7 +9771,7 @@
             {
               "id": "delfin",
               "nombre": "Delfín",
-              "pregunta": "Parece un pez, pero un delfín tiene pulmones. ¿Cómo respira?",
+              "pregunta": "El delfín parece un pez, pero es un mamífero que sube a la superficie. ¿Cómo respira?",
               "respuesta": "respira-aire",
               "pista": "Sube a la superficie cada pocos minutos.",
               "curiosidad": "Los delfines duermen con la mitad del cerebro despierta para acordarse de subir a respirar.",
@@ -9851,7 +9851,7 @@
         {
           "id": "absorcion-raiz",
           "nombre": "La raíz",
-          "pregunta": "La raíz bebe agua del suelo. ¿Qué trabajo hace?",
+          "pregunta": "La raíz está bajo tierra. ¿Qué trabajo hace?",
           "respuesta": "proceso-savia-bruta",
           "pista": "Piensa en lo que entra por la raíz desde la tierra: agua y sales.",
           "curiosidad": "Las raíces tienen pelitos muy finos que absorben el agua del suelo.",
@@ -9877,7 +9877,7 @@
         {
           "id": "reparto-planta",
           "nombre": "El alimento",
-          "pregunta": "El alimento fabricado por las hojas viaja a toda la planta. ¿Qué trabajo es este?",
+          "pregunta": "Por dentro del tallo baja una savia espesa y dulce. ¿Qué trabajo hace?",
           "respuesta": "proceso-savia-elaborada",
           "pista": "Las gotas doradas del dibujo llevan el alimento a cada parte de la planta.",
           "curiosidad": "Gracias a este reparto, hasta la raíz y los frutos reciben alimento.",
@@ -9913,7 +9913,7 @@
             {
               "id": "absorcion-raiz",
               "nombre": "La raíz",
-              "pregunta": "La raíz bebe agua del suelo. ¿Qué trabajo hace?",
+              "pregunta": "La raíz está bajo tierra. ¿Qué trabajo hace?",
               "respuesta": "proceso-savia-bruta",
               "pista": "Piensa en lo que entra por la raíz desde la tierra: agua y sales.",
               "curiosidad": "Las raíces tienen pelitos muy finos que absorben el agua del suelo.",
@@ -9939,7 +9939,7 @@
             {
               "id": "reparto-planta",
               "nombre": "El alimento",
-              "pregunta": "El alimento fabricado por las hojas viaja a toda la planta. ¿Qué trabajo es este?",
+              "pregunta": "Por dentro del tallo baja una savia espesa y dulce. ¿Qué trabajo hace?",
               "respuesta": "proceso-savia-elaborada",
               "pista": "Las gotas doradas del dibujo llevan el alimento a cada parte de la planta.",
               "curiosidad": "Gracias a este reparto, hasta la raíz y los frutos reciben alimento.",
@@ -9952,7 +9952,7 @@
             {
               "id": "ascenso-tallo",
               "nombre": "El tallo",
-              "pregunta": "El tallo es como una pajita que sube el agua desde la raíz. ¿Qué trabajo hace?",
+              "pregunta": "El tallo une la raíz con las hojas. ¿Qué trabajo hace?",
               "respuesta": "proceso-savia-bruta",
               "pista": "Piensa en lo que viaja hacia arriba: el agua y las sales de la tierra.",
               "curiosidad": "Si pones una flor blanca en agua con colorante, sus pétalos se tiñen porque el tallo sube el agua.",
@@ -10208,7 +10208,7 @@
         {
           "id": "pulmones",
           "nombre": "Pulmones",
-          "pregunta": "Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?",
+          "pregunta": "Los pulmones están en el pecho, a los lados del corazón. ¿Cuál es su trabajo?",
           "respuesta": "trabajo-aire",
           "pista": "Se llenan y se vacían cada vez que respiras.",
           "curiosidad": "Los pulmones se hinchan como globos cada vez que tomas aire.",
@@ -10221,7 +10221,7 @@
         {
           "id": "estomago",
           "nombre": "Estómago",
-          "pregunta": "Lo que comes llega al estómago. ¿Cuál es su trabajo?",
+          "pregunta": "El estómago está en la barriga, debajo de las costillas. ¿Cuál es su trabajo?",
           "respuesta": "trabajo-comida",
           "pista": "Trabaja con la comida: la mezcla y la deshace.",
           "curiosidad": "El estómago es como una bolsa muy elástica que se estira al comer.",
@@ -10270,7 +10270,7 @@
             {
               "id": "pulmones",
               "nombre": "Pulmones",
-              "pregunta": "Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?",
+              "pregunta": "Los pulmones están en el pecho, a los lados del corazón. ¿Cuál es su trabajo?",
               "respuesta": "trabajo-aire",
               "pista": "Se llenan y se vacían cada vez que respiras.",
               "curiosidad": "Los pulmones se hinchan como globos cada vez que tomas aire.",
@@ -10283,7 +10283,7 @@
             {
               "id": "estomago",
               "nombre": "Estómago",
-              "pregunta": "Lo que comes llega al estómago. ¿Cuál es su trabajo?",
+              "pregunta": "El estómago está en la barriga, debajo de las costillas. ¿Cuál es su trabajo?",
               "respuesta": "trabajo-comida",
               "pista": "Trabaja con la comida: la mezcla y la deshace.",
               "curiosidad": "El estómago es como una bolsa muy elástica que se estira al comer.",
@@ -10296,7 +10296,7 @@
             {
               "id": "intestinos",
               "nombre": "Intestinos",
-              "pregunta": "Después del estómago, la comida pasa por un tubo muy largo. ¿Cuál es su trabajo?",
+              "pregunta": "Los intestinos son un tubo muy largo y enrollado en la barriga. ¿Cuál es su trabajo?",
               "respuesta": "trabajo-comida",
               "pista": "En ese tubo se aprovecha lo bueno de lo que comes.",
               "curiosidad": "Los intestinos van enrollados dentro de la barriga porque son muy largos.",
@@ -10350,7 +10350,7 @@
             {
               "id": "cerebro",
               "nombre": "Cerebro",
-              "pregunta": "Decides levantar la mano y tu mano se mueve. ¿Qué órgano da la orden?",
+              "pregunta": "Decides levantar la mano y la mano se mueve. ¿Qué trabajo hace el cerebro?",
               "respuesta": "trabajo-ordenes",
               "pista": "Está dentro de la cabeza y piensa, recuerda y decide.",
               "curiosidad": "El cerebro manda mensajes al cuerpo a través de los nervios.",
@@ -10364,7 +10364,7 @@
             {
               "id": "intestinos",
               "nombre": "Intestinos",
-              "pregunta": "Después del estómago, la comida pasa por un tubo largo y enrollado. ¿Qué trabajo hace?",
+              "pregunta": "Los intestinos siguen al estómago y forman un tubo largo y enrollado. ¿Qué trabajo hacen?",
               "respuesta": "trabajo-comida",
               "pista": "Allí los nutrientes de lo que comes pasan a la sangre.",
               "curiosidad": "El intestino delgado de un adulto mide varios metros.",
@@ -10378,7 +10378,7 @@
             {
               "id": "pulmones",
               "nombre": "Pulmones",
-              "pregunta": "Respiras hondo antes de zambullirte en la piscina. ¿Qué órgano se llena de aire?",
+              "pregunta": "Antes de zambullirte en la piscina, respiras hondo. ¿Qué trabajo hacen los pulmones?",
               "respuesta": "trabajo-aire",
               "pista": "Está en el pecho, a los dos lados del corazón.",
               "curiosidad": "El oxígeno pasa de los pulmones a la sangre para llegar a todo el cuerpo.",
@@ -10392,7 +10392,7 @@
             {
               "id": "estomago",
               "nombre": "Estómago",
-              "pregunta": "Al tragar, la comida llega a una bolsa con músculos que la amasa. ¿Qué trabajo hace?",
+              "pregunta": "El estómago aprieta y amasa lo que llega a él. ¿Qué trabajo hace?",
               "respuesta": "trabajo-comida",
               "pista": "Sus jugos y sus músculos convierten la comida en una papilla.",
               "curiosidad": "El estómago se estira como un globo cuando comes mucho.",
@@ -10447,7 +10447,7 @@
             {
               "id": "estomago",
               "nombre": "Estómago",
-              "pregunta": "Los jugos del estómago ayudan a deshacer la comida. ¿Qué trabajo hace este órgano?",
+              "pregunta": "Los jugos del estómago son muy ácidos. ¿Para qué trabaja este órgano?",
               "respuesta": "trabajo-comida",
               "pista": "Es una bolsa con músculos que amasa la comida con jugos.",
               "curiosidad": "Los músculos del estómago amasan la comida hasta convertirla en una papilla.",
@@ -10461,7 +10461,7 @@
             {
               "id": "cerebro",
               "nombre": "Cerebro",
-              "pregunta": "Ves un balón que viene hacia ti y te apartas. ¿Qué órgano recibe lo que ves y decide?",
+              "pregunta": "Ves un balón que viene hacia ti y te apartas. ¿Qué trabajo hace el cerebro?",
               "respuesta": "trabajo-ordenes",
               "pista": "Recibe los avisos de los ojos y de los oídos y manda mover los músculos.",
               "curiosidad": "El cerebro gasta mucha energía: necesita oxígeno y azúcar de la sangre todo el tiempo.",
@@ -10475,7 +10475,7 @@
             {
               "id": "pulmones",
               "nombre": "Pulmones",
-              "pregunta": "Corres una carrera y respiras más rápido. ¿Qué órgano toma más aire para el cuerpo?",
+              "pregunta": "Corres una carrera y respiras más rápido. ¿Qué trabajo hacen los pulmones?",
               "respuesta": "trabajo-aire",
               "pista": "Cuando te mueves necesitas más oxígeno y este órgano lo toma del aire.",
               "curiosidad": "Al respirar sueltas dióxido de carbono, un gas que el cuerpo no necesita.",
@@ -10489,7 +10489,7 @@
             {
               "id": "intestinos",
               "nombre": "Intestinos",
-              "pregunta": "Los nutrientes de la comida pasan a la sangre a través de las paredes de un tubo largo. ¿Qué órgano es?",
+              "pregunta": "Los intestinos tienen las paredes llenas de pliegues diminutos. ¿Qué trabajo hacen?",
               "respuesta": "trabajo-comida",
               "pista": "Es un tubo muy largo y enrollado dentro de la barriga.",
               "curiosidad": "Las paredes del intestino delgado tienen pliegues para absorber mejor los nutrientes.",
@@ -10664,10 +10664,10 @@
               },
               {
                 "id": "tarro",
-                "nombre": "Tarro de vidrio",
+                "nombre": "Tarro de mermelada vacío",
                 "contenedor": "verde",
                 "bien": "¡Genial! El vidrio va al verde y se puede fundir para hacer tarros nuevos.",
-                "mal": "El tarro es de vidrio. El vidrio va al contenedor verde."
+                "mal": "El tarro de mermelada es de vidrio. El vidrio va al contenedor verde."
               },
               {
                 "id": "lata",
@@ -10678,10 +10678,10 @@
               },
               {
                 "id": "caja",
-                "nombre": "Caja de cartón",
+                "nombre": "Caja de cereales",
                 "contenedor": "azul",
                 "bien": "¡Bien! El cartón va al azul. Mejor plegado para que ocupe menos.",
-                "mal": "La caja es de cartón. Va al contenedor azul, con el papel."
+                "mal": "La caja de cereales es de cartón. Va al contenedor azul, con el papel."
               },
               {
                 "id": "manzana-mordida",
@@ -10692,10 +10692,10 @@
               },
               {
                 "id": "botella-vidrio",
-                "nombre": "Botella de vidrio",
+                "nombre": "Frasco de colonia vacío",
                 "contenedor": "verde",
-                "bien": "¡Genial! Las botellas de vidrio van al verde.",
-                "mal": "La botella es de vidrio, no de plástico. Va al contenedor verde."
+                "bien": "¡Genial! Los frascos y las botellas de vidrio van al verde.",
+                "mal": "El frasco de colonia es de vidrio, no de plástico. Va al contenedor verde."
               },
               {
                 "id": "brik",
@@ -10725,7 +10725,7 @@
                   "opciones": [
                     {
                       "id": "nieve",
-                      "nombre": "Que nieve mucho en invierno"
+                      "nombre": "Que haga mucho calor en verano"
                     },
                     {
                       "id": "conejos",
@@ -10738,7 +10738,7 @@
                   ],
                   "respuesta": "conejos",
                   "frases": {
-                    "nieve": "El lince aguanta bien el frío. Su problema es que le falte comida.",
+                    "nieve": "El lince vive bien en el monte mediterráneo, que es caluroso. Su gran problema es que falten conejos.",
                     "conejos": "¡Exacto! Si desaparecen los conejos, el lince se queda sin comida.",
                     "arboles": "El lince vive en el monte, entre árboles y matorrales. Eso no le daña."
                   }
@@ -10781,7 +10781,7 @@
                     },
                     {
                       "id": "fruta",
-                      "nombre": "Comer muchas bayas, fruta y miel antes de dormir"
+                      "nombre": "Que haya muchos lobos en su bosque"
                     },
                     {
                       "id": "lluvia",
@@ -10791,7 +10791,7 @@
                   "respuesta": "bosque",
                   "frases": {
                     "bosque": "¡Eso es! Sin bosque, el oso no tiene comida ni refugio.",
-                    "fruta": "El oso come fruta, bayas y miel. Eso no le hace daño.",
+                    "fruta": "Lobos y osos comparten el bosque. Lo que pone en peligro al oso es perder su bosque.",
                     "lluvia": "La lluvia no le hace daño: el bosque necesita agua."
                   }
                 },
@@ -10829,11 +10829,11 @@
                   "opciones": [
                     {
                       "id": "alto",
-                      "nombre": "Volar demasiado alto cuando busca presas"
+                      "nombre": "Que en invierno haga mucho frío en el campo"
                     },
                     {
                       "id": "mariposas",
-                      "nombre": "Que haya muchas mariposas y flores en el campo"
+                      "nombre": "Que haya demasiados conejos en el campo"
                     },
                     {
                       "id": "venenos",
@@ -10842,8 +10842,8 @@
                   ],
                   "respuesta": "venenos",
                   "frases": {
-                    "alto": "Volar alto es lo normal para un águila. No le hace daño.",
-                    "mariposas": "Las mariposas no hacen daño al águila.",
+                    "alto": "El águila imperial aguanta el frío. Lo que la amenaza son la caza y los venenos.",
+                    "mariposas": "Los conejos son su comida: si hay muchos, mejor para ella. La amenazan la caza y los venenos.",
                     "venenos": "¡Exacto! La caza y los venenos han matado a muchas águilas."
                   }
                 },
@@ -10856,7 +10856,7 @@
                     },
                     {
                       "id": "jaula",
-                      "nombre": "Tenerla siempre en una jaula grande"
+                      "nombre": "Encerrarla para siempre en un centro de recuperación"
                     },
                     {
                       "id": "talar",
@@ -10866,7 +10866,7 @@
                   "respuesta": "vigilar",
                   "frases": {
                     "vigilar": "¡Muy bien! Así sus pollos pueden crecer sin peligro.",
-                    "jaula": "Un águila necesita volar libre por su territorio.",
+                    "jaula": "Los centros curan a las águilas heridas y luego las sueltan. Lo que la ayuda es prohibir los venenos y vigilar sus nidos.",
                     "talar": "Sin árboles altos, el águila no tiene dónde poner su nido."
                   }
                 }
@@ -10881,7 +10881,7 @@
                   "opciones": [
                     {
                       "id": "piedras",
-                      "nombre": "Que el río tenga piedras en el fondo"
+                      "nombre": "Que el agua del río esté muy fría"
                     },
                     {
                       "id": "contaminacion",
@@ -10889,14 +10889,14 @@
                     },
                     {
                       "id": "ranas",
-                      "nombre": "Que vivan ranas en el mismo río"
+                      "nombre": "Que el río tenga mucha corriente"
                     }
                   ],
                   "respuesta": "contaminacion",
                   "frases": {
-                    "piedras": "Las piedras del fondo son buenas: la trucha pone allí sus huevos.",
+                    "piedras": "A la trucha le gusta el agua fría y limpia. Lo que la pone en peligro es el agua sucia.",
                     "contaminacion": "¡Eso es! En agua sucia la trucha no puede respirar ni criar.",
-                    "ranas": "Las ranas también viven en el río. No dañan a la trucha."
+                    "ranas": "Las truchas nadan muy bien y viven en ríos con corriente. Su problema es el agua sucia."
                   }
                 },
                 "ayuda": {
@@ -10904,7 +10904,7 @@
                   "opciones": [
                     {
                       "id": "basura",
-                      "nombre": "Echar restos de comida al río"
+                      "nombre": "Echar restos de comida al río para alimentarla"
                     },
                     {
                       "id": "secar",
@@ -10917,7 +10917,7 @@
                   ],
                   "respuesta": "depurar",
                   "frases": {
-                    "basura": "Los restos ensucian el agua y dañan a todos los seres del río.",
+                    "basura": "Los restos de comida ensucian el agua y le quitan oxígeno. Lo que la ayuda es depurar las aguas.",
                     "secar": "Si el río lleva poca agua, se calienta y la trucha sufre.",
                     "depurar": "¡Genial! Las depuradoras limpian el agua sucia antes de que vuelva al río."
                   }
@@ -11265,7 +11265,7 @@
                 "opciones": [
                   {
                     "id": "ignorar",
-                    "nombre": "Hacer como que no lo has visto"
+                    "nombre": "Decirle que no pasa nada y seguir con tu partido"
                   },
                   {
                     "id": "invitar",
@@ -11273,14 +11273,14 @@
                   },
                   {
                     "id": "reir",
-                    "nombre": "Reírte con los demás"
+                    "nombre": "Decirle que mañana seguro que le eligen"
                   }
                 ],
                 "respuesta": "invitar",
                 "frases": {
-                  "ignorar": "Si nadie hace nada, Leo sigue solo.",
+                  "ignorar": "Quitarle importancia no le ayuda a sentirse mejor. Lo que más le ayuda es que le inviten a jugar.",
                   "invitar": "¡Muy bien! Un gesto pequeño puede cambiarle el día.",
-                  "reir": "Reírse de alguien le hace sentir peor."
+                  "reir": "Es una idea amable, pero hoy sigue solo. Invitarle a tu equipo le ayuda ahora mismo."
                 }
               }
             },
@@ -11304,11 +11304,11 @@
                 "opciones": [
                   {
                     "id": "prisa",
-                    "nombre": "Meterle prisa"
+                    "nombre": "Decirle que no hay que ponerse nerviosa por un examen"
                   },
                   {
                     "id": "suspender",
-                    "nombre": "Decirle que va a suspender"
+                    "nombre": "Repasar con ella todo el temario a toda prisa"
                   },
                   {
                     "id": "respirar",
@@ -11317,8 +11317,8 @@
                 ],
                 "respuesta": "respirar",
                 "frases": {
-                  "prisa": "Las prisas ponen más nerviosa a Sara.",
-                  "suspender": "Eso la asusta más y le quita confianza.",
+                  "prisa": "Decirle que no se ponga nerviosa no hace que se le pase. Respirar con ella y recordarle lo que sabe sí ayuda.",
+                  "suspender": "Repasar con prisas la pondría más nerviosa. Mejor respirar hondo juntas y recordarle lo que ya sabe.",
                   "respirar": "¡Eso es! Respirar despacio y confiar en lo que sabe la tranquiliza."
                 }
               }
@@ -11347,18 +11347,18 @@
                   },
                   {
                     "id": "reir",
-                    "nombre": "Reírte tú también"
+                    "nombre": "Decirle que tiene que leer más en casa"
                   },
                   {
                     "id": "contar",
-                    "nombre": "Contarlo a todo el colegio"
+                    "nombre": "Leer tú en su lugar para que no lo pase mal"
                   }
                 ],
                 "respuesta": "normal",
                 "frases": {
                   "normal": "¡Muy bien! Así Hugo se atreverá a leer otra vez.",
-                  "reir": "Reírse hace que Hugo lo pase peor.",
-                  "contar": "Contarlo hace que la vergüenza crezca."
+                  "reir": "Eso puede hacerle sentir peor. Lo que ayuda es recordarle que equivocarse es normal y no reírse.",
+                  "contar": "Así no pierde el miedo a leer. Ayuda más recordarle que todos nos equivocamos y no reírse."
                 }
               }
             },
@@ -11382,7 +11382,7 @@
                 "opciones": [
                   {
                     "id": "empujar",
-                    "nombre": "Empujar al que lo cogió"
+                    "nombre": "Quitárselo ella también, que el balón es suyo"
                   },
                   {
                     "id": "calma",
@@ -11390,14 +11390,14 @@
                   },
                   {
                     "id": "romper",
-                    "nombre": "Romper algo del otro"
+                    "nombre": "No decir nada y buscar otro balón"
                   }
                 ],
                 "respuesta": "calma",
                 "frases": {
-                  "empujar": "Empujar puede hacer daño y empeorar el problema.",
+                  "empujar": "Quitárselo puede acabar en pelea. Mejor pedirlo con calma o avisar a un adulto.",
                   "calma": "¡Eso es! Hablar con calma resuelve el problema sin hacer daño.",
-                  "romper": "Romper algo suyo solo hace que los dos estén peor."
+                  "romper": "Callarse no soluciona nada y el enfado sigue. Puede pedirlo con calma o avisar a un adulto."
                 }
               }
             },
@@ -11421,11 +11421,11 @@
                 "opciones": [
                   {
                     "id": "asustar",
-                    "nombre": "Asustarle más con un susto"
+                    "nombre": "Decirle que no sea miedica y que se duerma"
                   },
                   {
                     "id": "solo",
-                    "nombre": "Dejarle solo"
+                    "nombre": "Decirle que se tape la cabeza con el saco de dormir"
                   },
                   {
                     "id": "acompanar",
@@ -11434,8 +11434,8 @@
                 ],
                 "respuesta": "acompanar",
                 "frases": {
-                  "asustar": "Un susto hace que el miedo de Pablo crezca.",
-                  "solo": "Sentirse solo hace el miedo más grande.",
+                  "asustar": "Así se siente peor y el miedo sigue. Ayuda acompañarle y descubrir juntos de dónde viene el ruido.",
+                  "solo": "Taparse no quita el miedo. Ayuda más acompañarle y buscar con una linterna de dónde viene el ruido.",
                   "acompanar": "¡Muy bien! Acompañado y sabiendo qué es, el miedo se hace pequeño."
                 }
               }

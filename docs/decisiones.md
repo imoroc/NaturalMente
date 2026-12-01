@@ -108,3 +108,20 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 ## 26 de noviembre de 2026
 
 **La app también se usa en el navegador.** Se publica en https://naturalmente.pages.dev para usarla con el proyector o la pizarra digital, en ordenadores y en dispositivos que no son Android. Es la misma app: el progreso se guarda en ese navegador y se recupera en otro dispositivo con la llave mágica. Los efectos y la música suenan con el audio del navegador después del primer toque. Al fusionar en `main` se publican solos la app y el panel del profe (`.github/workflows/web.yml`). Se puede «instalar» como aplicación desde el navegador. Si un ordenador del colegio borra los datos del navegador al cerrar sesión, se pierde el progreso de ese navegador, pero no el que está guardado con la llave.
+
+## 1 de diciembre de 2026
+
+**Los niveles siguen ligados al ciclo.** Se valoró desligar Fácil, Medio y Difícil del curso y cambiarles el nombre. Se mantienen como estaban: cada nivel está pensado para un ciclo, el curso solo recomienda uno y todos siguen abiertos (decisión del 18 de noviembre).
+
+**Caben 30 jugadores por dispositivo.** Sustituye a los 8 perfiles de la decisión del 25 de noviembre, para que una tablet de clase sirva a un grupo entero.
+
+**La Natu del jugador siempre es el dibujo.** En la cabecera, «¿Quién juega?», el ranking y la pantalla final se ve la Natu dibujada, con el color y el traje de cada jugador. Las ilustraciones de Natu solo se usan como decoración (bienvenida, tarjetas del inicio). Los iconos de la app y de la web son la tortuga Natu.
+
+**Explorar: un paisaje vivo con todos los juegos.** Cada mundo tiene un paisaje en el que cada uno de sus juegos tiene un sitio y despierta su cromo al conseguirlo. Los que faltan se ven como siluetas. Sustituye a los huecos fijos, que solo cubrían los primeros juegos.
+
+**Preguntas sin pistas.** Ninguna respuesta se puede deducir buscando la misma palabra, el mismo dibujo o una posición. Las tarjetas de clasificar llevan solo el nombre del grupo; los descriptores y los laboratorios describen lo que se observa; los distractores son errores verosímiles y de longitud parecida. Las reglas están en [organizacion.md](organizacion.md#preguntas-sin-pistas) y se comprueban en `test/datos/catalogo_reglas_test.dart`.
+
+**Niveles con contenido suficiente.** Cada nivel de clasificar tiene al menos 4 retos (lo comprueba la misma prueba) y, cuando el contenido lo permite, alguna opción se repite para que el último reto no salga por descarte. Quedan niveles de uno a uno por naturaleza, como los cinco sentidos.
+
+**Pendientes del 13 de octubre, resueltos.** Cada reto lleva ya su nivel dentro de la actividad (`niveles` en el catálogo). Los seres vivos y los ecosistemas se reparten entre La reserva y El invernadero, sin un sitio aparte.
+

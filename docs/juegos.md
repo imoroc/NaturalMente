@@ -1,6 +1,6 @@
 # Juegos
 
-Banco de ideas de minijuegos y actividades para todo el proyecto. No es una lista de cosas que haya que hacer todas: de aquí se eligen las que entran, y en qué orden lo marca la prioridad.
+Banco de ideas de minijuegos y actividades para todo el proyecto. Lo que hay ahora en la app, juego a juego y nivel a nivel, está en la tabla del [README](../README.md#mundos-actividades-y-niveles). No es una lista de cosas que haya que hacer todas: de aquí se eligen las que entran, y en qué orden lo marca la prioridad.
 
 Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego tiene que cubrir están en `content/cobertura.md`. Si un juego de aquí choca con alguno de esos dos archivos, mandan ellos.
 

@@ -47,10 +47,10 @@ Flutter pinta él mismo la interfaz, no usa los botones nativos de cada sistema.
 Estructura que espera la asignatura, y la que usamos:
 
 - La vista solo pinta y avisa de lo que han pulsado. No decide si el camello vive en el desierto.
-- El viewmodel, cuando haga falta, guarda el estado de una pantalla. En la versión mínima todavía no hay uno separado: el estado está en la propia pantalla del juego, porque solo hay un juego. Cuando haya más, no se mete la lógica en `main.dart`.
+- El estado compartido vive en controladores `ChangeNotifier` que se exponen al árbol con `InheritedNotifier`: `Alcance` (catálogo y progreso), `PerfilesScope`, `AulaScope`, `IdiomaScope` y la apariencia. El estado de cada partida está en su pantalla. La lógica no se mete en `main.dart`.
 - Las reglas de juego viven aparte, sin widgets, para poder probarlas solas.
 - El catálogo es un archivo nuestro (`content/catalog.json`), no una API.
-- El progreso de la medalla, cuando exista, se guarda en el teléfono.
+- El progreso (estrellas, cromos, semillas, medalla) se guarda en el dispositivo, uno por jugador. Con la llave mágica se copia también a la nube.
 
 `android/` e `ios/` no son otra app. Son el identificador, el icono, los permisos y la firma.
 
@@ -188,7 +188,7 @@ Materia, energía, fuerzas y máquinas son la ampliación si sobra tiempo tras e
 
 ## La app, en concreto
 
-Al abrir se ven los tres mundos: Animales, Plantas y Mi cuerpo. Cada tarjeta lleva un dibujo y se puede tocar entera. El orden lo elige el niño. La cabecera muestra la racha diaria y permite abrir el reto. Debajo de los mundos están Reto de hoy, Mis cromos y Vestir a Natu, seguidos del botón Ajustes. Las semillas se consultan en el armario y el progreso de estrellas y misiones dentro de cada mundo.
+Al abrir se ven los tres mundos: Animales, Plantas y Mi cuerpo. Cada tarjeta lleva un dibujo y se puede tocar entera. El orden lo elige el niño. La cabecera muestra la Natu del jugador (al tocarla se abre «¿Quién juega?»), el curso y la racha diaria. Debajo de los mundos están Reto de hoy, Aula, Mis cromos y Vestir a Natu, seguidos del botón Ajustes. Las semillas se consultan en el armario y el progreso de estrellas y misiones dentro de cada mundo. Cada mundo tiene dos pestañas: Jugar, con sus juegos, y Explorar, con un paisaje vivo donde cada juego despierta un habitante.
 
 | Sitio | Bloque | Quién habla si no encaja |
 | --- | --- | --- |
@@ -218,5 +218,6 @@ Dibujos: pocos colores y un personaje propio. Nada se copia del libro. El invent
 - Tierra y universo no se mencionan. El suelo de la planta sí.
 - Materia, energía y fuerzas no entran en el MVP. Son ampliación si da tiempo.
 - Cada juego tiene selector de nivel: Fácil, Medio y Difícil.
-- Flutter, Android e iOS. Sin servidor para jugar; Aula usa Supabase (opcional).
+- Flutter, Android, iOS y navegador. Sin servidor para jugar; Aula usa Supabase (opcional).
+- Las respuestas no se deducen buscando la misma palabra o el mismo dibujo ([organizacion.md](organizacion.md#preguntas-sin-pistas)).
 - Diciembre de 2026.

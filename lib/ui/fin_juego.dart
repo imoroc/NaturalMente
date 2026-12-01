@@ -78,6 +78,7 @@ class FinJuego extends StatefulWidget {
 class _FinJuegoState extends State<FinJuego> {
   bool _guardando = true;
   bool _guardado = false;
+  List<Ficha> _nuevos = const [];
 
   @override
   void initState() {
@@ -88,9 +89,18 @@ class _FinJuegoState extends State<FinJuego> {
   Future<void> _esperarGuardado(Future<bool> tarea) async {
     final guardado = await tarea;
     if (!mounted) return;
+    final nuevos = guardado && widget.datos().onRepetir != null
+        ? List<Ficha>.unmodifiable(widget.cromosNuevos?.call() ?? const [])
+        : const <Ficha>[];
     setState(() {
       _guardado = guardado;
       _guardando = false;
+      _nuevos = nuevos;
+    });
+    if (nuevos.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      abrirCelebracionCromos(context, nuevos, conSobre: true);
     });
   }
 
@@ -105,9 +115,7 @@ class _FinJuegoState extends State<FinJuego> {
     final color = Theme.of(context).colorScheme.primary;
     final esPartida = datos.onRepetir != null;
     final siguiente = datos.siguiente;
-    final nuevos = esPartida && _guardado
-        ? widget.cromosNuevos?.call() ?? const <Ficha>[]
-        : const <Ficha>[];
+    final nuevos = _nuevos;
     final habilitado = _guardado && !_guardando;
     return PopScope(
       canPop: !_guardando,

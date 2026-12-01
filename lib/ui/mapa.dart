@@ -1,10 +1,10 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/zona.dart';
+import 'package:naturalmente/ui/boton_con_relieve.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/aula/aula_page.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
@@ -195,7 +195,7 @@ class MapaPage extends StatelessWidget {
                       ],
                       secundaria: [
                         SizedBox(height: ancho ? 8 : (compacto ? 16 : 22)),
-                        _AccesoInicio(
+                        BotonConRelieve(
                           key: const Key('abrir-expedicion-diaria'),
                           fondo: colores.tarjeta,
                           borde: colores.borde(const Color(0xFFF29026)),
@@ -225,7 +225,7 @@ class MapaPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _AccesoInicio(
+                        BotonConRelieve(
                           key: const Key('abrir-aula'),
                           fondo: colores.tarjeta,
                           borde: colores.borde(const Color(0xFF4F9BD9)),
@@ -307,7 +307,7 @@ class _AccesoCurso extends StatelessWidget {
       message: context.tr(
         actual == null ? 'Elige tu curso' : '$actualº de primaria',
       ),
-      child: _AccesoInicio(
+      child: BotonConRelieve(
         key: const Key('abrir-curso-inicio'),
         fondo: colores.superficie(const Color(0xFFE3F1FB)),
         borde: colores.borde(const Color(0xFF4F9BD9)),
@@ -354,7 +354,7 @@ class _AccesoRacha extends StatelessWidget {
     final colores = context.coloresNaturales;
     return Tooltip(
       message: context.tr(dias == 1 ? 'Racha: 1 día' : 'Racha: $dias días'),
-      child: _AccesoInicio(
+      child: BotonConRelieve(
         key: const Key('abrir-racha-inicio'),
         fondo: colores.superficie(const Color(0xFFFFEBD2)),
         borde: colores.borde(const Color(0xFFEA9C42)),
@@ -439,7 +439,7 @@ class _TarjetaMundo extends StatelessWidget {
       ),
     };
 
-    return _AccesoInicio(
+    return BotonConRelieve(
       key: Key('zona-${zona.id}'),
       fondo: colores.superficie(fondo),
       borde: colores.borde(borde),
@@ -494,7 +494,7 @@ class _AccesoSecundario extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    return _AccesoInicio(
+    return BotonConRelieve(
       fondo: colores.superficie(fondo),
       borde: colores.borde(borde),
       onTap: onTap,
@@ -518,114 +518,6 @@ class _AccesoSecundario extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _AccesoInicio extends StatefulWidget {
-  const _AccesoInicio({
-    required this.fondo,
-    required this.borde,
-    required this.onTap,
-    required this.child,
-    this.sombra,
-    this.padding = const EdgeInsets.all(11),
-    super.key,
-  });
-
-  final Color fondo;
-  final Color borde;
-  final Color? sombra;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  State<_AccesoInicio> createState() => _AccesoInicioState();
-}
-
-class _AccesoInicioState extends State<_AccesoInicio> {
-  int? _puntero;
-  Offset _origen = Offset.zero;
-
-  void _iniciarPresion(PointerDownEvent evento) {
-    if (_puntero != null || evento.buttons != kPrimaryButton) return;
-    _origen = evento.position;
-    setState(() => _puntero = evento.pointer);
-  }
-
-  void _terminarPresion(PointerEvent evento) {
-    if (evento.pointer == _puntero) setState(() => _puntero = null);
-  }
-
-  void _moverPuntero(PointerMoveEvent evento) {
-    if ((evento.position - _origen).distanceSquared > kTouchSlop * kTouchSlop) {
-      _terminarPresion(evento);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final sombra = widget.sombra;
-    final radio = BorderRadius.circular(sombra == null ? 20 : 24);
-    final recorrido = sombra == null ? 3.0 : 4.0;
-    final movimientoReducido = MediaQuery.disableAnimationsOf(context);
-    final pulsado = _puntero != null;
-    final base =
-        sombra ?? Color.alphaBlend(const Color(0x40000000), widget.borde);
-
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        Positioned.fill(
-          top: recorrido,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: base, borderRadius: radio),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(bottom: recorrido),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: pulsado && !movimientoReducido ? recorrido : 0),
-            duration: movimientoReducido
-                ? Duration.zero
-                : Duration(milliseconds: pulsado ? 55 : 105),
-            curve: Curves.easeOut,
-            builder: (context, desplazamiento, child) => Transform.translate(
-              offset: Offset(0, movimientoReducido ? 0 : desplazamiento),
-              transformHitTests: false,
-              child: child,
-            ),
-            child: Material(
-              color: widget.fondo,
-              shape: RoundedRectangleBorder(
-                borderRadius: radio,
-                side: BorderSide(
-                  color: widget.borde,
-                  width: sombra == null ? 1.5 : 2.5,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Semantics(
-                button: true,
-                child: Listener(
-                  onPointerDown: _iniciarPresion,
-                  onPointerMove: _moverPuntero,
-                  onPointerUp: _terminarPresion,
-                  onPointerCancel: _terminarPresion,
-                  child: InkWell(
-                    onTap: widget.onTap,
-                    child: Padding(
-                      padding: widget.padding,
-                      child: widget.child,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

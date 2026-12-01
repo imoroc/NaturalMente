@@ -10,7 +10,7 @@ Este comportamiento forma parte de cada juego, tanto existente como nuevo, en F�
 - Cuando termina la animación de victoria, aparece automáticamente el resultado con **Probar el siguiente nivel**, **Jugar otra vez** y **Volver al mundo**. **Elegir nivel** abre el selector completo y ocupa la primera tarjeta al terminar el último nivel. Las estadísticas aparecen en **Resumen de la partida**.
 - Cerrar esa pantalla permite seguir explorando las explicaciones y curiosidades. Los botones que queden en el ejercicio pueden mantenerse, pero no sustituyen la presentación automática de las opciones.
 - Mientras se guarda, las acciones de salida y reinicio esperan. Si guardar falla, se ofrece **Guardar de nuevo** sin volver a evaluar la respuesta ni sumar recompensas.
-- Tras confirmar el guardado de un juego, **Ver tu nuevo cromo** abre la celebración si la partida desbloqueó algún cromo. Desde allí se puede consultar su carta o ir a su mundo en el álbum.
+- Tras confirmar el guardado de una partida con cromos nuevos, el paquete aparece automáticamente una vez. Rasgar el sello o pulsar **Abrir paquete** revela sus cartas y **Omitir apertura** devuelve al resultado. Desde el resultado, **Ver tu nuevo cromo** o **Ver tus nuevos cromos** lleva directamente a las cartas de esa partida. [Plan de apertura del paquete](plan-apertura-sobre-cromos.md).
 - El reto diario ofrece **Volver al mapa** y **Armario de Natu**. No permite repetir ni cambiar la dificultad de una misión diaria ya completada.
 
 ## Componentes que hay que reutilizar

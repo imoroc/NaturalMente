@@ -118,6 +118,7 @@ void main() {
     await tocar(tester, 'cerrar-ficha');
     await colocar(tester, 'tallo');
     await colocar(tester, 'hoja');
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('herbario-completo')), findsOneWidget);
     final actividad = catalogo.actividades.firstWhere(
       (a) => a.id == 'herbario',
@@ -168,6 +169,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(AnimacionAcierto), findsNothing);
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('herbario-completo')), findsOneWidget);
   });
 
@@ -246,6 +248,7 @@ void main() {
       for (final parte in herbario.partes) {
         await tocar(tester, 'funcion-${parte.id}-${parte.pregunta.respuesta}');
       }
+      await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('herbario-completo')), findsOneWidget);
       expect(avance(), 1);
       expect(progreso.nivelHerbarioHecho(actividad, 'dificil'), isTrue);
@@ -303,6 +306,7 @@ void main() {
         await tocar(tester, 'funcion-${parte.id}-${parte.pregunta.respuesta}');
         expect(tester.takeException(), isNull);
       }
+      await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('herbario-completo')), findsOneWidget);
       await tocar(tester, 'herbario-otra-vez');
       expect(tester.takeException(), isNull);

@@ -142,6 +142,7 @@ void main() {
     expect(find.textContaining('bola blandita'), findsOneWidget);
 
     await tocar(tester, 'destino-barriga');
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
     expect(progreso.fichaDesbloqueada('dientes'), isTrue);
@@ -185,6 +186,7 @@ void main() {
     await tester.pump();
     await gesto.up();
     await tester.pumpAndSettle();
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
   });
 
@@ -207,6 +209,7 @@ void main() {
     await tocar(tester, 'respuesta-final-aire');
     expect(find.textContaining('hacer sitio'), findsOneWidget);
     await tocar(tester, 'respuesta-final-energia');
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('aparato-digestivo'), isTrue);
     expect(progreso.fichaDesbloqueada('nutrientes'), isFalse);
@@ -238,6 +241,7 @@ void main() {
         'respuesta-${parada.id}-${parada.pregunta!.respuesta}',
       );
     }
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('nutrientes'), isTrue);
     expect(progreso.nivelesSuperadosDe(actividad), 1);
@@ -273,6 +277,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tocar(tester, 'nivel-facil');
       await recorrer(tester, 'facil');
+      await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
       await tocar(tester, 'curiosidad-viaje');
       expect(tester.takeException(), isNull);
@@ -282,10 +287,12 @@ void main() {
       await tocar(tester, 'destino-pulmones');
       expect(tester.takeException(), isNull);
       await recorrer(tester, 'dificil');
+      await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
       await tocar(tester, 'viaje-cambiar-nivel');
       await tocar(tester, 'nivel-medio');
       await recorrer(tester, 'medio');
+      await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

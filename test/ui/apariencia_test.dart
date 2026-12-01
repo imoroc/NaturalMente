@@ -17,6 +17,8 @@ import 'package:naturalmente/ui/zona.dart';
 import 'package:naturalmente/ui/planta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'soporte_cierre.dart';
+
 Future<void> _tocar(WidgetTester tester, String key) async {
   final finder = find.byKey(Key(key));
   await tester.ensureVisible(finder);
@@ -496,6 +498,7 @@ void main() {
             .skip(1)) {
       await _tocar(tester, 'sitio-${reto.respuesta}');
     }
+    await omitirSobreSiAparece(tester);
     final resultado = find.byKey(const Key('fin-juego'));
     final contextoResultado = tester.element(resultado);
     final arteResultado = find.descendant(of: resultado, matching: find.byType(Image))

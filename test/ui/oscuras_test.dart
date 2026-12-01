@@ -11,6 +11,8 @@ import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'soporte_cierre.dart';
+
 void main() {
   final catalogo = Catalogo.desdeTexto(
     File('content/catalog.json').readAsStringSync(),
@@ -104,6 +106,7 @@ void main() {
     );
     await tocar(tester, 'ingrediente-azucar');
     await tocar(tester, 'oscuras-probar');
+    await omitirSobreSiAparece(tester);
     expect(find.byType(FinJuego), findsOneWidget);
   });
 }

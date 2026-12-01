@@ -11,6 +11,7 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../soporte/recorrido_juegos.dart';
+import 'soporte_cierre.dart';
 
 /// Juega los 30 juegos en sus tres niveles y, justo antes de cada respuesta,
 /// mira lo que hay en pantalla para que ninguna se pueda acertar sin saber:
@@ -126,6 +127,7 @@ void main() {
         nivel = n;
         await tocarClave(tester, 'nivel-$n');
         await jugarNivel(tester, actividad, n);
+        await omitirSobreSiAparece(tester);
         if (n != 'dificil') await tocarClave(tester, 'fin-nivel');
       }
     });

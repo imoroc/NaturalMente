@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/main.dart';
+import 'package:naturalmente/ui/boton_con_relieve.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -35,6 +36,12 @@ void main() {
     await tester.pumpWidget(const NaturalmenteApp());
     await _hasta(tester, find.byKey(const Key('bienvenida')));
     expect(find.text('¡Hola! Soy Natu'), findsOneWidget);
+    expect(
+      find.text(
+        'Vamos a explorar la naturaleza, el cuerpo humano y los animales jugando.',
+      ),
+      findsOneWidget,
+    );
 
     await _tocar(tester, const Key('bienvenida-siguiente'));
     expect(find.text('Gana cromos y semillas'), findsOneWidget);
@@ -42,12 +49,19 @@ void main() {
     expect(find.text('¿En qué curso estás?'), findsOneWidget);
 
     // Sin curso no se puede empezar, pero sí saltar.
-    final empezar = tester.widget<ButtonStyleButton>(
+    final empezar = tester.widget<BotonConRelieve>(
       find.byKey(const Key('bienvenida-siguiente')),
     );
-    expect(empezar.onPressed, isNull);
+    expect(empezar.onTap, isNull);
 
     await _tocar(tester, const Key('bienvenida-curso-4'));
+    expect(
+      find.text('Te recomendaremos el nivel Medio. Puedes jugar todos.'),
+      findsOneWidget,
+    );
+    await _tocar(tester, const Key('bienvenida-atras'));
+    expect(find.text('Gana cromos y semillas'), findsOneWidget);
+    await _tocar(tester, const Key('bienvenida-siguiente'));
     expect(
       find.text('Te recomendaremos el nivel Medio. Puedes jugar todos.'),
       findsOneWidget,
@@ -66,6 +80,75 @@ void main() {
     expect(find.byKey(const Key('recomendado-facil')), findsNothing);
     expect(find.byKey(const Key('nivel-facil')), findsOneWidget);
     expect(find.byKey(const Key('nivel-dificil')), findsOneWidget);
+  });
+
+  testWidgets('el botón se hunde al pulsar y vuelve al cancelar', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const NaturalmenteApp());
+    final boton = find.byKey(const Key('bienvenida-siguiente'));
+    await _hasta(tester, boton);
+
+    final etiqueta = find.text('Siguiente');
+    final origen = tester.getTopLeft(etiqueta).dy;
+    final pulsacion = await tester.startGesture(tester.getCenter(boton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.getTopLeft(etiqueta).dy, origen + 4);
+
+    await pulsacion.cancel();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
+    expect(tester.getTopLeft(etiqueta).dy, origen);
+    expect(find.text('¡Hola! Soy Natu'), findsOneWidget);
+  });
+
+  testWidgets('bienvenida en inglés, oscura y con accesibilidad ampliada', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'sonido': false,
+      'vibracion': false,
+      'musica': false,
+      'idioma': 'en',
+    });
+    await tester.binding.setSurfaceSize(const Size(320, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher
+      ..platformBrightnessTestValue = Brightness.dark
+      ..textScaleFactorTestValue = 2
+      ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    await tester.pumpWidget(const NaturalmenteApp());
+    const siguiente = Key('bienvenida-siguiente');
+    final boton = find.byKey(siguiente);
+    await _hasta(tester, boton);
+    expect(
+      find.text("Let's play and explore nature, the human body, and animals."),
+      findsOneWidget,
+    );
+    expect(Theme.of(tester.element(boton)).brightness, Brightness.dark);
+
+    final etiqueta = find.text('Next');
+    final origen = tester.getTopLeft(etiqueta).dy;
+    final pulsacion = await tester.startGesture(tester.getCenter(boton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.getTopLeft(etiqueta).dy, origen);
+    await pulsacion.up();
+    await tester.pump();
+    expect(find.text('Win stickers and seeds'), findsOneWidget);
+    await _tocar(tester, siguiente);
+    expect(find.text('What grade are you in?'), findsOneWidget);
+    await _tocar(tester, const Key('bienvenida-curso-6'));
+    await _tocar(tester, siguiente);
+    await _hasta(tester, find.byKey(const Key('zona-reserva')));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('saltar la bienvenida entra al mapa sin curso y no vuelve', (

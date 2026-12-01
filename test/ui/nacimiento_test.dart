@@ -147,6 +147,7 @@ void main() {
       await tocar(tester, 'animal-$id');
       await tocar(tester, 'nido-${nacimiento.animal(id).respuesta}');
     }
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
     expect(progreso.fichaDesbloqueada('huevo'), isTrue);
@@ -225,6 +226,7 @@ void main() {
       'mariposa',
     ]);
     await tocar(tester, 'respuesta-mariposa-crecer');
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'medio'), isTrue);
     expect(progreso.fichaDesbloqueada('renacuajo'), isTrue);
@@ -240,6 +242,7 @@ void main() {
     await tocar(tester, 'nivel-dificil');
     expect(find.text('Pasos colocados: 0 de 5'), findsOneWidget);
     await resolverCiclos(tester, 'dificil');
+    await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('mariposa'), isTrue);
     expect(progreso.nivelesSuperadosDe(actividad), 1);
@@ -300,6 +303,7 @@ void main() {
       await tocar(tester, 'nacimiento-cambiar-nivel');
       await tocar(tester, 'nivel-dificil');
       await resolverCiclos(tester, 'dificil');
+      await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

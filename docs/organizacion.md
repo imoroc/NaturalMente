@@ -118,6 +118,14 @@ Los iconos de la web (`web/icons`, `web/favicon.png`) se generan desde `assets/i
 
 ## Laboratorios e ilustraciones
 
+Los ficheros grandes se parten con `part`/`part of` en una carpeta con su mismo nombre, sin cambiar su API:
+
+- `lib/ui/juego.dart` guarda la página y su estado; en `lib/ui/juego/` están clasificar, controles, ordenar, los datos de las tarjetas y el inspector de porte.
+- `lib/ui/dibujos_nuevos_juegos.dart` deja en `lib/ui/dibujos_nuevos_juegos/` el pintor de iconos y los laboratorios.
+- `lib/ui/dibujos_natu.dart` es solo el índice de `lib/ui/dibujos_natu/`: mascota, accesorios y logo, animales, fichas, hábitos e insignias, estudio botánico, enciclopedia y paisajes de Explorar.
+
+Los widgets se importan de `package:material_ui/material_ui.dart` (y de `package:cupertino_ui/cupertino_ui.dart` las traducciones de Cupertino), no de `package:flutter/material.dart`, que está obsoleto desde Flutter 3.50.
+
 Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
 
 Los hábitats de «Cada uno a su hogar» y las situaciones de «¿Cómo me siento?» cargan sus WebP desde `assets/ilustraciones/habitats/` y `assets/ilustraciones/emociones/`. Los criterios de estilo y formatos están en la [guía de ilustraciones](ilustraciones-pendientes.md).
@@ -131,7 +139,23 @@ Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma pal
 - **Paneles de laboratorio y de información.** Muestran el resultado de la prueba sin decir la categoría («no tiene flores ni semillas», no «se reproduce por esporas»). Tampoco nombran la parada o el paso siguiente.
 - **Enunciados.** No contienen la respuesta («Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?» → «Toma el aire»). Un enunciado no debe adelantar la respuesta de la pregunta extra que viene después.
 - **Opción múltiple.** Los distractores son errores verosímiles que cometen los niños, no disparates, y de longitud parecida a la respuesta correcta. Cada uno explica por qué no es.
-- **Ordenar.** Nada en pantalla muestra el orden correcto: ni pestañas ordenadas, ni títulos numerados, ni el primer paso como vista inicial.
+- **Ordenar.** Nada en pantalla muestra el orden correcto: ni pestañas ordenadas, ni títulos numerados, ni el primer paso como vista inicial. Las instrucciones tampoco enumeran las fases.
+- **Simulaciones.** La guía de cada día pregunta qué necesita la planta; no dice qué control elegir. Tras un fallo, la frase sí puede explicar qué cambiar.
 
 `test/datos/catalogo_reglas_test.dart` comprueba lo que se puede comprobar solo: la longitud de las respuestas, que las tarjetas de clasificar no lleven dibujo y que el descriptor no repita las palabras de su respuesta.
+
+`test/ui/sin_pistas_test.dart` juega los 30 juegos en sus tres niveles y, justo antes de cada respuesta, mira lo que hay en pantalla:
+
+- **eco:** una palabra de la pregunta que solo repite la opción correcta;
+- **larga:** la respuesta correcta mide más de vez y media que la más larga del resto;
+- **posición:** la respuesta correcta cae siempre en el mismo sitio.
+
+Hay casos legítimos («¿Cultivada o silvestre?» nombra las dos opciones, o en ordenar se ven los pasos ya colocados). Esos están revisados uno a uno en `test/ui/sin_pistas_permitidas.txt`; cualquier otro hace fallar el CI. Si la prueba falla, corrige el texto. Si de verdad es legítimo, mira el detalle y regenera la lista:
+
+```bash
+flutter test test/ui/sin_pistas_test.dart --dart-define=DETALLE_PISTAS=true
+flutter test test/ui/sin_pistas_test.dart --dart-define=ACTUALIZAR_PISTAS=true
+```
+
+Revisa el diff de la lista antes de hacer commit: cada línea nueva es algo que has aceptado.
 

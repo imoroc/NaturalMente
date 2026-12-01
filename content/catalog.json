@@ -2270,7 +2270,7 @@
               {
                 "id": "rana",
                 "nombre": "La rana",
-                "intro": "Ordena cómo crece la rana, desde el huevo hasta la rana adulta.",
+                "intro": "Ordena cómo crece la rana.",
                 "pista": "Fíjate en la cola: cuanto más larga es, más joven es el animal.",
                 "curiosidad": "El renacuajo respira con branquias, como los peces, y cuando crece aprende a respirar aire con pulmones.",
                 "pasos": [
@@ -2331,7 +2331,7 @@
               {
                 "id": "mariposa",
                 "nombre": "La mariposa",
-                "intro": "Ordena cómo crece la mariposa, desde el huevo hasta que vuela.",
+                "intro": "Ordena cómo crece la mariposa.",
                 "pista": "Piensa qué come hojas y qué tiene alas: primero come y crece, después vuela.",
                 "curiosidad": "La oruga come tanto que cambia de piel varias veces porque se le queda pequeña.",
                 "pasos": [
@@ -2838,7 +2838,7 @@
                 "enunciado": "¿Por qué la pezuña de la cabra montés está dividida en dos partes móviles con base gomosa?",
                 "opciones": [
                   { "id": "bucear", "nombre": "Para correr muy deprisa por las llanuras sin cansarse" },
-                  { "id": "roca", "nombre": "Para hacer pinza sobre los salientes de la roca y no resbalar en la montaña" },
+                  { "id": "roca", "nombre": "Para agarrarse a los salientes de la roca y no resbalar en la montaña" },
                   { "id": "nido", "nombre": "Para cavar en la nieve y encontrar la hierba de debajo" }
                 ],
                 "respuesta": "roca",
@@ -3466,7 +3466,7 @@
           "nombre": "Fácil",
           "curso": "1º-2º",
           "resumen": "Siembra tu semilla en algodón o en tierra de jardín y cuídala día a día con agua y luz del sol.",
-          "intro": "Elige algodón o tierra de jardín, dale un riego suave en cada etapa y abre la cortina para que reciba el sol.",
+          "intro": "Elige dónde pones la semilla, cuánta agua le echas y si le llega el sol. Mira qué le pasa cada día.",
           "curiosidad": "Dentro de cada semilla hay una plantita diminuta dormida con una reserva de alimento para sus primeros días.",
           "controles": [
             {
@@ -3535,7 +3535,7 @@
           "nombre": "Medio",
           "curso": "3º-4º",
           "resumen": "Compara cómo retienen el agua las piedras, la arena, el algodón y la tierra de jardín en cada etapa.",
-          "intro": "Observa qué ocurre en el Día 1, Día 3, Día 5 y Día 7. ¡Recuerda que al crecer la planta bebe agua y necesita un nuevo riego suave!",
+          "intro": "Observa qué ocurre en el Día 1, Día 3, Día 5 y Día 7. Cada día puedes cambiar el agua y la luz.",
           "curiosidad": "En arena húmeda una semilla puede hincharse el primer día, pero cuando sale la raíz el agua se escapa rápido y le faltan nutrientes.",
           "controles": [
             {
@@ -3637,7 +3637,7 @@
           "nombre": "Difícil",
           "curso": "5º-6º",
           "resumen": "Investiga cómo influyen el sustrato, el riego, la luz para la fotosíntesis y la temperatura en °C.",
-          "intro": "Guía el cultivo desde el Día 1 hasta el Día 7 ajustando la humedad en cada fase, la luz solar cuando salen las hojas y la temperatura del invernadero.",
+          "intro": "Guía el cultivo desde el Día 1 hasta el Día 7: elige la base, el agua, la luz y la temperatura del invernadero.",
           "curiosidad": "Bajo tierra la semilla aún no hace la fotosíntesis y puede despertar a oscuras, pero en cuanto salen las hojas necesita luz para fabricar su alimento.",
           "controles": [
             {
@@ -4519,7 +4519,7 @@
             {
               "id": "pinar-cumbre",
               "nombre": "Pino negro",
-              "pregunta": "Observa las temperaturas bajo cero del climograma y cómo resbalan las nevadas por la copa del pino negro. ¿Qué bosque forma?",
+              "pregunta": "Observa las temperaturas bajo cero del climograma y la copa del pino negro. ¿Qué bosque forma?",
               "respuesta": "bosque-montana",
               "pista": "Crece en las cumbres frías donde nieva mucho en invierno y sopla viento fuerte.",
               "curiosidad": "El pino negro es capaz de crecer entre rocas a más de dos mil metros de altitud, donde otros árboles no aguantan.",
@@ -4573,7 +4573,7 @@
             {
               "id": "alcornocal-corcho",
               "nombre": "Alcornoque",
-              "pregunta": "Inspecciona el climograma estival y la corteza aislante del alcornoque en el laboratorio. ¿De qué bosque es propio?",
+              "pregunta": "Inspecciona el climograma estival y la corteza de corcho del alcornoque en el laboratorio. ¿De qué bosque es propio?",
               "respuesta": "bosque-mediterraneo",
               "pista": "Comparte clima templado de veranos secos con la encina y el romero.",
               "curiosidad": "Cada nueve o diez años se puede extraer con cuidado el corcho del tronco sin hacer daño al árbol.",
@@ -4989,7 +4989,7 @@
                 "enunciado": "¿Qué función tienen para la propia planta del algodón las fibras blancas que envuelven sus semillas?",
                 "opciones": [
                   { "id": "abrigo", "nombre": "Protegen las semillas del frío del invierno, como un abrigo" },
-                  { "id": "viento", "nombre": "Envuelven las semillas para que el viento las disperse al abrirse la cápsula" },
+                  { "id": "viento", "nombre": "Ayudan a que el viento se lleve las semillas lejos al abrirse la cápsula" },
                   { "id": "nectar", "nombre": "Atraen a las abejas para que lleven el polen de flor en flor" }
                 ],
                 "respuesta": "viento",
@@ -5833,7 +5833,7 @@
                   "opciones": [
                     {
                       "id": "masticar",
-                      "nombre": "Los dientes me trituran y la saliva me ablanda hasta formar una bola"
+                      "nombre": "Los dientes me trituran y la saliva me ablanda para poder tragarme"
                     },
                     {
                       "id": "nutrientes",
@@ -6360,7 +6360,7 @@
                 "opciones": [
                   {
                     "id": "nervios",
-                    "nombre": "Los nervios, que llevan el mensaje de la nariz al cerebro como si fueran cables"
+                    "nombre": "Los nervios, que mandan el mensaje de la nariz al cerebro como si fueran cables"
                   },
                   {
                     "id": "sangre",
@@ -6474,7 +6474,7 @@
                 "opciones": [
                   {
                     "id": "receptores",
-                    "nombre": "Los receptores del ojo captan la luz y el cerebro forma la imagen"
+                    "nombre": "Los receptores del ojo reciben la luz y el cerebro forma la imagen"
                   },
                   {
                     "id": "solos",
@@ -6582,7 +6582,7 @@
           "nombre": "Fácil",
           "curso": "1º-2º",
           "resumen": "Ordena las cuatro viñetas ilustradas desde el comienzo hasta los cuidados del bebé.",
-          "intro": "Observa los dibujos y coloca en orden las 4 viñetas de la historia de un bebé, desde el inicio hasta los cuidados en familia.",
+          "intro": "Observa los dibujos y coloca en orden las 4 viñetas de la historia de un bebé.",
           "curiosidad": "El ombligo que tenemos en el abdomen es la cicatriz del cordón por el que nos llegaba el alimento antes de nacer."
         },
         {
@@ -6590,7 +6590,7 @@
           "nombre": "Medio",
           "curso": "3º-4º",
           "resumen": "Ordena las 5 fases desde la primera célula y el desarrollo en el útero hasta los primeros pasos del bebé.",
-          "intro": "Observa las escenas y ordena paso a paso cómo empieza nuestra vida en el útero materno, cómo nacemos y cómo crecemos en nuestros primeros años.",
+          "intro": "Observa las escenas y ordena las cinco fases de cómo empieza una vida.",
           "curiosidad": "Hacia el segundo mes el embrión mide como una habichuela y su corazón ya late; al nacer aún no tenemos dientes visibles y a los pocos meses salen los de leche.",
           "pasos": [
             {
@@ -6658,7 +6658,7 @@
           "nombre": "Difícil",
           "curso": "5º-6º",
           "resumen": "Ordena las 6 fases desde el cigoto y su multiplicación celular hasta el crecimiento por las etapas de la vida.",
-          "intro": "Observa las tarjetas y ordena cómo 2 células se unen en 1 sola (el cigoto), cómo se multiplica para formar el embrión y el feto, y cómo crecemos tras nacer.",
+          "intro": "Observa las tarjetas y ordena las seis fases de cómo empieza y crece una vida humana.",
           "curiosidad": "Cuando el cigoto se divide no se deshace su unión: hace copias idénticas de sí mismo (de 1 célula salen 2, luego 4, 8, 16...) hasta formar billones de células.",
           "pasos": [
             {
@@ -6701,7 +6701,7 @@
             "mal2": "Al multiplicarse en muchas copias, las células se especializan y forman los tejidos y primeros órganos del embrión.",
             "mal3": "Con los primeros órganos ya formados, el feto madura unido a la placenta por el cordón umbilical antes de nacer.",
             "mal4": "Antes de crecer por la infancia, la adolescencia y la madurez, el bebé nace y llena de aire sus pulmones por primera vez.",
-            "bien": "¡Sobresaliente! De 2 células nace 1 cigoto, que se multiplica para formar tejidos y órganos, nace como bebé y crece a lo largo de la vida."
+            "bien": "¡Sobresaliente! Has ordenado las seis fases de cómo empieza y crece una vida."
           },
           "preguntaFinal": {
             "enunciado": "Si todo empieza cuando 2 células se unen en 1 sola (el cigoto), ¿por qué luego hablamos de multiplicación o división celular?",
@@ -7607,7 +7607,7 @@
                 "opciones": [
                   {
                     "id": "menos-comida",
-                    "nombre": "Pasaría hambre, porque le costaría encontrar comida",
+                    "nombre": "Tendría hambre, porque le costaría encontrar comida",
                     "frase": "Con menos hierba, el conejo encuentra menos comida y pasa hambre. Mira cómo cambia la escena."
                   },
                   {
@@ -9072,7 +9072,7 @@
               "pista": "Mientras duermes, el cerebro ordena lo que has aprendido.",
               "curiosidad": "Si duermes poco, cuesta más atender, recordar y estar de buen humor.",
               "frases": {
-                "me-cuida": "¡Muy bien! Dormir bien ayuda a tu cerebro. ¿Qué parte del cuerpo estás cuidando?",
+                "me-cuida": "¡Muy bien! Dormir lo suficiente te cuida. ¿Qué parte del cuerpo estás cuidando?",
                 "no-me-cuida": "Dormir poco cansa al cerebro y cuesta más recordar. ¡Dormir bien sí te cuida!"
               },
               "adaptacion": {
@@ -11281,7 +11281,7 @@
                   },
                   {
                     "id": "invitar",
-                    "nombre": "Invitarle a jugar con tu equipo"
+                    "nombre": "Invitarle a jugar contigo y con tus amigos"
                   },
                   {
                     "id": "reir",
@@ -11299,7 +11299,7 @@
             {
               "id": "examen",
               "nombre": "El examen",
-              "pregunta": "A Sara le tiemblan las manos antes de un examen.",
+              "pregunta": "Sara tiene un examen dentro de cinco minutos.",
               "respuesta": "nervios",
               "pista": "Algo importante está a punto de empezar.",
               "curiosidad": "Un poco de nervios nos ayuda a estar atentos; muchos nervios nos bloquean.",
@@ -11355,7 +11355,7 @@
                 "opciones": [
                   {
                     "id": "normal",
-                    "nombre": "Decirle que equivocarse es normal y no reírte"
+                    "nombre": "Recordarle que a todos nos pasa y no reírte"
                   },
                   {
                     "id": "reir",
@@ -11398,7 +11398,7 @@
                   },
                   {
                     "id": "calma",
-                    "nombre": "Pedirlo con calma o avisar a un adulto"
+                    "nombre": "Hablar con calma con quien lo cogió o avisar a un adulto"
                   },
                   {
                     "id": "romper",
@@ -11441,7 +11441,7 @@
                   },
                   {
                     "id": "acompanar",
-                    "nombre": "Acompañarle y buscar con una linterna de dónde viene el ruido"
+                    "nombre": "Acompañarle y buscar con una linterna de dónde viene ese sonido"
                   }
                 ],
                 "respuesta": "acompanar",

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Dibujos de «La planta a oscuras». La escena se pinta sobre un lienzo de
 // 100 × 75. El cuarto tiene la ventana a la izquierda y el armario a la

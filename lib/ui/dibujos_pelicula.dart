@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Dibujos de «La película de la planta». Cada fotograma es una planta en un
 // momento de su vida. Todo se pinta sobre un lienzo de 100 × 100: el cielo

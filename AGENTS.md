@@ -17,6 +17,6 @@ Todos los juegos deben integrar el feedback y el cierre comunes en cada nivel. L
 
 ## Comprobación
 
-Si cambias código de juegos, añade o adapta su recorrido en `test/ui/cierres_juegos_test.dart` y ejecuta las comprobaciones indicadas en la guía. Verifica también las preguntas finales, la repetición, la navegación y el guardado fallido sin duplicar recompensas.
+Si cambias código de juegos, añade o adapta su recorrido en `test/soporte/recorrido_juegos.dart` (lo usan `test/ui/cierres_juegos_test.dart` y `test/ui/sin_pistas_test.dart`) y ejecuta las comprobaciones indicadas en la guía. Verifica también las preguntas finales, la repetición, la navegación y el guardado fallido sin duplicar recompensas.
 
 Si solo cambias documentación, comprueba sus enlaces, nombres de API y correspondencia con el código; no hace falta recompilar la app.

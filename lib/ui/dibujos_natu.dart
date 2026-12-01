@@ -7785,12 +7785,17 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     required this.progresoAnim,
     required this.efectoActivo,
     required this.modoAmbiente,
+    this.conexiones = const [],
   });
 
   final String zonaId;
   final double progresoAnim;
   final bool efectoActivo;
   final int modoAmbiente;
+
+  /// En el cuerpo, las líneas entre cada panel y su parte del cuerpo, con
+  /// coordenadas de 0 a 1: (sitio del panel, punto del cuerpo).
+  final List<(Offset, Offset)> conexiones;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -8660,13 +8665,12 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // 4. Líneas guía anatómicas ordenadas sin cruces:
-    // Columna izquierda (x=0.14): avisos (0.16)->cerebro, sentidos (0.39)->cara, reflejo (0.62)->médula, esqueleto (0.85)->hueso pierna
+    // 4. Líneas guía entre cada panel y su parte del cuerpo. Las de la
+    // izquierda llevan avisos al cuerpo; las de la derecha salen de él.
+    Offset aPx(Offset o) => Offset(o.dx * w, o.dy * h);
     final conexionesIzq = <(Offset nodo, Offset cuerpo)>[
-      (Offset(w * 0.23, h * 0.16), Offset(cx - w * 0.05, h * 0.13)),
-      (Offset(w * 0.23, h * 0.39), Offset(cx - w * 0.06, h * 0.21)),
-      (Offset(w * 0.23, h * 0.62), Offset(cx - w * 0.01, h * 0.35)),
-      (Offset(w * 0.23, h * 0.85), Offset(cx - w * 0.07, h * 0.88)),
+      for (final (nodo, cuerpo) in conexiones)
+        if (nodo.dx < .5) (aPx(nodo), aPx(cuerpo)),
     ];
     final pNervio = Paint()
       ..color = const Color(0xFF0284C7).withValues(alpha: 0.52)
@@ -8686,12 +8690,9 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
       canvas.drawCircle(destino, 3.2, pPuntoNervio);
     }
 
-    // Columna derecha (x=0.86): celula (0.16)<-tejido brazo, nutrientes (0.39)<-corazón, una-vida (0.62)<-abdomen, etapas-vida (0.85)<-crecimiento
     final conexionesDer = <(Offset cuerpo, Offset nodo)>[
-      (Offset(cx + w * 0.15, h * 0.38), Offset(w * 0.77, h * 0.16)),
-      (Offset(cx + w * 0.09, h * 0.45), Offset(w * 0.77, h * 0.39)),
-      (Offset(cx + w * 0.09, h * 0.72), Offset(w * 0.77, h * 0.62)),
-      (Offset(cx + w * 0.07, h * 0.88), Offset(w * 0.77, h * 0.85)),
+      for (final (nodo, cuerpo) in conexiones)
+        if (nodo.dx >= .5) (aPx(cuerpo), aPx(nodo)),
     ];
     final pArteria = Paint()
       ..color = const Color(0xFF16A34A).withValues(alpha: 0.50)

@@ -95,7 +95,15 @@ Los ajustes del mapa incluyen Claro, Oscuro y Según el teléfono; esta última 
 
 `NaturalmenteApp` mantiene un único `MaterialApp` durante carga, errores y uso normal. Flutter gestiona el cambio automático con `ThemeMode.system`. La preferencia se lee antes del arranque normal; el splash nativo sigue al teléfono y tiene recursos claros/oscuros en Android e iOS.
 
-Las pruebas de apariencia están en `test/datos/apariencia_test.dart` y `test/ui/apariencia_test.dart`. Las capturas de referencia se guardan en `test/ui/goldens/apariencia/`; se actualizan deliberadamente con `flutter test --update-goldens test/ui/apariencia_test.dart`. Las pruebas de feedback, resultado y cierres recorren ambos temas. Véase [el plan y registro de comprobación](plan-modos-apariencia.md).
+Las pruebas de apariencia están en `test/datos/apariencia_test.dart` y `test/ui/apariencia_test.dart`. Las capturas de referencia se guardan en `test/ui/goldens/apariencia/`; se actualizan deliberadamente con `flutter test --update-goldens test/ui/apariencia_test.dart`, siempre en Linux: en Windows y macOS las fuentes se pintan distinto. Para no depender de Docker, pon la etiqueta `capturas` en el PR. El workflow `.github/workflows/capturas.yml` las regenera con la misma versión de Flutter que el CI, las sube a la rama y vuelve a lanzar el CI. Las pruebas de feedback, resultado y cierres recorren ambos temas. Véase [el plan y registro de comprobación](plan-modos-apariencia.md).
 
 
 El panel de ajustes permanece abierto al elegir opciones. Apariencia ofrece tres botones con iconos en la misma fila (Claro, Oscuro y Auto); el nombre completo del modo automático sigue disponible como ayuda y etiqueta accesible. Los botones de idioma y los tres interruptores se actualizan dentro del panel. La selección tiene un check y una respuesta de pulsación breve, que respeta el movimiento reducido. «Listo», la X, atrás y tocar fuera cierran el panel; los errores de guardado se explican dentro de él y permiten volver a elegir. Las operaciones pendientes bloquean únicamente el grupo que se está guardando.
+
+## Explorar
+
+La pestaña Explorar de cada mundo es un paisaje vivo (`lib/ui/explorar/`). Cada juego del mundo tiene un sitio en el dibujo, que enseña su cromo más avanzado o, si aún no hay ninguno, su silueta. Los animales de «Cada uno a su hogar» y los órganos de «Cada pieza en su sitio» tienen cada uno su propio sitio. Al tocar un sitio se ven el cromo, su curiosidad, los demás cromos del juego con la pista para conseguirlos y un botón para jugar.
+
+Los sitios están en `lugares_explorar.dart`. Al añadir un juego con cromos, dale un sitio: `test/ui/explorar_test.dart` falla si falta alguno o si dos sitios se pisan. Mientras tanto, el juego aparece debajo del dibujo para que no se pierda.
+
+Los iconos de la web (`web/icons`, `web/favicon.png`) se generan desde `assets/icono/icono.png` con `python tool/iconos_web.py`.

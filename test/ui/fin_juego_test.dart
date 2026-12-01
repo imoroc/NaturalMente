@@ -7,6 +7,7 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
+import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -204,7 +205,16 @@ void main() {
           expect(find.byType(AnimacionAcierto), findsNothing);
           expect(find.byType(FinJuego), findsOneWidget);
           final zonaVisible = tester.getRect(find.byType(SingleChildScrollView));
-          final inicio = tester.getTopLeft(find.byType(Image).first).dy;
+          final inicio = tester
+              .getTopLeft(
+                find
+                    .descendant(
+                      of: find.byType(FinJuego),
+                      matching: find.byType(DibujoMascota),
+                    )
+                    .first,
+              )
+              .dy;
           final fin = tester.getBottomLeft(find.byType(ExpansionTile)).dy;
           final margenSuperior = inicio - zonaVisible.top;
           final margenInferior = zonaVisible.bottom - fin;

@@ -107,3 +107,9 @@ La pestaña Explorar de cada mundo es un paisaje vivo (`lib/ui/explorar/`). Cada
 Los sitios están en `lugares_explorar.dart`. Al añadir un juego con cromos, dale un sitio: `test/ui/explorar_test.dart` falla si falta alguno o si dos sitios se pisan. Mientras tanto, el juego aparece debajo del dibujo para que no se pierda.
 
 Los iconos de la web (`web/icons`, `web/favicon.png`) se generan desde `assets/icono/icono.png` con `python tool/iconos_web.py`.
+
+## Laboratorios e ilustraciones
+
+Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
+
+Los hábitats de «Cada uno a su hogar» se dibujan con código en `lib/ui/dibujos_habitats.dart`. Los dibujos que aún faltan, con el texto para generarlos y dónde van, están en [ilustraciones-pendientes.md](ilustraciones-pendientes.md). Las situaciones de «¿Cómo me siento?» usan su ilustración en cuanto aparece en `assets/ilustraciones/emociones/`.

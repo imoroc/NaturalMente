@@ -1528,6 +1528,34 @@
                 "mar": "El oso pardo no vive en el mar; camina entre los árboles del bosque.",
                 "polo": "En el hielo vive el oso polar, que tiene el pelo blanco. El oso pardo vive en el bosque."
               }
+            },
+            {
+              "id": "ardilla-pinar",
+              "nombre": "La ardilla",
+              "pregunta": "¿En qué paisaje vive la ardilla?",
+              "respuesta": "bosque",
+              "pista": "Salta de rama en rama y guarda piñas y bellotas para el invierno.",
+              "curiosidad": "La ardilla entierra semillas para comérselas después; las que olvida pueden convertirse en árboles nuevos.",
+              "frases": {
+                "bosque": "¡Así es! La ardilla vive en los árboles del bosque y come piñones y bellotas.",
+                "desierto": "En el desierto casi no hay árboles. La ardilla necesita ramas para trepar.",
+                "mar": "La ardilla no sabe vivir en el agua: trepa por los árboles del bosque.",
+                "polo": "En el hielo no hay árboles ni piñas. La ardilla vive en el bosque."
+              }
+            },
+            {
+              "id": "sardina-banco",
+              "nombre": "La sardina",
+              "pregunta": "¿En qué paisaje vive la sardina?",
+              "respuesta": "mar",
+              "pista": "Nada en grupos enormes, llamados bancos, y respira con branquias.",
+              "curiosidad": "Las sardinas nadan juntas en bancos de miles para que a los peces grandes les cueste atraparlas.",
+              "frases": {
+                "mar": "¡Muy bien! La sardina es un pez que vive en el mar, en grupos muy grandes.",
+                "desierto": "Sin agua, un pez no puede vivir. La sardina nada en el mar.",
+                "bosque": "En el bosque hay arroyos, pero la sardina es un pez de agua salada: vive en el mar.",
+                "polo": "En el polo el agua está muy fría. La sardina vive en mares más templados."
+              }
             }
           ]
         },

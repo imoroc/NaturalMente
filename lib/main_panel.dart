@@ -4,7 +4,7 @@
 //     --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 //
 //   flutter build web -t lib/main_panel.dart --dart-define=...
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';

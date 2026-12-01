@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/panel_app.dart' show miniaturaGaleria;

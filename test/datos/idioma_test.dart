@@ -84,6 +84,7 @@ void main() {
       'de',
       'a',
       'recurso',
+      'papel',
       'dibujo',
       'icono',
       'candidatos',

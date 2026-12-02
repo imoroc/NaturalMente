@@ -43,6 +43,7 @@ void main() {
       'de',
       'a',
       'recurso',
+      'papel',
       'candidatos',
       'tramo',
       'herramienta',

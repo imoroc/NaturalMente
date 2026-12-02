@@ -205,7 +205,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     'polinizacion',
     'estaciones',
     'huerta',
-    'vivo',
     'plato',
     'emociones',
   };
@@ -890,7 +889,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
               'polinizacion',
               'estaciones',
               'huerta',
-              'vivo',
               'plato',
               'cuidados',
               'respiracion',
@@ -957,7 +955,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           'polinizacion',
           'estaciones',
           'huerta',
-          'vivo',
           'plato',
           'cuidados',
           'respiracion',

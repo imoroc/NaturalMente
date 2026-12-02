@@ -23,6 +23,7 @@ const idsVivo = <String>{
   'vivo-levadura',
   'vivo-bacteria',
   'vivo-paramecio',
+  'vivo-alga',
 };
 
 /// Grupos donde se sueltan las tarjetas.
@@ -466,6 +467,20 @@ class _PintorVivo extends CustomPainter {
         );
         circulo(.44, .48, .07, 0xFF0369A1, linea: false);
         circulo(.66, .52, .035, 0xFFE0F2FE, linea: false);
+      case 'vivo-alga':
+        // Un alga de una sola célula: verde, con dos flagelos para nadar.
+        linea(.50, .22, .36, .06, trazo(.018));
+        linea(.50, .22, .64, .06, trazo(.018));
+        forma(
+          Path()..addOval(Rect.fromLTWH(w * .26, h * .22, w * .48, h * .58)),
+          0xFFA7F3D0,
+        );
+        forma(
+          Path()..addOval(Rect.fromLTWH(w * .32, h * .40, w * .36, h * .34)),
+          0xFF22C55E,
+          grosor: .02,
+        );
+        circulo(.50, .42, .06, 0xFF4C1D95, linea: false);
       default:
         circulo(.50, .50, .30, 0xFFE2E8F0);
     }

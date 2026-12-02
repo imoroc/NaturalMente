@@ -265,6 +265,11 @@ void main() {
           actividad.viaje!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'vivo') {
+        expect(
+          actividad.vivo!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else {
         expect(
           actividad.nivelesLugar.map((n) => n.id).toList(),
@@ -587,58 +592,67 @@ void main() {
     expect(resolverAdaptacion(reto: musica, eleccion: 'vista').acierto, isFalse);
   });
 
-  test('«¿Vivo o no vivo?» separa lo vivo, explica los casos que despistan y ordena por reinos', () async {
-    final vivo = catalogo.actividades.firstWhere((a) => a.id == 'vivo');
-    expect(vivo.zona, 'reserva');
-    expect(vivo.tipo, 'lugar');
-    expect(vivo.medalla, isFalse);
-
-    final niveles = {for (final n in vivo.nivelesLugar) n.id: n};
+  test('«¿Vivo o no vivo?» es un detective: pruebas, microscopio y seis reinos', () async {
+    final actividad = catalogo.actividades.firstWhere((a) => a.id == 'vivo');
+    expect(actividad.zona, 'reserva');
+    expect(actividad.tipo, 'vivo');
+    expect(actividad.medalla, isFalse);
+    final vivo = actividad.vivo!;
+    final niveles = {for (final n in vivo.niveles) n.id: n};
     expect(niveles['facil']!.curso, '1º-2º');
     expect(niveles['medio']!.curso, '3º-4º');
     expect(niveles['dificil']!.curso, '5º-6º');
-    for (final id in ['facil', 'medio']) {
-      final nivel = niveles[id]!;
-      expect(nivel.opciones.map((o) => o.id), ['no-vivo', 'vivo']);
-      expect(nivel.retos.map((r) => r.respuesta).toSet(), {'vivo', 'no-vivo'},
-          reason: 'En $id hay tarjetas de los dos lados');
+    expect(niveles['facil']!.pruebas, ['comer', 'reaccionar', 'crecer']);
+    // En Medio se mira además si tiene células: lo que separa de verdad lo
+    // vivo de lo que solo lo parece.
+    expect(niveles['medio']!.pruebas, contains('celulas'));
+    for (final cosa in niveles['medio']!.cosas) {
+      expect(cosa.porque, isNotNull, reason: cosa.id);
+      expect(cosa.resultados['celulas']!.valor, cosa.vivo ? 'si' : 'no');
     }
-    expect(niveles['dificil']!.opciones.map((o) => o.id),
-        ['reino-animal', 'reino-plantas', 'reino-hongos', 'reino-diminutos']);
-    expect(niveles['dificil']!.retos.map((r) => r.respuesta).toSet(),
-        hasLength(4), reason: 'Cada reino tiene al menos un ser vivo');
-    expect(niveles['facil']!.preguntaAdaptacion, isFalse);
-    expect(niveles['medio']!.preguntaAdaptacion, isTrue);
-    expect(niveles['dificil']!.preguntaAdaptacion, isFalse);
-
-    for (final reto in niveles['medio']!.retos) {
-      final adaptacion = reto.adaptacion!;
-      expect(adaptacion.opciones.first.id, isNot(adaptacion.respuesta),
-          reason: 'La respuesta correcta no se escribe la primera');
+    // Lo que no está vivo puede parecerlo, pero nunca da «sí» en todo.
+    for (final nivel in [niveles['facil']!, niveles['medio']!]) {
+      for (final cosa in nivel.cosas.where((c) => !c.vivo)) {
+        expect(
+          nivel.pruebas.every((p) => cosa.resultados[p]!.valor == 'si'),
+          isFalse,
+          reason: cosa.id,
+        );
+      }
     }
-
-    final fuego = niveles['medio']!.retos.firstWhere((r) => r.id == 'vivo-fuego');
-    final primera = resolverLugar(reto: fuego, eleccion: 'vivo', intento: 1);
-    expect(primera.acierto, isFalse);
-    expect(primera.frase, contains('no se alimenta'));
-    final segunda = resolverLugar(reto: fuego, eleccion: 'vivo', intento: 2);
-    expect(segunda.frase, contains(fuego.pista));
-    expect(resolverAdaptacion(reto: fuego, eleccion: 'nutrirse').acierto, isTrue);
-    expect(resolverAdaptacion(reto: fuego, eleccion: 'moverse').acierto, isFalse);
-
-    final levadura =
-        niveles['dificil']!.retos.firstWhere((r) => r.id == 'vivo-levadura');
-    expect(resolverLugar(reto: levadura, eleccion: 'reino-hongos', intento: 1).acierto,
-        isTrue);
-    expect(resolverLugar(reto: levadura, eleccion: 'reino-diminutos', intento: 1).acierto,
-        isFalse);
+    final dificil = niveles['dificil']!;
+    expect(dificil.reinos.map((r) => r.id), [
+      'animales',
+      'plantas',
+      'hongos',
+      'protoctistas',
+      'bacterias',
+      'no-vivo',
+    ]);
+    // Clave de los reinos: lo que se ve al microscopio y cómo se alimenta.
+    for (final m in dificil.muestras) {
+      final esperado = m.celulas == 'ninguna'
+          ? 'no-vivo'
+          : !m.nucleo
+          ? 'bacterias'
+          : m.alimento == 'absorbe'
+          ? 'hongos'
+          : m.celulas == 'una'
+          ? 'protoctistas'
+          : m.cloroplastos
+          ? 'plantas'
+          : 'animales';
+      expect(m.reino, esperado, reason: m.id);
+    }
+    // La levadura es una sola célula, pero es un hongo.
+    expect(dificil.muestras.firstWhere((m) => m.id == 'vivo-levadura').reino, 'hongos');
 
     SharedPreferences.setMockInitialValues({});
     final progreso = await Progreso.abrir();
-    await progreso.marcarNivelLugar(vivo, 'facil');
+    await progreso.marcarNivelJuego(actividad, 'facil');
     expect(progreso.fichaDesbloqueada('ser-vivo'), isTrue);
     expect(progreso.fichaDesbloqueada('funciones-vitales'), isFalse);
-    await progreso.marcarNivelLugar(vivo, 'dificil');
+    await progreso.marcarNivelJuego(actividad, 'dificil');
     expect(progreso.fichaDesbloqueada('funciones-vitales'), isTrue);
     expect(progreso.fichaDesbloqueada('reinos'), isTrue);
   });

@@ -20,6 +20,7 @@ import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
+import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
 
 /// Se llama justo antes de pulsar cada clave; la prueba de pistas lo usa para
@@ -38,6 +39,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'oscuras' => OscurasPage(actividad: actividad),
   'memoria' => MemoriaPage(actividad: actividad),
   'adivinanza' => AdivinanzaPage(actividad: actividad),
+  'vivo' => VivoPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -191,6 +193,23 @@ Future<void> jugarNivel(
           await tocarClave(tester, 'tendencia-${prediccion.respuesta}');
         }
         await tocarClave(tester, 'eco-siguiente-suceso');
+      }
+    case 'vivo':
+      final nivel = actividad.vivo!.niveles.firstWhere((n) => n.id == nivelId);
+      for (final cosa in nivel.cosas) {
+        // Las pruebas solo descubren; lo que se evalúa es la decisión.
+        for (final prueba in nivel.pruebas) {
+          await tocarClave(tester, 'prueba-$prueba');
+        }
+        await tocarClave(tester, cosa.vivo ? 'decision-vivo' : 'decision-no-vivo');
+        if (cosa.porque case final porque?) {
+          await tocarClave(tester, 'porque-${porque.respuesta}');
+        }
+      }
+      for (final muestra in nivel.muestras) {
+        await tocarClave(tester, 'observar-microscopio');
+        await tocarClave(tester, 'observar-alimento');
+        await tocarClave(tester, 'reino-${muestra.reino}');
       }
     case 'rescate':
       final nivel = actividad.rescate!.niveles.firstWhere(

@@ -87,4 +87,10 @@ vida medio final-vida-viviparo eco nacer
 vida medio paso-celulas eco vida
 vida medio paso-embrion eco empie
 vida medio paso-feto eco forma,utero
-vivo medio adaptacion-vivo-musgo-agua eco musgo
+vivo dificil reino-no-vivo eco vivo
+vivo medio porque-agua eco agua,crece
+vivo medio porque-esporas eco alime,crece,espor
+vivo medio porque-germina eco crece,dentr,germi,plant
+vivo medio porque-nutrirse eco alime,crias
+vivo medio porque-pilas eco crece,crias,funci,pilas
+vivo medio porque-sal eco alime,crece

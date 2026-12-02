@@ -3,122 +3,159 @@ import 'package:naturalmente/reglas/resolver.dart';
 
 /// Estado de una partida de «¿Vivo o no vivo?», sin widgets.
 ///
-/// Hacer una prueba u observar al microscopio no es una respuesta: solo
-/// descubre algo. Lo que se evalúa es la decisión (está vivo o no), el
-/// porqué en Medio y el reino en Difícil.
+/// Mover el tiempo, marcar una fila de la ficha, enfocar el microscopio o
+/// mirar cómo se alimenta no son respuestas: solo ayudan a pensar. Se
+/// evalúa tocar un ser vivo en el parque, el veredicto de la ficha y el
+/// reino elegido.
 class PartidaVivo {
   PartidaVivo({required this.vivo, required this.nivel});
 
   final Vivo vivo;
   final NivelVivo nivel;
 
-  var _indice = 0;
-  final Set<String> _hechas = {};
-  bool _decidido = false;
-  bool _avancePendiente = false;
   final Map<String, int> _intentos = {};
+  bool _avancePendiente = false;
   Resultado? resultado;
 
   /// Lo último que se eligió, para resaltarlo.
   String? ultimaEleccion;
 
-  int get total => nivel.esReinos ? nivel.muestras.length : nivel.cosas.length;
-  int get indice => _indice;
+  // --- Fácil: el parque ---
 
-  CosaVivo? get cosaActual =>
-      !nivel.esReinos && _indice < nivel.cosas.length ? nivel.cosas[_indice] : null;
-  MuestraVivo? get muestraActual => nivel.esReinos && _indice < nivel.muestras.length
-      ? nivel.muestras[_indice]
-      : null;
+  final Set<String> _encontrados = {};
 
-  /// Las pruebas (u observaciones, en Difícil) que hay que hacer antes de
-  /// decidir.
-  List<String> get pruebas =>
-      nivel.esReinos ? const ['microscopio', 'alimento'] : nivel.pruebas;
+  bool encontrado(String id) => _encontrados.contains(id);
+  int get vivosEnParque => nivel.elementos.where((e) => e.vivo).length;
+  int get vivosEncontrados => _encontrados.length;
 
-  bool hecha(String prueba) => _hechas.contains(prueba);
-
-  bool get puedeDecidir =>
-      !completa && !_avancePendiente && pruebas.every(_hechas.contains);
-
-  /// Tras acertar si está vivo, en Medio falta explicar por qué.
-  bool get preguntandoPorque =>
-      _decidido && !_avancePendiente && cosaActual?.porque != null;
-
-  void probar(String prueba) {
-    if (completa || _avancePendiente || _decidido) return;
-    if (!pruebas.contains(prueba)) {
-      throw ArgumentError('La prueba $prueba no es de este nivel.');
+  void tocarElemento(String id) {
+    if (!nivel.esParque || completa || _encontrados.contains(id)) return;
+    final elemento = nivel.elementos.firstWhere(
+      (e) => e.id == id,
+      orElse: () => throw ArgumentError('$id no está en el parque.'),
+    );
+    ultimaEleccion = id;
+    if (elemento.vivo) {
+      _encontrados.add(id);
+      resultado = _bien(elemento.frase, ultimo: completa);
+      return;
     }
-    _hechas.add(prueba);
+    resultado = _mal(id, elemento.frase);
   }
 
-  void decidir(bool estaVivo) {
-    final cosa = cosaActual;
-    if (cosa == null || !puedeDecidir || _decidido) return;
+  // --- Medio: la ficha de funciones vitales ---
+
+  var _caso = 0;
+  final Map<String, bool> _ficha = {};
+
+  CasoVivo? get casoActual =>
+      nivel.esFicha && _caso < nivel.casos.length ? nivel.casos[_caso] : null;
+
+  /// Lo que ha marcado el niño en cada fila: sí, no o nada todavía.
+  bool? marca(String funcion) => _ficha[funcion];
+
+  /// Tras acertar el veredicto, la ficha enseña la explicación de cada fila.
+  bool get fichaResuelta => _avancePendiente && nivel.esFicha;
+
+  void marcar(String funcion, bool cumple) {
+    if (casoActual == null || _avancePendiente) return;
+    _ficha[funcion] = cumple;
+  }
+
+  /// Fila que falta por marcar, para pedirla antes del veredicto.
+  String? get filaPendiente => nivel.funciones
+      .map((f) => f.id)
+      .where((f) => !_ficha.containsKey(f))
+      .firstOrNull;
+
+  /// La primera fila mal marcada: un ser vivo las cumple todas y lo que no
+  /// está vivo, ninguna.
+  String? get filaEquivocada {
+    final caso = casoActual;
+    if (caso == null) return null;
+    return nivel.funciones
+        .map((f) => f.id)
+        .where((f) => _ficha[f] != null && _ficha[f] != caso.vivo)
+        .firstOrNull;
+  }
+
+  void veredicto(bool estaVivo) {
+    final caso = casoActual;
+    if (caso == null || _avancePendiente || filaPendiente != null) return;
     ultimaEleccion = estaVivo ? 'vivo' : 'no-vivo';
-    if (estaVivo == cosa.vivo) {
-      _decidido = true;
-      if (cosa.porque == null) _avancePendiente = true;
-      resultado = _bien(cosa.bien, ultimo: cosa.porque == null);
+    final equivocada = filaEquivocada;
+    if (estaVivo != caso.vivo) {
+      resultado = _mal(caso.id, caso.mal);
       return;
     }
-    resultado = _mal(cosa.id, cosa.mal);
+    if (equivocada != null) {
+      // El veredicto está bien, pero el razonamiento de una fila no.
+      resultado = _mal('${caso.id}-$equivocada', caso.funciones[equivocada]!);
+      return;
+    }
+    _avancePendiente = true;
+    resultado = _bien(caso.bien, ultimo: _caso == nivel.casos.length - 1);
   }
 
-  void responderPorque(String opcionId) {
-    final cosa = cosaActual;
-    final porque = cosa?.porque;
-    if (cosa == null || porque == null || !preguntandoPorque) return;
-    ultimaEleccion = opcionId;
-    final respuesta = resolverPreguntaExtra(pregunta: porque, eleccion: opcionId);
-    if (respuesta.acierto) {
-      _avancePendiente = true;
-      resultado = _bien(respuesta.frase, ultimo: true);
-      return;
-    }
-    resultado = _mal('${cosa.id}-porque', respuesta.frase);
-  }
+  // --- Difícil: el microscopio ---
+
+  var _muestra = 0;
+
+  MuestraVivo? get muestraActual => nivel.esReinos && _muestra < nivel.muestras.length
+      ? nivel.muestras[_muestra]
+      : null;
 
   void clasificar(String reinoId) {
     final muestra = muestraActual;
-    if (muestra == null || !puedeDecidir) return;
+    if (muestra == null || _avancePendiente) return;
     ultimaEleccion = reinoId;
     if (reinoId == muestra.reino) {
       _avancePendiente = true;
-      resultado = _bien(muestra.bien, ultimo: true);
+      resultado = _bien(muestra.bien, ultimo: _muestra == nivel.muestras.length - 1);
       return;
     }
     resultado = _mal(muestra.id, muestra.mal);
   }
 
-  /// Tras un acierto: si la cosa está terminada, pasa a la siguiente.
+  // --- Común ---
+
+  int get indice => nivel.esFicha ? _caso : _muestra;
+  int get total => nivel.esFicha ? nivel.casos.length : nivel.muestras.length;
+
+  /// Tras un acierto, prepara el siguiente caso o muestra. En el parque no
+  /// hay nada que preparar: la explicación se queda a la vista.
   void siguiente() {
     if (!_avancePendiente || completa) return;
     _avancePendiente = false;
-    _indice++;
-    _hechas.clear();
-    _decidido = false;
+    if (nivel.esFicha) {
+      _caso++;
+      _ficha.clear();
+    } else {
+      _muestra++;
+    }
     ultimaEleccion = null;
     resultado = null;
   }
 
-  /// Se ha acertado lo último de la cosa o muestra actual.
+  /// En Medio y Difícil, el caso o muestra actual ya está acertado.
   bool get terminada => _avancePendiente;
 
-  bool get completa => _indice >= total || (_indice == total - 1 && _avancePendiente);
-
-  double get progreso => (_indice + (_avancePendiente ? 1 : 0)) / total;
-
-  Resultado _bien(String frase, {required bool ultimo}) {
-    final fin = ultimo && _indice == total - 1;
-    return Resultado(
-      acierto: true,
-      frase: fin ? '$frase ${nivel.despedida}' : frase,
-      estado: 'bien',
-      gesto: 'feliz',
-    );
+  bool get completa {
+    if (nivel.esParque) return vivosEncontrados == vivosEnParque;
+    return indice >= total || (indice == total - 1 && _avancePendiente);
   }
+
+  double get progreso {
+    if (nivel.esParque) return vivosEncontrados / vivosEnParque;
+    return (indice + (_avancePendiente ? 1 : 0)) / total;
+  }
+
+  Resultado _bien(String frase, {required bool ultimo}) => Resultado(
+    acierto: true,
+    frase: ultimo ? '$frase ${nivel.despedida}' : frase,
+    estado: 'bien',
+    gesto: 'feliz',
+  );
 
   Resultado _mal(String clave, String frase) {
     final intento = (_intentos[clave] ?? 0) + 1;

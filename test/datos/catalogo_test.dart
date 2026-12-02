@@ -602,24 +602,19 @@ void main() {
     expect(niveles['facil']!.curso, '1º-2º');
     expect(niveles['medio']!.curso, '3º-4º');
     expect(niveles['dificil']!.curso, '5º-6º');
-    expect(niveles['facil']!.pruebas, ['comer', 'reaccionar', 'crecer']);
-    // En Medio se mira además si tiene células: lo que separa de verdad lo
-    // vivo de lo que solo lo parece.
-    expect(niveles['medio']!.pruebas, contains('celulas'));
-    for (final cosa in niveles['medio']!.cosas) {
-      expect(cosa.porque, isNotNull, reason: cosa.id);
-      expect(cosa.resultados['celulas']!.valor, cosa.vivo ? 'si' : 'no');
-    }
-    // Lo que no está vivo puede parecerlo, pero nunca da «sí» en todo.
-    for (final nivel in [niveles['facil']!, niveles['medio']!]) {
-      for (final cosa in nivel.cosas.where((c) => !c.vivo)) {
-        expect(
-          nivel.pruebas.every((p) => cosa.resultados[p]!.valor == 'si'),
-          isFalse,
-          reason: cosa.id,
-        );
-      }
-    }
+    // Fácil: en el parque, lo vivo cambia como un ser vivo con el tiempo;
+    // lo demás sigue igual o cambia por otra causa.
+    final parque = niveles['facil']!.elementos;
+    expect(parque.where((e) => e.vivo), hasLength(5));
+    expect(parque.map((e) => e.cambio), containsAll(['evapora', 'viento']));
+    // Medio: ficha de las tres funciones vitales y las células.
+    expect(niveles['medio']!.funciones.map((f) => f.id), [
+      'nutricion',
+      'relacion',
+      'reproduccion',
+      'celulas',
+    ]);
+    expect(niveles['medio']!.casos.where((c) => c.vivo), hasLength(3));
     final dificil = niveles['dificil']!;
     expect(dificil.reinos.map((r) => r.id), [
       'animales',

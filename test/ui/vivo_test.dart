@@ -61,66 +61,84 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('no se puede decidir sin hacer las pruebas', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 900));
+  testWidgets('Fácil: el tiempo cambia el parque y se toca lo vivo', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocarClave(tester, 'nivel-facil');
-    final cosa = actividad.vivo!.niveles.first.cosas.first;
-    FilledButton decision() => tester.widget<FilledButton>(
+    final nivel = actividad.vivo!.niveles.first;
+    expect(find.text('Hoy'), findsOneWidget);
+    // Mover el tiempo no es una respuesta.
+    await tester.drag(find.byKey(const Key('vivo-tiempo')), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 mes'), findsOneWidget);
+    expect(find.text('Seres vivos encontrados: 0 de 5'), findsOneWidget);
+
+    final noVivo = nivel.elementos.firstWhere((e) => !e.vivo);
+    await tocarClave(tester, 'parque-${noVivo.id}');
+    expect(find.text(noVivo.frase), findsOneWidget);
+    final vivo = nivel.elementos.firstWhere((e) => e.vivo);
+    await tocarClave(tester, 'parque-${vivo.id}');
+    expect(find.text(vivo.frase), findsOneWidget);
+    expect(find.text('Seres vivos encontrados: 1 de 5'), findsOneWidget);
+  });
+
+  testWidgets('Medio: la ficha explica la función mal marcada', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await abrir(tester);
+    await tocarClave(tester, 'nivel-medio');
+    final nivel = actividad.vivo!.niveles[1];
+    final caso = nivel.casos.first;
+    FilledButton boton() => tester.widget<FilledButton>(
       find.descendant(
-        of: find.byKey(const Key('decision-vivo')),
+        of: find.byKey(const Key('veredicto-vivo')),
         matching: find.byType(FilledButton),
         matchRoot: true,
       ),
     );
-    expect(decision().onPressed, isNull);
-    await tocarClave(tester, 'prueba-comer');
-    // Hacer una prueba muestra lo que pasa, pero no es una respuesta.
-    expect(find.text(cosa.resultados['comer']!.frase), findsOneWidget);
-    expect(decision().onPressed, isNull);
-    await tocarClave(tester, 'prueba-reaccionar');
-    await tocarClave(tester, 'prueba-crecer');
-    expect(decision().onPressed, isNotNull);
-
-    // Una decisión equivocada explica y no pasa a la siguiente cosa.
-    await tocarClave(tester, cosa.vivo ? 'decision-no-vivo' : 'decision-vivo');
-    expect(find.text(cosa.mal), findsOneWidget);
-    expect(find.byKey(ValueKey('mesa-${cosa.id}')), findsOneWidget);
-  });
-
-  testWidgets('Medio: después de decidir, el porqué', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await abrir(tester);
-    await tocarClave(tester, 'nivel-medio');
-    final cosa = actividad.vivo!.niveles[1].cosas.first;
-    for (final prueba in actividad.vivo!.niveles[1].pruebas) {
-      await tocarClave(tester, 'prueba-$prueba');
+    expect(boton().onPressed, isNull, reason: 'Faltan filas por marcar');
+    // Todo bien salvo una fila: el veredicto acertado no basta.
+    for (final f in nivel.funciones) {
+      final bien = f.id != 'relacion';
+      await tocarClave(tester, 'ficha-${f.id}-${caso.vivo == bien ? 'si' : 'no'}');
     }
-    await tocarClave(tester, cosa.vivo ? 'decision-vivo' : 'decision-no-vivo');
-    expect(find.byKey(ValueKey('porque-${cosa.id}')), findsOneWidget);
-    expect(find.byKey(ValueKey('mesa-${cosa.id}')), findsOneWidget);
-    await tocarClave(tester, 'porque-${cosa.porque!.respuesta}');
-    expect(
-      find.byKey(ValueKey('mesa-${actividad.vivo!.niveles[1].cosas[1].id}')),
-      findsOneWidget,
-    );
+    await tocarClave(tester, caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo');
+    expect(find.text(caso.funciones['relacion']!), findsOneWidget);
+    expect(find.byKey(ValueKey('mesa-${caso.id}')), findsOneWidget);
+
+    await tocarClave(tester, 'ficha-relacion-${caso.vivo ? 'si' : 'no'}');
+    await tocarClave(tester, caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo');
+    expect(find.byKey(ValueKey('mesa-${nivel.casos[1].id}')), findsOneWidget);
   });
 
-  testWidgets('Difícil: el microscopio enseña las pistas para clasificar', (
+  testWidgets('Difícil: hay que enfocar para ver y el núcleo solo a ×100', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    await tester.binding.setSurfaceSize(const Size(390, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocarClave(tester, 'nivel-dificil');
-    expect(find.byKey(const Key('vivo-microscopio')), findsNothing);
-    await tocarClave(tester, 'observar-microscopio');
-    expect(find.byKey(const Key('vivo-microscopio')), findsOneWidget);
-    await tocarClave(tester, 'observar-alimento');
-    expect(find.byKey(const Key('vivo-alimento')), findsOneWidget);
-    expect(find.byKey(const Key('reino-no-vivo')), findsOneWidget);
+    final muestra = actividad.vivo!.niveles[2].muestras.first;
+    expect(find.text('Mueve el enfoque hasta que se vea nítido.'), findsOneWidget);
+    final slider = find.byKey(const Key('vivo-enfoque'));
+    final rect = tester.getRect(slider);
+    // El recorrido útil del deslizador deja un margen a cada lado.
+    const margen = 24.0;
+    await tester.tapAt(
+      Offset(
+        rect.left + margen + (rect.width - 2 * margen) * muestra.enfoque,
+        rect.center.dy,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mueve el enfoque hasta que se vea nítido.'), findsNothing);
+    expect(find.textContaining('Núcleo'), findsNothing);
+    await tester.tap(find.text('×100'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Núcleo'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (w) => w.key is ValueKey<String> &&

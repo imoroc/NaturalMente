@@ -90,6 +90,7 @@ void main() {
       'celulas',
       'alimento',
       'reino',
+      'cambio',
       'dibujo',
       'icono',
       'candidatos',

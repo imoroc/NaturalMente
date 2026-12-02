@@ -118,7 +118,9 @@ void main() {
     recorrer(crudo['actividades']);
 
     test('la respuesta correcta no destaca por ser mucho más larga', () {
-      expect(preguntas.length, greaterThan(100));
+      // Comprueba que se recorre de verdad el catálogo: hay unas cien
+      // preguntas de opción múltiple (¿Vivo o no vivo? ya no tiene).
+      expect(preguntas.length, greaterThan(90));
       for (final p in preguntas) {
         final opciones = (p['opciones'] as List).cast<Map<String, dynamic>>();
         final correcta = opciones

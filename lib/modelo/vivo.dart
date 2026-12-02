@@ -2,75 +2,99 @@ import 'package:naturalmente/modelo/actividad.dart';
 
 // Datos de «¿Vivo o no vivo?», un detective de la vida:
 //
-// - Fácil y Medio: a cada cosa se le hacen pruebas (darle comida, tocarla,
-//   esperar, mirar al microscopio) y después se decide si está viva. En
-//   Medio se explica además por qué.
-// - Difícil: cada muestra se mira al microscopio, se observa cómo se
-//   alimenta y se clasifica en uno de los cinco reinos, o como no viva.
+// - Fácil: un parque en el que se hace pasar el tiempo. Lo vivo cambia
+//   (crece, tiene crías, brota) y se toca para encontrarlo; lo que no está
+//   vivo sigue igual o cambia por otra causa (el viento, el sol).
+// - Medio: casos que despistan con su ficha de funciones vitales.
+// - Difícil: muestras al microscopio para clasificar en los cinco reinos o
+//   como no vivas.
 
-/// Una prueba que se le puede hacer a una cosa.
-class PruebaVivo {
-  const PruebaVivo({required this.id, required this.nombre});
-
-  final String id;
-  final String nombre;
-
-  factory PruebaVivo.desdeMapa(Map<String, dynamic> m) =>
-      PruebaVivo(id: m['id'] as String, nombre: m['nombre'] as String? ?? '');
-}
-
-/// Lo que se ve al hacer una prueba: `si`, `no` o `parece` (parece que sí,
-/// pero no es lo mismo que en un ser vivo).
-class ResultadoPrueba {
-  const ResultadoPrueba({required this.valor, required this.frase});
-
-  final String valor;
-  final String frase;
-
-  factory ResultadoPrueba.desdeMapa(Map<String, dynamic> m) => ResultadoPrueba(
-    valor: m['valor'] as String,
-    frase: m['frase'] as String? ?? '',
-  );
-}
-
-class CosaVivo {
-  const CosaVivo({
+/// Fácil: algo del parque.
+class ElementoParque {
+  const ElementoParque({
     required this.id,
     required this.nombre,
     required this.vivo,
-    required this.bien,
-    required this.mal,
-    required this.curiosidad,
-    required this.resultados,
-    this.porque,
+    required this.x,
+    required this.y,
+    required this.cambio,
+    required this.frase,
   });
 
   final String id;
   final String nombre;
   final bool vivo;
+
+  /// Posición en la escena, de 0 a 1.
+  final double x;
+  final double y;
+
+  /// Qué le pasa al avanzar el tiempo: `crece`, `crias`, `huevos`, `brota`,
+  /// `mas` (salen más), `evapora`, `viento` o `nada`.
+  final String cambio;
+
+  /// Lo que explica Natu al tocarlo: por qué está vivo o por qué no.
+  final String frase;
+
+  factory ElementoParque.desdeMapa(Map<String, dynamic> m) {
+    final vivo = m['vivo'] as bool;
+    return ElementoParque(
+      id: m['id'] as String,
+      nombre: m['nombre'] as String? ?? '',
+      vivo: vivo,
+      x: (m['x'] as num).toDouble(),
+      y: (m['y'] as num).toDouble(),
+      cambio: m['cambio'] as String? ?? 'nada',
+      frase: (vivo ? m['bien'] : m['mal']) as String? ?? '',
+    );
+  }
+}
+
+/// Medio: una de las cuatro filas de la ficha.
+class FuncionVital {
+  const FuncionVital({required this.id, required this.nombre});
+
+  final String id;
+  final String nombre;
+
+  factory FuncionVital.desdeMapa(Map<String, dynamic> m) =>
+      FuncionVital(id: m['id'] as String, nombre: m['nombre'] as String? ?? '');
+}
+
+/// Medio: un caso que despista. Un ser vivo cumple todas las funciones
+/// vitales y tiene células; lo que no está vivo no cumple ninguna, aunque
+/// parezca que sí.
+class CasoVivo {
+  const CasoVivo({
+    required this.id,
+    required this.nombre,
+    required this.vivo,
+    required this.observacion,
+    required this.bien,
+    required this.mal,
+    required this.funciones,
+  });
+
+  final String id;
+  final String nombre;
+  final bool vivo;
+
+  /// Lo que se observa, sin decir si está vivo.
+  final String observacion;
   final String bien;
   final String mal;
-  final String curiosidad;
-  final Map<String, ResultadoPrueba> resultados;
 
-  /// Medio: después de decidir, por qué está (o no está) vivo.
-  final PreguntaExtra? porque;
+  /// Por qué cumple (o no) cada función.
+  final Map<String, String> funciones;
 
-  factory CosaVivo.desdeMapa(Map<String, dynamic> m) => CosaVivo(
+  factory CasoVivo.desdeMapa(Map<String, dynamic> m) => CasoVivo(
     id: m['id'] as String,
     nombre: m['nombre'] as String? ?? '',
     vivo: m['vivo'] as bool,
+    observacion: m['observacion'] as String? ?? '',
     bien: m['bien'] as String? ?? '',
     mal: m['mal'] as String? ?? '',
-    curiosidad: m['curiosidad'] as String? ?? '',
-    resultados: {
-      for (final MapEntry(:key, :value)
-          in (m['resultados'] as Map<String, dynamic>).entries)
-        key: ResultadoPrueba.desdeMapa(value as Map<String, dynamic>),
-    },
-    porque: m['porque'] == null
-        ? null
-        : PreguntaExtra.desdeMapa(m['porque'] as Map<String, dynamic>),
+    funciones: (m['funciones'] as Map<String, dynamic>).cast<String, String>(),
   );
 }
 
@@ -104,6 +128,9 @@ class MuestraVivo {
   final String mal;
   final String curiosidad;
 
+  /// Dónde queda nítida, para que cada muestra haya que enfocarla.
+  double get enfoque => .25 + (id.codeUnits.fold(0, (a, b) => a + b) % 50) / 100;
+
   factory MuestraVivo.desdeMapa(Map<String, dynamic> m) => MuestraVivo(
     id: m['id'] as String,
     nombre: m['nombre'] as String? ?? '',
@@ -126,8 +153,9 @@ class NivelVivo {
     required this.resumen,
     required this.intro,
     required this.despedida,
-    this.pruebas = const [],
-    this.cosas = const [],
+    this.elementos = const [],
+    this.funciones = const [],
+    this.casos = const [],
     this.reinos = const [],
     this.muestras = const [],
   });
@@ -138,11 +166,14 @@ class NivelVivo {
   final String resumen;
   final String intro;
   final String despedida;
-  final List<String> pruebas;
-  final List<CosaVivo> cosas;
+  final List<ElementoParque> elementos;
+  final List<FuncionVital> funciones;
+  final List<CasoVivo> casos;
   final List<Opcion> reinos;
   final List<MuestraVivo> muestras;
 
+  bool get esParque => elementos.isNotEmpty;
+  bool get esFicha => casos.isNotEmpty;
   bool get esReinos => muestras.isNotEmpty;
 
   factory NivelVivo.desdeMapa(Map<String, dynamic> m) {
@@ -158,8 +189,9 @@ class NivelVivo {
       resumen: m['resumen'] as String? ?? '',
       intro: m['intro'] as String? ?? '',
       despedida: m['despedida'] as String? ?? '',
-      pruebas: (m['pruebas'] as List? ?? []).cast<String>(),
-      cosas: lista('cosas', CosaVivo.desdeMapa),
+      elementos: lista('elementos', ElementoParque.desdeMapa),
+      funciones: lista('funciones', FuncionVital.desdeMapa),
+      casos: lista('casos', CasoVivo.desdeMapa),
       reinos: lista('reinos', Opcion.desdeMapa),
       muestras: lista('muestras', MuestraVivo.desdeMapa),
     );
@@ -167,20 +199,13 @@ class NivelVivo {
 }
 
 class Vivo {
-  Vivo({required this.pruebas, required this.niveles}) {
+  Vivo({required this.niveles}) {
     _comprobar();
   }
 
-  final List<PruebaVivo> pruebas;
   final List<NivelVivo> niveles;
 
-  PruebaVivo prueba(String id) => pruebas.firstWhere((p) => p.id == id);
-
   factory Vivo.desdeMapa(Map<String, dynamic> m) => Vivo(
-    pruebas: (m['pruebas'] as List)
-        .cast<Map<String, dynamic>>()
-        .map(PruebaVivo.desdeMapa)
-        .toList(),
     niveles: (m['niveles'] as List)
         .cast<Map<String, dynamic>>()
         .map(NivelVivo.desdeMapa)
@@ -196,7 +221,6 @@ class Vivo {
       niveles.map((n) => n.id).join(',') == 'facil,medio,dificil',
       'hacen falta Fácil, Medio y Difícil',
     );
-    final idsPruebas = {for (final p in pruebas) p.id};
     for (final nivel in niveles) {
       exigir(
         nivel.nombre.isNotEmpty &&
@@ -204,54 +228,73 @@ class Vivo {
             nivel.despedida.isNotEmpty,
         'al nivel ${nivel.id} le faltan textos',
       );
-      if (nivel.esReinos) {
-        final reinos = {for (final r in nivel.reinos) r.id};
-        exigir(reinos.length == 6, 'Difícil necesita seis opciones');
-        for (final m in nivel.muestras) {
-          exigir(reinos.contains(m.reino), 'reino de ${m.id}');
-          exigir(m.bien.isNotEmpty && m.mal.isNotEmpty, 'frases de ${m.id}');
-          exigir(
-            const {'ninguna', 'una', 'muchas'}.contains(m.celulas) &&
-                const {'fabrica', 'come', 'absorbe', ''}.contains(m.alimento),
-            'observaciones de ${m.id}',
-          );
-          // Sin células no hay ser vivo, y al revés.
-          exigir(
-            (m.celulas == 'ninguna') == (m.reino == 'no-vivo'),
-            'células de ${m.id}',
-          );
-        }
-        // Cada reino sale en alguna muestra.
-        exigir(
-          reinos.every((r) => nivel.muestras.any((m) => m.reino == r)),
-          'algún reino no tiene muestra',
-        );
-        continue;
-      }
-      exigir(nivel.pruebas.every(idsPruebas.contains), 'pruebas de ${nivel.id}');
-      exigir(nivel.cosas.any((c) => c.vivo), 'falta algo vivo');
-      exigir(nivel.cosas.any((c) => !c.vivo), 'falta algo no vivo');
-      for (final c in nivel.cosas) {
-        exigir(c.bien.isNotEmpty && c.mal.isNotEmpty, 'frases de ${c.id}');
-        exigir(
-          nivel.pruebas.every(
-            (p) =>
-                const {'si', 'no', 'parece'}.contains(c.resultados[p]?.valor) &&
-                c.resultados[p]!.frase.isNotEmpty,
-          ),
-          'resultados de ${c.id}',
-        );
-        final porque = c.porque;
-        if (porque != null) {
-          exigir(
-            porque.opciones.any((o) => o.id == porque.respuesta) &&
-                porque.opciones.every(
-                  (o) => (porque.frases[o.id] ?? '').isNotEmpty,
-                ),
-            'el porqué de ${c.id}',
-          );
-        }
-      }
     }
+    final parque = niveles[0], ficha = niveles[1], reinos = niveles[2];
+    exigir(parque.esParque && ficha.esFicha && reinos.esReinos, 'tipos de nivel');
+
+    exigir(parque.elementos.any((e) => e.vivo), 'el parque necesita algo vivo');
+    exigir(parque.elementos.any((e) => !e.vivo), 'y algo que no lo esté');
+    for (final e in parque.elementos) {
+      exigir(
+        e.frase.isNotEmpty &&
+            e.x >= 0 &&
+            e.x <= 1 &&
+            e.y >= 0 &&
+            e.y <= 1 &&
+            const {
+              'crece',
+              'crias',
+              'huevos',
+              'brota',
+              'mas',
+              'evapora',
+              'viento',
+              'nada',
+            }.contains(e.cambio),
+        'el elemento ${e.id}',
+      );
+      // Lo vivo cambia con el tiempo; lo que no está vivo puede cambiar,
+      // pero no como un ser vivo.
+      exigir(
+        e.vivo == const {'crece', 'crias', 'huevos', 'brota', 'mas'}.contains(e.cambio),
+        'el cambio de ${e.id}',
+      );
+    }
+
+    final funciones = {for (final f in ficha.funciones) f.id};
+    exigir(
+      funciones.containsAll(const ['nutricion', 'relacion', 'reproduccion', 'celulas']),
+      'la ficha necesita las cuatro filas',
+    );
+    for (final c in ficha.casos) {
+      exigir(
+        c.observacion.isNotEmpty &&
+            c.bien.isNotEmpty &&
+            c.mal.isNotEmpty &&
+            funciones.every((f) => (c.funciones[f] ?? '').isNotEmpty),
+        'el caso ${c.id}',
+      );
+    }
+
+    final ids = {for (final r in reinos.reinos) r.id};
+    exigir(ids.length == 6, 'Difícil necesita seis opciones');
+    for (final m in reinos.muestras) {
+      exigir(ids.contains(m.reino), 'reino de ${m.id}');
+      exigir(m.bien.isNotEmpty && m.mal.isNotEmpty, 'frases de ${m.id}');
+      exigir(
+        const {'ninguna', 'una', 'muchas'}.contains(m.celulas) &&
+            const {'fabrica', 'come', 'absorbe', ''}.contains(m.alimento),
+        'observaciones de ${m.id}',
+      );
+      // Sin células no hay ser vivo, y al revés.
+      exigir(
+        (m.celulas == 'ninguna') == (m.reino == 'no-vivo'),
+        'células de ${m.id}',
+      );
+    }
+    exigir(
+      ids.every((r) => reinos.muestras.any((m) => m.reino == r)),
+      'algún reino no tiene muestra',
+    );
   }
 }

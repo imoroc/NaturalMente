@@ -196,19 +196,20 @@ Future<void> jugarNivel(
       }
     case 'vivo':
       final nivel = actividad.vivo!.niveles.firstWhere((n) => n.id == nivelId);
-      for (final cosa in nivel.cosas) {
-        // Las pruebas solo descubren; lo que se evalúa es la decisión.
-        for (final prueba in nivel.pruebas) {
-          await tocarClave(tester, 'prueba-$prueba');
+      for (final e in nivel.elementos.where((e) => e.vivo)) {
+        await tocarClave(tester, 'parque-${e.id}');
+      }
+      for (final caso in nivel.casos) {
+        // Marcar la ficha no es una respuesta; lo que se evalúa es el veredicto.
+        for (final f in nivel.funciones) {
+          await tocarClave(tester, 'ficha-${f.id}-${caso.vivo ? 'si' : 'no'}');
         }
-        await tocarClave(tester, cosa.vivo ? 'decision-vivo' : 'decision-no-vivo');
-        if (cosa.porque case final porque?) {
-          await tocarClave(tester, 'porque-${porque.respuesta}');
-        }
+        await tocarClave(
+          tester,
+          caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo',
+        );
       }
       for (final muestra in nivel.muestras) {
-        await tocarClave(tester, 'observar-microscopio');
-        await tocarClave(tester, 'observar-alimento');
         await tocarClave(tester, 'reino-${muestra.reino}');
       }
     case 'rescate':

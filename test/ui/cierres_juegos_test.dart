@@ -714,27 +714,28 @@ void main() {
       );
 
       testWidgets(
-        'ecosistemas conserva la relación acertada antes de la siguiente',
+        'ecosistemas explica lo que no sirve y no pasa al siguiente ser vivo',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'ecosistemas',
           );
-          final retos = actividad.ecosistema!.niveles[1].retos;
+          final nivel = actividad.ecosistema!.niveles.first;
+          final hierba = nivel.visitas.first;
           await abrir(tester, EcosistemaPage(actividad: actividad), brillo);
-          await _tocar(tester, 'nivel-medio');
-          for (final pieza in ['hierba', 'conejo', 'zorro']) {
-            await _tocar(tester, 'eco-pieza-$pieza');
-            await _tocar(tester, 'eco-destino-$pieza');
-          }
-          await tester.tap(
-            find.byKey(Key('eco-respuesta-${retos.first.respuesta}')),
+          await _tocar(tester, 'nivel-facil');
+          expect(find.text(hierba.llegada), findsOneWidget);
+          await _tocar(tester, 'recurso-piedra');
+          final piedra = nivel.recursos.firstWhere((r) => r.id == 'piedra');
+          expect(find.text(piedra.mal), findsOneWidget);
+          await _tocar(tester, 'recurso-${hierba.necesidades.first.recurso}');
+          expect(
+            find.text(hierba.necesidades.first.bien),
+            findsOneWidget,
+            reason: 'Con una necesidad cubierta aún falta la otra',
           );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 400));
-          expect(find.text(retos.first.pregunta), findsOneWidget);
-          expect(find.text(retos[1].pregunta), findsNothing);
-          await tester.pumpAndSettle();
-          expect(find.text(retos[1].pregunta), findsOneWidget);
+          expect(find.text(nivel.visitas[1].llegada), findsNothing);
+          await _tocar(tester, 'recurso-${hierba.necesidades.last.recurso}');
+          expect(find.text(nivel.visitas[1].llegada), findsOneWidget);
         },
       );
 

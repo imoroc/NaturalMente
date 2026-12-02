@@ -3,111 +3,182 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/datos/catalogo.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/modelo/ecosistema.dart';
 import 'package:naturalmente/reglas/ecosistema.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  final catalogo = Catalogo.desdeTexto(
-    File('content/catalog.json').readAsStringSync(),
-  );
-  final actividad = catalogo.actividades.firstWhere(
-    (a) => a.id == 'ecosistemas',
-  );
-  final eco = actividad.ecosistema!;
-  for (final nivel in eco.niveles) {
-    test('${nivel.id}: todas las fases cuentan, doble respuesta no avanza', () {
-      final p = PartidaEcosistema(eco, nivel);
-      p.seguir();
-      expect(p.pasos, 0);
-      for (final e in eco.elementos) {
-        p.colocar(e.id, e.id);
-        final pasos = p.pasos;
-        p.colocar(e.id, e.id);
-        p.responder('hierba');
-        expect(p.pasos, pasos);
-        p.seguir();
+  late Ecosistema ecosistema;
+
+  setUpAll(() {
+    final catalogo = Catalogo.desdeTexto(
+      File('content/catalog.json').readAsStringSync(),
+    );
+    ecosistema = catalogo.actividades
+        .firstWhere((a) => a.id == 'ecosistemas')
+        .ecosistema!;
+  });
+
+  NivelEcosistema nivel(String id) =>
+      ecosistema.niveles.firstWhere((n) => n.id == id);
+
+  group('Fácil: lo que necesita cada ser vivo', () {
+    test('lo que no le sirve explica por qué y no avanza', () {
+      final p = PartidaNecesidades(ecosistema, nivel('facil'));
+      final hierba = p.visitaActual!;
+      expect(hierba.ser, 'hierba');
+
+      p.dar('piedra');
+      expect(p.resultado!.acierto, isFalse);
+      expect(p.resultado!.frase, contains('piedra'));
+
+      // Lo que necesita otro ser vivo no le sirve a la hierba.
+      p.dar('charca');
+      expect(p.resultado!.acierto, isFalse);
+      expect(p.resultado!.frase, hierba.pista);
+      p.dar('charca');
+      expect(p.resultado!.gesto, 'pista');
+      expect(p.visitaActual, hierba);
+    });
+
+    test('cada visita espera todas sus necesidades', () {
+      final p = PartidaNecesidades(ecosistema, nivel('facil'));
+      final primera = p.visitaActual!;
+      p.dar(primera.necesidades.first.recurso);
+      expect(p.resultado!.acierto, isTrue);
+      p.siguiente();
+      expect(p.visitaActual, primera, reason: 'Aún le falta algo');
+      expect(p.resultado, isNotNull, reason: 'La explicación se queda');
+
+      p.dar(primera.necesidades.last.recurso);
+      p.siguiente();
+      expect(p.visitaActual!.ser, isNot(primera.ser));
+      expect(p.presentes, [primera.ser, p.visitaActual!.ser]);
+      expect(p.enElClaro, containsAll(['sol', 'lluvia']));
+
+      while (!p.completa) {
+        final visita = p.visitaActual!;
+        for (final n in visita.necesidades) {
+          p.dar(n.recurso);
+          p.siguiente();
+        }
       }
-      expect(p.pasos, 3);
-      expect(p.completa, nivel.id == 'facil');
-      for (final r in nivel.retos) {
-        expect(p.retoActual, r);
-        final mal = r.opciones.firstWhere((o) => o.id != r.respuesta);
-        p.responder(mal.id);
-        expect(p.confirmado, isFalse);
-        p.responder(mal.id);
-        expect(p.frase, contains(r.pista));
-        p.responder(r.respuesta);
-        final pasos = p.pasos;
-        p.responder(r.respuesta);
-        expect(p.pasos, pasos);
-        expect(p.relaciones, inInclusiveRange(1, 2));
-        if (r.id.startsWith('menos-')) expect(p.cambio, r.id);
-        p.seguir();
-        expect(p.cambio, isNull);
+      expect(p.progreso, 1);
+      expect(p.resultado!.frase, contains(p.nivel.despedida));
+    });
+  });
+
+  group('Medio: la red de quién se come a quién', () {
+    test('las flechas van del alimento a quien se lo come', () {
+      final p = PartidaRed(ecosistema, nivel('medio'));
+      p.unir('conejo', 'hierba');
+      expect(p.resultado!.acierto, isFalse);
+      expect(p.resultado!.frase, contains('del alimento a quien se lo come'));
+
+      p.unir('hierba', 'buho');
+      expect(p.resultado!.acierto, isFalse);
+      expect(p.resultado!.frase, ecosistema.ser('buho').come);
+
+      p.unir('hierba', 'conejo');
+      expect(p.resultado!.acierto, isTrue);
+      p.siguiente();
+      p.unir('hierba', 'conejo');
+      expect(p.dibujadas, hasLength(1), reason: 'Una flecha no se repite');
+
+      for (final r in p.nivel.relaciones) {
+        p.unir(r.de, r.a);
+        p.siguiente();
       }
       expect(p.completa, isTrue);
-      expect(p.pasos, p.total);
-      p.seguir();
-      expect(p.pasos, p.total);
+      expect(p.progreso, 1);
     });
-  }
-  test('pistas de colocación, referencias inválidas y selección no pierden avances', () {
-    final p = PartidaEcosistema(eco, eco.niveles.first);
-    p.colocar('hierba', 'fuera');
-    expect(p.intentos, 0);
-    p.colocar('hierba', 'zorro');
-    expect(p.acierto, isFalse);
-    p.seleccionar('hierba');
-    expect(p.ultimoDestino, isNull);
-    p.colocar('hierba', 'conejo');
-    expect(p.frase, eco.elementos.first.pista);
-    p.colocar('hierba', 'hierba');
-    expect(p.colocados, {'hierba'});
-    p.seguir();
-    expect(p.elementoActual!.id, 'conejo');
-    expect(p.colocados, {'hierba'});
-  });
-  test('rechaza niveles duplicados y respuestas que no existen', () {
-    final m =
-        jsonDecode(File('content/catalog.json').readAsStringSync()) as Map;
-    final data =
-        (m['actividades'] as List).firstWhere(
-              (a) => a['id'] == 'ecosistemas',
-            )['ecosistema']
-            as Map<String, dynamic>;
-    data['niveles'][1]['retos'][0]['respuesta'] = 'ausente';
-    expect(() => Ecosistema.desdeMapa(data), throwsArgumentError);
-    data['niveles'][1]['retos'][0]['respuesta'] = 'hierba';
-    data['niveles'][1]['id'] = 'facil';
-    expect(() => Ecosistema.desdeMapa(data), throwsArgumentError);
-  });
-  test(
-    'guarda niveles y cromo sin modificar la medalla ni progreso anterior',
-    () async {
-      SharedPreferences.setMockInitialValues({
-        'hechos': ['hogar/camello', 'ficha/camello'],
-      });
-      final p = await Progreso.abrir();
-      await p.recordarNivelEcosistema('medio');
-      for (final n in eco.niveles) {
-        await p.marcarNivelEcosistema(actividad, n.id);
-      }
-      await p.marcarNivelEcosistema(actividad, 'facil');
-      final reabierto = await Progreso.abrir();
-      expect(reabierto.ultimoNivelEcosistema, 'medio');
-      expect(reabierto.nivelesSuperadosDe(actividad), 3);
-      expect(reabierto.maxNivelesDe(actividad), 3);
-      expect(reabierto.fichaDesbloqueada('claro-bosque'), isTrue);
-      expect(reabierto.hecho('hogar/camello'), isTrue);
-      expect(reabierto.medallaConseguida(catalogo.actividades), isFalse);
-      expect(reabierto.totalMaxNiveles(catalogo.actividades), 90);
+
+    test('hay descomponedores en la red', () {
       expect(
-        () => p.marcarNivelEcosistema(actividad, 'ausente'),
-        throwsArgumentError,
+        nivel('medio').relaciones.any((r) => r.a == 'lombriz'),
+        isTrue,
       );
-    },
-  );
+    });
+  });
+
+  group('Difícil: el equilibrio del claro', () {
+    test('sin sucesos el claro se queda en equilibrio', () {
+      const nada = SucesoClaro(
+        id: 'nada',
+        nombre: 'nada',
+        descripcion: 'nada',
+        conclusion: 'nada',
+        predicciones: [],
+      );
+      final serie = SimulacionClaro.simular(nada);
+      for (final ser in const ['hierba', 'conejo', 'zorro']) {
+        expect(
+          serie.last.de(ser),
+          closeTo(SimulacionClaro.equilibrio.de(ser), .5),
+        );
+      }
+    });
+
+    test('la simulación da lo que dice cada predicción', () {
+      for (final suceso in nivel('dificil').sucesos) {
+        for (final p in suceso.predicciones) {
+          expect(
+            SimulacionClaro.tendencia(suceso, p.ser),
+            p.respuesta,
+            reason: '${suceso.id}: ${p.ser}',
+          );
+        }
+      }
+    });
+
+    test('se predice, se ve la simulación y después se sigue', () {
+      final p = PartidaEquilibrio(ecosistema, nivel('dificil'));
+      final suceso = p.sucesoActual!;
+      final primera = p.prediccionActual!;
+      final otra = primera.respuesta == 'sube' ? 'baja' : 'sube';
+      p.predecir(otra);
+      expect(p.resultado!.acierto, isFalse);
+      expect(p.resultado!.frase, primera.mal);
+
+      for (final prediccion in suceso.predicciones) {
+        expect(p.viendo, isFalse);
+        p.predecir(prediccion.respuesta);
+        expect(p.resultado!.acierto, isTrue);
+        p.siguiente();
+      }
+      expect(p.viendo, isTrue);
+      expect(p.resultado!.frase, suceso.conclusion);
+      expect(p.prediccionActual, isNull);
+
+      p.otroSuceso();
+      expect(p.sucesoActual, isNot(suceso));
+      expect(p.viendo, isFalse);
+
+      while (!p.completa) {
+        for (final prediccion in p.sucesoActual!.predicciones) {
+          p.predecir(prediccion.respuesta);
+          p.siguiente();
+        }
+        if (!p.completa) p.otroSuceso();
+      }
+      expect(p.viendo, isTrue, reason: 'El cierre llega tras ver el último');
+      expect(p.progreso, 1);
+      expect(p.resultado!.frase, contains(p.nivel.despedida));
+    });
+  });
+
+  test('sin un recurso que no sirva no se carga', () {
+    final mapa =
+        (jsonDecode(File('content/catalog.json').readAsStringSync())
+                as Map<String, dynamic>)['actividades']
+            as List;
+    final datos =
+        (mapa.firstWhere((a) => a['id'] == 'ecosistemas')
+                as Map<String, dynamic>)['ecosistema']
+            as Map<String, dynamic>;
+    final facil = (datos['niveles'] as List).first as Map<String, dynamic>;
+    (facil['recursos'] as List).removeWhere(
+      (r) => const {'piedra', 'patatas'}.contains((r as Map)['id']),
+    );
+    expect(() => Ecosistema.desdeMapa(datos), throwsArgumentError);
+  });
 }

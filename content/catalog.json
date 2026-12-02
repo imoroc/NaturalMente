@@ -7454,30 +7454,54 @@
       "quien": "Natu dice",
       "intro": "Un pequeño claro, muchas conexiones. ¡Vamos a darle vida!",
       "ecosistema": {
-        "elementos": [
+        "seres": [
           {
             "id": "hierba",
             "nombre": "Hierba",
-            "instruccion": "¿Qué ser vivo fabrica su propio alimento?",
-            "explicacion": "La hierba es una planta productora: con luz del sol, agua y tierra fabrica su propio alimento.",
-            "pista": "Busca las hojas verdes junto al suelo.",
-            "observacion": "La hierba es la planta productora del claro: crece en el puesto 1 (Suelo al sol)."
+            "dibujo": "claro:hierba",
+            "come": "La hierba no se come a nadie: fabrica su propio alimento con la luz del sol."
+          },
+          {
+            "id": "bellotas",
+            "nombre": "Bellotas de la encina",
+            "dibujo": "juego:encina-dehesa",
+            "come": "Las bellotas son el fruto de la encina: no se comen a nadie."
+          },
+          {
+            "id": "hojas",
+            "nombre": "Hojas caídas",
+            "dibujo": "claro:hojas",
+            "come": "Las hojas caídas son restos de plantas: no se comen a nadie."
           },
           {
             "id": "conejo",
             "nombre": "Conejo",
-            "instruccion": "¿Qué animal de orejas largas come esas plantas?",
-            "explicacion": "El conejo come hierba y otras plantas tiernas del claro: es un animal herbívoro.",
-            "pista": "Elige al herbívoro de orejas largas y llévalo a la pradera central.",
-            "observacion": "El conejo es herbívoro: su lugar es el puesto 2 (Pradera), junto a las plantas que come."
+            "dibujo": "animal:conejo",
+            "come": "El conejo es herbívoro: en este claro come la hierba de la pradera."
+          },
+          {
+            "id": "raton",
+            "nombre": "Ratón de campo",
+            "dibujo": "animal:raton",
+            "come": "El ratón de campo come semillas, bellotas y frutos."
           },
           {
             "id": "zorro",
             "nombre": "Zorro",
-            "instruccion": "Para completar la cadena, ¿qué animal puede alimentarse del conejo?",
-            "explicacion": "El zorro puede alimentarse de conejos y también come otros animales pequeños y frutos del bosque.",
-            "pista": "Elige al cazador de cola tupida y llévalo junto a los árboles.",
-            "observacion": "El zorro es un cazador del bosque: su lugar es el puesto 3 (Árboles), desde donde observa el claro."
+            "dibujo": "animal:zorro",
+            "come": "En este claro, el zorro caza conejos y ratones."
+          },
+          {
+            "id": "buho",
+            "nombre": "Búho",
+            "dibujo": "juego:buho-nocturno",
+            "come": "El búho de este claro caza de noche, sobre todo ratones."
+          },
+          {
+            "id": "lombriz",
+            "nombre": "Lombriz",
+            "dibujo": "juego:lombriz-tierra",
+            "come": "La lombriz se alimenta de restos de plantas, como las hojas caídas."
           }
         ],
         "niveles": [
@@ -7485,62 +7509,172 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Da vida al claro con tres seres vivos.",
-            "retos": []
+            "resumen": "Llegan la hierba, el conejo y el zorro: dale a cada uno lo que necesita para vivir.",
+            "intro": "Cada ser vivo que llega al claro necesita algo. Fíjate en cómo está y dale lo que le falta: tócalo en la bandeja o arrástralo al claro.",
+            "despedida": "¡Todos tienen lo que necesitan! Luz, agua, alimento y refugio mantienen vivo el claro.",
+            "recursos": [
+              {
+                "id": "sol",
+                "nombre": "Sol"
+              },
+              {
+                "id": "lluvia",
+                "nombre": "Lluvia"
+              },
+              {
+                "id": "charca",
+                "nombre": "Charca"
+              },
+              {
+                "id": "hierba",
+                "nombre": "Hierba"
+              },
+              {
+                "id": "conejo",
+                "nombre": "Conejo"
+              },
+              {
+                "id": "madriguera",
+                "nombre": "Madriguera"
+              },
+              {
+                "id": "piedra",
+                "nombre": "Piedra",
+                "mal": "Una piedra no da luz, ni agua, ni alimento: no le sirve a ningún ser vivo."
+              },
+              {
+                "id": "patatas",
+                "nombre": "Bolsa de patatas fritas",
+                "mal": "Las patatas fritas son comida de personas, y a los animales del bosque les hacen daño."
+              }
+            ],
+            "visitas": [
+              {
+                "ser": "hierba",
+                "llegada": "Ha brotado hierba, pero está pálida y no crece. ¿Qué le falta? Necesita dos cosas.",
+                "pista": "Las plantas no comen como los animales: fabrican su alimento y beben por la raíz.",
+                "necesidades": [
+                  {
+                    "recurso": "sol",
+                    "bien": "¡Eso es! Con la luz del sol, la hierba fabrica su propio alimento."
+                  },
+                  {
+                    "recurso": "lluvia",
+                    "bien": "¡Bien! La lluvia empapa la tierra y la raíz bebe el agua."
+                  }
+                ]
+              },
+              {
+                "ser": "conejo",
+                "llegada": "Ha llegado un conejo. Está flaco y tiene la boca seca. ¿Qué necesita?",
+                "pista": "Piensa en lo que hace falta para no tener hambre ni sed.",
+                "necesidades": [
+                  {
+                    "recurso": "hierba",
+                    "bien": "¡Muy bien! El conejo come hierba: es herbívoro."
+                  },
+                  {
+                    "recurso": "charca",
+                    "bien": "¡Eso es! Los animales también necesitan beber agua."
+                  }
+                ]
+              },
+              {
+                "ser": "zorro",
+                "llegada": "Ha llegado un zorro. Tiene hambre y no encuentra un sitio seguro para dormir.",
+                "pista": "El zorro no come hierba. Piensa qué come un cazador y dónde se resguarda.",
+                "necesidades": [
+                  {
+                    "recurso": "conejo",
+                    "bien": "¡Bien! El zorro caza conejos y otros animales pequeños: es carnívoro."
+                  },
+                  {
+                    "recurso": "madriguera",
+                    "bien": "¡Muy bien! En su madriguera el zorro descansa y cría a sus cachorros."
+                  }
+                ]
+              }
+            ]
           },
           {
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Descubre quién alimenta a quién.",
-            "retos": [
+            "resumen": "Dibuja las flechas de quién se come a quién, con los descomponedores.",
+            "intro": "Arrastra desde un alimento hasta quien se lo come, o toca los dos. Las flechas van del alimento al que lo come.",
+            "despedida": "¡Red completa! La energía pasa de las plantas a los animales, y las lombrices devuelven los restos a la tierra.",
+            "nodos": [
               {
-                "id": "alimento-conejo",
-                "bloque": "Seres vivos y ecosistemas",
-                "pregunta": "¿Qué alimento viene de una planta y come el conejo?",
-                "respuesta": "hierba",
-                "pista": "Fíjate en las hojas verdes del claro.",
-                "opciones": [
-                  {
-                    "id": "hierba",
-                    "nombre": "Hierba",
-                    "frase": "La hierba alimenta al conejo. La flecha va del alimento a quien lo come."
-                  },
-                  {
-                    "id": "zorro",
-                    "nombre": "Zorro",
-                    "frase": "El conejo come plantas. El zorro no es una planta."
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Agua",
-                    "frase": "El conejo necesita beber, pero el agua no es una planta."
-                  }
-                ]
+                "ser": "zorro",
+                "x": 0.42,
+                "y": 0.1
               },
               {
-                "id": "alimento-zorro",
-                "bloque": "Seres vivos y ecosistemas",
-                "pregunta": "¿Qué animal de este claro puede alimentar al zorro?",
-                "respuesta": "conejo",
-                "pista": "Busca al herbívoro de orejas largas.",
-                "opciones": [
-                  {
-                    "id": "conejo",
-                    "nombre": "Conejo",
-                    "frase": "El conejo puede alimentar al zorro. Esta cadena muestra una de las conexiones del bosque."
-                  },
-                  {
-                    "id": "hierba",
-                    "nombre": "Hierba",
-                    "frase": "La hierba alimenta al conejo. Aquí buscamos un animal."
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Agua",
-                    "frase": "El agua es necesaria para vivir, pero no es un animal."
-                  }
-                ]
+                "ser": "buho",
+                "x": 0.86,
+                "y": 0.1
+              },
+              {
+                "ser": "conejo",
+                "x": 0.2,
+                "y": 0.44
+              },
+              {
+                "ser": "raton",
+                "x": 0.62,
+                "y": 0.44
+              },
+              {
+                "ser": "bellotas",
+                "x": 0.9,
+                "y": 0.5
+              },
+              {
+                "ser": "hierba",
+                "x": 0.08,
+                "y": 0.84
+              },
+              {
+                "ser": "hojas",
+                "x": 0.44,
+                "y": 0.86
+              },
+              {
+                "ser": "lombriz",
+                "x": 0.78,
+                "y": 0.86
+              }
+            ],
+            "relaciones": [
+              {
+                "de": "hierba",
+                "a": "conejo",
+                "bien": "¡Eso es! La energía de la hierba pasa al conejo que se la come."
+              },
+              {
+                "de": "bellotas",
+                "a": "raton",
+                "bien": "¡Bien! El ratón de campo come bellotas y semillas."
+              },
+              {
+                "de": "conejo",
+                "a": "zorro",
+                "bien": "¡Muy bien! El zorro caza conejos."
+              },
+              {
+                "de": "raton",
+                "a": "zorro",
+                "bien": "¡Eso es! El zorro también caza ratones."
+              },
+              {
+                "de": "raton",
+                "a": "buho",
+                "bien": "¡Bien! De noche, el búho caza ratones."
+              },
+              {
+                "de": "hojas",
+                "a": "lombriz",
+                "bien": "¡Muy bien! La lombriz se come las hojas caídas y las convierte en tierra buena: es descomponedora."
               }
             ]
           },
@@ -7548,101 +7682,91 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Conecta y explora qué pasaría si algo cambia.",
-            "retos": [
+            "resumen": "Predice qué le pasa a cada especie cuando algo cambia, y compruébalo.",
+            "intro": "Algo cambia en el claro. Predice si cada especie sube, se queda igual o baja, y mira qué pasa en dos años.",
+            "despedida": "¡Ya sabes leer un ecosistema! Cuando cambia un eslabón, cambian todos.",
+            "sucesos": [
               {
-                "id": "alimento-conejo",
-                "bloque": "Seres vivos y ecosistemas",
-                "pregunta": "¿Qué alimento viene de una planta y come el conejo?",
-                "respuesta": "hierba",
-                "pista": "Fíjate en las hojas verdes del claro.",
-                "opciones": [
+                "id": "sequia",
+                "lluvia": 0.45,
+                "nombre": "Un año de sequía",
+                "descripcion": "Este año casi no llueve en el claro.",
+                "conclusion": "Mira la gráfica: primero baja la hierba y después los conejos. Un cambio en un eslabón llega a los demás.",
+                "predicciones": [
                   {
-                    "id": "hierba",
-                    "nombre": "Hierba",
-                    "frase": "La hierba alimenta al conejo. La flecha va del alimento a quien lo come."
+                    "ser": "hierba",
+                    "respuesta": "baja",
+                    "bien": "¡Eso es! Sin agua, la hierba crece mucho menos.",
+                    "mal": "Piensa qué necesita la hierba para crecer y qué le falta este año."
                   },
                   {
-                    "id": "zorro",
-                    "nombre": "Zorro",
-                    "frase": "El conejo come plantas. El zorro no es una planta."
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Agua",
-                    "frase": "El conejo necesita beber, pero el agua no es una planta."
+                    "ser": "conejo",
+                    "respuesta": "baja",
+                    "bien": "¡Bien pensado! Con menos hierba, los conejos tienen menos comida y crían menos.",
+                    "mal": "Los conejos comen hierba. ¿Qué les pasa si hay menos?"
                   }
                 ]
               },
               {
-                "id": "alimento-zorro",
-                "bloque": "Seres vivos y ecosistemas",
-                "pregunta": "¿Qué animal de este claro puede alimentar al zorro?",
-                "respuesta": "conejo",
-                "pista": "Busca al herbívoro de orejas largas.",
-                "opciones": [
+                "id": "enfermedad",
+                "conejos": 0.35,
+                "nombre": "Una enfermedad de los conejos",
+                "descripcion": "Una enfermedad deja el claro con muchos menos conejos.",
+                "conclusion": "Los conejos se recuperan despacio. Mientras tanto, la hierba crece y los zorros pasan hambre.",
+                "predicciones": [
                   {
-                    "id": "conejo",
-                    "nombre": "Conejo",
-                    "frase": "El conejo puede alimentar al zorro. Esta cadena muestra una de las conexiones del bosque."
+                    "ser": "hierba",
+                    "respuesta": "sube",
+                    "bien": "¡Exacto! Con pocos conejos comiéndosela, la hierba crece más.",
+                    "mal": "¿Quién se come la hierba? Si hay menos conejos, ¿qué le pasa a la hierba?"
                   },
                   {
-                    "id": "hierba",
-                    "nombre": "Hierba",
-                    "frase": "La hierba alimenta al conejo. Aquí buscamos un animal."
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Agua",
-                    "frase": "El agua es necesaria para vivir, pero no es un animal."
+                    "ser": "zorro",
+                    "respuesta": "baja",
+                    "bien": "¡Muy bien! Los zorros tienen menos presas y crían menos.",
+                    "mal": "Los zorros cazan conejos. ¿Qué les pasa si hay menos?"
                   }
                 ]
               },
               {
-                "id": "menos-hierba",
-                "bloque": "Seres vivos y ecosistemas",
-                "pregunta": "Si hubiera menos hierba, ¿qué podría pasarle al conejo?",
-                "respuesta": "menos-comida",
-                "pista": "Sigue la flecha que sale de la hierba.",
-                "opciones": [
+                "id": "mas-zorros",
+                "zorros": 2.5,
+                "nombre": "Llegan más zorros",
+                "descripcion": "Llegan zorros de otros montes y ahora hay más del doble.",
+                "conclusion": "Con tantos zorros y pocos conejos, los zorros también acaban bajando: el claro tiende a equilibrarse.",
+                "predicciones": [
                   {
-                    "id": "menos-comida",
-                    "nombre": "Tendría hambre, porque le costaría encontrar comida",
-                    "frase": "Con menos hierba, el conejo encuentra menos comida y pasa hambre. Mira cómo cambia la escena."
+                    "ser": "conejo",
+                    "respuesta": "baja",
+                    "bien": "¡Eso es! Con más cazadores, quedan menos conejos.",
+                    "mal": "Más zorros significa más cazadores de conejos. ¿Qué les pasa a los conejos?"
                   },
                   {
-                    "id": "mas-comida",
-                    "nombre": "Comería más, porque habría más sitio para correr",
-                    "frase": "Tener más sitio no le da comida: si hay poca hierba, el conejo no encuentra qué comer."
-                  },
-                  {
-                    "id": "sin-relacion",
-                    "nombre": "Nada, porque el conejo también come carne",
-                    "frase": "El conejo es herbívoro: solo come plantas. Si falta hierba, pasa hambre."
+                    "ser": "hierba",
+                    "respuesta": "sube",
+                    "bien": "¡Bien! Con menos conejos, la hierba crece más.",
+                    "mal": "Si hay menos conejos, ¿qué pasa con la hierba que se comían?"
                   }
                 ]
               },
               {
-                "id": "menos-conejos",
-                "bloque": "Seres vivos y ecosistemas",
-                "pregunta": "Si hubiera menos conejos, ¿qué cambiaría para el zorro?",
-                "respuesta": "menos-presas",
-                "pista": "Sigue la flecha que llega al zorro.",
-                "opciones": [
+                "id": "sin-zorros",
+                "zorros": 0,
+                "nombre": "Desaparecen los zorros",
+                "descripcion": "Los zorros dejan el claro y no vuelven.",
+                "conclusion": "Sin cazadores, los conejos se comen la hierba y el claro se queda pelado. Todos los eslabones hacen falta.",
+                "predicciones": [
                   {
-                    "id": "menos-presas",
-                    "nombre": "Le costaría más encontrar comida",
-                    "frase": "El zorro tendría menos conejos disponibles. Podría buscar otros alimentos: el bosque tiene más conexiones."
+                    "ser": "conejo",
+                    "respuesta": "sube",
+                    "bien": "¡Exacto! Sin cazadores, los conejos crían y aumentan.",
+                    "mal": "Los zorros cazaban conejos. Sin zorros, ¿qué pasa con los conejos?"
                   },
                   {
-                    "id": "mas-conejos",
-                    "nombre": "Cazaría con más facilidad los que quedan",
-                    "frase": "Con menos conejos, encontrarlos es más difícil, no más fácil."
-                  },
-                  {
-                    "id": "solo-hierba",
-                    "nombre": "Empezaría a comer solo hierba",
-                    "frase": "El zorro come sobre todo otros animales y algunos frutos; la hierba no le alimenta."
+                    "ser": "hierba",
+                    "respuesta": "baja",
+                    "bien": "¡Muy bien! Tantos conejos se comen la hierba más deprisa de lo que crece.",
+                    "mal": "Con muchos más conejos, ¿cuánta hierba queda?"
                   }
                 ]
               }

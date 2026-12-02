@@ -175,15 +175,22 @@ Future<void> jugarNivel(
       final nivel = actividad.ecosistema!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      for (final pieza in ['hierba', 'conejo', 'zorro']) {
-        await tocarClave(tester, 'eco-pieza-$pieza');
-        await tocarClave(tester, 'eco-destino-$pieza');
-      }
-      for (final reto in nivel.retos) {
-        await tocarClave(tester, 'eco-respuesta-${reto.respuesta}');
-        if (find.byKey(const Key('eco-restaurar')).evaluate().isNotEmpty) {
-          await tocarClave(tester, 'eco-restaurar');
+      for (final visita in nivel.visitas) {
+        for (final necesidad in visita.necesidades) {
+          await tocarClave(tester, 'recurso-${necesidad.recurso}');
         }
+      }
+      for (final relacion in nivel.relaciones) {
+        // Tocar el alimento solo lo elige; la flecha se evalúa al tocar
+        // a quien se lo come.
+        await tocarClave(tester, 'nodo-${relacion.de}');
+        await tocarClave(tester, 'nodo-${relacion.a}');
+      }
+      for (final suceso in nivel.sucesos) {
+        for (final prediccion in suceso.predicciones) {
+          await tocarClave(tester, 'tendencia-${prediccion.respuesta}');
+        }
+        await tocarClave(tester, 'eco-siguiente-suceso');
       }
     case 'rescate':
       final nivel = actividad.rescate!.niveles.firstWhere(

@@ -154,10 +154,11 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Monta el ecosistema
 - **Prioridad**: MVP.
-- **Estado**: implementado en La reserva; plan, validación y pendientes en `docs/plan-ecosistemas.md`.
-- **Mecánica**: llenar un claro del bosque con hierba, conejo y zorro, mediante arrastre o toques. Una acción cada vez, explicada por Natu.
-- **Niveles**: Fácil, tres colocaciones; Medio, además dos relaciones de alimento; Difícil, además predecir qué cambia cuando hay menos hierba o menos conejos y comparar un ejemplo antes/después. Las flechas van del alimento a quien lo consume.
-- **Si no acierta**: observación contextual; en el segundo intento, pista y ayuda visual. Sin vidas ni tiempo límite.
+- **Estado**: implementado en La reserva (`ecosistemas`, tipo `ecosistema`). Modelo en `lib/modelo/ecosistema.dart`, reglas y simulación sin widgets en `lib/reglas/ecosistema.dart` y pantalla en `lib/ui/ecosistema.dart`. La primera versión está descrita en `docs/plan-ecosistemas.md`.
+- **Fácil, «¿Qué necesita cada uno?»**: llegan la hierba (pálida), el conejo (flaco y con sed) y el zorro (con hambre y sin refugio). El niño les da lo que necesitan de una bandeja de recursos (sol, lluvia, charca, hierba, conejo, madriguera, una piedra y una bolsa de patatas fritas), tocando o arrastrando al claro. El claro cambia con lo que recibe: sale el sol, llueve, aparece la charca y la hierba se pone verde.
+- **Medio, «La red del claro»**: ocho seres vivos colocados en el claro (hierba, bellotas, hojas caídas, conejo, ratón, zorro, búho y lombriz). Se arrastra del alimento a quien se lo come, o se tocan los dos, y la flecha queda dibujada con un pulso de energía. Hay seis flechas, una de ellas de un descomponedor.
+- **Difícil, «El equilibrio»**: cuatro sucesos (sequía, enfermedad de los conejos, llegan más zorros, desaparecen los zorros). Para cada uno se predice si la hierba, los conejos o los zorros suben, se quedan igual o bajan, y después se ve la simulación: las poblaciones cambian en el claro y una gráfica dibuja dos años. Las respuestas salen de un modelo sencillo de presas y cazadores (`SimulacionClaro`) y una prueba comprueba que el catálogo dice lo mismo que el modelo.
+- **Si no acierta**: lo que no le sirve explica por qué (o da la pista del ser vivo); una flecha al revés recuerda que van del alimento a quien se lo come, y una equivocada dice qué come ese animal. En el segundo intento, la pista. Sin vidas ni tiempo límite.
 - **Progreso**: una estrella por nivel y el cromo «Un bosque conectado» al completar cualquiera. La medalla conserva sus requisitos.
 - **Presentación**: ilustraciones vectoriales propias, controles compartidos, animaciones breves y alternativa con movimiento reducido. Español e inglés, sin conexión.
 

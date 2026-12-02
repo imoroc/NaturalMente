@@ -79,6 +79,15 @@ Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las ficha
   - Trucha: presa, tubería de aguas sucias, piedras del fondo, árboles de la orilla.
 - **Medidas** (mismo formato): paso de fauna bajo una carretera, conejos sanos, zoo, vigilancia y cortafuegos, contenedor cerrado, comida en el monte, guarda con perro detector, fundas aislantes en un poste, árbol talado, escala para peces, depuradora, truchas de criadero.
 
-## 5. Portadas de juegos recientes (4)
+## 5. Monta el ecosistema
+
+Hoy el claro y los recursos se pintan con código y con iconos.
+
+- **Fondo del claro** (`assets/ilustraciones/claro/fondo.webp`, 1200 × 750 px): pradera con unos árboles al fondo, sin animales, sin sol ni charca (se añaden encima cuando el niño los da).
+- **Recursos** (cuadrados, 240 × 240 px): sol, nube de lluvia, charca, mata de hierba, conejo, madriguera, piedra, bolsa de patatas fritas.
+- **Seres de la red**: hierba verde y hierba pálida, bellotas de encina, hojas caídas. Los animales ya existen.
+- **Sucesos** (para la tarjeta de cada uno): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro.
+
+## 6. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Linterna y microscopio, La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

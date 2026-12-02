@@ -159,11 +159,16 @@ class PartidaRed extends PartidaClaro {
 
   // La explicación de la última flecha se queda a la vista hasta la siguiente.
 
-  @override
-  bool get completa => _dibujadas.length == nivel.relaciones.length;
+  List<RelacionClaro> get necesarias =>
+      nivel.relaciones.where((r) => r.necesaria).toList();
+
+  int get necesariasDibujadas => _dibujadas.where((r) => r.necesaria).length;
 
   @override
-  double get progreso => _dibujadas.length / nivel.relaciones.length;
+  bool get completa => necesariasDibujadas == necesarias.length;
+
+  @override
+  double get progreso => necesariasDibujadas / necesarias.length;
 }
 
 // --- Difícil: el equilibrio del claro ---

@@ -182,7 +182,7 @@ Future<void> jugarNivel(
           await tocarClave(tester, 'recurso-${necesidad.recurso}');
         }
       }
-      for (final relacion in nivel.relaciones) {
+      for (final relacion in nivel.relaciones.where((r) => r.necesaria)) {
         // Tocar el alimento solo lo elige; la flecha se evalúa al tocar
         // a quien se lo come.
         await tocarClave(tester, 'nodo-${relacion.de}');

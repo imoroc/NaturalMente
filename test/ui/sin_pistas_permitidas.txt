@@ -5,9 +5,10 @@ dieta dificil adaptacion-lince-huella-filo eco afila,uñas
 dieta dificil adaptacion-nutria-huella-remo eco empuj,nadar,pata
 dieta dificil sitio-huella-palmeada eco pata
 digestion dificil respuesta-boca-masticar eco traga
+ecosistemas medio nodo-buho eco buho,real
 ecosistemas medio nodo-conejo eco conej
 ecosistemas medio nodo-raton eco campo,raton
-ecosistemas medio nodo-zorro eco carni,zorro
+ecosistemas medio nodo-zorro eco secun,zorro
 emociones dificil sitio-verguenza eco cara
 emociones medio sitio-verguenza eco cara
 estaciones dificil adaptacion-abetal-nieve-cera eco helad

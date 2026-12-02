@@ -941,16 +941,16 @@ class _EcosistemaPageState extends State<EcosistemaPage>
 
   static const _coloresPapel = {
     'productor': Color(0xFF16A34A),
-    'herbivoro': Color(0xFFD97706),
-    'carnivoro': Color(0xFFDC2626),
+    'primario': Color(0xFFD97706),
+    'secundario': Color(0xFFDC2626),
     'descomponedor': Color(0xFF7C2D12),
     'restos': Color(0xFF78716C),
   };
 
   static String _nombrePapel(String papel) => switch (papel) {
     'productor' => 'Productor',
-    'herbivoro' => 'Herbívoro',
-    'carnivoro' => 'Carnívoro',
+    'primario' => 'Consumidor primario',
+    'secundario' => 'Consumidor secundario',
     'descomponedor' => 'Descomponedor',
     _ => 'Restos',
   };
@@ -971,7 +971,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     final origen = _origen;
     return [
       Texto(
-        'Flechas: ${p.dibujadas.length} de ${p.nivel.relaciones.length}',
+        'Flechas: ${p.necesariasDibujadas} de ${p.necesarias.length}',
         style: const TextStyle(fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 8),
@@ -1181,6 +1181,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           }),
           child: GestureDetector(
             key: Key('nodo-$ser'),
+            // Todo el ser vivo responde, también el hueco bajo el dibujo.
+            behavior: HitTestBehavior.opaque,
             onTap: () => _tocarNodo(ser),
             child: AnimatedScale(
               scale: candidatos.isNotEmpty ? 1.1 : 1,
@@ -1203,8 +1205,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
       children: [
         for (final papel in const [
           'productor',
-          'herbivoro',
-          'carnivoro',
+          'primario',
+          'secundario',
           'descomponedor',
         ])
           AnimatedOpacity(
@@ -1507,6 +1509,13 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                       ],
                     ),
                   ],
+                ),
+                const SizedBox(height: 6),
+                Texto(
+                  'Es un modelo sencillo: en un claro de verdad influyen muchas más cosas.',
+                  key: const Key('eco-nota-modelo'),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(fontStyle: FontStyle.italic),
                 ),
               ],
             ],
@@ -1818,6 +1827,32 @@ class _PintorDibujoClaro extends CustomPainter {
           ..quadraticBezierTo(w * .66, h * .34, w * .5, h * .18)
           ..close();
         relleno(hoja, const Color(0xFF4D7C0F));
+      case 'setas':
+        // Dos setas sobre la hojarasca: hongos que descomponen restos.
+        for (final (x, alto, ancho) in const [
+          (.36, .5, .34),
+          (.66, .36, .26),
+        ]) {
+          relleno(
+            Path()..addRect(
+              Rect.fromLTWH(w * (x - .05), h * (.9 - alto), w * .1, h * alto),
+            ),
+            const Color(0xFFF5F0E6),
+          );
+          relleno(
+            Path()..addArc(
+              Rect.fromCenter(
+                center: Offset(w * x, h * (.92 - alto)),
+                width: w * ancho,
+                height: h * ancho * .9,
+              ),
+              math.pi,
+              math.pi,
+            ),
+            const Color(0xFFB45309),
+          );
+        }
+        canvas.drawLine(Offset(w * .1, h * .9), Offset(w * .9, h * .9), trazo);
       case 'hojas':
         for (final (x, y, giro, color) in const [
           (.3, .66, -.5, Color(0xFFD97706)),

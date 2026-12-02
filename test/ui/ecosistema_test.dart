@@ -71,7 +71,7 @@ void main() {
     await abrir(t, actividad, alto: 1100);
     await tocar(t, 'nivel-medio');
     final relacion = ecosistema.niveles[1].relaciones.first;
-    expect(find.text('Flechas: 0 de 6'), findsOneWidget);
+    expect(find.text('Flechas: 0 de 7'), findsOneWidget);
     final de = find.byKey(Key('nodo-${relacion.de}'));
     final a = find.byKey(Key('nodo-${relacion.a}'));
     final gesto = await t.startGesture(t.getCenter(de));
@@ -81,12 +81,12 @@ void main() {
     await gesto.up();
     await t.pumpAndSettle();
     expect(find.text(relacion.bien), findsOneWidget);
-    expect(find.text('Flechas: 1 de 6'), findsOneWidget);
+    expect(find.text('Flechas: 1 de 7'), findsOneWidget);
 
     // Tocar dos veces el mismo ser solo lo deja de elegir.
     await tocar(t, 'nodo-zorro');
     await tocar(t, 'nodo-zorro');
-    expect(find.text('Flechas: 1 de 6'), findsOneWidget);
+    expect(find.text('Flechas: 1 de 7'), findsOneWidget);
   });
 
   testWidgets('Difícil: tras predecir se ve la gráfica y luego se sigue', (

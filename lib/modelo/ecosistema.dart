@@ -18,8 +18,11 @@ class SerClaro {
   final String id;
   final String nombre;
 
-  /// `productor`, `herbivoro`, `carnivoro`, `descomponedor` o `restos`. Se
-  /// descubre en la red al acertar una flecha suya.
+  /// Su lugar en la cadena: `productor`, `primario` (consumidor primario),
+  /// `secundario` (consumidor secundario), `descomponedor` o `restos`. Se
+  /// descubre en la red al acertar una flecha suya. Se usa el lugar en la
+  /// cadena y no la dieta porque muchos animales, como el zorro o el ratón,
+  /// no son solo carnívoros ni solo herbívoros.
   final String papel;
 
   /// Id del dibujo: `animal:<id>`, `juego:<id>` o uno propio del claro.
@@ -112,16 +115,26 @@ class NodoClaro {
 
 /// Medio: una flecha que va del alimento a quien se lo come.
 class RelacionClaro {
-  const RelacionClaro({required this.de, required this.a, required this.bien});
+  const RelacionClaro({
+    required this.de,
+    required this.a,
+    required this.bien,
+    this.necesaria = true,
+  });
 
   final String de;
   final String a;
   final String bien;
 
+  /// Las que no son necesarias también son ciertas y se aceptan, pero no
+  /// hace falta dibujarlas para terminar: una red real tiene muchas más.
+  final bool necesaria;
+
   factory RelacionClaro.desdeMapa(Map<String, dynamic> m) => RelacionClaro(
     de: m['de'] as String,
     a: m['a'] as String,
     bien: m['bien'] as String? ?? '',
+    necesaria: m['necesaria'] as bool? ?? true,
   );
 }
 
@@ -329,8 +342,8 @@ class Ecosistema {
       exigir(
         const {
           'productor',
-          'herbivoro',
-          'carnivoro',
+          'primario',
+          'secundario',
           'descomponedor',
           'restos',
         }.contains(ser(n.ser).papel),

@@ -7463,11 +7463,11 @@
             "come": "La hierba no se come a nadie: fabrica su propio alimento con la luz del sol."
           },
           {
-            "id": "bellotas",
-            "nombre": "Bellotas de la encina",
+            "id": "encina",
+            "nombre": "Encina",
             "dibujo": "claro:bellotas",
             "papel": "productor",
-            "come": "Las bellotas son el fruto de la encina: no se comen a nadie."
+            "come": "La encina no se come a nadie: fabrica su alimento con la luz del sol. Sus bellotas alimentan a muchos animales."
           },
           {
             "id": "hojas",
@@ -7480,36 +7480,36 @@
             "id": "conejo",
             "nombre": "Conejo",
             "dibujo": "animal:conejo",
-            "papel": "herbivoro",
+            "papel": "primario",
             "come": "El conejo es herbívoro: en este claro come la hierba de la pradera."
           },
           {
             "id": "raton",
             "nombre": "Ratón de campo",
             "dibujo": "animal:raton",
-            "papel": "herbivoro",
-            "come": "El ratón de campo come semillas, bellotas y frutos."
+            "papel": "primario",
+            "come": "El ratón de campo come sobre todo semillas, como las bellotas, y a veces algún insecto."
           },
           {
             "id": "zorro",
             "nombre": "Zorro",
             "dibujo": "animal:zorro",
-            "papel": "carnivoro",
+            "papel": "secundario",
             "come": "En este claro, el zorro caza conejos y ratones."
           },
           {
             "id": "buho",
-            "nombre": "Búho",
+            "nombre": "Búho real",
             "dibujo": "juego:buho-nocturno",
-            "papel": "carnivoro",
-            "come": "El búho de este claro caza de noche, sobre todo ratones."
+            "papel": "secundario",
+            "come": "El búho real caza de noche, sobre todo conejos y ratones."
           },
           {
-            "id": "lombriz",
-            "nombre": "Lombriz",
-            "dibujo": "juego:lombriz-tierra",
+            "id": "setas",
+            "nombre": "Hongos (setas)",
+            "dibujo": "claro:setas",
             "papel": "descomponedor",
-            "come": "La lombriz se alimenta de restos de plantas, como las hojas caídas."
+            "come": "Los hongos se alimentan de restos de seres vivos, como las hojas caídas."
           }
         ],
         "niveles": [
@@ -7594,7 +7594,7 @@
                 "necesidades": [
                   {
                     "recurso": "conejo",
-                    "bien": "¡Bien! El zorro caza conejos y otros animales pequeños: es carnívoro."
+                    "bien": "¡Bien! El zorro caza conejos y otros animales pequeños para comer."
                   },
                   {
                     "recurso": "madriguera",
@@ -7608,9 +7608,9 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Dibuja las flechas de quién se come a quién, con los descomponedores.",
+            "resumen": "Dibuja la red de quién se come a quién, con los hongos que descomponen los restos.",
             "intro": "Arrastra desde un alimento hasta quien se lo come, o toca los dos. Las flechas van del alimento al que lo come.",
-            "despedida": "¡Red completa! La energía pasa de las plantas a los animales, y las lombrices devuelven los restos a la tierra.",
+            "despedida": "¡Red completa! La energía pasa de las plantas a los animales, y los hongos devuelven a la tierra lo que queda de los seres vivos.",
             "nodos": [
               {
                 "ser": "zorro",
@@ -7633,13 +7633,13 @@
                 "y": 0.36
               },
               {
-                "ser": "bellotas",
-                "x": 0.88,
+                "ser": "hierba",
+                "x": 0.06,
                 "y": 0.66
               },
               {
-                "ser": "hierba",
-                "x": 0.06,
+                "ser": "encina",
+                "x": 0.88,
                 "y": 0.66
               },
               {
@@ -7648,7 +7648,7 @@
                 "y": 0.96
               },
               {
-                "ser": "lombriz",
+                "ser": "setas",
                 "x": 0.7,
                 "y": 0.96
               }
@@ -7660,9 +7660,9 @@
                 "bien": "¡Eso es! La energía de la hierba pasa al conejo que se la come."
               },
               {
-                "de": "bellotas",
+                "de": "encina",
                 "a": "raton",
-                "bien": "¡Bien! El ratón de campo come bellotas y semillas."
+                "bien": "¡Bien! El ratón de campo come las bellotas de la encina."
               },
               {
                 "de": "conejo",
@@ -7675,14 +7675,61 @@
                 "bien": "¡Eso es! El zorro también caza ratones."
               },
               {
+                "de": "conejo",
+                "a": "buho",
+                "bien": "¡Eso es! El búho real caza sobre todo conejos."
+              },
+              {
                 "de": "raton",
                 "a": "buho",
-                "bien": "¡Bien! De noche, el búho caza ratones."
+                "bien": "¡Bien! El búho real también caza ratones de noche."
               },
               {
                 "de": "hojas",
-                "a": "lombriz",
-                "bien": "¡Muy bien! La lombriz se come las hojas caídas y las convierte en tierra buena: es descomponedora."
+                "a": "setas",
+                "bien": "¡Muy bien! Los hongos descomponen las hojas caídas y devuelven sus nutrientes a la tierra."
+              },
+              {
+                "de": "hierba",
+                "a": "raton",
+                "necesaria": false,
+                "bien": "¡Sí! El ratón de campo también come semillas de hierbas."
+              },
+              {
+                "de": "hierba",
+                "a": "setas",
+                "necesaria": false,
+                "bien": "¡Sí! Cuando un ser vivo muere, los hongos y las bacterias descomponen sus restos."
+              },
+              {
+                "de": "encina",
+                "a": "setas",
+                "necesaria": false,
+                "bien": "¡Sí! Cuando un ser vivo muere, los hongos y las bacterias descomponen sus restos."
+              },
+              {
+                "de": "conejo",
+                "a": "setas",
+                "necesaria": false,
+                "bien": "¡Sí! Cuando un ser vivo muere, los hongos y las bacterias descomponen sus restos."
+              },
+              {
+                "de": "raton",
+                "a": "setas",
+                "necesaria": false,
+                "bien": "¡Sí! Cuando un ser vivo muere, los hongos y las bacterias descomponen sus restos."
+              },
+              {
+                "de": "zorro",
+                "a": "setas",
+                "necesaria": false,
+                "bien": "¡Sí! Cuando un ser vivo muere, los hongos y las bacterias descomponen sus restos."
+              },
+              {
+                "de": "buho",
+                "a": "setas",
+                "necesaria": false,
+                "bien": "¡Sí! Cuando un ser vivo muere, los hongos y las bacterias descomponen sus restos."
               }
             ]
           },
@@ -7691,7 +7738,7 @@
             "nombre": "Difícil",
             "curso": "5º-6º",
             "resumen": "Predice qué le pasa a cada especie cuando algo cambia, y compruébalo.",
-            "intro": "Algo cambia en el claro. Predice si cada especie sube, se queda igual o baja, y mira qué pasa en dos años.",
+            "intro": "Algo cambia en el claro. Predice si cada especie sube, se queda igual o baja, y mira qué pasa en dos años en un modelo sencillo del claro.",
             "despedida": "¡Ya sabes leer un ecosistema! Cuando cambia un eslabón, cambian todos.",
             "sucesos": [
               {

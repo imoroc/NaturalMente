@@ -12,10 +12,15 @@ class SerClaro {
     required this.nombre,
     required this.dibujo,
     required this.come,
+    required this.papel,
   });
 
   final String id;
   final String nombre;
+
+  /// `productor`, `herbivoro`, `carnivoro`, `descomponedor` o `restos`. Se
+  /// descubre en la red al acertar una flecha suya.
+  final String papel;
 
   /// Id del dibujo: `animal:<id>`, `juego:<id>` o uno propio del claro.
   final String dibujo;
@@ -28,6 +33,7 @@ class SerClaro {
     nombre: m['nombre'] as String? ?? '',
     dibujo: m['dibujo'] as String? ?? '',
     come: m['come'] as String? ?? '',
+    papel: m['papel'] as String? ?? '',
   );
 }
 
@@ -168,6 +174,13 @@ class SucesoClaro {
   /// Por cuánto se multiplican al empezar los conejos y los zorros.
   final double conejos;
   final double zorros;
+
+  /// El eslabón por el que entra el cambio en la cadena.
+  String get afecta => lluvia != 1
+      ? 'hierba'
+      : conejos != 1
+      ? 'conejo'
+      : 'zorro';
 
   factory SucesoClaro.desdeMapa(Map<String, dynamic> m) => SucesoClaro(
     id: m['id'] as String,
@@ -313,6 +326,16 @@ class Ecosistema {
       exigir(ids.contains(n.ser), 'falta el ser ${n.ser}');
       exigir(n.x >= 0 && n.x <= 1 && n.y >= 0 && n.y <= 1, 'nodo fuera');
       exigir(ser(n.ser).come.isNotEmpty, 'no se sabe qué come ${n.ser}');
+      exigir(
+        const {
+          'productor',
+          'herbivoro',
+          'carnivoro',
+          'descomponedor',
+          'restos',
+        }.contains(ser(n.ser).papel),
+        'falta el papel de ${n.ser}',
+      );
     }
     for (final r in medio.relaciones) {
       exigir(

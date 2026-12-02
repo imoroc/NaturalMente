@@ -7459,48 +7459,56 @@
             "id": "hierba",
             "nombre": "Hierba",
             "dibujo": "claro:hierba",
+            "papel": "productor",
             "come": "La hierba no se come a nadie: fabrica su propio alimento con la luz del sol."
           },
           {
             "id": "bellotas",
             "nombre": "Bellotas de la encina",
-            "dibujo": "juego:encina-dehesa",
+            "dibujo": "claro:bellotas",
+            "papel": "productor",
             "come": "Las bellotas son el fruto de la encina: no se comen a nadie."
           },
           {
             "id": "hojas",
             "nombre": "Hojas caídas",
             "dibujo": "claro:hojas",
+            "papel": "restos",
             "come": "Las hojas caídas son restos de plantas: no se comen a nadie."
           },
           {
             "id": "conejo",
             "nombre": "Conejo",
             "dibujo": "animal:conejo",
+            "papel": "herbivoro",
             "come": "El conejo es herbívoro: en este claro come la hierba de la pradera."
           },
           {
             "id": "raton",
             "nombre": "Ratón de campo",
             "dibujo": "animal:raton",
+            "papel": "herbivoro",
             "come": "El ratón de campo come semillas, bellotas y frutos."
           },
           {
             "id": "zorro",
             "nombre": "Zorro",
             "dibujo": "animal:zorro",
+            "papel": "carnivoro",
             "come": "En este claro, el zorro caza conejos y ratones."
           },
           {
             "id": "buho",
             "nombre": "Búho",
             "dibujo": "juego:buho-nocturno",
+            "papel": "carnivoro",
             "come": "El búho de este claro caza de noche, sobre todo ratones."
           },
           {
             "id": "lombriz",
             "nombre": "Lombriz",
             "dibujo": "juego:lombriz-tierra",
+            "papel": "descomponedor",
             "come": "La lombriz se alimenta de restos de plantas, como las hojas caídas."
           }
         ],
@@ -7606,43 +7614,43 @@
             "nodos": [
               {
                 "ser": "zorro",
-                "x": 0.42,
-                "y": 0.1
+                "x": 0.28,
+                "y": 0.03
               },
               {
                 "ser": "buho",
-                "x": 0.86,
-                "y": 0.1
+                "x": 0.78,
+                "y": 0.03
               },
               {
                 "ser": "conejo",
-                "x": 0.2,
-                "y": 0.44
+                "x": 0.16,
+                "y": 0.36
               },
               {
                 "ser": "raton",
-                "x": 0.62,
-                "y": 0.44
+                "x": 0.66,
+                "y": 0.36
               },
               {
                 "ser": "bellotas",
-                "x": 0.9,
-                "y": 0.5
+                "x": 0.88,
+                "y": 0.66
               },
               {
                 "ser": "hierba",
-                "x": 0.08,
-                "y": 0.84
+                "x": 0.06,
+                "y": 0.66
               },
               {
                 "ser": "hojas",
-                "x": 0.44,
-                "y": 0.86
+                "x": 0.34,
+                "y": 0.96
               },
               {
                 "ser": "lombriz",
-                "x": 0.78,
-                "y": 0.86
+                "x": 0.7,
+                "y": 0.96
               }
             ],
             "relaciones": [

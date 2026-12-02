@@ -2,7 +2,8 @@ import 'package:naturalmente/modelo/actividad.dart';
 
 // Datos de «Cuida la reserva». Fácil es una escena del bosque y el río donde
 // se recoge la basura; Medio, separar residuos en contenedores; Difícil,
-// especies amenazadas: qué las pone en peligro y qué las ayuda.
+// guardas de la reserva: encontrar en el mapa qué amenaza a cada especie y
+// llevar a cada amenaza la medida que la soluciona.
 
 class ObjetoEscena {
   const ObjetoEscena({
@@ -65,31 +66,101 @@ class Residuo {
   }
 }
 
+/// Algo que se ve en el mapa del hábitat: una amenaza que hay que encontrar
+/// y resolver, o una parte sana del hábitat que hay que conservar.
+class ElementoMapa {
+  const ElementoMapa({
+    required this.id,
+    required this.nombre,
+    required this.amenaza,
+    required this.frase,
+    required this.x,
+    required this.y,
+    this.medida = '',
+    this.resuelto = '',
+  });
+
+  final String id;
+  final String nombre;
+  final bool amenaza;
+
+  /// Lo que explica Natu al tocarlo en el mapa.
+  final String frase;
+
+  /// Posición en el mapa, de 0 a 1.
+  final double x;
+  final double y;
+
+  /// Solo las amenazas: la medida que la soluciona y lo que pasa después.
+  final String medida;
+  final String resuelto;
+
+  factory ElementoMapa.desdeMapa(Map<String, dynamic> mapa) => ElementoMapa(
+    id: mapa['id'] as String,
+    nombre: mapa['nombre'] as String? ?? '',
+    amenaza: mapa['amenaza'] as bool? ?? false,
+    frase: mapa['frase'] as String? ?? '',
+    x: (mapa['x'] as num? ?? 0).toDouble(),
+    y: (mapa['y'] as num? ?? 0).toDouble(),
+    medida: mapa['medida'] as String? ?? '',
+    resuelto: mapa['resuelto'] as String? ?? '',
+  );
+}
+
+/// Una medida de protección. Si se lleva a una amenaza que no soluciona,
+/// [mal] explica para qué sirve de verdad.
+class Medida {
+  const Medida({required this.id, required this.nombre, required this.mal});
+
+  final String id;
+  final String nombre;
+  final String mal;
+
+  factory Medida.desdeMapa(Map<String, dynamic> mapa) => Medida(
+    id: mapa['id'] as String,
+    nombre: mapa['nombre'] as String? ?? '',
+    mal: mapa['mal'] as String? ?? '',
+  );
+}
+
 class Especie {
   const Especie({
     required this.id,
     required this.nombre,
     required this.dibujo,
+    required this.habitat,
     required this.presentacion,
-    required this.amenaza,
-    required this.ayuda,
+    required this.elementos,
+    required this.medidas,
   });
 
   final String id;
   final String nombre;
   final String dibujo;
+
+  /// Fondo del mapa: `monte`, `bosque`, `dehesa` o `rio`.
+  final String habitat;
   final String presentacion;
-  final PreguntaExtra amenaza;
-  final PreguntaExtra ayuda;
+  final List<ElementoMapa> elementos;
+  final List<Medida> medidas;
+
+  List<ElementoMapa> get amenazas =>
+      elementos.where((e) => e.amenaza).toList();
 
   factory Especie.desdeMapa(Map<String, dynamic> mapa) {
+    List<T> lista<T>(String clave, T Function(Map<String, dynamic>) crear) =>
+        (mapa[clave] as List? ?? [])
+            .cast<Map<String, dynamic>>()
+            .map(crear)
+            .toList();
     return Especie(
       id: mapa['id'] as String,
       nombre: mapa['nombre'] as String? ?? '',
       dibujo: mapa['dibujo'] as String? ?? '',
+      habitat: mapa['habitat'] as String? ?? '',
       presentacion: mapa['presentacion'] as String? ?? '',
-      amenaza: PreguntaExtra.desdeMapa(mapa['amenaza'] as Map<String, dynamic>),
-      ayuda: PreguntaExtra.desdeMapa(mapa['ayuda'] as Map<String, dynamic>),
+      elementos: lista('elementos', ElementoMapa.desdeMapa),
+      medidas: lista('medidas', Medida.desdeMapa),
     );
   }
 }
@@ -200,13 +271,28 @@ class Rescate {
         }
       }
       for (final especie in nivel.especies) {
-        for (final pregunta in [especie.amenaza, especie.ayuda]) {
-          final ids = {for (final o in pregunta.opciones) o.id};
-          if (!ids.contains(pregunta.respuesta) ||
-              !ids.every((id) => (pregunta.frases[id] ?? '').isNotEmpty)) {
-            throw ArgumentError('Falta una frase de ${especie.id}.');
-          }
-        }
+        final medidas = {for (final m in especie.medidas) m.id};
+        final usadas = [for (final a in especie.amenazas) a.medida];
+        final bien =
+            especie.habitat.isNotEmpty &&
+            especie.amenazas.isNotEmpty &&
+            // Hay algo sano que conservar y una medida que no sirve:
+            // ni vale tocar todo el mapa ni vale cualquier medida.
+            especie.elementos.any((e) => !e.amenaza) &&
+            medidas.length > usadas.toSet().length &&
+            usadas.toSet().length == usadas.length &&
+            usadas.every(medidas.contains) &&
+            especie.amenazas.every((a) => a.resuelto.isNotEmpty) &&
+            especie.medidas.every((m) => m.nombre.isNotEmpty && m.mal.isNotEmpty) &&
+            especie.elementos.every(
+              (e) =>
+                  e.frase.isNotEmpty &&
+                  e.x >= 0 &&
+                  e.x <= 1 &&
+                  e.y >= 0 &&
+                  e.y <= 1,
+            );
+        if (!bien) throw ArgumentError('El mapa de ${especie.id} está incompleto.');
       }
     }
   }

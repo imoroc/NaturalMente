@@ -59,6 +59,26 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 Las tarjetas cargan el desierto, el mar, el polo, el bosque, la selva y el río desde `assets/ilustraciones/habitats/`. Los paisajes llenan el recuadro y representan el entorno sin dibujar a los animales que hay que colocar.
 
-## 4. Portadas de juegos recientes (4)
+## 4. Guardas de la reserva (4 mapas y 28 fichas)
+
+Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las fichas.
+
+- **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima. Al añadir la carpeta hay que declararla en `pubspec.yaml`.
+
+| id | Qué dibujar |
+| --- | --- |
+| `mapa-monte` | Monte mediterráneo: lomas ocres con matorral, alguna encina y cielo despejado. |
+| `mapa-bosque` | Bosque cantábrico de montaña: hayas y robles verdes, ladera húmeda. |
+| `mapa-dehesa` | Dehesa: pradera amarilla con encinas sueltas de copa redonda. |
+| `mapa-rio` | Río de montaña de agua clara que baja entre orillas verdes. |
+
+- **Fichas del mapa** (hoy son iconos; dibujar cada una sola, centrada, para un círculo de 120 × 120 px). Las amenazas y lo sano deben tener el mismo estilo: el niño tiene que reconocerlas por lo que son, no por el color.
+  - Lince: carretera, madrigueras vacías, matorral, encina.
+  - Oso: incendio, bolsas de basura abiertas, arándanos, hayedo.
+  - Águila: cebo envenenado (un trozo de carne con un frasco), poste de la luz, conejos, árbol alto con nido.
+  - Trucha: presa, tubería de aguas sucias, piedras del fondo, árboles de la orilla.
+- **Medidas** (mismo formato): paso de fauna bajo una carretera, conejos sanos, zoo, vigilancia y cortafuegos, contenedor cerrado, comida en el monte, guarda con perro detector, fundas aislantes en un poste, árbol talado, escala para peces, depuradora, truchas de criadero.
+
+## 5. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Linterna y microscopio, La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

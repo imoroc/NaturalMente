@@ -549,3 +549,131 @@ class _PintorResiduo extends CustomPainter {
   @override
   bool shouldRepaint(_PintorResiduo oldDelegate) => id != oldDelegate.id;
 }
+
+/// Mapa de un hábitat para «Guardas de la reserva». Usa la ilustración de
+/// `assets/ilustraciones/reserva/mapa-<habitat>.webp` cuando exista; mientras,
+/// un paisaje sencillo hecho con código.
+class MapaHabitatReserva extends StatelessWidget {
+  const MapaHabitatReserva({required this.habitat, super.key});
+
+  /// `monte`, `bosque`, `dehesa` o `rio`.
+  final String habitat;
+
+  @override
+  Widget build(BuildContext context) => IlustracionEstatica(
+    grupo: 'reserva',
+    id: 'mapa-$habitat',
+    respaldo: CustomPaint(
+      painter: _PintorMapaHabitat(habitat),
+      size: Size.infinite,
+    ),
+  );
+}
+
+class _PintorMapaHabitat extends CustomPainter {
+  const _PintorMapaHabitat(this.habitat);
+
+  final String habitat;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final rect = Offset.zero & size;
+    final (suelo, lejano, copa) = switch (habitat) {
+      'monte' => (
+        const Color(0xFFE8C887),
+        const Color(0xFFB98B4E),
+        const Color(0xFF6B8E3D),
+      ),
+      'bosque' => (
+        const Color(0xFF8BC34A),
+        const Color(0xFF4C7A34),
+        const Color(0xFF2E6B2E),
+      ),
+      'dehesa' => (
+        const Color(0xFFF2DC8A),
+        const Color(0xFFC9B26A),
+        const Color(0xFF4E7D32),
+      ),
+      _ => (
+        const Color(0xFF9CCC65),
+        const Color(0xFF6E9E44),
+        const Color(0xFF3F7F3A),
+      ),
+    };
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFBFE6FF), Color(0xFFEAF6FF)],
+        ).createShader(rect),
+    );
+    // Montes del fondo y el suelo.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * .38)
+        ..quadraticBezierTo(w * .25, h * .18, w * .5, h * .34)
+        ..quadraticBezierTo(w * .75, h * .16, w, h * .32)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()..color = lejano,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * .48)
+        ..quadraticBezierTo(w * .5, h * .38, w, h * .5)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()..color = suelo,
+    );
+    if (habitat == 'rio') {
+      // El río baja de los montes y cruza el mapa.
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * .42, h * .36)
+          ..cubicTo(w * .7, h * .5, w * .2, h * .7, w * .5, h)
+          ..lineTo(w * .78, h)
+          ..cubicTo(w * .45, h * .72, w * .9, h * .52, w * .5, h * .36)
+          ..close(),
+        Paint()
+          ..shader = const LinearGradient(
+            colors: [Color(0xFF4FC3F7), Color(0xFF0288D1)],
+          ).createShader(rect),
+      );
+    }
+    // Arbolado o matorral según el hábitat, siempre lejos de los puntos
+    // donde se colocan los elementos del mapa.
+    final manchas = switch (habitat) {
+      'bosque' => const [
+        (.08, .56, .07), (.2, .5, .06), (.62, .52, .07), (.9, .56, .06),
+        (.06, .86, .06), (.94, .86, .07),
+      ],
+      'dehesa' => const [(.4, .52, .06), (.9, .6, .05), (.08, .9, .05)],
+      'monte' => const [
+        (.3, .54, .04), (.66, .5, .04), (.94, .62, .04), (.06, .9, .04),
+        (.7, .92, .035),
+      ],
+      _ => const [(.08, .56, .05), (.92, .5, .05), (.95, .9, .05)],
+    };
+    for (final (x, y, r) in manchas) {
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(w * x, h * (y + r * 1.2)),
+          width: w * .015,
+          height: h * r * 1.4,
+        ),
+        Paint()..color = const Color(0xFF795548),
+      );
+      canvas.drawCircle(Offset(w * x, h * y), h * r, Paint()..color = copa);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorMapaHabitat oldDelegate) =>
+      oldDelegate.habitat != habitat;
+}

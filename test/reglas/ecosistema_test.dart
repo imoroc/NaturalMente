@@ -84,7 +84,14 @@ void main() {
       p.unir('hierba', 'conejo');
       expect(p.dibujadas, hasLength(1), reason: 'Una flecha no se repite');
 
-      for (final r in p.nivel.relaciones) {
+      // Una relación cierta pero no necesaria se acepta y no termina.
+      final opcional = p.nivel.relaciones.firstWhere((r) => !r.necesaria);
+      p.unir(opcional.de, opcional.a);
+      expect(p.resultado!.acierto, isTrue);
+      p.siguiente();
+      expect(p.necesariasDibujadas, 1);
+
+      for (final r in p.necesarias) {
         p.unir(r.de, r.a);
         p.siguiente();
       }
@@ -92,11 +99,30 @@ void main() {
       expect(p.progreso, 1);
     });
 
-    test('hay descomponedores en la red', () {
-      expect(
-        nivel('medio').relaciones.any((r) => r.a == 'lombriz'),
-        isTrue,
-      );
+    test('la red es rigurosa', () {
+      final medio = nivel('medio');
+      final papel = {for (final s in ecosistema.seres) s.id: s.papel};
+      // Los descomponedores son hongos (y bacterias), no la lombriz.
+      expect(papel['setas'], 'descomponedor');
+      expect(medio.relaciones.any((r) => r.de == 'hojas' && r.a == 'setas'), isTrue);
+      // Cada flecha necesaria sube un eslabón: de productor a consumidor
+      // primario, de primario a secundario, o de restos a descomponedor.
+      const sube = {
+        ('productor', 'primario'),
+        ('primario', 'secundario'),
+        ('restos', 'descomponedor'),
+      };
+      for (final r in medio.relaciones.where((r) => r.necesaria)) {
+        expect(sube, contains((papel[r.de], papel[r.a])), reason: '${r.de}→${r.a}');
+      }
+      // Todo ser vivo acaba descompuesto: sus flechas a los hongos se aceptan.
+      for (final n in medio.nodos.where((n) => papel[n.ser] != 'restos' && n.ser != 'setas')) {
+        expect(
+          medio.relaciones.any((r) => r.de == n.ser && r.a == 'setas'),
+          isTrue,
+          reason: n.ser,
+        );
+      }
     });
   });
 

@@ -352,7 +352,7 @@ void main() {
           await abrir(tester, _pagina(actividad), brillo);
 
           Future<void> comprobarIlustracion() async {
-            final juego = tester.element(find.byType(JuegoPage));
+            final juego = tester.element(find.byType(Scaffold).first);
             await tester.runAsync(() => precacheImage(recurso, juego));
             await tester.pumpAndSettle();
             final imagen = find.byWidgetPredicate(

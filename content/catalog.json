@@ -7786,529 +7786,623 @@
     {
       "id": "vivo",
       "zona": "reserva",
-      "tipo": "lugar",
+      "tipo": "vivo",
       "titulo": "¿Vivo o no vivo?",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada tarjeta a su grupo o toca directamente el grupo.",
-      "opciones": [
-        {
-          "id": "no-vivo",
-          "nombre": "No está vivo"
-        },
-        {
-          "id": "vivo",
-          "nombre": "Está vivo"
-        }
-      ],
-      "retos": [
-        {
-          "id": "vivo-gato",
-          "nombre": "El gato",
-          "pregunta": "¿El gato está vivo?",
-          "respuesta": "vivo",
-          "pista": "Piensa en un gatito: nace, toma leche y se hace mayor.",
-          "curiosidad": "Un gato duerme entre doce y dieciséis horas al día para guardar energía.",
-          "frases": {
-            "vivo": "¡Sí! El gato nace, come, crece y puede tener crías: es un ser vivo.",
-            "no-vivo": "El gato nace, se alimenta y crece; además, está formado por células. Es un ser vivo."
+      "intro": "Conviértete en detective de la vida: haz pruebas y descubre qué está vivo.",
+      "vivo": {
+        "pruebas": [
+          {
+            "id": "comer",
+            "nombre": "Darle comida o agua"
+          },
+          {
+            "id": "reaccionar",
+            "nombre": "Tocarlo"
+          },
+          {
+            "id": "crecer",
+            "nombre": "Esperar unos días"
+          },
+          {
+            "id": "celulas",
+            "nombre": "Mirar al microscopio"
           }
-        },
-        {
-          "id": "vivo-piedra",
-          "nombre": "La piedra",
-          "pregunta": "¿La piedra está viva?",
-          "respuesta": "no-vivo",
-          "pista": "Una piedra no come, no crece y no tiene crías.",
-          "curiosidad": "Algunas piedras del campo llevan en el mismo sitio miles de años.",
-          "frases": {
-            "no-vivo": "¡Eso es! La piedra no nace, no come ni crece: no es un ser vivo.",
-            "vivo": "La piedra no está formada por células ni realiza las funciones vitales. No es un ser vivo."
-          }
-        },
-        {
-          "id": "vivo-arbol",
-          "nombre": "El árbol",
-          "pregunta": "¿El árbol está vivo?",
-          "respuesta": "vivo",
-          "pista": "No anda, pero nace de una semilla, bebe agua y crece cada año.",
-          "curiosidad": "Por los anillos del tronco se puede saber cuántos años tiene un árbol.",
-          "frases": {
-            "vivo": "¡Muy bien! El árbol nace de una semilla, toma agua y luz y crece: está vivo.",
-            "no-vivo": "Aunque no se mueve de sitio, el árbol nace, toma agua y crece. Es un ser vivo."
-          }
-        },
-        {
-          "id": "vivo-agua",
-          "nombre": "El agua",
-          "pregunta": "¿El agua está viva?",
-          "respuesta": "no-vivo",
-          "pista": "El agua corre por el río, pero no nace ni se alimenta.",
-          "curiosidad": "El agua no está viva, pero los seres vivos la necesitan para realizar sus funciones vitales.",
-          "frases": {
-            "no-vivo": "¡Exacto! El agua se mueve, pero no nace, no come ni crece como un ser vivo.",
-            "vivo": "El agua corre, pero no nace ni come. Los seres vivos la necesitan, pero ella no está viva."
-          }
-        },
-        {
-          "id": "vivo-nube",
-          "nombre": "La nube",
-          "pregunta": "¿La nube está viva?",
-          "respuesta": "no-vivo",
-          "pista": "La nube se mueve con el viento, pero no nace ni se alimenta.",
-          "curiosidad": "Las nubes están hechas de gotitas de agua tan pequeñas que flotan en el aire.",
-          "frases": {
-            "no-vivo": "¡Bien! La nube se mueve porque la empuja el viento. No es un ser vivo.",
-            "vivo": "La nube se mueve porque la empuja el viento, no porque quiera. No come ni crece."
-          }
-        },
-        {
-          "id": "vivo-mariquita",
-          "nombre": "La mariquita",
-          "pregunta": "¿La mariquita está viva?",
-          "respuesta": "vivo",
-          "pista": "Es pequeña, pero nace de un huevo, come y vuela.",
-          "curiosidad": "Las mariquitas ayudan en el huerto porque se comen los pulgones de las plantas.",
-          "frases": {
-            "vivo": "¡Sí! La mariquita nace de un huevo, come pulgones y crece: está viva.",
-            "no-vivo": "Aunque es muy pequeña, la mariquita nace de un huevo, come y crece. Es un ser vivo."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Separa seis cosas del entorno en vivas y no vivas.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "no-vivo",
-              "nombre": "No está vivo"
-            },
-            {
-              "id": "vivo",
-              "nombre": "Está vivo"
-            }
-          ],
-          "retos": [
-            {
-              "id": "vivo-gato",
-              "nombre": "El gato",
-              "pregunta": "¿El gato está vivo?",
-              "respuesta": "vivo",
-              "pista": "Piensa en un gatito: nace, toma leche y se hace mayor.",
-              "curiosidad": "Un gato duerme entre doce y dieciséis horas al día para guardar energía.",
-              "frases": {
-                "vivo": "¡Sí! El gato nace, come, crece y puede tener crías: es un ser vivo.",
-                "no-vivo": "El gato nace, se alimenta y crece; además, está formado por células. Es un ser vivo."
-              }
-            },
-            {
-              "id": "vivo-piedra",
-              "nombre": "La piedra",
-              "pregunta": "¿La piedra está viva?",
-              "respuesta": "no-vivo",
-              "pista": "Una piedra no come, no crece y no tiene crías.",
-              "curiosidad": "Algunas piedras del campo llevan en el mismo sitio miles de años.",
-              "frases": {
-                "no-vivo": "¡Eso es! La piedra no nace, no come ni crece: no es un ser vivo.",
-                "vivo": "La piedra no está formada por células ni realiza las funciones vitales. No es un ser vivo."
-              }
-            },
-            {
-              "id": "vivo-arbol",
-              "nombre": "El árbol",
-              "pregunta": "¿El árbol está vivo?",
-              "respuesta": "vivo",
-              "pista": "No anda, pero nace de una semilla, bebe agua y crece cada año.",
-              "curiosidad": "Por los anillos del tronco se puede saber cuántos años tiene un árbol.",
-              "frases": {
-                "vivo": "¡Muy bien! El árbol nace de una semilla, toma agua y luz y crece: está vivo.",
-                "no-vivo": "Aunque no se mueve de sitio, el árbol nace, toma agua y crece. Es un ser vivo."
-              }
-            },
-            {
-              "id": "vivo-agua",
-              "nombre": "El agua",
-              "pregunta": "¿El agua está viva?",
-              "respuesta": "no-vivo",
-              "pista": "El agua corre por el río, pero no nace ni se alimenta.",
-              "curiosidad": "El agua no está viva, pero los seres vivos la necesitan para realizar sus funciones vitales.",
-              "frases": {
-                "no-vivo": "¡Exacto! El agua se mueve, pero no nace, no come ni crece como un ser vivo.",
-                "vivo": "El agua corre, pero no nace ni come. Los seres vivos la necesitan, pero ella no está viva."
-              }
-            },
-            {
-              "id": "vivo-nube",
-              "nombre": "La nube",
-              "pregunta": "¿La nube está viva?",
-              "respuesta": "no-vivo",
-              "pista": "La nube se mueve con el viento, pero no nace ni se alimenta.",
-              "curiosidad": "Las nubes están hechas de gotitas de agua tan pequeñas que flotan en el aire.",
-              "frases": {
-                "no-vivo": "¡Bien! La nube se mueve porque la empuja el viento. No es un ser vivo.",
-                "vivo": "La nube se mueve porque la empuja el viento, no porque quiera. No come ni crece."
-              }
-            },
-            {
-              "id": "vivo-mariquita",
-              "nombre": "La mariquita",
-              "pregunta": "¿La mariquita está viva?",
-              "respuesta": "vivo",
-              "pista": "Es pequeña, pero nace de un huevo, come y vuela.",
-              "curiosidad": "Las mariquitas ayudan en el huerto porque se comen los pulgones de las plantas.",
-              "frases": {
-                "vivo": "¡Sí! La mariquita nace de un huevo, come pulgones y crece: está viva.",
-                "no-vivo": "Aunque es muy pequeña, la mariquita nace de un huevo, come y crece. Es un ser vivo."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Casos que despistan: semilla, seta, fuego… y explica por qué.",
-          "preguntaAdaptacion": true,
-          "opciones": [
-            {
-              "id": "no-vivo",
-              "nombre": "No está vivo"
-            },
-            {
-              "id": "vivo",
-              "nombre": "Está vivo"
-            }
-          ],
-          "retos": [
-            {
-              "id": "vivo-semilla",
-              "nombre": "La semilla",
-              "pregunta": "¿La semilla está viva?",
-              "respuesta": "vivo",
-              "pista": "Dentro de la semilla hay una planta pequeñita esperando agua.",
-              "curiosidad": "Algunas semillas pueden esperar muchos años dormidas antes de germinar.",
-              "frases": {
-                "vivo": "¡Muy bien! La semilla parece quieta, pero está viva. Ahora, ¿por qué?",
-                "no-vivo": "Parece una piedrecita, pero si la riegas germina y crece. Está viva."
-              },
-              "adaptacion": {
-                "enunciado": "¿Por qué la semilla es un ser vivo?",
-                "opciones": [
-                  {
-                    "id": "dura",
-                    "nombre": "Porque se mueve sola cuando sopla el viento"
+        ],
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Haz tres pruebas a seis cosas del entorno y descubre si están vivas.",
+            "intro": "Haz las tres pruebas: dale comida o agua, tócalo y espera unos días. Después decide si está vivo.",
+            "despedida": "¡Ya sabes reconocer un ser vivo! Se alimenta, reacciona y crece o tiene crías.",
+            "pruebas": [
+              "comer",
+              "reaccionar",
+              "crecer"
+            ],
+            "cosas": [
+              {
+                "id": "vivo-gato",
+                "nombre": "El gato",
+                "vivo": true,
+                "bien": "¡Sí! El gato come, reacciona y tiene crías: es un ser vivo.",
+                "mal": "Fíjate en las pruebas: el gato come, reacciona y tiene crías. Está vivo.",
+                "curiosidad": "Un gato duerme entre doce y dieciséis horas al día para guardar energía.",
+                "resultados": {
+                  "comer": {
+                    "valor": "si",
+                    "frase": "Come pienso y bebe agua."
                   },
-                  {
-                    "id": "germina",
-                    "nombre": "Porque dentro hay una planta que germina y crece"
+                  "reaccionar": {
+                    "valor": "si",
+                    "frase": "Al acariciarlo, ronronea y se estira."
                   },
-                  {
-                    "id": "mano",
-                    "nombre": "Porque se puede comer, como otros alimentos"
+                  "crecer": {
+                    "valor": "si",
+                    "frase": "Crece y puede tener gatitos."
                   }
-                ],
-                "respuesta": "germina",
-                "frases": {
-                  "germina": "¡Exacto! Con agua y calor, la planta que lleva dentro germina y crece.",
-                  "dura": "La mueve el viento, no ella. Está viva porque dentro hay una plantita que germina y crece.",
-                  "mano": "También comemos sal, y no está viva. La semilla lo está porque dentro hay una planta que crecerá."
+                }
+              },
+              {
+                "id": "vivo-piedra",
+                "nombre": "La piedra",
+                "vivo": false,
+                "bien": "¡Bien! La piedra no come, no reacciona y no crece: no está viva.",
+                "mal": "Mira las pruebas: la piedra no come, no reacciona y no crece. No está viva.",
+                "curiosidad": "Algunas piedras del campo llevan en el mismo sitio miles de años.",
+                "resultados": {
+                  "comer": {
+                    "valor": "no",
+                    "frase": "No come ni bebe: el agua le resbala."
+                  },
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Aunque la toques, no hace nada."
+                  },
+                  "crecer": {
+                    "valor": "no",
+                    "frase": "Pasan los días y sigue igual."
+                  }
+                }
+              },
+              {
+                "id": "vivo-arbol",
+                "nombre": "El árbol",
+                "vivo": true,
+                "bien": "¡Eso es! El árbol se alimenta, reacciona a la luz y crece: es un ser vivo.",
+                "mal": "Mira las pruebas: el árbol bebe, gira sus hojas hacia la luz y crece. Está vivo.",
+                "curiosidad": "Por los anillos del tronco se puede saber cuántos años tiene un árbol.",
+                "resultados": {
+                  "comer": {
+                    "valor": "si",
+                    "frase": "Bebe agua por las raíces y fabrica su alimento con la luz."
+                  },
+                  "reaccionar": {
+                    "valor": "si",
+                    "frase": "Sus hojas se giran poco a poco hacia la luz."
+                  },
+                  "crecer": {
+                    "valor": "si",
+                    "frase": "Crece, florece y da semillas."
+                  }
+                }
+              },
+              {
+                "id": "vivo-agua",
+                "nombre": "El agua",
+                "vivo": false,
+                "bien": "¡Muy bien! El agua no se alimenta, no reacciona y no crece: no está viva, aunque los seres vivos la necesitan.",
+                "mal": "Mira las pruebas: el agua no se alimenta, no reacciona y no tiene crías. No está viva.",
+                "curiosidad": "El agua no está viva, pero los seres vivos la necesitan para realizar sus funciones vitales.",
+                "resultados": {
+                  "comer": {
+                    "valor": "no",
+                    "frase": "No come ni bebe: es lo que beben los seres vivos."
+                  },
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Si la tocas se mueve, pero solo porque la empujas."
+                  },
+                  "crecer": {
+                    "valor": "no",
+                    "frase": "No crece ni tiene crías. Al sol, se evapora."
+                  }
+                }
+              },
+              {
+                "id": "vivo-nube",
+                "nombre": "La nube",
+                "vivo": false,
+                "bien": "¡Eso es! La nube no está viva: cambia porque la mueve el viento y se forma con vapor de agua.",
+                "mal": "Mira las pruebas: la nube no come y se mueve solo porque la empuja el viento. No está viva.",
+                "curiosidad": "Las nubes están hechas de gotitas de agua tan pequeñas que flotan en el aire.",
+                "resultados": {
+                  "comer": {
+                    "valor": "no",
+                    "frase": "No come ni bebe."
+                  },
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Se mueve, pero porque la empuja el viento."
+                  },
+                  "crecer": {
+                    "valor": "no",
+                    "frase": "Cambia de tamaño con el vapor de agua, pero no nace de otra nube ni tiene crías."
+                  }
+                }
+              },
+              {
+                "id": "vivo-mariquita",
+                "nombre": "La mariquita",
+                "vivo": true,
+                "bien": "¡Sí! La mariquita come, reacciona y pone huevos: es un ser vivo.",
+                "mal": "Mira las pruebas: la mariquita come, sale volando y pone huevos. Está viva.",
+                "curiosidad": "Las mariquitas ayudan en el huerto porque se comen los pulgones de las plantas.",
+                "resultados": {
+                  "comer": {
+                    "valor": "si",
+                    "frase": "Se come los pulgones de las plantas."
+                  },
+                  "reaccionar": {
+                    "valor": "si",
+                    "frase": "Si la tocas, abre las alas y sale volando."
+                  },
+                  "crecer": {
+                    "valor": "si",
+                    "frase": "Pone huevos de los que salen larvas."
+                  }
                 }
               }
-            },
-            {
-              "id": "vivo-seta",
-              "nombre": "La seta",
-              "pregunta": "¿La seta está viva?",
-              "respuesta": "vivo",
-              "pista": "No es una planta, pero nace, se alimenta y crece en el bosque.",
-              "curiosidad": "Lo que vemos de la seta es solo una parte: bajo tierra tiene muchos hilos finísimos.",
-              "frases": {
-                "vivo": "¡Bien! La seta es un ser vivo. Ahora, ¿qué hace para serlo?",
-                "no-vivo": "La seta nace de unas semillitas llamadas esporas, se alimenta y crece. Está viva."
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué hace la seta que demuestra que está viva?",
-                "opciones": [
-                  {
-                    "id": "lluvia",
-                    "nombre": "Sale cuando llueve, como los charcos"
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "Casos que despistan: haz las pruebas, mira al microscopio y explica por qué.",
+            "intro": "Algunas cosas parecen vivas sin estarlo. Haz las cuatro pruebas, mira si tiene células y decide.",
+            "despedida": "¡Detective de la vida! Todos los seres vivos están hechos de células y se alimentan, se relacionan y se reproducen.",
+            "pruebas": [
+              "comer",
+              "reaccionar",
+              "crecer",
+              "celulas"
+            ],
+            "cosas": [
+              {
+                "id": "vivo-semilla",
+                "nombre": "La semilla",
+                "vivo": true,
+                "bien": "¡Muy bien! La semilla parece quieta, pero está viva. Ahora, ¿por qué?",
+                "mal": "Mira el microscopio: la semilla tiene células, y con agua germina y crece. Está viva.",
+                "curiosidad": "Algunas semillas pueden esperar muchos años dormidas antes de germinar.",
+                "resultados": {
+                  "comer": {
+                    "valor": "si",
+                    "frase": "Con agua se hincha y usa el alimento que guarda dentro."
                   },
-                  {
-                    "id": "blanca",
-                    "nombre": "Tiene forma de paraguas y vive en el bosque"
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Al tocarla no hace nada: está dormida."
                   },
-                  {
-                    "id": "esporas",
-                    "nombre": "Nace de esporas, se alimenta y crece"
+                  "crecer": {
+                    "valor": "si",
+                    "frase": "Con agua y calor germina y sale una plantita."
+                  },
+                  "celulas": {
+                    "valor": "si",
+                    "frase": "Está hecha de células."
                   }
-                ],
-                "respuesta": "esporas",
-                "frases": {
-                  "esporas": "¡Eso es! Nace de esporas, toma alimento del suelo y crece. Es un ser vivo.",
-                  "lluvia": "Los charcos también salen con la lluvia y no están vivos. La seta nace, se alimenta y crece.",
-                  "blanca": "La forma no dice si algo está vivo. La seta nace de esporas, se alimenta y crece."
+                },
+                "porque": {
+                  "enunciado": "¿Por qué la semilla es un ser vivo?",
+                  "opciones": [
+                    {
+                      "id": "dura",
+                      "nombre": "Porque se mueve sola cuando sopla el viento"
+                    },
+                    {
+                      "id": "germina",
+                      "nombre": "Porque dentro hay una planta que germina y crece"
+                    },
+                    {
+                      "id": "mano",
+                      "nombre": "Porque se puede comer, como otros alimentos"
+                    }
+                  ],
+                  "respuesta": "germina",
+                  "frases": {
+                    "germina": "¡Exacto! Con agua y calor, la planta que lleva dentro germina y crece.",
+                    "dura": "La mueve el viento, no ella. Está viva porque dentro hay una plantita que germina y crece.",
+                    "mano": "También comemos sal, y no está viva. La semilla lo está porque dentro hay una planta que crecerá."
+                  }
+                }
+              },
+              {
+                "id": "vivo-seta",
+                "nombre": "La seta",
+                "vivo": true,
+                "bien": "¡Sí! La seta es un hongo: está viva. ¿Qué lo demuestra?",
+                "mal": "Mira el microscopio: la seta tiene células, se alimenta y crece. Está viva.",
+                "curiosidad": "Lo que vemos de la seta es solo una parte: bajo tierra tiene muchos hilos finísimos.",
+                "resultados": {
+                  "comer": {
+                    "valor": "si",
+                    "frase": "Absorbe el alimento de la madera y las hojas que se pudren."
+                  },
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Al tocarla no se mueve."
+                  },
+                  "crecer": {
+                    "valor": "si",
+                    "frase": "Crece y suelta esporas de las que salen nuevos hongos."
+                  },
+                  "celulas": {
+                    "valor": "si",
+                    "frase": "Está hecha de células."
+                  }
+                },
+                "porque": {
+                  "enunciado": "¿Qué hace la seta que demuestra que está viva?",
+                  "opciones": [
+                    {
+                      "id": "lluvia",
+                      "nombre": "Sale cuando llueve, como los charcos"
+                    },
+                    {
+                      "id": "blanca",
+                      "nombre": "Tiene forma de paraguas y vive en el bosque"
+                    },
+                    {
+                      "id": "esporas",
+                      "nombre": "Nace de esporas, se alimenta y crece"
+                    }
+                  ],
+                  "respuesta": "esporas",
+                  "frases": {
+                    "esporas": "¡Eso es! Nace de esporas, toma alimento del suelo y crece. Es un ser vivo.",
+                    "lluvia": "Los charcos también salen con la lluvia y no están vivos. La seta nace, se alimenta y crece.",
+                    "blanca": "La forma no dice si algo está vivo. La seta nace de esporas, se alimenta y crece."
+                  }
+                }
+              },
+              {
+                "id": "vivo-fuego",
+                "nombre": "El fuego",
+                "vivo": false,
+                "bien": "¡Bien visto! El fuego parece vivo, pero no lo está. ¿Qué le falta?",
+                "mal": "Mira el microscopio: el fuego no tiene células. Parece que come y crece, pero no está vivo.",
+                "curiosidad": "El fuego necesita aire para arder: por eso se apaga si lo tapas.",
+                "resultados": {
+                  "comer": {
+                    "valor": "parece",
+                    "frase": "Gasta madera y aire, pero no se alimenta: es una reacción química."
+                  },
+                  "reaccionar": {
+                    "valor": "parece",
+                    "frase": "Si soplas, se mueve, pero no siente nada."
+                  },
+                  "crecer": {
+                    "valor": "parece",
+                    "frase": "Se extiende y enciende otros fuegos, pero no nace de un ser vivo."
+                  },
+                  "celulas": {
+                    "valor": "no",
+                    "frase": "No tiene células: son gases calientes que brillan."
+                  }
+                },
+                "porque": {
+                  "enunciado": "¿Qué le falta al fuego para ser un ser vivo?",
+                  "opciones": [
+                    {
+                      "id": "moverse",
+                      "nombre": "Le falta moverse: se queda siempre en el mismo sitio"
+                    },
+                    {
+                      "id": "nutrirse",
+                      "nombre": "No se alimenta ni tiene crías: solo quema lo que encuentra"
+                    },
+                    {
+                      "id": "crecer",
+                      "nombre": "Le falta crecer: siempre tiene el mismo tamaño"
+                    }
+                  ],
+                  "respuesta": "nutrirse",
+                  "frases": {
+                    "nutrirse": "¡Exacto! Quemar no es alimentarse, y el fuego no tiene crías. No está vivo.",
+                    "moverse": "El fuego sí se extiende de un sitio a otro. No está vivo porque no se alimenta ni tiene crías.",
+                    "crecer": "El fuego puede hacerse más grande, pero no crece como un ser vivo: no se alimenta ni tiene crías."
+                  }
+                }
+              },
+              {
+                "id": "vivo-robot",
+                "nombre": "El robot de juguete",
+                "vivo": false,
+                "bien": "¡Eso es! El robot no está vivo. ¿Por qué?",
+                "mal": "Mira el microscopio: el robot no tiene células. Se mueve porque está programado. No está vivo.",
+                "curiosidad": "Los robots hacen lo que alguien ha programado; si se gastan las pilas, se paran.",
+                "resultados": {
+                  "comer": {
+                    "valor": "no",
+                    "frase": "No come: funciona con pilas."
+                  },
+                  "reaccionar": {
+                    "valor": "parece",
+                    "frase": "Se mueve y suena al tocarlo, pero porque está programado."
+                  },
+                  "crecer": {
+                    "valor": "no",
+                    "frase": "No crece ni tiene crías: lo fabrican en una fábrica."
+                  },
+                  "celulas": {
+                    "valor": "no",
+                    "frase": "No tiene células: es plástico, metal y cables."
+                  }
+                },
+                "porque": {
+                  "enunciado": "El robot se mueve y hace ruido. ¿Por qué no está vivo?",
+                  "opciones": [
+                    {
+                      "id": "colores",
+                      "nombre": "Porque está hecho de metal y de plástico duro"
+                    },
+                    {
+                      "id": "pequeno",
+                      "nombre": "Porque solo se mueve cuando alguien lo enciende"
+                    },
+                    {
+                      "id": "pilas",
+                      "nombre": "Funciona con pilas: no nace, no crece ni tiene crías"
+                    }
+                  ],
+                  "respuesta": "pilas",
+                  "frases": {
+                    "pilas": "¡Eso es! Moverse no basta: los seres vivos nacen, crecen y tienen crías.",
+                    "colores": "Lo importante no es el material: no está vivo porque no nace, no crece ni tiene crías.",
+                    "pequeno": "Aunque se moviera solo, seguiría sin estar vivo: no nace, no se alimenta, no crece ni tiene crías."
+                  }
+                }
+              },
+              {
+                "id": "vivo-musgo",
+                "nombre": "El musgo",
+                "vivo": true,
+                "bien": "¡Muy bien! El musgo es una planta pequeña. ¿Qué demuestra que está vivo?",
+                "mal": "Mira el microscopio: el musgo tiene células, se alimenta y crece. Está vivo.",
+                "curiosidad": "El musgo aguanta muy seco durante semanas y vuelve a ponerse verde cuando llueve.",
+                "resultados": {
+                  "comer": {
+                    "valor": "si",
+                    "frase": "Absorbe agua y fabrica su alimento con la luz."
+                  },
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Al tocarlo no se mueve."
+                  },
+                  "crecer": {
+                    "valor": "si",
+                    "frase": "Crece y suelta esporas."
+                  },
+                  "celulas": {
+                    "valor": "si",
+                    "frase": "Está hecho de células verdes."
+                  }
+                },
+                "porque": {
+                  "enunciado": "¿Qué hace el musgo que demuestra que está vivo?",
+                  "opciones": [
+                    {
+                      "id": "suave",
+                      "nombre": "Es verde, como las hojas de los árboles"
+                    },
+                    {
+                      "id": "piedra",
+                      "nombre": "Está húmedo y blando cuando lo tocas"
+                    },
+                    {
+                      "id": "agua",
+                      "nombre": "Toma agua, crece y forma nuevos musgos"
+                    }
+                  ],
+                  "respuesta": "agua",
+                  "frases": {
+                    "agua": "¡Exacto! Toma agua, crece y se reproduce. Es un ser vivo.",
+                    "suave": "Hay cosas verdes que no están vivas. El musgo toma agua, crece y forma nuevos musgos.",
+                    "piedra": "Una esponja también es húmeda y blanda. El musgo está vivo porque toma agua, crece y se reproduce."
+                  }
+                }
+              },
+              {
+                "id": "vivo-cristal",
+                "nombre": "El cristal de sal",
+                "vivo": false,
+                "bien": "¡Bien pensado! El cristal crece, pero no está vivo. ¿Por qué?",
+                "mal": "Mira el microscopio: el cristal de sal no tiene células. Crece porque se le pegan más granitos. No está vivo.",
+                "curiosidad": "Si dejas agua con mucha sal en un plato al sol, aparecen cristales en forma de cubo.",
+                "resultados": {
+                  "comer": {
+                    "valor": "no",
+                    "frase": "No come ni bebe."
+                  },
+                  "reaccionar": {
+                    "valor": "no",
+                    "frase": "Al tocarlo no hace nada."
+                  },
+                  "crecer": {
+                    "valor": "parece",
+                    "frase": "En agua salada se hace más grande, pero solo se le pegan más granitos de sal."
+                  },
+                  "celulas": {
+                    "valor": "no",
+                    "frase": "No tiene células: es un mineral."
+                  }
+                },
+                "porque": {
+                  "enunciado": "El cristal de sal se hace más grande en el agua. ¿Por qué no está vivo?",
+                  "opciones": [
+                    {
+                      "id": "color",
+                      "nombre": "Porque no tiene boca ni ningún sitio por donde comer"
+                    },
+                    {
+                      "id": "sal",
+                      "nombre": "Crece porque se le pega más sal: no se alimenta ni se reproduce"
+                    },
+                    {
+                      "id": "quieto",
+                      "nombre": "Porque se queda siempre quieto en el fondo del vaso"
+                    }
+                  ],
+                  "respuesta": "sal",
+                  "frases": {
+                    "sal": "¡Exacto! Se le pega sal por fuera, pero no se alimenta ni tiene cristales hijos.",
+                    "color": "Las plantas tampoco tienen boca y están vivas. El cristal crece solo porque se le pega más sal.",
+                    "quieto": "Los árboles tampoco cambian de sitio y están vivos. El cristal no se alimenta ni se reproduce."
+                  }
                 }
               }
-            },
-            {
-              "id": "vivo-fuego",
-              "nombre": "El fuego",
-              "pregunta": "¿El fuego está vivo?",
-              "respuesta": "no-vivo",
-              "pista": "El fuego se mueve y crece, pero no nace ni se alimenta. ¿Está vivo?",
-              "curiosidad": "El fuego necesita aire para arder: por eso se apaga si lo tapas.",
-              "frases": {
-                "no-vivo": "¡Muy bien! El fuego se mueve y crece, pero no es un ser vivo. ¿Qué le falta?",
-                "vivo": "El fuego se mueve y se hace más grande, pero no se alimenta ni tiene crías."
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "Mira cada muestra al microscopio y clasifícala en uno de los cinco reinos, o descubre que no está viva.",
+            "intro": "Mira la muestra al microscopio y observa cómo se alimenta. Con esas pistas, elige su reino.",
+            "despedida": "¡Ya clasificas como un científico! Células, núcleo, cloroplastos y forma de alimentarse separan los cinco reinos.",
+            "reinos": [
+              {
+                "id": "animales",
+                "nombre": "Animales"
               },
-              "adaptacion": {
-                "enunciado": "¿Qué le falta al fuego para ser un ser vivo?",
-                "opciones": [
-                  {
-                    "id": "moverse",
-                    "nombre": "Le falta moverse: se queda siempre en el mismo sitio"
-                  },
-                  {
-                    "id": "nutrirse",
-                    "nombre": "No se alimenta ni tiene crías: solo quema lo que encuentra"
-                  },
-                  {
-                    "id": "crecer",
-                    "nombre": "Le falta crecer: siempre tiene el mismo tamaño"
-                  }
-                ],
-                "respuesta": "nutrirse",
-                "frases": {
-                  "nutrirse": "¡Exacto! Quemar no es alimentarse, y el fuego no tiene crías. No está vivo.",
-                  "moverse": "El fuego sí se extiende de un sitio a otro. No está vivo porque no se alimenta ni tiene crías.",
-                  "crecer": "El fuego puede hacerse más grande, pero no crece como un ser vivo: no se alimenta ni tiene crías."
-                }
-              }
-            },
-            {
-              "id": "vivo-robot",
-              "nombre": "El robot de juguete",
-              "pregunta": "¿El robot de juguete está vivo?",
-              "respuesta": "no-vivo",
-              "pista": "Se mueve y hace ruido, pero funciona con pilas.",
-              "curiosidad": "Los robots hacen lo que alguien ha programado; si se gastan las pilas, se paran.",
-              "frases": {
-                "no-vivo": "¡Bien! El robot se mueve, pero no está vivo. ¿Por qué?",
-                "vivo": "El robot se mueve gracias a las pilas. No nace, no crece ni tiene crías."
+              {
+                "id": "plantas",
+                "nombre": "Plantas"
               },
-              "adaptacion": {
-                "enunciado": "El robot se mueve y hace ruido. ¿Por qué no está vivo?",
-                "opciones": [
-                  {
-                    "id": "colores",
-                    "nombre": "Porque está hecho de metal y de plástico duro"
-                  },
-                  {
-                    "id": "pequeno",
-                    "nombre": "Porque solo se mueve cuando alguien lo enciende"
-                  },
-                  {
-                    "id": "pilas",
-                    "nombre": "Funciona con pilas: no nace, no crece ni tiene crías"
-                  }
-                ],
-                "respuesta": "pilas",
-                "frases": {
-                  "pilas": "¡Eso es! Moverse no basta: los seres vivos nacen, crecen y tienen crías.",
-                  "colores": "Lo importante no es el material: no está vivo porque no nace, no crece ni tiene crías.",
-                  "pequeno": "Aunque se moviera solo, seguiría sin estar vivo: no nace, no se alimenta, no crece ni tiene crías."
-                }
-              }
-            },
-            {
-              "id": "vivo-musgo",
-              "nombre": "El musgo",
-              "pregunta": "¿El musgo está vivo?",
-              "respuesta": "vivo",
-              "pista": "Es una alfombra verde y blandita que toma agua y crece sobre las piedras.",
-              "curiosidad": "El musgo aguanta muy seco durante semanas y vuelve a ponerse verde cuando llueve.",
-              "frases": {
-                "vivo": "¡Muy bien! El musgo es una planta pequeña. ¿Qué demuestra que está vivo?",
-                "no-vivo": "Parece una alfombra, pero el musgo es una planta: toma agua y crece."
+              {
+                "id": "hongos",
+                "nombre": "Hongos"
               },
-              "adaptacion": {
-                "enunciado": "¿Qué hace el musgo que demuestra que está vivo?",
-                "opciones": [
-                  {
-                    "id": "suave",
-                    "nombre": "Es verde, como las hojas de los árboles"
-                  },
-                  {
-                    "id": "piedra",
-                    "nombre": "Está húmedo y blando cuando lo tocas"
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Toma agua, crece y forma nuevos musgos"
-                  }
-                ],
-                "respuesta": "agua",
-                "frases": {
-                  "agua": "¡Exacto! Toma agua, crece y se reproduce. Es un ser vivo.",
-                  "suave": "Hay cosas verdes que no están vivas. El musgo toma agua, crece y forma nuevos musgos.",
-                  "piedra": "Una esponja también es húmeda y blanda. El musgo está vivo porque toma agua, crece y se reproduce."
-                }
-              }
-            },
-            {
-              "id": "vivo-cristal",
-              "nombre": "El cristal de sal",
-              "pregunta": "¿El cristal de sal está vivo?",
-              "respuesta": "no-vivo",
-              "pista": "En agua muy salada, el cristal se hace más grande, pero no come.",
-              "curiosidad": "Si dejas agua con mucha sal en un plato al sol, aparecen cristales en forma de cubo.",
-              "frases": {
-                "no-vivo": "¡Bien! El cristal se hace grande, pero no está vivo. ¿Por qué?",
-                "vivo": "El cristal se hace más grande porque se le pega sal, no porque se alimente."
+              {
+                "id": "protoctistas",
+                "nombre": "Protoctistas"
               },
-              "adaptacion": {
-                "enunciado": "El cristal de sal se hace más grande en el agua. ¿Por qué no está vivo?",
-                "opciones": [
-                  {
-                    "id": "color",
-                    "nombre": "Porque no tiene boca ni ningún sitio por donde comer"
-                  },
-                  {
-                    "id": "sal",
-                    "nombre": "Crece porque se le pega más sal: no se alimenta ni se reproduce"
-                  },
-                  {
-                    "id": "quieto",
-                    "nombre": "Porque se queda siempre quieto en el fondo del vaso"
-                  }
-                ],
-                "respuesta": "sal",
-                "frases": {
-                  "sal": "¡Exacto! Se le pega sal por fuera, pero no se alimenta ni tiene cristales hijos.",
-                  "color": "Las plantas tampoco tienen boca y están vivas. El cristal crece solo porque se le pega más sal.",
-                  "quieto": "Los árboles tampoco cambian de sitio y están vivos. El cristal no se alimenta ni se reproduce."
-                }
+              {
+                "id": "bacterias",
+                "nombre": "Bacterias"
+              },
+              {
+                "id": "no-vivo",
+                "nombre": "No es un ser vivo"
               }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Coloca cada ser vivo en su reino: animales, plantas, hongos o seres muy pequeños.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "reino-animal",
-              "nombre": "Animales"
-            },
-            {
-              "id": "reino-plantas",
-              "nombre": "Plantas"
-            },
-            {
-              "id": "reino-hongos",
-              "nombre": "Hongos"
-            },
-            {
-              "id": "reino-diminutos",
-              "nombre": "Seres muy pequeños"
-            }
-          ],
-          "retos": [
-            {
-              "id": "vivo-coral",
-              "nombre": "El coral",
-              "pregunta": "¿En qué reino va el coral?",
-              "respuesta": "reino-animal",
-              "pista": "Parece una roca o una planta, pero son animalitos que atrapan comida con tentáculos.",
-              "curiosidad": "Los arrecifes de coral los construyen millones de animalitos durante cientos de años.",
-              "frases": {
-                "reino-animal": "¡Muy bien! El coral está formado por animales diminutos que comen con tentáculos.",
-                "reino-plantas": "No fabrica su alimento con la luz: atrapa comida con sus tentáculos. Es un animal.",
-                "reino-hongos": "No toma su alimento de restos como los hongos: lo atrapa con tentáculos. Es un animal.",
-                "reino-diminutos": "Cada animalito es pequeño, pero tiene tentáculos y boca. Es un animal."
+            ],
+            "muestras": [
+              {
+                "id": "vivo-helecho",
+                "nombre": "El helecho",
+                "celulas": "muchas",
+                "nucleo": true,
+                "cloroplastos": true,
+                "alimento": "fabrica",
+                "reino": "plantas",
+                "bien": "¡Exacto! Muchas células con cloroplastos que fabrican su alimento con la luz: es una planta.",
+                "mal": "Tiene muchas células con núcleo y cloroplastos, y fabrica su alimento con la luz. Así son las plantas.",
+                "curiosidad": "Los helechos ya existían en la Tierra antes que los dinosaurios."
+              },
+              {
+                "id": "vivo-champinon",
+                "nombre": "El champiñón",
+                "celulas": "muchas",
+                "nucleo": true,
+                "cloroplastos": false,
+                "alimento": "absorbe",
+                "reino": "hongos",
+                "bien": "¡Muy bien! Sin cloroplastos y absorbiendo su alimento de los restos: es un hongo.",
+                "mal": "No tiene cloroplastos y absorbe su alimento de los restos que se pudren. Así se alimentan los hongos.",
+                "curiosidad": "Los champiñones se cultivan en cuevas y naves oscuras porque no necesitan luz."
+              },
+              {
+                "id": "vivo-levadura",
+                "nombre": "La levadura del pan",
+                "celulas": "una",
+                "nucleo": true,
+                "cloroplastos": false,
+                "alimento": "absorbe",
+                "reino": "hongos",
+                "bien": "¡Bien pensado! Es una sola célula, pero absorbe su alimento como los hongos: es un hongo.",
+                "mal": "Es una sola célula, pero absorbe el azúcar de la masa como los hongos. La levadura es un hongo.",
+                "curiosidad": "La levadura suelta burbujas de gas dentro de la masa: por eso el pan sale esponjoso."
+              },
+              {
+                "id": "vivo-bacteria",
+                "nombre": "Los microbios del yogur",
+                "celulas": "una",
+                "nucleo": false,
+                "cloroplastos": false,
+                "alimento": "absorbe",
+                "reino": "bacterias",
+                "bien": "¡Eso es! Una célula diminuta sin núcleo: es una bacteria.",
+                "mal": "Fíjate en el microscopio: su célula no tiene núcleo. Las únicas células sin núcleo son las bacterias.",
+                "curiosidad": "Las bacterias del yogur convierten la leche en yogur y ayudan a nuestra digestión."
+              },
+              {
+                "id": "vivo-paramecio",
+                "nombre": "El paramecio",
+                "celulas": "una",
+                "nucleo": true,
+                "cloroplastos": false,
+                "alimento": "come",
+                "reino": "protoctistas",
+                "bien": "¡Muy bien! Una sola célula con núcleo que caza su alimento en el agua: es un protoctista.",
+                "mal": "Es una sola célula con núcleo que vive en el agua y atrapa su alimento. Así son los protozoos, del reino de los protoctistas.",
+                "curiosidad": "En una sola gota de agua de charca pueden nadar cientos de paramecios."
+              },
+              {
+                "id": "vivo-alga",
+                "nombre": "El alga verde del charco",
+                "celulas": "una",
+                "nucleo": true,
+                "cloroplastos": true,
+                "alimento": "fabrica",
+                "reino": "protoctistas",
+                "bien": "¡Exacto! Una sola célula con cloroplasto que vive en el agua: es un alga, del reino de los protoctistas.",
+                "mal": "Fabrica su alimento como las plantas, pero es una sola célula. Las algas así están en el reino de los protoctistas.",
+                "curiosidad": "Algunas algas de una sola célula nadan moviendo dos pelillos llamados flagelos."
+              },
+              {
+                "id": "vivo-mariquita",
+                "nombre": "La mariquita",
+                "celulas": "muchas",
+                "nucleo": true,
+                "cloroplastos": false,
+                "alimento": "come",
+                "reino": "animales",
+                "bien": "¡Sí! Muchas células sin cloroplastos y se come a otros seres vivos: es un animal.",
+                "mal": "Tiene muchas células, no tiene cloroplastos y se come a otros seres vivos. Así son los animales.",
+                "curiosidad": "Las mariquitas ayudan en el huerto porque se comen los pulgones de las plantas."
+              },
+              {
+                "id": "vivo-cristal",
+                "nombre": "El cristal de sal",
+                "celulas": "ninguna",
+                "nucleo": false,
+                "cloroplastos": false,
+                "alimento": "",
+                "reino": "no-vivo",
+                "bien": "¡Bien visto! Al microscopio no hay ninguna célula: no es un ser vivo.",
+                "mal": "Al microscopio no hay células, solo cubitos de sal. Sin células no hay ser vivo.",
+                "curiosidad": "Si dejas agua con mucha sal en un plato al sol, aparecen cristales en forma de cubo."
               }
-            },
-            {
-              "id": "vivo-helecho",
-              "nombre": "El helecho",
-              "pregunta": "¿En qué reino va el helecho?",
-              "respuesta": "reino-plantas",
-              "pista": "No tiene flores, pero es verde y fabrica su alimento con la luz.",
-              "curiosidad": "Los helechos ya existían en la Tierra antes que los dinosaurios.",
-              "frases": {
-                "reino-plantas": "¡Exacto! El helecho no tiene flores, pero es una planta verde que fabrica su alimento.",
-                "reino-animal": "El helecho no se desplaza ni come otros seres: fabrica su alimento con la luz.",
-                "reino-hongos": "Los hongos no son verdes. El helecho usa la luz para fabricar su alimento: es una planta.",
-                "reino-diminutos": "El helecho se ve a simple vista y tiene hojas grandes. Es una planta."
-              }
-            },
-            {
-              "id": "vivo-champinon",
-              "nombre": "El champiñón",
-              "pregunta": "¿En qué reino va el champiñón?",
-              "respuesta": "reino-hongos",
-              "pista": "No es verde y no fabrica su alimento con la luz: lo toma de restos del suelo.",
-              "curiosidad": "Los champiñones se cultivan en cuevas y naves oscuras porque no necesitan luz.",
-              "frases": {
-                "reino-hongos": "¡Muy bien! El champiñón es un hongo: toma su alimento de restos del suelo.",
-                "reino-plantas": "No es verde ni usa la luz para fabricar su alimento. Es un hongo.",
-                "reino-animal": "No se mueve ni tiene boca: absorbe el alimento del suelo. Es un hongo.",
-                "reino-diminutos": "El champiñón se ve sin microscopio. Es un hongo, como las setas."
-              }
-            },
-            {
-              "id": "vivo-levadura",
-              "nombre": "La levadura del pan",
-              "pregunta": "¿En qué reino va la levadura?",
-              "respuesta": "reino-hongos",
-              "pista": "Es tan pequeña que no se ve, pero pertenece al mismo reino que las setas.",
-              "curiosidad": "La levadura suelta burbujas de gas dentro de la masa: por eso el pan sale esponjoso.",
-              "frases": {
-                "reino-hongos": "¡Genial! La levadura es un hongo diminuto, pariente de las setas.",
-                "reino-diminutos": "Es muy pequeña, pero la levadura es un hongo, del mismo reino que las setas.",
-                "reino-plantas": "La levadura no es verde ni usa la luz. Es un hongo.",
-                "reino-animal": "La levadura no se mueve ni tiene boca. Es un hongo diminuto."
-              }
-            },
-            {
-              "id": "vivo-bacteria",
-              "nombre": "La bacteria del yogur",
-              "pregunta": "¿En qué reino va la bacteria del yogur?",
-              "respuesta": "reino-diminutos",
-              "pista": "Es un ser de una sola célula que solo se ve con microscopio.",
-              "curiosidad": "Las bacterias del yogur convierten la leche en yogur y ayudan a nuestra digestión.",
-              "frases": {
-                "reino-diminutos": "¡Exacto! La bacteria es un ser vivo de una sola célula: solo se ve al microscopio.",
-                "reino-hongos": "Los hongos tienen células más grandes y complejas. La bacteria es un ser muy pequeño.",
-                "reino-plantas": "La bacteria no tiene hojas ni raíces: es una sola célula diminuta.",
-                "reino-animal": "La bacteria no es un animal: es una sola célula que solo se ve al microscopio."
-              }
-            },
-            {
-              "id": "vivo-paramecio",
-              "nombre": "El paramecio",
-              "pregunta": "¿En qué reino va el paramecio?",
-              "respuesta": "reino-diminutos",
-              "pista": "Vive en una gota de agua de charca y nada moviendo unos pelitos muy finos.",
-              "curiosidad": "En una sola gota de agua de charca pueden nadar cientos de paramecios.",
-              "frases": {
-                "reino-diminutos": "¡Muy bien! El paramecio es un ser de una sola célula que vive en el agua.",
-                "reino-animal": "Nada y come, pero es una sola célula: va con los seres muy pequeños.",
-                "reino-plantas": "No es verde ni fabrica su alimento con la luz. Es un ser muy pequeño.",
-                "reino-hongos": "No toma alimento de restos como los hongos: nada y caza en el agua."
-              }
-            }
-          ]
-        }
-      ]
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "plato",

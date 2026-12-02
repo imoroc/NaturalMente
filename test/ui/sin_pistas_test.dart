@@ -185,7 +185,8 @@ class _Foto {
 const _navegacion = [
   'nivel-', 'continuar-paso', 'comprobar', 'avanzar', 'oscuras-probar',
   'carrera-ya', 'pieza-', 'corredor-', 'animal-', 'objeto-', 'ingrediente-',
-  'masticar', 'abrir', 'fin-', 'eco-pieza-', 'eco-restaurar',
+  'masticar', 'abrir', 'fin-', 'eco-pieza-', 'eco-restaurar', 'prueba-',
+  'observar-',
 ];
 
 /// Familias de claves en las que el grupo de opciones se distingue por los dos

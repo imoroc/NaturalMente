@@ -88,6 +88,16 @@ Hoy el claro y los recursos se pintan con código y con iconos.
 - **Seres de la red**: hierba verde y hierba pálida, bellotas de encina, hojas caídas. Los animales ya existen.
 - **Sucesos** (para la tarjeta de cada uno): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro.
 
-## 6. Portadas de juegos recientes (4)
+## 6. ¿Vivo o no vivo?
+
+Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, salvo una:
+
+| id | Qué dibujar |
+| --- | --- |
+| `vivo-alga` | Un alga verde de una sola célula, ovalada, con un núcleo y dos flagelos para nadar, en una gota de agua. |
+
+Las vistas al microscopio se dibujan con código a partir de lo que se observa (células, núcleo, cloroplastos), así que no necesitan ilustración.
+
+## 7. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Linterna y microscopio, La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

@@ -147,10 +147,11 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### ¿Vivo o no vivo?
 - **Prioridad**: MVP.
-- **Estado**: implementado (`vivo`, tipo `lugar`) en La reserva, con el motor de «Cada uno a su hogar». Fácil, seis cosas del entorno (gato, piedra, árbol, agua, nube, mariquita); Medio, seis casos que despistan (semilla, seta, fuego, robot de juguete, musgo, cristal de sal) con la pregunta «¿por qué?»; Difícil, seis seres vivos en su reino (coral, helecho, champiñón, levadura, bacteria del yogur, paramecio). Dibujos en `lib/ui/dibujos_vivo.dart`. Cromos por nivel: Los seres vivos, Las funciones vitales y Los reinos de la vida. No cuenta para la medalla.
-- **Mecánica**: separar lo vivo de lo que no lo está (piedra, seta, árbol, agua, gato, nube).
-- **Niveles**: Fácil, ejemplos claros. Medio, casos que despistan (semilla, seta, fuego). Difícil, colocar los seres vivos en su reino: animales, plantas, hongos y seres muy pequeños.
-- **Si no acierta**: «El fuego se mueve y crece, pero no nace ni se alimenta. ¿Está vivo?».
+- **Estado**: implementado (`vivo`, tipo `vivo`) en La reserva como un detective de la vida. Modelo en `lib/modelo/vivo.dart`, reglas sin widgets en `lib/reglas/vivo.dart`, pantalla en `lib/ui/vivo.dart` y dibujos en `lib/ui/dibujos_vivo.dart`. Cromos por nivel: Los seres vivos, Las funciones vitales y Los reinos de la vida. No cuenta para la medalla.
+- **Fácil (1º-2º)**: seis cosas del entorno (gato, piedra, árbol, agua, nube, mariquita). A cada una se le hacen tres pruebas, una por función vital: darle comida o agua (¿se alimenta?), tocarla (¿reacciona?) y esperar unos días (¿crece o tiene crías?). Cada prueba enseña lo que pasa con ✓, ✗ o «parece»; hacerla no es una respuesta. Con las tres hechas se decide «Está vivo» o «No está vivo».
+- **Medio (3º-4º)**: seis casos que despistan (semilla, seta, fuego, robot, musgo, cristal de sal). Se añade la cuarta prueba, mirar al microscopio: todos los seres vivos están hechos de células. El fuego, el robot o el cristal «parecen» comer, reaccionar o crecer, pero no tienen células. Tras decidir, la pregunta «¿por qué?».
+- **Difícil (5º-6º)**: ocho muestras (helecho, champiñón, levadura, microbios del yogur, paramecio, alga verde del charco, mariquita, cristal de sal) y seis opciones: los cinco reinos (animales, plantas, hongos, protoctistas, bacterias) y «No es un ser vivo». Antes de clasificar se mira al microscopio (células, núcleo y cloroplastos) y se observa cómo se alimenta. Una prueba comprueba que cada muestra sigue la clave: sin células, no vivo; sin núcleo, bacteria; absorbe su alimento, hongo; una célula, protoctista; con cloroplastos, planta; si no, animal.
+- **Si no acierta**: Natu explica con las pruebas por qué está o no está vivo, o qué observación decide el reino («Es una sola célula, pero absorbe el azúcar como los hongos: la levadura es un hongo»).
 
 ### Monta el ecosistema
 - **Prioridad**: MVP.

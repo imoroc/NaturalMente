@@ -38,7 +38,11 @@ class _RescatePageState extends State<RescatePage>
   bool _guardando = false;
   bool _guardado = false;
   int _vuelta = 0;
-  final Map<String, List<Opcion>> _opciones = {};
+  final Map<String, List<Medida>> _medidas = {};
+
+  /// Medida tocada en la bandeja, a la espera de tocar su amenaza en el mapa.
+  /// Elegirla no es todavía una respuesta.
+  String? _medidaElegida;
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -49,28 +53,23 @@ class _RescatePageState extends State<RescatePage>
 
   void _empezar(NivelRescate nivel) {
     ocultarAcierto();
-    final opciones = <String, List<Opcion>>{};
-    for (final especie in nivel.especies) {
-      for (final (paso, pregunta) in [
-        ('amenaza', especie.amenaza),
-        ('ayuda', especie.ayuda),
-      ]) {
-        opciones['${especie.id}-$paso'] =
-            BarajadorOpciones.barajarConRespuesta<Opcion>(
-              clave: 'rescate-${especie.id}-$paso',
-              opciones: pregunta.opciones,
-              idDe: (o) => o.id,
-              respuestaCorrecta: pregunta.respuesta,
-            );
-      }
-    }
+    final medidas = <String, List<Medida>>{
+      for (final especie in nivel.especies)
+        especie.id: BarajadorOpciones.barajarConRespuesta<Medida>(
+          clave: 'rescate-${especie.id}',
+          opciones: especie.medidas,
+          idDe: (m) => m.id,
+          respuestaCorrecta: especie.amenazas.first.medida,
+        ),
+    };
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _vuelta += 1;
       _partida = PartidaRescate(nivel: nivel);
-      _opciones
+      _medidas
         ..clear()
-        ..addAll(opciones);
+        ..addAll(medidas);
+      _medidaElegida = null;
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -116,7 +115,10 @@ class _RescatePageState extends State<RescatePage>
     final estabaCompleta = partida.completa;
     if (estabaCompleta || !iniciarPasoEvaluado()) return;
     final anterior = partida.resultado;
-    setState(() => accion(partida));
+    setState(() {
+      accion(partida);
+      _medidaElegida = null;
+    });
     final resultado = partida.resultado;
     if (resultado == null || identical(resultado, anterior)) {
       terminarIntentoConPista();
@@ -127,10 +129,13 @@ class _RescatePageState extends State<RescatePage>
       mostrarAcierto(finalDeNivel: true);
       _guardarSiCompleta();
     } else if (resultado.acierto) {
+      // Dentro de una especie el mapa se queda quieto; al pasar a la
+      // siguiente especie el tablero cambia con su transición.
       confirmarPaso(
         alContinuar: partida.siguiente,
-        esperarContinuar: partida.nivel.esEspecies,
-        conservarTablero: partida.nivel.esEscena,
+        conservarTablero:
+            partida.nivel.esEscena ||
+            (partida.nivel.esEspecies && !partida.especieTerminada),
       );
     } else {
       terminarIntentoConPista();
@@ -508,7 +513,7 @@ class _RescatePageState extends State<RescatePage>
         const SizedBox(height: 12),
         if (nivel.esEscena) ..._escena(partida, ancho),
         if (nivel.esContenedores) ..._contenedores(partida, ancho),
-        if (nivel.esEspecies) ..._especies(partida),
+        if (nivel.esEspecies) ..._especies(partida, ancho),
         const SizedBox(height: 12),
         AnuncioPaso(
           anunciar: true,
@@ -764,84 +769,423 @@ class _RescatePageState extends State<RescatePage>
     );
   }
 
-  // --- Difícil: especies amenazadas ---
+  // --- Difícil: guardas de la reserva ---
 
-  List<Widget> _especies(PartidaRescate partida) {
+  List<Widget> _especies(PartidaRescate partida, double ancho) {
     final nivel = partida.nivel;
     final especie = partida.especieActual;
-    if (especie == null) {
-      return [
-        Texto(
-          'Especies ayudadas: ${nivel.especies.length} de ${nivel.especies.length}',
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ];
-    }
-    final paso = partida.preguntaAyuda ? 'ayuda' : 'amenaza';
-    final pregunta = partida.preguntaAyuda ? especie.ayuda : especie.amenaza;
-    final opciones = _opciones['${especie.id}-$paso'] ?? pregunta.opciones;
+    final aSalvo = Texto(
+      'Especies a salvo: ${partida.especiesAyudadas} de ${nivel.especies.length}',
+      style: const TextStyle(fontWeight: FontWeight.w800),
+    );
+    if (especie == null) return [aSalvo];
+    final total = especie.amenazas.length;
+    final alto = math.min(ancho * .7, 400.0);
+    final tamano = math.max(46.0, math.min(60.0, ancho / 7.5));
     return [
-      Texto(
-        'Especies ayudadas: ${partida.especiesAyudadas} de ${nivel.especies.length}',
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ),
+      aSalvo,
       const SizedBox(height: 10),
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.coloresNaturales.superficie(const Color(0xFFF0FDF4)),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: context.coloresNaturales.borde(const Color(0xFF4ADE80)),
-            width: 2.5,
-          ),
-        ),
-        child: Row(
-          children: [
-            DibujoNuevoJuego(id: especie.dibujo, tamano: 92),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Texto(
-                    especie.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 4),
-                  Texto(especie.presentacion),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+      _tarjetaEspecie(partida, especie),
       const SizedBox(height: 12),
       Texto(
-        partida.preguntaAyuda ? 'Qué la ayuda' : 'Qué la amenaza',
+        partida.actuando
+            ? '2 · Lleva cada medida a la amenaza que soluciona'
+            : '1 · Busca en el mapa lo que pone en peligro a esta especie',
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 12.5,
           fontWeight: FontWeight.w900,
-          letterSpacing: .6,
-          color: context.coloresNaturales.contenido(Color(0xFFB45309)),
+          letterSpacing: .3,
+          color: context.coloresNaturales.contenido(const Color(0xFFB45309)),
         ),
       ),
-      const SizedBox(height: 4),
+      const SizedBox(height: 2),
       Texto(
-        pregunta.enunciado,
-        key: Key('pregunta-${especie.id}-$paso'),
-        style: Theme.of(context).textTheme.titleLarge,
+        partida.actuando
+            ? 'Amenazas resueltas: ${partida.amenazasResueltas} de $total'
+            : 'Amenazas encontradas: ${partida.amenazasEncontradas} de $total',
+        style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 8),
-      for (final opcion in opciones) ...[
-        FilledButton.tonal(
-          key: Key('respuesta-${especie.id}-${opcion.id}'),
-          style: EstilosJuego.respuesta,
-          onPressed: () => _cambiar((p) => p.responder(opcion.id)),
-          child: Texto(opcion.nombre),
+      ClipRRect(
+        key: ValueKey('mapa-${especie.id}'),
+        borderRadius: BorderRadius.circular(22),
+        child: SizedBox(
+          height: alto,
+          child: Stack(
+            children: [
+              Positioned.fill(child: MapaHabitatReserva(habitat: especie.habitat)),
+              for (final elemento in especie.elementos)
+                Positioned(
+                  left: elemento.x * (ancho - tamano * 1.6),
+                  top: elemento.y * (alto - tamano * 1.5),
+                  width: tamano * 1.6,
+                  child: _elementoMapa(partida, especie, elemento, tamano),
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (partida.actuando) ...[
+        const SizedBox(height: 12),
+        Texto(
+          'Arrastra una medida hasta su amenaza, o tócala y toca la amenaza.',
+          style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final medida in _medidas[especie.id] ?? especie.medidas)
+              if (partida.medidasDisponibles.contains(medida))
+                _tarjetaMedida(medida, ancho),
+          ],
+        ),
       ],
     ];
   }
+
+  Widget _tarjetaEspecie(PartidaRescate partida, Especie especie) {
+    final total = especie.amenazas.length;
+    // La población empieza baja y se recupera con cada amenaza resuelta.
+    final vivos = 1 + (4 * partida.amenazasResueltas / total).round();
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.coloresNaturales.superficie(const Color(0xFFF0FDF4)),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: context.coloresNaturales.borde(const Color(0xFF4ADE80)),
+          width: 2.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              DibujoNuevoJuego(id: especie.dibujo, tamano: 80),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Texto(
+                      especie.nombre,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 4),
+                    Texto(especie.presentacion),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            label: context.traducir('Población'),
+            value: '$vivos / 5',
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Texto(
+                  'Población',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: context.coloresNaturales.contenido(
+                      const Color(0xFF166534),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                for (var i = 0; i < 5; i++)
+                  AnimatedOpacity(
+                    opacity: i < vivos ? 1 : .2,
+                    duration: Duration(
+                      milliseconds: MediaQuery.disableAnimationsOf(context)
+                          ? 0
+                          : 450,
+                    ),
+                    child: DibujoNuevoJuego(id: especie.dibujo, tamano: 26),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _elementoMapa(
+    PartidaRescate partida,
+    Especie especie,
+    ElementoMapa elemento,
+    double tamano,
+  ) {
+    final detectada = partida.detectada(elemento.id);
+    final resuelta = partida.resuelta(elemento.id);
+    final actuando = partida.actuando;
+    final fallo =
+        partida.resultado?.acierto == false &&
+        partida.ultimaEleccion == elemento.id;
+    // En el paso 2 solo se puede actuar sobre las amenazas sin resolver.
+    final destino = actuando && detectada && !resuelta;
+    final apagado = actuando && !destino && !resuelta;
+    final elegida = _medidaElegida;
+    final medida = resuelta
+        ? especie.medidas.firstWhere((m) => m.id == elemento.medida)
+        : null;
+
+    void tocar() {
+      if (!actuando) {
+        if (!detectada) _cambiar((p) => p.inspeccionar(elemento.id));
+        return;
+      }
+      if (!destino) return;
+      if (elegida == null) {
+        context.sonidoPista();
+        return;
+      }
+      _cambiar((p) => p.aplicar(elegida, elemento.id));
+    }
+
+    final color = resuelta
+        ? EstilosJuego.acierto
+        : detectada
+        ? const Color(0xFFEA580C)
+        : const Color(0xFF8D6E63);
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (_) => destino,
+      onAcceptWithDetails: (detalles) =>
+          _cambiar((p) => p.aplicar(detalles.data, elemento.id)),
+      builder: (context, candidatos, _) {
+        final encima = candidatos.isNotEmpty;
+        return AnimatedOpacity(
+          opacity: apagado ? .45 : 1,
+          duration: const Duration(milliseconds: 250),
+          child: Semantics(
+            button: true,
+            label: context.traducir(
+              resuelta && medida != null ? medida.nombre : elemento.nombre,
+            ),
+            child: GestureDetector(
+              key: Key('mapa-${elemento.id}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: tocar,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        width: tamano,
+                        height: tamano,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: context.coloresNaturales.superficie(
+                            resuelta
+                                ? const Color(0xFFDCFCE7)
+                                : detectada
+                                ? const Color(0xFFFFEDD5)
+                                : Colors.white,
+                          ),
+                          border: Border.all(
+                            color: context.coloresNaturales.borde(
+                              fallo ? EstilosJuego.fallo : color,
+                            ),
+                            width: encima || (destino && elegida != null)
+                                ? 4.5
+                                : 3,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.coloresNaturales.sombra(
+                                const Color(0x55000000),
+                              ),
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          resuelta
+                              ? _iconosMedida[elemento.medida] ??
+                                    Icons.check_rounded
+                              : _iconosMapa[elemento.id] ??
+                                    Icons.help_outline_rounded,
+                          size: tamano * .52,
+                          color: context.coloresNaturales.contenido(
+                            const Color(0xFF4A2E1A),
+                          ),
+                        ),
+                      ),
+                      if (detectada || resuelta)
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: context.coloresNaturales.borde(
+                              color,
+                            ),
+                            child: Icon(
+                              resuelta
+                                  ? Icons.check_rounded
+                                  : Icons.priority_high_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.coloresNaturales.superficie(
+                        const Color(0xE6FFFFFF),
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Texto(
+                      resuelta && medida != null
+                          ? medida.nombre
+                          : elemento.nombre,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: context.coloresNaturales.contenido(
+                          const Color(0xFF3E2723),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _tarjetaMedida(Medida medida, double ancho) {
+    final elegida = _medidaElegida == medida.id;
+    final tarjeta = Container(
+      width: math.min(150, (ancho - 16) / 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: context.coloresNaturales.superficie(
+          elegida ? const Color(0xFFE0F2FE) : Colors.white,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: context.coloresNaturales.borde(
+            elegida ? const Color(0xFF0284C7) : const Color(0xFFE2DEC9),
+          ),
+          width: elegida ? 3 : 2,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _iconosMedida[medida.id] ?? Icons.build_rounded,
+            size: 26,
+            color: context.coloresNaturales.contenido(const Color(0xFF0369A1)),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Texto(
+              medida.nombre,
+              maxLines: 3,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: elegida,
+      label: context.traducir(medida.nombre),
+      child: Draggable<String>(
+        data: medida.id,
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        onDragStarted: () {
+          context.sonidoSeleccion();
+          setState(() => _medidaElegida = medida.id);
+        },
+        feedback: Material(
+          color: Colors.transparent,
+          child: Transform.translate(
+            offset: const Offset(-24, -24),
+            child: Icon(
+              _iconosMedida[medida.id] ?? Icons.build_rounded,
+              size: 48,
+              color: const Color(0xFF0369A1),
+            ),
+          ),
+        ),
+        childWhenDragging: Opacity(opacity: .4, child: tarjeta),
+        child: GestureDetector(
+          key: Key('medida-${medida.id}'),
+          onTap: () {
+            context.sonidoSeleccion();
+            setState(
+              () => _medidaElegida = elegida ? null : medida.id,
+            );
+          },
+          child: tarjeta,
+        ),
+      ),
+    );
+  }
 }
+
+/// Iconos provisionales del mapa hasta que lleguen sus ilustraciones. Las
+/// amenazas y lo sano del hábitat se dibujan igual: hay que descubrir cuál es
+/// cuál por lo que es, no por el aspecto de la ficha.
+const _iconosMapa = <String, IconData>{
+  'carretera': Icons.add_road_rounded,
+  'madrigueras': Icons.landslide_rounded,
+  'matorral': Icons.grass_rounded,
+  'encina': Icons.park_rounded,
+  'incendio': Icons.local_fire_department_rounded,
+  'basura': Icons.delete_outline_rounded,
+  'arandanos': Icons.eco_rounded,
+  'hayedo': Icons.forest_rounded,
+  'veneno': Icons.science_rounded,
+  'tendido': Icons.electrical_services_rounded,
+  'conejos-dehesa': Icons.cruelty_free_rounded,
+  'arbol-nido': Icons.nature_rounded,
+  'presa': Icons.fence_rounded,
+  'vertido': Icons.plumbing_rounded,
+  'piedras': Icons.terrain_rounded,
+  'ribera': Icons.nature_people_rounded,
+};
+
+const _iconosMedida = <String, IconData>{
+  'paso-fauna': Icons.alt_route_rounded,
+  'conejos': Icons.cruelty_free_rounded,
+  'zoo': Icons.home_work_rounded,
+  'cortafuegos': Icons.fire_truck_rounded,
+  'contenedor': Icons.lock_rounded,
+  'comida': Icons.lunch_dining_rounded,
+  'guardas': Icons.pets_rounded,
+  'fundas': Icons.power_off_rounded,
+  'talar': Icons.carpenter_rounded,
+  'escala': Icons.stairs_rounded,
+  'depuradora': Icons.water_drop_rounded,
+  'piscifactoria': Icons.set_meal_rounded,
+};

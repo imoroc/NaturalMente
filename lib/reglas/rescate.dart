@@ -4,8 +4,8 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// Estado de una partida de «Cuida la reserva», sin widgets.
 ///
 /// Cada acierto es una sección comprobada: una basura recogida, un residuo
-/// en su contenedor o una pregunta de una especie. Los fallos no se cuentan
-/// como aciertos y Natu explica qué pasa.
+/// en su contenedor, una amenaza encontrada en el mapa o una medida llevada a
+/// su amenaza. Los fallos no se cuentan como aciertos y Natu explica qué pasa.
 class PartidaRescate {
   PartidaRescate({required this.nivel});
 
@@ -14,22 +14,31 @@ class PartidaRescate {
   final Set<String> _recogidos = {};
   var _residuo = 0;
   var _especie = 0;
-  var _pasoAyuda = false;
+  final Set<String> _detectadas = {};
+  final Set<String> _resueltas = {};
+  var _actuando = false;
   bool _avancePendiente = false;
 
   void siguiente() {
     if (!_avancePendiente) return;
+    _avancePendiente = false;
     if (nivel.esContenedores) {
       _residuo++;
     } else if (nivel.esEspecies) {
-      if (_pasoAyuda) {
-        _especie++;
-        _pasoAyuda = false;
+      final especie = especieActual!;
+      if (!_actuando) {
+        // La explicación se queda en pantalla mientras se sigue buscando;
+        // al pasar a las medidas se limpia para no adelantar ninguna.
+        if (_detectadas.length < especie.amenazas.length) return;
+        _actuando = true;
       } else {
-        _pasoAyuda = true;
+        if (_resueltas.length < especie.amenazas.length) return;
+        _especie++;
+        _actuando = false;
+        _detectadas.clear();
+        _resueltas.clear();
       }
     }
-    _avancePendiente = false;
     if (!completa) {
       ultimaEleccion = null;
       resultado = null;
@@ -104,36 +113,115 @@ class PartidaRescate {
     );
   }
 
-  // --- Difícil: especies amenazadas ---
+  // --- Difícil: guardas de la reserva ---
 
   Especie? get especieActual =>
       _especie < nivel.especies.length ? nivel.especies[_especie] : null;
+
   int get especiesAyudadas =>
-      _especie + (_pasoAyuda && _avancePendiente ? 1 : 0);
+      _especie + (especieTerminada && _especie < nivel.especies.length ? 1 : 0);
 
-  /// True cuando ya se sabe qué la amenaza y falta decir qué la ayuda.
-  bool get preguntaAyuda => _pasoAyuda;
+  /// True cuando ya se han encontrado todas las amenazas y toca resolverlas.
+  bool get actuando => _actuando;
 
-  void responder(String opcionId) {
+  bool detectada(String elementoId) => _detectadas.contains(elementoId);
+  bool resuelta(String elementoId) => _resueltas.contains(elementoId);
+
+  int get amenazasEncontradas => _detectadas.length;
+  int get amenazasResueltas => _resueltas.length;
+
+  /// La última amenaza de la especie ya tiene su medida.
+  bool get especieTerminada {
+    final especie = especieActual;
+    return especie != null &&
+        _actuando &&
+        _resueltas.length == especie.amenazas.length;
+  }
+
+  /// Las medidas que quedan por usar, en el orden del catálogo.
+  List<Medida> get medidasDisponibles {
+    final especie = especieActual;
+    if (especie == null) return const [];
+    final usadas = {
+      for (final a in especie.amenazas)
+        if (_resueltas.contains(a.id)) a.medida,
+    };
+    return [
+      for (final m in especie.medidas)
+        if (!usadas.contains(m.id)) m,
+    ];
+  }
+
+  ElementoMapa _elemento(Especie especie, String id) =>
+      especie.elementos.firstWhere(
+        (e) => e.id == id,
+        orElse: () => throw ArgumentError('El elemento $id no existe.'),
+      );
+
+  /// Primera fase: tocar en el mapa lo que pone en peligro a la especie.
+  void inspeccionar(String elementoId) {
     final especie = especieActual;
     if (!nivel.esEspecies || especie == null || _avancePendiente) return;
-    ultimaEleccion = opcionId;
-    final pregunta = _pasoAyuda ? especie.ayuda : especie.amenaza;
-    final respuesta = resolverPreguntaExtra(
-      pregunta: pregunta,
-      eleccion: opcionId,
-    );
-    if (respuesta.acierto) {
+    if (_actuando) return;
+    final elemento = _elemento(especie, elementoId);
+    if (_detectadas.contains(elementoId)) return;
+    ultimaEleccion = elementoId;
+    if (elemento.amenaza) {
+      _detectadas.add(elementoId);
       _avancePendiente = true;
+      resultado = Resultado(
+        acierto: true,
+        frase: elemento.frase,
+        estado: 'amenaza',
+        gesto: 'feliz',
+      );
+      return;
     }
-    resultado = respuesta.acierto && completa
-        ? Resultado(
-            acierto: true,
-            frase: '${respuesta.frase} ${nivel.despedida}',
-            estado: respuesta.estado,
-            gesto: 'feliz',
-          )
-        : respuesta;
+    resultado = Resultado(
+      acierto: false,
+      frase: elemento.frase,
+      estado: 'sano',
+      gesto: 'pensando',
+    );
+  }
+
+  /// Segunda fase: llevar una medida a la amenaza que soluciona.
+  void aplicar(String medidaId, String elementoId) {
+    final especie = especieActual;
+    if (!nivel.esEspecies || especie == null || _avancePendiente) return;
+    if (!_actuando) {
+      throw StateError('Antes hay que encontrar todas las amenazas.');
+    }
+    final elemento = _elemento(especie, elementoId);
+    if (!elemento.amenaza || _resueltas.contains(elementoId)) return;
+    final medida = especie.medidas.firstWhere(
+      (m) => m.id == medidaId,
+      orElse: () => throw ArgumentError('La medida $medidaId no existe.'),
+    );
+    if (!medidasDisponibles.contains(medida)) return;
+    ultimaEleccion = elementoId;
+    if (elemento.medida == medidaId) {
+      _resueltas.add(elementoId);
+      _avancePendiente = true;
+      resultado = Resultado(
+        acierto: true,
+        frase: completa
+            ? '${elemento.resuelto} ${nivel.despedida}'
+            : elemento.resuelto,
+        estado: 'resuelta',
+        gesto: 'feliz',
+      );
+      return;
+    }
+    final clave = '${especie.id}-$elementoId';
+    final intento = (_intentos[clave] ?? 0) + 1;
+    _intentos[clave] = intento;
+    resultado = Resultado(
+      acierto: false,
+      frase: medida.mal,
+      estado: 'otraMedida',
+      gesto: intento >= 2 ? 'pista' : 'pensando',
+    );
   }
 
   // --- Común ---
@@ -144,9 +232,7 @@ class PartidaRescate {
       return _residuo + (_avancePendiente ? 1 : 0) == nivel.residuos.length;
     }
     return _especie == nivel.especies.length ||
-        (_especie == nivel.especies.length - 1 &&
-            _pasoAyuda &&
-            _avancePendiente);
+        (_especie == nivel.especies.length - 1 && especieTerminada);
   }
 
   double get progreso {
@@ -154,7 +240,16 @@ class PartidaRescate {
     if (nivel.esContenedores) {
       return (_residuo + (_avancePendiente ? 1 : 0)) / nivel.residuos.length;
     }
-    return (_especie * 2 + (_pasoAyuda ? 1 : 0) + (_avancePendiente ? 1 : 0)) /
-        (nivel.especies.length * 2);
+    final total = nivel.especies.fold<int>(
+      0,
+      (suma, e) => suma + e.amenazas.length * 2,
+    );
+    final hechas =
+        nivel.especies
+            .take(_especie)
+            .fold<int>(0, (suma, e) => suma + e.amenazas.length * 2) +
+        _detectadas.length +
+        _resueltas.length;
+    return hechas / total;
   }
 }

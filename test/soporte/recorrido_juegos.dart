@@ -196,18 +196,14 @@ Future<void> jugarNivel(
         await tocarClave(tester, 'contenedor-${residuo.contenedor}');
       }
       for (final especie in nivel.especies) {
-        await tocarClave(
-          tester,
-          'respuesta-${especie.id}-${especie.amenaza.respuesta}',
-        );
+        for (final amenaza in especie.amenazas) {
+          await tocarClave(tester, 'mapa-${amenaza.id}');
+        }
         expect(find.byType(FinJuego), findsNothing);
-        await tocarClave(tester, 'continuar-paso');
-        await tocarClave(
-          tester,
-          'respuesta-${especie.id}-${especie.ayuda.respuesta}',
-        );
-        if (especie != nivel.especies.last) {
-          await tocarClave(tester, 'continuar-paso');
+        for (final amenaza in especie.amenazas) {
+          // Se elige la medida y se toca su amenaza: avanza sin «Continuar».
+          await tocarClave(tester, 'medida-${amenaza.medida}');
+          await tocarClave(tester, 'mapa-${amenaza.id}');
         }
       }
     case 'linterna':

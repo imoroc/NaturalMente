@@ -10722,8 +10722,8 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Cuatro especies en peligro: qué las amenaza y cómo ayudarlas.",
-            "intro": "Conoce cuatro especies amenazadas: elige qué las pone en peligro y qué las ayuda.",
+            "resumen": "Guardas de la reserva: busca qué amenaza a cuatro especies y ponle remedio.",
+            "intro": "Busca en el mapa lo que pone en peligro a cada especie. Después lleva cada medida a la amenaza que soluciona.",
             "curiosidad": "Gracias a su protección, hoy hay muchos más linces ibéricos que hace veinte años.",
             "despedida": "¡Ya sabes cómo proteger la biodiversidad de nuestro entorno!",
             "especies": [
@@ -10731,209 +10731,249 @@
                 "id": "lince",
                 "nombre": "Lince ibérico",
                 "dibujo": "lince-cazador",
-                "presentacion": "Un felino con pinceles en las orejas que solo vive en la península ibérica.",
-                "amenaza": {
-                  "enunciado": "¿Qué pone en peligro al lince?",
-                  "opciones": [
-                    {
-                      "id": "nieve",
-                      "nombre": "Que haga mucho calor en verano"
-                    },
-                    {
-                      "id": "conejos",
-                      "nombre": "Que falten conejos para cazar"
-                    },
-                    {
-                      "id": "arboles",
-                      "nombre": "Que crezcan demasiados árboles y matorrales"
-                    }
-                  ],
-                  "respuesta": "conejos",
-                  "frases": {
-                    "nieve": "El lince vive bien en el monte mediterráneo, que es caluroso. Su gran problema es que falten conejos.",
-                    "conejos": "¡Exacto! Si desaparecen los conejos, el lince se queda sin comida.",
-                    "arboles": "El lince vive en el monte, entre árboles y matorrales. Eso no le daña."
+                "habitat": "monte",
+                "presentacion": "Un felino con pinceles en las orejas que solo vive en la península ibérica, en el monte mediterráneo.",
+                "elementos": [
+                  {
+                    "id": "carretera",
+                    "nombre": "Carretera",
+                    "amenaza": true,
+                    "x": 0.52,
+                    "y": 0.66,
+                    "medida": "paso-fauna",
+                    "frase": "¡Bien visto! Muchos linces mueren atropellados al cruzar las carreteras.",
+                    "resuelto": "¡Hecho! Por el paso de fauna el lince cruza por debajo, lejos de los coches."
+                  },
+                  {
+                    "id": "madrigueras",
+                    "nombre": "Madrigueras vacías",
+                    "amenaza": true,
+                    "x": 0.16,
+                    "y": 0.42,
+                    "medida": "conejos",
+                    "frase": "¡Eso es! Quedan muy pocos conejos, y el lince se alimenta sobre todo de ellos.",
+                    "resuelto": "¡Muy bien! Con presas sanas en el monte, el lince vuelve a tener comida."
+                  },
+                  {
+                    "id": "matorral",
+                    "nombre": "Matorral",
+                    "amenaza": false,
+                    "x": 0.8,
+                    "y": 0.36,
+                    "frase": "El matorral es su escondite y el sitio donde cría. Hay que conservarlo."
+                  },
+                  {
+                    "id": "encina",
+                    "nombre": "Encina",
+                    "amenaza": false,
+                    "x": 0.44,
+                    "y": 0.18,
+                    "frase": "La encina da sombra y bellotas a muchos animales del monte. No es un peligro."
                   }
-                },
-                "ayuda": {
-                  "enunciado": "¿Qué ayuda al lince?",
-                  "opciones": [
-                    {
-                      "id": "casa",
-                      "nombre": "Llevarlo a vivir a un zoo de la ciudad"
-                    },
-                    {
-                      "id": "cortar",
-                      "nombre": "Cortar los matorrales donde se esconde"
-                    },
-                    {
-                      "id": "monte",
-                      "nombre": "Cuidar su monte y sus conejos"
-                    }
-                  ],
-                  "respuesta": "monte",
-                  "frases": {
-                    "casa": "El lince es un animal salvaje: necesita su monte, no un zoo.",
-                    "cortar": "Sin matorrales, el lince no tiene dónde esconderse ni criar.",
-                    "monte": "¡Muy bien! Con monte y conejos, el lince puede vivir y criar."
+                ],
+                "medidas": [
+                  {
+                    "id": "paso-fauna",
+                    "nombre": "Paso de fauna",
+                    "mal": "El paso de fauna sirve para cruzar una carretera sin peligro."
+                  },
+                  {
+                    "id": "conejos",
+                    "nombre": "Soltar conejos sanos",
+                    "mal": "Soltar conejos sirve cuando a un cazador le faltan presas."
+                  },
+                  {
+                    "id": "zoo",
+                    "nombre": "Llevarlo a un zoo",
+                    "mal": "En un zoo el lince no vive libre ni caza. Lo que necesita es su monte bien cuidado."
                   }
-                }
+                ]
               },
               {
                 "id": "oso",
                 "nombre": "Oso pardo",
                 "dibujo": "oso-pardo",
-                "presentacion": "Vive en la cordillera Cantábrica, también en montes de Castilla y León.",
-                "amenaza": {
-                  "enunciado": "¿Qué pone en peligro al oso pardo?",
-                  "opciones": [
-                    {
-                      "id": "bosque",
-                      "nombre": "Perder su bosque por talas e incendios"
-                    },
-                    {
-                      "id": "fruta",
-                      "nombre": "Que haya muchos lobos en su bosque"
-                    },
-                    {
-                      "id": "lluvia",
-                      "nombre": "Que llueva mucho en primavera"
-                    }
-                  ],
-                  "respuesta": "bosque",
-                  "frases": {
-                    "bosque": "¡Eso es! Sin bosque, el oso no tiene comida ni refugio.",
-                    "fruta": "Lobos y osos comparten el bosque. Lo que pone en peligro al oso es perder su bosque.",
-                    "lluvia": "La lluvia no le hace daño: el bosque necesita agua."
+                "habitat": "bosque",
+                "presentacion": "Vive en los bosques de la cordillera Cantábrica, también en Castilla y León.",
+                "elementos": [
+                  {
+                    "id": "incendio",
+                    "nombre": "Incendio",
+                    "amenaza": true,
+                    "x": 0.74,
+                    "y": 0.3,
+                    "medida": "cortafuegos",
+                    "frase": "¡Bien visto! El fuego quema el bosque donde el oso come y se refugia.",
+                    "resuelto": "¡Hecho! Si se vigila el monte y hay franjas sin árboles, el fuego se para antes de llegar lejos."
+                  },
+                  {
+                    "id": "basura",
+                    "nombre": "Bolsas de basura abiertas",
+                    "amenaza": true,
+                    "x": 0.22,
+                    "y": 0.68,
+                    "medida": "contenedor",
+                    "frase": "¡Eso es! Si el oso se acostumbra a comer restos de las personas, se acerca a los pueblos y corre peligro.",
+                    "resuelto": "¡Muy bien! Sin restos a su alcance, el oso sigue buscando su alimento en el bosque."
+                  },
+                  {
+                    "id": "arandanos",
+                    "nombre": "Arándanos",
+                    "amenaza": false,
+                    "x": 0.5,
+                    "y": 0.74,
+                    "frase": "Los arándanos y las bellotas son su comida en otoño. Son buenos para él."
+                  },
+                  {
+                    "id": "hayedo",
+                    "nombre": "Hayedo",
+                    "amenaza": false,
+                    "x": 0.34,
+                    "y": 0.22,
+                    "frase": "El bosque de hayas es su casa: le da refugio y comida."
                   }
-                },
-                "ayuda": {
-                  "enunciado": "¿Qué ayuda al oso pardo?",
-                  "opciones": [
-                    {
-                      "id": "pistas",
-                      "nombre": "Abrir muchas pistas y carreteras en el monte"
-                    },
-                    {
-                      "id": "fuego",
-                      "nombre": "Proteger su bosque del fuego"
-                    },
-                    {
-                      "id": "comida",
-                      "nombre": "Darle comida cuando se acerca a la carretera"
-                    }
-                  ],
-                  "respuesta": "fuego",
-                  "frases": {
-                    "pistas": "Las pistas rompen su bosque y traen ruido. Eso no le ayuda.",
-                    "fuego": "¡Muy bien! Un bosque sano es la casa del oso.",
-                    "comida": "Si se acostumbra a la comida de las personas, el oso corre peligro."
+                ],
+                "medidas": [
+                  {
+                    "id": "cortafuegos",
+                    "nombre": "Vigilancia y cortafuegos",
+                    "mal": "La vigilancia y los cortafuegos sirven para que un fuego no se extienda."
+                  },
+                  {
+                    "id": "contenedor",
+                    "nombre": "Contenedores que no puede abrir",
+                    "mal": "Estos contenedores sirven para que los animales no lleguen a los restos de las personas."
+                  },
+                  {
+                    "id": "comida",
+                    "nombre": "Dejarle comida en el monte",
+                    "mal": "Si le dejamos comida, el oso se acostumbra a las personas y eso le pone en peligro."
                   }
-                }
+                ]
               },
               {
                 "id": "aguila",
                 "nombre": "Águila imperial ibérica",
                 "dibujo": "aguila-imperial",
-                "presentacion": "Un ave rapaz que solo vive en la península ibérica. Hace su nido en árboles altos.",
-                "amenaza": {
-                  "enunciado": "¿Qué pone en peligro al águila imperial?",
-                  "opciones": [
-                    {
-                      "id": "alto",
-                      "nombre": "Que en invierno haga mucho frío en el campo"
-                    },
-                    {
-                      "id": "mariposas",
-                      "nombre": "Que haya demasiados conejos en el campo"
-                    },
-                    {
-                      "id": "venenos",
-                      "nombre": "La caza y los venenos del campo"
-                    }
-                  ],
-                  "respuesta": "venenos",
-                  "frases": {
-                    "alto": "El águila imperial aguanta el frío. Lo que la amenaza son la caza y los venenos.",
-                    "mariposas": "Los conejos son su comida: si hay muchos, mejor para ella. La amenazan la caza y los venenos.",
-                    "venenos": "¡Exacto! La caza y los venenos han matado a muchas águilas."
+                "habitat": "dehesa",
+                "presentacion": "Un ave rapaz que solo vive en la península ibérica. Hace su nido en los árboles altos de la dehesa.",
+                "elementos": [
+                  {
+                    "id": "veneno",
+                    "nombre": "Cebo envenenado",
+                    "amenaza": true,
+                    "x": 0.3,
+                    "y": 0.7,
+                    "medida": "guardas",
+                    "frase": "¡Bien visto! Algunas personas dejan cebos con veneno y el águila muere al comerlos.",
+                    "resuelto": "¡Hecho! Los perros encuentran el veneno y los guardas lo retiran antes de que haga daño."
+                  },
+                  {
+                    "id": "tendido",
+                    "nombre": "Poste de la luz",
+                    "amenaza": true,
+                    "x": 0.76,
+                    "y": 0.28,
+                    "medida": "fundas",
+                    "frase": "¡Eso es! Al posarse en algunos postes de la luz, las águilas se electrocutan.",
+                    "resuelto": "¡Muy bien! Con los cables cubiertos, el águila puede posarse sin peligro."
+                  },
+                  {
+                    "id": "conejos-dehesa",
+                    "nombre": "Conejos",
+                    "amenaza": false,
+                    "x": 0.56,
+                    "y": 0.72,
+                    "frase": "Los conejos son su comida principal: que haya conejos es bueno para ella."
+                  },
+                  {
+                    "id": "arbol-nido",
+                    "nombre": "Árbol alto con nido",
+                    "amenaza": false,
+                    "x": 0.18,
+                    "y": 0.2,
+                    "frase": "En los árboles altos hace su nido. Hay que conservarlos."
                   }
-                },
-                "ayuda": {
-                  "enunciado": "¿Qué ayuda al águila imperial?",
-                  "opciones": [
-                    {
-                      "id": "vigilar",
-                      "nombre": "Prohibir los venenos y vigilar sus nidos"
-                    },
-                    {
-                      "id": "jaula",
-                      "nombre": "Encerrarla para siempre en un centro de recuperación"
-                    },
-                    {
-                      "id": "talar",
-                      "nombre": "Talar los árboles altos donde anida"
-                    }
-                  ],
-                  "respuesta": "vigilar",
-                  "frases": {
-                    "vigilar": "¡Muy bien! Así sus pollos pueden crecer sin peligro.",
-                    "jaula": "Los centros curan a las águilas heridas y luego las sueltan. Lo que la ayuda es prohibir los venenos y vigilar sus nidos.",
-                    "talar": "Sin árboles altos, el águila no tiene dónde poner su nido."
+                ],
+                "medidas": [
+                  {
+                    "id": "guardas",
+                    "nombre": "Guardas con perros detectores",
+                    "mal": "Los perros detectores buscan venenos escondidos en el campo."
+                  },
+                  {
+                    "id": "fundas",
+                    "nombre": "Fundas aislantes en los cables",
+                    "mal": "Las fundas aislantes sirven para que un ave no se electrocute al posarse."
+                  },
+                  {
+                    "id": "talar",
+                    "nombre": "Talar los árboles grandes",
+                    "mal": "Sin árboles altos, el águila no tiene dónde hacer su nido."
                   }
-                }
+                ]
               },
               {
                 "id": "trucha",
                 "nombre": "Trucha común",
                 "dibujo": "trucha-arroyo",
-                "presentacion": "Un pez de río con pintas rojas y negras. Vive en Castilla y León.",
-                "amenaza": {
-                  "enunciado": "¿Qué pone en peligro a la trucha?",
-                  "opciones": [
-                    {
-                      "id": "piedras",
-                      "nombre": "Que el agua del río esté muy fría"
-                    },
-                    {
-                      "id": "contaminacion",
-                      "nombre": "El agua sucia del río"
-                    },
-                    {
-                      "id": "ranas",
-                      "nombre": "Que el río tenga mucha corriente"
-                    }
-                  ],
-                  "respuesta": "contaminacion",
-                  "frases": {
-                    "piedras": "A la trucha le gusta el agua fría y limpia. Lo que la pone en peligro es el agua sucia.",
-                    "contaminacion": "¡Eso es! En agua sucia la trucha no puede respirar ni criar.",
-                    "ranas": "Las truchas nadan muy bien y viven en ríos con corriente. Su problema es el agua sucia."
+                "habitat": "rio",
+                "presentacion": "Un pez de los ríos de montaña de agua fría y limpia. Sube río arriba para poner sus huevos.",
+                "elementos": [
+                  {
+                    "id": "presa",
+                    "nombre": "Presa",
+                    "amenaza": true,
+                    "x": 0.5,
+                    "y": 0.42,
+                    "medida": "escala",
+                    "frase": "¡Bien visto! La presa corta el río y la trucha no puede subir a poner sus huevos.",
+                    "resuelto": "¡Hecho! La trucha salta de escalón en escalón y sigue río arriba."
+                  },
+                  {
+                    "id": "vertido",
+                    "nombre": "Tubería de aguas sucias",
+                    "amenaza": true,
+                    "x": 0.82,
+                    "y": 0.7,
+                    "medida": "depuradora",
+                    "frase": "¡Eso es! El agua sucia que sale de la tubería ensucia el río y la trucha no puede respirar.",
+                    "resuelto": "¡Muy bien! Ahora el agua se limpia antes de volver al río."
+                  },
+                  {
+                    "id": "piedras",
+                    "nombre": "Piedras del fondo",
+                    "amenaza": false,
+                    "x": 0.22,
+                    "y": 0.76,
+                    "frase": "Entre las piedras del fondo la trucha pone sus huevos y se esconde."
+                  },
+                  {
+                    "id": "ribera",
+                    "nombre": "Árboles de la orilla",
+                    "amenaza": false,
+                    "x": 0.16,
+                    "y": 0.24,
+                    "frase": "Los árboles de la orilla dan sombra y mantienen el agua fresca."
                   }
-                },
-                "ayuda": {
-                  "enunciado": "¿Qué ayuda a la trucha?",
-                  "opciones": [
-                    {
-                      "id": "basura",
-                      "nombre": "Echar restos de comida al río para alimentarla"
-                    },
-                    {
-                      "id": "secar",
-                      "nombre": "Sacar mucha agua del río en verano"
-                    },
-                    {
-                      "id": "depurar",
-                      "nombre": "Depurar las aguas sucias"
-                    }
-                  ],
-                  "respuesta": "depurar",
-                  "frases": {
-                    "basura": "Los restos de comida ensucian el agua y le quitan oxígeno. Lo que la ayuda es depurar las aguas.",
-                    "secar": "Si el río lleva poca agua, se calienta y la trucha sufre.",
-                    "depurar": "¡Genial! Las depuradoras limpian el agua sucia antes de que vuelva al río."
+                ],
+                "medidas": [
+                  {
+                    "id": "escala",
+                    "nombre": "Escala para peces",
+                    "mal": "La escala para peces sirve para pasar un muro que corta el río."
+                  },
+                  {
+                    "id": "depuradora",
+                    "nombre": "Depuradora",
+                    "mal": "La depuradora limpia el agua sucia de los pueblos."
+                  },
+                  {
+                    "id": "piscifactoria",
+                    "nombre": "Soltar truchas de criadero",
+                    "mal": "Si el río sigue cortado y sucio, las truchas nuevas tendrían los mismos problemas."
                   }
-                }
+                ]
               }
             ]
           }

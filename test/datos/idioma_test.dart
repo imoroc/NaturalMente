@@ -78,6 +78,8 @@ void main() {
       'animales',
       'despistes',
       'contenedor',
+      'habitat',
+      'medida',
       'dibujo',
       'icono',
       'candidatos',

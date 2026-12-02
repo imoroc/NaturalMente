@@ -1,7 +1,6 @@
 # Casos revisados de la prueba de pistas (test/ui/sin_pistas_test.dart).
 # Cada línea es legítima: la palabra o la posición no regala la respuesta.
 carrera medio tramo-salta eco salta
-cuida-reserva dificil respuesta-lince-monte eco cuida
 dieta dificil adaptacion-lince-huella-filo eco afila,uñas
 dieta dificil adaptacion-nutria-huella-remo eco empuj,nadar,pata
 dieta dificil sitio-huella-palmeada eco pata

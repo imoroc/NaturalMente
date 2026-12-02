@@ -37,6 +37,8 @@ void main() {
       'despistes',
       'partes',
       'contenedor',
+      'habitat',
+      'medida',
       'candidatos',
       'tramo',
       'herramienta',

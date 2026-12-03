@@ -21,8 +21,10 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 /// «Carrera de relevos»: se coloca a cada corredor en un tramo de la pista y
-/// al pulsar «¡Ya!» el relevo la recorre en orden. Los tramos no cambian de
-/// sitio; lo que se baraja es el orden de los corredores en la salida.
+/// al pulsar «¡Ya!» el equipo corre el relevo contra un equipo rival. Cada
+/// corredor recibe el testigo, cruza su tramo (rápido si es el suyo, atascado
+/// si no) y lo pasa. Los tramos no cambian de sitio; lo que se baraja es el
+/// orden de los corredores en el banquillo.
 class CarreraPage extends StatefulWidget {
   const CarreraPage({required this.actividad, super.key});
 
@@ -42,9 +44,11 @@ class _CarreraPageState extends State<CarreraPage>
   /// Orden de los corredores en la salida, por ronda.
   final Map<String, List<String>> _orden = {};
 
-  /// Quién estaba en cada tramo al dar la salida, para animar el relevo
-  /// aunque el que se atasca ya haya vuelto a la salida.
-  Map<String, CorredorCarrera> _enCarrera = const {};
+  /// Si la carrera está en marcha: el resultado se cuenta al llegar.
+  bool _enMarcha = false;
+
+  /// Si se ve cómo acabó la última carrera (hasta que se mueva a alguien).
+  bool _carreraVista = false;
 
   late final AnimationController _relevo = AnimationController(vsync: this);
 
@@ -85,7 +89,8 @@ class _CarreraPageState extends State<CarreraPage>
       _orden
         ..clear()
         ..addAll(orden);
-      _enCarrera = const {};
+      _enMarcha = false;
+      _carreraVista = false;
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -126,47 +131,60 @@ class _CarreraPageState extends State<CarreraPage>
     }
   }
 
-  bool get _corriendo => _relevo.isAnimating;
-
   /// Colocar, seleccionar o quitar no se evalúa: solo mueve piezas.
   void _mover(void Function(PartidaCarrera partida) accion) {
     final partida = _partida;
-    if (partida == null || partida.completa || pasoBloqueado || _corriendo) {
+    if (partida == null || partida.completa || pasoBloqueado || _enMarcha) {
       return;
     }
     context.sonidoSeleccion();
-    setState(() => accion(partida));
+    setState(() {
+      accion(partida);
+      _carreraVista = false;
+    });
   }
 
   void _salir() {
     final partida = _partida!;
-    final estabaCompleta = partida.completa;
-    if (estabaCompleta || !partida.listo || _corriendo) return;
+    if (partida.completa || !partida.listo || _enMarcha) return;
     if (!iniciarPasoEvaluado()) return;
-    final enCarrera = {
-      for (final tramo in partida.nivel.tramos)
-        tramo.id: partida.enTramo(tramo.id)!,
-    };
     final anterior = partida.resultado;
     setState(() {
       partida.salir();
-      _enCarrera = enCarrera;
+      _enMarcha = true;
+      _carreraVista = true;
     });
     final resultado = partida.resultado;
     if (resultado == null || identical(resultado, anterior)) {
+      setState(() => _enMarcha = false);
       terminarIntentoConPista();
       return;
     }
-    _animarRelevo(partida.nivel.tramos.length);
     _registrarPasoPrecision(resultado.acierto);
-    if (partida.completa && !estabaCompleta) {
+    final total = math.max(partida.tiempoEquipo, partida.tiempoRivalTotal);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _relevo.value = 1;
+      _llegar(partida, resultado);
+      return;
+    }
+    _relevo.duration = Duration(milliseconds: (total * 600).round());
+    _relevo.forward(from: 0).whenCompleteOrCancel(() {
+      if (mounted && identical(partida, _partida)) _llegar(partida, resultado);
+    });
+  }
+
+  /// Cuando los dos equipos han llegado a la meta, se cuenta el resultado.
+  void _llegar(PartidaCarrera partida, Resultado resultado) {
+    if (!_enMarcha) return;
+    setState(() => _enMarcha = false);
+    if (partida.completa) {
       mostrarAcierto(finalDeNivel: true);
       _guardarSiCompleta();
     } else if (resultado.acierto) {
       confirmarPaso(
         alContinuar: () {
           partida.siguiente();
-          _enCarrera = const {};
+          _carreraVista = false;
           _relevo.value = 0;
         },
         // En Difícil se descubre de quién era cada parte: se deja leer.
@@ -176,15 +194,6 @@ class _CarreraPageState extends State<CarreraPage>
       terminarIntentoConPista();
       context.sonidoPista();
     }
-  }
-
-  void _animarRelevo(int tramos) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _relevo.value = 1;
-      return;
-    }
-    _relevo.duration = Duration(milliseconds: math.min(1100, 220 * tramos));
-    _relevo.forward(from: 0);
   }
 
   Future<void> _guardarSiCompleta() async {
@@ -545,6 +554,21 @@ class _CarreraPageState extends State<CarreraPage>
   Widget _juego(PartidaCarrera partida, double ancho) {
     final nivel = partida.nivel;
     final ronda = partida.rondaActual;
+    final String frase;
+    if (_enMarcha) {
+      frase = '¡Allá van! Mira cómo se pasan el testigo.';
+    } else if (partida.resultado case final r?) {
+      frase = r.frase;
+    } else if (partida.seleccionado case final elegido?) {
+      frase = context
+          .traducir('Toca un tramo para colocar a {0}.')
+          .replaceFirst(
+            '{0}',
+            context.traducir(_nombreVisible(partida, elegido)),
+          );
+    } else {
+      frase = nivel.intro;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -557,7 +581,11 @@ class _CarreraPageState extends State<CarreraPage>
               : () {
                   ocultarAcierto();
                   _relevo.value = 0;
-                  setState(() => _partida = null);
+                  setState(() {
+                    _partida = null;
+                    _enMarcha = false;
+                    _carreraVista = false;
+                  });
                 },
         ),
         const SizedBox(height: 8),
@@ -577,50 +605,34 @@ class _CarreraPageState extends State<CarreraPage>
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
+        AnuncioPaso(
+          anunciar: !_enMarcha,
+          child: Burbuja(
+            quien: widget.actividad.quien,
+            frase: frase,
+            gesto: _enMarcha ? 'feliz' : partida.resultado?.gesto ?? 'hola',
+          ),
+        ),
+        const SizedBox(height: 12),
         if (ronda != null) ...[
+          _pista(partida, ancho),
+          if (_carreraVista && !_enMarcha) ...[
+            const SizedBox(height: 10),
+            _podio(partida),
+          ],
+          const SizedBox(height: 12),
           _salida(partida, ronda),
           const SizedBox(height: 12),
-          AnimatedBuilder(
-            animation: _relevo,
-            builder: (context, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < nivel.tramos.length; i++)
-                  _carril(partida, nivel.tramos[i], i, ancho),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
           FilledButton.icon(
             key: const Key('carrera-ya'),
             style: EstilosJuego.accion,
-            onPressed: partida.listo && !partida.completa ? _salir : null,
+            onPressed: partida.listo && !partida.completa && !_enMarcha
+                ? _salir
+                : null,
             icon: const Icon(Icons.flag_rounded),
             label: const Texto('¡Ya!'),
           ),
         ],
-        const SizedBox(height: 12),
-        AnuncioPaso(
-          anunciar: true,
-          child: Burbuja(
-            quien: widget.actividad.quien,
-            frase:
-                partida.resultado?.frase ??
-                (partida.listo
-                    ? nivel.intro
-                    : partida.seleccionado != null
-                    ? context
-                          .traducir('Toca un tramo para colocar a {0}.')
-                          .replaceFirst(
-                            '{0}',
-                            context.traducir(
-                              _nombreVisible(partida, partida.seleccionado!),
-                            ),
-                          )
-                    : nivel.intro),
-            gesto: partida.resultado?.gesto ?? 'hola',
-          ),
-        ),
         if (partida.completa) ...[
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -635,7 +647,7 @@ class _CarreraPageState extends State<CarreraPage>
     );
   }
 
-  /// En Difícil se ve la parte del cuerpo hasta llegar a la meta.
+  /// En Difícil se ve la parte del cuerpo hasta ganar la carrera.
   String _nombreVisible(PartidaCarrera partida, String corredorId) {
     final corredor = partida.rondaActual!.corredores.firstWhere(
       (c) => c.id == corredorId,
@@ -644,6 +656,495 @@ class _CarreraPageState extends State<CarreraPage>
         ? corredor.parte
         : corredor.nombre;
   }
+
+  // La pista: los tramos uno detrás de otro, de la salida a la meta, y debajo
+  // la calle del equipo rival.
+
+  static const _altoRival = 34.0;
+
+  double _tamanoFigura(PartidaCarrera partida, double columna) =>
+      math.min(columna - 16, partida.nivel.tramos.length >= 5 ? 46.0 : 64.0);
+
+  Widget _pista(PartidaCarrera partida, double ancho) {
+    final tramos = partida.nivel.tramos;
+    final columna = ancho / tramos.length;
+    final figura = _tamanoFigura(partida, columna);
+    final altoCarril = figura + 84;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: altoCarril + _altoRival,
+        child: AnimatedBuilder(
+          animation: _relevo,
+          builder: (context, _) {
+            final vista = _carreraVista && partida.parciales.isNotEmpty;
+            final total = math.max(
+              partida.tiempoEquipo,
+              partida.tiempoRivalTotal,
+            );
+            final t = vista ? _relevo.value * total : 0.0;
+            return Stack(
+              children: [
+                for (var i = 0; i < tramos.length; i++)
+                  Positioned(
+                    left: i * columna,
+                    top: 0,
+                    width: columna,
+                    height: altoCarril,
+                    child: ExcludeSemantics(
+                      child: FondoTramo(id: tramos[i].id),
+                    ),
+                  ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: altoCarril,
+                  height: _altoRival,
+                  child: const ExcludeSemantics(child: CalleRival()),
+                ),
+                const Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 10,
+                  child: ExcludeSemantics(child: LineaMeta()),
+                ),
+                for (var i = 0; i < tramos.length; i++)
+                  Positioned(
+                    left: i * columna,
+                    top: 0,
+                    width: columna,
+                    height: altoCarril,
+                    child: _tramo(
+                      partida,
+                      tramos[i],
+                      figura,
+                      columna,
+                      vista: vista,
+                    ),
+                  ),
+                if (vista)
+                  for (var i = 0; i < partida.parciales.length; i++) ...[
+                    _enCarrera(
+                      partida,
+                      i,
+                      t,
+                      columna: columna,
+                      figura: figura,
+                      altoCarril: altoCarril,
+                    ),
+                    // En Difícil, al ganar, ahí va el nombre del animal.
+                    if (t >= partida.parciales[i].fin &&
+                        !(partida.nivel.lupa && partida.descubierto))
+                      Positioned(
+                        left: (i + .5) * columna - 11,
+                        top: altoCarril - 26,
+                        child: _marcaTramo(partida.parciales[i].bien),
+                      ),
+                  ],
+                _rival(partida, t, ancho, altoCarril, vista: vista),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Un tramo: su nombre arriba y el corredor o el hueco en medio. Recibe a
+  /// los corredores que se arrastran o se tocan.
+  Widget _tramo(
+    PartidaCarrera partida,
+    TramoCarrera tramo,
+    double figura,
+    double columna, {
+    required bool vista,
+  }) {
+    final colores = context.coloresNaturales;
+    final corredor = partida.enTramo(tramo.id);
+    final nombreTramo = context.traducir(tramo.nombre);
+    return Semantics(
+      button: true,
+      label: corredor == null
+          ? context.traducir('Tramo: {0}').replaceFirst('{0}', nombreTramo)
+          : context
+                .traducir('{0} en el tramo {1}')
+                .replaceFirst(
+                  '{0}',
+                  context.traducir(_nombreVisible(partida, corredor.id)),
+                )
+                .replaceFirst('{1}', nombreTramo),
+      child: DragTarget<String>(
+        onAcceptWithDetails: (detalles) =>
+            _mover((p) => p.colocar(detalles.data, tramo.id)),
+        builder: (context, candidatos, _) => GestureDetector(
+          key: Key('tramo-${tramo.id}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _mover((p) => p.tocarTramo(tramo.id)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: candidatos.isEmpty
+                  ? Colors.transparent
+                  : EstilosJuego.acierto.withValues(alpha: .18),
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 6),
+                ExcludeSemantics(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colores
+                          .superficie(Colors.white)
+                          .withValues(alpha: .9),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            iconoTramo(tramo.id),
+                            size: 14,
+                            color: colores.contenido(const Color(0xFF334155)),
+                          ),
+                          const SizedBox(width: 3),
+                          Texto(
+                            tramo.nombre,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                              color: colores.contenido(const Color(0xFF1E293B)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: vista
+                        ? const SizedBox.shrink()
+                        : corredor == null
+                        ? _hueco(partida, figura)
+                        : _enPista(partida, corredor, figura, columna),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _hueco(PartidaCarrera partida, double figura) {
+    final colores = context.coloresNaturales;
+    final elegido = partida.seleccionado != null;
+    return Container(
+      width: figura + 8,
+      height: figura + 8,
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white).withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colores.borde(
+            elegido ? EstilosJuego.acierto : const Color(0xFF94A3B8),
+          ),
+          width: elegido ? 3 : 2,
+        ),
+      ),
+      child: Icon(
+        Icons.add_rounded,
+        color: colores.contenido(const Color(0xFF64748B)),
+      ),
+    );
+  }
+
+  /// Un corredor ya colocado en su tramo, antes de la salida.
+  Widget _enPista(
+    PartidaCarrera partida,
+    CorredorCarrera corredor,
+    double figura,
+    double columna,
+  ) {
+    final colores = context.coloresNaturales;
+    final elegido = partida.seleccionado == corredor.id;
+    final contenido = GestureDetector(
+      key: Key('corredor-${corredor.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _mover((p) => p.tocarTramo(p.tramoDe(corredor.id)!)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _figura(partida, corredor, figura),
+          const SizedBox(height: 2),
+          Container(
+            width: columna - 8,
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+            decoration: BoxDecoration(
+              color: colores
+                  .superficie(elegido ? const Color(0xFFECFDF3) : Colors.white)
+                  .withValues(alpha: .92),
+              borderRadius: BorderRadius.circular(8),
+              border: elegido
+                  ? Border.all(color: EstilosJuego.acierto, width: 2)
+                  : null,
+            ),
+            child: Texto(
+              _nombreVisible(partida, corredor.id),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 10.5,
+                height: 1.1,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return _arrastrable(partida, corredor, contenido);
+  }
+
+  /// Dónde va el corredor del tramo [i] en el momento [t] de la carrera: en
+  /// su tramo corre y da saltitos; fuera de él se atasca y tiembla. Lleva el
+  /// testigo mientras corre.
+  Widget _enCarrera(
+    PartidaCarrera partida,
+    int i,
+    double t, {
+    required double columna,
+    required double figura,
+    required double altoCarril,
+  }) {
+    final parcial = partida.parciales[i];
+    final inicioX = i * columna + 4;
+    final finX = (i + 1) * columna - figura - 6;
+    final avance = ((t - parcial.inicio) / (parcial.fin - parcial.inicio))
+        .clamp(0.0, 1.0);
+    final corre = t >= parcial.inicio && t < parcial.fin;
+    final hecho = t >= parcial.fin;
+    final ultimo = i == partida.parciales.length - 1;
+    var x = inicioX + (finX - inicioX) * avance;
+    var y = (altoCarril - figura) / 2 + 6;
+    var giro = 0.0;
+    if (corre && parcial.bien) {
+      y -= (math.sin(avance * math.pi * 5)).abs() * 8;
+    } else if (corre) {
+      x += math.sin(t * 40) * 3;
+      giro = math.sin(t * 22) * .25;
+    }
+    final testigo = corre || (hecho && ultimo && partida.ganada);
+    // Al ganar en Difícil se descubre de quién era cada parte.
+    final revelar = partida.descubierto && !_enMarcha;
+    return Positioned(
+      left: x,
+      top: y,
+      width: figura,
+      height: figura,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: Opacity(
+            opacity: hecho && !ultimo && !revelar ? .55 : 1,
+            child: Transform.rotate(
+              angle: giro,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _figura(partida, parcial.corredor, figura),
+                  if (testigo)
+                    Positioned(
+                      right: -8,
+                      top: figura * .45,
+                      child: Container(
+                        width: 16,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF59E0B),
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: const Color(0xFF92400E),
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (revelar && partida.nivel.lupa)
+                    Positioned(
+                      top: figura - 4,
+                      left: -8,
+                      width: figura + 16,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 3,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: .92),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Texto(
+                          parcial.corredor.nombre,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF1E293B),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 10.5,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (corre && !parcial.bien)
+                    Positioned(
+                      top: -12,
+                      left: figura / 2 - 10,
+                      child: _marcaTramo(false),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _marcaTramo(bool bien) => ExcludeSemantics(
+    child: Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: bien ? EstilosJuego.acierto : EstilosJuego.fallo,
+          width: 2,
+        ),
+      ),
+      child: Icon(
+        bien ? Icons.check_rounded : Icons.priority_high_rounded,
+        size: 15,
+        color: bien ? EstilosJuego.acierto : EstilosJuego.fallo,
+      ),
+    ),
+  );
+
+  /// El equipo rival corre a ritmo constante por su calle.
+  Widget _rival(
+    PartidaCarrera partida,
+    double t,
+    double ancho,
+    double altoCarril, {
+    required bool vista,
+  }) {
+    final avance = vista ? (t / partida.tiempoRivalTotal).clamp(0.0, 1.0) : 0.0;
+    final x = 4 + (ancho - 42) * avance;
+    return Positioned(
+      left: x,
+      top: altoCarril + 4,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: const Color(0xFF7C3AED),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: const Icon(
+                Icons.directions_run_rounded,
+                size: 17,
+                color: Colors.white,
+              ),
+            ),
+            if (avance == 0) ...[
+              const SizedBox(width: 6),
+              const Texto(
+                'Equipo rival',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Quién ha llegado antes a la meta.
+  Widget _podio(PartidaCarrera partida) {
+    final colores = context.coloresNaturales;
+    Widget puesto(
+      String quien,
+      IconData icono,
+      Color color,
+      bool primero,
+    ) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, color: colores.contenido(color), size: 26),
+        Texto(quien, style: const TextStyle(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        Container(
+          width: 110,
+          height: primero ? 44 : 26,
+          decoration: BoxDecoration(
+            color: primero ? const Color(0xFFFACC15) : const Color(0xFFCBD5E1),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+          ),
+          child: Icon(
+            Icons.workspace_premium_rounded,
+            color: primero ? const Color(0xFF854D0E) : const Color(0xFF475569),
+          ),
+        ),
+      ],
+    );
+    final equipo = puesto(
+      'Tu equipo',
+      Icons.emoji_events_rounded,
+      const Color(0xFF15803D),
+      partida.ganada,
+    );
+    final rival = puesto(
+      'Equipo rival',
+      Icons.directions_run_rounded,
+      const Color(0xFF7C3AED),
+      !partida.ganada,
+    );
+    return Semantics(
+      label: context.traducir(
+        partida.ganada ? '¡Tu equipo gana la carrera!' : 'Gana el equipo rival',
+      ),
+      child: ExcludeSemantics(
+        child: Row(
+          key: const Key('carrera-podio'),
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: partida.ganada ? [equipo, rival] : [rival, equipo],
+        ),
+      ),
+    );
+  }
+
+  // El banquillo: los corredores que aún no tienen tramo.
 
   Widget _salida(PartidaCarrera partida, RondaCarrera ronda) {
     final orden = _orden[ronda.id] ?? [for (final c in ronda.corredores) c.id];
@@ -692,7 +1193,11 @@ class _CarreraPageState extends State<CarreraPage>
                 children: [
                   for (final id in orden)
                     if (enSalida[id] case final corredor?)
-                      _arrastrable(partida, corredor, enPista: false),
+                      _arrastrable(
+                        partida,
+                        corredor,
+                        _tarjetaCorredor(partida, corredor),
+                      ),
                 ],
               ),
           ],
@@ -703,10 +1208,9 @@ class _CarreraPageState extends State<CarreraPage>
 
   Widget _arrastrable(
     PartidaCarrera partida,
-    CorredorCarrera corredor, {
-    required bool enPista,
-  }) {
-    final tarjeta = _tarjetaCorredor(partida, corredor, enPista: enPista);
+    CorredorCarrera corredor,
+    Widget tarjeta,
+  ) {
     return Draggable<String>(
       data: corredor.id,
       dragAnchorStrategy: pointerDragAnchorStrategy,
@@ -738,13 +1242,9 @@ class _CarreraPageState extends State<CarreraPage>
     return DibujoCorredor(id: corredor.dibujo, tamano: t);
   }
 
-  Widget _tarjetaCorredor(
-    PartidaCarrera partida,
-    CorredorCarrera corredor, {
-    required bool enPista,
-  }) {
+  Widget _tarjetaCorredor(PartidaCarrera partida, CorredorCarrera corredor) {
     final elegido = partida.seleccionado == corredor.id;
-    final atascado = !enPista && partida.atascado == corredor.id;
+    final atascado = partida.fallados.contains(corredor.id);
     final colores = context.coloresNaturales;
     final nombre = _nombreVisible(partida, corredor.id);
     final ancho = partida.nivel.lupa ? 104.0 : 88.0;
@@ -755,9 +1255,7 @@ class _CarreraPageState extends State<CarreraPage>
       child: GestureDetector(
         key: Key('corredor-${corredor.id}'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => enPista
-            ? _mover((p) => p.tocarTramo(p.tramoDe(corredor.id)!))
-            : _mover((p) => p.seleccionar(corredor.id)),
+        onTap: () => _mover((p) => p.seleccionar(corredor.id)),
         child: AnimatedContainer(
           duration: duracionSeleccionPaso(context),
           width: ancho,
@@ -787,198 +1285,22 @@ class _CarreraPageState extends State<CarreraPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _figura(
-                partida,
-                corredor,
-                _compacta(partida) ? (enPista ? 26 : 46) : (enPista ? 44 : 56),
-              ),
+              _figura(partida, corredor, 52),
               const SizedBox(height: 2),
               Texto(
                 nombre,
                 textAlign: TextAlign.center,
-                maxLines: enPista && (!partida.nivel.lupa || _compacta(partida))
-                    ? 2
-                    : 3,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.w900,
-                  fontSize: enPista && _compacta(partida) ? 11 : 12.5,
+                  fontSize: 12.5,
                   height: 1.1,
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  /// Los niveles con muchos tramos usan carriles y tarjetas más bajos.
-  bool _compacta(PartidaCarrera partida) => partida.nivel.tramos.length >= 5;
-
-  /// Avance del relevo en el tramo [i], de 0 a 1.
-  double _avance(int i, int tramos) {
-    final t = _relevo.value * tramos - i;
-    return t.clamp(0.0, 1.0);
-  }
-
-  Widget _carril(
-    PartidaCarrera partida,
-    TramoCarrera tramo,
-    int i,
-    double ancho,
-  ) {
-    final colores = context.coloresNaturales;
-    final tramos = partida.nivel.tramos.length;
-    final corriendo = _corriendo && _enCarrera.isNotEmpty;
-    final avance = corriendo ? _avance(i, tramos) : 0.0;
-    final atasco = partida.resultado?.acierto == false;
-    final esAtasco = atasco && partida.atascado != null && i == partida.llegada;
-    final pasado = atasco && i > partida.llegada;
-    final enMeta = partida.descubierto;
-    final corredor = corriendo || (esAtasco && _relevo.value < 1)
-        ? _enCarrera[tramo.id]
-        : partida.enTramo(tramo.id);
-    // Con cinco tramos, los carriles son más bajos para que la bandeja, la
-    // pista y «¡Ya!» quepan casi enteros en un móvil.
-    final alto = _compacta(partida)
-        ? 84.0
-        : partida.nivel.lupa
-        ? 118.0
-        : 104.0;
-    final borde = enMeta
-        ? EstilosJuego.acierto
-        : esAtasco
-        ? EstilosJuego.fallo
-        : const Color(0xFFD6CFC0);
-    // El corredor salta en su tramo; el que se atasca tiembla.
-    final salto = corriendo && !(esAtasco) && !pasado
-        ? -math.sin(avance * math.pi) * 10
-        : 0.0;
-    final temblor = corriendo && esAtasco
-        ? math.sin(avance * math.pi * 6) * 6
-        : 0.0;
-    final carril = AnimatedOpacity(
-      opacity: pasado && corriendo ? .55 : 1,
-      duration: const Duration(milliseconds: 120),
-      child: Container(
-        height: alto,
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colores.borde(borde), width: 2.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned.fill(child: FondoTramo(id: tramo.id)),
-            Positioned(
-              left: 10,
-              top: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: colores.superficie(Colors.white).withValues(alpha: .9),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      iconoTramo(tramo.id),
-                      size: 18,
-                      color: colores.contenido(const Color(0xFF334155)),
-                    ),
-                    const SizedBox(width: 5),
-                    Texto(
-                      tramo.nombre,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 15,
-                        color: colores.contenido(const Color(0xFF1E293B)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              right: 12,
-              top: 4,
-              bottom: 4,
-              child: Center(
-                child: Transform.translate(
-                  offset: Offset(temblor, salto),
-                  child: corredor == null
-                      ? _hueco(partida)
-                      : _arrastrable(partida, corredor, enPista: true),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    final nombreTramo = context.traducir(tramo.nombre);
-    return Semantics(
-      button: true,
-      label: corredor == null
-          ? context.traducir('Tramo: {0}').replaceFirst('{0}', nombreTramo)
-          : context
-                .traducir('{0} en el tramo {1}')
-                .replaceFirst(
-                  '{0}',
-                  context.traducir(_nombreVisible(partida, corredor.id)),
-                )
-                .replaceFirst('{1}', nombreTramo),
-      child: DragTarget<String>(
-        onAcceptWithDetails: (detalles) =>
-            _mover((p) => p.colocar(detalles.data, tramo.id)),
-        builder: (context, candidatos, _) => GestureDetector(
-          key: Key('tramo-${tramo.id}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _mover((p) => p.tocarTramo(tramo.id)),
-          child: candidatos.isEmpty
-              ? carril
-              : DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: EstilosJuego.acierto.withValues(alpha: .45),
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                  child: carril,
-                ),
-        ),
-      ),
-    );
-  }
-
-  Widget _hueco(PartidaCarrera partida) {
-    final colores = context.coloresNaturales;
-    final elegido = partida.seleccionado != null;
-    return Container(
-      width: partida.nivel.lupa ? 104 : 88,
-      height: _compacta(partida) ? 68 : 80,
-      decoration: BoxDecoration(
-        color: colores.superficie(Colors.white).withValues(alpha: .55),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colores.borde(
-            elegido ? EstilosJuego.acierto : const Color(0xFF94A3B8),
-          ),
-          width: 2,
-        ),
-      ),
-      child: Icon(
-        Icons.add_rounded,
-        color: colores.contenido(const Color(0xFF64748B)),
       ),
     );
   }

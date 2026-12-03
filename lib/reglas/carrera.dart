@@ -1,12 +1,42 @@
 import 'package:naturalmente/modelo/carrera.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 
+/// Lo que tarda un corredor en cruzar un tramo donde se mueve bien.
+const tiempoEnSuTramo = 1.0;
+
+/// Lo que tarda en cruzar un tramo que no es el suyo: se atasca.
+const tiempoAtascado = 4.0;
+
+/// Lo que tarda el equipo rival en cada tramo. Gana a un relevo con un solo
+/// atasco (en pistas de menos de seis tramos) y pierde contra uno perfecto.
+const tiempoRival = 1.5;
+
+/// Cómo le fue a un corredor en su tramo durante la carrera. [inicio] y
+/// [fin] son el momento en que recibe y pasa el testigo.
+class ParcialCarrera {
+  const ParcialCarrera({
+    required this.tramo,
+    required this.corredor,
+    required this.bien,
+    required this.inicio,
+    required this.fin,
+  });
+
+  final TramoCarrera tramo;
+  final CorredorCarrera corredor;
+  final bool bien;
+  final double inicio;
+  final double fin;
+}
+
 /// Estado de una partida de «Carrera de relevos», sin widgets.
 ///
-/// Colocar corredores en los tramos no se evalúa. Al pulsar «¡Ya!» el relevo
-/// recorre la pista en orden: si todos están en su tramo, la ronda es un
-/// acierto; si no, el primero que no encaja se atasca, explica por qué y
-/// vuelve a la salida. Los demás se quedan donde estaban.
+/// Colocar corredores en los tramos no se evalúa. Al pulsar «¡Ya!» el equipo
+/// corre el relevo contra el equipo rival: cada corredor recibe el testigo al
+/// empezar su tramo y lo pasa al acabarlo. En su tramo va rápido; fuera de
+/// él se atasca y el rival adelanta. Si todos están en su tramo, se gana la
+/// carrera y la ronda es un acierto. Si no, Natu explica el primer atasco y
+/// los que se atascaron vuelven al banquillo; los demás se quedan.
 class PartidaCarrera {
   PartidaCarrera({required this.nivel});
 
@@ -22,11 +52,14 @@ class PartidaCarrera {
   /// Corredor tocado para colocarlo con un segundo toque en un tramo.
   String? seleccionado;
 
-  /// Corredor que se atascó en la última salida.
-  String? atascado;
+  /// Corredores que se atascaron en la última carrera.
+  final Set<String> fallados = {};
 
-  /// Tramos que recorrió el relevo en la última salida.
-  int llegada = 0;
+  /// Cómo fue la última carrera, tramo a tramo.
+  List<ParcialCarrera> parciales = const [];
+
+  /// Si la última carrera la ganó el equipo.
+  bool ganada = false;
 
   /// Cuántas veces se ha pulsado «¡Ya!» en esta partida, para animar.
   int salidas = 0;
@@ -99,7 +132,7 @@ class PartidaCarrera {
     }
     _colocados[corredorId] = tramoId;
     seleccionado = null;
-    if (atascado == corredorId) atascado = null;
+    fallados.remove(corredorId);
   }
 
   /// Toca un tramo: coloca al seleccionado o devuelve a la salida al que
@@ -121,33 +154,58 @@ class PartidaCarrera {
     if (seleccionado == corredorId) seleccionado = null;
   }
 
-  /// «¡Ya!»: el relevo recorre los tramos en orden.
+  /// Lo que tardó el equipo en la última carrera.
+  double get tiempoEquipo => parciales.isEmpty ? 0 : parciales.last.fin;
+
+  /// Lo que tarda el equipo rival en toda la pista.
+  double get tiempoRivalTotal => tiempoRival * nivel.tramos.length;
+
+  /// «¡Ya!»: el equipo corre el relevo contra el rival.
   void salir() {
     final ronda = rondaActual;
     if (ronda == null || !listo) return;
     salidas++;
     seleccionado = null;
-    for (var i = 0; i < nivel.tramos.length; i++) {
-      final tramo = nivel.tramos[i];
-      final corredor = enTramo(tramo.id)!;
-      if (corredor.tramo == tramo.id) continue;
+    var reloj = 0.0;
+    parciales = [
+      for (final tramo in nivel.tramos)
+        () {
+          final corredor = enTramo(tramo.id)!;
+          final bien = corredor.tramo == tramo.id;
+          final inicio = reloj;
+          reloj += bien ? tiempoEnSuTramo : tiempoAtascado;
+          return ParcialCarrera(
+            tramo: tramo,
+            corredor: corredor,
+            bien: bien,
+            inicio: inicio,
+            fin: reloj,
+          );
+        }(),
+    ];
+    ganada = tiempoEquipo < tiempoRivalTotal;
+    fallados
+      ..clear()
+      ..addAll([
+        for (final p in parciales)
+          if (!p.bien) p.corredor.id,
+      ]);
+    if (!ganada) {
+      final primero = parciales.firstWhere((p) => !p.bien);
       final intento = (_intentos[ronda.id] ?? 0) + 1;
       _intentos[ronda.id] = intento;
-      llegada = i;
-      atascado = corredor.id;
-      _colocados.remove(corredor.id);
+      fallados.forEach(_colocados.remove);
+      final explicacion = '${primero.tramo.reto} ${primero.corredor.como}';
       resultado = Resultado(
         acierto: false,
         frase: intento >= 2
-            ? '${tramo.reto} ${corredor.como} ${corredor.pista}'
-            : '${tramo.reto} ${corredor.como}',
+            ? '$explicacion ${primero.corredor.pista}'
+            : explicacion,
         estado: 'atasco',
         gesto: intento >= 2 ? 'pista' : 'pensando',
       );
       return;
     }
-    llegada = nivel.tramos.length;
-    atascado = null;
     _avancePendiente = true;
     resultado = Resultado(
       acierto: true,
@@ -164,8 +222,9 @@ class PartidaCarrera {
     _avancePendiente = false;
     _colocados.clear();
     seleccionado = null;
-    atascado = null;
-    llegada = 0;
+    fallados.clear();
+    parciales = const [];
+    ganada = false;
     resultado = null;
   }
 }

@@ -12481,7 +12481,7 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Elige un nivel. Coloca a cada corredor en el tramo donde mejor se mueve y pulsa «¡Ya!».",
+      "intro": "Elige un nivel. Coloca a cada corredor en el tramo donde mejor se mueve, pulsa «¡Ya!» y gana al equipo rival.",
       "carrera": {
         "niveles": [
           {
@@ -12489,7 +12489,7 @@
             "nombre": "Fácil",
             "curso": "1º-2º",
             "resumen": "Tres tramos: cielo, prado y agua. ¿Quién vuela, quién anda y quién nada?",
-            "intro": "Arrastra cada animal a su tramo, o tócalo y después toca el tramo. Cuando estén todos, pulsa «¡Ya!».",
+            "intro": "Arrastra cada animal a su tramo de la pista, o tócalo y después toca el tramo. Cuando estén todos, pulsa «¡Ya!». Si alguno no está en su sitio, se atascará y el equipo rival os adelantará.",
             "curiosidad": "El pato sabe hacer las tres cosas: anda por la orilla, nada en el estanque y vuela muy lejos.",
             "despedida": "¡Carrera terminada! Cada animal se mueve como mejor sabe.",
             "tramos": [
@@ -12607,7 +12607,7 @@
             "nombre": "Medio",
             "curso": "3º-4º",
             "resumen": "Cinco tramos: volar, trepar, saltar, reptar y nadar. Hay animales que despistan.",
-            "intro": "Coloca a los cinco corredores y pulsa «¡Ya!». Ojo: algunos animales se mueven de forma sorprendente.",
+            "intro": "Coloca a los cinco corredores y pulsa «¡Ya!». Para ganar al equipo rival, nadie puede atascarse. Ojo: algunos animales se mueven de forma sorprendente.",
             "curiosidad": "La pulga puede saltar más de cien veces lo que mide su cuerpo.",
             "despedida": "¡Carrera terminada! Volar, trepar, saltar, reptar y nadar: cada animal tiene su forma de moverse.",
             "tramos": [
@@ -12784,7 +12784,7 @@
             "curso": "5º-6º",
             "lupa": true,
             "resumen": "Con la lupa solo ves una parte del cuerpo. ¿Para qué movimiento sirve?",
-            "intro": "Mira cada parte del cuerpo con la lupa y llévala al tramo donde le sirve. Al terminar el relevo sabrás de quién era.",
+            "intro": "Mira cada parte del cuerpo con la lupa y llévala al tramo donde le sirve. Si ganáis al equipo rival, sabrás de quién era cada una.",
             "curiosidad": "Las alas del murciélago son sus manos: tiene los mismos huesos que nosotros, pero con dedos larguísimos.",
             "despedida": "¡Carrera terminada! La forma del cuerpo de cada animal explica cómo se mueve.",
             "tramos": [

@@ -65,6 +65,8 @@ void main() {
       'despertar',
       'desde',
       'hasta',
+      'lado',
+      'respuestasColor',
     };
 
     final sinTraduccion = <String>{};

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-// Dibujos de «La planta a oscuras». La escena se pinta sobre un lienzo de
+// Dibujos de «El laboratorio de la luz» (antes «La planta a oscuras»). La escena se pinta sobre un lienzo de
 // 100 × 75. El cuarto tiene la ventana a la izquierda y el armario a la
 // derecha; la caja tiene tres sitios posibles para el agujero.
 
@@ -492,4 +492,603 @@ class MiniaturaOscuras extends StatelessWidget {
       ),
     );
   }
+}
+
+// --- El laboratorio de la luz ---
+
+/// Verde de una planta con luz y amarillo de una planta a oscuras.
+const verdeJudia = Color(0xFF22A05A);
+const palidaJudia = Color(0xFFE8E27A);
+
+/// Una judía recta de [alto] (en unidades del lienzo) que sale de [base].
+/// [palidez] va de 0 (verde y fuerte) a 1 (pálida, fina y con hojas
+/// pequeñas).
+void pintarJudia(
+  Canvas canvas,
+  Offset base,
+  double alto, {
+  double palidez = 0,
+  double escala = 1,
+  String? etiqueta,
+}) {
+  final verde = Color.lerp(verdeJudia, palidaJudia, palidez)!;
+  final grosor = (2.4 - 1.3 * palidez) * escala;
+  final punta = base.translate(0, -alto);
+  canvas.drawLine(
+    base,
+    punta,
+    _trazo(Color.lerp(verde, Colors.black, .12)!, grosor),
+  );
+  final largo = (8 - 4 * palidez) * escala;
+  final pares = math.max(1, (alto / (14 * escala)).floor());
+  for (var i = 1; i <= pares; i++) {
+    final p = Offset.lerp(base, punta, i / (pares + .6))!;
+    final l = largo * (1.05 - i / (pares + 1) * .35);
+    _hoja(canvas, p, -math.pi / 2 - 1.15, l, verde);
+    _hoja(canvas, p, -math.pi / 2 + 1.15, l, verde);
+  }
+  _hoja(canvas, punta, -math.pi / 2 - .5, largo * .75, verde);
+  _hoja(canvas, punta, -math.pi / 2 + .5, largo * .75, verde);
+  _macetaSola(canvas, base, escala, etiqueta);
+}
+
+void _macetaSola(Canvas canvas, Offset base, double escala, String? etiqueta) {
+  final e = escala;
+  final maceta = Path()
+    ..moveTo(base.dx - 7 * e, base.dy - 2 * e)
+    ..lineTo(base.dx + 7 * e, base.dy - 2 * e)
+    ..lineTo(base.dx + 5 * e, base.dy + 8 * e)
+    ..lineTo(base.dx - 5 * e, base.dy + 8 * e)
+    ..close();
+  canvas.drawPath(maceta, _relleno(_barro));
+  canvas.drawRect(
+    Rect.fromLTWH(base.dx - 8 * e, base.dy - 3.5 * e, 16 * e, 3 * e),
+    _relleno(const Color(0xFFEA580C)),
+  );
+  if (etiqueta != null) {
+    _texto(
+      canvas,
+      etiqueta,
+      base.translate(0, 3.5 * e),
+      tamano: 5 * e,
+      color: Colors.white,
+    );
+  }
+}
+
+void _texto(
+  Canvas canvas,
+  String texto,
+  Offset centro, {
+  double tamano = 4,
+  Color color = const Color(0xFF1F2937),
+}) {
+  final tp = TextPainter(
+    text: TextSpan(
+      text: texto,
+      style: TextStyle(
+        color: color,
+        fontSize: tamano,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  tp.paint(canvas, centro.translate(-tp.width / 2, -tp.height / 2));
+}
+
+void _ventana(Canvas canvas, Rect ventana) {
+  canvas.drawRect(ventana, _relleno(const Color(0xFFBAE6FD)));
+  final sol = ventana.topLeft.translate(
+    ventana.width * .3,
+    ventana.height * .25,
+  );
+  canvas.drawCircle(sol, 5, _relleno(_luz));
+  for (var i = 0; i < 8; i++) {
+    final a = i * math.pi / 4;
+    canvas.drawLine(
+      sol + Offset(math.cos(a), math.sin(a)) * 7,
+      sol + Offset(math.cos(a), math.sin(a)) * 9,
+      _trazo(_luz, 1.1),
+    );
+  }
+  canvas.drawRect(ventana, _trazo(Colors.white, 2.4));
+  canvas.drawLine(
+    Offset(ventana.center.dx, ventana.top),
+    Offset(ventana.center.dx, ventana.bottom),
+    _trazo(Colors.white, 1.4),
+  );
+}
+
+void _armario(Canvas canvas, Rect armario) {
+  canvas.drawRect(armario, _relleno(_maderaOscura));
+  canvas.drawRect(armario.deflate(3), _relleno(const Color(0xFF111827)));
+  final puerta = Path()
+    ..moveTo(armario.left, armario.top)
+    ..lineTo(armario.left - 6, armario.top + 4)
+    ..lineTo(armario.left - 6, armario.bottom - 4)
+    ..lineTo(armario.left, armario.bottom)
+    ..close();
+  canvas.drawPath(puerta, _relleno(_madera));
+}
+
+/// Dónde se dibuja cada maceta del cuarto (en el lienzo de 100 × 75).
+Offset baseMacetaCuarto(
+  String maceta,
+  String? sitio,
+  Map<String, String?> sitios,
+) {
+  final juntas =
+      sitio != null && sitios.values.where((s) => s == sitio).length > 1;
+  final i = maceta == 'a' ? 0 : 1;
+  return switch (sitio) {
+    'ventana' => Offset(juntas ? 15.0 + 15 * i : 22, 46),
+    'armario' => Offset(juntas ? 72.0 + 14 * i : 79, 64),
+    _ => Offset(38.0 + 12 * i, 66),
+  };
+}
+
+/// El cuarto de Fácil: la ventana a la izquierda, el armario a la derecha y
+/// las dos macetas donde estén.
+class PintorCuarto extends CustomPainter {
+  const PintorCuarto({required this.sitios, this.seleccionada});
+
+  final Map<String, String?> sitios;
+  final String? seleccionada;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 75);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, 100, 75));
+    canvas.drawRect(const Rect.fromLTWH(0, 0, 100, 75), _relleno(_pared));
+    canvas.drawRect(const Rect.fromLTWH(0, 66, 100, 9), _relleno(_suelo));
+    _ventana(canvas, const Rect.fromLTWH(5, 6, 34, 36));
+    canvas.drawRect(const Rect.fromLTWH(2, 46, 40, 3), _relleno(_madera));
+    _armario(canvas, const Rect.fromLTWH(62, 4, 34, 62));
+    for (final m in sitios.keys) {
+      final base = baseMacetaCuarto(m, sitios[m], sitios);
+      if (m == seleccionada) {
+        canvas.drawCircle(
+          base.translate(0, -4),
+          11,
+          _trazo(const Color(0xFFF59E0B), 1.6),
+        );
+      }
+      pintarJudia(canvas, base, 5, escala: .8, etiqueta: m.toUpperCase());
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorCuarto old) =>
+      old.sitios.toString() != sitios.toString() ||
+      old.seleccionada != seleccionada;
+}
+
+/// Las dos plantas en su sitio, con una regla en medio. [plantas] lleva, en
+/// orden, la etiqueta, el sitio, lo que mide en centímetros y su palidez.
+class PintorBanco extends CustomPainter {
+  const PintorBanco({required this.plantas, this.maximo = 16});
+
+  final List<(String, String, double, double)> plantas;
+  final int maximo;
+
+  static const _abajo = 68.0;
+  static const _porCm = 3.4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 75);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, 100, 75));
+    // Mitad con luz y mitad a oscuras.
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 50, 75),
+      _relleno(const Color(0xFFE0F2FE)),
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(50, 0, 50, 75),
+      _relleno(const Color(0xFF1F2937)),
+    );
+    canvas.drawCircle(const Offset(8, 8), 4.5, _relleno(_luz));
+    canvas.drawCircle(
+      const Offset(92, 8),
+      4,
+      _relleno(const Color(0xFF94A3B8)),
+    );
+    canvas.drawCircle(
+      const Offset(93.6, 6.8),
+      3.4,
+      _relleno(const Color(0xFF1F2937)),
+    );
+    canvas.drawRect(const Rect.fromLTWH(0, 70, 100, 5), _relleno(_madera));
+
+    // La regla, de 0 a [maximo] cm, desde la base de las macetas.
+    final regla = Rect.fromLTWH(
+      46,
+      _abajo - maximo * _porCm - 2,
+      8,
+      maximo * _porCm + 4,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(regla, const Radius.circular(1)),
+      _relleno(const Color(0xFFFDE68A)),
+    );
+    for (var cm = 0; cm <= maximo; cm++) {
+      final y = _abajo - cm * _porCm;
+      final largo = cm.isEven ? 3.0 : 1.6;
+      canvas.drawLine(
+        Offset(46, y),
+        Offset(46 + largo, y),
+        _trazo(const Color(0xFF78350F), .5),
+      );
+      canvas.drawLine(
+        Offset(54, y),
+        Offset(54 - largo, y),
+        _trazo(const Color(0xFF78350F), .5),
+      );
+      if (cm.isEven && cm > 0) {
+        _texto(
+          canvas,
+          '$cm',
+          Offset(50, y),
+          tamano: 2.6,
+          color: const Color(0xFF78350F),
+        );
+      }
+    }
+
+    for (final (i, (etiqueta, sitio, cm, palidez)) in plantas.indexed) {
+      final x = i == 0 ? 25.0 : 75.0;
+      final alto = cm * _porCm;
+      // Una línea de puntos desde la punta hasta la regla.
+      final y = _abajo - alto;
+      final punteado = _trazo(
+        sitio == 'armario' ? const Color(0xFFFDE68A) : const Color(0xFF0369A1),
+        .5,
+      );
+      final desde = i == 0 ? x + 4 : x - 4;
+      final hasta = i == 0 ? 46.0 : 54.0;
+      for (
+        var d = desde;
+        i == 0 ? d < hasta : d > hasta;
+        d += i == 0 ? 2 : -2
+      ) {
+        canvas.drawLine(
+          Offset(d, y),
+          Offset(d + (i == 0 ? 1 : -1), y),
+          punteado,
+        );
+      }
+      pintarJudia(
+        canvas,
+        Offset(x, _abajo),
+        alto,
+        palidez: palidez,
+        escala: .9,
+        etiqueta: etiqueta,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorBanco old) =>
+      old.plantas.toString() != plantas.toString() || old.maximo != maximo;
+}
+
+/// Geometría de la caja laberinto dentro de un lienzo de [size].
+class GeometriaCaja {
+  GeometriaCaja(this.columnas, this.filas, Size size) {
+    final ancho = size.width * .62;
+    celda = math.min(ancho / columnas, size.height * .78 / filas);
+    final w = celda * columnas;
+    final h = celda * filas;
+    caja = Rect.fromLTWH((size.width - w) / 2, size.height * .14, w, h);
+  }
+
+  final int columnas;
+  final int filas;
+  late final double celda;
+  late final Rect caja;
+
+  /// El centro de la casilla (fila 0 es la de abajo).
+  Offset centro(int fila, int col) =>
+      Offset(caja.left + (col + .5) * celda, caja.bottom - (fila + .5) * celda);
+
+  /// El hueco de un tabique encima de [fila], en la columna [col].
+  Rect hueco(int fila, int col) => Rect.fromCenter(
+    center: Offset(
+      caja.left + (col + .5) * celda,
+      caja.bottom - (fila + 1) * celda,
+    ),
+    width: celda * .8,
+    height: celda * .5,
+  );
+}
+
+/// La caja laberinto. [elegidos] son los huecos que ha tocado el niño
+/// (fila → columna); [camino] es por dónde crece el tallo, que se dibuja
+/// hasta [t] (de 0 a 1).
+class PintorCaja extends CustomPainter {
+  const PintorCaja({
+    required this.caja,
+    this.elegidos = const {},
+    this.camino = const [],
+    this.t = 0,
+    this.cerrada = false,
+  });
+
+  final CajaDibujo caja;
+  final Map<int, int> elegidos;
+  final List<(int, int)> camino;
+  final double t;
+  final bool cerrada;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = GeometriaCaja(caja.columnas, caja.filas, size);
+    final r = g.caja;
+    final grosor = g.celda * .12;
+    canvas.drawRect(Offset.zero & size, _relleno(_pared));
+    canvas.drawRect(r.inflate(grosor), _relleno(_cartonOscuro));
+    canvas.drawRect(r, _relleno(const Color(0xFF3B2A1A)));
+
+    // El agujero y la luz que entra.
+    if (!cerrada) {
+      final (fila, col) = caja.salida;
+      final c = g.centro(fila, col);
+      final agujero = switch (caja.lado) {
+        'arriba' => Offset(c.dx, r.top - grosor / 2),
+        'izquierda' => Offset(r.left - grosor / 2, c.dy),
+        _ => Offset(r.right + grosor / 2, c.dy),
+      };
+      final sol = switch (caja.lado) {
+        'arriba' => agujero.translate(0, -g.celda * .55),
+        'izquierda' => agujero.translate(-g.celda * .55, 0),
+        _ => agujero.translate(g.celda * .55, 0),
+      };
+      canvas.drawCircle(c, g.celda * .45, _relleno(const Color(0x33FDE047)));
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: agujero,
+          width: g.celda * .5,
+          height: g.celda * .5,
+        ),
+        _relleno(_luz),
+      );
+      canvas.drawCircle(sol, g.celda * .2, _relleno(_luz));
+    }
+
+    // Los tabiques, con sus huecos.
+    final carton = _relleno(_carton);
+    for (final tabique in caja.tabiques) {
+      final y = r.bottom - (tabique.$1 + 1) * g.celda;
+      for (var col = 0; col < caja.columnas; col++) {
+        final tramo = Rect.fromLTWH(
+          r.left + col * g.celda,
+          y - grosor / 2,
+          g.celda,
+          grosor,
+        );
+        if (!tabique.$2.contains(col)) {
+          canvas.drawRect(tramo, carton);
+        } else if (elegidos[tabique.$1] == col) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              g.hueco(tabique.$1, col),
+              Radius.circular(g.celda * .12),
+            ),
+            _trazo(const Color(0xFFF59E0B), g.celda * .07),
+          );
+        } else {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              g.hueco(tabique.$1, col),
+              Radius.circular(g.celda * .12),
+            ),
+            _trazo(const Color(0x88FDF6E3), g.celda * .03),
+          );
+        }
+      }
+    }
+
+    // El tallo.
+    final base = Offset(
+      g.centro(0, caja.columnas ~/ 2).dx,
+      r.bottom - g.celda * .18,
+    );
+    if (camino.isNotEmpty && t > 0) {
+      final puntos = [
+        base,
+        for (final (f, c) in camino.skip(1)) g.centro(f, c),
+      ];
+      final (fila, col) = caja.salida;
+      final fuera = switch (caja.lado) {
+        'arriba' => g.centro(fila, col).translate(0, -g.celda * .75),
+        'izquierda' => g.centro(fila, col).translate(-g.celda * .75, 0),
+        _ => g.centro(fila, col).translate(g.celda * .75, 0),
+      };
+      puntos.add(fuera);
+      final tallo = _caminoSuave(puntos);
+      final medida = tallo.computeMetrics().first;
+      final trozo = medida.extractPath(0, medida.length * t);
+      canvas.drawPath(trozo, _trazo(const Color(0xFF15803D), g.celda * .1));
+      final n = (6 * t).floor();
+      for (var i = 1; i <= n; i++) {
+        final pos = medida.getTangentForOffset(medida.length * i / 7)!;
+        final a = -pos.angle;
+        _hoja(canvas, pos.position, a - 1.2, g.celda * .28, verdeJudia);
+        _hoja(canvas, pos.position, a + 1.2, g.celda * .28, verdeJudia);
+      }
+    } else if (cerrada && t > 0) {
+      pintarJudia(
+        canvas,
+        base,
+        g.celda * (caja.filas - .6) * t,
+        palidez: 1,
+        escala: g.celda / 30,
+      );
+    }
+    _macetaSola(canvas, base, g.celda / 30, null);
+  }
+
+  @override
+  bool shouldRepaint(PintorCaja old) =>
+      old.caja != caja ||
+      old.elegidos.toString() != elegidos.toString() ||
+      old.camino != camino ||
+      old.t != t ||
+      old.cerrada != cerrada;
+}
+
+/// Lo que hace falta para dibujar una caja, sin depender del modelo.
+class CajaDibujo {
+  const CajaDibujo({
+    required this.columnas,
+    required this.filas,
+    required this.tabiques,
+    required this.lado,
+    required this.salida,
+  });
+
+  final int columnas;
+  final int filas;
+
+  /// (fila, huecos) de cada tabique.
+  final List<(int, List<int>)> tabiques;
+  final String lado;
+  final (int, int) salida;
+}
+
+Path _caminoSuave(List<Offset> puntos) {
+  final camino = Path()..moveTo(puntos.first.dx, puntos.first.dy);
+  for (var i = 1; i < puntos.length - 1; i++) {
+    final medio = Offset.lerp(puntos[i], puntos[i + 1], .5)!;
+    camino.quadraticBezierTo(puntos[i].dx, puntos[i].dy, medio.dx, medio.dy);
+  }
+  camino.lineTo(puntos.last.dx, puntos.last.dy);
+  return camino;
+}
+
+/// La elodea en un vaso de agua con una lámpara a [distancia] cm (de 10 a
+/// 50). Las burbujas suben según [fase] (de 0 a 1); [cuantas] es cuántas se
+/// ven a la vez.
+class PintorElodea extends CustomPainter {
+  const PintorElodea({
+    required this.distancia,
+    this.encendida = true,
+    this.fase = 0,
+    this.cuantas = 0,
+  });
+
+  final int distancia;
+  final bool encendida;
+  final double fase;
+  final int cuantas;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 60);
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 100, 60),
+      _relleno(encendida ? _pared : const Color(0xFF334155)),
+    );
+    canvas.drawRect(const Rect.fromLTWH(0, 52, 100, 8), _relleno(_madera));
+
+    // La lámpara, más lejos cuanto mayor es la distancia.
+    final x = 62 - distancia * 1.1;
+    final cabeza = Offset(x, 22);
+    if (encendida) {
+      final intensidad = (10 / distancia).clamp(0.0, 1.0);
+      final cono = Path()
+        ..moveTo(cabeza.dx + 4, cabeza.dy - 3)
+        ..lineTo(70, 12)
+        ..lineTo(70, 50)
+        ..lineTo(cabeza.dx + 4, cabeza.dy + 3)
+        ..close();
+      canvas.drawPath(
+        cono,
+        _relleno(_luz.withValues(alpha: .15 + .45 * intensidad)),
+      );
+    }
+    canvas.drawLine(
+      Offset(x - 4, 52),
+      Offset(x - 4, 26),
+      _trazo(const Color(0xFF475569), 1.6),
+    );
+    canvas.drawLine(
+      Offset(x - 4, 26),
+      cabeza,
+      _trazo(const Color(0xFF475569), 1.6),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(x - 9, 50, 10, 2.5),
+      _relleno(const Color(0xFF475569)),
+    );
+    final pantalla = Path()
+      ..moveTo(cabeza.dx - 2, cabeza.dy - 5)
+      ..lineTo(cabeza.dx + 5, cabeza.dy - 3)
+      ..lineTo(cabeza.dx + 5, cabeza.dy + 3)
+      ..lineTo(cabeza.dx - 2, cabeza.dy + 5)
+      ..close();
+    canvas.drawPath(pantalla, _relleno(const Color(0xFF0EA5E9)));
+    canvas.drawCircle(
+      cabeza.translate(5.5, 0),
+      2,
+      _relleno(encendida ? _luz : const Color(0xFF94A3B8)),
+    );
+
+    // El vaso con agua.
+    const vaso = Rect.fromLTWH(66, 14, 26, 38);
+    canvas.drawRect(
+      Rect.fromLTWH(vaso.left, vaso.top + 5, vaso.width, vaso.height - 5),
+      _relleno(const Color(0x6638BDF8)),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(vaso.left, vaso.top)
+        ..lineTo(vaso.left, vaso.bottom)
+        ..lineTo(vaso.right, vaso.bottom)
+        ..lineTo(vaso.right, vaso.top),
+      _trazo(const Color(0xFF64748B), 1),
+    );
+    // La elodea: un tallo con hojitas en verticilo.
+    const tallo = Offset(79, 50);
+    canvas.drawLine(
+      tallo,
+      const Offset(79, 24),
+      _trazo(const Color(0xFF166534), 1),
+    );
+    for (var y = 48.0; y > 25; y -= 3.2) {
+      for (final a in const [-1.0, -.4, .4, 1.0]) {
+        _hoja(canvas, Offset(79, y), -math.pi / 2 + a * 1.3, 3.4, verdeJudia);
+      }
+    }
+    // Las burbujas suben desde las hojas hasta la superficie.
+    if (encendida && cuantas > 0) {
+      final azar = math.Random(3);
+      for (var i = 0; i < cuantas; i++) {
+        final desfase = azar.nextDouble();
+        final dx = (azar.nextDouble() - .5) * 8;
+        final p = (fase + desfase) % 1;
+        final y = 46 - p * 26;
+        canvas.drawCircle(
+          Offset(79 + dx, y),
+          .9 + azar.nextDouble() * .5,
+          _trazo(Colors.white, .5),
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorElodea old) =>
+      old.distancia != distancia ||
+      old.encendida != encendida ||
+      old.fase != fase ||
+      old.cuantas != cuantas;
 }

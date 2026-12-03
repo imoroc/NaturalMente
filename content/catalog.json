@@ -1341,7 +1341,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "La planta a oscuras",
+      "juego": "El laboratorio de la luz",
       "titulo": "Las plantas necesitan luz",
       "frase": "Con luz, la planta crece verde y fuerte. A oscuras se queda pálida, amarilla y flojita.",
       "curiosidad": "Los espárragos blancos son blancos porque crecen tapados con tierra, sin luz."
@@ -1356,7 +1356,7 @@
       "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "La planta a oscuras",
+      "juego": "El laboratorio de la luz",
       "titulo": "Crece hacia la luz",
       "frase": "El tallo se dobla hacia el sitio por donde entra la luz. Así sus hojas reciben más.",
       "curiosidad": "Si giras una maceta en la ventana, en unos días la planta se vuelve a doblar hacia el cristal."
@@ -1371,7 +1371,7 @@
       "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
-      "juego": "La planta a oscuras",
+      "juego": "El laboratorio de la luz",
       "titulo": "La hoja fabrica el alimento",
       "frase": "Con la energía de la luz, la hoja une agua y dióxido de carbono y fabrica azúcar. Además, suelta oxígeno.",
       "curiosidad": "El color verde de las hojas viene de la clorofila, que es la que atrapa la luz."
@@ -14669,64 +14669,99 @@
       "id": "oscuras",
       "zona": "invernadero",
       "tipo": "oscuras",
-      "titulo": "La planta a oscuras",
+      "titulo": "El laboratorio de la luz",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Elige un nivel. Coloca la maceta, deja pasar los días y mira qué le pasa a la planta.",
+      "intro": "Elige un nivel. Monta el experimento, observa qué le pasa a la planta y explica por qué.",
       "oscuras": {
         "niveles": [
           {
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Ventana o armario: mira qué le pasa a la planta con luz y sin luz.",
-            "intro": "Toca dónde pones la maceta y pulsa «Pasan los días».",
-            "curiosidad": "Una planta que lleva días a oscuras se pone amarilla, pero si vuelve a la luz se pone verde otra vez.",
-            "despedida": "¡Experimento terminado! Las plantas necesitan luz para crecer verdes.",
-            "opciones": [
-              {
-                "id": "ventana",
-                "nombre": "Junto a la ventana"
-              },
-              {
-                "id": "armario",
-                "nombre": "Dentro del armario"
-              }
-            ],
+            "resumen": "Dos macetas iguales: una con luz y otra sin luz. Mide y compara.",
+            "intro": "Tenemos dos judías recién nacidas, iguales. ¿Qué le pasa a una planta sin luz? Vamos a averiguarlo con un experimento.",
+            "curiosidad": "Una planta que lleva días a oscuras se pone pálida, pero si vuelve a la luz se pone verde otra vez.",
+            "despedida": "¡Experimento terminado! Sin luz, la planta se estira mucho pero crece pálida y débil: la luz la hace verde y fuerte.",
             "retos": [
               {
-                "id": "f-verde",
-                "tipo": "montar",
-                "pregunta": "Natu quiere que su judía crezca verde y fuerte. ¿Dónde pones la maceta?",
-                "respuesta": "ventana",
+                "id": "colocar",
+                "tipo": "colocar",
+                "pregunta": "Queremos saber si la luz le hace falta a la planta. Pon cada maceta en un sitio y pulsa «Empezar».",
                 "frases": {
-                  "ventana": "¡Mira qué verde! Con la luz de la ventana, la planta crece fuerte.",
-                  "armario": "Sin luz, la planta ha salido amarilla y flojita. Así no crece bien."
+                  "ventana": "Si las dos tienen luz, no sabremos qué pasa sin ella.",
+                  "armario": "Si las dos están a oscuras, no tenemos con qué comparar."
                 },
-                "pista": "Las plantas necesitan luz: busca el sitio por donde entra el sol."
+                "pista": "Para comparar, las macetas tienen que estar en sitios distintos.",
+                "bien": "¡Buen experimento! Las dos son iguales y reciben la misma agua: lo único distinto es la luz."
               },
               {
-                "id": "f-sin-luz",
-                "tipo": "montar",
-                "pregunta": "Ahora vamos a probar qué pasa sin luz. ¿Dónde pones esta maceta?",
-                "respuesta": "armario",
-                "frases": {
-                  "armario": "¡Eso es! En el armario no hay luz: la planta sale pálida y larguirucha.",
-                  "ventana": "En la ventana hay luz, y queríamos ver qué pasa sin ella."
+                "id": "medir",
+                "tipo": "medir",
+                "dias": 10,
+                "alturas": {
+                  "ventana": 8,
+                  "armario": 14
                 },
-                "pista": "Busca el sitio donde no entra nada de luz."
+                "pregunta": "Arrastra los días hasta el día 10. Después, mira la regla: ¿qué planta ha crecido más alta?",
+                "mal": "Mira bien la regla: ¿hasta qué número llega cada planta?",
+                "pista": "Fíjate en la punta de cada tallo y en el número que tiene al lado.",
+                "bien": "¡Sí! La del armario mide más. ¿Será que está más sana? Vamos a mirar el color."
               },
               {
-                "id": "f-viaje",
-                "tipo": "montar",
-                "pregunta": "Natu se va de viaje una semana y quiere encontrar la planta verde al volver. ¿Dónde la deja?",
-                "respuesta": "ventana",
-                "frases": {
-                  "ventana": "¡Qué bien! Al volver, la planta está verde y más alta.",
-                  "armario": "¡Vaya! Una semana a oscuras y la planta está pálida."
+                "id": "color",
+                "tipo": "color",
+                "pregunta": "Compara las hojas de cada planta con la carta de colores. Toca el color que tiene cada una.",
+                "colores": [
+                  {
+                    "id": "verde",
+                    "nombre": "Verde intenso",
+                    "color": "#22A05A"
+                  },
+                  {
+                    "id": "amarillo",
+                    "nombre": "Amarillo pálido",
+                    "color": "#E8E27A"
+                  },
+                  {
+                    "id": "marron",
+                    "nombre": "Marrón",
+                    "color": "#8B5A2B"
+                  }
+                ],
+                "respuestasColor": {
+                  "ventana": "verde",
+                  "armario": "amarillo"
                 },
-                "pista": "Lo que la planta necesita para estar verde entra por la ventana."
+                "mal": "Ese color no es el de sus hojas. Míralas otra vez.",
+                "pista": "Pon la vista en las hojas, no en la maceta ni en el tallo.",
+                "bien": "¡Eso es! Con luz, verde intenso. A oscuras, amarillo pálido."
+              },
+              {
+                "id": "porque",
+                "tipo": "pregunta",
+                "escena": "macetas",
+                "pregunta": "La del armario es más alta, pero está pálida y su tallo es muy fino. ¿Por qué ha crecido así?",
+                "opciones": [
+                  {
+                    "id": "buscar",
+                    "nombre": "Se estira para buscar luz"
+                  },
+                  {
+                    "id": "sana",
+                    "nombre": "Porque está más sana",
+                    "frase": "Si estuviera más sana, sería verde y fuerte. Mira su tallo."
+                  },
+                  {
+                    "id": "agua",
+                    "nombre": "Porque ha bebido más agua",
+                    "frase": "Las dos han tenido la misma agua. Solo cambiaba la luz."
+                  }
+                ],
+                "respuesta": "buscar",
+                "pista": "Piensa en lo único que era distinto entre las dos macetas.",
+                "bien": "¡Exacto! A oscuras gasta su energía en estirarse hacia arriba, buscando luz."
               }
             ]
           },
@@ -14734,63 +14769,140 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una caja con un agujero: la planta crece hacia la luz.",
-            "intro": "Elige por dónde entra la luz en la caja y pulsa «Pasan los días».",
+            "resumen": "La caja laberinto: predice por qué huecos subirá el tallo hasta la luz.",
+            "intro": "Metemos la maceta en una caja de cartón con tabiques. La luz solo entra por un agujero. Toca en cada tabique el hueco por el que crees que pasará el tallo.",
             "curiosidad": "Los girasoles jóvenes giran la cabeza siguiendo al sol durante el día.",
-            "despedida": "¡Experimento terminado! El tallo crece buscando la luz.",
-            "opciones": [
-              {
-                "id": "caja-izquierda",
-                "nombre": "Agujero a la izquierda"
-              },
-              {
-                "id": "caja-arriba",
-                "nombre": "Agujero arriba"
-              },
-              {
-                "id": "caja-derecha",
-                "nombre": "Agujero a la derecha"
-              }
-            ],
+            "despedida": "¡Experimento terminado! El tallo crece hacia la luz y encuentra el camino más corto para llegar a ella.",
             "retos": [
               {
-                "id": "m-derecha",
-                "tipo": "montar",
-                "pregunta": "La mariposa está a la derecha de la caja. Haz que la planta crezca hacia ella.",
-                "respuesta": "caja-derecha",
-                "frases": {
-                  "caja-izquierda": "La planta se ha doblado hacia la izquierda, hacia el agujero: crece buscando la luz.",
-                  "caja-arriba": "Con el agujero arriba, la planta ha crecido recta hacia arriba.",
-                  "caja-derecha": "¡Llegó a la mariposa! El tallo se dobla hacia donde entra la luz."
+                "id": "caja-1",
+                "tipo": "camino",
+                "pregunta": "La luz entra por arriba. ¿Por qué hueco pasará el tallo? Tócalo y pulsa «Pasan los días».",
+                "caja": {
+                  "filas": 3,
+                  "tabiques": [
+                    {
+                      "fila": 0,
+                      "huecos": [
+                        0,
+                        2
+                      ]
+                    }
+                  ],
+                  "lado": "arriba",
+                  "posicion": 2
                 },
-                "pista": "El tallo se dobla hacia el sitio por donde entra la luz.",
-                "meta": "derecha"
+                "mal": "El tallo ha pasado por otros huecos. Mira por dónde ha crecido.",
+                "pista": "El tallo no da rodeos: sube por el camino más corto hacia la luz.",
+                "bien": "¡Bien! El tallo ha ido derecho hacia la luz."
               },
               {
-                "id": "m-arriba",
-                "tipo": "montar",
-                "pregunta": "Ahora la mariposa está encima de la caja. Haz que la planta crezca recta hacia ella.",
-                "respuesta": "caja-arriba",
-                "frases": {
-                  "caja-izquierda": "Se ha doblado hacia la izquierda, hacia la luz, y no llega arriba.",
-                  "caja-arriba": "¡Recta hasta arriba! La luz entraba por encima y el tallo la ha seguido.",
-                  "caja-derecha": "Se ha doblado hacia la derecha, hacia la luz, y no llega arriba."
+                "id": "caja-2",
+                "tipo": "camino",
+                "pregunta": "Ahora hay dos tabiques. Elige un hueco en cada uno.",
+                "caja": {
+                  "filas": 3,
+                  "tabiques": [
+                    {
+                      "fila": 0,
+                      "huecos": [
+                        0,
+                        1
+                      ]
+                    },
+                    {
+                      "fila": 1,
+                      "huecos": [
+                        1,
+                        2
+                      ]
+                    }
+                  ],
+                  "lado": "arriba",
+                  "posicion": 0
                 },
-                "pista": "El tallo se dobla hacia el sitio por donde entra la luz.",
-                "meta": "arriba"
+                "mal": "El tallo ha pasado por otros huecos. Mira por dónde ha crecido.",
+                "pista": "El tallo no da rodeos: sube por el camino más corto hacia la luz.",
+                "bien": "¡Muy bien visto! Subir recto por el centro era el camino más corto hasta el agujero."
               },
               {
-                "id": "m-izquierda",
-                "tipo": "montar",
-                "pregunta": "La mariposa se ha ido a la izquierda. Haz que la planta crezca hacia ella.",
-                "respuesta": "caja-izquierda",
-                "frases": {
-                  "caja-izquierda": "¡Allí está! El tallo se ha doblado hacia el agujero de la izquierda.",
-                  "caja-arriba": "Con la luz arriba, la planta crece recta y no se acerca a la izquierda.",
-                  "caja-derecha": "Se ha doblado hacia la derecha, hacia el agujero, justo al lado contrario."
+                "id": "caja-3",
+                "tipo": "camino",
+                "pregunta": "Esta caja tiene el agujero en un lado. ¿Por dónde subirá el tallo?",
+                "caja": {
+                  "filas": 4,
+                  "tabiques": [
+                    {
+                      "fila": 0,
+                      "huecos": [
+                        1,
+                        2
+                      ]
+                    },
+                    {
+                      "fila": 1,
+                      "huecos": [
+                        0,
+                        1
+                      ]
+                    }
+                  ],
+                  "lado": "derecha",
+                  "posicion": 2
                 },
-                "pista": "El tallo se dobla hacia el sitio por donde entra la luz.",
-                "meta": "izquierda"
+                "mal": "El tallo ha pasado por otros huecos. Mira por dónde ha crecido.",
+                "pista": "El tallo no da rodeos: sube por el camino más corto hacia la luz.",
+                "bien": "¡Eso es! El tallo se dobla para salir por el lado donde está la luz."
+              },
+              {
+                "id": "cerrada",
+                "tipo": "pregunta",
+                "escena": "caja-cerrada",
+                "pregunta": "Si tapamos el agujero y la caja queda a oscuras, ¿cómo crecerá la planta?",
+                "opciones": [
+                  {
+                    "id": "palida",
+                    "nombre": "Larga, fina y pálida, sin salir"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Verde y saldrá igual por arriba",
+                    "frase": "Sin agujero no entra luz: no tiene hacia dónde crecer ni con qué ponerse verde."
+                  },
+                  {
+                    "id": "nada",
+                    "nombre": "No crecerá ni un poco",
+                    "frase": "Al principio sí crece: usa lo que guardaba la semilla."
+                  }
+                ],
+                "respuesta": "palida",
+                "pista": "Acuérdate de la judía que estaba en el armario.",
+                "bien": "¡Sí! Crece con lo que guarda la semilla, pero a oscuras se queda pálida y débil."
+              },
+              {
+                "id": "porque-dobla",
+                "tipo": "pregunta",
+                "escena": "caja",
+                "pregunta": "¿Por qué el tallo no ha subido recto en la caja del lado?",
+                "opciones": [
+                  {
+                    "id": "tabiques",
+                    "nombre": "Los tabiques lo empujaban",
+                    "frase": "Los tabiques no empujan: solo tapan la luz."
+                  },
+                  {
+                    "id": "luz",
+                    "nombre": "Crece hacia donde llega la luz"
+                  },
+                  {
+                    "id": "peso",
+                    "nombre": "Le pesaban mucho las hojas",
+                    "frase": "Si fuera por el peso, se doblaría hacia abajo y no hacia el agujero."
+                  }
+                ],
+                "respuesta": "luz",
+                "pista": "Piensa en qué había al final de cada camino.",
+                "bien": "¡Exacto! El tallo crece hacia la luz: por eso las plantas de una ventana se inclinan hacia el cristal."
               }
             ]
           },
@@ -14798,108 +14910,170 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Predice cómo saldrá la planta y descubre cómo fabrica su alimento la hoja.",
-            "intro": "Elige qué crees que pasará y pulsa «Pasan los días». Al final, mete en la hoja lo que necesita.",
+            "resumen": "Cuenta las burbujas de una planta de agua con más o menos luz y descubre cómo fabrica su alimento la hoja.",
+            "intro": "Esta es una elodea, una planta que vive bajo el agua. Con luz suelta burbujas. Acerca y aleja la lámpara y cuenta cuántas salen en un minuto.",
             "curiosidad": "Más o menos la mitad del oxígeno del aire lo fabrican algas diminutas que viven en el mar.",
-            "despedida": "¡Experimento terminado! La luz es la energía con la que la hoja fabrica el alimento de la planta.",
-            "opciones": [
-              {
-                "id": "sana",
-                "nombre": "Verde y fuerte"
-              },
-              {
-                "id": "palida",
-                "nombre": "Pálida y larguirucha"
-              },
-              {
-                "id": "doblada",
-                "nombre": "Doblada hacia la luz"
-              }
-            ],
+            "despedida": "¡Experimento terminado! Con la luz, la hoja convierte agua y dióxido de carbono en azúcar, su alimento, y suelta oxígeno.",
             "retos": [
               {
-                "id": "d-armario",
-                "tipo": "predecir",
-                "pregunta": "Esta maceta pasará diez días dentro del armario. ¿Cómo crees que saldrá?",
-                "montaje": "armario",
-                "respuesta": "palida",
-                "frases": {
-                  "sana": "No ha salido verde: sin luz, la hoja no puede fabricar alimento.",
-                  "palida": "¡Predicción acertada! Sin luz, la planta gasta sus reservas en estirarse y se queda pálida.",
-                  "doblada": "No se ha doblado: en el armario no entra luz por ningún lado."
+                "id": "elodea",
+                "tipo": "elodea",
+                "burbujas": {
+                  "10": 38,
+                  "20": 23,
+                  "30": 14,
+                  "40": 9,
+                  "50": 6
                 },
-                "pista": "Piensa qué necesita la hoja para fabricar alimento y si en el armario lo tiene."
+                "medidasMinimas": 3,
+                "pregunta": "Mide con tres distancias distintas o más. Después responde: al alejar la lámpara, ¿qué pasa con las burbujas?",
+                "opciones": [
+                  {
+                    "id": "menos",
+                    "nombre": "Salen menos"
+                  },
+                  {
+                    "id": "mas",
+                    "nombre": "Salen más",
+                    "frase": "Mira tu gráfica: ¿las barras suben o bajan hacia la derecha?"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Salen las mismas",
+                    "frase": "Compara los números que has anotado: no son iguales."
+                  }
+                ],
+                "respuesta": "menos",
+                "pista": "En la gráfica, la distancia crece hacia la derecha.",
+                "bien": "¡Bien medido! Cuanta menos luz le llega, menos burbujas suelta la planta."
               },
               {
-                "id": "d-caja",
-                "tipo": "predecir",
-                "pregunta": "La caja tiene un agujero a la izquierda. ¿Cómo crees que saldrá la planta?",
-                "montaje": "caja-izquierda",
-                "respuesta": "doblada",
-                "frases": {
-                  "sana": "No ha crecido recta: la luz solo entraba por un lado.",
-                  "palida": "No está pálida: le llega luz por el agujero, así que puede fabricar alimento.",
-                  "doblada": "¡Predicción acertada! El lado del tallo que está en sombra crece más y la planta se dobla hacia la luz."
-                },
-                "pista": "La planta recibe luz, pero solo por un lado."
+                "id": "apagada",
+                "tipo": "pregunta",
+                "escena": "elodea-apagada",
+                "pregunta": "Ahora apagamos la lámpara y bajamos la persiana. ¿Cuántas burbujas saldrán en un minuto?",
+                "opciones": [
+                  {
+                    "id": "ninguna",
+                    "nombre": "Casi ninguna"
+                  },
+                  {
+                    "id": "seis",
+                    "nombre": "Unas seis, como a 50 cm",
+                    "frase": "A 50 cm todavía le llegaba algo de luz. Ahora no le llega nada."
+                  },
+                  {
+                    "id": "muchas",
+                    "nombre": "Más que nunca",
+                    "frase": "Tus medidas dicen lo contrario: con menos luz, menos burbujas."
+                  }
+                ],
+                "respuesta": "ninguna",
+                "pista": "Sigue tu gráfica hacia la derecha, hasta que no quede luz.",
+                "bien": "¡Eso es! Sin luz, la planta deja de fabricar y casi no salen burbujas."
               },
               {
-                "id": "d-ventana",
-                "tipo": "predecir",
-                "pregunta": "Esta maceta pasará diez días en la ventana, con riego. ¿Cómo crees que saldrá?",
-                "montaje": "ventana",
-                "respuesta": "sana",
-                "frases": {
-                  "sana": "¡Predicción acertada! Con luz, agua y aire, la hoja fabrica alimento y la planta crece verde.",
-                  "palida": "No está pálida: con tanta luz, sus hojas fabrican mucho alimento.",
-                  "doblada": "Apenas se ha doblado: le llega mucha luz y no tiene que estirarse para buscarla."
-                },
-                "pista": "Esta planta tiene todo lo que necesita: luz, agua y aire."
+                "id": "gas",
+                "tipo": "pregunta",
+                "escena": "elodea",
+                "pregunta": "Si recogemos las burbujas en un tubo y acercamos una astilla con una brasa, se aviva la llama. ¿Qué gas son?",
+                "opciones": [
+                  {
+                    "id": "oxigeno",
+                    "nombre": "Oxígeno"
+                  },
+                  {
+                    "id": "co2",
+                    "nombre": "Dióxido de carbono",
+                    "frase": "El dióxido de carbono apaga las llamas, no las aviva."
+                  },
+                  {
+                    "id": "vapor",
+                    "nombre": "Vapor de agua",
+                    "frase": "El vapor de agua no hace que una brasa arda más."
+                  }
+                ],
+                "respuesta": "oxigeno",
+                "pista": "Es el gas que necesitamos para respirar y que el fuego necesita para arder.",
+                "bien": "¡Sí! Las burbujas son oxígeno: la planta lo suelta mientras fabrica su alimento."
               },
               {
-                "id": "d-hoja",
+                "id": "fabricar",
                 "tipo": "fabricar",
-                "pregunta": "La hoja es una fábrica de alimento. Toca lo que tiene que entrar en ella y pulsa «Fabricar».",
-                "pista": "Entran tres cosas: una llega del sol, otra sube por la raíz y otra está en el aire.",
+                "pregunta": "Esta hoja es una fábrica. Toca lo que necesita para fabricar su alimento y pulsa «Fabricar».",
                 "ingredientes": [
+                  {
+                    "id": "luz",
+                    "nombre": "Luz",
+                    "entra": true,
+                    "aviso": "Sin luz, la fábrica no tiene energía para funcionar."
+                  },
                   {
                     "id": "tierra",
                     "nombre": "Tierra",
                     "entra": false,
-                    "aviso": "La tierra no entra en la hoja: la raíz solo toma de ella agua y sales minerales."
-                  },
-                  {
-                    "id": "luz",
-                    "nombre": "Luz del sol",
-                    "entra": true,
-                    "aviso": "Sin luz no hay fábrica: la luz es la energía que usa la hoja."
-                  },
-                  {
-                    "id": "azucar",
-                    "nombre": "Azúcar",
-                    "entra": false,
-                    "aviso": "El azúcar no entra: es lo que fabrica la hoja, el alimento de la planta."
+                    "aviso": "La tierra sujeta la planta, pero no entra en la hoja."
                   },
                   {
                     "id": "agua",
                     "nombre": "Agua",
                     "entra": true,
-                    "aviso": "Falta el agua: sube desde la raíz por el tallo hasta la hoja."
+                    "aviso": "Falta algo que sube desde las raíces por el tallo."
                   },
                   {
-                    "id": "aire",
+                    "id": "azucar",
+                    "nombre": "Azúcar",
+                    "entra": false,
+                    "aviso": "El azúcar es lo que fabrica la hoja: no hace falta meterlo."
+                  },
+                  {
+                    "id": "co2",
                     "nombre": "Dióxido de carbono",
                     "entra": true,
-                    "aviso": "Falta algo del aire: la hoja toma dióxido de carbono por unos poros diminutos."
+                    "aviso": "Falta un gas del aire que entra por los poros de la hoja."
                   },
                   {
                     "id": "oxigeno",
                     "nombre": "Oxígeno",
                     "entra": false,
-                    "aviso": "El oxígeno no hace falta para fabricar: la hoja lo suelta al aire."
+                    "aviso": "El oxígeno no entra para fabricar: es lo que sale en las burbujas."
                   }
                 ],
-                "como": "¡La fábrica funciona! Con luz, agua y dióxido de carbono, la hoja fabrica azúcar y suelta oxígeno: es la fotosíntesis."
+                "pista": "Son tres cosas: una llega del sol, otra de las raíces y otra del aire.",
+                "bien": "¡La fábrica funciona! La luz da la energía para unir el agua y el dióxido de carbono."
+              },
+              {
+                "id": "productos",
+                "tipo": "productos",
+                "pregunta": "¿Qué sale de la fábrica? Toca las dos cosas que produce la hoja y pulsa «Comprobar».",
+                "ingredientes": [
+                  {
+                    "id": "co2",
+                    "nombre": "Dióxido de carbono",
+                    "entra": false,
+                    "aviso": "El dióxido de carbono entraba en la hoja; no sale de ella al fabricar."
+                  },
+                  {
+                    "id": "azucar",
+                    "nombre": "Azúcar",
+                    "entra": true,
+                    "aviso": "Falta el alimento que fabrica la hoja para toda la planta."
+                  },
+                  {
+                    "id": "tierra",
+                    "nombre": "Tierra",
+                    "entra": false,
+                    "aviso": "La hoja no fabrica tierra."
+                  },
+                  {
+                    "id": "oxigeno",
+                    "nombre": "Oxígeno",
+                    "entra": true,
+                    "aviso": "Falta el gas de las burbujas de la elodea."
+                  }
+                ],
+                "pista": "Una cosa la usa la planta para crecer y la otra la respiramos nosotros.",
+                "bien": "¡Perfecto! El azúcar alimenta a la planta y el oxígeno sale al aire."
               }
             ]
           }

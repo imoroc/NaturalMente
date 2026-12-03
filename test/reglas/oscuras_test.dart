@@ -20,143 +20,214 @@ void main() {
   NivelOscuras nivel(String id) =>
       oscuras.niveles.firstWhere((n) => n.id == id);
 
-  test('cada nivel tiene su experimento', () {
-    expect(nivel('facil').opciones.map((o) => o.id), ['ventana', 'armario']);
-    expect(nivel('medio').opciones.map((o) => o.id), [
-      'caja-izquierda',
-      'caja-arriba',
-      'caja-derecha',
+  test('cada nivel es un experimento distinto', () {
+    expect(nivel('facil').retos.map((r) => r.tipo), [
+      'colocar',
+      'medir',
+      'color',
+      'pregunta',
     ]);
+    expect(
+      nivel('medio').retos.map((r) => r.tipo),
+      containsAllInOrder(['camino', 'camino', 'camino', 'pregunta']),
+    );
     expect(nivel('dificil').retos.map((r) => r.tipo), [
-      'predecir',
-      'predecir',
-      'predecir',
+      'elodea',
+      'pregunta',
+      'pregunta',
       'fabricar',
+      'productos',
     ]);
   });
 
-  test('la respuesta no está siempre en el mismo sitio', () {
-    for (final n in oscuras.niveles) {
-      final sitios = {
-        for (final reto in n.retos)
-          if (reto.tipo != 'fabricar')
-            n.opciones.indexWhere((o) => o.id == reto.respuesta),
-      };
-      expect(sitios.length, greaterThan(1), reason: n.id);
+  group('Fácil: dos macetas iguales', () {
+    test('las dos en el mismo sitio no sirven para comparar', () {
+      final p = PartidaOscuras(nivel: nivel('facil'));
+      final reto = p.reto;
+      expect(p.empezarExperimento(), isNull, reason: 'Faltan macetas');
+      p.colocar('a', 'armario');
+      p.colocar('b', 'armario');
+      final mal = p.empezarExperimento()!;
+      expect(mal.acierto, isFalse);
+      expect(mal.frase, reto.frases['armario']);
+      p.colocar('a', 'ventana');
+      p.colocar('b', 'ventana');
+      expect(p.empezarExperimento()!.frase, contains(reto.frases['ventana']!));
+      expect(
+        p.empezarExperimento()!.frase,
+        contains(reto.pista),
+        reason: 'Al segundo fallo se añade la pista',
+      );
+      p.colocar('b', 'armario');
+      expect(p.empezarExperimento()!.acierto, isTrue);
+      expect(p.montaje, {'a': 'ventana', 'b': 'armario'});
+    });
+
+    test('a oscuras crece más alta, pero solo se mide al final', () {
+      final p = PartidaOscuras(nivel: nivel('facil'));
+      p.colocar('a', 'armario');
+      p.colocar('b', 'ventana');
+      p.empezarExperimento();
+      p.siguiente();
+      final reto = p.reto;
+      expect(p.alturaDe('a'), p.alturaDe('b'), reason: 'Empiezan iguales');
+      expect(p.elegirAlta('a'), isNull, reason: 'Aún no han pasado los días');
+      p.pasarDias(5);
+      expect(p.alturaDe('a'), greaterThan(p.alturaDe('b')));
+      p.pasarDias(99);
+      expect(p.dia, reto.dias);
+      expect(p.alturaDe('a'), reto.alturas['armario']);
+      expect(p.alturaDe('b'), reto.alturas['ventana']);
+      expect(reto.alturas['armario']!, greaterThan(reto.alturas['ventana']!));
+      expect(p.elegirAlta('b')!.frase, reto.mal);
+      expect(p.elegirAlta('a')!.acierto, isTrue);
+    });
+
+    test('la carta de colores pide el color de cada planta', () {
+      final p = PartidaOscuras(nivel: nivel('facil'));
+      p.colocar('a', 'ventana');
+      p.colocar('b', 'armario');
+      p.empezarExperimento();
+      p.siguiente();
+      p.pasarDias(10);
+      p.elegirAlta('b');
+      p.siguiente();
+      expect(p.elegirColor('b', 'verde')!.acierto, isFalse);
+      final una = p.elegirColor('b', 'amarillo')!;
+      expect(una.acierto, isTrue);
+      expect(p.hecho, isFalse, reason: 'Falta la otra planta');
+      expect(p.elegirColor('b', 'amarillo'), isNull);
+      expect(p.elegirColor('a', 'verde')!.acierto, isTrue);
+      expect(p.hecho, isTrue);
+    });
+  });
+
+  group('Medio: la caja laberinto', () {
+    test('cada caja tiene un único camino y cruza todos los tabiques', () {
+      for (final reto in nivel('medio').retos.where((r) => r.caja != null)) {
+        final (:camino, :iguales) = caminoDelTallo(reto.caja!);
+        expect(iguales, 1, reason: reto.id);
+        expect(camino.first, (0, 1));
+        expect(camino.last, reto.caja!.salida);
+        expect(huecosDelTallo(reto.caja!).keys.toSet(), {
+          for (final t in reto.caja!.tabiques) t.fila,
+        });
+      }
+    });
+
+    test('hay una caja en la que no vale ir hacia el lado del agujero', () {
+      final trampa = nivel('medio').retos.where((r) {
+        final caja = r.caja;
+        if (caja == null) return false;
+        final lado = caja.lado == 'arriba'
+            ? caja.posicion
+            : caja.lado == 'izquierda'
+            ? 0
+            : caja.columnas - 1;
+        return caja.tabiques.any((t) {
+          final cercano = t.huecos.reduce(
+            (a, b) => (a - lado).abs() <= (b - lado).abs() ? a : b,
+          );
+          return huecosDelTallo(caja)[t.fila] != cercano;
+        });
+      });
+      expect(trampa, isNotEmpty);
+    });
+
+    test('si falla, el tallo crece igual y hay que cambiar un hueco', () {
+      final p = PartidaOscuras(nivel: nivel('medio'));
+      final caja = p.reto.caja!;
+      final bueno = huecosDelTallo(caja);
+      final t = caja.tabiques.single;
+      final malo = t.huecos.firstWhere((c) => c != bueno[t.fila]);
+      expect(p.probarCamino(), isNull, reason: 'No ha elegido');
+      p.elegirHueco(t.fila, malo);
+      final r = p.probarCamino()!;
+      expect(r.acierto, isFalse);
+      expect(p.tallo, isTrue);
+      p.elegirHueco(t.fila, bueno[t.fila]!);
+      expect(p.tallo, isFalse);
+      expect(p.probarCamino()!.acierto, isTrue);
+    });
+  });
+
+  group('Difícil: la hoja fábrica', () {
+    test('con la lámpara más lejos salen menos burbujas', () {
+      final reto = nivel('dificil').retos.first;
+      final distancias = reto.burbujas.keys.toList()..sort();
+      for (var i = 1; i < distancias.length; i++) {
+        expect(
+          reto.burbujas[distancias[i]]!,
+          lessThan(reto.burbujas[distancias[i - 1]]!),
+        );
+      }
+    });
+
+    test('no se responde hasta medir lo suficiente', () {
+      final p = PartidaOscuras(nivel: nivel('dificil'));
+      final reto = p.reto;
+      expect(p.responder(reto.respuesta), isNull);
+      final distancias = reto.burbujas.keys.toList()..sort();
+      p.moverLampara(distancias.first);
+      expect(p.contar(), reto.burbujas[distancias.first]);
+      p.contar();
+      expect(p.medidas, hasLength(1), reason: 'Repetir no cuenta dos veces');
+      p.moverLampara(7);
+      expect(p.distancia, distancias.first, reason: '7 cm no está');
+      for (final d in distancias.skip(1).take(reto.medidasMinimas - 1)) {
+        p.moverLampara(d);
+        p.contar();
+      }
+      expect(p.medidasSuficientes, isTrue);
+      final otra = reto.opciones.firstWhere((o) => o.id != reto.respuesta);
+      expect(p.responder(otra.id)!.frase, otra.frase);
+      expect(p.responder(reto.respuesta)!.acierto, isTrue);
+    });
+
+    test('la hoja avisa primero de lo que sobra y luego de lo que falta', () {
+      final p = PartidaOscuras(nivel: nivel('dificil'));
+      final retos = p.nivel.retos;
+      for (final d in retos.first.burbujas.keys.take(3)) {
+        p.moverLampara(d);
+        p.contar();
+      }
+      p.responder(retos.first.respuesta);
+      p.siguiente();
+      p.responder(p.reto.respuesta);
+      p.siguiente();
+      p.responder(p.reto.respuesta);
+      p.siguiente();
+      final hoja = p.reto;
+      String aviso(String id) =>
+          hoja.ingredientes.firstWhere((i) => i.id == id).aviso;
+      expect(hoja.tipo, 'fabricar');
+      expect(p.probarHoja(), isNull, reason: 'La hoja está vacía');
+      p.alternar('luz');
+      p.alternar('oxigeno');
+      expect(p.probarHoja()!.frase, aviso('oxigeno'));
+      p.alternar('oxigeno');
+      expect(p.probarHoja()!.frase, startsWith(aviso('agua')));
+      p.alternar('agua');
+      p.alternar('co2');
+      expect(p.probarHoja()!.acierto, isTrue);
+      expect(p.fabricado, isTrue);
+      p.siguiente();
+
+      expect(p.reto.tipo, 'productos');
+      p.alternar('azucar');
+      expect(p.probarHoja()!.acierto, isFalse);
+      p.alternar('oxigeno');
+      final fin = p.probarHoja()!;
+      expect(fin.acierto, isTrue);
+      expect(p.completa, isTrue);
+      expect(fin.frase, endsWith(p.nivel.despedida));
+    });
+  });
+
+  test('la altura en cada día sale de los extremos del experimento', () {
+    for (final sitio in sitiosLuz) {
+      expect(alturaEnDia(sitio: sitio, dia: 0, dias: 10, alturaFinal: 12), 2);
+      expect(alturaEnDia(sitio: sitio, dia: 10, dias: 10, alturaFinal: 12), 12);
     }
-  });
-
-  test('elegir no se evalúa y sin elegir no pasan los días', () {
-    final partida = PartidaOscuras(nivel: nivel('facil'));
-    expect(partida.listo, isFalse);
-    expect(partida.probar(), isNull);
-    partida.elegir('armario');
-    expect(partida.resultado, isNull);
-    expect(partida.crecimiento, isNull);
-    expect(partida.montajeVisible, 'armario');
-  });
-
-  test('si no era el sitio, la planta se queda como ha crecido y a la segunda hay pista', () {
-    final partida = PartidaOscuras(nivel: nivel('facil'));
-    final reto = partida.retoActual!;
-    partida.elegir('armario');
-    expect(partida.probar(), isFalse);
-    expect(partida.crecimiento, 'palida');
-    expect(partida.resultado!.frase, reto.frases['armario']);
-    expect(partida.probar(), isFalse);
-    expect(partida.resultado!.frase, '${reto.frases['armario']} ${reto.pista}');
-
-    partida.elegir('ventana');
-    expect(partida.crecimiento, isNull);
-    expect(partida.probar(), isTrue);
-    expect(partida.crecimiento, 'sana');
-    expect(partida.resuelto, isTrue);
-    partida.elegir('armario');
-    expect(partida.elegida, 'ventana');
-  });
-
-  test('en la caja la planta se dobla hacia el agujero', () {
-    final partida = PartidaOscuras(nivel: nivel('medio'));
-    partida.elegir('caja-izquierda');
-    partida.probar();
-    expect(partida.crecimiento, 'izquierda');
-    partida.elegir('caja-derecha');
-    expect(partida.probar(), isTrue);
-    expect(partida.crecimiento, 'derecha');
-  });
-
-  test('en Difícil se predice y la maceta ya está puesta', () {
-    final partida = PartidaOscuras(nivel: nivel('dificil'));
-    expect(partida.montajeVisible, 'armario');
-    partida.elegir('sana');
-    expect(partida.probar(), isFalse);
-    // Pasan los días igual: se ve lo que de verdad pasa.
-    expect(partida.crecimiento, 'palida');
-  });
-
-  test('la hoja solo fabrica con luz, agua y dióxido de carbono', () {
-    final partida = PartidaOscuras(nivel: nivel('dificil'));
-    for (final reto in partida.nivel.retos.take(3)) {
-      partida.elegir(reto.respuesta);
-      expect(partida.probar(), isTrue);
-      partida.siguiente();
-    }
-    final reto = partida.retoActual!;
-    expect(reto.tipo, 'fabricar');
-    expect(partida.listo, isFalse);
-    partida.alternar('luz');
-    partida.alternar('agua');
-    partida.alternar('tierra');
-    expect(partida.probar(), isFalse);
-    expect(
-      partida.resultado!.frase,
-      reto.ingredientes.firstWhere((i) => i.id == 'tierra').aviso,
-    );
-    partida.alternar('tierra');
-    expect(partida.probar(), isFalse);
-    expect(
-      partida.resultado!.frase,
-      '${reto.ingredientes.firstWhere((i) => i.id == 'aire').aviso} ${reto.pista}',
-    );
-    partida.alternar('aire');
-    expect(partida.probar(), isTrue);
-    expect(partida.fabricado, isTrue);
-    expect(partida.completa, isTrue);
-    expect(partida.resultado!.frase, startsWith(reto.como));
-    expect(partida.resultado!.frase, endsWith(partida.nivel.despedida));
-  });
-
-  test('rechaza una predicción que no cuadra con el montaje', () {
-    Map<String, dynamic> nivelMapa(String id) => {
-      'id': id,
-      'nombre': 'N',
-      'curso': '5º-6º',
-      'intro': 'I.',
-      'curiosidad': 'C.',
-      'despedida': 'D.',
-      'opciones': [
-        {'id': 'sana', 'nombre': 'S'},
-        {'id': 'palida', 'nombre': 'P'},
-      ],
-      'retos': [
-        {
-          'id': 'r',
-          'tipo': 'predecir',
-          'pregunta': '¿?',
-          'pista': 'P.',
-          'montaje': 'armario',
-          'respuesta': 'sana',
-          'frases': {'sana': 'S.', 'palida': 'P.'},
-        },
-      ],
-    };
-    expect(
-      () => Oscuras.desdeMapa({
-        'niveles': [
-          for (final id in ['facil', 'medio', 'dificil']) nivelMapa(id),
-        ],
-      }),
-      throwsArgumentError,
-    );
   });
 }

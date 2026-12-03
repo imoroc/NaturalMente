@@ -596,11 +596,11 @@ class Progreso extends ChangeNotifier {
       'de-semilla-a-semilla' =>
         'Se consigue en «La película de la planta» en el nivel Difícil (5º-6º).',
       'planta-y-luz' =>
-        'Se consigue en «La planta a oscuras» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «El laboratorio de la luz» desde el nivel Fácil (1º-2º).',
       'crece-hacia-la-luz' =>
-        'Se consigue en «La planta a oscuras» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «El laboratorio de la luz» a partir del nivel Medio (3º-4º).',
       'hoja-fabrica' =>
-        'Se consigue en «La planta a oscuras» en el nivel Difícil (5º-6º).',
+        'Se consigue en «El laboratorio de la luz» en el nivel Difícil (5º-6º).',
       _ => 'Sigue explorando las misiones con Natu para conseguir este cromo.',
     };
   }

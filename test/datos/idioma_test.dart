@@ -110,10 +110,14 @@ void main() {
       'despertar',
       'desde',
       'hasta',
+      'color',
+      'lado',
+      'respuestasColor',
     };
     void comprobar(Object? valor, [String campo = '']) {
       if (valor is Map) {
         for (final entrada in valor.entries) {
+          if (camposTecnicos.contains(entrada.key)) continue;
           comprobar(entrada.value, entrada.key as String);
         }
       } else if (valor is List) {

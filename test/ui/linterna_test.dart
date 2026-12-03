@@ -7,6 +7,7 @@ import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,7 +51,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('mover la luz y tocar donde no hay nada no evalúa', (
+  testWidgets('el dibujo se ve entero y tocar donde no hay nada no evalúa', (
     tester,
   ) async {
     await abrir(tester);
@@ -60,14 +61,10 @@ void main() {
     await tester.pumpAndSettle();
     final rect = tester.getRect(escena);
 
-    await tester.dragFrom(rect.center, const Offset(40, 60));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('check-acierto')), findsNothing);
-
     await tester.tapAt(rect.topLeft + const Offset(8, 8));
     await tester.pumpAndSettle();
     expect(
-      find.text('Aquí no hay nada de la lista. Mueve la luz y sigue buscando.'),
+      find.text('Ahí no hay nada de la lista. Prueba en otra parte del dibujo.'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('check-acierto')), findsNothing);
@@ -96,7 +93,7 @@ void main() {
     expect(find.byType(FinJuego), findsNothing);
   });
 
-  testWidgets('al terminar una escena se enciende la luz y espera', (
+  testWidgets('al terminar una escena se pasa sola a la siguiente', (
     tester,
   ) async {
     await abrir(tester);
@@ -105,9 +102,7 @@ void main() {
     for (final objetivo in escena.objetivos) {
       await tocar(tester, 'zona-${objetivo.id}-0');
     }
-    expect(find.byKey(const Key('continuar-paso')), findsOneWidget);
-    expect(find.text('Escenas: 1 de 3'), findsOneWidget);
-    await tocar(tester, 'continuar-paso');
+    expect(find.byKey(const Key('continuar-paso')), findsNothing);
     expect(find.text('Escenas: 1 de 3'), findsOneWidget);
     expect(
       find.byKey(
@@ -117,5 +112,38 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  test('cada parte se detecta por su forma y no por la de otra', () {
+    // Los puntos de las zonas del catálogo caen dentro de la forma de su
+    // parte, y la primera forma que contiene el punto es la suya.
+    for (final nivel in actividad.linterna!.niveles) {
+      for (final escena in nivel.escenas) {
+        int prioridad(String id) {
+          final i = prioridadObjetivosLinterna.indexOf(id);
+          return i < 0 ? prioridadObjetivosLinterna.length : i;
+        }
+
+        final ordenados = [...escena.objetivos]
+          ..sort((a, b) => prioridad(a.id).compareTo(prioridad(b.id)));
+        for (final objetivo in escena.objetivos) {
+          for (final zona in objetivo.zonas) {
+            final punto = Offset(zona.x * 300, zona.y * 400);
+            final primero = ordenados.firstWhere(
+              (o) =>
+                  formaObjetivoLinterna(escena.dibujo, o.id)?.contains(punto) ??
+                  false,
+              orElse: () => objetivo,
+            );
+            expect(
+              formaObjetivoLinterna(escena.dibujo, objetivo.id),
+              isNotNull,
+              reason: '${escena.id}: ${objetivo.id} sin forma',
+            );
+            expect(primero.id, objetivo.id, reason: '${escena.id}: $punto');
+          }
+        }
+      }
+    }
   });
 }

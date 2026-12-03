@@ -584,11 +584,11 @@ class Progreso extends ChangeNotifier {
       'cuerpo-movimiento' =>
         'Se consigue en «Carrera de relevos» en el nivel Difícil (5º-6º).',
       'partes-del-cuerpo' =>
-        'Se consigue en «Linterna y microscopio» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «Explora el cuerpo» desde el nivel Fácil (1º-2º).',
       'huesos-articulaciones' =>
-        'Se consigue en «Linterna y microscopio» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «Explora el cuerpo» a partir del nivel Medio (3º-4º).',
       'partes-de-la-celula' =>
-        'Se consigue en «Linterna y microscopio» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Explora el cuerpo» en el nivel Difícil (5º-6º).',
       'semilla-brote-planta' =>
         'Se consigue en «La película de la planta» desde el nivel Fácil (1º-2º).',
       'ciclo-de-la-planta' =>

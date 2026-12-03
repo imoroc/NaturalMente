@@ -238,10 +238,7 @@ Future<void> jugarNivel(
           expect(find.byType(FinJuego), findsNothing);
           await tocarClave(tester, 'zona-${objetivo.id}-0');
         }
-        if (escena != nivel.escenas.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          await tocarClave(tester, 'continuar-paso');
-        }
+        // Al terminar una escena se pasa sola a la siguiente.
       }
     case 'pelicula':
       final nivel = actividad.pelicula!.niveles.firstWhere(

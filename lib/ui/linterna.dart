@@ -19,7 +19,7 @@ import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-/// «Linterna y microscopio»: un dibujo a oscuras que se explora moviendo la
+/// «Explora el cuerpo»: un dibujo a oscuras que se explora moviendo la
 /// luz. Arriba está la lista de lo que hay que encontrar, siempre en el mismo
 /// orden; se toca el dibujo donde está lo que se busca.
 class LinternaPage extends StatefulWidget {
@@ -31,7 +31,6 @@ class LinternaPage extends StatefulWidget {
   State<LinternaPage> createState() => _LinternaPageState();
 }
 
-const _centro = Offset(.5, .5);
 
 class _LinternaPageState extends State<LinternaPage>
     with FeedbackAcierto<LinternaPage> {
@@ -41,7 +40,6 @@ class _LinternaPageState extends State<LinternaPage>
   int _vuelta = 0;
 
   /// Dónde está la luz, de 0 a 1.
-  Offset _luz = _centro;
 
   /// Lo que dice Natu al tocar donde no hay nada o algo ya encontrado.
   String? _aviso;
@@ -60,7 +58,6 @@ class _LinternaPageState extends State<LinternaPage>
     setState(() {
       _vuelta += 1;
       _partida = PartidaLinterna(nivel: nivel);
-      _luz = _centro;
       _aviso = null;
       _guardando = false;
       _guardado = false;
@@ -110,10 +107,31 @@ class _LinternaPageState extends State<LinternaPage>
         pasoBloqueado;
   }
 
-  /// Mover la luz no se evalúa.
-  void _moverLuz(Offset local, Size size) {
-    if (_quieta) return;
-    setState(() => _luz = _normalizar(local, size));
+  /// La parte del dibujo que hay debajo del punto, por su forma real. Las
+  /// partes pequeñas que están encima de otras se miran primero.
+  ObjetivoLinterna? _queHay(EscenaLinterna escena, Offset local, Size size) {
+    final punto = Offset(
+      local.dx / size.width * 300,
+      local.dy / size.height * 400,
+    );
+    int prioridad(ObjetivoLinterna o) {
+      final i = prioridadObjetivosLinterna.indexOf(o.id);
+      return i < 0 ? prioridadObjetivosLinterna.length : i;
+    }
+
+    final ordenados = [...escena.objetivos]
+      ..sort((a, b) => prioridad(a).compareTo(prioridad(b)));
+    final relativo = _normalizar(local, size);
+    for (final objetivo in ordenados) {
+      final forma = formaObjetivoLinterna(escena.dibujo, objetivo.id);
+      final dentro = forma != null
+          ? forma.contains(punto)
+          : objetivo.zonas.any(
+              (z) => z.distancia(relativo.dx, relativo.dy) <= 1,
+            );
+      if (dentro) return objetivo;
+    }
+    return null;
   }
 
   Offset _normalizar(Offset local, Size size) => Offset(
@@ -124,16 +142,16 @@ class _LinternaPageState extends State<LinternaPage>
   void _tocar(Offset local, Size size) {
     final partida = _partida;
     if (partida == null || _quieta) return;
-    final punto = _normalizar(local, size);
-    final debajo = partida.queHay(punto.dx, punto.dy);
+    final escena = partida.escenaActual;
+    if (escena == null) return;
+    final debajo = _queHay(escena, local, size);
     if (debajo == null || partida.encontrado(debajo.id)) {
       context.sonidoToque();
       setState(() {
-        _luz = punto;
         partida.tocado = null;
         _aviso = debajo == null
-            ? 'Aquí no hay nada de la lista. Mueve la luz y sigue buscando.'
-            : 'Eso ya está encendido. Busca lo siguiente de la lista.';
+            ? 'Ahí no hay nada de la lista. Prueba en otra parte del dibujo.'
+            : 'Eso ya lo has encontrado. Busca lo siguiente de la lista.';
       });
       return;
     }
@@ -141,9 +159,8 @@ class _LinternaPageState extends State<LinternaPage>
     final estabaCompleta = partida.completa;
     late ToqueLinterna toque;
     setState(() {
-      _luz = punto;
       _aviso = null;
-      toque = partida.tocar(punto.dx, punto.dy);
+      toque = partida.tocarObjetivo(debajo);
     });
     if (toque == ToqueLinterna.acierto) {
       _registrarPasoPrecision(true);
@@ -151,14 +168,12 @@ class _LinternaPageState extends State<LinternaPage>
         mostrarAcierto(finalDeNivel: true);
         _guardarSiCompleta();
       } else if (partida.iluminada) {
-        // Se enciende la luz entera: se deja mirar el dibujo.
+        // Escena terminada: se pasa sola a la siguiente.
         confirmarPaso(
           alContinuar: () {
             partida.siguiente();
-            _luz = _centro;
             _aviso = null;
           },
-          esperarContinuar: true,
         );
       } else {
         confirmarPaso(alContinuar: () {}, conservarTablero: true);
@@ -727,13 +742,8 @@ class _LinternaPageState extends State<LinternaPage>
   }
 
   Widget _escena(PartidaLinterna partida, EscenaLinterna escena, double ancho) {
-    final nivel = partida.nivel;
     final alto = ancho * aspectoEscenaLinterna;
     final size = Size(ancho, alto);
-    final encendidas = [
-      for (final objetivo in escena.objetivos)
-        if (partida.encontrado(objetivo.id)) ...objetivo.zonas,
-    ];
     final buscado = partida.buscado;
     final zonas = [
       for (final objetivo in escena.objetivos)
@@ -743,17 +753,13 @@ class _LinternaPageState extends State<LinternaPage>
     return Semantics(
       container: true,
       label: partida.iluminada || buscado == null
-          ? context.traducir('Dibujo iluminado.')
+          ? context.traducir('Dibujo terminado.')
           : context
-                .traducir(
-                  'Dibujo a oscuras. Arrastra para mover la luz y toca para buscar {0}.',
-                )
+                .traducir('Dibujo. Toca para buscar {0}.')
                 .replaceFirst('{0}', context.traducir(buscado.nombre)),
       child: GestureDetector(
         key: const Key('linterna-escena'),
         behavior: HitTestBehavior.opaque,
-        onPanStart: (d) => _moverLuz(d.localPosition, size),
-        onPanUpdate: (d) => _moverLuz(d.localPosition, size),
         onTapUp: (d) => _tocar(d.localPosition, size),
         child: Container(
           width: ancho,
@@ -777,25 +783,11 @@ class _LinternaPageState extends State<LinternaPage>
                   painter: EscenaLinternaPintor(escena.dibujo),
                 ),
               ),
-              Positioned.fill(
-                child: AnimatedOpacity(
-                  opacity: partida.iluminada ? 0 : 1,
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 600),
-                  child: CustomPaint(
-                    painter: OscuridadLinternaPintor(
-                      herramienta: nivel.herramienta,
-                      luz: _luz,
-                      radio: nivel.luz,
-                      encendidas: encendidas,
-                    ),
-                  ),
-                ),
-              ),
+              // Lo encontrado se rotula: el dibujo se va convirtiendo en un
+              // esquema.
               for (final objetivo in escena.objetivos)
                 if (partida.encontrado(objetivo.id))
-                  _marca(objetivo, size, nombre: partida.iluminada),
+                  _marca(escena, objetivo, size),
               // Zonas para quien usa un lector de pantalla. El toque llega
               // siempre al dibujo, que decide por la posición.
               for (var n = 0; n < zonas.length; n++)
@@ -807,52 +799,44 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 
-  Widget _marca(ObjetivoLinterna objetivo, Size size, {required bool nombre}) {
+  /// El rótulo de una parte encontrada, sobre el punto que la representa.
+  Widget _marca(EscenaLinterna escena, ObjetivoLinterna objetivo, Size size) {
     final zona = objetivo.zonas.first;
-    const lado = 26.0;
+    final centro = Offset(zona.x * size.width, zona.y * size.height);
     return Positioned(
-      left: zona.x * size.width - lado / 2,
-      top: zona.y * size.height - lado / 2,
-      child: IgnorePointer(
-        child: ExcludeSemantics(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: lado,
-                height: lado,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: EstilosJuego.acierto,
-                  border: Border.all(color: Colors.white, width: 2.5),
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  size: 16,
-                  color: Colors.white,
-                ),
+      left: centro.dx,
+      top: centro.dy,
+      child: FractionalTranslation(
+        translation: const Offset(-.5, -.5),
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .94),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: EstilosJuego.acierto, width: 2),
               ),
-              if (nombre)
-                Container(
-                  margin: const EdgeInsets.only(left: 3),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 14,
+                    color: EstilosJuego.acierto,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .92),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Texto(
+                  const SizedBox(width: 3),
+                  Texto(
                     objetivo.nombre,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFF14532D),
                     ),
                   ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -895,3 +879,4 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 }
+

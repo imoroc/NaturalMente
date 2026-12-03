@@ -4,11 +4,14 @@
 // - Fácil: abrir una judía. `remojar` (llevarla al agua para que se ablande),
 //   `pelar` y `abrir` (no se evalúan: se hacen con el dedo) y `buscar` (tocar
 //   la plantita dormida entre las partes de la semilla).
-// - Medio: cinco botes. `esperar` (pasan los días y se ve en cuáles germina;
-//   no se evalúa) y `pareja` (tocar los dos botes que demuestran si hace falta
-//   un factor: los que solo se diferencian en él).
-// - Difícil: `sembrar` cada semilla a una profundidad. El brote sube gastando
-//   la comida de la semilla; si está muy hondo, se acaba antes de la luz.
+// - Medio: `experimento`. Se prepara un bote igual que el testigo cambiando
+//   una sola cosa (lo que hay dentro y dónde está), se predice si germinará y
+//   pasan los días. Se evalúa que el experimento sea justo.
+// - Difícil: `sembrar` (la judía, a la profundidad que se quiera; cada prueba
+//   se apunta) y `planificar` (elegir el mes en la gráfica de temperatura de la
+//   tierra y la profundidad, según la ficha de la semilla). El brote sube
+//   gastando la comida de la semilla; si está muy hondo, se acaba antes de la
+//   luz.
 // - `pregunta`: una pregunta para razonar, con un dibujo (`escena`).
 
 /// Lo que puede cambiar entre los botes de Medio.
@@ -35,6 +38,12 @@ class OpcionSemilla {
   );
 }
 
+/// Lo que puede haber dentro de un bote de Medio y lo que le quita a la judía.
+const contenidosBote = ['mojado', 'seco', 'lleno'];
+
+/// Dónde puede estar un bote de Medio.
+const sitiosBote = ['ventana', 'armario', 'balcon'];
+
 /// Un bote de Medio y lo que tiene: agua, aire, calor y luz.
 class BoteSemilla {
   const BoteSemilla({
@@ -57,11 +66,21 @@ class BoteSemilla {
       if (factores[f] != otro.factores[f]) f,
   };
 
-  factory BoteSemilla.desdeMapa(Map<String, dynamic> m) => BoteSemilla(
-    id: m['id'] as String,
-    nombre: m['nombre'] as String? ?? '',
-    factores: {for (final f in factoresBote) f: m[f] as bool? ?? false},
+  /// El bote con [contenido] (algodón mojado, seco o el bote lleno de agua)
+  /// en [sitio] (la ventana, el armario o el balcón helado).
+  factory BoteSemilla.preparado(String contenido, String sitio) => BoteSemilla(
+    id: '$contenido-$sitio',
+    nombre: '',
+    factores: {
+      'agua': contenido != 'seco',
+      'aire': contenido != 'lleno',
+      'calor': sitio != 'balcon',
+      'luz': sitio != 'armario',
+    },
   );
+
+  /// El bote testigo: algodón mojado junto a la ventana.
+  static final testigo = BoteSemilla.preparado('mojado', 'ventana');
 }
 
 class RetoSemilla {
@@ -82,6 +101,13 @@ class RetoSemilla {
     this.minimo = 0,
     this.maximo = 0,
     this.somera = '',
+    this.igual = '',
+    this.varias = '',
+    this.luz = false,
+    this.temperaturaMinima = 0,
+    this.temperaturaMaxima = 0,
+    this.frio = '',
+    this.caliente = '',
   });
 
   final String id;
@@ -99,15 +125,20 @@ class RetoSemilla {
   /// Lo que dice Natu al fallar, si no depende de la opción.
   final String mal;
 
-  /// En `pregunta`, qué se dibuja: `abierta`, `mitad`, `botes`, `brotes` u
+  /// En `pregunta`, qué se dibuja: `abierta`, `mitad`, `lleno`, `testigo`, `cuaderno` u
   /// `hojas`.
   final String escena;
 
   final List<OpcionSemilla> opciones;
   final String respuesta;
 
-  /// En `pareja`, lo que hay que comprobar si hace falta.
+  /// En `experimento`, lo que hay que comprobar si hace falta.
   final String factor;
+
+  /// En `experimento`, lo que dice Natu si el bote es igual que el testigo o
+  /// si se ha cambiado más de una cosa.
+  final String igual;
+  final String varias;
 
   // sembrar
   final String semilla;
@@ -124,19 +155,32 @@ class RetoSemilla {
   /// Lo que dice Natu si queda demasiado arriba.
   final String somera;
 
+  /// Si la semilla necesita luz para germinar (se siembra casi sin tapar).
+  final bool luz;
+
+  /// En `planificar`, entre qué temperaturas de la tierra germina (en °C) y lo
+  /// que dice Natu si el mes es demasiado frío o caliente.
+  final int temperaturaMinima;
+  final int temperaturaMaxima;
+  final String frio;
+  final String caliente;
+
   static const tipos = {
     'remojar',
     'pelar',
     'abrir',
     'buscar',
-    'esperar',
-    'pareja',
+    'experimento',
     'sembrar',
+    'planificar',
     'pregunta',
   };
 
   /// Los que se hacen con el dedo y no se evalúan.
-  static const sinEvaluar = {'pelar', 'abrir', 'esperar'};
+  static const sinEvaluar = {'pelar', 'abrir'};
+
+  /// Los que se siembran en el corte de tierra.
+  bool get siembra => tipo == 'sembrar' || tipo == 'planificar';
 
   factory RetoSemilla.desdeMapa(Map<String, dynamic> m) => RetoSemilla(
     id: m['id'] as String,
@@ -158,6 +202,13 @@ class RetoSemilla {
     minimo: (m['minimo'] as num? ?? 0).toDouble(),
     maximo: (m['maximo'] as num? ?? 0).toDouble(),
     somera: m['somera'] as String? ?? '',
+    igual: m['igual'] as String? ?? '',
+    varias: m['varias'] as String? ?? '',
+    luz: m['luz'] as bool? ?? false,
+    temperaturaMinima: (m['temperaturaMinima'] as num? ?? 0).toInt(),
+    temperaturaMaxima: (m['temperaturaMaxima'] as num? ?? 0).toInt(),
+    frio: m['frio'] as String? ?? '',
+    caliente: m['caliente'] as String? ?? '',
   );
 }
 
@@ -171,7 +222,9 @@ class NivelSemilla {
     required this.curiosidad,
     required this.despedida,
     required this.retos,
-    this.botes = const [],
+    this.prediccionBien = '',
+    this.prediccionMal = '',
+    this.temperaturas = const [],
   });
 
   final String id;
@@ -183,8 +236,12 @@ class NivelSemilla {
   final String despedida;
   final List<RetoSemilla> retos;
 
-  /// Los botes del experimento de Medio.
-  final List<BoteSemilla> botes;
+  /// Lo que añade Natu en Medio si se acertó o no la predicción.
+  final String prediccionBien;
+  final String prediccionMal;
+
+  /// En Difícil, la temperatura de la tierra cada mes (de enero a diciembre).
+  final List<int> temperaturas;
 
   factory NivelSemilla.desdeMapa(Map<String, dynamic> m) => NivelSemilla(
     id: m['id'] as String,
@@ -198,9 +255,10 @@ class NivelSemilla {
         .cast<Map<String, dynamic>>()
         .map(RetoSemilla.desdeMapa)
         .toList(),
-    botes: (m['botes'] as List? ?? [])
-        .cast<Map<String, dynamic>>()
-        .map(BoteSemilla.desdeMapa)
+    prediccionBien: m['prediccionBien'] as String? ?? '',
+    prediccionMal: m['prediccionMal'] as String? ?? '',
+    temperaturas: (m['temperaturas'] as List? ?? [])
+        .map((t) => (t as num).toInt())
         .toList(),
   );
 }
@@ -219,18 +277,6 @@ class LaboratorioSemilla {
             .map(NivelSemilla.desdeMapa)
             .toList(),
       );
-
-  /// Las parejas de botes que se diferencian solo en [factor].
-  static List<(BoteSemilla, BoteSemilla)> parejasDe(
-    List<BoteSemilla> botes,
-    String factor,
-  ) => [
-    for (var i = 0; i < botes.length; i++)
-      for (var j = i + 1; j < botes.length; j++)
-        if (botes[i].diferencias(botes[j]).length == 1 &&
-            botes[i].diferencias(botes[j]).single == factor)
-          (botes[i], botes[j]),
-  ];
 
   void _comprobar() {
     void exigir(bool condicion, String que) {
@@ -284,28 +330,41 @@ class LaboratorioSemilla {
             );
           case 'pregunta':
             exigir(opcionesBien() && r.escena.isNotEmpty, 'opciones de $donde');
-          case 'esperar':
-            exigir(nivel.botes.length >= 3, '$donde necesita botes');
-          case 'pareja':
+          case 'experimento':
             exigir(
               factoresBote.contains(r.factor) &&
                   frase(r.mal) &&
-                  LaboratorioSemilla.parejasDe(nivel.botes, r.factor).length ==
-                      1,
-              '$donde necesita una sola pareja que se diferencie en ${r.factor}',
+                  frase(r.igual) &&
+                  frase(r.varias) &&
+                  frase(nivel.prediccionBien) &&
+                  frase(nivel.prediccionMal),
+              'textos del experimento $donde',
             );
-          case 'sembrar':
+          case 'sembrar' || 'planificar':
             exigir(
               r.semilla.isNotEmpty &&
                   r.nombreSemilla.isNotEmpty &&
                   r.tamano > 0 &&
-                  r.minimo > 0 &&
+                  r.minimo >= 0 &&
                   r.maximo > r.minimo &&
                   r.maximo <= profundidadMaxima &&
-                  frase(r.somera) &&
+                  (r.luz ? r.minimo == 0 : r.minimo > 0 && frase(r.somera)) &&
                   frase(r.mal),
               'siembra de $donde',
             );
+            if (r.tipo == 'planificar') {
+              final buenos = nivel.temperaturas.where(
+                (t) => t >= r.temperaturaMinima && t <= r.temperaturaMaxima,
+              );
+              exigir(
+                nivel.temperaturas.length == 12 &&
+                    buenos.isNotEmpty &&
+                    buenos.length < 12 &&
+                    frase(r.frio) &&
+                    frase(r.caliente),
+                '$donde necesita meses buenos y malos',
+              );
+            }
         }
       }
     }

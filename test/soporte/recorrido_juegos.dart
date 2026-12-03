@@ -422,16 +422,29 @@ Future<void> jugarNivel(
             }
           case 'buscar':
             await tocarClave(tester, 'parte-${reto.respuesta}');
-          case 'esperar':
-            await tocarClave(tester, 'pasan-dias');
-          case 'pareja':
-            final (a, b) = LaboratorioSemilla.parejasDe(
-              nivel.botes,
-              reto.factor,
-            ).single;
-            await tocarClave(tester, 'bote-${a.id}');
-            await tocarClave(tester, 'bote-${b.id}');
-          case 'sembrar':
+          case 'experimento':
+            final (contenido, sitio) = [
+              for (final c in contenidosBote)
+                for (final s in sitiosBote)
+                  if (BoteSemilla.testigo
+                          .diferencias(BoteSemilla.preparado(c, s))
+                          .join() ==
+                      reto.factor)
+                    (c, s),
+            ].single;
+            if (contenido != 'mojado') {
+              await tocarClave(tester, 'contenido-$contenido');
+            }
+            if (sitio != 'ventana') await tocarClave(tester, 'lugar-$sitio');
+            await tocarClave(tester, 'prediccion-no');
+          case 'sembrar' || 'planificar':
+            if (reto.tipo == 'planificar') {
+              final mes = nivel.temperaturas.indexWhere(
+                (t) =>
+                    t >= reto.temperaturaMinima && t <= reto.temperaturaMaxima,
+              );
+              await tocarClave(tester, 'mes-${mes + 1}');
+            }
             for (var cm = 0.0; cm < reto.minimo; cm += .5) {
               await tocarClave(tester, 'hondo-mas');
             }

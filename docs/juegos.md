@@ -100,18 +100,20 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
   3. Se abre arrastrando una mitad.
   4. Se busca la plantita dormida (el embrión) entre las mitades y la piel.
   5. Dos preguntas para razonar: para qué sirven las mitades gordas (son su comida) y qué pasa si se siembra una mitad sin la plantita.
-- **Medio (3º-4º) «Los cinco botes»**:
-  1. Cinco botes con judías: algodón seco, algodón mojado, sumergida, nevera y armario. Cada bote muestra con iconos si tiene agua, aire, calor y luz.
-  2. Se pulsa «Pasan cinco días» y se ve en cuáles germina.
-  3. Para cada factor se tocan los dos botes que solo se diferencian en él, como en un experimento controlado. La sorpresa: no hace falta luz (germina en el armario).
-  4. Para el frío hay que comparar la nevera con el armario, porque los dos están a oscuras.
-  5. Cierra una pregunta sobre por qué necesitará tierra más adelante.
-- **Difícil (5º-6º) «¿A qué profundidad la siembro?»**:
-  1. Se arrastra cada semilla (judía, pipa de girasol y rábano) hacia abajo en un corte de tierra con regla, o se usan las flechas.
-  2. Al pulsar «Pasan los días», el brote sube gastando una barra de comida. Demasiado arriba, se seca. Demasiado hondo, se acaba la comida antes de llegar a la luz.
-  3. Cierran dos preguntas: por qué el rábano va casi en la superficie y de dónde saca el alimento la planta cuando se acaba la reserva (la fotosíntesis).
-- **Evaluación**: pelar, abrir, pasar los días, elegir el primer bote y mover la semilla no se evalúan. Natu cuenta lo descubierto y el juego sigue solo. Se evalúan el sitio del remojo, la parte tocada, cada pareja de botes, cada siembra y cada respuesta.
-- **Si no acierta**: Natu explica qué ha pasado: «Ha pasado la noche al sol y sigue igual de dura», «entre esos dos botes cambia otra cosa» o «el brote se ha quedado sin comida». La pista llega al segundo fallo y no da la respuesta.
+- **Medio (3º-4º) «Diseña tu experimento»**:
+  1. Un bote testigo (algodón mojado junto a la ventana) germina. Al lado, «tu bote», que el niño prepara eligiendo qué pone dentro (algodón mojado, algodón seco o el bote lleno de agua) y dónde lo deja (ventana, armario o balcón helado). Los iconos de agua, aire, calor y luz de cada bote muestran en qué se diferencian.
+  2. Para cada pregunta (¿necesita agua?, ¿aire?, ¿luz?, ¿calor?) hay que preparar un experimento justo: cambiar solo lo que se investiga. El reto del aire es el que hace pensar: hay que llenar el bote de agua.
+  3. Antes de ver el resultado, el niño predice si germinará. Pasan cinco días con los dos botes a la vez y Natu comenta la predicción. La sorpresa es que a oscuras también germina.
+  4. Lo descubierto se apunta en un cuaderno (agua, aire, calor: sí; luz: no).
+  5. Cierran dos preguntas de aplicación: por qué se pudren las semillas en un huerto encharcado y por qué necesitará tierra más adelante.
+- **Difícil (5º-6º) «Planifica el huerto»**:
+  1. Con la judía (ficha: mide 1,5 cm), el niño prueba profundidades arrastrándola en un corte de tierra con regla. El brote sube gastando una barra de comida: arriba se seca, demasiado hondo se queda sin comida. Cada prueba se apunta en el cuaderno de siembras.
+  2. Con el cuaderno, deduce la regla de los hortelanos: enterrar unas dos o tres veces su tamaño.
+  3. Planifica el guisante, la calabaza y la lechuga con su ficha (tamaño y temperatura a la que germina). Elige el mes en una gráfica de la temperatura de la tierra y la profundidad. Fuera de su temperatura no germina.
+  4. La lechuga necesita luz para germinar: se siembra casi sin tapar, la excepción a lo descubierto en Medio.
+  5. Cierra la pregunta de la fotosíntesis.
+- **Evaluación**: pelar, abrir, preparar el bote, elegir el mes y mover la semilla no se evalúan. La predicción tampoco: solo se comenta. Se evalúan el sitio del remojo, la parte tocada, que cada experimento sea justo, cada siembra y cada respuesta.
+- **Si no acierta**: Natu explica qué ha pasado: «Ha pasado la noche al sol y sigue igual de dura», «has cambiado más de una cosa: si no germina, ¿cuál tendría la culpa?» o «el brote se ha quedado sin comida». La pista llega al segundo fallo y no da la respuesta.
 
 ### Herbario desmontable
 - **Prioridad**: MVP.

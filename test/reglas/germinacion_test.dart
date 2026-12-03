@@ -27,17 +27,20 @@ void main() {
       'abrir',
       'buscar',
     ]);
-    expect(nivel('medio').retos.first.tipo, 'esperar');
     expect(
       nivel('medio').retos
-          .where((r) => r.tipo == 'pareja')
+          .where((r) => r.tipo == 'experimento')
           .map((r) => r.factor),
       unorderedEquals(factoresBote),
     );
-    expect(
-      nivel('dificil').retos.where((r) => r.tipo == 'sembrar'),
-      hasLength(3),
-    );
+    expect(nivel('dificil').retos.map((r) => r.tipo), [
+      'sembrar',
+      'pregunta',
+      'planificar',
+      'planificar',
+      'planificar',
+      'pregunta',
+    ]);
   });
 
   group('Fácil: lo que hay dentro de una judía', () {
@@ -85,112 +88,162 @@ void main() {
     });
   });
 
-  group('Medio: los cinco botes', () {
-    test('germina con agua, aire y calor, aunque no tenga luz', () {
-      final botes = {for (final b in nivel('medio').botes) b.id: b};
-      expect([
-        for (final b in botes.values)
-          if (b.germina) b.id,
-      ], unorderedEquals(['mojado', 'armario']));
-    });
+  /// Cómo se prepara un bote que solo cambia [factor] respecto al testigo.
+  (String, String) preparacion(String factor) => [
+    for (final c in contenidosBote)
+      for (final s in sitiosBote)
+        if (BoteSemilla.testigo
+                .diferencias(BoteSemilla.preparado(c, s))
+                .join() ==
+            factor)
+          (c, s),
+  ].single;
 
-    test('cada factor se demuestra con una sola pareja de botes', () {
-      for (final reto in nivel(
-        'medio',
-      ).retos.where((r) => r.tipo == 'pareja')) {
-        expect(
-          LaboratorioSemilla.parejasDe(nivel('medio').botes, reto.factor),
-          hasLength(1),
-          reason: reto.factor,
-        );
-      }
-    });
+  group('Medio: diseña tu experimento', () {
+    test(
+      'cada cosa se puede quitar con un solo cambio, y solo de una forma',
+      () {
+        for (final f in factoresBote) {
+          expect(() => preparacion(f), returnsNormally, reason: f);
+        }
+        expect(BoteSemilla.testigo.germina, isTrue);
+        expect(BoteSemilla.preparado('mojado', 'armario').germina, isTrue);
+      },
+    );
 
-    test('el primer bote solo se elige; el segundo comprueba la pareja', () {
+    test('solo vale un experimento justo', () {
       final p = PartidaSemilla(nivel: nivel('medio'));
-      expect(p.tocarBote('seco'), isNull, reason: 'Aún hay que esperar');
-      p.pasarDias();
-      expect(p.diasPasados, isTrue);
-      expect(p.reto.factor, 'agua');
-      expect(p.tocarBote('seco'), isNull);
-      expect(p.elegidos, ['seco']);
-      p.tocarBote('seco');
-      expect(p.elegidos, isEmpty, reason: 'Tocarlo otra vez lo suelta');
-      p.tocarBote('seco');
-      final mal = p.tocarBote('armario')!;
-      expect(mal.acierto, isFalse, reason: 'Cambian el agua y la luz');
-      expect(mal.frase, p.reto.mal);
-      expect(p.elegidos, isEmpty);
-      p.tocarBote('mojado');
-      expect(p.tocarBote('seco')!.acierto, isTrue);
+      final reto = p.reto;
+      expect(reto.factor, 'agua');
+      expect(p.probar(germinara: true)!.frase, reto.igual);
+      p.elegirContenido('seco');
+      p.elegirSitio('armario');
+      expect(p.cambios, {'agua', 'luz'});
+      expect(p.probar(germinara: false)!.frase, startsWith(reto.varias));
+      p.elegirContenido('mojado');
+      expect(p.probar(germinara: false)!.frase, startsWith(reto.mal));
+      expect(p.conclusiones, isEmpty, reason: 'Aún no hay experimento');
+      p.elegirSitio('ventana');
+      p.elegirContenido('seco');
+      final r = p.probar(germinara: true)!;
+      expect(r.acierto, isTrue);
+      expect(r.frase, contains(p.nivel.prediccionMal));
+      expect(p.conclusiones, {'agua': true});
     });
 
-    test('para el frío no vale comparar con un bote con luz', () {
+    test('la luz no hace falta, y acertar la predicción se celebra', () {
       final p = PartidaSemilla(nivel: nivel('medio'));
-      p.pasarDias();
-      while (p.reto.factor != 'calor') {
-        final (a, b) = LaboratorioSemilla.parejasDe(
-          p.nivel.botes,
-          p.reto.factor,
-        ).single;
-        p.tocarBote(a.id);
-        p.tocarBote(b.id);
+      while (p.reto.factor != 'luz') {
+        final (c, s) = preparacion(p.reto.factor);
+        p.elegirContenido(c);
+        p.elegirSitio(s);
+        p.probar(germinara: false);
         p.siguiente();
       }
-      p.tocarBote('mojado');
-      expect(p.tocarBote('nevera')!.acierto, isFalse);
-      p.tocarBote('armario');
-      expect(p.tocarBote('nevera')!.acierto, isTrue);
+      expect(p.contenido, 'mojado', reason: 'Cada experimento empieza igual');
+      p.elegirSitio('armario');
+      final r = p.probar(germinara: true)!;
+      expect(r.frase, contains(p.nivel.prediccionBien));
+      expect(p.conclusiones['luz'], isFalse);
+      expect(p.conclusiones.values.where((v) => v), hasLength(2));
     });
   });
 
-  group('Difícil: a qué profundidad', () {
-    test('las semillas más pequeñas se siembran menos hondas', () {
-      final siembras = nivel('dificil').retos
-          .where((r) => r.tipo == 'sembrar')
-          .toList();
-      for (var i = 1; i < siembras.length; i++) {
-        expect(siembras[i].tamano, lessThan(siembras[i - 1].tamano));
-        expect(siembras[i].maximo, lessThan(siembras[i - 1].maximo));
-      }
-    });
-
-    test('demasiado arriba se seca; demasiado hondo se acaba la comida', () {
+  group('Difícil: planificar la siembra', () {
+    test('la judía se prueba a varias profundidades y se apunta', () {
       final p = PartidaSemilla(nivel: nivel('dificil'));
       final reto = p.reto;
       p.enterrar(.2);
       expect(p.profundidad, 0, reason: 'Va de medio en medio centímetro');
-      final arriba = p.sembrar()!;
-      expect(arriba.frase, reto.somera);
-      expect(p.siembra!.subida, 0);
+      expect(p.sembrar()!.frase, reto.somera);
+      expect(p.siembra!.dormida, isTrue);
       p.enterrar(99);
       expect(p.profundidad, profundidadMaxima);
       expect(p.siembra, isNull, reason: 'Moverla borra la siembra anterior');
-      final hondo = p.sembrar()!;
-      expect(hondo.frase, startsWith(reto.mal));
+      expect(p.sembrar()!.frase, startsWith(reto.mal));
       expect(p.siembra!.subida, reto.maximo);
-      expect(p.siembra!.salio, isFalse);
       p.enterrar(reto.minimo);
       expect(p.sembrar()!.acierto, isTrue);
-      expect(p.siembra!.salio, isTrue);
+      expect(p.cuaderno.map((s) => s.motivo), ['somera', 'honda', 'bien']);
     });
 
-    test('la siembra simulada es la misma que la evaluada', () {
-      final reto = nivel('dificil').retos.first;
-      for (var d = 0.0; d <= profundidadMaxima; d += .5) {
-        final p = PartidaSemilla(nivel: nivel('dificil'))..enterrar(d);
-        p.sembrar();
-        final s = PartidaSemilla.simular(reto, d);
-        expect(p.siembra!.salio, s.salio);
-        expect(p.siembra!.subida, s.subida);
+    test('la regla de dos o tres veces su tamaño vale para todas', () {
+      for (final r in nivel('dificil').retos.where((r) => r.siembra)) {
+        if (r.luz) {
+          expect(r.minimo, 0, reason: '${r.id} necesita luz');
+          continue;
+        }
+        expect(r.minimo, lessThanOrEqualTo(r.tamano * 2), reason: r.id);
+        expect(r.maximo, greaterThanOrEqualTo(r.tamano * 3), reason: r.id);
+        expect(r.maximo, lessThan(r.tamano * 4), reason: r.id);
       }
+    });
+
+    test('hay que elegir un mes con la tierra a su temperatura', () {
+      final p = PartidaSemilla(nivel: nivel('dificil'));
+      while (p.reto.tipo != 'planificar') {
+        if (p.reto.tipo == 'sembrar') {
+          p.enterrar(p.reto.minimo);
+          p.sembrar();
+        } else {
+          p.responder(p.reto.respuesta);
+        }
+        p.siguiente();
+      }
+      final reto = p.reto;
+      p.enterrar(reto.minimo);
+      expect(p.sembrar(), isNull, reason: 'Falta el mes');
+      final frio = [
+        for (var m = 1; m <= 12; m++)
+          if (p.temperaturaEn(m) < reto.temperaturaMinima) m,
+      ];
+      final calor = [
+        for (var m = 1; m <= 12; m++)
+          if (p.temperaturaEn(m) > reto.temperaturaMaxima) m,
+      ];
+      expect(frio.isNotEmpty || calor.isNotEmpty, isTrue);
+      if (frio.isNotEmpty) {
+        p.elegirMes(frio.first);
+        expect(p.sembrar()!.frase, startsWith(reto.frio));
+      }
+      if (calor.isNotEmpty) {
+        p.elegirMes(calor.first);
+        expect(p.sembrar()!.frase, startsWith(reto.caliente));
+        expect(p.cuaderno, hasLength(1), reason: 'Solo se apunta la judía');
+      }
+      final bueno = [
+        for (var m = 1; m <= 12; m++)
+          if (p.temperaturaEn(m) >= reto.temperaturaMinima &&
+              p.temperaturaEn(m) <= reto.temperaturaMaxima)
+            m,
+      ].first;
+      p.elegirMes(bueno);
+      expect(p.sembrar()!.acierto, isTrue);
+    });
+
+    test('la lechuga necesita luz: tapada no despierta', () {
+      final lechuga = nivel('dificil').retos.firstWhere((r) => r.luz);
+      final honda = PartidaSemilla.simular(lechuga, 3, temperatura: 15);
+      expect(honda.motivo, 'honda');
+      expect(honda.dormida, isTrue, reason: 'Ni siquiera germina');
+      expect(PartidaSemilla.simular(lechuga, 0, temperatura: 15).salio, isTrue);
     });
 
     test('al terminar se despide', () {
       final p = PartidaSemilla(nivel: nivel('dificil'));
       while (!p.completa) {
-        if (p.reto.tipo == 'sembrar') {
+        if (p.reto.siembra) {
           p.enterrar(p.reto.minimo);
+          if (p.reto.tipo == 'planificar') {
+            p.elegirMes(
+              [
+                for (var m = 1; m <= 12; m++)
+                  if (p.temperaturaEn(m) >= p.reto.temperaturaMinima &&
+                      p.temperaturaEn(m) <= p.reto.temperaturaMaxima)
+                    m,
+              ].first,
+            );
+          }
           p.sembrar();
         } else {
           p.responder(p.reto.respuesta);
@@ -202,24 +255,27 @@ void main() {
     });
   });
 
-  test('un laboratorio sin pareja única no se carga', () {
-    final medio = nivel('medio');
+  test('un laboratorio con una siembra imposible no se carga', () {
+    final dificil = nivel('dificil');
+    final r = dificil.retos.firstWhere((r) => r.tipo == 'planificar');
     expect(
       () => LaboratorioSemilla(
         niveles: [
           nivel('facil'),
+          nivel('medio'),
           NivelSemilla(
-            id: medio.id,
-            nombre: medio.nombre,
-            curso: medio.curso,
-            resumen: medio.resumen,
-            intro: medio.intro,
-            curiosidad: medio.curiosidad,
-            despedida: medio.despedida,
-            retos: medio.retos,
-            botes: medio.botes.where((b) => b.id != 'seco').toList(),
+            id: dificil.id,
+            nombre: dificil.nombre,
+            curso: dificil.curso,
+            resumen: dificil.resumen,
+            intro: dificil.intro,
+            curiosidad: dificil.curiosidad,
+            despedida: dificil.despedida,
+            retos: dificil.retos,
+            temperaturas: [
+              for (final _ in dificil.temperaturas) r.temperaturaMaxima + 1,
+            ],
           ),
-          nivel('dificil'),
         ],
       ),
       throwsArgumentError,

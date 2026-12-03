@@ -114,7 +114,7 @@ La pestaña Explorar de cada mundo es un paisaje vivo (`lib/ui/explorar/`). Cada
 
 Los sitios están en `lugares_explorar.dart`. Al añadir un juego con cromos, dale un sitio: `test/ui/explorar_test.dart` falla si falta alguno o si dos sitios se pisan. Mientras tanto, el juego aparece debajo del dibujo para que no se pierda.
 
-Los iconos de la web (`web/icons`, `web/favicon.png`) se generan desde `assets/icono/icono.png` con `python tool/iconos_web.py`.
+Los iconos de la web (`web/icons`, `web/favicon.png`, `web/favicon.ico`) se generan desde `assets/icono/icono.png` con `python tool/iconos_web.py`. Al cambiar el icono, sube el `?v=` de sus enlaces en `web/index.html` para que los navegadores no sigan enseñando el antiguo.
 
 ## Laboratorios e ilustraciones
 

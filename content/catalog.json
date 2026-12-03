@@ -9656,7 +9656,7 @@
             "nombre": "Fácil",
             "curso": "1º-2º",
             "resumen": "Unos animales del agua respiran con branquias y otros suben a tomar aire.",
-            "intro": "Lleva cada animal a su forma de respirar. Con la lupa verás por dónde le entra el oxígeno.",
+            "intro": "Lleva cada animal a su forma de respirar. Usa la lupa para observarlo de cerca.",
             "despedida": "¡Todos en su sitio! Unos animales del agua respiran con branquias y otros suben a tomar aire con pulmones.",
             "formas": [
               {
@@ -9674,72 +9674,72 @@
                 "nombre": "Delfín",
                 "forma": "pulmones",
                 "organo": "espiraculo",
-                "lupa": "Arriba de la cabeza tiene un agujero. Sube a la superficie, suelta el aire por él y vuelve a llenarse.",
+                "lupa": "Tiene un agujero en lo alto de la cabeza. Se abre cuando asoma a la superficie y se cierra al sumergirse.",
                 "bien": "¡Eso es! El delfín vive en el mar, pero respira aire con pulmones. Por eso sube a la superficie.",
-                "mal": "Mira con la lupa: ¿por dónde le entra el aire? Fíjate en el agujero de su cabeza."
+                "mal": "Fíjate en cuándo abre el agujero de su cabeza: ¿dentro del agua o fuera?"
               },
               {
                 "id": "sardina-banco",
                 "nombre": "Sardina",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Bajo una tapa, a cada lado de la cabeza, tiene unas láminas rojas. El agua entra por la boca y sale por ellas.",
+                "lupa": "A cada lado de la cabeza tiene una tapa que se abre y se cierra mientras nada. Debajo asoma algo rojo.",
                 "bien": "¡Muy bien! La sardina toma el oxígeno del agua con las branquias. Nunca sube a por aire.",
-                "mal": "La sardina no sube a la superficie a tomar aire. Mira con la lupa detrás de su cabeza."
+                "mal": "¿Has visto alguna vez a una sardina sacar la cabeza del agua? Fíjate en lo que mueve a los lados de la cabeza."
               },
               {
                 "id": "ballena",
                 "nombre": "Ballena",
                 "forma": "pulmones",
                 "organo": "espiraculo",
-                "lupa": "En lo alto de la cabeza tiene dos agujeros. Al salir a la superficie echa un chorro de aire y vapor.",
+                "lupa": "En lo alto de la cabeza tiene dos agujeros. Cuando sale a la superficie, de ellos sale un chorro.",
                 "bien": "¡Así es! La ballena es un mamífero: respira aire con pulmones y aguanta mucho rato bajo el agua.",
-                "mal": "Aunque es enorme y vive en el mar, la ballena no es un pez. Mira el chorro con la lupa."
+                "mal": "La ballena vive en el mar, pero es un mamífero, como el perro o como tú."
               },
               {
                 "id": "salmon-rio",
                 "nombre": "Salmón",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Abre y cierra la boca sin parar. El agua pasa por unas láminas rojas escondidas bajo una tapa.",
+                "lupa": "Abre y cierra la boca sin parar y, a la vez, se mueven unas tapas detrás de su cabeza.",
                 "bien": "¡Eso es! El salmón respira con branquias el oxígeno que va disuelto en el agua.",
-                "mal": "El salmón pasa toda su vida dentro del agua y nunca sube a respirar. Mira con la lupa."
+                "mal": "El salmón es un pez. Piensa dónde pasa toda su vida."
               },
               {
                 "id": "pinguino",
                 "nombre": "Pingüino",
                 "forma": "pulmones",
                 "organo": "pulmones",
-                "lupa": "Dentro del pecho tiene dos bolsas que se llenan de aire, igual que las tuyas.",
+                "lupa": "Tiene plumas y dos orificios en el pico. En los días de frío se le ve el vaho al salir del agua.",
                 "bien": "¡Muy bien! El pingüino nada y bucea, pero es un ave: respira aire con pulmones.",
-                "mal": "El pingüino pasa mucho tiempo en el agua, pero sale a respirar. Mira su pecho con la lupa."
+                "mal": "El pingüino nada muy bien, pero es un ave, como las gaviotas."
               },
               {
                 "id": "trucha-arroyo",
                 "nombre": "Trucha",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Bajo la tapa de su cabeza se ven unas láminas rojas, como peines, por las que pasa el agua del río.",
+                "lupa": "Bajo la tapa de su cabeza se ven unas láminas rojas, como peines.",
                 "bien": "¡Eso es! La trucha toma el oxígeno del agua fría del arroyo con sus branquias.",
-                "mal": "La trucha no saca la cabeza para respirar. Mira con la lupa qué tiene detrás de los ojos."
+                "mal": "La trucha es un pez que vive en los ríos de montaña. ¿La has visto alguna vez fuera del agua?"
               },
               {
                 "id": "tortuga-marina",
                 "nombre": "Tortuga marina",
                 "forma": "pulmones",
                 "organo": "nariz",
-                "lupa": "Saca la punta del hocico del agua. Ahí tiene dos agujeritos, su nariz, por donde coge aire.",
+                "lupa": "De vez en cuando asoma la punta del hocico fuera del agua. Ahí tiene dos agujeritos.",
                 "bien": "¡Así es! La tortuga marina es un reptil: respira aire con pulmones y puede aguantar mucho tiempo sumergida.",
-                "mal": "La tortuga marina saca la cabeza del agua cada cierto tiempo. Mira su hocico con la lupa."
+                "mal": "La tortuga marina es un reptil, como las lagartijas. ¿Para qué asomará el hocico?"
               },
               {
                 "id": "caballito-mar",
                 "nombre": "Caballito de mar",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Parece un caballo, pero tiene una tapa a cada lado de la cabeza con láminas rojas debajo, como los peces.",
+                "lupa": "Tiene forma de caballo, pero a cada lado de la cabeza hay una tapa que se mueve.",
                 "bien": "¡Eso es! El caballito de mar es un pez y respira con branquias.",
-                "mal": "Aunque tenga forma de caballo, el caballito de mar es un pez. Mira con la lupa detrás de su cabeza."
+                "mal": "Aunque no lo parezca, el caballito de mar es un pez."
               }
             ]
           },
@@ -9748,7 +9748,7 @@
             "nombre": "Medio",
             "curso": "3º-4º",
             "resumen": "Pulmones, branquias, tráqueas o piel húmeda: descubre cuál usa cada animal.",
-            "intro": "Ahora hay cuatro formas de respirar. Usa la lupa para ver por dónde entra el oxígeno.",
+            "intro": "Ahora hay cuatro formas de respirar. Observa cada animal con la lupa y piensa.",
             "despedida": "¡Completo! Pulmones, branquias, tráqueas o piel: cada animal toma el oxígeno a su manera.",
             "formas": [
               {
@@ -9774,72 +9774,72 @@
                 "nombre": "Lombriz de tierra",
                 "forma": "piel",
                 "organo": "piel",
-                "lupa": "No tiene nariz, ni pulmones, ni branquias. Su piel está siempre húmeda y, justo debajo, hay vasitos de sangre.",
+                "lupa": "Su cuerpo está hecho de anillos. La piel es fina y brilla porque siempre está mojada.",
                 "bien": "¡Eso es! El oxígeno atraviesa su piel húmeda y pasa a la sangre. Si la piel se seca, no puede respirar.",
-                "mal": "La lombriz no tiene pulmones ni branquias. Mira su piel con la lupa."
+                "mal": "Piensa por qué la lombriz vive en la tierra húmeda y se esconde del sol."
               },
               {
                 "id": "saltamontes-prado",
                 "nombre": "Saltamontes",
                 "forma": "traqueas",
                 "organo": "traqueas",
-                "lupa": "En los costados tiene una fila de agujeritos. De cada uno salen tubitos que llevan el aire por dentro de todo el cuerpo.",
+                "lupa": "En los costados del cuerpo tiene una fila de agujeritos diminutos, uno en cada anillo. El cuerpo se hincha y se deshincha.",
                 "bien": "¡Muy bien! Los insectos respiran con tráqueas: tubitos que llevan el aire a todo el cuerpo.",
-                "mal": "El saltamontes no tiene pulmones. Mira los agujeritos de sus costados con la lupa."
+                "mal": "El saltamontes es un insecto. ¿Para qué servirán los agujeritos de sus costados?"
               },
               {
                 "id": "cangrejo-playa",
                 "nombre": "Cangrejo",
                 "forma": "branquias",
                 "organo": "branquias-patas",
-                "lupa": "Bajo el caparazón, junto a las patas, tiene unos penachos que mantiene siempre mojados.",
+                "lupa": "Si levantas el borde del caparazón, junto a las patas hay unos penachos blandos y siempre mojados.",
                 "bien": "¡Eso es! El cangrejo respira con branquias. Por eso, aunque salga a la playa, las tiene que mantener húmedas.",
-                "mal": "El cangrejo camina por la arena, pero no tiene pulmones. Mira bajo su caparazón con la lupa."
+                "mal": "El cangrejo es pariente de las gambas, que viven en el mar. ¿Por qué tendrá siempre mojados esos penachos?"
               },
               {
                 "id": "murcielago-noche",
                 "nombre": "Murciélago",
                 "forma": "pulmones",
                 "organo": "pulmones",
-                "lupa": "Dentro del pecho tiene dos bolsas que se llenan de aire, igual que las tuyas.",
+                "lupa": "Tiene pelo, orejas grandes y una nariz con dos orificios. Cuando descansa colgado, su pecho sube y baja.",
                 "bien": "¡Muy bien! El murciélago es un mamífero que vuela: respira aire con pulmones.",
-                "mal": "El murciélago tiene pelo y da leche a sus crías, como los mamíferos. Mira su pecho con la lupa."
+                "mal": "El murciélago vuela, pero no es un ave ni un insecto: es un mamífero."
               },
               {
                 "id": "caracol-huerta",
                 "nombre": "Caracol de huerta",
                 "forma": "pulmones",
                 "organo": "neumostoma",
-                "lupa": "Junto a la concha se abre y se cierra un agujero. Por él entra el aire a una cavidad llena de vasitos.",
+                "lupa": "Junto al borde de la concha se abre y se cierra un agujero redondo.",
                 "bien": "¡Así es! El caracol de tierra respira con un pulmón: el aire entra por ese agujero junto a la concha.",
-                "mal": "Es blando y húmedo como la lombriz, pero mira con la lupa el agujero que abre junto a la concha."
+                "mal": "El caracol de huerta es blando y húmedo como la lombriz, pero tiene algo que ella no tiene: ese agujero."
               },
               {
                 "id": "abeja-colmena",
                 "nombre": "Abeja",
                 "forma": "traqueas",
                 "organo": "traqueas",
-                "lupa": "Su abdomen se hincha y se deshincha. En los costados tiene agujeritos que llevan el aire por tubitos.",
+                "lupa": "En los costados del cuerpo tiene una fila de agujeritos diminutos, uno en cada anillo. El cuerpo se hincha y se deshincha.",
                 "bien": "¡Eso es! La abeja es un insecto y respira con tráqueas.",
-                "mal": "La abeja no tiene pulmones ni nariz. Mira los agujeritos de sus costados con la lupa."
+                "mal": "La abeja es un insecto, como el saltamontes."
               },
               {
                 "id": "mariposa-flor",
                 "nombre": "Mariposa",
                 "forma": "traqueas",
                 "organo": "traqueas",
-                "lupa": "En los costados del cuerpo tiene agujeritos diminutos. De ahí salen tubitos que se ramifican por dentro.",
+                "lupa": "Bajo las escamas, en los costados del cuerpo, hay una fila de agujeritos diminutos.",
                 "bien": "¡Muy bien! La mariposa también es un insecto: respira con tráqueas, no por la piel.",
-                "mal": "Las alas no sirven para respirar. Mira los agujeritos de su cuerpo con la lupa."
+                "mal": "La mariposa es un insecto. Las alas sirven para volar, no para esto."
               },
               {
                 "id": "renacuajo-charca",
                 "nombre": "Renacuajo",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Vive siempre bajo el agua. A los lados de la cabeza tiene láminas por las que pasa el agua.",
+                "lupa": "Todavía no tiene patas y no sale nunca del agua. A los lados de la cabeza tiene unas aberturas.",
                 "bien": "¡Eso es! El renacuajo respira con branquias. Cuando se convierta en rana, tendrá pulmones.",
-                "mal": "El renacuajo todavía no tiene patas ni sale del agua. Mira con la lupa los lados de su cabeza."
+                "mal": "De mayor será una rana, pero ¿dónde vive ahora?"
               }
             ]
           },
@@ -9882,72 +9882,72 @@
                 "nombre": "Rana",
                 "forma": "piel-pulmones",
                 "organo": "piel-pulmones",
-                "lupa": "Tiene unos pulmones pequeños y la piel fina y húmeda. Al respirar, sube y baja la garganta.",
+                "lupa": "Su piel es fina, lisa y húmeda. Tiene dos orificios en el hocico y la garganta le sube y baja.",
                 "bien": "¡Eso es! La rana adulta respira con pulmones y también por la piel. De renacuajo usaba branquias.",
-                "mal": "La rana usa más de una forma a la vez. Mira con la lupa su piel y su pecho."
+                "mal": "La rana es un anfibio: de pequeña vivía en el agua y de mayor sale a tierra."
               },
               {
                 "id": "triton-charca",
                 "nombre": "Tritón",
                 "forma": "piel-pulmones",
                 "organo": "piel-pulmones",
-                "lupa": "Pasa tiempo en el agua y en tierra. Su piel es fina y húmeda y, dentro, tiene pulmones.",
+                "lupa": "Pasa parte del año en el agua y parte en tierra. Su piel es fina, sin escamas y siempre húmeda, y tiene orificios en el hocico.",
                 "bien": "¡Muy bien! El tritón es un anfibio: respira con pulmones y a través de su piel húmeda.",
-                "mal": "Parece una lagartija, pero su piel es húmeda y no tiene escamas. Mira con la lupa."
+                "mal": "Parece una lagartija, pero es un anfibio, como la rana."
               },
               {
                 "id": "lombriz-tierra",
                 "nombre": "Lombriz de tierra",
                 "forma": "piel",
                 "organo": "piel",
-                "lupa": "No tiene nariz, ni pulmones, ni branquias. Su piel está siempre húmeda y, justo debajo, hay vasitos de sangre.",
+                "lupa": "Su cuerpo está hecho de anillos. La piel es fina y brilla porque siempre está mojada.",
                 "bien": "¡Eso es! La lombriz solo respira por la piel: el oxígeno pasa a su sangre, que lo lleva por todo el cuerpo.",
-                "mal": "La lombriz no tiene pulmones. Mira con la lupa qué hay debajo de su piel."
+                "mal": "La lombriz tiene sangre roja, como tú. Piensa por qué vive siempre en la tierra húmeda."
               },
               {
                 "id": "medusa-mar",
                 "nombre": "Medusa",
                 "forma": "todo-cuerpo",
                 "organo": "todo-cuerpo",
-                "lupa": "Su cuerpo es casi todo agua y muy fino. No tiene pulmones, ni branquias, ni sangre.",
+                "lupa": "Es transparente y su cuerpo es casi todo agua, con una capa muy fina. No se le ve sangre.",
                 "bien": "¡Así es! El oxígeno del agua entra directamente en las células de todo su cuerpo, porque es muy fino.",
-                "mal": "La medusa no tiene sangre que lleve el oxígeno. Mira con la lupa lo fina que es su pared."
+                "mal": "Compárala con la lombriz: la medusa no tiene sangre que reparta nada por el cuerpo."
               },
               {
                 "id": "vivo-coral",
                 "nombre": "Coral",
                 "forma": "todo-cuerpo",
                 "organo": "todo-cuerpo",
-                "lupa": "Cada coral está formado por animalitos diminutos de cuerpo fino, sin pulmones, sin branquias y sin sangre.",
+                "lupa": "Cada rama está cubierta de animalitos diminutos con tentáculos, de cuerpo muy fino y sin sangre.",
                 "bien": "¡Eso es! El coral es un animal: el oxígeno del agua pasa directamente a sus células.",
-                "mal": "Aunque parezca una roca o una planta, el coral es un animal. Mira con la lupa cómo es su cuerpo."
+                "mal": "Aunque parezca una roca o una planta, el coral es un animal parecido a la medusa."
               },
               {
                 "id": "saltamontes-prado",
                 "nombre": "Saltamontes",
                 "forma": "traqueas",
                 "organo": "traqueas",
-                "lupa": "En los costados tiene una fila de agujeritos. De cada uno salen tubitos que llevan el aire por dentro de todo el cuerpo.",
+                "lupa": "En los costados del cuerpo tiene una fila de agujeritos diminutos, uno en cada anillo. El cuerpo se hincha y se deshincha.",
                 "bien": "¡Muy bien! Las tráqueas llevan el aire hasta cada parte del cuerpo; su sangre no tiene que transportar el oxígeno.",
-                "mal": "Mira los agujeritos de sus costados con la lupa: ahí empiezan unos tubitos."
+                "mal": "El saltamontes es un insecto. ¿Recuerdas qué tienen los insectos en los costados?"
               },
               {
                 "id": "tortuga-marina",
                 "nombre": "Tortuga marina",
                 "forma": "pulmones",
                 "organo": "nariz",
-                "lupa": "Saca la punta del hocico del agua. Ahí tiene dos agujeritos, su nariz, por donde coge aire.",
+                "lupa": "De vez en cuando asoma la punta del hocico fuera del agua. Ahí tiene dos agujeritos.",
                 "bien": "¡Eso es! La tortuga marina respira con pulmones. Su piel tiene escamas y no deja pasar el oxígeno.",
-                "mal": "Vive en el mar, pero mira con la lupa qué hace con el hocico."
+                "mal": "La tortuga marina es un reptil y su piel está cubierta de escamas duras."
               },
               {
                 "id": "atun-oceano",
                 "nombre": "Atún",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Nada sin parar con la boca abierta. El agua entra y pasa por sus láminas rojas.",
+                "lupa": "Nada sin parar con la boca abierta. Detrás de la cabeza tiene unas tapas con un borde rojo.",
                 "bien": "¡Así es! El atún respira con branquias. Si deja de nadar, le entra menos agua y le falta oxígeno.",
-                "mal": "El atún nunca sale a respirar. Mira con la lupa detrás de su cabeza."
+                "mal": "El atún es un pez y nunca sale del agua."
               }
             ]
           }

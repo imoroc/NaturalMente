@@ -655,6 +655,7 @@ class PintorCuarto extends CustomPainter {
     required this.sitios,
     this.seleccionada,
     this.regadas = const {},
+    this.humedad = const {},
     this.oculta,
   });
 
@@ -666,6 +667,9 @@ class PintorCuarto extends CustomPainter {
 
   /// Las macetas que ya se han regado: se ve la tierra mojada y gotas.
   final Set<String> regadas;
+
+  /// Lo mojada que está la tierra de cada maceta, de 0 a 1.
+  final Map<String, double> humedad;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -738,6 +742,17 @@ class PintorCuarto extends CustomPainter {
         );
       }
       pintarJudia(canvas, base, 5, escala: .8, etiqueta: m.toUpperCase());
+      final mojada = regadas.contains(m) ? 1.0 : humedad[m] ?? 0;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: base.translate(0, -2.9),
+          width: 11,
+          height: 1.8,
+        ),
+        _relleno(
+          Color.lerp(const Color(0xFF9A6B3F), const Color(0xFF3B2512), mojada)!,
+        ),
+      );
       if (regadas.contains(m)) {
         for (final d in const [
           Offset(-6, -9),
@@ -756,7 +771,8 @@ class PintorCuarto extends CustomPainter {
       old.sitios.toString() != sitios.toString() ||
       old.seleccionada != seleccionada ||
       old.oculta != oculta ||
-      old.regadas.length != regadas.length;
+      old.regadas.length != regadas.length ||
+      old.humedad.toString() != humedad.toString();
 }
 
 /// Las dos plantas en su sitio, con una regla en medio. [plantas] lleva, en
@@ -1090,12 +1106,17 @@ class PintorElodea extends CustomPainter {
     this.encendida = true,
     this.fase = 0,
     this.cuantas = 0,
+    this.burbujas,
   });
 
   final int distancia;
   final bool encendida;
   final double fase;
   final int cuantas;
+
+  /// Dónde está cada burbuja que sube, si se anima desde fuera. Si no, se
+  /// reparten [cuantas] según [fase].
+  final List<Offset>? burbujas;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1177,7 +1198,12 @@ class PintorElodea extends CustomPainter {
       }
     }
     // Las burbujas suben desde las hojas hasta la superficie.
-    if (encendida && cuantas > 0) {
+    final sueltas = burbujas;
+    if (encendida && sueltas != null) {
+      for (final b in sueltas) {
+        canvas.drawCircle(b, 1.1, _trazo(Colors.white, .5));
+      }
+    } else if (encendida && cuantas > 0) {
       final azar = math.Random(3);
       for (var i = 0; i < cuantas; i++) {
         final desfase = azar.nextDouble();
@@ -1199,7 +1225,92 @@ class PintorElodea extends CustomPainter {
       old.distancia != distancia ||
       old.encendida != encendida ||
       old.fase != fase ||
-      old.cuantas != cuantas;
+      old.cuantas != cuantas ||
+      burbujas != null;
+
+  /// Distancia de la lámpara (en cm) que corresponde a la posición [x] del
+  /// lienzo de 100 de ancho.
+  static double distanciaEn(double x) => (62 - x) / 1.1;
+}
+
+/// Un lago visto de lado: plantas en la orilla poco honda y el fondo hondo
+/// sin plantas. El agua es del mismo color en todas partes.
+class PintorLago extends CustomPainter {
+  const PintorLago();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 60);
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 100, 60),
+      _relleno(const Color(0xFFE0F2FE)),
+    );
+    canvas.drawCircle(const Offset(12, 7), 5, _relleno(_luz));
+    const superficie = 14.0;
+    canvas.drawRect(
+      const Rect.fromLTWH(0, superficie, 100, 46),
+      _relleno(const Color(0xFF7DD3FC)),
+    );
+    // El fondo: sube hacia la orilla de la izquierda.
+    final fondo = Path()
+      ..moveTo(0, superficie)
+      ..lineTo(8, superficie)
+      ..quadraticBezierTo(22, 20, 34, 30)
+      ..quadraticBezierTo(48, 52, 100, 55)
+      ..lineTo(100, 60)
+      ..lineTo(0, 60)
+      ..close();
+    canvas.drawPath(fondo, _relleno(const Color(0xFFD6B98C)));
+    canvas.drawLine(
+      const Offset(0, superficie),
+      const Offset(100, superficie),
+      _trazo(const Color(0xFF0284C7), .8),
+    );
+    // Plantas en la orilla, donde el agua es poco honda.
+    for (final (x, y, alto) in const [
+      (11.0, 16.0, 6.0),
+      (15.0, 17.5, 8.0),
+      (19.0, 19.5, 9.0),
+      (23.0, 22.0, 9.0),
+      (27.0, 25.0, 8.0),
+      (31.0, 28.0, 6.0),
+    ]) {
+      final base = Offset(x, y);
+      canvas.drawLine(
+        base,
+        base.translate(0, -alto),
+        _trazo(const Color(0xFF166534), .8),
+      );
+      for (var h = 1.5; h < alto; h += 2) {
+        _hoja(
+          canvas,
+          base.translate(0, -h),
+          -math.pi / 2 - .9,
+          2.2,
+          verdeJudia,
+        );
+        _hoja(
+          canvas,
+          base.translate(0, -h),
+          -math.pi / 2 + .9,
+          2.2,
+          verdeJudia,
+        );
+      }
+    }
+    // Unas piedras en el fondo hondo.
+    for (final (x, y) in const [(60.0, 53.0), (74.0, 54.0), (88.0, 54.5)]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: 5, height: 2.4),
+        _relleno(const Color(0xFF94A3B8)),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorLago old) => false;
 }
 
 void _gota(Canvas canvas, Offset c, double r) {
@@ -1299,4 +1410,123 @@ class PintorVentana extends CustomPainter {
       old.palidez != palidez ||
       old.girada != girada ||
       old.solo != solo;
+}
+
+/// Dónde está la boca de la regadera respecto a su centro, sin inclinar.
+const bocaRegadera = Offset(-13, -6);
+
+/// La balda donde descansa la regadera, en el lienzo del cuarto.
+const baldaRegadera = Rect.fromLTWH(43, 34, 14, 1.6);
+
+/// Una regadera con el centro en [centro], inclinada [angulo] radianes (si
+/// es negativo, la boca baja). Si está [elegida], se rodea.
+void pintarRegadera(
+  Canvas canvas,
+  Offset centro,
+  double angulo, {
+  bool elegida = false,
+}) {
+  const verde = Color(0xFF16A34A);
+  const oscuro = Color(0xFF14532D);
+  canvas.save();
+  canvas.translate(centro.dx, centro.dy);
+  if (elegida) {
+    canvas.drawCircle(Offset.zero, 10, _relleno(const Color(0x33F59E0B)));
+    canvas.drawCircle(Offset.zero, 10, _trazo(const Color(0xFFF59E0B), 1.2));
+  }
+  canvas.rotate(angulo);
+  // El caño y la alcachofa.
+  canvas.drawLine(
+    const Offset(-4.5, 2.5),
+    const Offset(-12, -4.8),
+    _trazo(verde, 1.8),
+  );
+  canvas.drawLine(
+    const Offset(-4.5, 2.5),
+    const Offset(-12, -4.8),
+    _trazo(oscuro, .4),
+  );
+  canvas.save();
+  canvas.translate(bocaRegadera.dx + .6, bocaRegadera.dy + .6);
+  canvas.rotate(-.78);
+  canvas.drawOval(
+    Rect.fromCenter(center: Offset.zero, width: 4.2, height: 1.6),
+    _relleno(oscuro),
+  );
+  canvas.restore();
+  // El asa.
+  canvas.drawPath(
+    Path()
+      ..moveTo(-2.5, -3.4)
+      ..cubicTo(-1.5, -9.5, 5, -9.5, 5.4, -1),
+    _trazo(oscuro, 1.4),
+  );
+  // El cuerpo.
+  final cuerpo = Path()
+    ..moveTo(-5, -3.5)
+    ..lineTo(5, -3.5)
+    ..lineTo(6, 4.5)
+    ..lineTo(-6, 4.5)
+    ..close();
+  canvas.drawPath(cuerpo, _relleno(verde));
+  canvas.drawPath(cuerpo, _trazo(oscuro, .5));
+  canvas.drawLine(
+    const Offset(-5.6, 1.5),
+    const Offset(5.6, 1.5),
+    _trazo(const Color(0x5514532D), .6),
+  );
+  canvas.drawOval(
+    Rect.fromCenter(center: const Offset(0, -3.5), width: 10, height: 1.8),
+    _relleno(oscuro),
+  );
+  canvas.restore();
+}
+
+/// El agua que va soltando la regadera: gotas que caen y salpicaduras.
+/// [salpicaduras] lleva dónde y cuánto ha crecido cada una (de 0 a 1).
+class PintorRiego extends CustomPainter {
+  const PintorRiego({
+    required this.regadera,
+    required this.angulo,
+    required this.gotas,
+    required this.salpicaduras,
+    this.elegida = false,
+  });
+
+  final Offset regadera;
+  final double angulo;
+  final List<Offset> gotas;
+  final List<(Offset, double)> salpicaduras;
+  final bool elegida;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 75);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(baldaRegadera, const Radius.circular(.6)),
+      _relleno(_madera),
+    );
+    for (final g in gotas) {
+      _gota(canvas, g, .8);
+    }
+    for (final (p, t) in salpicaduras) {
+      final pintura = _trazo(
+        const Color(0xFF38BDF8).withValues(alpha: 1 - t),
+        .5,
+      );
+      canvas.drawArc(
+        Rect.fromCenter(center: p, width: 2 + 4 * t, height: 1 + 2 * t),
+        math.pi,
+        math.pi,
+        false,
+        pintura,
+      );
+    }
+    pintarRegadera(canvas, regadera, angulo, elegida: elegida);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorRiego old) => true;
 }

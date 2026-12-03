@@ -14680,36 +14680,15 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Dos macetas iguales: predice, monta un experimento justo, observa y explica qué ha pasado.",
+            "resumen": "Dos macetas iguales: monta un experimento justo, riégalas, observa cómo crecen y explica qué ha pasado.",
             "intro": "Tenemos dos judías recién nacidas, iguales. ¿Qué le pasa a una planta sin luz? Vamos a averiguarlo como en un laboratorio.",
             "curiosidad": "Una planta que lleva días a oscuras se pone pálida, pero si vuelve a la luz se pone verde otra vez.",
             "despedida": "¡Experimento terminado! Sin luz, la planta se estira mucho pero crece pálida y débil. Con luz se pone verde y fuerte.",
             "retos": [
               {
-                "id": "hipotesis",
-                "tipo": "hipotesis",
-                "pregunta": "Antes de empezar, piensa: ¿qué le pasará a una judía que pase diez días a oscuras? No hay respuesta mala: es tu predicción.",
-                "opciones": [
-                  {
-                    "id": "mas",
-                    "nombre": "Crecerá más alta"
-                  },
-                  {
-                    "id": "menos",
-                    "nombre": "Crecerá menos"
-                  },
-                  {
-                    "id": "igual",
-                    "nombre": "Crecerá igual"
-                  }
-                ],
-                "pista": "Elige lo que tú creas.",
-                "bien": "¡Apuntado! Ahora vamos a comprobarlo."
-              },
-              {
                 "id": "colocar",
                 "tipo": "colocar",
-                "pregunta": "Monta el experimento para saber si la judía necesita luz. Arrastra las macetas a su sitio, usa la regadera si quieres y pulsa «Empezar».",
+                "pregunta": "Monta el experimento para saber si la judía necesita luz. Arrastra las macetas a su sitio, coge la regadera y inclínala sobre las macetas si quieres regarlas. Después pulsa «Empezar».",
                 "frases": {
                   "ventana": "Si las dos tienen luz, no sabremos qué pasa sin ella.",
                   "armario": "Si las dos están a oscuras, no tenemos con qué comparar.",
@@ -14727,14 +14706,9 @@
                   "ventana": 8,
                   "armario": 14
                 },
-                "pregunta": "Arrastra los días y observa cómo crecen las dos judías. ¿Pasa lo que tú pensabas?",
+                "pregunta": "Arrastra los días y observa cómo crecen las dos judías.",
                 "pista": "Mueve la barra de los días hasta el final.",
-                "bien": "Mira bien las dos plantas.",
-                "frases": {
-                  "mas": "¡Lo predijiste bien! La del armario ha crecido más. Pero fíjate en su tallo y en sus hojas.",
-                  "menos": "Tú pensabas que crecería menos y se ha estirado más. ¡Para eso sirven los experimentos! Fíjate en su tallo y en sus hojas.",
-                  "igual": "Tú pensabas que crecerían igual, pero la del armario se ha estirado mucho más. Fíjate en su tallo y en sus hojas."
-                }
+                "bien": "¡Mira qué diferentes! Fíjate bien en su altura, en su tallo y en el color de sus hojas."
               },
               {
                 "id": "sana",
@@ -15011,8 +14985,8 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Mide las burbujas de una planta de agua con la lámpara a varias distancias, estima con tu gráfica y monta la fábrica de la hoja.",
-            "intro": "Esta es una elodea, una planta que vive bajo el agua. Con luz suelta burbujas. Vamos a medir cuántas suelta con más o menos luz.",
+            "resumen": "Acerca y aleja la lámpara de una planta de agua, mira qué pasa con sus burbujas y monta la fábrica de la hoja.",
+            "intro": "Esta es una elodea, una planta que vive bajo el agua. Con luz suelta burbujas. Vamos a ver qué pasa con más o menos luz.",
             "curiosidad": "Más o menos la mitad del oxígeno del aire lo fabrican algas diminutas que viven en el mar.",
             "despedida": "¡Experimento terminado! Con la luz, la hoja convierte agua y dióxido de carbono en azúcar, su alimento, y suelta oxígeno.",
             "retos": [
@@ -15027,12 +15001,14 @@
                   "50": 2
                 },
                 "medibles": [
-                  10,
                   30,
+                  10,
+                  20,
+                  40,
                   50
                 ],
                 "medidasMinimas": 3,
-                "pregunta": "Elige a qué distancia pones la lámpara y pulsa «Medir un minuto»: el contador anotará las burbujas. Mide a 10, 30 y 50 cm. Mirando tu gráfica, ¿por qué crees que cambia el número de burbujas?",
+                "pregunta": "Arrastra la lámpara para acercarla y alejarla de la planta, y mira sus burbujas. ¿Por qué crees que cambian?",
                 "opciones": [
                   {
                     "id": "luz",
@@ -15046,7 +15022,7 @@
                   {
                     "id": "cansada",
                     "nombre": "La planta se cansa",
-                    "frase": "Vuelve a acercar la lámpara y mide otra vez: ¿está cansada?"
+                    "frase": "Vuelve a acercar la lámpara: ¿parece cansada?"
                   }
                 ],
                 "respuesta": "luz",
@@ -15054,54 +15030,53 @@
                 "bien": "¡Bien pensado! Cuanto más cerca está la lámpara, más luz le llega, más alimento fabrica y más oxígeno suelta."
               },
               {
-                "id": "estimar",
+                "id": "lago",
                 "tipo": "pregunta",
-                "escena": "grafica",
-                "distancia": 20,
-                "pregunta": "No hemos medido a 20 cm. Mirando tu gráfica, ¿cuántas burbujas crees que saldrán?",
+                "escena": "lago",
+                "pregunta": "En la orilla de un lago crecen muchas plantas, pero en el fondo, muy hondo, casi ninguna. ¿Por qué?",
                 "opciones": [
                   {
-                    "id": "ocho",
-                    "nombre": "Unas 8"
+                    "id": "luz",
+                    "nombre": "Allí abajo llega muy poca luz"
                   },
                   {
-                    "id": "catorce",
-                    "nombre": "Unas 14",
-                    "frase": "A 10 cm salían 12: más lejos no pueden salir más."
+                    "id": "frio",
+                    "nombre": "El agua del fondo está muy fría",
+                    "frase": "Hay plantas que viven en lagos helados. Piensa en lo que pasaba al alejar la lámpara."
                   },
                   {
-                    "id": "tres",
-                    "nombre": "Unas 3",
-                    "frase": "A 30 cm ya salían 5: más cerca tienen que salir más."
+                    "id": "agua",
+                    "nombre": "No tienen agua suficiente",
+                    "frase": "¡Están rodeadas de agua! Les falta otra cosa."
                   }
                 ],
-                "respuesta": "ocho",
-                "pista": "Busca entre qué dos barras cae 20 cm.",
-                "bien": "¡Buena estimación! A 20 cm salen 8: entre las de 10 y las de 30 cm."
+                "respuesta": "luz",
+                "pista": "El agua es como alejar la lámpara: cuanto más hondo, más lejos queda el sol.",
+                "bien": "¡Muy bien pensado! El agua va frenando la luz del sol. En el fondo llega tan poca que las plantas no pueden fabricar su alimento."
               },
               {
                 "id": "apagada",
                 "tipo": "pregunta",
                 "escena": "elodea-apagada",
-                "pregunta": "Ahora apagamos la lámpara y bajamos la persiana. ¿Cuántas burbujas saldrán en un minuto?",
+                "pregunta": "Ahora apagamos la lámpara y bajamos la persiana. ¿Qué pasará con sus burbujas?",
                 "opciones": [
                   {
                     "id": "ninguna",
-                    "nombre": "Casi ninguna"
+                    "nombre": "Casi no saldrá ninguna"
                   },
                   {
-                    "id": "dos",
-                    "nombre": "Unas dos, como a 50 cm",
-                    "frase": "A 50 cm todavía le llegaba algo de luz. Ahora no le llega nada."
+                    "id": "lejos",
+                    "nombre": "Las mismas que con la lámpara lejos",
+                    "frase": "Con la lámpara lejos todavía le llegaba algo de luz. Ahora no le llega nada."
                   },
                   {
                     "id": "muchas",
                     "nombre": "Más que nunca",
-                    "frase": "Tus medidas dicen lo contrario: con menos luz, menos burbujas."
+                    "frase": "Has visto lo contrario: al alejar la lámpara salían menos."
                   }
                 ],
                 "respuesta": "ninguna",
-                "pista": "Sigue tu gráfica hacia la derecha, hasta que no quede luz.",
+                "pista": "Recuerda qué pasaba cada vez que alejabas más la lámpara.",
                 "bien": "¡Eso es! Sin luz, la planta deja de fabricar y casi no salen burbujas."
               },
               {

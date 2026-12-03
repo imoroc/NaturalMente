@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/laboratorio_vivo.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,18 +55,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('predecir, montar un experimento justo y observar', (
-    tester,
-  ) async {
+  testWidgets('montar un experimento justo, regar y observar', (tester) async {
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
     final nivel = actividad.oscuras!.niveles.first;
-    final colocar = nivel.retos[1];
-    final crecer = nivel.retos[2];
-
-    // La predicción no se evalúa: pasa directamente al montaje.
-    await tocar(tester, 'hipotesis-menos');
-    expect(find.byKey(const Key('check-acierto')), findsNothing);
+    final colocar = nivel.retos[0];
+    final crecer = nivel.retos[1];
+    expect(colocar.tipo, 'colocar', reason: 'Se empieza montando, sin test');
     expect(find.text(colocar.pregunta), findsOneWidget);
 
     final empezar = find.byKey(const Key('luz-empezar'));
@@ -95,7 +92,34 @@ void main() {
     await tocar(tester, 'luz-empezar');
     expect(find.textContaining(colocar.frases['seca']!), findsOneWidget);
 
-    await arrastrar('regadera', 'maceta-a');
+    // Se coge la regadera y se lleva sobre la maceta de la ventana: se
+    // inclina sola y el agua cae gota a gota hasta mojar la tierra.
+    final escena = tester.getRect(find.byKey(const Key('sitio-ventana')));
+    final s = escena.width / 48;
+    await tester.ensureVisible(find.byKey(const Key('regadera')));
+    await tester.pumpAndSettle();
+    final gesto = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('regadera'))),
+    );
+    for (var i = 0; i < 4; i++) {
+      await gesto.moveBy(const Offset(-14.6, 4.5) * s / 4);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('Agua: 0 de 2'), findsOneWidget);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(
+      find.text('Agua: 0 de 2'),
+      findsOneWidget,
+      reason: 'Hace falta que caiga bastante agua',
+    );
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('Agua: 1 de 2'), findsOneWidget);
+    await gesto.up();
+    await tester.pumpAndSettle();
     await tocar(tester, 'luz-empezar');
     expect(
       find.textContaining(colocar.frases['agua']!),
@@ -113,17 +137,17 @@ void main() {
     expect(find.byKey(const Key('continuar-paso')), findsNothing);
     expect(find.text(crecer.pregunta), findsOneWidget);
 
-    // Observar no se evalúa: al acabar los días Natu compara con la
-    // predicción y se sigue.
+    // Observar no se evalúa: al acabar los días Natu invita a mirar y se
+    // sigue.
     final seguir = find.byKey(const Key('luz-seguir'));
     expect(tester.widget<FilledButton>(seguir).onPressed, isNull);
     for (var d = 0; d < crecer.dias; d++) {
       await tocar(tester, 'dia-mas');
     }
-    expect(find.text(crecer.frases['menos']!), findsOneWidget);
+    expect(find.text(crecer.bien), findsOneWidget);
     expect(find.byKey(const Key('check-acierto')), findsNothing);
     await tocar(tester, 'luz-seguir');
-    expect(find.text(nivel.retos[3].pregunta), findsOneWidget);
+    expect(find.text(nivel.retos[2].pregunta), findsOneWidget);
     expect(find.byType(FinJuego), findsNothing);
   });
 
@@ -181,7 +205,7 @@ void main() {
     );
   });
 
-  testWidgets('las burbujas se miden durante un minuto y la hoja avisa', (
+  testWidgets('las burbujas cambian al mover la lámpara y la hoja avisa', (
     tester,
   ) async {
     await abrir(tester);
@@ -191,27 +215,26 @@ void main() {
     await tocar(tester, 'opcion-${elodea.respuesta}');
     expect(find.byKey(const Key('check-acierto')), findsNothing);
     expect(find.text(elodea.pregunta), findsOneWidget);
-    for (final d in elodea.medibles) {
-      await tocar(tester, 'lampara-$d');
-      await tester.tap(find.byKey(const Key('contar')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 1000));
-      expect(
-        find.textContaining('A $d cm:'),
-        findsNothing,
-        reason: 'El minuto aún no ha acabado',
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('A $d cm:'), findsOneWidget);
-    }
-    final ultima = elodea.medibles.last;
-    expect(
-      find.text(
-        'A $ultima cm: ${elodea.burbujas[ultima]} burbujas en un minuto',
-      ),
-      findsOneWidget,
+    // La lámpara se arrastra con el dedo hasta el otro extremo.
+    final escena = find.byType(ElodeaViva);
+    await tester.ensureVisible(escena);
+    await tester.pumpAndSettle();
+    final caja = tester.getRect(escena);
+    await tester.dragFrom(
+      caja.topLeft + Offset(caja.width * .35, caja.height * .4),
+      Offset(caja.width * .3, 0),
     );
+    await tester.pumpAndSettle();
+    final cerca = elodea.medibles.reduce(math.min);
+    expect(
+      tester.widget<ElodeaViva>(escena).distancia,
+      cerca,
+      reason: 'La lámpara ha quedado junto al vaso',
+    );
+    expect(tester.widget<ElodeaViva>(escena).porMinuto, elodea.burbujas[cerca]);
+    await tocar(tester, 'lampara-${elodea.medibles.reduce(math.max)}');
     await tocar(tester, 'opcion-${elodea.respuesta}');
+    expect(find.text(nivel.retos[1].pregunta), findsOneWidget);
     final hoja = nivel.retos.last;
     for (final reto in nivel.retos.skip(1).take(nivel.retos.length - 2)) {
       await tocar(tester, 'opcion-${reto.respuesta}');

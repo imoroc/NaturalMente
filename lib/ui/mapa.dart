@@ -188,7 +188,16 @@ class MapaPage extends StatelessWidget {
                           _TarjetaMundo(
                             zona: zona,
                             compacto: compacto,
-                            onTap: () => abrir(ZonaPage(zona: zona)),
+                            onTap: () {
+                              context.sonidoToque();
+                              Navigator.of(context).push(
+                                _RutaMundo(
+                                  zona: zona,
+                                  movimientoReducido:
+                                      MediaQuery.disableAnimationsOf(context),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 12),
                         ],
@@ -290,6 +299,21 @@ class MapaPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RutaMundo extends MaterialPageRoute<void> {
+  _RutaMundo({required Zona zona, required this.movimientoReducido})
+    : super(builder: (_) => ZonaPage(zona: zona));
+
+  final bool movimientoReducido;
+
+  @override
+  Duration get transitionDuration =>
+      movimientoReducido ? Duration.zero : const Duration(milliseconds: 160);
+
+  @override
+  Duration get reverseTransitionDuration =>
+      movimientoReducido ? Duration.zero : super.reverseTransitionDuration;
 }
 
 /// Muestra el curso elegido junto a la racha y abre la hoja para cambiarlo.

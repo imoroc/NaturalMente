@@ -42,6 +42,47 @@ void main() {
     });
   }
 
+  testWidgets('se puede abrir un juego a los 180 ms de entrar al mundo', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+    await _hasta(tester, find.byKey(const Key('zona-reserva')));
+
+    for (final (mundo, juego) in [
+      ('reserva', 'hogar'),
+      ('invernadero', 'germinacion'),
+      ('cuerpo', 'piezas'),
+    ]) {
+      await tester.tap(find.byKey(Key('zona-$mundo')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+
+      final tarjeta = find.byKey(Key('juego-$juego'));
+      expect(tarjeta, findsOneWidget);
+      expect(
+        find.ancestor(
+          of: tarjeta,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Opacity && widget.opacity < 1,
+          ),
+        ),
+        findsNothing,
+      );
+
+      await tester.pump(const Duration(milliseconds: 164));
+      final contexto = tester.element(find.byType(ZonaPage));
+      expect(ModalRoute.of(contexto)!.animation!.isCompleted, isTrue);
+      expect(tarjeta.hitTestable(), findsOneWidget);
+      await tester.tap(tarjeta);
+      await _esperar(tester);
+      expect(find.byKey(const Key('nivel-facil')), findsOneWidget);
+      await _atras(tester);
+      await _atras(tester);
+    }
+  });
+
   testWidgets('la tarjeta se hunde y vuelve al cancelar el toque', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));

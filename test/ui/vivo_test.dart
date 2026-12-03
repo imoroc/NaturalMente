@@ -85,43 +85,37 @@ void main() {
     expect(find.text('Seres vivos encontrados: 1 de 5'), findsOneWidget);
   });
 
-  testWidgets('Medio: cuantas menos pistas, más estrellas', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1200));
+  testWidgets('Medio: se arrastra la cosa o se toca la respuesta', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocarClave(tester, 'nivel-medio');
-    final nivel = actividad.vivo!.niveles[1];
-    final caso = nivel.casos.first;
-    int estrellasEnJuego() => tester
-        .widgetList<Icon>(
-          find.descendant(
-            of: find.byKey(const Key('vivo-en-juego')),
-            matching: find.byType(Icon),
-          ),
-        )
-        .where((i) => i.color == const Color(0xFFFACC15))
-        .length;
-    expect(find.text(caso.pistas.first), findsOneWidget);
-    expect(find.text(caso.pistas[1]), findsNothing);
-    expect(estrellasEnJuego(), 3);
-    // Ver otra pista no es una respuesta, pero cuesta una estrella.
-    await tocarClave(tester, 'ver-pista');
-    expect(find.text(caso.pistas[1]), findsOneWidget);
-    expect(estrellasEnJuego(), 2);
-    // Un fallo explica y destapa otra pista; el caso sigue tapado.
-    await tocarClave(tester, caso.vivo ? 'veredicto-no-vivo' : 'veredicto-vivo');
-    expect(find.text(caso.mal), findsOneWidget);
-    expect(find.text(caso.pistas[2]), findsOneWidget);
-    expect(find.text(caso.nombre), findsNothing);
-    await tocarClave(tester, caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo');
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('vivo-estrellas')),
-        matching: find.text('1'),
-      ),
-      findsOneWidget,
+    final casos = actividad.vivo!.niveles[1].casos;
+    final primero = casos.first;
+    // Un fallo explica y la cosa no cambia.
+    await tocarClave(
+      tester,
+      primero.vivo ? 'veredicto-no-vivo' : 'veredicto-vivo',
     );
-    expect(find.byKey(ValueKey('mesa-${nivel.casos[1].id}')), findsOneWidget);
+    expect(find.text(primero.mal), findsOneWidget);
+    expect(find.byKey(ValueKey('mesa-${primero.id}')), findsOneWidget);
+
+    // Arrastrar la tarjeta a su zona es lo mismo que tocarla.
+    final tarjeta = find.byKey(ValueKey('mesa-${primero.id}'));
+    final zona = find.byKey(
+      Key(primero.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo'),
+    );
+    await tester.ensureVisible(zona);
+    await tester.pumpAndSettle();
+    final gesto = await tester.startGesture(tester.getCenter(tarjeta));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesto.moveTo(tester.getCenter(zona));
+    await tester.pump();
+    await gesto.up();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('mesa-${casos[1].id}')), findsOneWidget);
   });
 
   testWidgets('Difícil: hay que enfocar para ver y el núcleo solo a ×100', (

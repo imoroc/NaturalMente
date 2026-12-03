@@ -19,9 +19,9 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 | id | Juego | Qué dibujar |
 | --- | --- | --- |
-| `partes-del-cuerpo` | Linterna y microscopio | Un niño de pie, de frente, con la cabeza, el tronco, los brazos y las piernas bien marcados por colores suaves distintos. |
-| `huesos-articulaciones` | Linterna y microscopio | Un esqueleto infantil simpático, de pie, saludando, con las rodillas y los codos marcados con un círculo. |
-| `partes-de-la-celula` | Linterna y microscopio | Una célula redonda vista al microscopio: borde (membrana) rosado, interior (citoplasma) gelatinoso y un núcleo morado en el centro. |
+| `partes-del-cuerpo` | Explora el cuerpo | Un niño de pie, de frente, con la cabeza, el tronco, los brazos y las piernas bien marcados por colores suaves distintos. |
+| `huesos-articulaciones` | Explora el cuerpo | Un esqueleto infantil simpático, de pie, saludando, con las rodillas y los codos marcados con un círculo. |
+| `partes-de-la-celula` | Explora el cuerpo | Una célula redonda vista al microscopio: borde (membrana) rosado, interior (citoplasma) gelatinoso y un núcleo morado en el centro. |
 | `semilla-brote-planta` | La película de la planta | Tres momentos en fila sobre la tierra: una semilla, la misma semilla con un brote y una plantita con dos hojas. |
 | `ciclo-de-la-planta` | La película de la planta | Ciclo circular con flechas: semilla, planta que crece, flor y fruto con semillas. |
 | `de-semilla-a-semilla` | La película de la planta | Una flor con una abeja llevando polen y, al lado, un fruto abierto del que salen semillas que se lleva el viento. |
@@ -100,4 +100,4 @@ Las vistas al microscopio se dibujan con código a partir de lo que se observa (
 
 ## 7. Portadas de juegos recientes (4)
 
-Las portadas de Carrera de relevos, Linterna y microscopio, La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
+Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

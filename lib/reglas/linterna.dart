@@ -16,9 +16,9 @@ enum ToqueLinterna {
   otro,
 }
 
-/// Estado de una partida de «Linterna y microscopio», sin widgets.
+/// Estado de una partida de «Explora el cuerpo», sin widgets.
 ///
-/// Mover la luz no se evalúa. Al tocar la escena se mira qué hay debajo:
+/// Al tocar la escena se mira qué parte hay debajo:
 /// si es lo que se busca ahora, se queda encendido; si es otra cosa de la
 /// lista, Natu dice qué es y, a la segunda, da una pista. Tocar donde no hay
 /// nada no cuenta.
@@ -85,11 +85,15 @@ class PartidaLinterna {
     return mejor;
   }
 
-  /// Toca la escena en el punto (x, y), de 0 a 1.
-  ToqueLinterna tocar(double x, double y) {
+  /// Toca la escena en el punto (x, y), de 0 a 1, usando las zonas del
+  /// catálogo. La pantalla usa la forma real de cada parte y llama a
+  /// [tocarObjetivo].
+  ToqueLinterna tocar(double x, double y) => tocarObjetivo(queHay(x, y));
+
+  /// Toca la parte [debajo], o nada si es `null`.
+  ToqueLinterna tocarObjetivo(ObjetivoLinterna? debajo) {
     final objetivo = buscado;
     if (objetivo == null) return ToqueLinterna.nada;
-    final debajo = queHay(x, y);
     if (debajo == null) {
       tocado = null;
       return ToqueLinterna.nada;

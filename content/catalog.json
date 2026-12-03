@@ -1130,7 +1130,7 @@
       "zona": "cuerpo",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "Linterna y microscopio",
+      "juego": "Explora el cuerpo",
       "titulo": "Las partes del cuerpo",
       "frase": "El cuerpo tiene tres partes grandes: la cabeza, el tronco y las extremidades, que son los brazos y las piernas.",
       "curiosidad": "El cuello une la cabeza con el tronco y te deja girarla para mirar a los lados."
@@ -1144,7 +1144,7 @@
       "zona": "cuerpo",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "Linterna y microscopio",
+      "juego": "Explora el cuerpo",
       "titulo": "Huesos y articulaciones",
       "frase": "Los huesos forman el esqueleto, que sostiene el cuerpo y protege el cerebro, el corazón y los pulmones.",
       "curiosidad": "Donde se unen dos huesos hay una articulación. Gracias a ella puedes doblar el codo o la rodilla."
@@ -1158,7 +1158,7 @@
       "zona": "cuerpo",
       "arteCromo": true,
       "curso": "5º-6º",
-      "juego": "Linterna y microscopio",
+      "juego": "Explora el cuerpo",
       "titulo": "Las partes de la célula",
       "frase": "La célula tiene membrana, citoplasma y núcleo. Muchas células forman tejidos, los tejidos forman órganos y los órganos forman aparatos.",
       "curiosidad": "Las células de las plantas tienen además una pared dura y cloroplastos verdes, que fabrican su alimento con la luz."
@@ -12665,28 +12665,28 @@
       "id": "linterna",
       "zona": "cuerpo",
       "tipo": "linterna",
-      "titulo": "Linterna y microscopio",
+      "titulo": "Explora el cuerpo",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Elige un nivel. Mueve la luz por el dibujo a oscuras y toca lo que te pido.",
+      "intro": "Elige un nivel: el cuerpo por fuera, la radiografía o el microscopio. Toca lo que te pido.",
       "linterna": {
         "niveles": [
           {
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Una linterna en un cuarto a oscuras. Encuentra las partes del cuerpo.",
-            "intro": "Arrastra la linterna por el dibujo. Cuando encuentres lo que te pido, tócalo.",
+            "resumen": "Encuentra las partes del cuerpo y de la cara.",
+            "intro": "Toca en el dibujo lo que te pido.",
             "curiosidad": "Los brazos y las piernas se llaman extremidades. ¡Tienes cuatro!",
-            "despedida": "¡Luces encendidas! Ya conoces las partes de tu cuerpo.",
+            "despedida": "¡Muy bien! Ya conoces las partes de tu cuerpo.",
             "herramienta": "linterna",
             "luz": 0.2,
             "escenas": [
               {
                 "id": "facil-1",
                 "dibujo": "nino",
-                "bien": "¡Se enciende la luz! Cabeza, tronco y extremidades: las tres partes grandes del cuerpo.",
+                "bien": "¡Completo! Cabeza, tronco y extremidades: las tres partes grandes del cuerpo.",
                 "objetivos": [
                   {
                     "id": "cabeza",
@@ -12764,7 +12764,7 @@
               {
                 "id": "facil-2",
                 "dibujo": "nino",
-                "bien": "¡Luz! El cuello, las manos y los pies también son partes del cuerpo.",
+                "bien": "¡Completo! El cuello, las manos y los pies también son partes del cuerpo.",
                 "objetivos": [
                   {
                     "id": "cuello",
@@ -12823,7 +12823,7 @@
               {
                 "id": "facil-3",
                 "dibujo": "cara",
-                "bien": "¡Luz! En la cara están los ojos, la nariz y la boca. Las orejas, a los lados.",
+                "bien": "¡Completo! En la cara están los ojos, la nariz y la boca. Las orejas, a los lados.",
                 "objetivos": [
                   {
                     "id": "ojos",
@@ -12899,8 +12899,8 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una linterna de rayos X. Encuentra huesos y articulaciones.",
-            "intro": "Mueve los rayos X por el cuerpo y toca lo que te pido.",
+            "resumen": "Una radiografía: encuentra huesos, articulaciones y órganos.",
+            "intro": "Mira la radiografía y toca lo que te pido.",
             "curiosidad": "El hueso más largo del cuerpo es el fémur, el del muslo.",
             "despedida": "¡Radiografía terminada! Huesos y articulaciones trabajan juntos para movernos.",
             "herramienta": "rayos",
@@ -13084,8 +13084,8 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Un microscopio. Encuentra las partes de la célula y de qué está hecho el cuerpo.",
-            "intro": "Mueve el microscopio y toca lo que te pido.",
+            "resumen": "Al microscopio: encuentra las partes de la célula y de qué está hecho el cuerpo.",
+            "intro": "Mira por el microscopio y toca lo que te pido.",
             "curiosidad": "Tu cuerpo tiene billones de células. Cada una es tan pequeña que no se ve sin microscopio.",
             "despedida": "¡Observación terminada! Todo el cuerpo está hecho de células.",
             "herramienta": "microscopio",
@@ -13094,7 +13094,7 @@
               {
                 "id": "dificil-1",
                 "dibujo": "celula-animal",
-                "bien": "¡Luz! Esta es una célula animal, como las de tu cuerpo.",
+                "bien": "¡Completo! Esta es una célula animal, como las de tu cuerpo.",
                 "objetivos": [
                   {
                     "id": "membrana",
@@ -13178,7 +13178,7 @@
               {
                 "id": "dificil-2",
                 "dibujo": "celula-vegetal",
-                "bien": "¡Luz! Esta es una célula vegetal, de una hoja.",
+                "bien": "¡Completo! Esta es una célula vegetal, de una hoja.",
                 "objetivos": [
                   {
                     "id": "pared",
@@ -13271,7 +13271,7 @@
               {
                 "id": "dificil-3",
                 "dibujo": "organizacion",
-                "bien": "¡Luz! Las células forman tejidos, los tejidos forman órganos y los órganos forman aparatos.",
+                "bien": "¡Completo! Las células forman tejidos, los tejidos forman órganos y los órganos forman aparatos.",
                 "objetivos": [
                   {
                     "id": "celula",

@@ -1,4 +1,4 @@
-// Datos de «Linterna y microscopio». Cada escena es un dibujo a oscuras
+// Datos de «Explora el cuerpo». Cada escena es un dibujo a oscuras
 // (el cuerpo, el esqueleto, una célula…) y una lista fija de cosas que hay que
 // encontrar con la luz. La lista no cambia de orden; lo que cambia es dónde
 // está cada cosa en el dibujo.

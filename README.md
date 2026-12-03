@@ -69,7 +69,7 @@ Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividad
 | **El cuerpo**<br>*(Cuerpo humano)* | **Cada órgano, su trabajo** (`organos`) | Relacionar órganos con las funciones que realizan | Corazón, pulmones, estómago e intestinos | Ampliar las funciones y relaciones entre órganos | Comprender cómo trabajan juntos los órganos | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **¿Cómo me siento?** (`emociones`) | Reconocer emociones en situaciones cotidianas y pensar cómo apoyar a otras personas | Alegría, tristeza, enfado y miedo | Añadir vergüenza y nervios | Identificar emociones ajenas y elegir formas de ayudar | 3 |
 
-| **El cuerpo**<br>*(Cuerpo humano)* | **Linterna y microscopio** (`linterna`) | Mover la luz por un dibujo a oscuras y tocar lo que se pide | Linterna en un cuarto a oscuras: partes del cuerpo | Linterna de rayos X: huesos y articulaciones | Microscopio: partes de la célula y de qué está hecho el cuerpo | 3 |
+| **El cuerpo**<br>*(Cuerpo humano)* | **Explora el cuerpo** (`linterna`) | Tocar en el dibujo la parte que se pide; lo encontrado queda rotulado | Partes del cuerpo y de la cara | Radiografía: huesos, articulaciones y órganos | Microscopio: partes de la célula y de qué está hecho el cuerpo | 3 |
 ---
 
 ## Arquitectura del proyecto

@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/linterna.dart';
 
-// Dibujos de «Linterna y microscopio»: las escenas que se exploran a oscuras
-// y la oscuridad con el círculo de luz. Todas las escenas se dibujan sobre
+// Dibujos de «Explora el cuerpo»: las escenas y la forma de cada parte que
+// se busca. Todas las escenas se dibujan sobre
 // 300 × 400 puntos; las zonas del catálogo usan esas mismas medidas
 // (x = puntos / 300, y = puntos / 400, r = puntos / 300).
 
@@ -661,116 +661,11 @@ class EscenaLinternaPintor extends CustomPainter {
       oldDelegate.dibujo != dibujo;
 }
 
-/// La oscuridad sobre la escena, con el círculo de luz y lo ya encontrado.
-class OscuridadLinternaPintor extends CustomPainter {
-  const OscuridadLinternaPintor({
-    required this.herramienta,
-    required this.luz,
-    required this.radio,
-    required this.encendidas,
-  });
-
-  final String herramienta;
-
-  /// Centro de la luz, de 0 a 1.
-  final Offset luz;
-
-  /// Radio de la luz en proporción al ancho.
-  final double radio;
-
-  /// Zonas de lo encontrado, que se quedan encendidas.
-  final List<ZonaLinterna> encendidas;
-
-  // Casi opaca: el dibujo solo se adivina, así que hay que usar la luz para
-  // encontrar cada parte.
-  Color get _oscuridad => switch (herramienta) {
-    'rayos' => const Color(0xF9020817),
-    'microscopio' => const Color(0xF6111111),
-    _ => const Color(0xF70F172A),
-  };
-
-  Color get _aro => switch (herramienta) {
-    'rayos' => const Color(0xFF22D3EE),
-    'microscopio' => const Color(0xFF94A3B8),
-    _ => const Color(0xFFFDE68A),
-  };
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.saveLayer(rect, Paint());
-    canvas.drawRect(rect, Paint()..color = _oscuridad);
-    void agujero(Offset centro, double r) {
-      canvas.drawCircle(
-        centro,
-        r,
-        Paint()
-          ..blendMode = BlendMode.dstOut
-          ..shader = RadialGradient(
-            colors: const [Colors.black, Colors.black, Colors.transparent],
-            stops: const [0, .72, 1],
-          ).createShader(Rect.fromCircle(center: centro, radius: r)),
-      );
-    }
-
-    for (final zona in encendidas) {
-      agujero(
-        Offset(zona.x * size.width, zona.y * size.height),
-        zona.r * size.width * 1.35,
-      );
-    }
-    final centro = Offset(luz.dx * size.width, luz.dy * size.height);
-    final r = radio * size.width;
-    agujero(centro, r);
-    canvas.restore();
-    // El aro de la herramienta.
-    if (herramienta == 'microscopio') {
-      canvas.drawCircle(
-        centro,
-        r * .98,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..color = _aro,
-      );
-      final cruz = Paint()
-        ..strokeWidth = 1.2
-        ..color = _aro.withValues(alpha: .6);
-      canvas.drawLine(
-        centro - Offset(r * .25, 0),
-        centro + Offset(r * .25, 0),
-        cruz,
-      );
-      canvas.drawLine(
-        centro - Offset(0, r * .25),
-        centro + Offset(0, r * .25),
-        cruz,
-      );
-    } else {
-      canvas.drawCircle(
-        centro,
-        r * .95,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = _aro.withValues(alpha: .7),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(OscuridadLinternaPintor oldDelegate) =>
-      oldDelegate.luz != luz ||
-      oldDelegate.radio != radio ||
-      oldDelegate.herramienta != herramienta ||
-      oldDelegate.encendidas.length != encendidas.length;
-}
-
 /// Icono de cada herramienta.
 IconData iconoHerramienta(String herramienta) => switch (herramienta) {
   'rayos' => Icons.medical_information_rounded,
   'microscopio' => Icons.biotech_rounded,
-  _ => Icons.flashlight_on_rounded,
+  _ => Icons.accessibility_new_rounded,
 };
 
 /// Miniatura de una escena, para el selector de nivel y los cromos.
@@ -790,3 +685,154 @@ class MiniaturaLinterna extends StatelessWidget {
     ),
   );
 }
+
+/// Forma de cada parte que se busca, con las mismas medidas que su dibujo
+/// (300 × 400 puntos). Se toca la parte de verdad, no un círculo aproximado.
+/// Devuelve `null` si esa parte no tiene forma propia.
+Path? formaObjetivoLinterna(String dibujo, String objetivo) {
+  Path circulo(double x, double y, double r) =>
+      Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
+  Path ovalo(double x, double y, double ancho, double alto) => Path()
+    ..addOval(Rect.fromCenter(center: Offset(x, y), width: ancho, height: alto));
+  Path rect(double l, double t, double r, double b) =>
+      Path()..addRect(Rect.fromLTRB(l, t, r, b));
+  Path union(List<Path> partes) {
+    final p = Path();
+    for (final parte in partes) {
+      p.addPath(parte, Offset.zero);
+    }
+    return p;
+  }
+
+  /// Un brazo o una pierna dibujados como línea gruesa.
+  Path tramo(Offset a, Offset b, double grosor) {
+    final d = b - a;
+    final n = Offset(-d.dy, d.dx) / d.distance * (grosor / 2);
+    return Path()
+      ..moveTo(a.dx + n.dx, a.dy + n.dy)
+      ..lineTo(b.dx + n.dx, b.dy + n.dy)
+      ..lineTo(b.dx - n.dx, b.dy - n.dy)
+      ..lineTo(a.dx - n.dx, a.dy - n.dy)
+      ..close();
+  }
+
+  /// Un anillo entre dos formas: la membrana o la pared celular.
+  Path anillo(Path fuera, Path dentro) =>
+      Path.combine(PathOperation.difference, fuera, dentro);
+
+  Path elipseCelula(double escala) {
+    final borde = Path();
+    const pasos = 72;
+    for (var i = 0; i <= pasos; i++) {
+      final a = i / pasos * 2 * math.pi;
+      final p = Offset(
+        150 + 125 * escala * math.cos(a),
+        200 + 150 * escala * math.sin(a),
+      );
+      if (i == 0) {
+        borde.moveTo(p.dx, p.dy);
+      } else {
+        borde.lineTo(p.dx, p.dy);
+      }
+    }
+    return borde..close();
+  }
+
+  return switch ((dibujo, objetivo)) {
+    ('nino', 'cabeza') => union([
+      circulo(150, 70, 44),
+      circulo(110, 72, 12),
+      circulo(190, 72, 12),
+    ]),
+    ('nino', 'cuello') => rect(132, 98, 168, 126),
+    ('nino', 'tronco') => rect(102, 124, 198, 246),
+    ('nino', 'brazos') => union([
+      tramo(const Offset(110, 136), const Offset(64, 238), 34),
+      tramo(const Offset(190, 136), const Offset(236, 238), 34),
+    ]),
+    ('nino', 'manos') => union([circulo(60, 249, 21), circulo(240, 249, 21)]),
+    ('nino', 'piernas') => union([
+      rect(112, 246, 150, 360),
+      rect(150, 246, 188, 360),
+    ]),
+    ('nino', 'pies') => union([
+      ovalo(122, 371, 54, 30),
+      ovalo(178, 371, 54, 30),
+    ]),
+    ('cara', 'ojos') => union([
+      ovalo(105, 175, 54, 38),
+      ovalo(195, 175, 54, 38),
+    ]),
+    ('cara', 'nariz') => rect(130, 192, 170, 250),
+    ('cara', 'boca') => rect(106, 256, 194, 302),
+    ('cara', 'orejas') => union([
+      ovalo(30, 205, 54, 80),
+      ovalo(270, 205, 54, 80),
+    ]),
+    ('esqueleto', 'craneo') => union([
+      circulo(150, 64, 40),
+      rect(126, 84, 174, 112),
+    ]),
+    ('esqueleto', 'columna') => rect(140, 106, 160, 254),
+    ('esqueleto', 'costillas') => union([
+      rect(104, 132, 146, 222),
+      rect(154, 132, 196, 222),
+    ]),
+    ('esqueleto', 'hombro') => union([
+      circulo(110, 132, 15),
+      circulo(190, 132, 15),
+    ]),
+    ('esqueleto', 'codo') => union([circulo(88, 192, 14), circulo(212, 192, 14)]),
+    ('esqueleto', 'rodilla') => union([
+      circulo(131, 318, 15),
+      circulo(169, 318, 15),
+    ]),
+    ('por-dentro', 'cerebro') => ovalo(150, 62, 70, 54),
+    ('por-dentro', 'corazon') => rect(138, 164, 180, 204),
+    ('por-dentro', 'pulmones') => union([
+      ovalo(118, 165, 52, 84),
+      ovalo(184, 160, 48, 78),
+    ]),
+    ('celula-animal', 'nucleo') => circulo(165, 185, 42),
+    ('celula-animal', 'membrana') => anillo(elipseCelula(1.08), elipseCelula(.9)),
+    ('celula-animal', 'citoplasma') => elipseCelula(.9),
+    ('celula-vegetal', 'nucleo') => circulo(210, 115, 30),
+    ('celula-vegetal', 'cloroplastos') => union([
+      for (final (x, y) in const [(80.0, 110.0), (225.0, 300.0), (70.0, 310.0), (240.0, 170.0)])
+        circulo(x, y, 22),
+    ]),
+    ('celula-vegetal', 'vacuola') => ovalo(135, 215, 124, 164),
+    ('celula-vegetal', 'pared') => anillo(
+      Path()..addRRect(RRect.fromLTRBR(32, 52, 268, 348, const Radius.circular(20))),
+      Path()..addRRect(RRect.fromLTRBR(52, 72, 248, 328, const Radius.circular(12))),
+    ),
+    ('organizacion', 'celula') => circulo(225, 300, 58),
+    ('organizacion', 'tejido') => circulo(225, 135, 64),
+    ('organizacion', 'organo') => rect(72, 142, 124, 192),
+    ('organizacion', 'aparato') => union([
+      rect(72, 90, 92, 142),
+      rect(46, 194, 114, 264),
+    ]),
+    _ => null,
+  };
+}
+
+/// En qué orden se miran las partes al tocar: primero las pequeñas que están
+/// dentro o encima de otras (la mano antes que el brazo, el núcleo antes que
+/// el citoplasma, el corazón antes que el pulmón).
+const prioridadObjetivosLinterna = [
+  'manos',
+  'pies',
+  'cuello',
+  'hombro',
+  'codo',
+  'rodilla',
+  'corazon',
+  'nucleo',
+  'cloroplastos',
+  'organo',
+  'columna',
+  'ojos',
+  'nariz',
+  'boca',
+];

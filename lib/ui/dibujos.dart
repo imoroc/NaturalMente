@@ -4198,7 +4198,7 @@ class _Ovalo extends StatelessWidget {
   }
 }
 
-/// Escena de cada cromo de «Linterna y microscopio».
+/// Escena de cada cromo de «Explora el cuerpo».
 const cromosLinterna = {
   'partes-del-cuerpo': 'nino',
   'huesos-articulaciones': 'esqueleto',
@@ -4394,7 +4394,7 @@ class IlustracionFicha extends StatelessWidget {
         return DibujoNuevoJuego(id: 'saltamontes-prado', tamano: alto);
       case 'cuerpo-movimiento':
         return DibujoNuevoJuego(id: 'murcielago-noche', tamano: alto);
-      // Cromos de «Linterna y microscopio».
+      // Cromos de «Explora el cuerpo».
       case 'partes-del-cuerpo' ||
           'huesos-articulaciones' ||
           'partes-de-la-celula':

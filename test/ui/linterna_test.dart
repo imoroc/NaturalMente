@@ -114,6 +114,48 @@ void main() {
     );
   });
 
+  testWidgets('el visor se arrastra sin evaluar y «Señalar aquí» evalúa', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, 'nivel-facil');
+    final escena = find.byKey(const Key('linterna-escena'));
+    await tester.ensureVisible(escena);
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(escena);
+    final cabeza = actividad.linterna!.niveles.first.escenas.first.objetivos.first;
+    final destino = Offset(
+      rect.left + cabeza.zonas.first.x * rect.width,
+      rect.top + cabeza.zonas.first.y * rect.height,
+    );
+    // Arrastrar el visor desde el centro hasta la cabeza: no se evalúa.
+    final gesto = await tester.startGesture(rect.center);
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesto.moveTo(destino);
+    await tester.pump();
+    await gesto.up();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('check-acierto')), findsNothing);
+    expect(tester.getCenter(find.byKey(const Key('linterna-visor'))), destino);
+    expect(find.text(cabeza.como), findsNothing);
+
+    await tocar(tester, 'linterna-senalar');
+    expect(find.text(cabeza.como), findsOneWidget);
+  });
+
+  testWidgets('en Medio se pide por la función y la lista no da el nombre', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, 'nivel-medio');
+    final craneo = actividad.linterna!.niveles[1].escenas.first.objetivos.first;
+    expect(craneo.pregunta, isNotEmpty);
+    expect(find.text(craneo.pregunta), findsOneWidget);
+    expect(find.text(craneo.nombre), findsNothing);
+    await tocar(tester, 'zona-${craneo.id}-0');
+    expect(find.text(craneo.nombre), findsWidgets);
+  });
+
   test('cada parte se detecta por su forma y no por la de otra', () {
     // Los puntos de las zonas del catálogo caen dentro de la forma de su
     // parte, y la primera forma que contiene el punto es la suya.

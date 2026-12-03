@@ -418,6 +418,30 @@ class EscenaLinternaPintor extends CustomPainter {
       ..cubicTo(174, 168, 180, 186, 158, 200)
       ..close();
     canvas.drawPath(corazon, _relleno(const Color(0xFFEF4444)));
+    // Estómago, debajo del corazón y a un lado.
+    final estomago = Path()
+      ..moveTo(150, 208)
+      ..cubicTo(144, 236, 178, 244, 188, 224)
+      ..cubicTo(194, 210, 182, 200, 172, 208)
+      ..cubicTo(166, 214, 158, 214, 156, 206)
+      ..close();
+    canvas.drawPath(estomago, _relleno(const Color(0xFFF472B6)));
+    // Intestinos: un tubo enrollado en la barriga.
+    canvas.drawRRect(
+      RRect.fromLTRBR(120, 242, 180, 276, const Radius.circular(12)),
+      _trazo(const Color(0xFFDB2777), 7),
+    );
+    final delgado = Path()..moveTo(132, 250);
+    for (var i = 0; i < 3; i++) {
+      final y = 250.0 + i * 8;
+      delgado.quadraticBezierTo(
+        i.isEven ? 170 : 128,
+        y + 4,
+        i.isEven ? 132 : 168,
+        y + 8,
+      );
+    }
+    canvas.drawPath(delgado, _trazo(const Color(0xFFF9A8D4), 5));
   }
 
   void _portaobjetos(Canvas canvas) {
@@ -693,7 +717,9 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
   Path circulo(double x, double y, double r) =>
       Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
   Path ovalo(double x, double y, double ancho, double alto) => Path()
-    ..addOval(Rect.fromCenter(center: Offset(x, y), width: ancho, height: alto));
+    ..addOval(
+      Rect.fromCenter(center: Offset(x, y), width: ancho, height: alto),
+    );
   Path rect(double l, double t, double r, double b) =>
       Path()..addRect(Rect.fromLTRB(l, t, r, b));
   Path union(List<Path> partes) {
@@ -751,6 +777,15 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
       tramo(const Offset(190, 136), const Offset(236, 238), 34),
     ]),
     ('nino', 'manos') => union([circulo(60, 249, 21), circulo(240, 249, 21)]),
+    ('nino', 'hombros') => union([
+      circulo(112, 140, 16),
+      circulo(188, 140, 16),
+    ]),
+    ('nino', 'codos') => union([circulo(88, 188, 15), circulo(212, 188, 15)]),
+    ('nino', 'rodillas') => union([
+      circulo(132, 305, 17),
+      circulo(168, 305, 17),
+    ]),
     ('nino', 'piernas') => union([
       rect(112, 246, 150, 360),
       rect(150, 246, 188, 360),
@@ -765,6 +800,14 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
     ]),
     ('cara', 'nariz') => rect(130, 192, 170, 250),
     ('cara', 'boca') => rect(106, 256, 194, 302),
+    ('cara', 'cejas') => union([
+      rect(80, 132, 128, 157),
+      rect(172, 132, 220, 157),
+    ]),
+    ('cara', 'mejillas') => union([
+      circulo(82, 238, 20),
+      circulo(218, 238, 20),
+    ]),
     ('cara', 'orejas') => union([
       ovalo(30, 205, 54, 80),
       ovalo(270, 205, 54, 80),
@@ -775,36 +818,88 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
     ]),
     ('esqueleto', 'columna') => rect(140, 106, 160, 254),
     ('esqueleto', 'costillas') => union([
-      rect(104, 132, 146, 222),
-      rect(154, 132, 196, 222),
+      rect(104, 136, 146, 222),
+      rect(154, 136, 196, 222),
+    ]),
+    ('esqueleto', 'clavicula') => union([
+      rect(104, 116, 146, 136),
+      rect(154, 116, 196, 136),
+    ]),
+    ('esqueleto', 'pelvis') => rect(110, 240, 190, 272),
+    ('esqueleto', 'femur') => union([
+      tramo(const Offset(134, 272), const Offset(131, 308), 22),
+      tramo(const Offset(166, 272), const Offset(169, 308), 22),
+    ]),
+    ('esqueleto', 'muneca') => union([
+      circulo(67, 238, 12),
+      circulo(233, 238, 12),
+    ]),
+    ('esqueleto', 'cadera') => union([
+      circulo(134, 266, 12),
+      circulo(166, 266, 12),
+    ]),
+    ('esqueleto', 'tobillo') => union([
+      circulo(128, 365, 12),
+      circulo(172, 365, 12),
     ]),
     ('esqueleto', 'hombro') => union([
       circulo(110, 132, 15),
       circulo(190, 132, 15),
     ]),
-    ('esqueleto', 'codo') => union([circulo(88, 192, 14), circulo(212, 192, 14)]),
+    ('esqueleto', 'codo') => union([
+      circulo(88, 192, 14),
+      circulo(212, 192, 14),
+    ]),
     ('esqueleto', 'rodilla') => union([
       circulo(131, 318, 15),
       circulo(169, 318, 15),
     ]),
     ('por-dentro', 'cerebro') => ovalo(150, 62, 70, 54),
     ('por-dentro', 'corazon') => rect(138, 164, 180, 204),
+    ('por-dentro', 'estomago') => rect(144, 202, 194, 242),
+    ('por-dentro', 'intestinos') => rect(114, 238, 186, 282),
     ('por-dentro', 'pulmones') => union([
       ovalo(118, 165, 52, 84),
       ovalo(184, 160, 48, 78),
     ]),
     ('celula-animal', 'nucleo') => circulo(165, 185, 42),
-    ('celula-animal', 'membrana') => anillo(elipseCelula(1.08), elipseCelula(.9)),
+    ('celula-animal', 'membrana') => anillo(
+      elipseCelula(1.08),
+      elipseCelula(.9),
+    ),
     ('celula-animal', 'citoplasma') => elipseCelula(.9),
+    ('celula-animal', 'mitocondrias') => union([
+      circulo(108, 220, 17),
+      circulo(196, 268, 17),
+      circulo(150, 300, 17),
+    ]),
     ('celula-vegetal', 'nucleo') => circulo(210, 115, 30),
     ('celula-vegetal', 'cloroplastos') => union([
-      for (final (x, y) in const [(80.0, 110.0), (225.0, 300.0), (70.0, 310.0), (240.0, 170.0)])
+      for (final (x, y) in const [
+        (80.0, 110.0),
+        (225.0, 300.0),
+        (70.0, 310.0),
+        (240.0, 170.0),
+      ])
         circulo(x, y, 22),
     ]),
     ('celula-vegetal', 'vacuola') => ovalo(135, 215, 124, 164),
     ('celula-vegetal', 'pared') => anillo(
-      Path()..addRRect(RRect.fromLTRBR(32, 52, 268, 348, const Radius.circular(20))),
-      Path()..addRRect(RRect.fromLTRBR(52, 72, 248, 328, const Radius.circular(12))),
+      Path()..addRRect(
+        RRect.fromLTRBR(32, 52, 268, 348, const Radius.circular(20)),
+      ),
+      Path()..addRRect(
+        RRect.fromLTRBR(46, 66, 254, 334, const Radius.circular(14)),
+      ),
+    ),
+    // La membrana es la línea fina de dentro: con la lupa se ve bien.
+    ('celula-vegetal', 'membrana') => anillo(
+      Path()..addRRect(
+        RRect.fromLTRBR(46, 66, 254, 334, const Radius.circular(14)),
+      ),
+      Path()..addRRect(
+        RRect.fromLTRBR(56, 77, 244, 323, const Radius.circular(10)),
+      ),
     ),
     ('organizacion', 'celula') => circulo(225, 300, 58),
     ('organizacion', 'tejido') => circulo(225, 135, 64),
@@ -812,6 +907,13 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
     ('organizacion', 'aparato') => union([
       rect(72, 90, 92, 142),
       rect(46, 194, 114, 264),
+    ]),
+    ('organizacion', 'organismo') => union([
+      circulo(80, 70, 30),
+      rect(40, 98, 120, 278),
+      rect(48, 260, 112, 384),
+      tramo(const Offset(44, 116), const Offset(22, 236), 22),
+      tramo(const Offset(116, 116), const Offset(138, 236), 22),
     ]),
     _ => null,
   };
@@ -824,15 +926,32 @@ const prioridadObjetivosLinterna = [
   'manos',
   'pies',
   'cuello',
+  'hombros',
+  'codos',
+  'rodillas',
   'hombro',
   'codo',
   'rodilla',
-  'corazon',
-  'nucleo',
-  'cloroplastos',
-  'organo',
+  'muneca',
+  'cadera',
+  'tobillo',
+  'clavicula',
   'columna',
+  'femur',
+  'pelvis',
+  'corazon',
+  'estomago',
+  'nucleo',
+  'mitocondrias',
+  'cloroplastos',
+  'membrana',
+  'organo',
+  'aparato',
+  'celula',
+  'tejido',
   'ojos',
+  'cejas',
+  'mejillas',
   'nariz',
   'boca',
 ];

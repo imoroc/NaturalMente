@@ -44,6 +44,10 @@ class _LinternaPageState extends State<LinternaPage>
   /// Lo que dice Natu al tocar donde no hay nada o algo ya encontrado.
   String? _aviso;
 
+  /// Dónde está el visor (lupa, rayos X o microscopio), de 0 a 1. Moverlo
+  /// no se evalúa: sirve para mirar de cerca.
+  Offset _visor = const Offset(.5, .5);
+
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -59,6 +63,7 @@ class _LinternaPageState extends State<LinternaPage>
       _vuelta += 1;
       _partida = PartidaLinterna(nivel: nivel);
       _aviso = null;
+      _visor = const Offset(.5, .5);
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -107,6 +112,12 @@ class _LinternaPageState extends State<LinternaPage>
         pasoBloqueado;
   }
 
+  /// Mover el visor no se evalúa.
+  void _moverVisor(Offset local, Size size) {
+    if (_quieta) return;
+    setState(() => _visor = _normalizar(local, size));
+  }
+
   /// La parte del dibujo que hay debajo del punto, por su forma real. Las
   /// partes pequeñas que están encima de otras se miran primero.
   ObjetivoLinterna? _queHay(EscenaLinterna escena, Offset local, Size size) {
@@ -144,6 +155,7 @@ class _LinternaPageState extends State<LinternaPage>
     if (partida == null || _quieta) return;
     final escena = partida.escenaActual;
     if (escena == null) return;
+    setState(() => _visor = _normalizar(local, size));
     final debajo = _queHay(escena, local, size);
     if (debajo == null || partida.encontrado(debajo.id)) {
       context.sonidoToque();
@@ -173,6 +185,7 @@ class _LinternaPageState extends State<LinternaPage>
           alContinuar: () {
             partida.siguiente();
             _aviso = null;
+            _visor = const Offset(.5, .5);
           },
         );
       } else {
@@ -582,6 +595,28 @@ class _LinternaPageState extends State<LinternaPage>
           _lista(partida, escena),
           const SizedBox(height: 12),
           Center(child: _escena(partida, escena, math.min(ancho, 400))),
+          const SizedBox(height: 10),
+          Center(
+            child: FilledButton.icon(
+              key: const Key('linterna-senalar'),
+              style: EstilosJuego.accion,
+              onPressed: _quieta
+                  ? null
+                  : () {
+                      final lado = math.min(ancho, 400.0);
+                      final size = Size(lado, lado * aspectoEscenaLinterna);
+                      _tocar(
+                        Offset(
+                          _visor.dx * size.width,
+                          _visor.dy * size.height,
+                        ),
+                        size,
+                      );
+                    },
+              icon: const Icon(Icons.my_location_rounded),
+              label: const Texto('Señalar aquí'),
+            ),
+          ),
         ],
         const SizedBox(height: 12),
         AnuncioPaso(
@@ -593,7 +628,11 @@ class _LinternaPageState extends State<LinternaPage>
                 partida.resultado?.frase ??
                 (buscado == null
                     ? nivel.intro
-                    : '${context.traducir(nivel.intro)} ${context.traducir('Busca: {0}').replaceFirst('{0}', context.traducir(buscado.nombre))}'),
+                    : buscado.pregunta.isNotEmpty
+                    ? buscado.pregunta
+                    : context
+                          .traducir('Busca: {0}')
+                          .replaceFirst('{0}', context.traducir(buscado.nombre))),
             gesto: _aviso != null
                 ? 'pensando'
                 : partida.resultado?.gesto ?? 'hola',
@@ -681,6 +720,8 @@ class _LinternaPageState extends State<LinternaPage>
     return Semantics(
       label: hecho
           ? context.traducir('Encontrado: {0}').replaceFirst('{0}', nombre)
+          : objetivo.pregunta.isNotEmpty
+          ? (actual ? context.traducir(objetivo.pregunta) : '$numero')
           : actual
           ? context.traducir('Busca: {0}').replaceFirst('{0}', nombre)
           : nombre,
@@ -729,7 +770,7 @@ class _LinternaPageState extends State<LinternaPage>
                   ),
             const SizedBox(width: 6),
             Texto(
-              objetivo.nombre,
+              hecho || objetivo.pregunta.isEmpty ? objetivo.nombre : '?',
               style: TextStyle(
                 fontWeight: actual ? FontWeight.w900 : FontWeight.w700,
                 fontSize: 14,
@@ -761,10 +802,15 @@ class _LinternaPageState extends State<LinternaPage>
         key: const Key('linterna-escena'),
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) => _tocar(d.localPosition, size),
+        onPanStart: (d) => _moverVisor(d.localPosition, size),
+        onPanUpdate: (d) => _moverVisor(d.localPosition, size),
         child: Container(
           width: ancho,
           height: alto,
-          decoration: BoxDecoration(
+          // El borde se pinta encima: así el dibujo ocupa todo el recuadro y
+          // el punto tocado coincide con el del dibujo.
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22)),
+          foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: context.coloresNaturales.borde(
@@ -783,6 +829,7 @@ class _LinternaPageState extends State<LinternaPage>
                   painter: EscenaLinternaPintor(escena.dibujo),
                 ),
               ),
+              _lupa(escena, size),
               // Lo encontrado se rotula: el dibujo se va convirtiendo en un
               // esquema.
               for (final objetivo in escena.objetivos)
@@ -793,6 +840,48 @@ class _LinternaPageState extends State<LinternaPage>
               for (var n = 0; n < zonas.length; n++)
                 _zonaAccesible(partida, zonas[n], n + 1, size),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// El visor que se arrastra por el dibujo: una lupa en Fácil, rayos X en
+  /// Medio y el objetivo del microscopio en Difícil. Amplía lo que hay debajo
+  /// y marca con una cruz el punto que se señala.
+  Widget _lupa(EscenaLinterna escena, Size size) {
+    final lado = (size.width * .32).clamp(84.0, 128.0);
+    final centro = Offset(_visor.dx * size.width, _visor.dy * size.height);
+    final color = switch (_partida?.nivel.herramienta) {
+      'rayos' => const Color(0xFF22D3EE),
+      'microscopio' => const Color(0xFF8B5CF6),
+      _ => const Color(0xFFF59E0B),
+    };
+    return Positioned(
+      key: const Key('linterna-visor'),
+      left: centro.dx - lado / 2,
+      top: centro.dy - lado / 2,
+      width: lado,
+      height: lado,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          // El aro se pinta delante para que no lo tape lo ampliado.
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 5),
+            ),
+            child: ClipOval(
+              child: CustomPaint(
+                painter: _PintorLupa(
+                  dibujo: escena.dibujo,
+                  visor: _visor,
+                  escena: size,
+                  color: color,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -880,3 +969,45 @@ class _LinternaPageState extends State<LinternaPage>
   }
 }
 
+
+/// Lo que se ve dentro del visor: la escena ampliada alrededor del punto,
+/// con una cruz en el centro.
+class _PintorLupa extends CustomPainter {
+  const _PintorLupa({
+    required this.dibujo,
+    required this.visor,
+    required this.escena,
+    required this.color,
+  });
+
+  final String dibujo;
+  final Offset visor;
+  final Size escena;
+  final Color color;
+
+  static const _aumento = 2.2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    // Lleva el punto señalado al centro del visor y amplía.
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(_aumento);
+    canvas.translate(-visor.dx * escena.width, -visor.dy * escena.height);
+    EscenaLinternaPintor(dibujo).paint(canvas, escena);
+    canvas.restore();
+    final cruz = Paint()
+      ..color = color
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    final c = size.center(Offset.zero);
+    canvas.drawLine(c - const Offset(10, 0), c - const Offset(3, 0), cruz);
+    canvas.drawLine(c + const Offset(3, 0), c + const Offset(10, 0), cruz);
+    canvas.drawLine(c - const Offset(0, 10), c - const Offset(0, 3), cruz);
+    canvas.drawLine(c + const Offset(0, 3), c + const Offset(0, 10), cruz);
+  }
+
+  @override
+  bool shouldRepaint(_PintorLupa old) =>
+      old.visor != visor || old.dibujo != dibujo || old.escena != escena;
+}

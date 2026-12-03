@@ -729,6 +729,9 @@ class Progreso extends ChangeNotifier {
     'respiracion' => [
       for (final n in actividad.respiracion?.niveles ?? const []) n.id,
     ],
+    'cuidados' => [
+      for (final n in actividad.cuidados?.niveles ?? const []) n.id,
+    ],
     _ => const [],
   };
 
@@ -790,6 +793,7 @@ class Progreso extends ChangeNotifier {
       'adivinanza',
       'vivo',
       'respiracion',
+      'cuidados',
     }.contains(actividad.tipo)) {
       return _nivelesJuego(actividad)
           .where((n) => nivelJuegoHecho(actividad, n))
@@ -824,6 +828,7 @@ class Progreso extends ChangeNotifier {
       'adivinanza',
       'vivo',
       'respiracion',
+      'cuidados',
     }.contains(actividad.tipo)) {
       final niveles = _nivelesJuego(actividad);
       return niveles.isEmpty ? 1 : niveles.length;

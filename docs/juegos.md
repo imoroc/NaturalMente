@@ -221,6 +221,13 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 - **Niveles**: Fácil, higiene, merienda y juego (1º, «Cuido mi cuerpo»). Medio, sueño, pantallas antes de dormir, una hora de actividad física, respirar hondo y cenas pesadas (4º, «El bienestar»). Difícil, auriculares a todo volumen, pantalla muy cerca, postura y dormir antes de un examen, con una pregunta extra de qué se cuida: oído, vista, aparato locomotor o sistema nervioso (6º, «Nos relacionamos»).
 - **Si no acierta**: Natu explica por qué esa costumbre cuida o no, y a la segunda añade la pista.
 
+### ¿Qué parte cuido?
+- **Prioridad**: MVP.
+- **Estado**: implementado en Dentro de mí (`cuidados`, tipo `cuidados`). Modelo en `lib/modelo/cuidados.dart`, reglas sin widgets en `lib/reglas/cuidados.dart` y pantalla en `lib/ui/cuidados.dart`. Reutiliza los dibujos y las formas del cuerpo de «Explora el cuerpo» (`lib/ui/dibujos_linterna.dart`) y los de los hábitos. Cromos sin cambios. No cuenta para la medalla.
+- **Mecánica**: sale la tarjeta de un hábito con una situación que no nombra la parte. Se arrastra la tarjeta hasta la parte del cuerpo que cuida, o se toca la parte o su rótulo. La detección usa la forma real de cada parte. Al acertar, la parte se colorea, late una vez y sale el siguiente hábito solo. Algunos hábitos aceptan más de una parte (moverse cuida el corazón y también los pulmones).
+- **Niveles**: Fácil, el niño por fuera con cabeza, tronco y extremidades. Medio, los órganos por dentro (cerebro, corazón, pulmones, estómago e intestinos). Difícil, los órganos y el esqueleto (columna y resto de huesos), que se cambian con un botón.
+- **Si no acierta**: Natu da una pista para pensar (qué se mueve, qué trabaja, qué descansa) sin decir la parte, y a la segunda cambia de gesto.
+
 ### Un plato que cuida
 - **Prioridad**: MVP.
 - **Mecánica**: montar un plato o una merienda arrastrando alimentos. El plato reacciona según lo equilibrado que esté.

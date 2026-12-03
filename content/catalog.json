@@ -9225,350 +9225,420 @@
     {
       "id": "cuidados",
       "zona": "cuerpo",
-      "tipo": "lugar",
+      "tipo": "cuidados",
       "titulo": "¿Qué parte cuido?",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada cuidado a la parte del cuerpo que protege o toca su tarjeta.",
-      "opciones": [
-        {
-          "id": "cabeza",
-          "nombre": "Cabeza"
-        },
-        {
-          "id": "barriga",
-          "nombre": "Abdomen"
-        },
-        {
-          "id": "extremidades",
-          "nombre": "Extremidades"
-        }
-      ],
-      "retos": [
-        {
-          "id": "cepillar-dientes",
-          "nombre": "Cepillarse los dientes",
-          "pregunta": "Te cepillas los dientes después de comer. ¿En qué parte del cuerpo están?",
-          "respuesta": "cabeza",
-          "pista": "Los dientes están en la boca, y la boca está en la cara.",
-          "curiosidad": "Los dientes de leche se caen para dejar sitio a los dientes definitivos.",
-          "frases": {
-            "cabeza": "¡Eso es! Los dientes están en la boca, dentro de la cabeza.",
-            "barriga": "La comida baja a la barriga, pero los dientes están en la boca, en la cabeza.",
-            "extremidades": "Los brazos y las piernas no tienen dientes: están en la boca, en la cabeza."
+      "intro": "Elige un nivel. Lleva cada hábito a la parte del cuerpo que cuida.",
+      "cuidados": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Cada hábito cuida una parte: la cabeza, el tronco o las extremidades.",
+            "intro": "Lleva cada hábito a la parte del cuerpo que cuida: la cabeza, el tronco o las extremidades.",
+            "despedida": "¡Completo! Cuidar el cuerpo es cuidar la cabeza, el tronco y las extremidades.",
+            "zonas": [
+              {
+                "id": "cabeza",
+                "nombre": "Cabeza",
+                "dibujo": "nino",
+                "x": 250,
+                "y": 30
+              },
+              {
+                "id": "tronco",
+                "nombre": "Tronco",
+                "dibujo": "nino",
+                "x": 256,
+                "y": 120
+              },
+              {
+                "id": "extremidades",
+                "nombre": "Extremidades",
+                "dibujo": "nino",
+                "partes": [
+                  "piernas",
+                  "brazos",
+                  "manos",
+                  "pies"
+                ],
+                "x": 74,
+                "y": 330
+              }
+            ],
+            "habitos": [
+              {
+                "id": "cepillar-dientes",
+                "nombre": "Cepillarse los dientes",
+                "situacion": "Después de comer, te cepillas los dientes durante dos minutos.",
+                "cuida": [
+                  "cabeza"
+                ],
+                "bien": "¡Eso es! Los dientes están en la boca, en la cabeza. Cepillarlos quita los restos de comida que los estropean.",
+                "mal": "Abre la boca delante de un espejo. ¿En qué parte del cuerpo la ves?"
+              },
+              {
+                "id": "lavar-manos",
+                "nombre": "Lavarse las manos",
+                "situacion": "Antes de comer, te frotas bien con agua y jabón.",
+                "cuida": [
+                  "extremidades"
+                ],
+                "bien": "¡Muy bien! Las manos están al final de los brazos, que son extremidades. Lavarlas quita los microbios.",
+                "mal": "Mira tu cuerpo: ¿las manos están en la cabeza, en el tronco o en otro sitio?"
+              },
+              {
+                "id": "desayuno-completo",
+                "nombre": "Desayunar bien",
+                "situacion": "Por la mañana tomas leche, pan y fruta.",
+                "cuida": [
+                  "tronco"
+                ],
+                "bien": "¡Eso es! La comida baja hasta el estómago y los intestinos, que están dentro del tronco.",
+                "mal": "Piensa adónde va la comida después de tragarla."
+              },
+              {
+                "id": "dormir-diez-horas",
+                "nombre": "Dormir mucho",
+                "situacion": "Por la noche te acuestas pronto y duermes diez horas.",
+                "cuida": [
+                  "cabeza"
+                ],
+                "bien": "¡Así es! Mientras duermes, el cerebro, que está dentro de la cabeza, descansa y guarda lo que has aprendido.",
+                "mal": "Al dormir descansa todo el cuerpo, pero sobre todo la parte con la que piensas."
+              },
+              {
+                "id": "calentar-deporte",
+                "nombre": "Calentar antes de jugar",
+                "situacion": "Antes del partido trotas un poco y haces círculos con los tobillos.",
+                "cuida": [
+                  "extremidades"
+                ],
+                "bien": "¡Muy bien! Calentar prepara los músculos y las articulaciones de las extremidades para correr y chutar.",
+                "mal": "¿Con qué partes del cuerpo corres y chutas el balón?"
+              },
+              {
+                "id": "fruta-verdura",
+                "nombre": "Fruta y verdura",
+                "situacion": "En la comida y en la cena hay fruta y verdura en tu plato.",
+                "cuida": [
+                  "tronco"
+                ],
+                "bien": "¡Eso es! La fruta y la verdura ayudan a que la comida avance bien por los intestinos, dentro del tronco.",
+                "mal": "Piensa por dónde pasa la comida dentro de tu cuerpo."
+              },
+              {
+                "id": "musica-alta",
+                "nombre": "Bajar el volumen",
+                "situacion": "Escuchas música con auriculares y bajas el volumen.",
+                "cuida": [
+                  "cabeza"
+                ],
+                "bien": "¡Eso es! Los oídos están en la cabeza. La música muy alta puede dañarlos para siempre.",
+                "mal": "¿Dónde te pones los auriculares?"
+              },
+              {
+                "id": "mochila-pesada",
+                "nombre": "Mochila ligera",
+                "situacion": "Llevas en la mochila solo lo que necesitas y te la cuelgas de los dos hombros.",
+                "cuida": [
+                  "tronco"
+                ],
+                "bien": "¡Así es! La mochila pesa sobre la espalda, que es parte del tronco. Si pesa poco, la espalda no sufre.",
+                "mal": "¿Dónde se apoya la mochila cuando la llevas puesta?"
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "Mira por dentro: cada hábito cuida un órgano.",
+            "intro": "Ahora miramos por dentro. Lleva cada hábito al órgano que cuida.",
+            "despedida": "¡Completo! Dormir, moverse, respirar aire limpio y comer bien cuidan tus órganos.",
+            "zonas": [
+              {
+                "id": "cerebro",
+                "nombre": "Cerebro",
+                "dibujo": "por-dentro",
+                "x": 252,
+                "y": 34
+              },
+              {
+                "id": "corazon",
+                "nombre": "Corazón",
+                "dibujo": "por-dentro",
+                "x": 256,
+                "y": 120
+              },
+              {
+                "id": "estomago",
+                "nombre": "Estómago",
+                "dibujo": "por-dentro",
+                "x": 254,
+                "y": 300
+              },
+              {
+                "id": "pulmones",
+                "nombre": "Pulmones",
+                "dibujo": "por-dentro",
+                "x": 46,
+                "y": 110
+              },
+              {
+                "id": "intestinos",
+                "nombre": "Intestinos",
+                "dibujo": "por-dentro",
+                "x": 72,
+                "y": 330
+              }
+            ],
+            "habitos": [
+              {
+                "id": "dormir-diez-horas",
+                "nombre": "Dormir mucho",
+                "situacion": "Por la noche te acuestas pronto y duermes diez horas.",
+                "cuida": [
+                  "cerebro"
+                ],
+                "bien": "¡Eso es! Mientras duermes, el cerebro ordena y guarda lo que has aprendido durante el día.",
+                "mal": "Si duermes poco, ¿qué te cuesta más al día siguiente: correr, comer o atender en clase?"
+              },
+              {
+                "id": "pantalla-cama",
+                "nombre": "Sin pantallas en la cama",
+                "situacion": "Una hora antes de dormir, apagas la tableta y lees un cuento.",
+                "cuida": [
+                  "cerebro"
+                ],
+                "bien": "¡Muy bien! La luz de las pantallas engaña al cerebro y le cuesta más dormirse.",
+                "mal": "Piensa qué órgano tiene que «apagarse» para que te duermas."
+              },
+              {
+                "id": "moverse-cada-dia",
+                "nombre": "Moverse cada día",
+                "situacion": "Cada tarde corres, saltas o vas en bici un buen rato.",
+                "cuida": [
+                  "corazon",
+                  "pulmones"
+                ],
+                "bien": "¡Eso es! El corazón es un músculo: con el ejercicio se hace más fuerte. Los pulmones también trabajan más.",
+                "mal": "Después de correr, ¿qué órgano notas que va mucho más deprisa?"
+              },
+              {
+                "id": "respirar-hondo",
+                "nombre": "Aire limpio",
+                "situacion": "Abres la ventana para ventilar la clase y respiras despacio por la nariz.",
+                "cuida": [
+                  "pulmones"
+                ],
+                "bien": "¡Así es! El aire que entra por la nariz llega a los pulmones. Si está limpio, les llega más oxígeno.",
+                "mal": "Piensa en el camino que hace el aire cuando entra por tu nariz."
+              },
+              {
+                "id": "cena-enorme",
+                "nombre": "Cenar ligero",
+                "situacion": "Por la noche cenas una ración normal y no te atiborras.",
+                "cuida": [
+                  "estomago"
+                ],
+                "bien": "¡Eso es! El estómago deshace la comida. Si lo llenas demasiado antes de dormir, trabaja de más y te cuesta descansar.",
+                "mal": "¿Dónde se queda la comida justo después de tragarla?"
+              },
+              {
+                "id": "desayuno-completo",
+                "nombre": "Masticar despacio",
+                "situacion": "Desayunas sin prisa y masticas bien cada bocado.",
+                "cuida": [
+                  "estomago"
+                ],
+                "bien": "¡Muy bien! Si masticas bien, la comida llega al estómago en trocitos y la deshace con menos esfuerzo.",
+                "mal": "Piensa adónde llegan los bocados cuando los tragas."
+              },
+              {
+                "id": "fruta-verdura",
+                "nombre": "Fruta, verdura y legumbres",
+                "situacion": "Comes fruta, verdura y legumbres casi todos los días.",
+                "cuida": [
+                  "intestinos"
+                ],
+                "bien": "¡Eso es! La fibra de estos alimentos ayuda a que la comida avance por los intestinos y no te estriñas.",
+                "mal": "Después del estómago, la comida sigue su camino. ¿Por dónde?"
+              },
+              {
+                "id": "jugar-parque",
+                "nombre": "Jugar al aire libre",
+                "situacion": "En el recreo juegas a pillar y no paras de correr.",
+                "cuida": [
+                  "pulmones",
+                  "corazon"
+                ],
+                "bien": "¡Así es! Al correr respiras más deprisa y los pulmones se acostumbran a trabajar más. El corazón también se fortalece.",
+                "mal": "Cuando corres, ¿qué haces más rápido además de mover las piernas?"
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "Órganos y esqueleto: cambia de vista y busca qué cuida cada hábito.",
+            "intro": "Cambia entre los órganos y el esqueleto con los botones. Lleva cada hábito a lo que cuida.",
+            "despedida": "¡Completo! Tus hábitos de cada día cuidan los órganos y también el esqueleto.",
+            "zonas": [
+              {
+                "id": "cerebro",
+                "nombre": "Cerebro",
+                "dibujo": "por-dentro",
+                "x": 252,
+                "y": 34
+              },
+              {
+                "id": "corazon",
+                "nombre": "Corazón",
+                "dibujo": "por-dentro",
+                "x": 256,
+                "y": 120
+              },
+              {
+                "id": "estomago",
+                "nombre": "Estómago",
+                "dibujo": "por-dentro",
+                "x": 254,
+                "y": 300
+              },
+              {
+                "id": "pulmones",
+                "nombre": "Pulmones",
+                "dibujo": "por-dentro",
+                "x": 46,
+                "y": 110
+              },
+              {
+                "id": "intestinos",
+                "nombre": "Intestinos",
+                "dibujo": "por-dentro",
+                "x": 72,
+                "y": 330
+              },
+              {
+                "id": "columna",
+                "nombre": "Columna",
+                "dibujo": "esqueleto",
+                "x": 256,
+                "y": 300
+              },
+              {
+                "id": "huesos",
+                "nombre": "Huesos",
+                "dibujo": "esqueleto",
+                "partes": [
+                  "femur",
+                  "craneo",
+                  "costillas",
+                  "clavicula",
+                  "pelvis",
+                  "hombro",
+                  "codo",
+                  "muneca",
+                  "cadera",
+                  "rodilla",
+                  "tobillo"
+                ],
+                "x": 46,
+                "y": 320
+              }
+            ],
+            "habitos": [
+              {
+                "id": "dormir-examen",
+                "nombre": "Dormir antes del examen",
+                "situacion": "La noche antes del examen te acuestas a tu hora en vez de repasar hasta tarde.",
+                "cuida": [
+                  "cerebro"
+                ],
+                "bien": "¡Eso es! Durmiendo, el cerebro guarda lo que has estudiado; si duermes poco, recuerdas peor.",
+                "mal": "Piensa qué parte del cuerpo usas más en un examen."
+              },
+              {
+                "id": "espalda-recta",
+                "nombre": "Sentarse bien",
+                "situacion": "En clase te sientas con la espalda apoyada y los pies en el suelo.",
+                "cuida": [
+                  "columna"
+                ],
+                "bien": "¡Muy bien! Sentarte bien mantiene derecha la columna vertebral y evita dolores de espalda.",
+                "mal": "Mira el esqueleto: ¿qué parte se encorva si te sientas mal?"
+              },
+              {
+                "id": "mochila-pesada",
+                "nombre": "Mochila en los dos hombros",
+                "situacion": "Te cuelgas la mochila de los dos hombros y no llevas más peso del necesario.",
+                "cuida": [
+                  "columna"
+                ],
+                "bien": "¡Eso es! Con la mochila en un solo hombro, la columna se tuerce hacia un lado.",
+                "mal": "Si la mochila tira de un solo lado, ¿qué parte del esqueleto se tuerce?"
+              },
+              {
+                "id": "desayuno-completo",
+                "nombre": "Leche, yogur y queso",
+                "situacion": "Tomas lácteos cada día: leche en el desayuno y yogur o queso en la merienda.",
+                "cuida": [
+                  "huesos"
+                ],
+                "bien": "¡Así es! Los lácteos tienen calcio, que hace los huesos duros y fuertes.",
+                "mal": "Piensa qué partes duras de tu cuerpo siguen creciendo hasta que eres mayor."
+              },
+              {
+                "id": "jugar-parque",
+                "nombre": "Saltar y correr al aire libre",
+                "situacion": "Juegas al aire libre: saltas a la comba y corres al sol.",
+                "cuida": [
+                  "huesos",
+                  "corazon"
+                ],
+                "bien": "¡Eso es! Saltar y tomar un poco el sol hace los huesos más fuertes. El corazón también lo agradece.",
+                "mal": "Piensa qué partes del cuerpo aguantan el golpe cada vez que caes de un salto."
+              },
+              {
+                "id": "moverse-cada-dia",
+                "nombre": "Ejercicio cada día",
+                "situacion": "Cada día haces una hora de deporte o de juego activo.",
+                "cuida": [
+                  "corazon",
+                  "pulmones"
+                ],
+                "bien": "¡Muy bien! El corazón es un músculo: con ejercicio bombea mejor y en reposo late más despacio.",
+                "mal": "Hay un órgano que es un músculo y nunca descansa. ¿Cuál?"
+              },
+              {
+                "id": "respirar-hondo",
+                "nombre": "Lejos del humo",
+                "situacion": "Si alguien fuma cerca, te alejas a un sitio con aire limpio.",
+                "cuida": [
+                  "pulmones"
+                ],
+                "bien": "¡Así es! El humo del tabaco ensucia los pulmones, aunque no seas tú quien fuma.",
+                "mal": "Piensa adónde va el humo cuando lo respiras."
+              },
+              {
+                "id": "fruta-agua",
+                "nombre": "Agua y fibra",
+                "situacion": "Bebes agua y comes fruta con piel, legumbres y pan integral.",
+                "cuida": [
+                  "intestinos"
+                ],
+                "bien": "¡Eso es! La fibra y el agua hacen que la comida avance por los intestinos sin atascarse.",
+                "mal": "El estómago no es el final del camino de la comida."
+              }
+            ]
           }
-        },
-        {
-          "id": "lavar-manos",
-          "nombre": "Lavarse las manos",
-          "pregunta": "Te lavas las manos antes de comer. ¿En qué parte del cuerpo están las manos?",
-          "respuesta": "extremidades",
-          "pista": "Las manos están al final de los brazos.",
-          "curiosidad": "Los gérmenes son tan pequeños que no se ven, pero el jabón los arrastra con el agua.",
-          "frases": {
-            "extremidades": "¡Muy bien! Las manos están al final de los brazos, que son extremidades.",
-            "cabeza": "Las manos no están en la cabeza: están al final de los brazos.",
-            "barriga": "Las manos no están en la barriga: están al final de los brazos."
-          }
-        },
-        {
-          "id": "fruta-verdura",
-          "nombre": "Fruta y verdura",
-          "pregunta": "Comer fruta y verdura ayuda a que la comida avance bien. ¿Qué parte del cuerpo trabaja con la comida?",
-          "respuesta": "barriga",
-          "pista": "La comida llega al estómago y pasa por los intestinos, dentro de la barriga.",
-          "curiosidad": "La fibra de la fruta y la verdura ayuda a los intestinos a mover la comida.",
-          "frases": {
-            "barriga": "¡Eso es! El estómago y los intestinos están en la barriga y trabajan con la comida.",
-            "cabeza": "En la cabeza están el cerebro y la boca, pero la comida se digiere en la barriga.",
-            "extremidades": "Los brazos y las piernas no digieren: la comida se digiere en la barriga."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Cada cuidado protege una parte del cuerpo: la cabeza, la barriga o los brazos y las piernas.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "cabeza",
-              "nombre": "Cabeza"
-            },
-            {
-              "id": "barriga",
-              "nombre": "Abdomen"
-            },
-            {
-              "id": "extremidades",
-              "nombre": "Extremidades"
-            }
-          ],
-          "retos": [
-            {
-              "id": "cepillar-dientes",
-              "nombre": "Cepillarse los dientes",
-              "pregunta": "Te cepillas los dientes después de comer. ¿En qué parte del cuerpo están?",
-              "respuesta": "cabeza",
-              "pista": "Los dientes están en la boca, y la boca está en la cara.",
-              "curiosidad": "Los dientes de leche se caen para dejar sitio a los dientes definitivos.",
-              "frases": {
-                "cabeza": "¡Eso es! Los dientes están en la boca, dentro de la cabeza.",
-                "barriga": "La comida baja a la barriga, pero los dientes están en la boca, en la cabeza.",
-                "extremidades": "Los brazos y las piernas no tienen dientes: están en la boca, en la cabeza."
-              }
-            },
-            {
-              "id": "lavar-manos",
-              "nombre": "Lavarse las manos",
-              "pregunta": "Te lavas las manos antes de comer. ¿En qué parte del cuerpo están las manos?",
-              "respuesta": "extremidades",
-              "pista": "Las manos están al final de los brazos.",
-              "curiosidad": "Los gérmenes son tan pequeños que no se ven, pero el jabón los arrastra con el agua.",
-              "frases": {
-                "extremidades": "¡Muy bien! Las manos están al final de los brazos, que son extremidades.",
-                "cabeza": "Las manos no están en la cabeza: están al final de los brazos.",
-                "barriga": "Las manos no están en la barriga: están al final de los brazos."
-              }
-            },
-            {
-              "id": "fruta-verdura",
-              "nombre": "Fruta y verdura",
-              "pregunta": "Comer fruta y verdura ayuda a que la comida avance bien. ¿Qué parte del cuerpo trabaja con la comida?",
-              "respuesta": "barriga",
-              "pista": "La comida llega al estómago y pasa por los intestinos, dentro de la barriga.",
-              "curiosidad": "La fibra de la fruta y la verdura ayuda a los intestinos a mover la comida.",
-              "frases": {
-                "barriga": "¡Eso es! El estómago y los intestinos están en la barriga y trabajan con la comida.",
-                "cabeza": "En la cabeza están el cerebro y la boca, pero la comida se digiere en la barriga.",
-                "extremidades": "Los brazos y las piernas no digieren: la comida se digiere en la barriga."
-              }
-            },
-            {
-              "id": "dormir-diez-horas",
-              "nombre": "Dormir bien",
-              "pregunta": "Por la noche duermes muchas horas. ¿Qué parte del cuerpo descansa y guarda lo que has aprendido?",
-              "respuesta": "cabeza",
-              "pista": "Lo que piensas y lo que recuerdas está dentro de tu cabeza.",
-              "curiosidad": "Mientras duermes, el cerebro guarda lo que has aprendido durante el día.",
-              "frases": {
-                "cabeza": "¡Eso es! Al dormir descansa el cerebro, que está en la cabeza.",
-                "barriga": "La barriga también descansa, pero lo que aprendes lo guarda el cerebro, en la cabeza.",
-                "extremidades": "Los brazos y las piernas descansan, pero lo que aprendes lo guarda el cerebro, en la cabeza."
-              }
-            },
-            {
-              "id": "desayuno-completo",
-              "nombre": "Desayunar bien",
-              "pregunta": "Por la mañana desayunas leche, pan y fruta. ¿En qué parte del cuerpo se deshace la comida?",
-              "respuesta": "barriga",
-              "pista": "La comida baja hasta el estómago, que está dentro de la barriga.",
-              "curiosidad": "Un buen desayuno te da energía para jugar y aprender toda la mañana.",
-              "frases": {
-                "barriga": "¡Muy bien! El estómago, en la barriga, deshace el desayuno.",
-                "cabeza": "La comida entra por la boca, pero se deshace más abajo, en la barriga.",
-                "extremidades": "Los brazos y las piernas usan la energía, pero la comida se deshace en la barriga."
-              }
-            },
-            {
-              "id": "calentar-deporte",
-              "nombre": "Calentar antes de jugar",
-              "pregunta": "Antes de jugar al fútbol mueves los brazos y las piernas despacio. ¿Qué partes del cuerpo preparas?",
-              "respuesta": "extremidades",
-              "pista": "Los brazos y las piernas son las extremidades.",
-              "curiosidad": "Al calentar, los músculos se preparan y es más difícil hacerse daño.",
-              "frases": {
-                "extremidades": "¡Eso es! Calientas las extremidades: los brazos y las piernas.",
-                "cabeza": "La cabeza también juega, pero al calentar mueves los brazos y las piernas.",
-                "barriga": "La barriga no corre ni chuta: al calentar mueves los brazos y las piernas."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Ahora también cuidamos el pecho, donde están el corazón y los pulmones.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "cabeza",
-              "nombre": "Cabeza"
-            },
-            {
-              "id": "pecho",
-              "nombre": "Pecho"
-            },
-            {
-              "id": "barriga",
-              "nombre": "Abdomen"
-            },
-            {
-              "id": "extremidades",
-              "nombre": "Extremidades"
-            }
-          ],
-          "retos": [
-            {
-              "id": "musica-alta",
-              "nombre": "Música alta",
-              "pregunta": "Bajar el volumen de los auriculares protege tus oídos. ¿En qué parte del cuerpo están?",
-              "respuesta": "cabeza",
-              "pista": "Los oídos están a los lados de la cabeza.",
-              "curiosidad": "Los sonidos muy fuertes pueden dañar los oídos para siempre.",
-              "frases": {
-                "cabeza": "¡Muy bien! Los oídos están en la cabeza y conviene cuidarlos.",
-                "pecho": "En el pecho están el corazón y los pulmones. Los oídos están en la cabeza.",
-                "barriga": "En la barriga está la digestión. Los oídos están en la cabeza.",
-                "extremidades": "Los brazos y las piernas no oyen: los oídos están en la cabeza."
-              }
-            },
-            {
-              "id": "respirar-hondo",
-              "nombre": "Respirar hondo",
-              "pregunta": "Respirar hondo y despacio llena de aire los pulmones. ¿En qué parte del cuerpo están?",
-              "respuesta": "pecho",
-              "pista": "Notas cómo se hincha el pecho al tomar aire.",
-              "curiosidad": "Respirar hondo y despacio ayuda a calmarse cuando estás nervioso.",
-              "frases": {
-                "pecho": "¡Eso es! Los pulmones están en el pecho, protegidos por las costillas.",
-                "cabeza": "El aire entra por la nariz, pero los pulmones están en el pecho.",
-                "barriga": "La barriga se mueve un poco al respirar, pero los pulmones están en el pecho.",
-                "extremidades": "Los brazos y las piernas no respiran: los pulmones están en el pecho."
-              }
-            },
-            {
-              "id": "calentar-estirar",
-              "nombre": "Calentar y estirar",
-              "pregunta": "Antes de correr, calientas y estiras los músculos de las piernas. ¿Qué parte del cuerpo preparas?",
-              "respuesta": "extremidades",
-              "pista": "Las piernas y los brazos son las extremidades.",
-              "curiosidad": "Los músculos de las piernas están entre los más grandes del cuerpo.",
-              "frases": {
-                "extremidades": "¡Muy bien! Preparas las extremidades: piernas y brazos.",
-                "cabeza": "La cabeza no corre: calientas los músculos de las piernas.",
-                "pecho": "El pecho respira, pero los músculos que corren son los de las piernas.",
-                "barriga": "La barriga digiere, pero los músculos que corren son los de las piernas."
-              }
-            },
-            {
-              "id": "cena-enorme",
-              "nombre": "Cena enorme",
-              "pregunta": "Después de una cena enorme, ¿qué parte del cuerpo trabaja más para digerirla?",
-              "respuesta": "barriga",
-              "pista": "La comida se amasa en el estómago y avanza por los intestinos.",
-              "curiosidad": "Una cena ligera ayuda a descansar mejor, porque la digestión es más fácil.",
-              "frases": {
-                "barriga": "¡Eso es! El estómago y los intestinos trabajan mucho con una cena enorme.",
-                "cabeza": "El cerebro no digiere: de la cena se encarga la barriga.",
-                "pecho": "Los pulmones y el corazón siguen igual: de la cena se encarga la barriga.",
-                "extremidades": "Las piernas y los brazos no digieren: de la cena se encarga la barriga."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Hábitos que cuidan órganos concretos: el cerebro, el corazón, los intestinos y los músculos.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "cabeza",
-              "nombre": "Cabeza"
-            },
-            {
-              "id": "pecho",
-              "nombre": "Pecho"
-            },
-            {
-              "id": "barriga",
-              "nombre": "Abdomen"
-            },
-            {
-              "id": "extremidades",
-              "nombre": "Extremidades"
-            }
-          ],
-          "retos": [
-            {
-              "id": "dormir-examen",
-              "nombre": "Dormir bien",
-              "pregunta": "La noche antes de un examen duermes bien para pensar y recordar mejor. ¿En qué parte del cuerpo está el órgano que descansa?",
-              "respuesta": "cabeza",
-              "pista": "Es el órgano que piensa, recuerda y da las órdenes al cuerpo.",
-              "curiosidad": "Mientras duermes, el cerebro ordena lo que has aprendido durante el día.",
-              "frases": {
-                "cabeza": "¡Muy bien! El cerebro está en la cabeza y rinde mejor si has dormido.",
-                "pecho": "En el pecho están el corazón y los pulmones. El cerebro está en la cabeza.",
-                "barriga": "En la barriga está la digestión. El cerebro está en la cabeza.",
-                "extremidades": "Los músculos de brazos y piernas también descansan, pero pensar y recordar es cosa del cerebro, en la cabeza."
-              }
-            },
-            {
-              "id": "moverse-cada-dia",
-              "nombre": "Moverse cada día",
-              "pregunta": "Correr, saltar y jugar cada día hace más fuerte el corazón. ¿En qué parte del cuerpo está?",
-              "respuesta": "pecho",
-              "pista": "Está entre los pulmones, un poco a la izquierda del pecho.",
-              "curiosidad": "El corazón es un músculo, y se hace más fuerte con el ejercicio.",
-              "frases": {
-                "pecho": "¡Eso es! El corazón está en el pecho y el ejercicio lo hace más fuerte.",
-                "cabeza": "En la cabeza está el cerebro. El corazón está en el pecho.",
-                "barriga": "En la barriga están el estómago y los intestinos. El corazón está en el pecho.",
-                "extremidades": "Las piernas se mueven, pero el corazón está en el pecho."
-              }
-            },
-            {
-              "id": "beber-agua",
-              "nombre": "Beber agua",
-              "pregunta": "Beber agua ayuda a que el intestino funcione bien. ¿En qué parte del cuerpo están los intestinos?",
-              "respuesta": "barriga",
-              "pista": "Los intestinos son un tubo muy largo enrollado dentro de la barriga.",
-              "curiosidad": "Beber suficiente agua ayuda a que el intestino funcione bien.",
-              "frases": {
-                "barriga": "¡Eso es! Los intestinos están en la barriga y el agua les ayuda a trabajar.",
-                "cabeza": "La cabeza también necesita agua, pero los intestinos están en la barriga.",
-                "pecho": "El pecho también necesita agua, pero los intestinos están en la barriga.",
-                "extremidades": "Los músculos también necesitan agua, pero los intestinos están en la barriga."
-              }
-            },
-            {
-              "id": "jugar-parque",
-              "nombre": "Jugar en el parque",
-              "pregunta": "Correr y saltar en el parque fortalece los huesos y los músculos de las piernas. ¿Qué parte del cuerpo se hace más fuerte?",
-              "respuesta": "extremidades",
-              "pista": "Los huesos y los músculos que te hacen correr y saltar están en las piernas.",
-              "curiosidad": "Los huesos se hacen más fuertes cuando los usas: saltar y correr les ayuda.",
-              "frases": {
-                "extremidades": "¡Muy bien! Las piernas y los brazos se hacen más fuertes jugando.",
-                "cabeza": "La cabeza piensa, pero para correr trabajan las piernas.",
-                "pecho": "El pecho respira más rápido al correr, pero los que saltan son los músculos de las piernas.",
-                "barriga": "La barriga digiere. Para correr y saltar trabajan las piernas."
-              }
-            },
-            {
-              "id": "pantalla-cerca",
-              "nombre": "Pantalla cerca",
-              "pregunta": "Mirar una pantalla muy de cerca durante mucho rato cansa los ojos. ¿En qué parte del cuerpo están?",
-              "respuesta": "cabeza",
-              "pista": "Los ojos están en la cara, a los dos lados de la nariz.",
-              "curiosidad": "Mirar a lo lejos de vez en cuando descansa los ojos.",
-              "frases": {
-                "cabeza": "¡Eso es! Los ojos están en la cabeza y necesitan descansar de las pantallas.",
-                "pecho": "Los ojos no están en el pecho: están en la cabeza.",
-                "barriga": "Los ojos no están en la barriga: están en la cabeza.",
-                "extremidades": "Los ojos no están en los brazos ni en las piernas: están en la cabeza."
-              }
-            }
-          ]
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "respiracion",

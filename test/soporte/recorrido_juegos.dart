@@ -20,6 +20,7 @@ import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
+import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -42,6 +43,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'adivinanza' => AdivinanzaPage(actividad: actividad),
   'vivo' => VivoPage(actividad: actividad),
   'respiracion' => RespiracionPage(actividad: actividad),
+  'cuidados' => CuidadosPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -209,6 +211,17 @@ Future<void> jugarNivel(
       }
       for (final muestra in nivel.muestras) {
         await tocarClave(tester, 'reino-${muestra.reino}');
+      }
+    case 'cuidados':
+      final nivel = actividad.cuidados!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (final habito in nivel.habitos) {
+        final zona = nivel.zona(habito.zonas.first);
+        if (nivel.vistas.length > 1) {
+          await tocarClave(tester, 'vista-${zona.dibujo}');
+        }
+        await tocarClave(tester, 'zona-${zona.id}');
       }
     case 'respiracion':
       final nivel = actividad.respiracion!.niveles.firstWhere(

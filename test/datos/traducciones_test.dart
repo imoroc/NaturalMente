@@ -58,6 +58,7 @@ void main() {
       'montaje',
       'meta',
       'acabado',
+      'cuida',
     };
 
     final sinTraduccion = <String>{};

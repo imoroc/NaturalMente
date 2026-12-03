@@ -9573,317 +9573,316 @@
     {
       "id": "respiracion",
       "zona": "reserva",
-      "tipo": "lugar",
+      "tipo": "respiracion",
       "titulo": "¿Cómo respira?",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada animal a su forma de respirar o toca su tarjeta.",
-      "opciones": [
-        {
-          "id": "respira-aire",
-          "nombre": "Aire con pulmones"
-        },
-        {
-          "id": "respira-agua",
-          "nombre": "Agua con branquias"
-        }
-      ],
-      "retos": [
-        {
-          "id": "delfin",
-          "nombre": "Delfín",
-          "pregunta": "El delfín vive en el mar. ¿Cómo respira?",
-          "respuesta": "respira-aire",
-          "pista": "Sube a la superficie y suelta el aire por un agujero que tiene en la cabeza.",
-          "curiosidad": "El delfín no es un pez: es un mamífero y necesita subir muchas veces a respirar.",
-          "frases": {
-            "respira-aire": "¡Eso es! Aunque vive en el agua, el delfín respira aire con sus pulmones.",
-            "respira-agua": "Los delfines no tienen branquias. Salen a la superficie a tomar aire."
+      "intro": "Elige un nivel. Mira cada animal con la lupa y llévalo a su forma de respirar.",
+      "respiracion": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Unos animales del agua respiran con branquias y otros suben a tomar aire.",
+            "intro": "Lleva cada animal a su forma de respirar. Con la lupa verás por dónde le entra el oxígeno.",
+            "despedida": "¡Todos en su sitio! Unos animales del agua respiran con branquias y otros suben a tomar aire con pulmones.",
+            "formas": [
+              {
+                "id": "pulmones",
+                "nombre": "Pulmones (aire)"
+              },
+              {
+                "id": "branquias",
+                "nombre": "Branquias (agua)"
+              }
+            ],
+            "animales": [
+              {
+                "id": "delfin",
+                "nombre": "Delfín",
+                "forma": "pulmones",
+                "organo": "espiraculo",
+                "lupa": "Arriba de la cabeza tiene un agujero. Sube a la superficie, suelta el aire por él y vuelve a llenarse.",
+                "bien": "¡Eso es! El delfín vive en el mar, pero respira aire con pulmones. Por eso sube a la superficie.",
+                "mal": "Mira con la lupa: ¿por dónde le entra el aire? Fíjate en el agujero de su cabeza."
+              },
+              {
+                "id": "sardina-banco",
+                "nombre": "Sardina",
+                "forma": "branquias",
+                "organo": "branquias",
+                "lupa": "Bajo una tapa, a cada lado de la cabeza, tiene unas láminas rojas. El agua entra por la boca y sale por ellas.",
+                "bien": "¡Muy bien! La sardina toma el oxígeno del agua con las branquias. Nunca sube a por aire.",
+                "mal": "La sardina no sube a la superficie a tomar aire. Mira con la lupa detrás de su cabeza."
+              },
+              {
+                "id": "ballena",
+                "nombre": "Ballena",
+                "forma": "pulmones",
+                "organo": "espiraculo",
+                "lupa": "En lo alto de la cabeza tiene dos agujeros. Al salir a la superficie echa un chorro de aire y vapor.",
+                "bien": "¡Así es! La ballena es un mamífero: respira aire con pulmones y aguanta mucho rato bajo el agua.",
+                "mal": "Aunque es enorme y vive en el mar, la ballena no es un pez. Mira el chorro con la lupa."
+              },
+              {
+                "id": "salmon-rio",
+                "nombre": "Salmón",
+                "forma": "branquias",
+                "organo": "branquias",
+                "lupa": "Abre y cierra la boca sin parar. El agua pasa por unas láminas rojas escondidas bajo una tapa.",
+                "bien": "¡Eso es! El salmón respira con branquias el oxígeno que va disuelto en el agua.",
+                "mal": "El salmón pasa toda su vida dentro del agua y nunca sube a respirar. Mira con la lupa."
+              },
+              {
+                "id": "pinguino",
+                "nombre": "Pingüino",
+                "forma": "pulmones",
+                "organo": "pulmones",
+                "lupa": "Dentro del pecho tiene dos bolsas que se llenan de aire, igual que las tuyas.",
+                "bien": "¡Muy bien! El pingüino nada y bucea, pero es un ave: respira aire con pulmones.",
+                "mal": "El pingüino pasa mucho tiempo en el agua, pero sale a respirar. Mira su pecho con la lupa."
+              },
+              {
+                "id": "trucha-arroyo",
+                "nombre": "Trucha",
+                "forma": "branquias",
+                "organo": "branquias",
+                "lupa": "Bajo la tapa de su cabeza se ven unas láminas rojas, como peines, por las que pasa el agua del río.",
+                "bien": "¡Eso es! La trucha toma el oxígeno del agua fría del arroyo con sus branquias.",
+                "mal": "La trucha no saca la cabeza para respirar. Mira con la lupa qué tiene detrás de los ojos."
+              },
+              {
+                "id": "tortuga-marina",
+                "nombre": "Tortuga marina",
+                "forma": "pulmones",
+                "organo": "nariz",
+                "lupa": "Saca la punta del hocico del agua. Ahí tiene dos agujeritos, su nariz, por donde coge aire.",
+                "bien": "¡Así es! La tortuga marina es un reptil: respira aire con pulmones y puede aguantar mucho tiempo sumergida.",
+                "mal": "La tortuga marina saca la cabeza del agua cada cierto tiempo. Mira su hocico con la lupa."
+              },
+              {
+                "id": "caballito-mar",
+                "nombre": "Caballito de mar",
+                "forma": "branquias",
+                "organo": "branquias",
+                "lupa": "Parece un caballo, pero tiene una tapa a cada lado de la cabeza con láminas rojas debajo, como los peces.",
+                "bien": "¡Eso es! El caballito de mar es un pez y respira con branquias.",
+                "mal": "Aunque tenga forma de caballo, el caballito de mar es un pez. Mira con la lupa detrás de su cabeza."
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "Pulmones, branquias, tráqueas o piel húmeda: descubre cuál usa cada animal.",
+            "intro": "Ahora hay cuatro formas de respirar. Usa la lupa para ver por dónde entra el oxígeno.",
+            "despedida": "¡Completo! Pulmones, branquias, tráqueas o piel: cada animal toma el oxígeno a su manera.",
+            "formas": [
+              {
+                "id": "pulmones",
+                "nombre": "Pulmones"
+              },
+              {
+                "id": "branquias",
+                "nombre": "Branquias"
+              },
+              {
+                "id": "traqueas",
+                "nombre": "Tráqueas"
+              },
+              {
+                "id": "piel",
+                "nombre": "Piel húmeda"
+              }
+            ],
+            "animales": [
+              {
+                "id": "lombriz-tierra",
+                "nombre": "Lombriz de tierra",
+                "forma": "piel",
+                "organo": "piel",
+                "lupa": "No tiene nariz, ni pulmones, ni branquias. Su piel está siempre húmeda y, justo debajo, hay vasitos de sangre.",
+                "bien": "¡Eso es! El oxígeno atraviesa su piel húmeda y pasa a la sangre. Si la piel se seca, no puede respirar.",
+                "mal": "La lombriz no tiene pulmones ni branquias. Mira su piel con la lupa."
+              },
+              {
+                "id": "saltamontes-prado",
+                "nombre": "Saltamontes",
+                "forma": "traqueas",
+                "organo": "traqueas",
+                "lupa": "En los costados tiene una fila de agujeritos. De cada uno salen tubitos que llevan el aire por dentro de todo el cuerpo.",
+                "bien": "¡Muy bien! Los insectos respiran con tráqueas: tubitos que llevan el aire a todo el cuerpo.",
+                "mal": "El saltamontes no tiene pulmones. Mira los agujeritos de sus costados con la lupa."
+              },
+              {
+                "id": "cangrejo-playa",
+                "nombre": "Cangrejo",
+                "forma": "branquias",
+                "organo": "branquias-patas",
+                "lupa": "Bajo el caparazón, junto a las patas, tiene unos penachos que mantiene siempre mojados.",
+                "bien": "¡Eso es! El cangrejo respira con branquias. Por eso, aunque salga a la playa, las tiene que mantener húmedas.",
+                "mal": "El cangrejo camina por la arena, pero no tiene pulmones. Mira bajo su caparazón con la lupa."
+              },
+              {
+                "id": "murcielago-noche",
+                "nombre": "Murciélago",
+                "forma": "pulmones",
+                "organo": "pulmones",
+                "lupa": "Dentro del pecho tiene dos bolsas que se llenan de aire, igual que las tuyas.",
+                "bien": "¡Muy bien! El murciélago es un mamífero que vuela: respira aire con pulmones.",
+                "mal": "El murciélago tiene pelo y da leche a sus crías, como los mamíferos. Mira su pecho con la lupa."
+              },
+              {
+                "id": "caracol-huerta",
+                "nombre": "Caracol de huerta",
+                "forma": "pulmones",
+                "organo": "neumostoma",
+                "lupa": "Junto a la concha se abre y se cierra un agujero. Por él entra el aire a una cavidad llena de vasitos.",
+                "bien": "¡Así es! El caracol de tierra respira con un pulmón: el aire entra por ese agujero junto a la concha.",
+                "mal": "Es blando y húmedo como la lombriz, pero mira con la lupa el agujero que abre junto a la concha."
+              },
+              {
+                "id": "abeja-colmena",
+                "nombre": "Abeja",
+                "forma": "traqueas",
+                "organo": "traqueas",
+                "lupa": "Su abdomen se hincha y se deshincha. En los costados tiene agujeritos que llevan el aire por tubitos.",
+                "bien": "¡Eso es! La abeja es un insecto y respira con tráqueas.",
+                "mal": "La abeja no tiene pulmones ni nariz. Mira los agujeritos de sus costados con la lupa."
+              },
+              {
+                "id": "mariposa-flor",
+                "nombre": "Mariposa",
+                "forma": "traqueas",
+                "organo": "traqueas",
+                "lupa": "En los costados del cuerpo tiene agujeritos diminutos. De ahí salen tubitos que se ramifican por dentro.",
+                "bien": "¡Muy bien! La mariposa también es un insecto: respira con tráqueas, no por la piel.",
+                "mal": "Las alas no sirven para respirar. Mira los agujeritos de su cuerpo con la lupa."
+              },
+              {
+                "id": "renacuajo-charca",
+                "nombre": "Renacuajo",
+                "forma": "branquias",
+                "organo": "branquias",
+                "lupa": "Vive siempre bajo el agua. A los lados de la cabeza tiene láminas por las que pasa el agua.",
+                "bien": "¡Eso es! El renacuajo respira con branquias. Cuando se convierta en rana, tendrá pulmones.",
+                "mal": "El renacuajo todavía no tiene patas ni sale del agua. Mira con la lupa los lados de su cabeza."
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "Seis formas de respirar: algunos animales usan la piel y los pulmones a la vez.",
+            "intro": "Seis formas de respirar. Algunos animales usan dos a la vez. Mira con la lupa antes de decidir.",
+            "despedida": "¡Completo! Unos animales usan un solo órgano y otros combinan dos, como los anfibios.",
+            "formas": [
+              {
+                "id": "pulmones",
+                "nombre": "Pulmones"
+              },
+              {
+                "id": "branquias",
+                "nombre": "Branquias"
+              },
+              {
+                "id": "traqueas",
+                "nombre": "Tráqueas"
+              },
+              {
+                "id": "piel",
+                "nombre": "Solo la piel"
+              },
+              {
+                "id": "piel-pulmones",
+                "nombre": "Piel y pulmones"
+              },
+              {
+                "id": "todo-cuerpo",
+                "nombre": "Todo el cuerpo"
+              }
+            ],
+            "animales": [
+              {
+                "id": "rana-charca",
+                "nombre": "Rana",
+                "forma": "piel-pulmones",
+                "organo": "piel-pulmones",
+                "lupa": "Tiene unos pulmones pequeños y la piel fina y húmeda. Al respirar, sube y baja la garganta.",
+                "bien": "¡Eso es! La rana adulta respira con pulmones y también por la piel. De renacuajo usaba branquias.",
+                "mal": "La rana usa más de una forma a la vez. Mira con la lupa su piel y su pecho."
+              },
+              {
+                "id": "triton-charca",
+                "nombre": "Tritón",
+                "forma": "piel-pulmones",
+                "organo": "piel-pulmones",
+                "lupa": "Pasa tiempo en el agua y en tierra. Su piel es fina y húmeda y, dentro, tiene pulmones.",
+                "bien": "¡Muy bien! El tritón es un anfibio: respira con pulmones y a través de su piel húmeda.",
+                "mal": "Parece una lagartija, pero su piel es húmeda y no tiene escamas. Mira con la lupa."
+              },
+              {
+                "id": "lombriz-tierra",
+                "nombre": "Lombriz de tierra",
+                "forma": "piel",
+                "organo": "piel",
+                "lupa": "No tiene nariz, ni pulmones, ni branquias. Su piel está siempre húmeda y, justo debajo, hay vasitos de sangre.",
+                "bien": "¡Eso es! La lombriz solo respira por la piel: el oxígeno pasa a su sangre, que lo lleva por todo el cuerpo.",
+                "mal": "La lombriz no tiene pulmones. Mira con la lupa qué hay debajo de su piel."
+              },
+              {
+                "id": "medusa-mar",
+                "nombre": "Medusa",
+                "forma": "todo-cuerpo",
+                "organo": "todo-cuerpo",
+                "lupa": "Su cuerpo es casi todo agua y muy fino. No tiene pulmones, ni branquias, ni sangre.",
+                "bien": "¡Así es! El oxígeno del agua entra directamente en las células de todo su cuerpo, porque es muy fino.",
+                "mal": "La medusa no tiene sangre que lleve el oxígeno. Mira con la lupa lo fina que es su pared."
+              },
+              {
+                "id": "vivo-coral",
+                "nombre": "Coral",
+                "forma": "todo-cuerpo",
+                "organo": "todo-cuerpo",
+                "lupa": "Cada coral está formado por animalitos diminutos de cuerpo fino, sin pulmones, sin branquias y sin sangre.",
+                "bien": "¡Eso es! El coral es un animal: el oxígeno del agua pasa directamente a sus células.",
+                "mal": "Aunque parezca una roca o una planta, el coral es un animal. Mira con la lupa cómo es su cuerpo."
+              },
+              {
+                "id": "saltamontes-prado",
+                "nombre": "Saltamontes",
+                "forma": "traqueas",
+                "organo": "traqueas",
+                "lupa": "En los costados tiene una fila de agujeritos. De cada uno salen tubitos que llevan el aire por dentro de todo el cuerpo.",
+                "bien": "¡Muy bien! Las tráqueas llevan el aire hasta cada parte del cuerpo; su sangre no tiene que transportar el oxígeno.",
+                "mal": "Mira los agujeritos de sus costados con la lupa: ahí empiezan unos tubitos."
+              },
+              {
+                "id": "tortuga-marina",
+                "nombre": "Tortuga marina",
+                "forma": "pulmones",
+                "organo": "nariz",
+                "lupa": "Saca la punta del hocico del agua. Ahí tiene dos agujeritos, su nariz, por donde coge aire.",
+                "bien": "¡Eso es! La tortuga marina respira con pulmones. Su piel tiene escamas y no deja pasar el oxígeno.",
+                "mal": "Vive en el mar, pero mira con la lupa qué hace con el hocico."
+              },
+              {
+                "id": "atun-oceano",
+                "nombre": "Atún",
+                "forma": "branquias",
+                "organo": "branquias",
+                "lupa": "Nada sin parar con la boca abierta. El agua entra y pasa por sus láminas rojas.",
+                "bien": "¡Así es! El atún respira con branquias. Si deja de nadar, le entra menos agua y le falta oxígeno.",
+                "mal": "El atún nunca sale a respirar. Mira con la lupa detrás de su cabeza."
+              }
+            ]
           }
-        },
-        {
-          "id": "murcielago-noche",
-          "nombre": "Murciélago",
-          "pregunta": "¿Cómo respira un murciélago cuando vuela de noche?",
-          "respuesta": "respira-aire",
-          "pista": "Es un mamífero y vuela por el aire, pero no vive bajo el agua.",
-          "curiosidad": "Los murciélagos son los únicos mamíferos que vuelan de verdad.",
-          "frases": {
-            "respira-aire": "¡Muy bien! Respira aire con pulmones, igual que tú.",
-            "respira-agua": "El murciélago vive en el aire y no tiene branquias. Respira con pulmones."
-          }
-        },
-        {
-          "id": "salmon-rio",
-          "nombre": "Salmón",
-          "pregunta": "¿Cómo respira el salmón en el río?",
-          "respuesta": "respira-agua",
-          "pista": "Abre y cierra la boca para que el agua pase por unas láminas rojas.",
-          "curiosidad": "El salmón nace en un río, vive en el mar y vuelve al río para poner sus huevos.",
-          "frases": {
-            "respira-agua": "¡Eso es! Con las branquias toma el oxígeno que va disuelto en el agua.",
-            "respira-aire": "El salmón no tiene pulmones: toma el oxígeno del agua con sus branquias."
-          }
-        },
-        {
-          "id": "sardina-banco",
-          "nombre": "Sardina",
-          "pregunta": "Una sardina nada en un banco de peces. ¿Cómo respira?",
-          "respuesta": "respira-agua",
-          "pista": "Mira a los lados de su cabeza: ahí están las branquias.",
-          "curiosidad": "Las sardinas nadan juntas en grupos enormes para protegerse.",
-          "frases": {
-            "respira-agua": "¡Muy bien! Respira bajo el agua con branquias.",
-            "respira-aire": "La sardina no sube a tomar aire. Respira con las branquias, bajo el agua."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Algunos animales respiran aire y otros respiran bajo el agua.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "respira-aire",
-              "nombre": "Aire con pulmones"
-            },
-            {
-              "id": "respira-agua",
-              "nombre": "Agua con branquias"
-            }
-          ],
-          "retos": [
-            {
-              "id": "delfin",
-              "nombre": "Delfín",
-              "pregunta": "El delfín vive en el mar. ¿Cómo respira?",
-              "respuesta": "respira-aire",
-              "pista": "Sube a la superficie y suelta el aire por un agujero que tiene en la cabeza.",
-              "curiosidad": "El delfín no es un pez: es un mamífero y necesita subir muchas veces a respirar.",
-              "frases": {
-                "respira-aire": "¡Eso es! Aunque vive en el agua, el delfín respira aire con sus pulmones.",
-                "respira-agua": "Los delfines no tienen branquias. Salen a la superficie a tomar aire."
-              }
-            },
-            {
-              "id": "murcielago-noche",
-              "nombre": "Murciélago",
-              "pregunta": "¿Cómo respira un murciélago cuando vuela de noche?",
-              "respuesta": "respira-aire",
-              "pista": "Es un mamífero y vuela por el aire, pero no vive bajo el agua.",
-              "curiosidad": "Los murciélagos son los únicos mamíferos que vuelan de verdad.",
-              "frases": {
-                "respira-aire": "¡Muy bien! Respira aire con pulmones, igual que tú.",
-                "respira-agua": "El murciélago vive en el aire y no tiene branquias. Respira con pulmones."
-              }
-            },
-            {
-              "id": "salmon-rio",
-              "nombre": "Salmón",
-              "pregunta": "¿Cómo respira el salmón en el río?",
-              "respuesta": "respira-agua",
-              "pista": "Abre y cierra la boca para que el agua pase por unas láminas rojas.",
-              "curiosidad": "El salmón nace en un río, vive en el mar y vuelve al río para poner sus huevos.",
-              "frases": {
-                "respira-agua": "¡Eso es! Con las branquias toma el oxígeno que va disuelto en el agua.",
-                "respira-aire": "El salmón no tiene pulmones: toma el oxígeno del agua con sus branquias."
-              }
-            },
-            {
-              "id": "sardina-banco",
-              "nombre": "Sardina",
-              "pregunta": "Una sardina nada en un banco de peces. ¿Cómo respira?",
-              "respuesta": "respira-agua",
-              "pista": "Mira a los lados de su cabeza: ahí están las branquias.",
-              "curiosidad": "Las sardinas nadan juntas en grupos enormes para protegerse.",
-              "frases": {
-                "respira-agua": "¡Muy bien! Respira bajo el agua con branquias.",
-                "respira-aire": "La sardina no sube a tomar aire. Respira con las branquias, bajo el agua."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Algunos animales no usan pulmones ni branquias: respiran por la piel o por tubitos.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "respira-aire",
-              "nombre": "Aire con pulmones"
-            },
-            {
-              "id": "respira-agua",
-              "nombre": "Agua con branquias"
-            },
-            {
-              "id": "respira-piel",
-              "nombre": "Piel o tráqueas"
-            }
-          ],
-          "retos": [
-            {
-              "id": "lagartija-muro",
-              "nombre": "Lagartija",
-              "pregunta": "¿Cómo respira una lagartija que toma el sol en un muro?",
-              "respuesta": "respira-aire",
-              "pista": "Tiene la piel seca y con escamas, y vive fuera del agua.",
-              "curiosidad": "Las lagartijas mueven las costillas para llenar de aire sus pulmones.",
-              "frases": {
-                "respira-aire": "¡Eso es! Respira aire con los pulmones, como tú.",
-                "respira-agua": "La lagartija vive en tierra firme: no tiene branquias, sino pulmones.",
-                "respira-piel": "Su piel seca y con escamas no sirve para respirar. Usa los pulmones."
-              }
-            },
-            {
-              "id": "renacuajo-charca",
-              "nombre": "Renacuajo",
-              "pregunta": "¿Cómo respira un renacuajo en la charca?",
-              "respuesta": "respira-agua",
-              "pista": "Todavía no tiene patas y vive todo el tiempo bajo el agua.",
-              "curiosidad": "Al crecer, el renacuajo pierde las branquias y desarrolla pulmones.",
-              "frases": {
-                "respira-agua": "¡Muy bien! Los renacuajos respiran con branquias, como los peces.",
-                "respira-aire": "Todavía no tiene pulmones: respira con branquias bajo el agua.",
-                "respira-piel": "Un renacuajo toma el oxígeno sobre todo con sus branquias."
-              }
-            },
-            {
-              "id": "cangrejo-playa",
-              "nombre": "Cangrejo",
-              "pregunta": "¿Cómo respira un cangrejo de la costa?",
-              "respuesta": "respira-agua",
-              "pista": "Guarda un poco de agua cerca de sus branquias, escondidas bajo el caparazón.",
-              "curiosidad": "Los cangrejos tienen el cuerpo cubierto por un caparazón duro y diez patas.",
-              "frases": {
-                "respira-agua": "¡Eso es! Respira con branquias, que mantiene húmedas bajo el caparazón.",
-                "respira-aire": "Aunque camina por la playa, el cangrejo respira con branquias y las mantiene húmedas.",
-                "respira-piel": "Su caparazón es duro y no deja pasar el aire: respira con branquias."
-              }
-            },
-            {
-              "id": "lombriz-tierra",
-              "nombre": "Lombriz de tierra",
-              "pregunta": "¿Cómo respira una lombriz de tierra?",
-              "respuesta": "respira-piel",
-              "pista": "No tiene pulmones ni branquias, pero su piel siempre está húmeda.",
-              "curiosidad": "Si su piel se seca, la lombriz no puede respirar; por eso vive bajo tierra húmeda.",
-              "frases": {
-                "respira-piel": "¡Eso es! El oxígeno entra por su piel húmeda.",
-                "respira-aire": "La lombriz no tiene pulmones. Respira a través de la piel.",
-                "respira-agua": "No vive bajo el agua ni tiene branquias. Respira por la piel húmeda."
-              }
-            },
-            {
-              "id": "pulpo-roca",
-              "nombre": "Pulpo",
-              "pregunta": "El pulpo vive entre las rocas del fondo del mar. ¿Cómo respira?",
-              "respuesta": "respira-agua",
-              "pista": "Nunca sale a la superficie: toma el oxígeno que hay en el agua.",
-              "curiosidad": "El pulpo tiene tres corazones y la sangre azul.",
-              "frases": {
-                "respira-agua": "¡Eso es! El pulpo toma el oxígeno del agua con sus branquias.",
-                "respira-aire": "El pulpo no sube a respirar como el delfín: usa branquias dentro del agua.",
-                "respira-piel": "Su piel es blanda, pero respira con las branquias que tiene dentro del cuerpo."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Hay animales que respiran con tubitos muy finos o a través de todo el cuerpo.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "respira-aire",
-              "nombre": "Aire con pulmones"
-            },
-            {
-              "id": "respira-agua",
-              "nombre": "Agua con branquias"
-            },
-            {
-              "id": "respira-piel",
-              "nombre": "Piel o tráqueas"
-            }
-          ],
-          "retos": [
-            {
-              "id": "mariposa-flor",
-              "nombre": "Mariposa",
-              "pregunta": "Los insectos como la mariposa tienen agujeritos en el cuerpo. ¿Cómo respiran?",
-              "respuesta": "respira-piel",
-              "pista": "Su cuerpo tiene unos tubitos muy finos que llevan el aire a todas partes.",
-              "curiosidad": "Los insectos no tienen pulmones: el aire llega a sus células por tubitos llamados tráqueas.",
-              "frases": {
-                "respira-piel": "¡Muy bien! Respira con tráqueas, unos tubitos que reparten el aire por el cuerpo.",
-                "respira-aire": "La mariposa no tiene pulmones. El aire entra por agujeritos y viaja por tráqueas.",
-                "respira-agua": "Las mariposas viven en el aire y no tienen branquias: usan tráqueas."
-              }
-            },
-            {
-              "id": "delfin",
-              "nombre": "Delfín",
-              "pregunta": "El delfín parece un pez, pero es un mamífero que sube a la superficie. ¿Cómo respira?",
-              "respuesta": "respira-aire",
-              "pista": "Sube a la superficie cada pocos minutos.",
-              "curiosidad": "Los delfines duermen con la mitad del cerebro despierta para acordarse de subir a respirar.",
-              "frases": {
-                "respira-aire": "¡Muy bien! Es un mamífero y respira aire con los pulmones.",
-                "respira-agua": "Los delfines viven en el agua, pero no tienen branquias como los peces.",
-                "respira-piel": "Los delfines respiran con pulmones, no por la piel."
-              }
-            },
-            {
-              "id": "saltamontes-prado",
-              "nombre": "Saltamontes",
-              "pregunta": "¿Cómo respira un saltamontes que salta en el prado?",
-              "respuesta": "respira-piel",
-              "pista": "Como otros insectos, el aire le entra por unos agujeritos de los lados del cuerpo.",
-              "curiosidad": "Un saltamontes puede saltar muchas veces la longitud de su propio cuerpo.",
-              "frases": {
-                "respira-piel": "¡Eso es! Respira por tráqueas, que llevan el aire a todo el cuerpo.",
-                "respira-aire": "No tiene pulmones. Respira por tubitos que se llaman tráqueas.",
-                "respira-agua": "Vive en el prado, fuera del agua: respira por tráqueas."
-              }
-            },
-            {
-              "id": "salmon-rio",
-              "nombre": "Salmón",
-              "pregunta": "El salmón vive en el río y en el mar. ¿Cómo respira en los dos sitios?",
-              "respuesta": "respira-agua",
-              "pista": "Un pez usa siempre el mismo órgano para respirar bajo el agua.",
-              "curiosidad": "Las branquias del salmón se adaptan al agua dulce y al agua salada.",
-              "frases": {
-                "respira-agua": "¡Eso es! En el río y en el mar respira con branquias.",
-                "respira-aire": "Aunque viaja mucho, el salmón no tiene pulmones: respira con branquias.",
-                "respira-piel": "El salmón respira con branquias, no por la piel."
-              }
-            },
-            {
-              "id": "medusa-mar",
-              "nombre": "Medusa",
-              "pregunta": "La medusa flota en el mar y no tiene pulmones. ¿Cómo toma el oxígeno?",
-              "respuesta": "respira-piel",
-              "pista": "Su cuerpo es muy fino y blando: el oxígeno del agua pasa directamente por él.",
-              "curiosidad": "Más del noventa por ciento del cuerpo de una medusa es agua.",
-              "frases": {
-                "respira-piel": "¡Muy bien! El oxígeno del agua entra a través de su cuerpo fino y blando.",
-                "respira-aire": "La medusa vive en el agua y no tiene pulmones.",
-                "respira-agua": "No tiene branquias: el oxígeno atraviesa directamente su cuerpo blando."
-              }
-            }
-          ]
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "savia",

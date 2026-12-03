@@ -281,6 +281,11 @@ void main() {
           actividad.vivo!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'respiracion') {
+        expect(
+          actividad.respiracion!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else {
         expect(
           actividad.nivelesLugar.map((n) => n.id).toList(),

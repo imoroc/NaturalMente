@@ -98,6 +98,17 @@ Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, sal
 
 Las vistas al microscopio se dibujan con código a partir de lo que se observa (células, núcleo, cloroplastos), así que no necesitan ilustración.
 
-## 7. Portadas de juegos recientes (4)
+## 7. ¿Cómo respira?
+
+Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`lib/ui/dibujos_respiracion.dart`):
+
+| id | Qué dibujar |
+| --- | --- |
+| `ballena` | Una ballena azul de perfil nadando, con el vientre claro con surcos, la aleta y un chorro saliendo de los dos agujeros de la cabeza. |
+| `tortuga-marina` | Una tortuga marina verde vista desde arriba, nadando, con el caparazón de placas y las aletas delanteras largas. |
+
+Las vistas de la lupa (pulmones en el pecho, agujero del delfín, hocico de la tortuga, branquias del pez y del cangrejo, agujeritos del insecto, piel de la lombriz y de la rana, cuerpo de la medusa y agujero del caracol) se dibujan con código porque se animan una vez al abrirse.
+
+## 8. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

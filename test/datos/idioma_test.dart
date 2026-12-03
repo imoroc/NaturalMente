@@ -101,6 +101,8 @@ void main() {
       'montaje',
       'meta',
       'acabado',
+      'forma',
+      'organo',
     };
     void comprobar(Object? valor, [String campo = '']) {
       if (valor is Map) {

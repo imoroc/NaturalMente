@@ -14,6 +14,7 @@ import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/planta.dart';
@@ -37,6 +38,7 @@ class _HerbarioPageState extends State<HerbarioPage>
   bool _guardado = false;
   List<String> _partesBandeja = const [];
   final Map<String, List<Opcion>> _opcionesFuncion = {};
+  final Map<String, String> _elegidas = {};
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -68,6 +70,7 @@ class _HerbarioPageState extends State<HerbarioPage>
       _opcionesFuncion
         ..clear()
         ..addAll(opcionesPorParte);
+      _elegidas.clear();
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -143,7 +146,10 @@ class _HerbarioPageState extends State<HerbarioPage>
   void _responder(String parte, String opcion) {
     final partida = _partida!;
     if (partida.preguntaActual != parte || !iniciarPasoEvaluado()) return;
-    setState(() => partida.responder(opcion));
+    setState(() {
+      _elegidas[parte] = opcion;
+      partida.responder(opcion);
+    });
     final acierto = partida.resultado?.acierto ?? false;
     _registrarPasoPrecision(acierto);
     if (acierto) {
@@ -586,23 +592,24 @@ class _HerbarioPageState extends State<HerbarioPage>
             ),
             if (idPregunta != null) ...[
               const SizedBox(height: 16),
-              Texto(
-                _herbario.parte(idPregunta).pregunta.enunciado,
-                key: Key('pregunta-$idPregunta'),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              for (final opcion
-                  in _opcionesFuncion[idPregunta] ??
-                      _herbario.parte(idPregunta).pregunta.opciones) ...[
-                FilledButton.tonal(
-                  key: Key('funcion-$idPregunta-${opcion.id}'),
-                  style: EstilosJuego.respuesta,
-                  onPressed: () => _responder(idPregunta, opcion.id),
-                  child: Texto(opcion.nombre),
+              PreguntaTest(
+                key: ValueKey(
+                  'pregunta-test-$idPregunta-${identityHashCode(partida)}',
                 ),
-                const SizedBox(height: 8),
-              ],
+                etiqueta: 'Pregunta de la pieza',
+                enunciado: _herbario.parte(idPregunta).pregunta.enunciado,
+                claveEnunciado: Key('pregunta-$idPregunta'),
+                opciones: [
+                  for (final opcion
+                      in _opcionesFuncion[idPregunta] ??
+                          _herbario.parte(idPregunta).pregunta.opciones)
+                    OpcionTest(id: opcion.id, texto: opcion.nombre),
+                ],
+                respuesta: _herbario.parte(idPregunta).pregunta.respuesta,
+                elegida: _elegidas[idPregunta],
+                claveOpcion: (id) => Key('funcion-$idPregunta-$id'),
+                onResponder: (opcion) => _responder(idPregunta, opcion),
+              ),
             ],
           ],
         ),

@@ -381,8 +381,6 @@ Future<void> jugarNivel(
       for (final reto in nivel.retos) {
         expect(find.byType(FinJuego), findsNothing);
         switch (reto.tipo) {
-          case 'hipotesis':
-            await tocarClave(tester, 'hipotesis-${reto.opciones.first.id}');
           case 'colocar':
             for (final (maceta, sitio) in const [
               ('a', 'ventana'),
@@ -411,7 +409,6 @@ Future<void> jugarNivel(
           case 'elodea':
             for (final d in reto.medibles) {
               await tocarClave(tester, 'lampara-$d');
-              await tocarClave(tester, 'contar');
             }
             await tocarClave(tester, 'opcion-${reto.respuesta}');
           case 'fotosintesis':

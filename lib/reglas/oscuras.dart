@@ -22,8 +22,8 @@ double alturaEnDia({
 
 /// Estado de una partida de «El laboratorio de la luz», sin widgets.
 ///
-/// Predecir, mover las macetas, regar, pasar los días, mover la lámpara o
-/// los huecos y medir las burbujas no se evalúa. Se evalúa empezar el
+/// Mover las macetas, regar, pasar los días, mover los huecos y mover la
+/// lámpara no se evalúa. Se evalúa empezar el
 /// experimento, probar el camino, responder y llevar cada cosa a su sitio en
 /// la fábrica de la hoja.
 class PartidaOscuras {
@@ -35,9 +35,6 @@ class PartidaOscuras {
   bool _hecho = false;
   final Map<String, int> _intentos = {};
   Resultado? resultado;
-
-  /// Lo que predijo el niño en `hipotesis`.
-  String? prediccion;
 
   // colocar
   final Map<String, String?> sitios = {for (final m in macetasLuz) m: null};
@@ -56,9 +53,11 @@ class PartidaOscuras {
   /// Si el tallo ya ha crecido en la caja (para dibujarlo).
   bool tallo = false;
 
-  // elodea. Las medidas se conservan para los retos siguientes.
+  // elodea
   late int distancia = _distanciaInicial;
-  final Map<int, int> medidas = {};
+
+  /// Las distancias a las que ya se ha puesto la lámpara.
+  late final Set<int> probadas = {distancia};
 
   // fotosintesis: ranura → ingrediente ya colocado.
   final Map<String, String> colocados = {};
@@ -107,18 +106,6 @@ class PartidaOscuras {
 
   bool _es(String tipo) => !_hecho && reto.tipo == tipo;
 
-  // --- Predecir ---
-
-  /// Guarda la predicción y pasa al reto siguiente. No se evalúa.
-  bool predecir(String opcion) {
-    if (!_es('hipotesis') || _indice == total - 1) return false;
-    if (!reto.opciones.any((o) => o.id == opcion)) return false;
-    prediccion = opcion;
-    _indice++;
-    resultado = null;
-    return true;
-  }
-
   // --- Colocar ---
 
   void colocar(String maceta, String sitio) {
@@ -165,15 +152,15 @@ class PartidaOscuras {
     );
   }
 
-  /// Pasa los días. Al llegar al último, Natu compara lo que ha pasado con
-  /// la predicción. No se evalúa.
+  /// Pasa los días. Al llegar al último, Natu invita a mirar bien las dos
+  /// plantas. No se evalúa.
   void pasarDias(int hasta) {
     if (!_es('crecer')) return;
     dia = hasta.clamp(0, reto.dias);
     resultado = diasCumplidos
         ? Resultado(
             acierto: true,
-            frase: reto.frases[prediccion] ?? reto.bien,
+            frase: reto.bien,
             estado: 'bien',
             gesto: 'feliz',
           )
@@ -229,21 +216,16 @@ class PartidaOscuras {
   void moverLampara(int cm) {
     if (!_es('elodea') || !reto.medibles.contains(cm)) return;
     distancia = cm;
+    probadas.add(cm);
     resultado = null;
   }
 
   /// Las burbujas que salen en un minuto con la lámpara donde está.
   int get burbujasAhora => reto.burbujas[distancia] ?? 0;
 
-  /// Anota lo que ha contado el niño con la lámpara donde está.
-  void anotarBurbujas() {
-    if (!_es('elodea')) return;
-    medidas[distancia] = burbujasAhora;
-    resultado = null;
-  }
-
-  bool get medidasSuficientes =>
-      reto.tipo != 'elodea' || medidas.length >= reto.medidasMinimas;
+  /// Si ya ha probado bastantes distancias para poder explicar qué pasa.
+  bool get probadasSuficientes =>
+      reto.tipo != 'elodea' || probadas.length >= reto.medidasMinimas;
 
   // --- Preguntas ---
 
@@ -251,14 +233,8 @@ class PartidaOscuras {
     if (_hecho || !const {'pregunta', 'elodea'}.contains(reto.tipo)) {
       return null;
     }
-    if (!medidasSuficientes) return null;
-    if (opcionId == reto.respuesta) {
-      if (reto.escena == 'grafica') {
-        final elodea = nivel.retos.firstWhere((r) => r.tipo == 'elodea');
-        medidas[reto.distancia] = elodea.burbujas[reto.distancia]!;
-      }
-      return _acierto(reto.bien);
-    }
+    if (!probadasSuficientes) return null;
+    if (opcionId == reto.respuesta) return _acierto(reto.bien);
     return _fallo(reto.opciones.firstWhere((o) => o.id == opcionId).frase);
   }
 

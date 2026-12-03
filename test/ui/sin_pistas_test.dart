@@ -187,7 +187,7 @@ const _navegacion = [
   'carrera-ya', 'pieza-', 'corredor-', 'animal-', 'objeto-', 'ingrediente-',
   'masticar', 'abrir', 'fin-', 'eco-pieza-', 'eco-restaurar', 'prueba-',
   'observar-', 'ver-pista', 'luz-probar', 'maceta-', 'hueco-', 'dia-mas',
-  'lampara-', 'contar', 'hipotesis-', 'sitio-', 'regadera', 'luz-seguir',
+  'lampara-', 'sitio-', 'regadera', 'luz-seguir',
   'ficha-', 'ranura-',
 ];
 

@@ -593,7 +593,13 @@ class _LinternaPageState extends State<LinternaPage>
         const SizedBox(height: 10),
         if (escena != null) ...[
           _lista(partida, escena),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          // Lo que hay que buscar ahora, siempre a la vista: la explicación
+          // de lo encontrado va en la burbuja de Natu y no lo tapa.
+          if (buscado != null) ...[
+            _mision(partida, buscado),
+            const SizedBox(height: 10),
+          ],
           Center(child: _escena(partida, escena, math.min(ancho, 400))),
           const SizedBox(height: 10),
           Center(
@@ -623,16 +629,7 @@ class _LinternaPageState extends State<LinternaPage>
           anunciar: true,
           child: Burbuja(
             quien: widget.actividad.quien,
-            frase:
-                _aviso ??
-                partida.resultado?.frase ??
-                (buscado == null
-                    ? nivel.intro
-                    : buscado.pregunta.isNotEmpty
-                    ? buscado.pregunta
-                    : context
-                          .traducir('Busca: {0}')
-                          .replaceFirst('{0}', context.traducir(buscado.nombre))),
+            frase: _aviso ?? partida.resultado?.frase ?? nivel.intro,
             gesto: _aviso != null
                 ? 'pensando'
                 : partida.resultado?.gesto ?? 'hola',
@@ -649,6 +646,48 @@ class _LinternaPageState extends State<LinternaPage>
           ),
         ],
       ],
+    );
+  }
+
+  /// La tarjeta con lo que hay que señalar ahora.
+  Widget _mision(PartidaLinterna partida, ObjetivoLinterna buscado) {
+    final colores = context.coloresNaturales;
+    final texto = context
+        .traducir('Busca: {0}')
+        .replaceFirst('{0}', context.traducir(buscado.nombre));
+    return AnimatedSwitcher(
+      duration: duracionSeleccionPaso(context),
+      child: Container(
+        key: ValueKey('mision-${buscado.id}'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: colores.superficie(const Color(0xFFFEF9C3)),
+          borderRadius: BorderRadius.circular(EstilosJuego.radio),
+          border: Border.all(
+            color: colores.borde(const Color(0xFFF59E0B)),
+            width: 2.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.my_location_rounded,
+              color: colores.contenido(const Color(0xFFB45309)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Texto(
+                texto,
+                key: const Key('linterna-pregunta'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -720,8 +759,6 @@ class _LinternaPageState extends State<LinternaPage>
     return Semantics(
       label: hecho
           ? context.traducir('Encontrado: {0}').replaceFirst('{0}', nombre)
-          : objetivo.pregunta.isNotEmpty
-          ? (actual ? context.traducir(objetivo.pregunta) : '$numero')
           : actual
           ? context.traducir('Busca: {0}').replaceFirst('{0}', nombre)
           : nombre,
@@ -769,11 +806,13 @@ class _LinternaPageState extends State<LinternaPage>
                     ),
                   ),
             const SizedBox(width: 6),
-            Texto(
-              hecho || objetivo.pregunta.isEmpty ? objetivo.nombre : '?',
-              style: TextStyle(
-                fontWeight: actual ? FontWeight.w900 : FontWeight.w700,
-                fontSize: 14,
+            Flexible(
+              child: Texto(
+                objetivo.nombre,
+                style: TextStyle(
+                  fontWeight: actual ? FontWeight.w900 : FontWeight.w700,
+                  fontSize: 14,
+                ),
               ),
             ),
           ],

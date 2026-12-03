@@ -10,6 +10,7 @@ import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/texto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -143,17 +144,19 @@ void main() {
     expect(find.text(cabeza.como), findsOneWidget);
   });
 
-  testWidgets('en Medio se pide por la función y la lista no da el nombre', (
+  testWidgets('al acertar se ve la explicación y lo siguiente que hay que señalar', (
     tester,
   ) async {
     await abrir(tester);
     await tocar(tester, 'nivel-medio');
-    final craneo = actividad.linterna!.niveles[1].escenas.first.objetivos.first;
-    expect(craneo.pregunta, isNotEmpty);
-    expect(find.text(craneo.pregunta), findsOneWidget);
-    expect(find.text(craneo.nombre), findsNothing);
-    await tocar(tester, 'zona-${craneo.id}-0');
-    expect(find.text(craneo.nombre), findsWidgets);
+    final objetivos = actividad.linterna!.niveles[1].escenas.first.objetivos;
+    String mision() =>
+        tester.widget<Texto>(find.byKey(const Key('linterna-pregunta'))).data;
+    expect(mision(), contains(objetivos.first.nombre));
+    await tocar(tester, 'zona-${objetivos.first.id}-0');
+    // Natu explica lo encontrado y la tarjeta ya pide lo siguiente.
+    expect(find.text(objetivos.first.como), findsOneWidget);
+    expect(mision(), contains(objetivos[1].nombre));
   });
 
   test('cada parte se detecta por su forma y no por la de otra', () {

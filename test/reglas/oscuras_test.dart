@@ -24,8 +24,9 @@ void main() {
     expect(nivel('facil').retos.map((r) => r.tipo), [
       'hipotesis',
       'colocar',
-      'medir',
-      'color',
+      'crecer',
+      'pregunta',
+      'pregunta',
       'pregunta',
       'pregunta',
     ]);
@@ -82,47 +83,38 @@ void main() {
       },
     );
 
-    test('se mide con la regla al final y se contrasta la predicción', () {
+    test('se observa cómo crecen y Natu lo compara con la predicción', () {
       final p = montada(prediccion: 'menos');
       final reto = p.reto;
+      expect(reto.tipo, 'crecer');
       expect(p.alturaDe('a'), p.alturaDe('b'), reason: 'Empiezan iguales');
-      expect(p.anotar('a'), isNull, reason: 'Aún no han pasado los días');
+      expect(p.seguir(), isFalse, reason: 'Aún no han pasado los días');
       p.pasarDias(5);
+      expect(p.resultado, isNull);
       expect(p.alturaDe('b'), greaterThan(p.alturaDe('a')));
       p.pasarDias(99);
       expect(p.dia, reto.dias);
       expect(p.alturaDe('a'), reto.alturas['ventana']);
       expect(p.alturaDe('b'), reto.alturas['armario']);
-      p.moverMarca('a', 99);
-      expect(p.marcas['a'], p.largoRegla);
-      expect(p.anotar('a')!.frase, reto.mal);
-      p.moverMarca('a', reto.alturas['ventana']!);
-      final primera = p.anotar('a')!;
-      expect(primera.acierto, isTrue);
-      expect(p.hecho, isFalse);
-      p.moverMarca('a', 0);
-      expect(p.marcas['a'], reto.alturas['ventana'], reason: 'Ya anotada');
-      p.moverMarca('b', reto.alturas['armario']!);
-      final fin = p.anotar('b')!;
-      expect(fin.acierto, isTrue);
-      expect(fin.frase, reto.frases['menos']);
+      expect(p.resultado!.frase, reto.frases['menos']);
+      expect(p.hecho, isFalse, reason: 'Observar no se evalúa');
+      expect(p.seguir(), isTrue);
+      expect(p.reto.tipo, 'pregunta');
+      expect(
+        p.alturaDe('b'),
+        reto.alturas['armario'],
+        reason: 'Las preguntas ven las plantas ya crecidas',
+      );
     });
 
-    test('la carta de colores pide el color de cada planta', () {
+    test('la más alta no es la respuesta a cuál está más sana', () {
       final p = montada();
       p.pasarDias(99);
-      for (final m in macetasLuz) {
-        p.moverMarca(m, p.reto.alturas[p.montaje[m]]!);
-        p.anotar(m);
-      }
-      p.siguiente();
-      expect(p.elegirColor('b', 'verde')!.acierto, isFalse);
-      final una = p.elegirColor('b', 'amarillo')!;
-      expect(una.acierto, isTrue);
-      expect(p.hecho, isFalse, reason: 'Falta la otra planta');
-      expect(p.elegirColor('b', 'amarillo'), isNull);
-      expect(p.elegirColor('a', 'verde')!.acierto, isTrue);
-      expect(p.hecho, isTrue);
+      p.seguir();
+      final sana = p.reto;
+      expect(sana.respuesta, 'ventana');
+      expect(p.responder('armario')!.acierto, isFalse);
+      expect(p.responder('ventana')!.acierto, isTrue);
     });
   });
 

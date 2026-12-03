@@ -151,7 +151,7 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`. Para cambiarlo 
 | `judia-luz`, `judia-oscuras` | Una judía en su maceta en cuatro fases (2, 5, 8 y 10 días): con luz, verde y con hojas grandes; a oscuras, más larga, fina, amarilla y con hojas pequeñas. |
 | `caja-laberinto` | Una caja de cartón abierta por delante, vista de frente, sin tabiques (se pintan con código). |
 | `elodea` | Un vaso de agua con una ramita de elodea y una lámpara de flexo a un lado, por separado para poder moverla. |
-| `carta-colores` | Una tira de muestras de color, como las de pintura: verde intenso, amarillo pálido y marrón. |
+| `hueco-maceta` | El sitio vacío donde se pone una maceta: un contorno punteado y redondeado con la sombra de una maceta, en versión clara (alféizar) y oscura (armario). |
 | `regadera` | Una regadera pequeña de colores, vista de lado, que se pueda arrastrar sobre las macetas. |
 | `judia-ventana` | Una judía en su maceta sobre un alféizar, en tres versiones: doblada hacia el cristal, doblada hacia dentro y recta; y otra pálida que se va poniendo verde. |
 | `fabrica-hoja` | Una hoja grande vista de frente con cinco huecos marcados alrededor: sol arriba, raíces abajo por el tallo, poros en el envés, el resto de la planta y el aire. |

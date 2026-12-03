@@ -53,14 +53,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('predecir, montar un experimento justo y medir con la regla', (
+  testWidgets('predecir, montar un experimento justo y observar', (
     tester,
   ) async {
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
     final nivel = actividad.oscuras!.niveles.first;
     final colocar = nivel.retos[1];
-    final medir = nivel.retos[2];
+    final crecer = nivel.retos[2];
 
     // La predicción no se evalúa: pasa directamente al montaje.
     await tocar(tester, 'hipotesis-menos');
@@ -69,24 +69,33 @@ void main() {
 
     final empezar = find.byKey(const Key('luz-empezar'));
     expect(tester.widget<FilledButton>(empezar).onPressed, isNull);
+
+    // Se arrastra una maceta a su hueco.
+    Future<void> arrastrar(String desde, String hasta) async {
+      await tester.ensureVisible(find.byKey(Key(desde)));
+      await tester.pumpAndSettle();
+      final gesto = await tester.startGesture(
+        tester.getCenter(find.byKey(Key(desde))),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await gesto.moveTo(tester.getCenter(find.byKey(Key(hasta))));
+      await tester.pump();
+      await gesto.up();
+      await tester.pumpAndSettle();
+    }
+
+    await arrastrar('maceta-a', 'sitio-ventana');
+    // Y la otra, tocándola y tocando la primera: van juntas.
+    await tocar(tester, 'maceta-b');
     await tocar(tester, 'maceta-a');
-    await tocar(tester, 'sitio-ventana');
+    await tocar(tester, 'luz-empezar');
+    expect(find.text(colocar.frases['ventana']!), findsOneWidget);
     await tocar(tester, 'maceta-b');
     await tocar(tester, 'sitio-armario');
     await tocar(tester, 'luz-empezar');
-    expect(find.text(colocar.frases['seca']!), findsOneWidget);
+    expect(find.textContaining(colocar.frases['seca']!), findsOneWidget);
 
-    // Se puede arrastrar la regadera a una maceta.
-    await tester.ensureVisible(find.byKey(const Key('regadera')));
-    await tester.pumpAndSettle();
-    final gesto = await tester.startGesture(
-      tester.getCenter(find.byKey(const Key('regadera'))),
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    await gesto.moveTo(tester.getCenter(find.byKey(const Key('maceta-a'))));
-    await tester.pump();
-    await gesto.up();
-    await tester.pumpAndSettle();
+    await arrastrar('regadera', 'maceta-a');
     await tocar(tester, 'luz-empezar');
     expect(
       find.textContaining(colocar.frases['agua']!),
@@ -102,25 +111,18 @@ void main() {
     await tester.pumpAndSettle();
     // Avanza solo, sin «Continuar».
     expect(find.byKey(const Key('continuar-paso')), findsNothing);
-    expect(find.text(medir.pregunta), findsOneWidget);
+    expect(find.text(crecer.pregunta), findsOneWidget);
 
-    // No se mide hasta el último día.
-    expect(find.byKey(const Key('anotar-a')), findsNothing);
-    for (var d = 0; d < medir.dias; d++) {
+    // Observar no se evalúa: al acabar los días Natu compara con la
+    // predicción y se sigue.
+    final seguir = find.byKey(const Key('luz-seguir'));
+    expect(tester.widget<FilledButton>(seguir).onPressed, isNull);
+    for (var d = 0; d < crecer.dias; d++) {
       await tocar(tester, 'dia-mas');
     }
-    await tocar(tester, 'medida-a-mas');
-    await tocar(tester, 'anotar-a');
-    expect(find.text(medir.mal), findsOneWidget);
-    for (var cm = 1; cm < medir.alturas['ventana']!; cm++) {
-      await tocar(tester, 'medida-a-mas');
-    }
-    await tocar(tester, 'anotar-a');
-    expect(find.text('✓ ${medir.alturas['ventana']} cm'), findsOneWidget);
-    for (var cm = 0; cm < medir.alturas['armario']!; cm++) {
-      await tocar(tester, 'medida-b-mas');
-    }
-    await tocar(tester, 'anotar-b');
+    expect(find.text(crecer.frases['menos']!), findsOneWidget);
+    expect(find.byKey(const Key('check-acierto')), findsNothing);
+    await tocar(tester, 'luz-seguir');
     expect(find.text(nivel.retos[3].pregunta), findsOneWidget);
     expect(find.byType(FinJuego), findsNothing);
   });
@@ -179,7 +181,7 @@ void main() {
     );
   });
 
-  testWidgets('las burbujas se cuentan tocándolas y la hoja avisa', (
+  testWidgets('las burbujas se miden durante un minuto y la hoja avisa', (
     tester,
   ) async {
     await abrir(tester);
@@ -191,13 +193,16 @@ void main() {
     expect(find.text(elodea.pregunta), findsOneWidget);
     for (final d in elodea.medibles) {
       await tocar(tester, 'lampara-$d');
-      await tocar(tester, 'contar');
-      final total = elodea.burbujas[d]!;
-      expect(find.byKey(Key('burbuja-${total - 1}')), findsOneWidget);
-      expect(find.byKey(Key('burbuja-$total')), findsNothing);
-      for (var i = 0; i < total; i++) {
-        await tocar(tester, 'burbuja-$i');
-      }
+      await tester.tap(find.byKey(const Key('contar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(
+        find.textContaining('A $d cm:'),
+        findsNothing,
+        reason: 'El minuto aún no ha acabado',
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('A $d cm:'), findsOneWidget);
     }
     final ultima = elodea.medibles.last;
     expect(

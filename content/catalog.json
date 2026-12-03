@@ -14680,7 +14680,7 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Dos macetas iguales: predice, monta el experimento, mide con la regla y compara.",
+            "resumen": "Dos macetas iguales: predice, monta un experimento justo, observa y explica qué ha pasado.",
             "intro": "Tenemos dos judías recién nacidas, iguales. ¿Qué le pasa a una planta sin luz? Vamos a averiguarlo como en un laboratorio.",
             "curiosidad": "Una planta que lleva días a oscuras se pone pálida, pero si vuelve a la luz se pone verde otra vez.",
             "despedida": "¡Experimento terminado! Sin luz, la planta se estira mucho pero crece pálida y débil. Con luz se pone verde y fuerte.",
@@ -14720,51 +14720,46 @@
                 "bien": "¡Buen experimento! Las dos son iguales y tienen la misma agua: lo único distinto es la luz."
               },
               {
-                "id": "medir",
-                "tipo": "medir",
+                "id": "crecer",
+                "tipo": "crecer",
                 "dias": 10,
                 "alturas": {
                   "ventana": 8,
                   "armario": 14
                 },
-                "pregunta": "Arrastra los días hasta el día 10. Después mide cada planta: sube la marca de la regla hasta la punta del tallo y pulsa «Anotar».",
-                "mal": "Esa marca no coincide con la punta del tallo. Míralo otra vez.",
-                "pista": "La punta es donde acaban las hojas de arriba.",
-                "bien": "¡Medidas anotadas! La del armario mide más.",
+                "pregunta": "Arrastra los días y observa cómo crecen las dos judías. ¿Pasa lo que tú pensabas?",
+                "pista": "Mueve la barra de los días hasta el final.",
+                "bien": "Mira bien las dos plantas.",
                 "frases": {
-                  "mas": "¡Lo predijiste bien! La del armario ha crecido más. Pero ¿estará más sana? Mira su color.",
-                  "menos": "Tú pensabas que crecería menos y ha crecido más. ¡Para eso sirven los experimentos!",
-                  "igual": "Tú pensabas que crecerían igual, pero la del armario se ha estirado mucho más."
+                  "mas": "¡Lo predijiste bien! La del armario ha crecido más. Pero fíjate en su tallo y en sus hojas.",
+                  "menos": "Tú pensabas que crecería menos y se ha estirado más. ¡Para eso sirven los experimentos! Fíjate en su tallo y en sus hojas.",
+                  "igual": "Tú pensabas que crecerían igual, pero la del armario se ha estirado mucho más. Fíjate en su tallo y en sus hojas."
                 }
               },
               {
-                "id": "color",
-                "tipo": "color",
-                "pregunta": "Compara las hojas de cada planta con la carta de colores. Toca el color que tiene cada una.",
-                "colores": [
+                "id": "sana",
+                "tipo": "pregunta",
+                "escena": "macetas",
+                "pregunta": "Si fueras jardinero, ¿cuál de las dos judías elegirías para plantarla en el huerto?",
+                "opciones": [
                   {
-                    "id": "verde",
-                    "nombre": "Verde intenso",
-                    "color": "#22A05A"
+                    "id": "ventana",
+                    "nombre": "La de la ventana"
                   },
                   {
-                    "id": "amarillo",
-                    "nombre": "Amarillo pálido",
-                    "color": "#E8E27A"
+                    "id": "armario",
+                    "nombre": "La del armario",
+                    "frase": "Es más alta, pero su tallo es tan fino que casi no se sostiene y sus hojas son muy pequeñas."
                   },
                   {
-                    "id": "marron",
-                    "nombre": "Marrón",
-                    "color": "#8B5A2B"
+                    "id": "igual",
+                    "nombre": "Me da igual, están igual de bien",
+                    "frase": "Compara sus tallos y sus hojas: no están igual de bien."
                   }
                 ],
-                "respuestasColor": {
-                  "ventana": "verde",
-                  "armario": "amarillo"
-                },
-                "mal": "Ese color no es el de sus hojas. Míralas otra vez.",
-                "pista": "Pon la vista en las hojas, no en la maceta ni en el tallo.",
-                "bien": "¡Eso es! Con luz, verde intenso. A oscuras, amarillo pálido."
+                "respuesta": "ventana",
+                "pista": "Crecer más alto no siempre es crecer mejor.",
+                "bien": "¡Buena elección! Es más baja, pero tiene el tallo grueso y las hojas grandes y verdes: está fuerte."
               },
               {
                 "id": "porque",
@@ -14792,10 +14787,35 @@
                 "bien": "¡Exacto! A oscuras gasta su energía en estirarse hacia arriba, buscando luz."
               },
               {
+                "id": "mas-dias",
+                "tipo": "pregunta",
+                "escena": "macetas",
+                "pregunta": "¿Y si dejamos la judía del armario un mes entero allí, regándola cada día?",
+                "opciones": [
+                  {
+                    "id": "debil",
+                    "nombre": "Se irá debilitando hasta morir"
+                  },
+                  {
+                    "id": "techo",
+                    "nombre": "Seguirá creciendo hasta el techo",
+                    "frase": "Para crecer hace falta alimento, y lo que traía guardado en la semilla se acaba."
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Se pondrá verde ella sola",
+                    "frase": "En el armario sigue faltándole lo mismo que le faltaba hasta ahora."
+                  }
+                ],
+                "respuesta": "debil",
+                "pista": "Las plantas fabrican su alimento en las hojas. ¿Qué necesitan para hacerlo?",
+                "bien": "¡Eso es! Sin luz no puede fabricar su alimento. Cuando se le acaba lo que traía la semilla, muere aunque tenga agua."
+              },
+              {
                 "id": "recuperar",
                 "tipo": "pregunta",
                 "escena": "recuperar",
-                "pregunta": "Ponemos la judía pálida en la ventana. ¿Qué le pasará en unos días?",
+                "pregunta": "Mejor la rescatamos: ponemos la judía pálida en la ventana. ¿Qué le pasará en unos días?",
                 "opciones": [
                   {
                     "id": "verde",
@@ -14991,7 +15011,7 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Cuenta las burbujas de una planta de agua, estima con tu gráfica y monta la fábrica de la hoja.",
+            "resumen": "Mide las burbujas de una planta de agua con la lámpara a varias distancias, estima con tu gráfica y monta la fábrica de la hoja.",
             "intro": "Esta es una elodea, una planta que vive bajo el agua. Con luz suelta burbujas. Vamos a medir cuántas suelta con más o menos luz.",
             "curiosidad": "Más o menos la mitad del oxígeno del aire lo fabrican algas diminutas que viven en el mar.",
             "despedida": "¡Experimento terminado! Con la luz, la hoja convierte agua y dióxido de carbono en azúcar, su alimento, y suelta oxígeno.",
@@ -15012,26 +15032,26 @@
                   50
                 ],
                 "medidasMinimas": 3,
-                "pregunta": "Pon la lámpara a una distancia, pulsa «Contar» y toca cada burbuja que salga. Mide a 10, 30 y 50 cm. Después responde: al alejar la lámpara, ¿qué pasa con las burbujas?",
+                "pregunta": "Elige a qué distancia pones la lámpara y pulsa «Medir un minuto»: el contador anotará las burbujas. Mide a 10, 30 y 50 cm. Mirando tu gráfica, ¿por qué crees que cambia el número de burbujas?",
                 "opciones": [
                   {
-                    "id": "menos",
-                    "nombre": "Salen menos"
+                    "id": "luz",
+                    "nombre": "Cambia la luz que le llega"
                   },
                   {
-                    "id": "mas",
-                    "nombre": "Salen más",
-                    "frase": "Mira tu gráfica: ¿las barras suben o bajan hacia la derecha?"
+                    "id": "frio",
+                    "nombre": "El agua se enfría",
+                    "frase": "El agua del vaso es siempre la misma. Lo único que has cambiado es la lámpara."
                   },
                   {
-                    "id": "igual",
-                    "nombre": "Salen las mismas",
-                    "frase": "Compara los números que has anotado: no son iguales."
+                    "id": "cansada",
+                    "nombre": "La planta se cansa",
+                    "frase": "Vuelve a acercar la lámpara y mide otra vez: ¿está cansada?"
                   }
                 ],
-                "respuesta": "menos",
-                "pista": "En la gráfica, la distancia crece hacia la derecha.",
-                "bien": "¡Bien medido! Cuanta menos luz le llega, menos burbujas suelta la planta."
+                "respuesta": "luz",
+                "pista": "Piensa en qué has cambiado tú entre una medida y otra.",
+                "bien": "¡Bien pensado! Cuanto más cerca está la lámpara, más luz le llega, más alimento fabrica y más oxígeno suelta."
               },
               {
                 "id": "estimar",

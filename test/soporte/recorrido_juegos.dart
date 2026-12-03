@@ -396,28 +396,11 @@ Future<void> jugarNivel(
               await tocarClave(tester, 'maceta-$maceta');
             }
             await tocarClave(tester, 'luz-empezar');
-          case 'medir':
+          case 'crecer':
             for (var d = 0; d < reto.dias; d++) {
               await tocarClave(tester, 'dia-mas');
             }
-            for (final (maceta, sitio) in const [
-              ('a', 'ventana'),
-              ('b', 'armario'),
-            ]) {
-              for (var cm = 0; cm < reto.alturas[sitio]!; cm++) {
-                await tocarClave(tester, 'medida-$maceta-mas');
-              }
-              await tocarClave(tester, 'anotar-$maceta');
-            }
-          case 'color':
-            await tocarClave(
-              tester,
-              'color-a-${reto.respuestasColor['ventana']}',
-            );
-            await tocarClave(
-              tester,
-              'color-b-${reto.respuestasColor['armario']}',
-            );
+            await tocarClave(tester, 'luz-seguir');
           case 'camino':
             for (final MapEntry(:key, :value) in huecosDelTallo(
               reto.caja!,
@@ -429,9 +412,6 @@ Future<void> jugarNivel(
             for (final d in reto.medibles) {
               await tocarClave(tester, 'lampara-$d');
               await tocarClave(tester, 'contar');
-              for (var i = 0; i < reto.burbujas[d]!; i++) {
-                await tocarClave(tester, 'burbuja-$i');
-              }
             }
             await tocarClave(tester, 'opcion-${reto.respuesta}');
           case 'fotosintesis':

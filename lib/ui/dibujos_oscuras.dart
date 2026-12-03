@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/modelo/oscuras.dart';
 
 // Dibujos de «El laboratorio de la luz» (antes «La planta a oscuras»). La escena se pinta sobre un lienzo de
 // 100 × 75. El cuarto tiene la ventana a la izquierda y el armario a la
@@ -612,6 +613,25 @@ void _armario(Canvas canvas, Rect armario) {
   canvas.drawPath(puerta, _relleno(_madera));
 }
 
+/// El hueco del cuarto donde se pone una maceta en [sitio] (en el lienzo de
+/// 100 × 75).
+Rect huecoCuarto(String sitio) => switch (sitio) {
+  'ventana' => Rect.fromCenter(
+    center: const Offset(22, 37),
+    width: 24,
+    height: 22,
+  ),
+  _ => Rect.fromCenter(center: const Offset(79, 55), width: 24, height: 22),
+};
+
+void _discontinuo(Canvas canvas, Path path, Paint pintura) {
+  for (final medida in path.computeMetrics()) {
+    for (var d = 0.0; d < medida.length; d += 4) {
+      canvas.drawPath(medida.extractPath(d, d + 2.2), pintura);
+    }
+  }
+}
+
 /// Dónde se dibuja cada maceta del cuarto (en el lienzo de 100 × 75).
 Offset baseMacetaCuarto(
   String maceta,
@@ -635,10 +655,14 @@ class PintorCuarto extends CustomPainter {
     required this.sitios,
     this.seleccionada,
     this.regadas = const {},
+    this.oculta,
   });
 
   final Map<String, String?> sitios;
   final String? seleccionada;
+
+  /// La maceta que se está arrastrando: no se dibuja en su sitio.
+  final String? oculta;
 
   /// Las macetas que ya se han regado: se ve la tierra mojada y gotas.
   final Set<String> regadas;
@@ -653,13 +677,64 @@ class PintorCuarto extends CustomPainter {
     _ventana(canvas, const Rect.fromLTWH(5, 6, 34, 36));
     canvas.drawRect(const Rect.fromLTWH(2, 46, 40, 3), _relleno(_madera));
     _armario(canvas, const Rect.fromLTWH(62, 4, 34, 62));
+    // Los huecos donde se pone una maceta, si están libres.
+    for (final sitio in sitiosLuz) {
+      if (sitios.values.contains(sitio)) continue;
+      final hueco = RRect.fromRectAndRadius(
+        huecoCuarto(sitio),
+        const Radius.circular(5),
+      );
+      final activo = seleccionada != null || oculta != null;
+      canvas.drawRRect(
+        hueco,
+        _relleno(
+          sitio == 'armario'
+              ? Color(activo ? 0x55F59E0B : 0x33FFFFFF)
+              : Color(activo ? 0x55F59E0B : 0x66FFFFFF),
+        ),
+      );
+      _discontinuo(
+        canvas,
+        Path()..addRRect(hueco),
+        _trazo(
+          activo
+              ? const Color(0xFFF59E0B)
+              : sitio == 'armario'
+              ? const Color(0xCCFDE68A)
+              : const Color(0xFF8B5A2B),
+          .9,
+        ),
+      );
+      // Una maceta en sombra para que se vea qué va ahí.
+      final base = baseMacetaCuarto('a', sitio, const {});
+      canvas.drawPath(
+        Path()
+          ..moveTo(base.dx - 5, base.dy - 7)
+          ..lineTo(base.dx + 5, base.dy - 7)
+          ..lineTo(base.dx + 4, base.dy - 1)
+          ..lineTo(base.dx - 4, base.dy - 1)
+          ..close(),
+        _relleno(
+          sitio == 'armario'
+              ? const Color(0x55FDE68A)
+              : const Color(0x558B5A2B),
+        ),
+      );
+    }
     for (final m in sitios.keys) {
+      if (m == oculta) continue;
       final base = baseMacetaCuarto(m, sitios[m], sitios);
       if (m == seleccionada) {
-        canvas.drawCircle(
-          base.translate(0, -4),
-          11,
-          _trazo(const Color(0xFFF59E0B), 1.6),
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: base.translate(0, -7),
+              width: 15,
+              height: 19,
+            ),
+            const Radius.circular(4),
+          ),
+          _trazo(const Color(0xFFF59E0B), 1.4),
         );
       }
       pintarJudia(canvas, base, 5, escala: .8, etiqueta: m.toUpperCase());
@@ -680,33 +755,20 @@ class PintorCuarto extends CustomPainter {
   bool shouldRepaint(PintorCuarto old) =>
       old.sitios.toString() != sitios.toString() ||
       old.seleccionada != seleccionada ||
+      old.oculta != oculta ||
       old.regadas.length != regadas.length;
 }
 
 /// Las dos plantas en su sitio, con una regla en medio. [plantas] lleva, en
 /// orden, la etiqueta, el sitio, lo que mide en centímetros y su palidez.
 class PintorBanco extends CustomPainter {
-  const PintorBanco({
-    required this.plantas,
-    this.maximo = 16,
-    this.marcas = const [],
-  });
+  const PintorBanco({required this.plantas, this.maximo = 16});
 
   final List<(String, String, double, double)> plantas;
   final int maximo;
 
-  /// La marca de la regla de cada planta (en el mismo orden), en cm, y si
-  /// ya está anotada.
-  final List<(int, bool)> marcas;
-
-  static const abajo = 68.0;
-  static const porCm = 3.4;
-  static const _abajo = abajo;
-  static const _porCm = porCm;
-
-  /// Los centímetros que corresponden a la altura [y] de un lienzo de
-  /// [alto] píxeles.
-  static double cmEn(double y, double alto) => (abajo - y * 75 / alto) / porCm;
+  static const _abajo = 68.0;
+  static const _porCm = 3.4;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -801,32 +863,12 @@ class PintorBanco extends CustomPainter {
         etiqueta: etiqueta,
       );
     }
-    // Las marcas: una flecha a cada lado de la regla.
-    for (final (i, (cm, anotada)) in marcas.indexed) {
-      final y = _abajo - cm * _porCm;
-      final color = anotada ? const Color(0xFF16A34A) : const Color(0xFFF97316);
-      final izquierda = i == 0;
-      final borde = izquierda ? 46.0 : 54.0;
-      final punta = Path()
-        ..moveTo(borde, y)
-        ..lineTo(borde + (izquierda ? -4 : 4), y - 2.4)
-        ..lineTo(borde + (izquierda ? -4 : 4), y + 2.4)
-        ..close();
-      canvas.drawPath(punta, _relleno(color));
-      canvas.drawLine(
-        Offset(izquierda ? 14 : 54, y),
-        Offset(izquierda ? 46 : 86, y),
-        _trazo(color.withValues(alpha: .7), .6),
-      );
-    }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(PintorBanco old) =>
-      old.plantas.toString() != plantas.toString() ||
-      old.maximo != maximo ||
-      old.marcas.toString() != marcas.toString();
+      old.plantas.toString() != plantas.toString() || old.maximo != maximo;
 }
 
 /// Geometría de la caja laberinto dentro de un lienzo de [size].

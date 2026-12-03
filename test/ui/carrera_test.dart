@@ -52,9 +52,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('arrastrar coloca sin evaluar y un atasco no celebra nada', (
-    tester,
-  ) async {
+  testWidgets('arrastrar no evalúa; con atascos gana el rival', (tester) async {
     await abrir(tester, actividad);
     await tocar(tester, 'nivel-facil');
     final nivel = actividad.carrera!.niveles.first;
@@ -87,22 +85,44 @@ void main() {
     await arrastrar(andador.id, 'nada');
     expect(find.byKey(const Key('check-acierto')), findsNothing);
 
-    await tocar(tester, 'carrera-ya');
+    final ya = find.byKey(const Key('carrera-ya'));
+    await tester.ensureVisible(ya);
+    await tester.pumpAndSettle();
+    await tester.tap(ya);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    // Mientras corren no se dice nada del resultado.
     final tramo = nivel.tramos.firstWhere((t) => t.id == 'anda');
+    expect(find.text('${tramo.reto} ${nadador.como}'), findsNothing);
+    expect(find.byKey(const Key('carrera-podio')), findsNothing);
+    await tester.pumpAndSettle();
     expect(find.text('${tramo.reto} ${nadador.como}'), findsOneWidget);
+    expect(find.byKey(const Key('carrera-podio')), findsOneWidget);
     expect(find.byKey(const Key('check-acierto')), findsNothing);
     expect(find.byType(FinJuego), findsNothing);
 
-    // El que se atasca vuelve a la salida; se corrige y el relevo llega.
-    // Ocupar un tramo devuelve a la salida al que estaba allí.
+    // Los que se atascaron vuelven al banquillo; se corrige y se gana.
+    expect(
+      tester.getCenter(find.byKey(Key('corredor-${nadador.id}'))).dy,
+      greaterThan(tester.getCenter(find.byKey(const Key('tramo-anda'))).dy),
+    );
     await tocar(tester, 'corredor-${nadador.id}');
     await tocar(tester, 'tramo-nada');
     await tocar(tester, 'corredor-${andador.id}');
     await tocar(tester, 'tramo-anda');
-    await tester.ensureVisible(find.byKey(const Key('carrera-ya')));
+    expect(find.byKey(const Key('carrera-podio')), findsNothing);
+    await tester.ensureVisible(ya);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('carrera-ya')));
+    await tester.tap(ya);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.byKey(const Key('check-acierto')),
+      findsNothing,
+      reason: 'Se celebra al llegar a la meta',
+    );
+    // Llegan antes que el rival, que tarda más.
+    await tester.pump(const Duration(milliseconds: 2400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('check-acierto')), findsOneWidget);
     await tester.pumpAndSettle();

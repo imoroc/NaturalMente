@@ -83,7 +83,7 @@ void main() {
     expect(partida.seleccionado, isNull);
   });
 
-  test('el primer corredor fuera de su tramo se atasca y explica por qué', () {
+  test('quien no está en su tramo se atasca y el rival gana la carrera', () {
     final n = nivel('facil');
     final partida = PartidaCarrera(nivel: n);
     final ronda = partida.rondaActual!;
@@ -95,21 +95,47 @@ void main() {
     partida.colocar(nadador.id, 'anda');
 
     partida.salir();
-    final cielo = n.tramos.firstWhere((t) => t.id == 'anda');
+    expect(partida.ganada, isFalse);
+    expect(partida.tiempoEquipo, greaterThan(partida.tiempoRivalTotal));
+    expect(partida.parciales.map((p) => p.bien), [true, false, false]);
+    expect(partida.parciales.map((p) => p.inicio), [0, 1, 5]);
+    final prado = n.tramos.firstWhere((t) => t.id == 'anda');
     expect(partida.resultado!.acierto, isFalse);
-    expect(partida.resultado!.frase, '${cielo.reto} ${nadador.como}');
-    expect(partida.atascado, nadador.id);
-    expect(partida.llegada, 1);
-    // Solo vuelve a la salida el que se atasca.
+    expect(
+      partida.resultado!.frase,
+      '${prado.reto} ${nadador.como}',
+      reason: 'Natu explica el primer atasco',
+    );
+    // Vuelven al banquillo los que se atascaron; el que corrió bien, no.
+    expect(partida.fallados, {nadador.id, andador.id});
     expect(partida.tramoDe(nadador.id), isNull);
-    expect(partida.tramoDe(andador.id), 'nada');
+    expect(partida.tramoDe(andador.id), isNull);
+    expect(partida.tramoDe(volador.id), 'vuela');
     expect(partida.completa, isFalse);
 
     // A la segunda, la frase añade la pista.
     partida.colocar(nadador.id, 'anda');
+    expect(partida.fallados, {andador.id});
+    partida.colocar(andador.id, 'nada');
     partida.salir();
     expect(partida.resultado!.frase, endsWith(nadador.pista));
     expect(partida.resultado!.gesto, 'pista');
+  });
+
+  test('un relevo sin atascos gana y con uno solo ya pierde', () {
+    for (final n in carrera.niveles) {
+      final tramos = n.tramos.length;
+      expect(
+        tramos * tiempoEnSuTramo,
+        lessThan(tramos * tiempoRival),
+        reason: n.id,
+      );
+      expect(
+        (tramos - 1) * tiempoEnSuTramo + tiempoAtascado,
+        greaterThan(tramos * tiempoRival),
+        reason: n.id,
+      );
+    }
   });
 
   test('tres relevos completos terminan el nivel con la despedida', () {
@@ -119,6 +145,7 @@ void main() {
         colocarBien(partida);
         partida.salir();
         expect(partida.resultado!.acierto, isTrue);
+        expect(partida.ganada, isTrue);
         expect(partida.descubierto, isTrue);
         expect(partida.resultado!.frase, startsWith(ronda.bien));
         // Mientras se celebra no se puede mover a nadie.

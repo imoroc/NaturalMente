@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_digestion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -39,6 +40,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   int _ronda = 0;
   List<String> _destinos = const [];
   final Map<String, List<Opcion>> _opciones = {};
+  final Map<String, String> _elegidas = {};
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -72,6 +74,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _ronda += 1;
+      _elegidas.clear();
       _preguntaPresentada = null;
       _finalPresentada = false;
       _partida = PartidaViaje(viaje: _viaje, nivel: nivel);
@@ -675,7 +678,10 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                   pregunta: nivel.parada(pendiente).pregunta!,
                   clave: pendiente,
                   opciones: _opciones[pendiente],
-                  onResponder: (o) => _cambiar((p) => p.responder(o)),
+                  onResponder: (o) => _cambiar((p) {
+                    _elegidas[pendiente] = o;
+                    p.responder(o);
+                  }),
                 ),
               if (_finalPresentada)
                 ..._bloquePregunta(
@@ -683,7 +689,10 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                   pregunta: nivel.preguntaFinal!,
                   clave: 'final',
                   opciones: _opciones['final'],
-                  onResponder: (o) => _cambiar((p) => p.responderFinal(o)),
+                  onResponder: (o) => _cambiar((p) {
+                    _elegidas['final'] = o;
+                    p.responderFinal(o);
+                  }),
                 ),
             ],
           ),
@@ -918,31 +927,20 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   }) {
     return [
       const SizedBox(height: 16),
-      Texto(
-        etiqueta,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          letterSpacing: .6,
-          color: context.coloresNaturales.contenido(Color(0xFFB45309)),
-        ),
+      PreguntaTest(
+        key: ValueKey('pregunta-test-$clave-$_ronda'),
+        etiqueta: etiqueta,
+        enunciado: pregunta.enunciado,
+        claveEnunciado: Key('pregunta-$clave'),
+        opciones: [
+          for (final opcion in opciones ?? pregunta.opciones)
+            OpcionTest(id: opcion.id, texto: opcion.nombre),
+        ],
+        respuesta: pregunta.respuesta,
+        elegida: _elegidas[clave],
+        claveOpcion: (id) => Key('respuesta-$clave-$id'),
+        onResponder: onResponder,
       ),
-      const SizedBox(height: 4),
-      Texto(
-        pregunta.enunciado,
-        key: Key('pregunta-$clave'),
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const SizedBox(height: 8),
-      for (final opcion in opciones ?? pregunta.opciones) ...[
-        FilledButton.tonal(
-          key: Key('respuesta-$clave-${opcion.id}'),
-          style: EstilosJuego.respuesta,
-          onPressed: () => onResponder(opcion.id),
-          child: Texto(opcion.nombre),
-        ),
-        const SizedBox(height: 8),
-      ],
     ];
   }
 }

@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_nacimiento.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -42,6 +43,7 @@ class _NacimientoPageState extends State<NacimientoPage>
   List<String> _animalesBandeja = const [];
   final Map<String, List<Opcion>> _pasosBandeja = {};
   final Map<String, List<Opcion>> _opcionesPregunta = {};
+  final Map<String, String> _elegidas = {};
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -88,6 +90,7 @@ class _NacimientoPageState extends State<NacimientoPage>
       _opcionesPregunta
         ..clear()
         ..addAll(opciones);
+      _elegidas.clear();
       final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
       _guardando = false;
       _guardado = false;
@@ -229,7 +232,10 @@ class _NacimientoPageState extends State<NacimientoPage>
         !iniciarPasoEvaluado()) {
       return;
     }
-    setState(() => ciclos.responder(opcion));
+    setState(() {
+      _elegidas[ciclos.ciclo.id] = opcion;
+      ciclos.responder(opcion);
+    });
     final acierto = ciclos.resultado?.acierto ?? false;
     _registrarPasoPrecision(acierto);
     if (acierto && _completa) {
@@ -1019,31 +1025,21 @@ class _NacimientoPageState extends State<NacimientoPage>
             _burbuja(partida.resultado, ciclo.intro),
             if (_preguntaCicloVisible) ...[
               const SizedBox(height: 16),
-              Texto(
-                'Pregunta del ciclo',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: .6,
-                  color: context.coloresNaturales.contenido(Color(0xFFB45309)),
-                ),
+              PreguntaTest(
+                key: ValueKey('pregunta-test-${ciclo.id}-$_ronda'),
+                etiqueta: 'Pregunta del ciclo',
+                contexto: '✓ Ciclo ordenado',
+                enunciado: ciclo.pregunta.enunciado,
+                claveEnunciado: Key('pregunta-${ciclo.id}'),
+                opciones: [
+                  for (final opcion in opciones)
+                    OpcionTest(id: opcion.id, texto: opcion.nombre),
+                ],
+                respuesta: ciclo.pregunta.respuesta,
+                elegida: _elegidas[ciclo.id],
+                claveOpcion: (id) => Key('respuesta-${ciclo.id}-$id'),
+                onResponder: _responder,
               ),
-              const SizedBox(height: 4),
-              Texto(
-                ciclo.pregunta.enunciado,
-                key: Key('pregunta-${ciclo.id}'),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              for (final opcion in opciones) ...[
-                FilledButton.tonal(
-                  key: Key('respuesta-${ciclo.id}-${opcion.id}'),
-                  style: EstilosJuego.respuesta,
-                  onPressed: () => _responder(opcion.id),
-                  child: Texto(opcion.nombre),
-                ),
-                const SizedBox(height: 8),
-              ],
             ],
           ],
         ),

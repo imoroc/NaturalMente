@@ -13,6 +13,7 @@ import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
 import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
@@ -36,6 +37,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
   bool _guardando = false;
   bool _guardado = false;
   int _vuelta = 0;
+  final Map<String, String> _elegidas = {};
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -74,6 +76,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _vuelta++;
+      _elegidas.clear();
       _partida = switch (nivel.id) {
         'facil' => PartidaNecesidades(_ecosistema, nivel),
         'medio' => PartidaRed(_ecosistema, nivel),
@@ -1523,45 +1526,31 @@ class _EcosistemaPageState extends State<EcosistemaPage>
         },
       ),
       const SizedBox(height: 12),
-      if (prediccion != null) ...[
-        Texto(
-          _preguntaPrediccion(prediccion.ser),
-          key: ValueKey('pregunta-${suceso.id}-${prediccion.ser}'),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        // Los tres botones igual de altos aunque uno ocupe dos líneas.
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final tendencia in const ['sube', 'igual', 'baja']) ...[
-                Expanded(
-                  child: FilledButton.tonal(
-                    key: Key('tendencia-$tendencia'),
-                    style: EstilosJuego.respuesta,
-                    onPressed: () => _evaluar(
-                      (p) => (p as PartidaEquilibrio).predecir(tendencia),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(_iconoTendencia(tendencia), size: 28),
-                        Texto(
-                          _nombreTendencia(tendencia),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (tendencia != 'baja') const SizedBox(width: 8),
-              ],
-            ],
+      if (prediccion != null)
+        PreguntaTest(
+          key: ValueKey(
+            'pregunta-test-${suceso.id}-${prediccion.ser}-$_vuelta',
           ),
+          etiqueta: 'Predicción',
+          enunciado: _preguntaPrediccion(prediccion.ser),
+          claveEnunciado: ValueKey('pregunta-${suceso.id}-${prediccion.ser}'),
+          enFila: true,
+          opciones: [
+            for (final tendencia in const ['sube', 'igual', 'baja'])
+              OpcionTest(
+                id: tendencia,
+                texto: _nombreTendencia(tendencia),
+                icono: _iconoTendencia(tendencia),
+              ),
+          ],
+          respuesta: prediccion.respuesta,
+          elegida: _elegidas['${suceso.id}-${prediccion.ser}'],
+          claveOpcion: (tendencia) => Key('tendencia-$tendencia'),
+          onResponder: (tendencia) => _evaluar((p) {
+            _elegidas['${suceso.id}-${prediccion.ser}'] = tendencia;
+            (p as PartidaEquilibrio).predecir(tendencia);
+          }),
         ),
-      ],
       if (p.viendo) ...[
         const SizedBox(height: 4),
         AnimatedBuilder(

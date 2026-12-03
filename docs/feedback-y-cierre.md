@@ -25,6 +25,7 @@ Este comportamiento forma parte de cada juego, tanto existente como nuevo, en F�
 | `prepararSiguienteNivel(niveles, actual, nombre, empezar)` | Preparar el nombre y la acción del siguiente nivel a partir de los datos del juego. El último nivel devuelve `null`. |
 | [`DatosFinJuego` y `FinJuego`](../lib/ui/fin_juego.dart) | Compartir la presentación del resultado y las acciones; gestionar la espera y el reintento del guardado. |
 | [`ResumenPrecisionFinal`](../lib/ui/componentes_juego.dart) | Presentar las estadísticas de la partida terminada. |
+| [`PreguntaTest`](../lib/ui/pregunta_test.dart) | Mostrar toda pregunta tipo test con la misma tarjeta de letras A, B, C. La opción equivocada queda en naranja con ✗ y la correcta en verde con ✓. El juego le pasa la última opción aceptada en `elegida`; cada pregunta lleva su propia `key`. |
 | [`Idioma`](../lib/idiomas/idioma.dart) | Respetar los ajustes de sonido/vibración y traducir los textos. |
 
 Si el juego usa `JuegoPage`, la integración ya está en la pantalla compartida. Una pantalla de juego propia debe incorporar el mismo mixin y los mismos contratos. No copies el pintor ni crees una animación o un diálogo de final alternativos.

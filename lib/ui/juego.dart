@@ -17,6 +17,7 @@ import 'package:naturalmente/ui/dibujos_emociones.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'juego/clasificar.dart';

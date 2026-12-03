@@ -70,125 +70,21 @@ class _TarjetaPreguntaExtra extends StatelessWidget {
   final ValueChanged<String> onResponder;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(Colors.white),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: context.coloresNaturales.borde(const Color(0xFF38BDF8)),
-          width: 2.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: context.coloresNaturales.sombra(Color(0xFFBAE6FD)),
-            offset: Offset(0, 4),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.coloresNaturales.superficie(
-                      const Color(0xFFDCFCE7),
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Texto(
-                    etiquetaSuperior,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      color: context.coloresNaturales.contenido(
-                        Color(0xFF15803D),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Texto(
-                  subtituloDerecho,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF0284C7),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Texto(
-            pregunta.enunciado,
-            key: Key('pregunta-$prefijoKey'),
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 10),
-          for (final opcion in pregunta.opciones) ...[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: OutlinedButton(
-                key: Key('$prefijoKey-${opcion.id}'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  backgroundColor: context.coloresNaturales.superficie(
-                    elegida == opcion.id
-                        ? const Color(0xFFFFF7ED)
-                        : const Color(0xFFF8FAFC),
-                  ),
-                  side: BorderSide(
-                    color: context.coloresNaturales.borde(
-                      elegida == opcion.id
-                          ? const Color(0xFFFB923C)
-                          : const Color(0xFFCBD5E1),
-                    ),
-                    width: 2,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  alignment: Alignment.centerLeft,
-                ),
-                onPressed: () => onResponder(opcion.id),
-                child: Texto(
-                  opcion.nombre,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13.5,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF1E293B),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PreguntaTest(
+    key: ValueKey('pregunta-test-$prefijoKey'),
+    etiqueta: subtituloDerecho,
+    contexto: etiquetaSuperior,
+    enunciado: pregunta.enunciado,
+    claveEnunciado: Key('pregunta-$prefijoKey'),
+    opciones: [
+      for (final opcion in pregunta.opciones)
+        OpcionTest(id: opcion.id, texto: opcion.nombre),
+    ],
+    respuesta: pregunta.respuesta,
+    elegida: elegida,
+    claveOpcion: (id) => Key('$prefijoKey-$id'),
+    onResponder: onResponder,
+  );
 }
 
 class _Lugar extends StatelessWidget {

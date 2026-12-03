@@ -40,14 +40,20 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
   Map<String, Future<bool> Function()> _fallosPaso = {};
   bool _reintentandoPaso = false;
   Set<String> _cromosPartida = {};
+  Set<String> _cromosConcedidos = {};
 
   Future<bool> Function() _observarCromos(Future<bool> Function() guardar) {
     final alcance = Alcance.maybeOf(context);
     if (alcance == null) return guardar;
     final ids = alcance.catalogo.fichas.map((ficha) => ficha.id).toList();
     final descubiertos = _cromosPartida;
-    return () =>
-        alcance.progreso.observarCromosDePartida(ids, descubiertos, guardar);
+    final concedidos = _cromosConcedidos;
+    return () => alcance.progreso.observarCromosDePartida(
+      ids,
+      concedidos,
+      descubiertos,
+      guardar,
+    );
   }
 
   /// Se aplica una vez fuera de los callbacks de persistencia.
@@ -410,6 +416,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
       _reintentandoPaso = false;
       _numeroPaso = 0;
       _cromosPartida = {};
+      _cromosConcedidos = {};
     }
     _version++;
     _victoriaEnCurso = false;
@@ -436,11 +443,16 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     var ultimosDatos = construirFinJuego()!;
     final reducido = MediaQuery.disableAnimationsOf(context);
     final catalogo = Alcance.maybeOf(context)?.catalogo;
-    final ids = _cromosPartida;
-    List<Ficha> cromos() => [
-      if (catalogo != null)
+    final nuevos = _cromosPartida;
+    final concedidos = _cromosConcedidos;
+    List<CromoDelSobre> cromos() => [
+      if (catalogo != null) ...[
         for (final ficha in catalogo.fichas)
-          if (ids.contains(ficha.id)) ficha,
+          if (concedidos.contains(ficha.id) && !nuevos.contains(ficha.id))
+            (ficha: ficha, nueva: false),
+        for (final ficha in catalogo.fichas)
+          if (nuevos.contains(ficha.id)) (ficha: ficha, nueva: true),
+      ],
     ];
     final accion = await showGeneralDialog<AccionFinJuego>(
       context: context,
@@ -452,7 +464,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         // haya empezado otro nivel como respuesta a una de las acciones.
         datos: () => ultimosDatos = construirFinJuego() ?? ultimosDatos,
         guardado: _guardadoFinal ?? Future.value(true),
-        cromosNuevos: cromos,
+        cromosDelSobre: cromos,
         onGuardarDeNuevo: () => registrarGuardadoFinal(_guardarDeNuevo!),
       ),
       transitionBuilder: (_, animacion, _, child) => FadeTransition(

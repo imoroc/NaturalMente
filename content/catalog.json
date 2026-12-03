@@ -27,6 +27,7 @@
         { "etiqueta": "Hábitat", "valor": "Desierto" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada uno a su hogar",
@@ -41,6 +42,7 @@
         { "etiqueta": "Hábitat", "valor": "Mar" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada uno a su hogar",
@@ -55,6 +57,7 @@
         { "etiqueta": "Hábitat", "valor": "Costas polares" }
       ],
       "zona": "reserva",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada uno a su hogar",
@@ -69,6 +72,7 @@
         { "etiqueta": "Hábitat", "valor": "Bosque" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada uno a su hogar",
@@ -83,6 +87,7 @@
         { "etiqueta": "Hábitat", "valor": "Charca" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Cada uno a su hogar",
@@ -97,6 +102,7 @@
         { "etiqueta": "Hábitat", "valor": "Selva" }
       ],
       "zona": "reserva",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Cada uno a su hogar",
@@ -111,7 +117,7 @@
         { "etiqueta": "Hábitat", "valor": "Mar" }
       ],
       "zona": "reserva",
-      "acabado": "nacar",
+      "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Cada uno a su hogar",
@@ -126,6 +132,7 @@
         { "etiqueta": "Ejemplo", "valor": "Pollito" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Huevo o barriga?",
@@ -140,6 +147,7 @@
         { "etiqueta": "Lugar", "valor": "Agua dulce" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Huevo o barriga?",
@@ -154,6 +162,7 @@
         { "etiqueta": "Proceso", "valor": "Metamorfosis" }
       ],
       "zona": "reserva",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Huevo o barriga?",
@@ -168,6 +177,7 @@
         { "etiqueta": "Proceso", "valor": "Germinación" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Laboratorio de germinación",
@@ -182,6 +192,7 @@
         { "etiqueta": "Función", "valor": "Guardar humedad" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Laboratorio de germinación",
@@ -196,7 +207,7 @@
         { "etiqueta": "Lugar", "valor": "Hojas" }
       ],
       "zona": "invernadero",
-      "acabado": "nacar",
+      "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Laboratorio de germinación",
@@ -211,6 +222,7 @@
         { "etiqueta": "Función", "valor": "Absorber agua" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Herbario desmontable",
@@ -225,6 +237,7 @@
         { "etiqueta": "Función", "valor": "Transportar savia" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Herbario desmontable",
@@ -239,6 +252,7 @@
         { "etiqueta": "Función", "valor": "Fabricar alimento" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Herbario desmontable",
@@ -253,6 +267,7 @@
         { "etiqueta": "Proceso", "valor": "Reproducción" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Herbario desmontable",
@@ -267,6 +282,7 @@
         { "etiqueta": "Función", "valor": "Proteger semillas" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Herbario desmontable",
@@ -281,6 +297,7 @@
         { "etiqueta": "Hábitat", "valor": "Bosque" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Árbol, arbusto o hierba",
@@ -295,6 +312,7 @@
         { "etiqueta": "Hábitat", "valor": "Matorral" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Árbol, arbusto o hierba",
@@ -309,6 +327,7 @@
         { "etiqueta": "Lugar", "valor": "Campos de cultivo" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Árbol, arbusto o hierba",
@@ -323,6 +342,7 @@
         { "etiqueta": "Función", "valor": "Bombear sangre" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada pieza en su sitio",
@@ -337,6 +357,7 @@
         { "etiqueta": "Lugar", "valor": "Cabeza" }
       ],
       "zona": "cuerpo",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada pieza en su sitio",
@@ -351,6 +372,7 @@
         { "etiqueta": "Función", "valor": "Mezclar alimentos" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada pieza en su sitio",
@@ -365,6 +387,7 @@
         { "etiqueta": "Lugar", "valor": "Pecho" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada pieza en su sitio",
@@ -379,6 +402,7 @@
         { "etiqueta": "Función", "valor": "Sostén y movimiento" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Cada pieza en su sitio",
@@ -393,7 +417,7 @@
         { "etiqueta": "Función", "valor": "Absorber nutrientes" }
       ],
       "zona": "cuerpo",
-      "acabado": "nacar",
+      "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Cada pieza en su sitio",
@@ -408,6 +432,7 @@
         { "etiqueta": "Función", "valor": "Masticar" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "El viaje de la comida",
@@ -422,6 +447,7 @@
         { "etiqueta": "Ejemplo", "valor": "Estómago" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "El viaje de la comida",
@@ -436,6 +462,7 @@
         { "etiqueta": "Ejemplo", "valor": "Proteínas" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "El viaje de la comida",
@@ -450,6 +477,7 @@
         { "etiqueta": "Ejemplo", "valor": "Vista" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Los cinco sentidos",
@@ -464,6 +492,7 @@
         { "etiqueta": "Ejemplo", "valor": "Olor a quemado" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Los cinco sentidos",
@@ -478,6 +507,7 @@
         { "etiqueta": "Tipo", "valor": "Respuesta automática" }
       ],
       "zona": "cuerpo",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Los cinco sentidos",
@@ -492,6 +522,7 @@
         { "etiqueta": "Lugar", "valor": "Útero" }
       ],
       "zona": "cuerpo",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Así empieza una vida",
@@ -506,6 +537,7 @@
         { "etiqueta": "Ejemplo", "valor": "Infancia" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Así empieza una vida",
@@ -520,6 +552,7 @@
         { "etiqueta": "Ejemplo", "valor": "Célula animal" }
       ],
       "zona": "cuerpo",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Así empieza una vida",
@@ -534,6 +567,7 @@
         { "etiqueta": "Ejemplo", "valor": "Bosque" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-6º",
       "juego": "Monta el ecosistema",
@@ -547,6 +581,7 @@
         { "etiqueta": "Acción", "valor": "Lavarse las manos" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Me cuida o no?",
@@ -560,6 +595,7 @@
         { "etiqueta": "Acción", "valor": "Dormir bien" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Me cuida o no?",
@@ -573,6 +609,7 @@
         { "etiqueta": "Acción", "valor": "Proteger el oído" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Me cuida o no?",
@@ -586,6 +623,7 @@
         { "etiqueta": "Ejemplo", "valor": "Fruta y yogur" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Un plato que cuida",
@@ -600,6 +638,7 @@
         { "etiqueta": "Ejemplo", "valor": "Verduras y frutas" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Un plato que cuida",
@@ -614,6 +653,7 @@
         { "etiqueta": "Ejemplo", "valor": "Azúcar" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Un plato que cuida",
@@ -628,6 +668,7 @@
         { "etiqueta": "Ejemplo", "valor": "Herbívoro" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Picos, dientes y huellas",
@@ -642,6 +683,7 @@
         { "etiqueta": "Ejemplo", "valor": "Pico en gancho" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Picos, dientes y huellas",
@@ -656,6 +698,7 @@
         { "etiqueta": "Ejemplo", "valor": "Huella de pato" }
       ],
       "zona": "reserva",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Picos, dientes y huellas",
@@ -670,6 +713,7 @@
         { "etiqueta": "Ejemplo", "valor": "Columna vertebral" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Huesos o caparazón?",
@@ -684,6 +728,7 @@
         { "etiqueta": "Ejemplo", "valor": "Anfibios" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Huesos o caparazón?",
@@ -698,6 +743,7 @@
         { "etiqueta": "Ejemplo", "valor": "Cangrejo" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Huesos o caparazón?",
@@ -712,6 +758,7 @@
         { "etiqueta": "Ejemplo", "valor": "Planta" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Vivo o no vivo?",
@@ -726,6 +773,7 @@
         { "etiqueta": "Ejemplo", "valor": "Alimentarse" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Vivo o no vivo?",
@@ -740,6 +788,7 @@
         { "etiqueta": "Ejemplo", "valor": "Hongos" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Vivo o no vivo?",
@@ -754,6 +803,7 @@
         { "etiqueta": "Función", "valor": "Producir polen" }
       ],
       "zona": "invernadero",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Polen y semillas viajeras",
@@ -768,6 +818,7 @@
         { "etiqueta": "Ejemplo", "valor": "Viento" }
       ],
       "zona": "invernadero",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Polen y semillas viajeras",
@@ -782,6 +833,7 @@
         { "etiqueta": "Ejemplo", "valor": "Esporas" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Polen y semillas viajeras",
@@ -796,6 +848,7 @@
         { "etiqueta": "Ejemplo", "valor": "Hoja caduca" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Los árboles y las estaciones",
@@ -810,6 +863,7 @@
         { "etiqueta": "Ejemplo", "valor": "Borde dentado" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Los árboles y las estaciones",
@@ -824,6 +878,7 @@
         { "etiqueta": "Ejemplo", "valor": "Encinar" }
       ],
       "zona": "invernadero",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Los árboles y las estaciones",
@@ -838,6 +893,7 @@
         { "etiqueta": "Ejemplo", "valor": "Raíz comestible" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Del huerto a la mesa",
@@ -852,6 +908,7 @@
         { "etiqueta": "Ejemplo", "valor": "Espárrago" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Del huerto a la mesa",
@@ -866,6 +923,7 @@
         { "etiqueta": "Ejemplo", "valor": "Patata" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Del huerto a la mesa",
@@ -880,6 +938,7 @@
         { "etiqueta": "Ejemplo", "valor": "Fibra" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Qué parte cuido?",
@@ -894,6 +953,7 @@
         { "etiqueta": "Acción", "valor": "Llenar los pulmones" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Qué parte cuido?",
@@ -908,6 +968,7 @@
         { "etiqueta": "Ejemplo", "valor": "Correr" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Qué parte cuido?",
@@ -922,6 +983,7 @@
         { "etiqueta": "Parte", "valor": "Branquias" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Cómo respira?",
@@ -936,6 +998,7 @@
         { "etiqueta": "Parte", "valor": "Piel húmeda" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Cómo respira?",
@@ -950,6 +1013,7 @@
         { "etiqueta": "Ejemplo", "valor": "Pulmones y piel" }
       ],
       "zona": "reserva",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Cómo respira?",
@@ -964,6 +1028,7 @@
         { "etiqueta": "Función", "valor": "Llevar agua" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "El viaje de la savia",
@@ -978,6 +1043,7 @@
         { "etiqueta": "Lugar", "valor": "Hojas" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "El viaje de la savia",
@@ -992,6 +1058,7 @@
         { "etiqueta": "Función", "valor": "Llevar alimento" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "El viaje de la savia",
@@ -1006,6 +1073,7 @@
         { "etiqueta": "Función", "valor": "Transportar sangre" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cada órgano, su trabajo",
@@ -1020,6 +1088,7 @@
         { "etiqueta": "Función", "valor": "Tomar oxígeno" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Cada órgano, su trabajo",
@@ -1034,6 +1103,7 @@
         { "etiqueta": "Función", "valor": "Transmitir señales" }
       ],
       "zona": "cuerpo",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Cada órgano, su trabajo",
@@ -1047,6 +1117,7 @@
         { "etiqueta": "Acción", "valor": "Reducir residuos" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Cuida la reserva",
@@ -1061,6 +1132,7 @@
         { "etiqueta": "Lugar", "valor": "Contenedor verde" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Cuida la reserva",
@@ -1075,6 +1147,7 @@
         { "etiqueta": "Acción", "valor": "Proteger hábitats" }
       ],
       "zona": "reserva",
+      "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Cuida la reserva",
@@ -1088,6 +1161,7 @@
         { "etiqueta": "Ejemplo", "valor": "Alegría" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Cómo me siento?",
@@ -1101,6 +1175,7 @@
         { "etiqueta": "Acción", "valor": "Contar cómo me siento" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Cómo me siento?",
@@ -1114,6 +1189,7 @@
         { "etiqueta": "Acción", "valor": "Escuchar y ayudar" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Cómo me siento?",
@@ -1128,6 +1204,7 @@
         { "etiqueta": "Ejemplo", "valor": "Extremidades" }
       ],
       "zona": "cuerpo",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Explora el cuerpo",
@@ -1142,6 +1219,7 @@
         { "etiqueta": "Función", "valor": "Proteger órganos" }
       ],
       "zona": "cuerpo",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Explora el cuerpo",
@@ -1156,6 +1234,7 @@
         { "etiqueta": "Ejemplo", "valor": "Membrana" }
       ],
       "zona": "cuerpo",
+      "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Explora el cuerpo",
@@ -1170,6 +1249,7 @@
         { "etiqueta": "Función", "valor": "Absorber agua" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Memoria de las plantas",
@@ -1184,6 +1264,7 @@
         { "etiqueta": "Ejemplo", "valor": "Abeja" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Memoria de las plantas",
@@ -1198,6 +1279,7 @@
         { "etiqueta": "Función", "valor": "Producir polen" }
       ],
       "zona": "invernadero",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Memoria de las plantas",
@@ -1212,6 +1294,7 @@
         { "etiqueta": "Ejemplo", "valor": "Brote" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "La película de la planta",
@@ -1226,6 +1309,7 @@
         { "etiqueta": "Ejemplo", "valor": "Floración" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "La película de la planta",
@@ -1240,6 +1324,7 @@
         { "etiqueta": "Ejemplo", "valor": "Dispersión" }
       ],
       "zona": "invernadero",
+      "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "La película de la planta",
@@ -1253,6 +1338,7 @@
         { "etiqueta": "Función", "valor": "Crecer con luz" }
       ],
       "zona": "invernadero",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "La planta a oscuras",
@@ -1267,6 +1353,7 @@
         { "etiqueta": "Función", "valor": "Buscar la luz" }
       ],
       "zona": "invernadero",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "La planta a oscuras",
@@ -1281,6 +1368,7 @@
         { "etiqueta": "Ejemplo", "valor": "Azúcar" }
       ],
       "zona": "invernadero",
+      "acabado": "legendaria",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "La planta a oscuras",
@@ -1295,6 +1383,7 @@
         { "etiqueta": "Ejemplo", "valor": "Plumas" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "¿Quién soy?",
@@ -1309,6 +1398,7 @@
         { "etiqueta": "Ejemplo", "valor": "Buscar alimento" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Quién soy?",
@@ -1323,6 +1413,7 @@
         { "etiqueta": "Ejemplo", "valor": "Caracol" }
       ],
       "zona": "reserva",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "¿Quién soy?",
@@ -1337,6 +1428,7 @@
         { "etiqueta": "Ejemplo", "valor": "Volar" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Carrera de relevos",
@@ -1351,6 +1443,7 @@
         { "etiqueta": "Ejemplo", "valor": "Trepar" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Carrera de relevos",
@@ -1365,6 +1458,7 @@
         { "etiqueta": "Ejemplo", "valor": "Aletas" }
       ],
       "zona": "reserva",
+      "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Carrera de relevos",

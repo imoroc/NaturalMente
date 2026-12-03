@@ -1,4 +1,12 @@
-enum AcabadoCromo { laton, nacar }
+enum AcabadoCromo {
+  comun('Común'),
+  especial('Especial'),
+  epica('Épica'),
+  legendaria('Legendaria');
+
+  const AcabadoCromo(this.nombre);
+  final String nombre;
+}
 
 enum EtiquetaDatoCromo {
   grupo('Grupo'),
@@ -43,7 +51,7 @@ class Ficha {
     required this.frase,
     required this.curiosidad,
     this.juego = '',
-    this.acabado = AcabadoCromo.laton,
+    this.acabado = AcabadoCromo.especial,
     this.arteCromo = false,
     this.resumenCromo = const [],
   });
@@ -73,8 +81,10 @@ class Ficha {
       curiosidad: mapa['curiosidad'] as String,
       juego: (mapa['juego'] as String?) ?? '',
       acabado: switch (mapa['acabado']) {
-        null || 'laton' => AcabadoCromo.laton,
-        'nacar' => AcabadoCromo.nacar,
+        null || 'laton' || 'especial' => AcabadoCromo.especial,
+        'comun' => AcabadoCromo.comun,
+        'epica' => AcabadoCromo.epica,
+        'nacar' || 'legendaria' => AcabadoCromo.legendaria,
         final valor => throw FormatException(
           'Acabado de cromo inválido',
           valor,
@@ -87,3 +97,6 @@ class Ficha {
     );
   }
 }
+
+/// Carta presentada en el cierre de una partida.
+typedef CromoDelSobre = ({Ficha ficha, bool nueva});

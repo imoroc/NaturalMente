@@ -174,7 +174,7 @@ void main() {
       await tester.tap(conseguida);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
-      expect(find.text('Latón'), findsOneWidget);
+      expect(find.text('Común'), findsOneWidget);
       expect(find.text('Arrastra para inclinar'), findsOneWidget);
       expect(find.text('¡Nuevo cromo!'), findsNothing);
       await tester.tap(find.byKey(const Key('sobre-este-cromo')));
@@ -232,7 +232,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('cromo-pulpo')));
       await tester.pumpAndSettle();
-      expect(find.text('Nácar especial'), findsOneWidget);
+      expect(find.text('Legendaria'), findsOneWidget);
       expect(find.text('Molusco'), findsOneWidget);
       expect(find.text('Mar'), findsOneWidget);
 
@@ -270,7 +270,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(carta, findsNothing);
       expect(find.text('Arrastra para inclinar'), findsNothing);
-      expect(find.text('Nácar especial'), findsOneWidget);
+      expect(find.text('Legendaria'), findsOneWidget);
       expect(find.text('Pulpo'), findsOneWidget);
       expect(find.text('La reserva'), findsOneWidget);
       expect(find.text('Grupo · Molusco'), findsOneWidget);

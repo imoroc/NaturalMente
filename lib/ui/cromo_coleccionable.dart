@@ -10,11 +10,6 @@ import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-String nombreAcabadoCromo(AcabadoCromo acabado) => switch (acabado) {
-  AcabadoCromo.laton => 'Latón',
-  AcabadoCromo.nacar => 'Nácar especial',
-};
-
 String _textoDato(
   BuildContext context,
   DatoCromo dato, {
@@ -31,8 +26,8 @@ class RotuloExteriorCromo extends StatelessWidget {
     super.key,
   });
 
-  static bool necesario(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(16) > 24;
+  static bool necesario(BuildContext context, {required double anchoPapel}) =>
+      anchoPapel < 145 || MediaQuery.textScalerOf(context).scale(16) > 24;
 
   final String titulo;
   final String? mundo;
@@ -72,6 +67,11 @@ class RotuloExteriorCromo extends StatelessWidget {
   );
 }
 
+double _margenMarco(double ancho) => ancho * .061;
+double _anchoPapel(double ancho) => ancho - 2 * _margenMarco(ancho);
+double _rellenoCromo(double ancho) => math.max(9, ancho * .064);
+double _altoIlustracion(double anchoInterior) => math.min(235, anchoInterior);
+
 /// Carta de tamaño completo. La celebración usa la misma cara en reposo.
 class CromoColeccionable extends StatefulWidget {
   const CromoColeccionable({
@@ -79,6 +79,9 @@ class CromoColeccionable extends StatefulWidget {
     required this.conseguida,
     this.mundo,
     this.inclinable = false,
+    this.nueva = false,
+    this.barrido,
+    this.etiquetaPosicion,
     super.key,
   });
 
@@ -86,6 +89,26 @@ class CromoColeccionable extends StatefulWidget {
   final bool conseguida;
   final String? mundo;
   final bool inclinable;
+  final bool nueva;
+  final Animation<double>? barrido;
+  final String? etiquetaPosicion;
+
+  static bool necesitaRotuloExterior(BuildContext context, double ancho) =>
+      RotuloExteriorCromo.necesario(context, anchoPapel: _anchoPapel(ancho));
+
+  static Future<void> precargar(
+    BuildContext context,
+    Ficha ficha,
+    double ancho,
+  ) {
+    final anchoPapel = _anchoPapel(ancho);
+    final anchoInterior = anchoPapel - 2 * _rellenoCromo(anchoPapel);
+    return IlustracionCromo.precargar(
+      context,
+      ficha,
+      _altoIlustracion(anchoInterior),
+    );
+  }
 
   @override
   State<CromoColeccionable> createState() => _CromoColeccionableState();
@@ -195,26 +218,30 @@ class _CromoColeccionableState extends State<CromoColeccionable>
     final contenido = _MarcoCromo(
       acabado: acabado,
       reflejo: _posicion,
+      barrido: MediaQuery.disableAnimationsOf(context) ? null : widget.barrido,
       child: RepaintBoundary(
         child: _ContenidoCromo(
           ficha: ficha,
           conseguida: conseguida,
           mundo: widget.mundo,
+          nueva: widget.nueva,
         ),
       ),
     );
     final etiqueta = [
       context.tr(ficha.titulo),
       if (conseguida && widget.mundo != null) context.tr(widget.mundo!),
-      context.tr(
-        acabado == null ? 'Por descubrir' : nombreAcabadoCromo(acabado),
-      ),
+      context.tr(acabado?.nombre ?? 'Por descubrir'),
+      if (widget.nueva) context.tr('¡Nueva!'),
+      if (widget.etiquetaPosicion case final String posicion)
+        context.tr(posicion),
       if (conseguida)
         for (final dato in ficha.resumenCromo) _textoDato(context, dato),
     ].join(', ');
 
     return Semantics(
       label: etiqueta,
+      liveRegion: widget.etiquetaPosicion != null,
       image: true,
       child: AspectRatio(
         aspectRatio: 5 / 7,
@@ -278,54 +305,56 @@ class _CromoColeccionableState extends State<CromoColeccionable>
 
 /// Las capas del material se pueden usar sin ilustración ni rótulo.
 class _MarcoCromo extends StatelessWidget {
-  const _MarcoCromo({required this.acabado, required this.reflejo, this.child});
+  const _MarcoCromo({
+    required this.acabado,
+    required this.reflejo,
+    this.barrido,
+    this.child,
+  });
 
   final AcabadoCromo? acabado;
   final ValueListenable<Offset> reflejo;
+  final Animation<double>? barrido;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final (metal, canto, papel, ribete) = switch (acabado) {
-      AcabadoCromo.laton => (
-        const [
-          Color(0xFFFFF4C7),
-          Color(0xFFA76B27),
-          Color(0xFFF7D87F),
-          Color(0xFFFFF1BC),
-          Color(0xFFB0813B),
-          Color(0xFFEFB955),
-        ],
+    final (canto, papel, ribete) = switch (acabado) {
+      AcabadoCromo.comun => (
+        const Color(0xFF79694E),
+        const Color(0xFFF3E8D0),
+        const Color(0xFFAA9878),
+      ),
+      AcabadoCromo.especial => (
         const Color(0xFF745020),
         const Color(0xFFFFF1CB),
         const Color(0xFFB68B49),
       ),
-      AcabadoCromo.nacar => (
-        const [
-          Color(0xFFFFF7DA),
-          Color(0xFF9BBDBB),
-          Color(0xFFF5BFDA),
-          Color(0xFFFFFDF2),
-          Color(0xFFA3E4D4),
-          Color(0xFFB7AFD7),
-        ],
-        const Color(0xFF6C7976),
+      AcabadoCromo.epica => (
+        const Color(0xFF522E71),
+        const Color(0xFFF1E2FA),
+        const Color(0xFF9669BA),
+      ),
+      AcabadoCromo.legendaria => (
+        const Color(0xFF627F80),
         const Color(0xFFF7F1E2),
         const Color(0xFF9B988C),
       ),
       null => (
-        const [Color(0xFFE8E6DB), Color(0xFFB4B2A6), Color(0xFFD7D8CE)],
         const Color(0xFF777A70),
         const Color(0xFFEDEDE4),
         const Color(0xFFA8AB9B),
       ),
     };
+    final metal =
+        acabado?.marco ??
+        const [Color(0xFFE8E6DB), Color(0xFFB4B2A6), Color(0xFFD7D8CE)];
     return LayoutBuilder(
       builder: (context, medidas) {
         final ancho = medidas.maxWidth;
         final grosor = ancho * .013;
         final cara = BorderRadius.circular(ancho * .066);
-        final margen = ancho * .061;
+        final margen = _margenMarco(ancho);
         return Stack(
           fit: StackFit.expand,
           clipBehavior: Clip.none,
@@ -358,10 +387,17 @@ class _MarcoCromo extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFF8F2E2)),
               ),
             ),
-            if (acabado != null)
+            if (acabado case final AcabadoCromo tipo
+                when tipo != AcabadoCromo.comun)
               RepaintBoundary(
                 child: CustomPaint(
-                  painter: _ReflejoMarco(reflejo, margen, cara.topLeft),
+                  painter: _ReflejoMarco(
+                    reflejo,
+                    margen,
+                    cara.topLeft,
+                    tipo,
+                    barrido,
+                  ),
                 ),
               ),
             Padding(
@@ -390,12 +426,19 @@ class _MarcoCromo extends StatelessWidget {
 }
 
 class _ReflejoMarco extends CustomPainter {
-  _ReflejoMarco(this.reflejo, this.margen, this.radio)
-    : super(repaint: reflejo);
+  _ReflejoMarco(
+    this.reflejo,
+    this.margen,
+    this.radio,
+    this.acabado,
+    this.barrido,
+  ) : super(repaint: Listenable.merge([reflejo, barrido]));
 
   final ValueListenable<Offset> reflejo;
   final double margen;
   final Radius radio;
+  final AcabadoCromo acabado;
+  final Animation<double>? barrido;
 
   // Repetir la veta en un shader evita dibujar y recortar líneas por separado.
   static final _veta = Paint()
@@ -427,18 +470,47 @@ class _ReflejoMarco extends CustomPainter {
       ..shader = RadialGradient(
         center: centro,
         radius: .74,
-        colors: const [Color(0xE8FFFFFF), Color(0x12FFFFFF), Color(0x00FFFFFF)],
+        colors: [
+          acabado.luz.withValues(alpha: .82),
+          const Color(0x12FFFFFF),
+          const Color(0x00FFFFFF),
+        ],
         stops: const [0, .71, 1],
       ).createShader(rect);
     canvas.drawPath(marco, luz);
     canvas.drawPath(marco, _veta);
+    final fase = barrido?.value ?? 1;
+    if (fase <= 0 || fase >= 1) return;
+    final intensidad = math.sin(math.pi * fase);
+    final eje = -2.4 + 4.8 * fase;
+    final colores = acabado == AcabadoCromo.legendaria
+        ? const [
+            Color(0xFF82FFF0),
+            Color(0xFFFFD1F3),
+            Color(0xFFFDF6C8),
+            Color(0xFFC5AAFF),
+          ]
+        : [acabado.luz, const Color(0xFFFFFBFF), acabado.luz];
+    final brillo = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment(eje - .65, -.55),
+        end: Alignment(eje + .65, .55),
+        colors: [
+          const Color(0x00000000),
+          for (final color in colores) color.withValues(alpha: intensidad),
+          const Color(0x00000000),
+        ],
+      ).createShader(rect);
+    canvas.drawPath(marco, brillo);
   }
 
   @override
   bool shouldRepaint(covariant _ReflejoMarco anterior) =>
       anterior.reflejo != reflejo ||
       anterior.margen != margen ||
-      anterior.radio != radio;
+      anterior.radio != radio ||
+      anterior.acabado != acabado ||
+      anterior.barrido != barrido;
 }
 
 class _ContenidoCromo extends StatelessWidget {
@@ -446,16 +518,18 @@ class _ContenidoCromo extends StatelessWidget {
     required this.ficha,
     required this.conseguida,
     required this.mundo,
+    required this.nueva,
   });
 
   final Ficha ficha;
   final bool conseguida;
   final String? mundo;
+  final bool nueva;
 
   @override
   Widget build(BuildContext context) {
     const tinta = Color(0xFF1D3528);
-    final rotuloInterior = !RotuloExteriorCromo.necesario(context);
+
     final acento = conseguida
         ? switch (ficha.zona) {
             'invernadero' => const Color(0xFF6F9251),
@@ -465,7 +539,11 @@ class _ContenidoCromo extends StatelessWidget {
         : const Color(0xFF92968A);
     return LayoutBuilder(
       builder: (context, medidas) {
-        final relleno = math.max(9.0, medidas.maxWidth * .064);
+        final rotuloInterior = !RotuloExteriorCromo.necesario(
+          context,
+          anchoPapel: medidas.maxWidth,
+        );
+        final relleno = _rellenoCromo(medidas.maxWidth);
         final anchoInterior = medidas.maxWidth - 2 * relleno;
         return CustomPaint(
           painter: _GrabadoDeCampo(acento, conContornos: conseguida),
@@ -539,6 +617,14 @@ class _ContenidoCromo extends StatelessWidget {
                       ),
                     ).estilo,
                   ),
+                  if (nueva)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 3),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: EtiquetaCromoNuevo(),
+                      ),
+                    ),
                 ],
                 Expanded(
                   child: Padding(
@@ -548,7 +634,7 @@ class _ContenidoCromo extends StatelessWidget {
                       child: conseguida
                           ? IlustracionCromo(
                               ficha,
-                              alto: math.min(235, anchoInterior),
+                              alto: _altoIlustracion(anchoInterior),
                             )
                           : const Padding(
                               padding: EdgeInsets.all(52),

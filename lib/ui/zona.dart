@@ -70,11 +70,15 @@ class _ZonaPageState extends State<ZonaPage> {
   ];
   static const _duracionCambio = Duration(milliseconds: 180);
   bool _explorar = false;
+  bool _haCambiadoPestana = false;
 
   void _seleccionar(bool explorar) {
     if (_explorar == explorar) return;
     context.sonidoToque();
-    setState(() => _explorar = explorar);
+    setState(() {
+      _explorar = explorar;
+      _haCambiadoPestana = true;
+    });
   }
 
   List<Actividad> _ordenar(List<Actividad> actividades) {
@@ -93,6 +97,7 @@ class _ZonaPageState extends State<ZonaPage> {
     final colores = context.coloresNaturales;
     final reducido = MediaQuery.disableAnimationsOf(context);
     final duracion = reducido ? Duration.zero : _duracionCambio;
+    final animarContenido = _haCambiadoPestana && !reducido;
     final actividades = _ordenar(alcance.catalogo.actividadesDe(zona.id));
     final fichas = alcance.catalogo.fichasDe(zona.id);
 
@@ -136,8 +141,8 @@ class _ZonaPageState extends State<ZonaPage> {
                     Expanded(
                       child: TweenAnimationBuilder<double>(
                         key: ValueKey(_explorar),
-                        tween: Tween(begin: reducido ? 1 : 0, end: 1),
-                        duration: duracion,
+                        tween: Tween(begin: animarContenido ? 0 : 1, end: 1),
+                        duration: animarContenido ? duracion : Duration.zero,
                         curve: Curves.easeOutCubic,
                         builder: (context, avance, child) => Opacity(
                           opacity: avance,

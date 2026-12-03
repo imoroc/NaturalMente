@@ -1363,25 +1363,42 @@ class Progreso extends ChangeNotifier {
 
   static final _claveCromosDePartida = Object();
 
-  /// Observa únicamente las escrituras de la partida que llamó al guardado.
+  /// Reúne las concesiones de esta partida, incluso si la ficha ya existía.
   Future<bool> observarCromosDePartida(
     List<String> ids,
+    Set<String> concedidos,
     Set<String> nuevos,
     Future<bool> Function() guardar,
   ) => runZoned(
     guardar,
-    zoneValues: {_claveCromosDePartida: (this, ids, nuevos)},
+    zoneValues: {
+      _claveCromosDePartida: (
+        progreso: this,
+        ids: ids,
+        concedidos: concedidos,
+        nuevos: nuevos,
+      ),
+    },
   );
 
   Future<void> _marcar(String id) async {
-    if (_hechos.contains(id)) return;
     final registro = Zone.current[_claveCromosDePartida];
     final cromos =
-        registro is (Progreso, List<String>, Set<String>) &&
-            identical(registro.$1, this)
+        registro
+                is ({
+                  Progreso progreso,
+                  List<String> ids,
+                  Set<String> concedidos,
+                  Set<String> nuevos,
+                }) &&
+            identical(registro.progreso, this)
         ? registro
         : null;
-    final pendientes = cromos?.$2
+    if (cromos != null && id.startsWith('ficha/')) {
+      cromos.concedidos.add(id.substring('ficha/'.length));
+    }
+    if (_hechos.contains(id)) return;
+    final pendientes = cromos?.ids
         .where((id) => !fichaDesbloqueada(id))
         .toList();
     _hechos.add(id);
@@ -1393,7 +1410,7 @@ class Progreso extends ChangeNotifier {
       _hechos.remove(id);
       rethrow;
     }
-    if (nuevos != null) cromos!.$3.addAll(nuevos);
+    if (nuevos != null) cromos!.nuevos.addAll(nuevos);
     notifyListeners();
   }
 

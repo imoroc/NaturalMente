@@ -593,9 +593,11 @@ class _NacimientoPageState extends State<NacimientoPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('nacimiento-cambiar-nivel'),
+          onCambiarNivel: _guardando ? null : _salirAlSelector,
         ),
         const SizedBox(height: 8),
         if (_clasificar != null)
@@ -626,22 +628,6 @@ class _NacimientoPageState extends State<NacimientoPage>
             child: const Texto('Otra vez'),
           ),
         ],
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: const Key('nacimiento-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando ? null : _salirAlSelector,
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando
-              ? null
-              : () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-          child: const Texto('Volver a la reserva'),
-        ),
       ],
     );
   }

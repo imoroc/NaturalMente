@@ -484,9 +484,11 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('eco-cambiar-nivel'),
+          onCambiarNivel: _guardando ? null : _cambiarNivel,
         ),
         const SizedBox(height: 8),
         ProgresoPaso(
@@ -515,17 +517,6 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           PartidaEquilibrio() => _equilibrio(p, ancho),
           _ => const <Widget>[],
         },
-        const SizedBox(height: 16),
-        OutlinedButton(
-          key: const Key('eco-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando ? null : _cambiarNivel,
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.of(context).pop(),
-          child: const Texto('Volver a La reserva'),
-        ),
       ],
     );
   }

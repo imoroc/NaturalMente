@@ -57,7 +57,6 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
 
   Widget construirJuego(BuildContext context, double ancho);
 
-  String get volverA;
   String? get explicacionFinal => null;
 
   bool _guardando = false;
@@ -251,9 +250,11 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: Key('${actividad.id}-cambiar-nivel'),
+          onCambiarNivel: _guardando ? null : _cambiarNivel,
         ),
         const SizedBox(height: 12),
         construirJuego(context, ancho.clamp(0, 780).toDouble()),
@@ -267,17 +268,6 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
             label: const Texto('Ver curiosidad'),
           ),
         ],
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: Key('${actividad.id}-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando ? null : _cambiarNivel,
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.of(context).pop(),
-          child: Texto(volverA),
-        ),
       ],
     );
   }

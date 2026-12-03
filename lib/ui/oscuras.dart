@@ -572,9 +572,16 @@ class _OscurasPageState extends State<OscurasPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('oscuras-cambiar-nivel'),
+          onCambiarNivel: _guardando
+              ? null
+              : () {
+                  ocultarAcierto();
+                  setState(() => _partida = null);
+                },
         ),
         const SizedBox(height: 8),
         ProgresoPaso(
@@ -640,22 +647,6 @@ class _OscurasPageState extends State<OscurasPage>
             label: const Texto('Ver curiosidad'),
           ),
         ],
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: const Key('oscuras-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando
-              ? null
-              : () {
-                  ocultarAcierto();
-                  setState(() => _partida = null);
-                },
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.of(context).pop(),
-          child: const Texto('Volver a El invernadero'),
-        ),
       ],
     );
   }

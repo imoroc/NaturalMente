@@ -11,7 +11,6 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/reglas/digestion.dart';
-import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
@@ -611,36 +610,6 @@ void main() {
           expect(tester.takeException(), isNull);
         },
       );
-
-      testWidgets('germinación confirma una etapa antes de pedir otro riego', (
-        tester,
-      ) async {
-        final actividad = catalogo.actividades.firstWhere(
-          (a) => a.id == 'germinacion',
-        );
-        await abrir(tester, JuegoPage(actividad: actividad), brillo);
-        await _tocar(tester, 'nivel-medio');
-        for (final control in actividad.nivelesLugar[1].controles) {
-          await _tocar(
-            tester,
-            'control-${control.id}-${respuestaOptimaControl(control.id)}',
-          );
-        }
-        final avanzar = find.byKey(const Key('avanzar'));
-        await tester.tap(avanzar);
-        await tester.tap(avanzar);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.byKey(const Key('check-acierto')), findsOneWidget);
-        expect(progreso.comboActual, 1);
-        expect(progreso.semillas, 1);
-        await tester.pumpAndSettle();
-        // La semilla ya bebió; no se evalúa otro día hasta que se riegue.
-        await _tocar(tester, 'avanzar');
-        expect(progreso.semillas, 1);
-        expect(find.byKey(const Key('check-acierto')), findsNothing);
-        expect(find.byType(FinJuego), findsNothing);
-      });
 
       testWidgets(
         'orden conserva la historia antes de abrir la pregunta final',

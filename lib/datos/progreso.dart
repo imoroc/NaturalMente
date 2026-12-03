@@ -307,6 +307,7 @@ class Progreso extends ChangeNotifier {
     'linterna': ['facil', 'medio', 'dificil'],
     'pelicula': ['facil', 'medio', 'dificil'],
     'oscuras': ['facil', 'medio', 'dificil'],
+    'germinacion': ['facil', 'medio', 'dificil'],
   };
 
   static List<String> fichasDeNivel(String actividadId, String nivelId) {
@@ -721,6 +722,9 @@ class Progreso extends ChangeNotifier {
     'oscuras' => [
       for (final n in actividad.oscuras?.niveles ?? const []) n.id,
     ],
+    'germinacion' => [
+      for (final n in actividad.germinacion?.niveles ?? const []) n.id,
+    ],
     'memoria' => [for (final n in actividad.memoria?.niveles ?? const []) n.id],
     'adivinanza' => [
       for (final n in actividad.adivinanza?.niveles ?? const []) n.id,
@@ -790,6 +794,7 @@ class Progreso extends ChangeNotifier {
       'linterna',
       'pelicula',
       'oscuras',
+      'germinacion',
       'memoria',
       'adivinanza',
       'vivo',
@@ -826,6 +831,7 @@ class Progreso extends ChangeNotifier {
       'linterna',
       'pelicula',
       'oscuras',
+      'germinacion',
       'memoria',
       'adivinanza',
       'vivo',

@@ -96,118 +96,6 @@ void main() {
     expect(primera.acierto, isFalse);
   });
 
-  test('la judía progresa día a día por varios caminos (tierra, algodón, arena y oscuridad)', () {
-    final juego = catalogo.actividades.firstWhere((a) => a.id == 'germinacion');
-    expect(
-      resolverControles(actividad: juego, valores: {'agua': 'mucha', 'luz': 'justa', 'suelo': 'huerto'}).estado,
-      'ahogada',
-    );
-    expect(
-      resolverControles(actividad: juego, valores: {'agua': 'justa', 'luz': 'poca', 'suelo': 'huerto'}).estado,
-      'palida',
-    );
-    final brote = resolverControles(
-      actividad: juego,
-      valores: {'agua': 'justa', 'luz': 'justa', 'suelo': 'huerto'},
-    );
-    expect(brote.acierto, isTrue);
-    expect(brote.estado, 'brote');
-
-    final broteAlgodon = resolverControles(
-      actividad: juego,
-      valores: {'agua': 'justa', 'luz': 'justa', 'suelo': 'algodon'},
-    );
-    expect(broteAlgodon.acierto, isTrue);
-    expect(broteAlgodon.estado, 'broteAlgodon');
-
-    final facil = juego.nivelesLugar[0];
-    final medio = juego.nivelesLugar[1];
-    final dificil = juego.nivelesLugar[2];
-    expect(facil.controles.length, 3);
-    expect(medio.controles.length, 3);
-    expect(dificil.controles.length, 4);
-    expect(dificil.controles.last.id, 'temperatura');
-
-    // En arena: en Día 1 saca la raíz (pasa a etapa 2), pero en Día 3 se queda en etapa 2 (sedienta)
-    final arenaDia1 = resolverPasoGerminacion(
-      actividad: juego,
-      nivel: medio,
-      etapaActual: 1,
-      valores: {'agua': 'justa', 'luz': 'justa', 'suelo': 'arena'},
-    );
-    expect(arenaDia1.avanzaEtapa, isTrue);
-    expect(arenaDia1.etapaAlcanzada, 2);
-
-    final arenaDia3 = resolverPasoGerminacion(
-      actividad: juego,
-      nivel: medio,
-      etapaActual: 2,
-      valores: {'agua': 'justa', 'luz': 'justa', 'suelo': 'arena'},
-    );
-    expect(arenaDia3.avanzaEtapa, isFalse);
-    expect(arenaDia3.etapaAlcanzada, 2);
-    expect(arenaDia3.estado, 'sedienta');
-
-    // En algodón húmedo con sol: avanza Día 1 -> Día 3 -> Día 5 -> Día 7 (broteAlgodon)
-    final algodonDia7 = resolverPasoGerminacion(
-      actividad: juego,
-      nivel: facil,
-      etapaActual: 3,
-      valores: {'agua': 'justa', 'luz': 'justa', 'suelo': 'algodon'},
-    );
-    expect(algodonDia7.etapaAlcanzada, 4);
-    expect(algodonDia7.experimentoCompletado, isTrue);
-    expect(algodonDia7.estado, 'broteAlgodon');
-
-    expect(
-      resolverControles(
-        actividad: juego,
-        nivel: dificil,
-        valores: {'agua': 'justa', 'luz': 'justa', 'suelo': 'huerto'},
-      ).estado,
-      'falta',
-    );
-    expect(
-      resolverControles(
-        actividad: juego,
-        nivel: dificil,
-        valores: {
-          'agua': 'justa',
-          'luz': 'justa',
-          'suelo': 'huerto',
-          'temperatura': 'fria',
-        },
-      ).estado,
-      'helada',
-    );
-    expect(
-      resolverControles(
-        actividad: juego,
-        nivel: dificil,
-        valores: {
-          'agua': 'justa',
-          'luz': 'excesiva',
-          'suelo': 'huerto',
-          'temperatura': 'templada',
-        },
-      ).estado,
-      'achicharrada',
-    );
-    expect(
-      resolverControles(
-        actividad: juego,
-        nivel: dificil,
-        valores: {
-          'agua': 'justa',
-          'luz': 'justa',
-          'suelo': 'huerto',
-          'temperatura': 'templada',
-        },
-      ).acierto,
-      isTrue,
-    );
-  });
-
   test('la vida no suelta el orden si faltan pasos', () {
     final vida = catalogo.actividades.firstWhere((a) => a.id == 'vida');
     final aMedias = resolverOrden(actividad: vida, orden: const ['nace']);
@@ -264,6 +152,11 @@ void main() {
       } else if (actividad.tipo == 'oscuras') {
         expect(
           actividad.oscuras!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
+      } else if (actividad.tipo == 'germinacion') {
+        expect(
+          actividad.germinacion!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
       } else if (actividad.tipo == 'carrera') {
@@ -400,16 +293,16 @@ void main() {
 
     final piezas = catalogo.actividades.firstWhere((a) => a.id == 'piezas');
 
-    await progreso.marcarNivelLugar(germinacion, 'facil');
+    await progreso.marcarNivelJuego(germinacion, 'facil');
     expect(progreso.fichaDesbloqueada('semilla'), isTrue);
     expect(progreso.fichaDesbloqueada('huerto'), isFalse);
     expect(progreso.fichaDesbloqueada('fotosintesis'), isFalse);
 
-    await progreso.marcarNivelLugar(germinacion, 'medio');
+    await progreso.marcarNivelJuego(germinacion, 'medio');
     expect(progreso.fichaDesbloqueada('huerto'), isTrue);
     expect(progreso.fichaDesbloqueada('fotosintesis'), isFalse);
 
-    await progreso.marcarNivelLugar(germinacion, 'dificil');
+    await progreso.marcarNivelJuego(germinacion, 'dificil');
     expect(progreso.fichaDesbloqueada('fotosintesis'), isTrue);
 
     await progreso.marcarNivelLugar(piezas, 'facil');

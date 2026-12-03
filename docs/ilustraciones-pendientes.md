@@ -157,6 +157,19 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`. Para cambiarlo 
 | `judia-ventana` | Una judía en su maceta sobre un alféizar, en tres versiones: doblada hacia el cristal, doblada hacia dentro y recta; y otra pálida que se va poniendo verde. |
 | `fabrica-hoja` | Una hoja grande vista de frente con cinco huecos marcados alrededor: sol arriba, raíces abajo por el tallo, poros en el envés, el resto de la planta y el aire. |
 
-## 11. Portadas de juegos recientes (4)
+## 11. Laboratorio de germinación
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_germinacion.dart`. Para cambiarlo por ilustraciones:
+
+| id | Qué dibujar |
+| --- | --- |
+| `judia-seca`, `judia-hinchada` | Una judía roja vista de lado: seca, pequeña y arrugada; hinchada, más grande y lisa. |
+| `judia-pelada` | La misma judía sin piel, color crema, con la raya donde se separan las dos mitades. Mejor en capas: la piel por trozos para quitarla poco a poco. |
+| `judia-abierta` | Las dos mitades (cotiledones) vistas por dentro, separadas en un plato. La plantita (embrión) pegada al borde de una mitad, pequeña pero reconocible: raicita y dos hojitas. La piel quitada a un lado. |
+| `sitios-remojo` | Tres viñetas cuadradas: un vaso de agua, una ventana con sol y alféizar, y el interior de una nevera con baldas. Sin la judía, que se pinta encima. |
+| `botes` | Un bote de cristal en cinco versiones: algodón seco, algodón mojado, lleno de agua con la judía en el fondo, dentro de una nevera (frío) y dentro de un armario oscuro. Con y sin brote: verde con sol y pálido y largo a oscuras. |
+| `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, sin semilla ni regla. Además, por separado, una judía, una pipa de girasol y una semilla de rábano a la misma escala, y un brote con gancho. |
+
+## 12. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

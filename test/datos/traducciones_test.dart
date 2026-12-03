@@ -58,6 +58,8 @@ void main() {
       'montaje',
       'meta',
       'acabado',
+      'factor',
+      'semilla',
       'escena',
       'hora',
       'momento',

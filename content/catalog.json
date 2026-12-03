@@ -3474,380 +3474,363 @@
     {
       "id": "germinacion",
       "zona": "invernadero",
-      "tipo": "controles",
+      "tipo": "germinacion",
       "titulo": "Laboratorio de germinación",
       "curso": "1º-6º, según el nivel",
       "medalla": true,
       "quien": "Natu dice",
-      "intro": "Prepara el bote de cultivo y cuida tu semilla día a día eligiendo la base, el riego y la luz de la ventana.",
-      "sujeto": "Semilla de judía",
-      "boton": "Avanzar al siguiente día",
-      "controles": [
-        {
-          "id": "suelo",
-          "nombre": "Base de la maceta",
-          "opciones": [
-            {
-              "id": "piedras",
-              "nombre": "Piedras"
-            },
-            {
-              "id": "arena",
-              "nombre": "Arena"
-            },
-            {
-              "id": "algodon",
-              "nombre": "Algodón"
-            },
-            {
-              "id": "huerto",
-              "nombre": "Tierra"
-            }
-          ]
-        },
-        {
-          "id": "agua",
-          "nombre": "Riego",
-          "opciones": [
-            {
-              "id": "poca",
-              "nombre": "Sin regar"
-            },
-            {
-              "id": "justa",
-              "nombre": "Riego suave"
-            },
-            {
-              "id": "mucha",
-              "nombre": "Mucha agua"
-            }
-          ]
-        },
-        {
-          "id": "luz",
-          "nombre": "Ventana del invernadero",
-          "opciones": [
-            {
-              "id": "poca",
-              "nombre": "Cortina cerrada"
-            },
-            {
-              "id": "justa",
-              "nombre": "Sol de ventana"
-            },
-            {
-              "id": "mucha",
-              "nombre": "Sol abrasador"
-            }
-          ]
-        }
-      ],
-      "frases": {
-        "falta": "Elige primero qué poner en la maceta y cuánta agua echar antes de pasar al siguiente día.",
-        "ahogada": "Hay demasiada agua en el bote y la semilla se queda sin aire para respirar. Elige un riego suave.",
-        "seca": "La maceta está seca y sin agua la planta no puede crecer hoy. ¡Elige un riego suave!",
-        "sinAgarre": "Entre las piedras duras el agua se escapa al fondo y la semilla no tiene una base húmeda donde sujetarse.",
-        "sedienta": "En la arena la semilla logró hincharse y sacar la raíz, pero el agua se escurre tan rápido que el tallo no puede subir.",
-        "helada": "A 4 °C hace tanto frío como dentro de una nevera y la planta detiene su crecimiento.",
-        "achicharrada": "Con un sol o calor tan fuerte el agua se evapora enseguida y la planta se marchita.",
-        "palida": "¡Llegó al Día 7! Creció alta usando el agua y las reservas de la semilla, pero sin sol salió amarilla. ¡Abre la cortina para que sus hojas se vuelvan verdes!",
-        "broteAlgodon": "¡Germinó muy bien en algodón húmedo! Con agua y sol ya tiene raíz, tallo y hojas verdes, lista para pasarla pronto a tierra.",
-        "brote": "¡Crecimiento completo! En tierra de jardín, con riego suave en cada etapa y sol en la ventana, tu planta ha crecido sana y fuerte."
-      },
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Siembra tu semilla en algodón o en tierra de jardín y cuídala día a día con agua y luz del sol.",
-          "intro": "Elige dónde pones la semilla, cuánta agua le echas y si le llega el sol. Mira qué le pasa cada día.",
-          "curiosidad": "Dentro de cada semilla hay una plantita diminuta dormida con una reserva de alimento para sus primeros días.",
-          "controles": [
-            {
-              "id": "suelo",
-              "nombre": "Base de la maceta",
-              "opciones": [
-                {
-                  "id": "piedras",
-                  "nombre": "Piedras"
-                },
-                {
-                  "id": "algodon",
-                  "nombre": "Algodón"
-                },
-                {
-                  "id": "huerto",
-                  "nombre": "Tierra"
-                }
-              ]
-            },
-            {
-              "id": "agua",
-              "nombre": "Riego",
-              "opciones": [
-                {
-                  "id": "poca",
-                  "nombre": "Sin regar"
-                },
-                {
-                  "id": "justa",
-                  "nombre": "Riego suave"
-                },
-                {
-                  "id": "mucha",
-                  "nombre": "Mucha agua"
-                }
-              ]
-            },
-            {
-              "id": "luz",
-              "nombre": "Ventana",
-              "opciones": [
-                {
-                  "id": "poca",
-                  "nombre": "Cortina cerrada"
-                },
-                {
-                  "id": "justa",
-                  "nombre": "Sol de ventana"
-                }
-              ]
-            }
-          ],
-          "frases": {
-            "falta": "Elige primero qué poner en la maceta y cuánta agua echar antes de pasar de día.",
-            "seca": "Hoy la maceta está seca y la planta tiene sed. ¡Elige «Riego suave» para que siga creciendo!",
-            "ahogada": "Si llenas el bote con demasiada agua, la semilla se queda sin aire. Elige «Riego suave».",
-            "sinAgarre": "Entre las piedras duras el agua se cae al fondo. Prueba con algodón o con tierra de jardín.",
-            "palida": "¡Ha crecido hasta el Día 7! Como tenía agua creció alta, pero con la cortina cerrada sus hojas salieron amarillas. ¡Elige «Sol de ventana» para que se pongan verdes!",
-            "broteAlgodon": "¡Genial! En algodón húmedo y con el sol de la ventana tu semilla ha sacado raíz, tallo y hojas verdes.",
-            "brote": "¡Bravo! En tierra de jardín, regándola en cada etapa y con el sol de la ventana, tu planta ha crecido fuerte y muy verde."
-          }
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Compara cómo retienen el agua las piedras, la arena, el algodón y la tierra de jardín en cada etapa.",
-          "intro": "Observa qué ocurre en el Día 1, Día 3, Día 5 y Día 7. Cada día puedes cambiar el agua y la luz.",
-          "curiosidad": "En arena húmeda una semilla puede hincharse el primer día, pero cuando sale la raíz el agua se escapa rápido y le faltan nutrientes.",
-          "controles": [
-            {
-              "id": "suelo",
-              "nombre": "Base de la maceta",
-              "opciones": [
-                {
-                  "id": "piedras",
-                  "nombre": "Piedras"
-                },
-                {
-                  "id": "arena",
-                  "nombre": "Arena"
-                },
-                {
-                  "id": "algodon",
-                  "nombre": "Algodón"
-                },
-                {
-                  "id": "huerto",
-                  "nombre": "Tierra"
-                }
-              ]
-            },
-            {
-              "id": "agua",
-              "nombre": "Riego",
-              "opciones": [
-                {
-                  "id": "poca",
-                  "nombre": "Sin regar"
-                },
-                {
-                  "id": "justa",
-                  "nombre": "Riego suave"
-                },
-                {
-                  "id": "mucha",
-                  "nombre": "Mucha agua"
-                }
-              ]
-            },
-            {
-              "id": "luz",
-              "nombre": "Ventana",
-              "opciones": [
-                {
-                  "id": "poca",
-                  "nombre": "Cortina cerrada"
-                },
-                {
-                  "id": "justa",
-                  "nombre": "Sol de ventana"
-                },
-                {
-                  "id": "excesiva",
-                  "nombre": "Sol abrasador"
-                }
-              ]
-            }
-          ],
-          "frases": {
-            "falta": "Elige la base de la maceta, el riego y la luz de la ventana antes de avanzar de día.",
-            "ahogada": "Con demasiada agua se inundan los huecos de la tierra y la raíz no tiene aire para respirar. Elige «Riego suave».",
-            "seca": "La planta ha bebido el agua de la etapa anterior y hoy tiene sed. ¡Dale un «Riego suave» para que siga creciendo!",
-            "sinAgarre": "Entre las piedras el agua se escurre al instante y la semilla no puede empezar a germinar.",
-            "sedienta": "En la arena llegó a salir la primera raíz en el Día 3, pero la arena deja escapar el agua y el tallo no puede subir. Cambia a tierra de jardín o algodón.",
-            "achicharrada": "El sol abrasador calienta demasiado el bote y seca el brote. Elige «Sol de ventana».",
-            "palida": "¡Llegó al Día 7! Con agua y las reservas de la semilla el tallo creció largo a oscuras, pero sus hojas son amarillas porque necesitan la luz del sol.",
-            "broteAlgodon": "¡Muy bien! El algodón guardó la humedad en todas las etapas hasta abrir las hojas verdes. Para hacerse más grande, pronto necesitará tierra de jardín.",
-            "brote": "¡Estupendo! En tierra de jardín, con riego suave y sol de ventana, tu planta ha completado las 4 etapas llena de energía."
+      "intro": "Elige un nivel. Investiga qué hay dentro de una semilla, qué necesita para despertar y cómo sube su brote hasta la luz.",
+      "germinacion": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Despierta una judía, quítale la piel, ábrela y busca la plantita que lleva dormida dentro.",
+            "intro": "Una semilla parece una piedrecita, pero dentro guarda un secreto. Vamos a abrirla como en un laboratorio.",
+            "curiosidad": "Hay semillas que esperan dormidas cientos de años. En 2005 germinó una semilla de palmera de hace unos 2000 años.",
+            "despedida": "¡Investigación terminada! Dentro de cada semilla hay una plantita dormida y la comida para sus primeros días.",
+            "retos": [
+              {
+                "id": "remojar",
+                "tipo": "remojar",
+                "pregunta": "Esta judía seca es tan dura que no se puede abrir. Llévala al sitio donde pasará la noche para que se ablande.",
+                "opciones": [
+                  {
+                    "id": "agua",
+                    "nombre": "Vaso de agua"
+                  },
+                  {
+                    "id": "sol",
+                    "nombre": "Ventana al sol",
+                    "frase": "Ha pasado la noche al sol y sigue igual de dura y pequeña. El calor no la ablanda."
+                  },
+                  {
+                    "id": "nevera",
+                    "nombre": "Nevera",
+                    "frase": "Ha pasado la noche en la nevera y sigue igual de dura. El frío no la ablanda."
+                  }
+                ],
+                "respuesta": "agua",
+                "pista": "Piensa en qué le falta a una semilla seca.",
+                "bien": "¡Mira cómo se ha hinchado! Ha bebido agua toda la noche y ahora está blanda: la semilla se está despertando."
+              },
+              {
+                "id": "pelar",
+                "tipo": "pelar",
+                "pregunta": "Frota la judía con el dedo para quitarle la piel.",
+                "pista": "Frota varias veces encima de la judía.",
+                "bien": "¡Fuera la piel! Es la cubierta de la semilla: la protege mientras duerme."
+              },
+              {
+                "id": "abrir",
+                "tipo": "abrir",
+                "pregunta": "Ahora ábrela: arrastra una mitad hacia un lado para separarla de la otra.",
+                "pista": "Arrastra la mitad de la derecha hacia fuera.",
+                "bien": "¡Se ha abierto en dos mitades! Ahora mira bien por dentro."
+              },
+              {
+                "id": "buscar",
+                "tipo": "buscar",
+                "pregunta": "Dentro hay una plantita diminuta, dormida. Encuéntrala y tócala.",
+                "opciones": [
+                  {
+                    "id": "embrion",
+                    "nombre": "Plantita"
+                  },
+                  {
+                    "id": "cotiledon",
+                    "nombre": "Mitad gorda",
+                    "frase": "Esta es una de las dos mitades gordas. La plantita es mucho más pequeña: busca en el borde."
+                  },
+                  {
+                    "id": "piel",
+                    "nombre": "Piel",
+                    "frase": "Esa es la piel que le has quitado. La plantita está dentro de la semilla."
+                  }
+                ],
+                "respuesta": "embrion",
+                "pista": "Es muy pequeña y tiene forma de plantita con dos hojitas, pegada al borde de una mitad.",
+                "bien": "¡La encontraste! Es el embrión: ya tiene una raicita y dos hojitas, esperando a crecer."
+              },
+              {
+                "id": "despensa",
+                "tipo": "pregunta",
+                "escena": "abierta",
+                "pregunta": "La plantita es diminuta y las dos mitades son enormes. ¿Para qué crees que le sirven?",
+                "opciones": [
+                  {
+                    "id": "comida",
+                    "nombre": "Son su comida"
+                  },
+                  {
+                    "id": "raices",
+                    "nombre": "Son sus raíces",
+                    "frase": "Las raíces todavía no han salido: la raicita está en la plantita. Piensa en qué necesita para crecer."
+                  },
+                  {
+                    "id": "abrigo",
+                    "nombre": "Son su abrigo",
+                    "frase": "El abrigo era la piel que le quitaste. Las mitades están dentro y son blanditas."
+                  }
+                ],
+                "respuesta": "comida",
+                "pista": "Bajo tierra la plantita todavía no puede conseguir comida por sí misma.",
+                "bien": "¡Eso es! Son su despensa: la plantita se las va comiendo para crecer hasta que saca sus hojas."
+              },
+              {
+                "id": "sin-plantita",
+                "tipo": "pregunta",
+                "escena": "mitad",
+                "pregunta": "Si plantamos solo una mitad gorda, sin la plantita, y la regamos cada día, ¿qué pasará?",
+                "opciones": [
+                  {
+                    "id": "nada",
+                    "nombre": "No nacerá nada"
+                  },
+                  {
+                    "id": "planta",
+                    "nombre": "Nacerá una planta",
+                    "frase": "La mitad gorda es solo comida. ¿Quién iba a crecer, si falta la plantita?"
+                  },
+                  {
+                    "id": "dos",
+                    "nombre": "Nacerán dos plantas",
+                    "frase": "Para que nazca una planta hace falta una plantita, y aquí no hay ninguna."
+                  }
+                ],
+                "respuesta": "nada",
+                "pista": "Piensa en qué parte de la semilla es la que crece.",
+                "bien": "¡Muy bien pensado! Sin la plantita no hay nada que crezca: la comida sola no se convierte en planta."
+              }
+            ]
           },
-          "preguntaFinal": {
-            "enunciado": "¿Por qué una semilla puede germinar en algodón húmedo los primeros días, pero más adelante necesita tierra de jardín?",
-            "opciones": [
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "Cinco botes con judías: mira en cuáles germinan y descubre, comparándolos de dos en dos, qué necesita una semilla.",
+            "intro": "Hemos puesto judías en cinco botes distintos. Vamos a ver en cuáles germinan y por qué.",
+            "curiosidad": "Las semillas de algunos pinos solo se abren después de un incendio: así nacen cuando el bosque vuelve a tener sitio y luz.",
+            "despedida": "¡Experimento terminado! Para germinar, una semilla necesita agua, aire y una temperatura templada. No le hacen falta ni la luz ni la tierra.",
+            "botes": [
+              {
+                "id": "seco",
+                "nombre": "Algodón seco",
+                "agua": false,
+                "aire": true,
+                "calor": true,
+                "luz": true
+              },
+              {
+                "id": "mojado",
+                "nombre": "Algodón mojado",
+                "agua": true,
+                "aire": true,
+                "calor": true,
+                "luz": true
+              },
+              {
+                "id": "hundida",
+                "nombre": "Sumergida",
+                "agua": true,
+                "aire": false,
+                "calor": true,
+                "luz": true
+              },
+              {
+                "id": "nevera",
+                "nombre": "En la nevera",
+                "agua": true,
+                "aire": true,
+                "calor": false,
+                "luz": false
+              },
+              {
+                "id": "armario",
+                "nombre": "En el armario",
+                "agua": true,
+                "aire": true,
+                "calor": true,
+                "luz": false
+              }
+            ],
+            "retos": [
+              {
+                "id": "esperar",
+                "tipo": "esperar",
+                "pregunta": "Mira bien cada bote. Después pulsa «Pasan cinco días» y observa qué pasa en cada uno.",
+                "pista": "Pulsa el botón para que pasen los días.",
+                "bien": "Solo han germinado dos. ¿Por qué en unos sí y en otros no? Vamos a averiguarlo comparando botes."
+              },
+              {
+                "id": "agua",
+                "tipo": "pareja",
+                "factor": "agua",
+                "pregunta": "¿Necesita agua una semilla para germinar? Toca los dos botes que lo demuestran.",
+                "mal": "Entre esos dos botes cambia otra cosa, no solo el agua.",
+                "pista": "Busca dos botes que sean iguales en todo menos en eso.",
+                "bien": "¡Bien comparado! Solo cambiaba el agua, y sin agua no germinó: necesita agua."
+              },
+              {
+                "id": "aire",
+                "tipo": "pareja",
+                "factor": "aire",
+                "pregunta": "Una judía tiene agua de sobra y no ha germinado. ¿Qué le falta? Toca los dos botes que lo demuestran.",
+                "mal": "Esos dos botes no se diferencian solo en el aire.",
+                "pista": "Busca dos botes que sean iguales en todo menos en eso.",
+                "bien": "¡Eso es! Sumergida no le llega aire. La semilla respira: sin aire no germina, aunque tenga agua."
+              },
+              {
+                "id": "luz",
+                "tipo": "pareja",
+                "factor": "luz",
+                "pregunta": "¿Hace falta luz para germinar? Toca los dos botes que lo demuestran.",
+                "mal": "Esos dos botes se diferencian en algo más que la luz.",
+                "pista": "Busca dos botes que sean iguales en todo menos en eso.",
+                "bien": "¡Sorpresa! A oscuras también germinó. Para despertar no necesita luz: usa la comida que guarda dentro."
+              },
               {
                 "id": "calor",
-                "nombre": "El algodón se seca enseguida y en la tierra el agua dura mucho más"
+                "tipo": "pareja",
+                "factor": "calor",
+                "pregunta": "¿Y el frío? Toca los dos botes que te dicen si una semilla puede germinar con mucho frío.",
+                "mal": "Entre esos dos botes cambia algo más que la temperatura.",
+                "pista": "Busca dos botes que sean iguales en todo menos en eso.",
+                "bien": "¡Muy bien elegido! Los dos estaban a oscuras y con agua: solo cambiaba el frío. En la nevera no germinó: necesita una temperatura templada."
               },
               {
-                "id": "humedad",
-                "nombre": "Al principio le bastan el agua y su reserva; luego necesita las sales de la tierra"
-              },
-              {
-                "id": "oscuridad",
-                "nombre": "En la tierra hace más calor y la planta crece más deprisa que en algodón"
+                "id": "tierra",
+                "tipo": "pregunta",
+                "escena": "botes",
+                "pregunta": "Ninguna judía estaba plantada y dos germinaron. Pero si la del algodón sigue ahí muchas semanas, ¿qué pasará?",
+                "opciones": [
+                  {
+                    "id": "tierra",
+                    "nombre": "Necesitará tierra para seguir"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Crecerá igual en el algodón",
+                    "frase": "La comida de la semilla se acaba. Para seguir creciendo necesita las sales minerales de la tierra."
+                  },
+                  {
+                    "id": "agua",
+                    "nombre": "Bastará con echarle más agua",
+                    "frase": "El agua sola no basta: el algodón no tiene las sales minerales que hay en la tierra."
+                  }
+                ],
+                "respuesta": "tierra",
+                "pista": "Piensa en lo que pasa cuando se le acabe la comida que guardaba la semilla.",
+                "bien": "¡Exacto! Para despertar le basta lo que guarda. Para hacerse grande necesita las sales minerales de la tierra."
               }
-            ],
-            "respuesta": "humedad",
-            "frases": {
-              "humedad": "¡Eso es! Para despertar le bastan el agua y las reservas de la semilla, pero cuando crece necesita las sales minerales de la tierra.",
-              "calor": "El algodón guarda bien la humedad. Lo que le falta son las sales minerales que hay en la tierra.",
-              "oscuridad": "La temperatura es parecida. La diferencia es que la tierra tiene sales minerales y el algodón no."
-            }
-          }
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Investiga cómo influyen el sustrato, el riego, la luz para la fotosíntesis y la temperatura en °C.",
-          "intro": "Guía el cultivo desde el Día 1 hasta el Día 7: elige la base, el agua, la luz y la temperatura del invernadero.",
-          "curiosidad": "Bajo tierra la semilla aún no hace la fotosíntesis y puede despertar a oscuras, pero en cuanto salen las hojas necesita luz para fabricar su alimento.",
-          "controles": [
-            {
-              "id": "suelo",
-              "nombre": "Base de la maceta",
-              "opciones": [
-                {
-                  "id": "piedras",
-                  "nombre": "Piedras"
-                },
-                {
-                  "id": "arena",
-                  "nombre": "Arena"
-                },
-                {
-                  "id": "algodon",
-                  "nombre": "Algodón"
-                },
-                {
-                  "id": "huerto",
-                  "nombre": "Tierra"
-                }
-              ]
-            },
-            {
-              "id": "agua",
-              "nombre": "Riego",
-              "opciones": [
-                {
-                  "id": "poca",
-                  "nombre": "Sin regar"
-                },
-                {
-                  "id": "justa",
-                  "nombre": "Riego suave"
-                },
-                {
-                  "id": "mucha",
-                  "nombre": "Mucha agua"
-                }
-              ]
-            },
-            {
-              "id": "luz",
-              "nombre": "Ventana",
-              "opciones": [
-                {
-                  "id": "poca",
-                  "nombre": "Cortina cerrada"
-                },
-                {
-                  "id": "justa",
-                  "nombre": "Sol de ventana"
-                },
-                {
-                  "id": "excesiva",
-                  "nombre": "Sol abrasador"
-                }
-              ]
-            },
-            {
-              "id": "temperatura",
-              "nombre": "Termostato",
-              "opciones": [
-                {
-                  "id": "fria",
-                  "nombre": "4 °C"
-                },
-                {
-                  "id": "templada",
-                  "nombre": "20 °C"
-                },
-                {
-                  "id": "calor",
-                  "nombre": "42 °C"
-                }
-              ]
-            }
-          ],
-          "frases": {
-            "falta": "Elige la base, el riego, la luz y la temperatura antes de avanzar al siguiente día.",
-            "ahogada": "El exceso de agua inunda los huecos del suelo y deja a la raíz sin oxígeno para respirar. Elige «Riego suave».",
-            "seca": "Al crecer de una etapa a otra la planta absorbe el agua; dale hoy un «Riego suave» para que continúe.",
-            "sinAgarre": "Entre las piedras el agua se escapa al fondo y la raíz no encuentra una base húmeda.",
-            "sedienta": "En la arena la semilla logró sacar la primera raíz el Día 3, pero la arena filtra el agua demasiado rápido para que suba el tallo.",
-            "helada": "A 4 °C el frío detiene la germinación y la planta no puede avanzar de etapa. Pon el termostato a 20 °C.",
-            "achicharrada": "Con 42 °C o bajo un sol abrasador, el agua se evapora enseguida y el brote se seca.",
-            "palida": "¡Alcanzó el Día 7! Creció a oscuras consumiendo las reservas de la semilla, pero sin luz no pudo hacer la fotosíntesis y sus hojas salieron amarillas.",
-            "broteAlgodon": "¡Experimento completado en algodón! Con humedad constante, 20 °C y luz solar ha superado las 4 etapas de la germinación.",
-            "brote": "¡Experimento redondo en tierra de jardín! Con riego suave en cada etapa, 20 °C y luz solar para hacer la fotosíntesis, la planta creció sana y fuerte."
+            ]
           },
-          "preguntaFinal": {
-            "enunciado": "Durante el Día 1 y el Día 3 la semilla puede germinar incluso con la cortina cerrada, pero en el Día 5 y 7 necesita sol. ¿Por qué?",
-            "opciones": [
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "Decide a qué profundidad siembras una judía, un girasol y un rábano. El brote tiene que llegar a la luz antes de que se acabe su comida.",
+            "intro": "Al germinar, el brote sube por la tierra usando la comida de la semilla. Si está muy hondo, se le acaba antes de llegar a la luz.",
+            "curiosidad": "Las semillas de las orquídeas son tan pequeñas como el polvo y casi no llevan comida: necesitan la ayuda de un hongo para germinar.",
+            "despedida": "¡Siembra terminada! Cada semilla se entierra según la comida que lleva. Cuando el brote sale a la luz, sus hojas empiezan a fabricar su propio alimento.",
+            "retos": [
               {
-                "id": "semillas",
-                "nombre": "La luz solo hace falta para que la planta crezca recta hacia arriba"
+                "id": "judia",
+                "tipo": "sembrar",
+                "semilla": "judia",
+                "nombreSemilla": "Judía",
+                "tamano": 1.4,
+                "minimo": 2,
+                "maximo": 6,
+                "pregunta": "Arrastra la judía hacia abajo para enterrarla a la profundidad que quieras y pulsa «Pasan los días».",
+                "somera": "Tan cerca de la superficie la tierra se seca enseguida y una semilla tan gorda no llega a empaparse para despertar.",
+                "mal": "El brote se ha quedado sin comida antes de llegar a la luz. Estaba demasiado hondo para esta semilla.",
+                "pista": "Mira la barra de comida mientras sube el brote y prueba otra profundidad.",
+                "bien": "¡Ha salido! La judía lleva mucha comida y su brote puede subir varios centímetros."
               },
               {
-                "id": "secar",
-                "nombre": "Con luz la tierra se calienta y las raíces pueden beber mejor el agua"
+                "id": "girasol",
+                "tipo": "sembrar",
+                "semilla": "girasol",
+                "nombreSemilla": "Pipa de girasol",
+                "tamano": 0.8,
+                "minimo": 1,
+                "maximo": 4,
+                "pregunta": "Ahora una pipa de girasol, más pequeña que la judía. ¿A qué profundidad la siembras?",
+                "somera": "Tan arriba la tierra se seca y la pipa no llega a despertar. Tápala un poco más.",
+                "mal": "El brote se ha quedado sin comida antes de llegar a la luz. Estaba demasiado hondo para esta semilla.",
+                "pista": "Mira la barra de comida mientras sube el brote y prueba otra profundidad.",
+                "bien": "¡Bien sembrada! Con menos comida que la judía, la pipa tiene que ir menos honda."
               },
               {
-                "id": "alimento",
-                "nombre": "Bajo tierra usa la reserva de la semilla; con hojas, necesita luz para fabricar su alimento"
+                "id": "rabano",
+                "tipo": "sembrar",
+                "semilla": "rabano",
+                "nombreSemilla": "Semilla de rábano",
+                "tamano": 0.3,
+                "minimo": 0.5,
+                "maximo": 1.5,
+                "pregunta": "Esta semilla de rábano es diminuta. ¿A qué profundidad la siembras?",
+                "somera": "Encima de la tierra se seca y se la comen los pájaros. Tiene que quedar tapada, aunque sea un poco.",
+                "mal": "El brote se ha quedado sin comida antes de llegar a la luz. Estaba demasiado hondo para esta semilla.",
+                "pista": "Mira la barra de comida mientras sube el brote y prueba otra profundidad.",
+                "bien": "¡Perfecto! Una semilla tan pequeña lleva muy poca comida: hay que sembrarla casi en la superficie."
+              },
+              {
+                "id": "por-que",
+                "tipo": "pregunta",
+                "escena": "brotes",
+                "pregunta": "¿Por qué el rábano se siembra casi en la superficie y la judía mucho más honda?",
+                "opciones": [
+                  {
+                    "id": "reserva",
+                    "nombre": "El rábano lleva menos comida"
+                  },
+                  {
+                    "id": "agua",
+                    "nombre": "El rábano necesita más agua",
+                    "frase": "Las dos necesitan agua para despertar. Lo que cambia es cuánto pueden subir."
+                  },
+                  {
+                    "id": "peso",
+                    "nombre": "La judía pesa más y se hunde",
+                    "frase": "La semilla no se hunde sola: la pones tú. Piensa en lo que gasta el brote al subir."
+                  }
+                ],
+                "respuesta": "reserva",
+                "pista": "Recuerda la barra de comida de cada semilla mientras subía su brote.",
+                "bien": "¡Muy bien razonado! Cuanta menos comida guarda la semilla, menos puede subir su brote antes de llegar a la luz."
+              },
+              {
+                "id": "despues",
+                "tipo": "pregunta",
+                "escena": "hojas",
+                "pregunta": "El brote ya ha salido y la comida de la semilla se ha acabado. ¿De dónde saca ahora su alimento?",
+                "opciones": [
+                  {
+                    "id": "hojas",
+                    "nombre": "Lo fabrica en sus hojas"
+                  },
+                  {
+                    "id": "tierra",
+                    "nombre": "Se come la tierra",
+                    "frase": "De la tierra toma agua y sales minerales, pero su alimento lo fabrica ella misma."
+                  },
+                  {
+                    "id": "nada",
+                    "nombre": "Ya no necesita alimento",
+                    "frase": "Para seguir creciendo necesita alimento siempre. La pregunta es de dónde lo saca."
+                  }
+                ],
+                "respuesta": "hojas",
+                "pista": "Piensa en por qué el brote tenía tanta prisa por llegar a la luz.",
+                "bien": "¡Eso es! Con la luz del sol, sus hojas verdes fabrican el alimento: es la fotosíntesis."
               }
-            ],
-            "respuesta": "alimento",
-            "frases": {
-              "alimento": "¡Excelente! Mientras está bajo tierra usa las reservas de la semilla; cuando salen las hojas necesita la luz del sol para hacer la fotosíntesis.",
-              "semillas": "Sin luz crece igual, pero pálida y débil: necesita luz para que sus hojas fabriquen alimento.",
-              "secar": "La luz no sirve para calentar las raíces: las hojas la usan para fabricar el alimento de la planta."
-            }
+            ]
           }
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "polinizacion",

@@ -9,7 +9,6 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/digestion.dart';
-import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -20,6 +19,8 @@ import 'package:naturalmente/ui/rescate.dart';
 import 'package:naturalmente/ui/carrera.dart';
 import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
+import 'package:naturalmente/ui/germinacion.dart';
+import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
@@ -42,6 +43,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'linterna' => LinternaPage(actividad: actividad),
   'pelicula' => PeliculaPage(actividad: actividad),
   'oscuras' => OscurasPage(actividad: actividad),
+  'germinacion' => GerminacionPage(actividad: actividad),
   'memoria' => MemoriaPage(actividad: actividad),
   'adivinanza' => AdivinanzaPage(actividad: actividad),
   'vivo' => VivoPage(actividad: actividad),
@@ -85,25 +87,6 @@ Future<void> jugarNivel(
             'adaptacion-${reto.id}-${reto.adaptacion!.respuesta}',
           );
         }
-      }
-    case 'controles':
-      final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
-      for (final control in nivel.controles) {
-        await tocarClave(
-          tester,
-          'control-${control.id}-${respuestaOptimaControl(control.id)}',
-        );
-      }
-      for (var dia = 0; dia < 3; dia++) {
-        if (dia > 0) await tocarClave(tester, 'control-agua-justa');
-        await tocarClave(tester, 'avanzar');
-      }
-      if (nivel.preguntaFinal != null) {
-        expect(find.byType(FinJuego), findsNothing);
-        await tocarClave(
-          tester,
-          'final-${actividad.id}-${nivel.preguntaFinal!.respuesta}',
-        );
       }
     case 'orden':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
@@ -416,6 +399,43 @@ Future<void> jugarNivel(
               await tocarClave(tester, 'ficha-${ranura.respuesta}');
               await tocarClave(tester, 'ranura-${ranura.id}');
             }
+          default:
+            await tocarClave(tester, 'opcion-${reto.respuesta}');
+        }
+      }
+    case 'germinacion':
+      final nivel = actividad.germinacion!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (final reto in nivel.retos) {
+        expect(find.byType(FinJuego), findsNothing);
+        switch (reto.tipo) {
+          case 'remojar':
+            await tocarClave(tester, 'sitio-${reto.respuesta}');
+          case 'pelar':
+            for (var i = 0; i < 3; i++) {
+              await tocarClave(tester, 'semilla-pelar');
+            }
+          case 'abrir':
+            for (var i = 0; i < 3; i++) {
+              await tocarClave(tester, 'semilla-abrir');
+            }
+          case 'buscar':
+            await tocarClave(tester, 'parte-${reto.respuesta}');
+          case 'esperar':
+            await tocarClave(tester, 'pasan-dias');
+          case 'pareja':
+            final (a, b) = LaboratorioSemilla.parejasDe(
+              nivel.botes,
+              reto.factor,
+            ).single;
+            await tocarClave(tester, 'bote-${a.id}');
+            await tocarClave(tester, 'bote-${b.id}');
+          case 'sembrar':
+            for (var cm = 0.0; cm < reto.minimo; cm += .5) {
+              await tocarClave(tester, 'hondo-mas');
+            }
+            await tocarClave(tester, 'sembrar');
           default:
             await tocarClave(tester, 'opcion-${reto.respuesta}');
         }

@@ -21,7 +21,6 @@ import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'juego/clasificar.dart';
-part 'juego/controles.dart';
 part 'juego/ordenar.dart';
 part 'juego/datos_tarjetas.dart';
 part 'juego/inspector_porte.dart';
@@ -51,15 +50,12 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   bool _finalVisible = false;
   bool _preguntaFinalAcertada = false;
   String? _preguntaFinalElegida;
-  int _etapaGerminacion = 1;
-  final Map<String, String> _valores = {};
   final List<String> _orden = [];
   final Set<String> _retosResueltosNivel = {};
   List<Opcion> _sitiosBarajados = const [];
   List<Opcion> _adaptacionOpcionesBarajadas = const [];
   List<Opcion> _finalOpcionesBarajadas = const [];
   List<Opcion> _pasosBarajados = const [];
-  List<Control> _controlesBarajados = const [];
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
@@ -136,11 +132,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _nivelActual?.retos.isNotEmpty == true
           ? _nivelActual!.retos
           : widget.actividad.retos;
-
-  List<Control> get _controlesActuales =>
-      _nivelActual?.controles.isNotEmpty == true
-          ? _nivelActual!.controles
-          : widget.actividad.controles;
 
   List<Opcion> get _pasosActuales =>
       _nivelActual?.pasos.isNotEmpty == true
@@ -250,24 +241,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
             idDe: (o) => o.id,
             respuestaCorrecta: preguntaFinal.respuesta,
           );
-    if (_controlesActuales.isNotEmpty) {
-      _controlesBarajados = [
-        for (final control in _controlesActuales)
-          Control(
-            id: control.id,
-            nombre: control.nombre,
-            opciones: BarajadorOpciones.barajarConRespuesta<Opcion>(
-              clave:
-                  'control-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}-${control.id}',
-              opciones: control.opciones,
-              idDe: (o) => o.id,
-              respuestaCorrecta: respuestaOptimaControl(control.id),
-            ),
-          ),
-      ];
-    } else {
-      _controlesBarajados = const [];
-    }
     if (_pasosActuales.isNotEmpty) {
       _pasosBarajados = BarajadorOpciones.barajarPasos(
         clave: 'pasos-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}',
@@ -403,52 +376,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                         : null,
                     onPie: _volver,
                   ),
-                  'controles' => _Controles(
-                    actividad: actividad,
-                    nivelActual: _nivelActual,
-                    curso: _cursoActual,
-                    controles: _controlesBarajados.isNotEmpty
-                        ? _controlesBarajados
-                        : _controlesActuales,
-                    valores: _valores,
-                    etapaActual: _etapaGerminacion,
-                    resultado: _resultado,
-                    baseCompletada: _baseCompletada,
-                    frase: _fraseControles(),
-                    mostrarPreguntaFinal:
-                        _finalVisible &&
-                        _nivelActual?.preguntaFinal != null &&
-                        !_preguntaFinalAcertada,
-                    preguntaFinal: _preguntaFinalActualBarajada,
-                    preguntaFinalElegida: _preguntaFinalElegida,
-                    onSalirNivel: _tieneNiveles ? _salirAlSelector : null,
-                    onElegir: (control, opcion) {
-                      context.sonidoSeleccion();
-                      setState(() {
-                        _valores[control] = opcion;
-                        if (_baseCompletada) {
-                          _baseCompletada = false;
-                          _finalVisible = false;
-                          _preguntaFinalAcertada = false;
-                          _preguntaFinalElegida = null;
-                        }
-                        _resultado = null;
-                      });
-                    },
-                    onAvanzar: _avanzar,
-                    onReiniciarBote: _otraVez,
-                    onResponderFinal: _responderPreguntaFinal,
-                    onCuriosidad: (_nivelActual?.curiosidad.isNotEmpty == true)
-                        ? _mostrarCuriosidadControles
-                        : null,
-                    onOtraVez:
-                        (_baseCompletada &&
-                            (_nivelActual?.preguntaFinal == null ||
-                                _preguntaFinalAcertada))
-                        ? _otraVez
-                        : null,
-                    onVolver: _volver,
-                  ),
                   _ => _Orden(
                     actividad: actividad,
                     nivelActual: _nivelActual,
@@ -502,7 +429,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     onComprobar: _comprobar,
                     onResponderFinal: _responderPreguntaFinal,
                     onCuriosidad: (_nivelActual?.curiosidad.isNotEmpty == true)
-                        ? _mostrarCuriosidadControles
+                        ? _mostrarCuriosidadNivel
                         : null,
                     onOtraVez: _otraVez,
                     onVolver: _volver,
@@ -688,34 +615,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     return '${actividad.titulo} · ${_reto + 1} de ${_retosLugar.length}';
   }
 
-  String? _fraseControles() {
-    final resultado = _resultado;
-    if (resultado == null) {
-      if (_etapaGerminacion == 2) {
-        return 'Día 3: ¡Ya asoma la raíz blanca! Se ha bebido el agua del primer día. ¿Qué necesita hoy para que suba el tallo?';
-      }
-      if (_etapaGerminacion == 3) {
-        return 'Día 5: ¡El tallo ya sube hacia arriba! Decide el agua y la luz que necesita para que salgan sus hojas en el Día 7.';
-      }
-      if (_etapaGerminacion == 4) {
-        return 'Día 7: La planta ha llegado al último día. ¿Qué luz necesitan sus hojas para ponerse verdes?';
-      }
-      final introNivel = _nivelActual?.intro ?? '';
-      if (introNivel.isNotEmpty) return introNivel;
-      return widget.actividad.intro.isNotEmpty
-          ? widget.actividad.intro
-          : 'Elige la base de la maceta, el agua y la luz de la ventana.';
-    }
-    if (resultado.estado != 'falta') return resultado.frase;
-    final faltan = [
-      for (final control in _controlesActuales)
-        if (!_valores.containsKey(control.id)) control.nombre,
-    ];
-    if (faltan.isEmpty) return resultado.frase;
-    if (faltan.length == 1) return 'Falta preparar ${faltan.single}.';
-    return 'Falta preparar ${faltan.join(', ')}.';
-  }
-
   void _empezarNivel(int idx) {
     ocultarAcierto();
     if (idx < 0 || idx >= widget.actividad.nivelesLugar.length) return;
@@ -733,8 +632,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _finalVisible = false;
       _preguntaFinalAcertada = false;
       _preguntaFinalElegida = null;
-      _etapaGerminacion = 1;
-      _valores.clear();
       _orden.clear();
       _retosResueltosNivel.clear();
       _comboActual = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
@@ -763,8 +660,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _finalVisible = false;
       _preguntaFinalAcertada = false;
       _preguntaFinalElegida = null;
-      _etapaGerminacion = 1;
-      _valores.clear();
       _orden.clear();
       _retosResueltosNivel.clear();
     });
@@ -1050,7 +945,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     );
   }
 
-  void _mostrarCuriosidadControles() {
+  void _mostrarCuriosidadNivel() {
     final curiosidad = _nivelActual?.curiosidad ?? '';
     if (curiosidad.isEmpty) return;
     context.sonidoDescubrimiento();
@@ -1142,88 +1037,16 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     Navigator.of(context).pop();
   }
 
-  Future<void> _avanzar() async {
-    if (_baseCompletada || !iniciarPasoEvaluado()) return;
-    final actividad = widget.actividad;
-    final paso = resolverPasoGerminacion(
-      actividad: actividad,
-      valores: _valores,
-      etapaActual: _etapaGerminacion,
-      nivel: _nivelActual,
-    );
-    final pideFinal = _nivelActual?.preguntaFinal != null;
-    setState(() {
-      _etapaGerminacion = paso.etapaAlcanzada;
-      _resultado = Resultado(
-        acierto: paso.experimentoCompletado,
-        estado: paso.estado,
-        frase: paso.frase,
-        gesto: paso.gesto,
-      );
-      if (paso.avanzaEtapa && paso.etapaAlcanzada < 4) {
-        // Al crecer entre días, la semilla bebe el agua del bote
-        // para que el alumno vuelva a regarla en el nuevo día.
-        // El nuevo riego se solicita después de confirmar la etapa.
-      }
-      if (paso.experimentoCompletado) {
-        _baseCompletada = true;
-        if (!pideFinal) {
-          _preguntaFinalAcertada = true;
-        }
-      }
-    });
-    if (paso.experimentoCompletado) {
-      _registrarPasoPrecision(true);
-      if (!pideFinal) {
-        mostrarAcierto(finalDeNivel: true);
-      } else {
-        confirmarPaso(
-          alContinuar: () {
-            _finalVisible = true;
-          },
-          conservarTablero: true,
-        );
-      }
-    } else if (paso.avanzaEtapa) {
-      _registrarPasoPrecision(true);
-      confirmarPaso(
-        alContinuar: () {
-          if (paso.etapaAlcanzada < 4) _valores['agua'] = 'poca';
-        },
-        conservarTablero: true,
-      );
-    } else {
-      _registrarPasoPrecision(false);
-      terminarIntentoConPista();
-      context.sonidoPista();
-    }
-    if (paso.experimentoCompletado && !pideFinal) {
-      final nivelGuardado = _nivelActual;
-      final progreso = Alcance.of(context).progreso;
-      Future<bool> guardar() async {
-        if (nivelGuardado != null) {
-          await progreso.marcarNivelLugar(actividad, nivelGuardado.id);
-        }
-        await progreso.marcarActividad(actividad);
-        return true;
-      }
-
-      await registrarGuardadoFinal(guardar);
-    }
-  }
-
   void _otraVez() {
     ocultarAcierto();
     context.sonidoToque();
     setState(() {
-      _valores.clear();
       _orden.clear();
       _resultado = null;
       _baseCompletada = false;
       _finalVisible = false;
       _preguntaFinalAcertada = false;
       _preguntaFinalElegida = null;
-      _etapaGerminacion = 1;
       _prepararBarajadoNivel();
     });
   }

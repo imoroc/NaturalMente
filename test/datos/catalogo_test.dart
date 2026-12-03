@@ -286,6 +286,11 @@ void main() {
           actividad.cuidados!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'dia') {
+        expect(
+          actividad.dia!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else if (actividad.tipo == 'respiracion') {
         expect(
           actividad.respiracion!.niveles.map((n) => n.id).toList(),
@@ -460,16 +465,16 @@ void main() {
     expect(progreso.fichaDesbloqueada('nutrientes'), isTrue);
 
     final habitos = catalogo.actividades.firstWhere((a) => a.id == 'habitos');
-    await progreso.marcarNivelLugar(habitos, 'facil');
+    await progreso.marcarNivelJuego(habitos, 'facil');
     expect(progreso.fichaDesbloqueada('higiene'), isTrue);
     expect(progreso.fichaDesbloqueada('descanso'), isFalse);
     expect(progreso.fichaDesbloqueada('cuidar-sentidos'), isFalse);
 
-    await progreso.marcarNivelLugar(habitos, 'medio');
+    await progreso.marcarNivelJuego(habitos, 'medio');
     expect(progreso.fichaDesbloqueada('descanso'), isTrue);
     expect(progreso.fichaDesbloqueada('cuidar-sentidos'), isFalse);
 
-    await progreso.marcarNivelLugar(habitos, 'dificil');
+    await progreso.marcarNivelJuego(habitos, 'dificil');
     expect(progreso.fichaDesbloqueada('cuidar-sentidos'), isTrue);
 
     for (final (juegoId, cromos) in const [
@@ -575,42 +580,21 @@ void main() {
     }
   });
 
-  test('«¿Me cuida o no?» separa costumbres en los tres niveles y en Difícil pregunta qué se cuida', () {
+  test('«Un día con Natu» recorre el día, la tarde, la noche y la semana', () {
     final habitos = catalogo.actividades.firstWhere((a) => a.id == 'habitos');
     expect(habitos.zona, 'cuerpo');
-    expect(habitos.tipo, 'lugar');
+    expect(habitos.tipo, 'dia');
     expect(habitos.medalla, isFalse);
 
-    final niveles = {for (final n in habitos.nivelesLugar) n.id: n};
+    final niveles = {for (final n in habitos.dia!.niveles) n.id: n};
     expect(niveles['facil']!.curso, '1º-2º');
     expect(niveles['medio']!.curso, '3º-4º');
     expect(niveles['dificil']!.curso, '5º-6º');
-    for (final nivel in niveles.values) {
-      expect(nivel.opciones.map((o) => o.id), ['no-me-cuida', 'me-cuida']);
-      final respuestas = nivel.retos.map((r) => r.respuesta).toSet();
-      expect(respuestas, {'me-cuida', 'no-me-cuida'},
-          reason: 'En ${nivel.id} hay costumbres de los dos lados');
-    }
-    expect(niveles['facil']!.preguntaAdaptacion, isFalse);
-    expect(niveles['medio']!.preguntaAdaptacion, isFalse);
-    expect(niveles['dificil']!.preguntaAdaptacion, isTrue);
-
-    final chuches = niveles['facil']!.retos.firstWhere((r) => r.id == 'solo-chuches');
-    final mal = resolverLugar(reto: chuches, eleccion: 'me-cuida', intento: 1);
-    expect(mal.acierto, isFalse);
-    expect(mal.frase, contains('azúcar'));
-    final conPista = resolverLugar(reto: chuches, eleccion: 'me-cuida', intento: 2);
-    expect(conPista.frase, contains(chuches.pista));
-
-    final primeras = niveles['dificil']!.retos
-        .map((r) => r.adaptacion!.opciones.first.id == r.adaptacion!.respuesta);
-    expect(primeras, everyElement(isFalse),
-        reason: 'La respuesta correcta no se escribe la primera');
-
-    final musica = niveles['dificil']!.retos.firstWhere((r) => r.id == 'musica-alta');
-    expect(resolverLugar(reto: musica, eleccion: 'no-me-cuida', intento: 1).acierto, isTrue);
-    expect(resolverAdaptacion(reto: musica, eleccion: 'oido').acierto, isTrue);
-    expect(resolverAdaptacion(reto: musica, eleccion: 'vista').acierto, isFalse);
+    Set<String> tipos(String nivel) =>
+        niveles[nivel]!.pasos.map((p) => p.tipo).toSet();
+    expect(tipos('facil'), {'momento', 'repaso'});
+    expect(tipos('medio'), containsAll(['tarde', 'momento', 'dormir']));
+    expect(tipos('dificil'), {'diario', 'semana'});
   });
 
   test('«¿Vivo o no vivo?» es un detective: pruebas, microscopio y seis reinos', () async {

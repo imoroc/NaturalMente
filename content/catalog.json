@@ -584,7 +584,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "¿Me cuida o no?",
+      "juego": "Un día con Natu",
       "titulo": "Higiene",
       "frase": "Lavarse las manos, ducharse y cepillarse los dientes quita los gérmenes y cuida el cuerpo.",
       "curiosidad": "En las manos hay muchísimos gérmenes que no se ven; el jabón ayuda a que el agua se los lleve."
@@ -598,7 +598,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "¿Me cuida o no?",
+      "juego": "Un día con Natu",
       "titulo": "Descanso y movimiento",
       "frase": "Dormir lo suficiente y moverse cada día dan energía y ayudan a crecer con fuerza.",
       "curiosidad": "Mientras duermes, el cuerpo repara los músculos que han trabajado durante el día."
@@ -612,7 +612,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
-      "juego": "¿Me cuida o no?",
+      "juego": "Un día con Natu",
       "titulo": "Cuidar los sentidos",
       "frase": "Proteger el oído y la vista, cuidar la postura y dormir bien ayuda a percibir el mundo y a movernos.",
       "curiosidad": "Lo que captan los sentidos viaja por los nervios hasta el cerebro en una fracción de segundo."
@@ -8730,497 +8730,673 @@
     {
       "id": "habitos",
       "zona": "cuerpo",
-      "tipo": "lugar",
-      "titulo": "¿Me cuida o no?",
+      "tipo": "dia",
+      "titulo": "Un día con Natu",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada costumbre a «Me cuida» o a «No me cuida», o toca la tarjeta.",
-      "opciones": [
-        {
-          "id": "no-me-cuida",
-          "nombre": "No me cuida"
-        },
-        {
-          "id": "me-cuida",
-          "nombre": "Me cuida"
-        }
-      ],
-      "retos": [
-        {
-          "id": "lavar-manos",
-          "nombre": "Manos limpias",
-          "pregunta": "Lavarse las manos antes de comer",
-          "respuesta": "me-cuida",
-          "pista": "El agua y el jabón quitan los gérmenes que no se ven.",
-          "curiosidad": "Para que el lavado funcione, frota con jabón mientras cantas dos veces «Cumpleaños feliz».",
-          "frases": {
-            "me-cuida": "¡Sí! Con las manos limpias, los gérmenes no llegan a tu comida.",
-            "no-me-cuida": "Las manos tocan muchas cosas. Si las lavas antes de comer, los gérmenes no llegan a tu boca."
+      "intro": "Elige un nivel. Lo que hace Natu cada día cambia cómo se siente.",
+      "dia": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Un día de cole: elige qué hace Natu en cada momento y mira cómo le sienta.",
+            "intro": "Acompaña a Natu durante un día de cole. Mira sus medidores: suben o bajan según lo que haga.",
+            "despedida": "¡Completo! Un día que cuida tiene aseo, desayuno, juego, dientes limpios y una noche tranquila.",
+            "medidores": {
+              "energia": 40,
+              "animo": 60,
+              "descanso": 70,
+              "higiene": 40,
+              "cuerpo": 50
+            },
+            "pasos": [
+              {
+                "id": "despertar",
+                "tipo": "momento",
+                "hora": "7:30",
+                "momento": "despertar",
+                "intro": "¡Buenos días! Suena el despertador. ¿Qué hace Natu?",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "levantarse",
+                    "nombre": "Levantarse y lavarse la cara",
+                    "frase": "¡Bien! Con la cara fresca se despierta del todo y le da tiempo a todo.",
+                    "efectos": {
+                      "energia": 10,
+                      "higiene": 20
+                    },
+                    "mejor": true,
+                    "dibujo": "lavar-manos"
+                  },
+                  {
+                    "id": "remolonear",
+                    "nombre": "Quedarse en la cama un rato más",
+                    "frase": "Al final se le hace tarde y sale corriendo, sin tiempo para nada.",
+                    "efectos": {
+                      "descanso": 5,
+                      "energia": -10,
+                      "higiene": -10
+                    },
+                    "dibujo": "dormir-diez-horas"
+                  },
+                  {
+                    "id": "dibujos",
+                    "nombre": "Ver dibujos en pijama",
+                    "frase": "Se le pasa el tiempo sin darse cuenta y llega al cole sin lavarse.",
+                    "efectos": {
+                      "animo": 5,
+                      "energia": -5,
+                      "higiene": -10
+                    },
+                    "dibujo": "pantalla-cerca"
+                  }
+                ]
+              },
+              {
+                "id": "desayuno",
+                "tipo": "momento",
+                "hora": "8:00",
+                "momento": "desayuno",
+                "intro": "Hora de desayunar antes de ir al cole.",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "nada",
+                    "nombre": "Nada, que no tiene hambre",
+                    "frase": "A media mañana le ruge la tripa y le cuesta atender.",
+                    "efectos": {
+                      "energia": -20
+                    },
+                    "dibujo": "no-desayunar"
+                  },
+                  {
+                    "id": "desayuno-completo",
+                    "nombre": "Leche, pan y fruta en la mesa",
+                    "frase": "¡Así sí! Llega al cole con energía para atender y jugar.",
+                    "efectos": {
+                      "energia": 30
+                    },
+                    "mejor": true
+                  },
+                  {
+                    "id": "refresco",
+                    "nombre": "Un refresco y unas galletas",
+                    "frase": "Le da un subidón, pero enseguida se le pasa y el azúcar se queda en los dientes.",
+                    "efectos": {
+                      "energia": 10,
+                      "higiene": -10
+                    },
+                    "dibujo": "refresco-azucar"
+                  }
+                ]
+              },
+              {
+                "id": "recreo",
+                "tipo": "momento",
+                "hora": "11:00",
+                "momento": "recreo",
+                "intro": "¡Recreo! Media hora para hacer lo que quiera.",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "chuches",
+                    "nombre": "Comprar chuches en el quiosco",
+                    "frase": "Están ricas, pero el azúcar se queda pegado en los dientes toda la mañana.",
+                    "efectos": {
+                      "energia": 5,
+                      "higiene": -15
+                    },
+                    "dibujo": "solo-chuches"
+                  },
+                  {
+                    "id": "rincon",
+                    "nombre": "Sentarse en un rincón",
+                    "frase": "No pasa nada malo, pero el cuerpo se queda con ganas de moverse.",
+                    "efectos": {
+                      "animo": -5
+                    },
+                    "dibujo": "espalda-recta"
+                  },
+                  {
+                    "id": "jugar-parque",
+                    "nombre": "Correr y jugar con los amigos",
+                    "frase": "¡Qué bien! Se mueve, se ríe y vuelve a clase con las pilas cargadas.",
+                    "efectos": {
+                      "cuerpo": 25,
+                      "animo": 20,
+                      "energia": 5
+                    },
+                    "mejor": true
+                  }
+                ]
+              },
+              {
+                "id": "comida",
+                "tipo": "momento",
+                "hora": "14:30",
+                "momento": "comida",
+                "intro": "Natu acaba de comer en el comedor. ¿Y ahora?",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "cepillar-dientes",
+                    "nombre": "Cepillarse los dientes",
+                    "frase": "¡Dientes limpios! Los restos de comida ya no los estropean.",
+                    "efectos": {
+                      "higiene": 30
+                    },
+                    "mejor": true
+                  },
+                  {
+                    "id": "caramelo",
+                    "nombre": "Comerse un caramelo de postre",
+                    "frase": "El azúcar se queda entre los dientes justo cuando más restos de comida hay.",
+                    "efectos": {
+                      "higiene": -15,
+                      "animo": 5
+                    },
+                    "dibujo": "solo-chuches"
+                  },
+                  {
+                    "id": "correr",
+                    "nombre": "Salir corriendo a jugar",
+                    "frase": "Jugar está bien, pero los restos de comida se quedan toda la tarde en la boca.",
+                    "efectos": {
+                      "cuerpo": 5,
+                      "higiene": -10
+                    },
+                    "dibujo": "jugar-parque"
+                  }
+                ]
+              },
+              {
+                "id": "tarde",
+                "tipo": "momento",
+                "hora": "17:30",
+                "momento": "tarde",
+                "intro": "Los deberes ya están hechos y queda un rato libre.",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "consola",
+                    "nombre": "Jugar a la consola toda la tarde",
+                    "frase": "Se lo pasa bien, pero al final le pican los ojos y el cuerpo no se ha movido nada.",
+                    "efectos": {
+                      "animo": 5,
+                      "cuerpo": -10,
+                      "descanso": -5
+                    },
+                    "dibujo": "pantalla-cerca"
+                  },
+                  {
+                    "id": "bici",
+                    "nombre": "Montar en bici en el parque",
+                    "frase": "¡Genial! Las piernas se hacen fuertes y vuelve a casa de muy buen humor.",
+                    "efectos": {
+                      "cuerpo": 20,
+                      "animo": 15
+                    },
+                    "mejor": true,
+                    "dibujo": "calentar-deporte"
+                  },
+                  {
+                    "id": "sofa",
+                    "nombre": "Ver la tele tumbado en el sofá",
+                    "frase": "Pasa la tarde sin moverse y por la noche no tiene nada de sueño.",
+                    "efectos": {
+                      "cuerpo": -10,
+                      "descanso": -5
+                    },
+                    "dibujo": "pantalla-cama"
+                  }
+                ]
+              },
+              {
+                "id": "noche",
+                "tipo": "momento",
+                "hora": "20:30",
+                "momento": "noche",
+                "intro": "Ya ha cenado. Queda un rato para ir a la cama.",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "tableta",
+                    "nombre": "Ver vídeos en la tableta en la cama",
+                    "frase": "La luz de la pantalla le espabila y tarda mucho en dormirse.",
+                    "efectos": {
+                      "descanso": -20
+                    },
+                    "dibujo": "pantalla-cama"
+                  },
+                  {
+                    "id": "cuento",
+                    "nombre": "Ducha, pijama y un cuento",
+                    "frase": "¡Perfecto! Con el cuerpo limpio y la cabeza tranquila, se duerme enseguida.",
+                    "efectos": {
+                      "higiene": 20,
+                      "descanso": 30
+                    },
+                    "mejor": true,
+                    "dibujo": "ducha-diaria"
+                  },
+                  {
+                    "id": "pillar",
+                    "nombre": "Jugar a pillar por toda la casa",
+                    "frase": "Se activa tanto que luego no hay manera de dormirse.",
+                    "efectos": {
+                      "descanso": -10,
+                      "cuerpo": 5
+                    },
+                    "dibujo": "gritar-enfado"
+                  }
+                ]
+              },
+              {
+                "id": "repaso",
+                "tipo": "repaso",
+                "medidor": "energia",
+                "intro": "Natu ya está en la cama. De todo lo que ha hecho hoy, ¿qué le dio más energía?",
+                "bien": "¡Eso es! El desayuno es la gasolina de la mañana.",
+                "mal": "Piensa en qué le hizo falta para aguantar toda la mañana."
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "La tarde y la noche: reparte el tiempo y elige a qué hora se acuesta Natu.",
+            "intro": "Hoy cuentan los minutos y las horas. Organiza la tarde y la noche de Natu.",
+            "despedida": "¡Completo! Moverse una hora, no pasarse con las pantallas y dormir lo necesario: así se cuida el descanso.",
+            "medidores": {
+              "energia": 60,
+              "animo": 60,
+              "descanso": 40,
+              "higiene": 60,
+              "cuerpo": 40
+            },
+            "pasos": [
+              {
+                "id": "tarde",
+                "tipo": "tarde",
+                "hora": "17:00",
+                "momento": "tarde",
+                "minutos": 180,
+                "intro": "Son las 5 y Natu llega a casa. Tiene 3 horas hasta la cena: toca los bloques para llenar la tarde y pulsa «Vivir la tarde».",
+                "bien": "¡Tarde completa! Hay tiempo para todo cuando se reparte bien.",
+                "mal": "Mira cómo acaba Natu la tarde y cambia los bloques.",
+                "bloques": [
+                  {
+                    "id": "deberes",
+                    "nombre": "Deberes",
+                    "minutos": 60,
+                    "tipo": "deberes",
+                    "efectos": {
+                      "energia": -5
+                    }
+                  },
+                  {
+                    "id": "parque",
+                    "nombre": "Jugar en el parque",
+                    "minutos": 60,
+                    "tipo": "mover",
+                    "efectos": {
+                      "cuerpo": 25,
+                      "animo": 15
+                    }
+                  },
+                  {
+                    "id": "merienda",
+                    "nombre": "Merendar",
+                    "minutos": 30,
+                    "tipo": "comer",
+                    "efectos": {
+                      "energia": 15
+                    }
+                  },
+                  {
+                    "id": "videojuego",
+                    "nombre": "Videojuego",
+                    "minutos": 30,
+                    "tipo": "pantalla",
+                    "efectos": {
+                      "animo": 5
+                    }
+                  },
+                  {
+                    "id": "tele",
+                    "nombre": "Tele",
+                    "minutos": 30,
+                    "tipo": "pantalla",
+                    "efectos": {
+                      "animo": 3
+                    }
+                  },
+                  {
+                    "id": "leer",
+                    "nombre": "Leer un cómic",
+                    "minutos": 30,
+                    "tipo": "otro",
+                    "efectos": {
+                      "animo": 5
+                    }
+                  },
+                  {
+                    "id": "ducha",
+                    "nombre": "Ducharse",
+                    "minutos": 30,
+                    "tipo": "otro",
+                    "efectos": {
+                      "higiene": 20
+                    }
+                  }
+                ],
+                "reglas": [
+                  {
+                    "tipo": "pantalla",
+                    "frase": "Le escuecen los ojos y por la noche sigue pensando en la pantalla.",
+                    "max": 60
+                  },
+                  {
+                    "tipo": "deberes",
+                    "frase": "Al día siguiente, en clase, Natu no tiene los deberes hechos.",
+                    "min": 60
+                  },
+                  {
+                    "tipo": "comer",
+                    "frase": "A las 7 le ruge la tripa y no puede pensar en otra cosa.",
+                    "min": 30
+                  },
+                  {
+                    "tipo": "mover",
+                    "frase": "Llega la noche y el cuerpo no ha gastado energía: Natu no para de moverse en la cama.",
+                    "min": 60
+                  }
+                ]
+              },
+              {
+                "id": "cena",
+                "tipo": "momento",
+                "hora": "20:30",
+                "momento": "cena",
+                "intro": "Es hora de cenar.",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "cena-ligera",
+                    "nombre": "Una cena ligera a las 8 y media",
+                    "frase": "Con la tripa tranquila, el cuerpo se prepara para descansar.",
+                    "efectos": {
+                      "energia": 5,
+                      "descanso": 15
+                    },
+                    "mejor": true,
+                    "dibujo": "fruta-agua"
+                  },
+                  {
+                    "id": "cena-enorme",
+                    "nombre": "Una cena enorme a las 10",
+                    "frase": "Con la tripa tan llena, le cuesta mucho dormirse.",
+                    "efectos": {
+                      "descanso": -20
+                    }
+                  },
+                  {
+                    "id": "picar",
+                    "nombre": "Picar patatas fritas viendo la tele",
+                    "frase": "Al rato vuelve a tener hambre y se acuesta más tarde.",
+                    "efectos": {
+                      "descanso": -10,
+                      "energia": -5
+                    },
+                    "dibujo": "solo-chuches"
+                  }
+                ]
+              },
+              {
+                "id": "antes-dormir",
+                "tipo": "momento",
+                "hora": "21:00",
+                "momento": "noche",
+                "intro": "Media hora antes de acostarse, ¿qué hace Natu?",
+                "bien": "¡Bien!",
+                "mal": "Elige otra cosa y mira cómo cambian los medidores.",
+                "opciones": [
+                  {
+                    "id": "movil",
+                    "nombre": "Ver vídeos con el móvil",
+                    "frase": "La luz de la pantalla engaña al cerebro, que cree que todavía es de día.",
+                    "efectos": {
+                      "descanso": -20
+                    },
+                    "dibujo": "pantalla-cama"
+                  },
+                  {
+                    "id": "musica",
+                    "nombre": "Música a tope con auriculares",
+                    "frase": "El ruido le espabila y además no es bueno para los oídos.",
+                    "efectos": {
+                      "descanso": -10
+                    },
+                    "dibujo": "musica-alta"
+                  },
+                  {
+                    "id": "leer-cama",
+                    "nombre": "Leer un libro en la cama",
+                    "frase": "La luz suave y la historia le dan sueño poco a poco.",
+                    "efectos": {
+                      "descanso": 20
+                    },
+                    "mejor": true,
+                    "dibujo": "dormir-examen"
+                  }
+                ]
+              },
+              {
+                "id": "dormir",
+                "tipo": "dormir",
+                "hora": "21:30",
+                "momento": "noche",
+                "despertar": "7:30",
+                "desde": "19:00",
+                "hasta": "24:00",
+                "horasMin": 9,
+                "horasMax": 12,
+                "intro": "Mañana el despertador suena a las 7:30. Mueve la luna para elegir a qué hora se acuesta Natu y pulsa «A dormir».",
+                "bien": "¡Buenas noches! Dormirá las horas que se necesitan a su edad, entre 9 y 12.",
+                "mal": "Cuenta las horas desde que se acuesta hasta que suena el despertador.",
+                "poco": "A Natu le cuesta muchísimo levantarse y en clase no para de bostezar.",
+                "mucho": "Se acuesta tan pronto que se despierta de madrugada y ya no tiene sueño."
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "La semana de Natu: lee las gráficas, busca las causas en el diario y mejora la rutina.",
+            "intro": "Lo que hacemos un día se nota los siguientes. Investiga la semana de Natu.",
+            "despedida": "¡Completo! Los hábitos se notan con el tiempo: sueño, movimiento, desayuno y pantallas con medida.",
+            "pasos": [
+              {
+                "id": "atencion",
+                "tipo": "diario",
+                "grafica": "Atención en clase",
+                "valores": [
+                  80,
+                  78,
+                  35,
+                  72,
+                  75,
+                  78,
+                  80
+                ],
+                "intro": "Esta es la semana de Natu. El miércoles casi no se enteró de nada en clase. Toca en el diario lo que lo explica.",
+                "bien": "Cuando se duerme poco, al cerebro le cuesta atender y recordar.",
+                "mal": "Busca algo que pasara justo antes del miércoles.",
+                "entradas": [
+                  {
+                    "id": "futbol",
+                    "dia": 0,
+                    "texto": "Fútbol después del cole",
+                    "frase": "El fútbol fue el lunes y el martes atendió bien."
+                  },
+                  {
+                    "id": "lentejas",
+                    "dia": 1,
+                    "texto": "Lentejas para comer",
+                    "frase": "Las lentejas dan energía; no quitan la atención."
+                  },
+                  {
+                    "id": "serie",
+                    "dia": 1,
+                    "texto": "Una serie en la tableta hasta la una",
+                    "frase": "¡Eso es! Durmió muy pocas horas y al día siguiente su cerebro no rendía.",
+                    "causa": true
+                  },
+                  {
+                    "id": "lluvia",
+                    "dia": 2,
+                    "texto": "Llovió por la mañana",
+                    "frase": "La lluvia no hace que cueste atender."
+                  },
+                  {
+                    "id": "mates",
+                    "dia": 2,
+                    "texto": "Clase de matemáticas",
+                    "frase": "Hubo matemáticas toda la semana y los otros días atendió bien."
+                  },
+                  {
+                    "id": "pronto",
+                    "dia": 3,
+                    "texto": "Se acostó a las 9 y media",
+                    "frase": "Esa noche durmió bien: por eso el jueves ya estaba mejor."
+                  }
+                ]
+              },
+              {
+                "id": "energia",
+                "tipo": "diario",
+                "grafica": "Energía",
+                "valores": [
+                  72,
+                  70,
+                  66,
+                  72,
+                  38,
+                  75,
+                  74
+                ],
+                "intro": "El viernes, en Educación Física, se cansó enseguida y le dio un tirón en la pierna. Encuentra las dos cosas que lo explican.",
+                "bien": "Desayunar da energía para el día, y calentar prepara los músculos antes del deporte.",
+                "mal": "Mira qué hizo ese mismo día antes de la clase.",
+                "entradas": [
+                  {
+                    "id": "agua",
+                    "dia": 2,
+                    "texto": "Bebió agua en el recreo",
+                    "frase": "Beber agua es bueno para el cuerpo y no cansa."
+                  },
+                  {
+                    "id": "cena-pronto",
+                    "dia": 3,
+                    "texto": "Cenó a las 8 y se acostó pronto",
+                    "frase": "Eso le ayudó a descansar; no explica el viernes."
+                  },
+                  {
+                    "id": "sin-desayuno",
+                    "dia": 4,
+                    "texto": "Salió de casa sin desayunar",
+                    "frase": "¡Sí! Sin desayunar, el cuerpo no tenía energía para la clase.",
+                    "causa": true
+                  },
+                  {
+                    "id": "mochila",
+                    "dia": 4,
+                    "texto": "Llevó la mochila con las dos asas",
+                    "frase": "Así se cuida la espalda; no le cansó."
+                  },
+                  {
+                    "id": "sin-calentar",
+                    "dia": 4,
+                    "texto": "Empezó a correr sin calentar",
+                    "frase": "¡Eso es! Los músculos fríos se lesionan con más facilidad.",
+                    "causa": true
+                  }
+                ]
+              },
+              {
+                "id": "vista",
+                "tipo": "diario",
+                "grafica": "Bienestar",
+                "valores": [
+                  76,
+                  75,
+                  74,
+                  74,
+                  72,
+                  78,
+                  40
+                ],
+                "intro": "El domingo por la noche le dolían los ojos y la cabeza. ¿Qué lo explica?",
+                "bien": "Cada rato de pantalla conviene descansar la vista mirando algo lejano.",
+                "mal": "Busca algo de ese mismo día que canse la vista.",
+                "entradas": [
+                  {
+                    "id": "monte",
+                    "dia": 5,
+                    "texto": "Excursión al monte",
+                    "frase": "Fue el sábado y volvió muy a gusto."
+                  },
+                  {
+                    "id": "paella",
+                    "dia": 6,
+                    "texto": "Comió paella con su familia",
+                    "frase": "Una comida en familia no da dolor de cabeza."
+                  },
+                  {
+                    "id": "consola",
+                    "dia": 6,
+                    "texto": "Consola toda la tarde",
+                    "frase": "¡Eso es! Horas seguidas mirando una pantalla cansan la vista y dan dolor de cabeza.",
+                    "causa": true
+                  },
+                  {
+                    "id": "ducha",
+                    "dia": 6,
+                    "texto": "Se duchó por la mañana",
+                    "frase": "La ducha no cansa los ojos."
+                  }
+                ]
+              },
+              {
+                "id": "semana",
+                "tipo": "semana",
+                "meta": 65,
+                "intro": "Prepara la semana que viene. Mueve la hora de acostarse, el rato de movimiento y las horas de pantalla, y mira cómo llega Natu cada día. Consigue que todos estén por encima de la línea.",
+                "bien": "¡Semana redonda! Dormir lo necesario, moverse cada día y no pasarse con las pantallas mantienen la energía toda la semana.",
+                "mal": "Mira qué día empieza a bajar y por qué.",
+                "fallos": {
+                  "sueno": "Cada mañana le cuesta más levantarse: el cansancio se va acumulando de un día para otro.",
+                  "actividad": "Al cuerpo le falta algo que le da energía de verdad: moverse lo justo cada día.",
+                  "pantallas": "Acaba cada día con los ojos cansados y la cabeza embotada."
+                }
+              }
+            ]
           }
-        },
-        {
-          "id": "cepillar-dientes",
-          "nombre": "Dientes limpios",
-          "pregunta": "Cepillarse los dientes después de comer",
-          "respuesta": "me-cuida",
-          "pista": "Los restos de comida que se quedan entre los dientes los estropean.",
-          "curiosidad": "Conviene cepillarse unos dos minutos, por delante, por detrás y por arriba.",
-          "frases": {
-            "me-cuida": "¡Muy bien! Cepillarte quita los restos de comida y cuida tus dientes.",
-            "no-me-cuida": "Si no te cepillas, la comida se queda pegada y puede salir una caries."
-          }
-        },
-        {
-          "id": "solo-chuches",
-          "nombre": "Merienda de chuches",
-          "pregunta": "Merendar solo chucherías",
-          "respuesta": "no-me-cuida",
-          "pista": "Las chuches tienen mucho azúcar y casi nada de lo que el cuerpo necesita para crecer.",
-          "curiosidad": "Una fruta o un bocadillo dan energía y además te ayudan a crecer.",
-          "frases": {
-            "no-me-cuida": "¡Eso es! Las chuches, mejor de vez en cuando. Una fruta o un bocadillo te cuidan más.",
-            "me-cuida": "Están ricas, pero casi solo tienen azúcar. Para crecer, tu cuerpo necesita una merienda variada."
-          }
-        },
-        {
-          "id": "jugar-parque",
-          "nombre": "Jugar al aire libre",
-          "pregunta": "Correr y jugar en el parque",
-          "respuesta": "me-cuida",
-          "pista": "Al moverte, tus músculos y tus huesos se hacen más fuertes.",
-          "curiosidad": "Jugar con otros niños también te pone de buen humor.",
-          "frases": {
-            "me-cuida": "¡Genial! Moverte y jugar al aire libre hace fuerte a tu cuerpo.",
-            "no-me-cuida": "Correr y jugar mueve tus músculos y tus huesos. ¡Eso sí te cuida!"
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Higiene, comida y juego: cuatro costumbres de cada día.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "no-me-cuida",
-              "nombre": "No me cuida"
-            },
-            {
-              "id": "me-cuida",
-              "nombre": "Me cuida"
-            }
-          ],
-          "retos": [
-            {
-              "id": "lavar-manos",
-              "nombre": "Manos limpias",
-              "pregunta": "Lavarse las manos antes de comer",
-              "respuesta": "me-cuida",
-              "pista": "El agua y el jabón quitan los gérmenes que no se ven.",
-              "curiosidad": "Para que el lavado funcione, frota con jabón mientras cantas dos veces «Cumpleaños feliz».",
-              "frases": {
-                "me-cuida": "¡Sí! Con las manos limpias, los gérmenes no llegan a tu comida.",
-                "no-me-cuida": "Las manos tocan muchas cosas. Si las lavas antes de comer, los gérmenes no llegan a tu boca."
-              }
-            },
-            {
-              "id": "cepillar-dientes",
-              "nombre": "Dientes limpios",
-              "pregunta": "Cepillarse los dientes después de comer",
-              "respuesta": "me-cuida",
-              "pista": "Los restos de comida que se quedan entre los dientes los estropean.",
-              "curiosidad": "Conviene cepillarse unos dos minutos, por delante, por detrás y por arriba.",
-              "frases": {
-                "me-cuida": "¡Muy bien! Cepillarte quita los restos de comida y cuida tus dientes.",
-                "no-me-cuida": "Si no te cepillas, la comida se queda pegada y puede salir una caries."
-              }
-            },
-            {
-              "id": "solo-chuches",
-              "nombre": "Merienda de chuches",
-              "pregunta": "Merendar solo chucherías",
-              "respuesta": "no-me-cuida",
-              "pista": "Las chuches tienen mucho azúcar y casi nada de lo que el cuerpo necesita para crecer.",
-              "curiosidad": "Una fruta o un bocadillo dan energía y además te ayudan a crecer.",
-              "frases": {
-                "no-me-cuida": "¡Eso es! Las chuches, mejor de vez en cuando. Una fruta o un bocadillo te cuidan más.",
-                "me-cuida": "Están ricas, pero casi solo tienen azúcar. Para crecer, tu cuerpo necesita una merienda variada."
-              }
-            },
-            {
-              "id": "jugar-parque",
-              "nombre": "Jugar al aire libre",
-              "pregunta": "Correr y jugar en el parque",
-              "respuesta": "me-cuida",
-              "pista": "Al moverte, tus músculos y tus huesos se hacen más fuertes.",
-              "curiosidad": "Jugar con otros niños también te pone de buen humor.",
-              "frases": {
-                "me-cuida": "¡Genial! Moverte y jugar al aire libre hace fuerte a tu cuerpo.",
-                "no-me-cuida": "Correr y jugar mueve tus músculos y tus huesos. ¡Eso sí te cuida!"
-              }
-            },
-            {
-              "id": "beber-agua",
-              "nombre": "Agua fresca",
-              "pregunta": "Beber agua cuando tienes sed",
-              "respuesta": "me-cuida",
-              "pista": "Nuestro cuerpo necesita agua para hidratarse después de correr y jugar.",
-              "curiosidad": "Más de la mitad de nuestro cuerpo está formado por agua.",
-              "frases": {
-                "me-cuida": "¡Genial! El agua fresca es la mejor bebida para quitarte la sed.",
-                "no-me-cuida": "El cuerpo necesita agua todos los días para funcionar bien. ¡Beber agua sí te cuida!"
-              }
-            },
-            {
-              "id": "no-desayunar",
-              "nombre": "Salir sin desayunar",
-              "pregunta": "Ir al colegio con la tripa vacía",
-              "respuesta": "no-me-cuida",
-              "pista": "Después de toda la noche durmiendo, el cuerpo necesita energía para empezar el día.",
-              "curiosidad": "Un buen desayuno puede llevar leche, fruta y pan o cereales.",
-              "frases": {
-                "no-me-cuida": "¡Eso es! Sin desayunar te falta energía para aprender y jugar por la mañana.",
-                "me-cuida": "Con la tripa vacía te cansas antes en clase. Desayunar por la mañana te da fuerzas."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Descanso, movimiento y emociones: cinco costumbres para estar bien.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "no-me-cuida",
-              "nombre": "No me cuida"
-            },
-            {
-              "id": "me-cuida",
-              "nombre": "Me cuida"
-            }
-          ],
-          "retos": [
-            {
-              "id": "dormir-diez-horas",
-              "nombre": "Dormir bien",
-              "pregunta": "Dormir entre 9 y 12 horas cada noche",
-              "respuesta": "me-cuida",
-              "pista": "Mientras duermes, el cuerpo descansa y se prepara para el día siguiente.",
-              "curiosidad": "Los niños necesitan dormir más horas que los adultos porque todavía están creciendo.",
-              "frases": {
-                "me-cuida": "¡Exacto! Dormir lo suficiente te da energía y te ayuda a atender en clase.",
-                "no-me-cuida": "Al dormir, el cuerpo y la mente descansan. Entre los 6 y los 12 años se recomiendan de 9 a 12 horas de sueño cada día."
-              }
-            },
-            {
-              "id": "pantalla-cama",
-              "nombre": "Pantallas en la cama",
-              "pregunta": "Usar la tableta en la cama antes de dormir",
-              "respuesta": "no-me-cuida",
-              "pista": "La luz de la pantalla hace que te cueste más dormirte.",
-              "curiosidad": "Leer un cuento o escuchar música tranquila ayuda a dormirse mejor.",
-              "frases": {
-                "no-me-cuida": "¡Bien visto! Antes de dormir, mejor apagar las pantallas y hacer algo tranquilo.",
-                "me-cuida": "La luz de la pantalla despeja al cuerpo y luego cuesta dormirse. Mejor un cuento."
-              }
-            },
-            {
-              "id": "moverse-cada-dia",
-              "nombre": "Una hora de juego",
-              "pregunta": "Moverse y jugar una hora cada día",
-              "respuesta": "me-cuida",
-              "pista": "Cuando te mueves, trabajan tus músculos, tus huesos y tu corazón.",
-              "curiosidad": "Andar, bailar, nadar o jugar al pilla-pilla cuentan como actividad física.",
-              "frases": {
-                "me-cuida": "¡Eso es! Moverte cada día hace más fuertes tus músculos, tus huesos y tu corazón.",
-                "no-me-cuida": "Moverte cada día pone a trabajar músculos y huesos. ¡Eso sí te cuida!"
-              }
-            },
-            {
-              "id": "respirar-hondo",
-              "nombre": "Calma",
-              "pregunta": "Respirar hondo cuando estás nervioso",
-              "respuesta": "me-cuida",
-              "pista": "Tomar aire despacio ayuda a que el cuerpo se calme.",
-              "curiosidad": "Cuando estás nervioso, el corazón late más deprisa; respirar despacio lo tranquiliza.",
-              "frases": {
-                "me-cuida": "¡Muy bien! Respirar despacio te ayuda a calmarte y a pensar mejor.",
-                "no-me-cuida": "Cuidarse también es cuidar cómo te sientes. Respirar hondo ayuda a calmarse."
-              }
-            },
-            {
-              "id": "cena-enorme",
-              "nombre": "Cena enorme",
-              "pregunta": "Cenar muchísimo justo antes de acostarse",
-              "respuesta": "no-me-cuida",
-              "pista": "Con la tripa muy llena, al cuerpo le cuesta descansar.",
-              "curiosidad": "Cenar algo ligero un rato antes de acostarte ayuda a dormir mejor.",
-              "frases": {
-                "no-me-cuida": "¡Correcto! Una cena ligera, un rato antes de dormir, te ayuda a descansar.",
-                "me-cuida": "Si cenas muchísimo justo antes de acostarte, al cuerpo le cuesta descansar."
-              }
-            },
-            {
-              "id": "fruta-verdura",
-              "nombre": "Colores en el plato",
-              "pregunta": "Comer fruta y verdura todos los días",
-              "respuesta": "me-cuida",
-              "pista": "Las frutas y las verduras tienen vitaminas y agua que protegen tu cuerpo.",
-              "curiosidad": "Tomar cinco raciones de fruta y verdura al día llena tu plato de vitaminas.",
-              "frases": {
-                "me-cuida": "¡Muy bien! Las frutas y las verduras dan vitaminas y ayudan a crecer sano.",
-                "no-me-cuida": "Las frutas y las verduras aportan vitaminas y fibra. ¡Comerlas cada día sí te cuida!"
-              }
-            },
-            {
-              "id": "compartir-emociones",
-              "nombre": "Contar cómo te sientes",
-              "pregunta": "Hablar con tu familia o amigos cuando estás triste o preocupado",
-              "respuesta": "me-cuida",
-              "pista": "Expresar lo que sientes ayuda a que los demás te comprendan y te acompañen.",
-              "curiosidad": "La salud también consiste en sentirnos a gusto con nosotros mismos y con los demás.",
-              "frases": {
-                "me-cuida": "¡Exacto! Contar lo que te pasa alivia las preocupaciones y cuida tus emociones.",
-                "no-me-cuida": "Guardarte todo dentro te hace sentir peor. Hablar con alguien de confianza sí te cuida."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Cuidar los sentidos, el sistema nervioso y el aparato locomotor.",
-          "preguntaAdaptacion": true,
-          "opciones": [
-            {
-              "id": "no-me-cuida",
-              "nombre": "No me cuida"
-            },
-            {
-              "id": "me-cuida",
-              "nombre": "Me cuida"
-            }
-          ],
-          "retos": [
-            {
-              "id": "musica-alta",
-              "nombre": "Volumen a tope",
-              "pregunta": "Escuchar música con auriculares a todo volumen",
-              "respuesta": "no-me-cuida",
-              "pista": "Los sonidos muy fuertes pueden dañar el oído poco a poco.",
-              "curiosidad": "Si alguien a tu lado oye tu música, el volumen está demasiado alto.",
-              "frases": {
-                "no-me-cuida": "¡Bien! El volumen muy alto no te cuida. Ahora, ¿qué parte se daña?",
-                "me-cuida": "Los sonidos muy fuertes pueden dañar el oído aunque no duela en ese momento."
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué parte del cuerpo se daña con el volumen muy alto?",
-                "opciones": [
-                  {
-                    "id": "vista",
-                    "nombre": "La vista, que capta la luz y los colores"
-                  },
-                  {
-                    "id": "oido",
-                    "nombre": "El oído, que capta los sonidos"
-                  },
-                  {
-                    "id": "locomotor",
-                    "nombre": "El aparato locomotor: huesos y músculos"
-                  }
-                ],
-                "respuesta": "oido",
-                "frases": {
-                  "oido": "¡Exacto! El oído capta los sonidos y los nervios los llevan al cerebro. Hay que protegerlo.",
-                  "vista": "La vista capta la luz. El volumen muy alto daña el oído.",
-                  "locomotor": "Los huesos y los músculos nos mueven. El volumen muy alto daña el oído."
-                }
-              }
-            },
-            {
-              "id": "pantalla-cerca",
-              "nombre": "Pantalla muy cerca",
-              "pregunta": "Mirar la pantalla muy de cerca durante mucho rato",
-              "respuesta": "no-me-cuida",
-              "pista": "Los ojos se cansan cuando miran algo muy cerca sin descansar.",
-              "curiosidad": "De vez en cuando, mira algo lejano por la ventana para que tus ojos descansen.",
-              "frases": {
-                "no-me-cuida": "¡Correcto! Así se cansa un sentido. ¿Sabes cuál?",
-                "me-cuida": "Mirar la pantalla muy de cerca y durante mucho rato cansa los ojos."
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué sentido se cansa al mirar la pantalla tan de cerca?",
-                "opciones": [
-                  {
-                    "id": "oido",
-                    "nombre": "El oído, que capta los sonidos"
-                  },
-                  {
-                    "id": "locomotor",
-                    "nombre": "El aparato locomotor: huesos y músculos"
-                  },
-                  {
-                    "id": "vista",
-                    "nombre": "La vista, que capta la luz y los colores"
-                  }
-                ],
-                "respuesta": "vista",
-                "frases": {
-                  "vista": "¡Muy bien! Los ojos captan la luz y el cerebro forma las imágenes. Descansar la vista la protege.",
-                  "oido": "El oído capta los sonidos. Mirar tan de cerca cansa la vista.",
-                  "locomotor": "Los huesos y los músculos nos mueven. Mirar tan de cerca cansa la vista."
-                }
-              }
-            },
-            {
-              "id": "espalda-recta",
-              "nombre": "Buena postura",
-              "pregunta": "Sentarse con la espalda recta para estudiar",
-              "respuesta": "me-cuida",
-              "pista": "Una buena postura evita que la espalda se cargue.",
-              "curiosidad": "La columna está formada por muchos huesos pequeños llamados vértebras.",
-              "frases": {
-                "me-cuida": "¡Eso es! Sentarte bien cuida tu espalda. ¿Qué parte del cuerpo estás cuidando?",
-                "no-me-cuida": "Sentarte con la espalda recta evita dolores. ¡Eso sí te cuida!"
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué cuidas al sentarte con la espalda recta?",
-                "opciones": [
-                  {
-                    "id": "oido",
-                    "nombre": "El oído, que capta los sonidos"
-                  },
-                  {
-                    "id": "locomotor",
-                    "nombre": "El aparato locomotor: huesos y músculos"
-                  },
-                  {
-                    "id": "vista",
-                    "nombre": "La vista, que capta la luz y los colores"
-                  }
-                ],
-                "respuesta": "locomotor",
-                "frases": {
-                  "locomotor": "¡Exacto! Huesos, articulaciones y músculos forman el aparato locomotor, que nos sostiene y nos mueve.",
-                  "oido": "El oído capta los sonidos. Sentarte bien cuida los huesos y los músculos de la espalda.",
-                  "vista": "La vista capta la luz. Sentarte bien cuida los huesos y los músculos de la espalda."
-                }
-              }
-            },
-            {
-              "id": "dormir-examen",
-              "nombre": "Descansar la mente",
-              "pregunta": "Dormir lo suficiente la noche antes de un examen",
-              "respuesta": "me-cuida",
-              "pista": "Mientras duermes, el cerebro ordena lo que has aprendido.",
-              "curiosidad": "Si duermes poco, cuesta más atender, recordar y estar de buen humor.",
-              "frases": {
-                "me-cuida": "¡Muy bien! Dormir lo suficiente te cuida. ¿Qué parte del cuerpo estás cuidando?",
-                "no-me-cuida": "Dormir poco cansa al cerebro y cuesta más recordar. ¡Dormir bien sí te cuida!"
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué cuidas al dormir lo suficiente?",
-                "opciones": [
-                  {
-                    "id": "oido",
-                    "nombre": "El oído, que capta los sonidos"
-                  },
-                  {
-                    "id": "locomotor",
-                    "nombre": "El aparato locomotor: huesos y músculos"
-                  },
-                  {
-                    "id": "nervioso",
-                    "nombre": "El sistema nervioso: cerebro y nervios"
-                  }
-                ],
-                "respuesta": "nervioso",
-                "frases": {
-                  "nervioso": "¡Exacto! El cerebro recibe lo que captan los sentidos y da órdenes al cuerpo. Necesita descansar.",
-                  "oido": "El oído capta los sonidos. Al dormir descansa sobre todo el cerebro.",
-                  "locomotor": "Los músculos también descansan, pero quien ordena lo aprendido es el cerebro."
-                }
-              }
-            },
-            {
-              "id": "calentar-deporte",
-              "nombre": "Calentar antes",
-              "pregunta": "Estirar y calentar antes de hacer deporte",
-              "respuesta": "me-cuida",
-              "pista": "Preparar los músculos y las articulaciones antes de correr evita tirones y lesiones.",
-              "curiosidad": "Al calentar, llega más sangre a los músculos y las articulaciones se mueven mejor.",
-              "frases": {
-                "me-cuida": "¡Muy bien! Calentar prepara el cuerpo para el ejercicio. ¿Qué parte estás protegiendo?",
-                "no-me-cuida": "Empezar a correr de golpe sin calentar puede causar tirones. ¡Calentar sí te cuida!"
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué parte del cuerpo proteges al calentar antes de hacer deporte?",
-                "opciones": [
-                  {
-                    "id": "vista",
-                    "nombre": "La vista, que capta la luz y los colores"
-                  },
-                  {
-                    "id": "locomotor",
-                    "nombre": "El aparato locomotor: huesos y músculos"
-                  },
-                  {
-                    "id": "oido",
-                    "nombre": "El oído, que capta los sonidos"
-                  }
-                ],
-                "respuesta": "locomotor",
-                "frases": {
-                  "locomotor": "¡Exacto! Al calentar preparas los músculos y las articulaciones del aparato locomotor para no lesionarte.",
-                  "vista": "La vista capta la luz. Al estirar y calentar proteges los músculos y las articulaciones.",
-                  "oido": "El oído capta los sonidos. Al estirar y calentar proteges los músculos y las articulaciones."
-                }
-              }
-            },
-            {
-              "id": "mochila-pesada",
-              "nombre": "Mochila en un hombro",
-              "pregunta": "Llevar una mochila muy pesada colgada de un solo hombro",
-              "respuesta": "no-me-cuida",
-              "pista": "Si todo el peso cae en un lado, la espalda se tuerce y los músculos se sobrecargan.",
-              "curiosidad": "Lo ideal es usar las dos tiras acolchadas y llevar solo lo necesario para ese día.",
-              "frases": {
-                "no-me-cuida": "¡Bien visto! Llevar tanto peso en un solo hombro sobrecarga la espalda. ¿Qué parte sufre?",
-                "me-cuida": "Colgar todo el peso de un solo hombro tuerce la espalda. Conviene usar las dos tiras."
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué parte del cuerpo sufre si cargas demasiado peso en un solo hombro?",
-                "opciones": [
-                  {
-                    "id": "oido",
-                    "nombre": "El oído, que capta los sonidos"
-                  },
-                  {
-                    "id": "locomotor",
-                    "nombre": "El aparato locomotor: huesos y músculos"
-                  },
-                  {
-                    "id": "nervioso",
-                    "nombre": "El sistema nervioso: cerebro y nervios"
-                  }
-                ],
-                "respuesta": "locomotor",
-                "frases": {
-                  "locomotor": "¡Correcto! Repartir bien el peso en los dos hombros protege la columna y los músculos de la espalda.",
-                  "oido": "El oído capta los sonidos. El peso de la mochila carga la columna y los músculos.",
-                  "nervioso": "El cerebro dirige el cuerpo, pero quien soporta el peso de la mochila es el aparato locomotor."
-                }
-              }
-            }
-          ]
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "cuidados",

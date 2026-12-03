@@ -482,11 +482,11 @@ class Progreso extends ChangeNotifier {
       'etiqueta' =>
         'Se consigue en «Un plato que cuida» en el nivel Difícil (5º-6º).',
       'higiene' =>
-        'Se consigue en «¿Me cuida o no?» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «Un día con Natu» desde el nivel Fácil (1º-2º).',
       'descanso' =>
-        'Se consigue en «¿Me cuida o no?» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «Un día con Natu» a partir del nivel Medio (3º-4º).',
       'cuidar-sentidos' =>
-        'Se consigue en «¿Me cuida o no?» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Un día con Natu» en el nivel Difícil (5º-6º).',
       'encina' =>
         'Se consigue en «Árbol, arbusto o hierba» desde el nivel Fácil (1º-2º).',
       'romero' =>
@@ -732,6 +732,7 @@ class Progreso extends ChangeNotifier {
     'cuidados' => [
       for (final n in actividad.cuidados?.niveles ?? const []) n.id,
     ],
+    'dia' => [for (final n in actividad.dia?.niveles ?? const []) n.id],
     _ => const [],
   };
 
@@ -794,6 +795,7 @@ class Progreso extends ChangeNotifier {
       'vivo',
       'respiracion',
       'cuidados',
+      'dia',
     }.contains(actividad.tipo)) {
       return _nivelesJuego(actividad)
           .where((n) => nivelJuegoHecho(actividad, n))
@@ -829,6 +831,7 @@ class Progreso extends ChangeNotifier {
       'vivo',
       'respiracion',
       'cuidados',
+      'dia',
     }.contains(actividad.tipo)) {
       final niveles = _nivelesJuego(actividad);
       return niveles.isEmpty ? 1 : niveles.length;

@@ -1,75 +1,284 @@
 import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 
-/// Estado de una partida de «¿Qué parte cuido?», sin widgets.
+/// Qué día se contagia cada mesa de la clase (−1 si no se contagia; 0 la
+/// mesa por donde llega el microbio).
 ///
-/// Cambiar de vista (órganos o huesos) no se evalúa. Se evalúa la parte del
-/// cuerpo en la que se suelta cada hábito.
-class PartidaCuidados {
-  PartidaCuidados({required this.nivel});
+/// Cada día, los enfermos que siguen contagiando pasan microbios a las mesas
+/// pegadas (a las de al lado con [fuerza] y en diagonal con menos). Cada
+/// alumno acumula lo que le llega y se contagia al pasar su umbral. Los
+/// vacunados no se contagian ni contagian. Es determinista: la misma
+/// clase y las mismas medidas dan siempre lo mismo.
+List<int> simularContagio(
+  ClaseContagio clase, {
+  double fuerza = 1,
+  bool casa = false,
+  Set<int> vacunados = const {},
+}) {
+  final dia = List<int>.filled(clase.total, -1);
+  final carga = List<double>.filled(clase.total, 0);
+  dia[clase.cero] = 0;
+  final diasContagio = casa ? clase.diasContagioCasa : clase.diasContagio;
+  for (var d = 1; d <= clase.dias; d++) {
+    final contagian = [
+      for (var i = 0; i < clase.total; i++)
+        if (dia[i] >= 0 && d - 1 - dia[i] < diasContagio) i,
+    ];
+    if (contagian.isEmpty) break;
+    final nuevos = <int>[];
+    for (var i = 0; i < clase.total; i++) {
+      if (dia[i] >= 0 || vacunados.contains(i)) continue;
+      final f = i ~/ clase.columnas;
+      final c = i % clase.columnas;
+      var llega = 0.0;
+      for (final j in contagian) {
+        final df = (j ~/ clase.columnas - f).abs();
+        final dc = (j % clase.columnas - c).abs();
+        if (df > 1 || dc > 1) continue;
+        llega += fuerza * (df + dc == 1 ? 1 : clase.diagonal);
+      }
+      carga[i] += llega;
+      if (carga[i] >= clase.umbrales[i] - 1e-9) nuevos.add(i);
+    }
+    for (final i in nuevos) {
+      dia[i] = d;
+    }
+  }
+  return dia;
+}
+
+/// Cuántos enfermos hay cada día, del día 0 al último.
+List<int> enfermosPorDia(ClaseContagio clase, List<int> dias) => [
+  for (var d = 0; d <= clase.dias; d++)
+    dias.where((x) => x >= 0 && x <= d).length,
+];
+
+/// Estado de una partida de «Las defensas del cuerpo», sin widgets.
+///
+/// Mover la lupa, elegir con qué lavarse, frotar antes de terminar, marcar
+/// medidas o poner vacunas no se evalúa. Se evalúa tocar un objeto o una
+/// célula, colocar una pieza, terminar de frotar, responder y ver cómo
+/// acaba el contagio.
+class PartidaDefensas {
+  PartidaDefensas({required this.nivel});
 
   final NivelCuidados nivel;
 
-  final Map<String, int> _intentos = {};
-  final Map<String, List<String>> _cuidadas = {};
   var _indice = 0;
-  bool _avancePendiente = false;
+  bool _retoHecho = false;
+  final Map<String, int> _intentos = {};
   Resultado? resultado;
 
-  /// La última parte elegida, para resaltarla.
-  String? ultimaZona;
+  // buscar, cazar y taponar
+  final Set<String> encontrados = {};
+  int colocadas = 0;
+
+  // lavar
+  String? herramienta;
+  double microbios = 1;
+  int frotes = 0;
+
+  // elegir y predecir
+  String? elegida;
+
+  // contagio
+  final Set<String> medidasElegidas = {};
+  final Set<int> vacunados = {};
+
+  /// Lo último que se ha simulado, para dibujarlo.
+  List<int>? contagio;
 
   int get indice => _indice;
-  int get total => nivel.habitos.length;
+  int get total => nivel.retos.length;
+  RetoDefensa get reto => nivel.retos[_indice];
 
-  HabitoCuidado? get habitoActual =>
-      _indice < total ? nivel.habitos[_indice] : null;
+  /// El reto está hecho y se espera a pasar al siguiente.
+  bool get retoHecho => _retoHecho;
 
-  /// Tras acertar, el hábito sigue a la vista con su explicación.
-  bool get resuelto => _avancePendiente;
+  bool get completa => _indice == total - 1 && _retoHecho;
 
-  /// Los hábitos que ya se han llevado a cada parte.
-  List<String> cuidadas(String zonaId) => _cuidadas[zonaId] ?? const [];
+  double get progreso {
+    final r = reto;
+    final parcial = _retoHecho
+        ? 1.0
+        : switch (r.tipo) {
+            'buscar' || 'cazar' =>
+              encontrados.length / r.objetos.where((o) => o.correcto).length,
+            'taponar' => colocadas / r.huecos,
+            'lavar' => 1 - microbios,
+            _ => 0.0,
+          };
+    return (_indice + parcial) / total;
+  }
 
-  void elegirZona(String zonaId) {
-    final habito = habitoActual;
-    if (habito == null || _avancePendiente) return;
-    if (!nivel.zonas.any((z) => z.id == zonaId)) {
-      throw ArgumentError('$zonaId no es una parte del cuerpo de este nivel.');
+  Resultado _fallo(String clave, String frase) {
+    final intento = (_intentos[clave] ?? 0) + 1;
+    _intentos[clave] = intento;
+    return resultado = Resultado(
+      acierto: false,
+      frase: frase,
+      estado: 'mal',
+      gesto: intento >= 2 ? 'pista' : 'pensando',
+    );
+  }
+
+  Resultado _acierto(String frase, {bool terminaReto = false}) {
+    if (terminaReto) {
+      _retoHecho = true;
+      if (_indice == total - 1) frase = '$frase ${nivel.despedida}';
     }
-    ultimaZona = zonaId;
-    if (!habito.zonas.contains(zonaId)) {
-      final intento = (_intentos[habito.id] ?? 0) + 1;
-      _intentos[habito.id] = intento;
-      resultado = Resultado(
-        acierto: false,
-        frase: habito.mal,
-        estado: 'mal',
-        gesto: intento >= 2 ? 'pista' : 'pensando',
-      );
-      return;
-    }
-    _avancePendiente = true;
-    (_cuidadas[zonaId] ??= []).add(habito.id);
-    final ultimo = _indice == total - 1;
-    resultado = Resultado(
+    return resultado = Resultado(
       acierto: true,
-      frase: ultimo ? '${habito.bien} ${nivel.despedida}' : habito.bien,
+      frase: frase,
       estado: 'bien',
       gesto: 'feliz',
     );
   }
 
-  /// Tras un acierto, sale el siguiente hábito.
-  void siguiente() {
-    if (!_avancePendiente || completa) return;
-    _avancePendiente = false;
-    _indice++;
-    ultimaZona = null;
+  /// Tocar un objeto (`buscar`), una célula (`cazar`) o poner una pieza en la
+  /// herida (`taponar`).
+  Resultado? tocar(String objetoId) {
+    final r = reto;
+    if (_retoHecho || !const {'buscar', 'cazar', 'taponar'}.contains(r.tipo)) {
+      return null;
+    }
+    final objeto = r.objetos.firstWhere((o) => o.id == objetoId);
+    if (!objeto.correcto) return _fallo('${r.id}/$objetoId', objeto.frase);
+    if (r.tipo == 'taponar') {
+      colocadas++;
+      return _acierto(
+        colocadas >= r.huecos ? r.bien : objeto.frase,
+        terminaReto: colocadas >= r.huecos,
+      );
+    }
+    if (!encontrados.add(objetoId)) return null;
+    final todos = r.objetos
+        .where((o) => o.correcto)
+        .every((o) => encontrados.contains(o.id));
+    return _acierto(todos ? r.bien : objeto.frase, terminaReto: todos);
+  }
+
+  /// Elegir con qué lavarse. Vuelve a empezar la cuenta de frotes.
+  void elegirHerramienta(String id) {
+    if (_retoHecho || reto.tipo != 'lavar') return;
+    herramienta = id;
+    frotes = 0;
     resultado = null;
   }
 
-  bool get completa => _indice == total - 1 && _avancePendiente;
+  /// Si el próximo frote termina el lavado (y por tanto se evalúa).
+  bool get frotarEvalua =>
+      herramienta != null && !_retoHecho && frotes + 1 >= reto.frotes;
 
-  double get progreso => (_indice + (_avancePendiente ? 1 : 0)) / total;
+  /// Frotar una vez. Al último frote se evalúa: si quedan microbios es una
+  /// pista y hay que volver a frotar.
+  Resultado? frotar() {
+    final r = reto;
+    final id = herramienta;
+    if (_retoHecho || r.tipo != 'lavar' || id == null) return null;
+    final opcion = r.opciones.firstWhere((o) => o.id == id);
+    final suelo = 1 - opcion.quita;
+    frotes++;
+    final paso = 1 / r.frotes;
+    microbios = microbios - paso < suelo ? suelo : microbios - paso;
+    if (microbios < 1e-6) microbios = 0;
+    if (frotes < r.frotes) return resultado = null;
+    if (microbios <= 0) return _acierto(r.bien, terminaReto: true);
+    frotes = 0;
+    return _fallo('${r.id}/$id', opcion.frase);
+  }
+
+  /// Responder una pregunta (`elegir` o `predecir`).
+  Resultado? elegir(String opcionId) {
+    final r = reto;
+    if (_retoHecho || !const {'elegir', 'predecir'}.contains(r.tipo)) {
+      return null;
+    }
+    final opcion = r.opciones.firstWhere((o) => o.id == opcionId);
+    elegida = opcionId;
+    if (!opcion.correcta) return _fallo('${r.id}/$opcionId', opcion.frase);
+    return _acierto(
+      r.tipo == 'predecir' ? '${opcion.frase} ${r.bien}' : opcion.frase,
+      terminaReto: true,
+    );
+  }
+
+  void alternarMedida(String id) {
+    if (_retoHecho || reto.tipo != 'medidas') return;
+    if (!medidasElegidas.remove(id)) {
+      if (medidasElegidas.length >= reto.maxMedidas) return;
+      medidasElegidas.add(id);
+    }
+    contagio = null;
+    resultado = null;
+  }
+
+  void alternarVacuna(int mesa) {
+    if (_retoHecho || reto.tipo != 'vacunas' || mesa == nivel.clase!.cero) {
+      return;
+    }
+    if (!vacunados.remove(mesa)) {
+      if (vacunados.length >= reto.vacunas) return;
+      vacunados.add(mesa);
+    }
+    contagio = null;
+    resultado = null;
+  }
+
+  /// Lo que pasaría con las medidas y las vacunas puestas.
+  List<int> simular() {
+    final clase = nivel.clase!;
+    final r = reto;
+    var fuerza = 1.0;
+    var casa = false;
+    if (r.tipo == 'medidas') {
+      for (final m in r.medidas.where((m) => medidasElegidas.contains(m.id))) {
+        fuerza *= m.factor;
+        casa = casa || m.casa;
+      }
+    }
+    return contagio = simularContagio(
+      clase,
+      fuerza: fuerza,
+      casa: casa,
+      vacunados: r.tipo == 'vacunas' ? vacunados : const {},
+    );
+  }
+
+  int get enfermos => contagio?.where((d) => d >= 0).length ?? 0;
+
+  /// Tras ver pasar los días: ¿se ha cumplido la meta?
+  Resultado? evaluarContagio() {
+    final r = reto;
+    if (_retoHecho || contagio == null) return null;
+    if (r.tipo == 'medidas') {
+      if (enfermos <= r.meta) return _acierto(r.bien, terminaReto: true);
+      final inutiles = r.medidas.where(
+        (m) => medidasElegidas.contains(m.id) && !m.sirve,
+      );
+      return _fallo(r.id, inutiles.isNotEmpty ? inutiles.first.frase : r.mal);
+    }
+    if (r.tipo == 'vacunas') {
+      if (enfermos <= r.meta) return _acierto(r.bien, terminaReto: true);
+      return _fallo(r.id, r.mal);
+    }
+    return null;
+  }
+
+  /// Pasa al siguiente reto.
+  void siguiente() {
+    if (!_retoHecho || completa) return;
+    _indice++;
+    _retoHecho = false;
+    resultado = null;
+    encontrados.clear();
+    colocadas = 0;
+    herramienta = null;
+    microbios = 1;
+    frotes = 0;
+    elegida = null;
+    medidasElegidas.clear();
+    vacunados.clear();
+    contagio = null;
+  }
 }

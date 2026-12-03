@@ -530,11 +530,11 @@ class Progreso extends ChangeNotifier {
       'recursos-plantas' =>
         'Se consigue en «Del huerto a la mesa» en el nivel Difícil (5º-6º).',
       'fruta-verdura' =>
-        'Se consigue en «¿Qué parte cuido?» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «Las defensas del cuerpo» desde el nivel Fácil (1º-2º).',
       'respirar-hondo' =>
-        'Se consigue en «¿Qué parte cuido?» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «Las defensas del cuerpo» a partir del nivel Medio (3º-4º).',
       'moverse-cada-dia' =>
-        'Se consigue en «¿Qué parte cuido?» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Las defensas del cuerpo» en el nivel Difícil (5º-6º).',
       'trucha-arroyo' =>
         'Se consigue en «¿Cómo respira?» desde el nivel Fácil (1º-2º).',
       'lombriz-galeria' =>

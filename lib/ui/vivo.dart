@@ -603,80 +603,147 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
     );
   }
 
-  // --- Medio: la ficha de funciones vitales ---
+  // --- Medio: adivinar con pocas pistas ---
 
   List<Widget> _ficha(PartidaVivo p, CasoVivo caso, double ancho) {
-    final resuelta = p.fichaResuelta;
-    final pendiente = p.filaPendiente;
+    final destapado = p.casoDestapado;
+    final tamano = math.min(ancho * .32, 130.0);
     return [
+      Row(
+        children: [
+          Expanded(
+            child: Texto(
+              'Caso ${p.indice + 1} de ${p.total}',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          Semantics(
+            label: context.traducir('Estrellas de detective'),
+            value: '${p.estrellas}',
+            child: ExcludeSemantics(
+              child: Row(
+                key: const Key('vivo-estrellas'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.star_rounded,
+                    color: context.coloresNaturales.contenido(
+                      const Color(0xFFF59E0B),
+                    ),
+                  ),
+                  Text(
+                    '${p.estrellas}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
       Container(
         key: ValueKey('mesa-${caso.id}'),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: context.coloresNaturales.superficie(const Color(0xFFFFFBEB)),
+          color: context.coloresNaturales.superficie(
+            destapado ? const Color(0xFFF0FDF4) : const Color(0xFF1E293B),
+          ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: context.coloresNaturales.borde(const Color(0xFFFCD34D)),
+            color: context.coloresNaturales.borde(
+              destapado ? EstilosJuego.acierto : const Color(0xFF475569),
+            ),
             width: 2.5,
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                DibujoVivo(id: caso.id, tamano: math.min(ancho * .24, 96)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Texto(
-                        'Caso ${p.indice + 1} de ${p.total}',
-                        style: Theme.of(context).textTheme.bodySmall,
+            // El caso está tapado hasta acertarlo.
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              transitionBuilder: (hijo, animacion) =>
+                  ScaleTransition(scale: animacion, child: hijo),
+              child: destapado
+                  ? DibujoVivo(
+                      key: const ValueKey('destapado'),
+                      id: caso.id,
+                      tamano: tamano,
+                    )
+                  : SizedBox.square(
+                      key: const ValueKey('tapado'),
+                      dimension: tamano,
+                      child: Center(
+                        child: Texto(
+                          '?',
+                          style: TextStyle(
+                            fontSize: tamano * .6,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFFFACC15),
+                          ),
+                        ),
                       ),
-                      Texto(
-                        caso.nombre,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
             ),
-            const SizedBox(height: 8),
-            Texto(
-              'Lo que se observa',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                color: context.coloresNaturales.contenido(
-                  const Color(0xFFB45309),
-                ),
-              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: destapado
+                  ? Texto(
+                      caso.nombre,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Texto(
+                          'Si aciertas ahora',
+                          style: const TextStyle(
+                            color: Color(0xFFE2E8F0),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Row(
+                          key: const Key('vivo-en-juego'),
+                          children: [
+                            for (var i = 0; i < 3; i++)
+                              Icon(
+                                Icons.star_rounded,
+                                size: 30,
+                                color: i < p.estrellasEnJuego
+                                    ? const Color(0xFFFACC15)
+                                    : const Color(0xFF475569),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
             ),
-            Texto(caso.observacion),
           ],
         ),
       ),
       const SizedBox(height: 12),
-      Texto(
-        'Ficha de funciones vitales',
-        style: Theme.of(context).textTheme.titleSmall,
-      ),
-      const SizedBox(height: 6),
-      for (final funcion in p.nivel.funciones)
-        _filaFicha(p, caso, funcion, resuelta: resuelta),
-      const SizedBox(height: 6),
-      if (!resuelta) ...[
-        Texto(
-          pendiente == null
-              ? '¿Cuál es tu veredicto?'
-              : 'Marca las cuatro filas y da tu veredicto.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
+      for (var i = 0; i < caso.pistas.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _pista(i, caso.pistas[i], visible: i < p.pistasVistas || destapado),
         ),
-        const SizedBox(height: 6),
+      if (!destapado) ...[
+        OutlinedButton.icon(
+          key: const Key('ver-pista'),
+          style: EstilosJuego.accion,
+          onPressed: p.quedanPistas
+              ? () {
+                  context.sonidoSeleccion();
+                  setState(p.verPista);
+                }
+              : null,
+          icon: const Icon(Icons.lightbulb_outline_rounded),
+          label: Texto(p.quedanPistas ? 'Ver otra pista' : 'No quedan más pistas'),
+        ),
+        const SizedBox(height: 10),
         Row(
           children: [
             for (final vivo in const [true, false]) ...[
@@ -689,9 +756,7 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                         ? const Color(0xFF15803D)
                         : const Color(0xFF57534E),
                   ),
-                  onPressed: pendiente == null
-                      ? () => _evaluar((p) => p.veredicto(vivo))
-                      : null,
+                  onPressed: () => _evaluar((p) => p.veredicto(vivo)),
                   icon: Icon(
                     vivo ? Icons.favorite_rounded : Icons.block_rounded,
                   ),
@@ -706,73 +771,54 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
     ];
   }
 
-  Widget _filaFicha(
-    PartidaVivo p,
-    CasoVivo caso,
-    FuncionVital funcion, {
-    required bool resuelta,
-  }) {
-    final marca = p.marca(funcion.id);
-    final mal =
-        p.resultado?.acierto == false &&
-        p.resultado?.frase == caso.funciones[funcion.id];
-    Widget opcion(bool si) {
-      final elegida = marca == si;
-      return Padding(
-        padding: const EdgeInsets.only(left: 6),
-        child: ChoiceChip(
-          key: Key('ficha-${funcion.id}-${si ? 'si' : 'no'}'),
-          label: Texto(si ? 'Sí' : 'No'),
-          selected: elegida,
-          onSelected: resuelta
-              ? null
-              : (_) {
-                  context.sonidoSeleccion();
-                  setState(() => p.marcar(funcion.id, si));
-                },
-        ),
-      );
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+  Widget _pista(int i, String texto, {required bool visible}) {
+    return AnimatedContainer(
+      key: ValueKey('pista-$i'),
+      duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(
-          resuelta ? const Color(0xFFF0FDF4) : Colors.white,
+          visible ? const Color(0xFFFFFBEB) : const Color(0xFFF1F5F9),
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: context.coloresNaturales.borde(
-            mal
-                ? EstilosJuego.fallo
-                : resuelta
-                ? EstilosJuego.acierto
-                : const Color(0xFFE2DEC9),
+            visible ? const Color(0xFFFCD34D) : const Color(0xFFCBD5E1),
           ),
-          width: mal ? 3 : 2,
+          width: 2,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Texto(
-                  funcion.nombre,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-              opcion(true),
-              opcion(false),
-            ],
+          CircleAvatar(
+            radius: 14,
+            backgroundColor: context.coloresNaturales.superficie(
+              visible ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8),
+            ),
+            child: visible
+                ? Text(
+                    '${i + 1}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  )
+                : const Icon(Icons.lock_rounded, size: 16, color: Colors.white),
           ),
-          // Al acertar, cada fila explica por qué.
-          if (resuelta) ...[
-            const SizedBox(height: 4),
-            Texto(caso.funciones[funcion.id]!),
-          ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: visible
+                ? Texto(texto, style: const TextStyle(fontWeight: FontWeight.w700))
+                : Text(
+                    '${context.traducir('Pista')} ${i + 1}',
+                    style: TextStyle(
+                      color: context.coloresNaturales.contenido(
+                        const Color(0xFF94A3B8),
+                      ),
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+          ),
         ],
       ),
     );

@@ -3,10 +3,9 @@ import 'package:naturalmente/reglas/resolver.dart';
 
 /// Estado de una partida de «¿Vivo o no vivo?», sin widgets.
 ///
-/// Mover el tiempo, marcar una fila de la ficha, enfocar el microscopio o
-/// mirar cómo se alimenta no son respuestas: solo ayudan a pensar. Se
-/// evalúa tocar un ser vivo en el parque, el veredicto de la ficha y el
-/// reino elegido.
+/// Mover el tiempo, destapar una pista, enfocar el microscopio o mirar cómo
+/// se alimenta no son respuestas: solo ayudan a pensar. Se evalúa tocar un
+/// ser vivo en el parque, el veredicto de cada caso y el reino elegido.
 class PartidaVivo {
   PartidaVivo({required this.vivo, required this.nivel});
 
@@ -43,56 +42,45 @@ class PartidaVivo {
     resultado = _mal(id, elemento.frase);
   }
 
-  // --- Medio: la ficha de funciones vitales ---
+  // --- Medio: adivinar con pocas pistas ---
 
   var _caso = 0;
-  final Map<String, bool> _ficha = {};
+  var _pistasVistas = 1;
+  var _estrellas = 0;
 
   CasoVivo? get casoActual =>
       nivel.esFicha && _caso < nivel.casos.length ? nivel.casos[_caso] : null;
 
-  /// Lo que ha marcado el niño en cada fila: sí, no o nada todavía.
-  bool? marca(String funcion) => _ficha[funcion];
+  int get pistasVistas => _pistasVistas;
 
-  /// Tras acertar el veredicto, la ficha enseña la explicación de cada fila.
-  bool get fichaResuelta => _avancePendiente && nivel.esFicha;
+  /// Estrellas que da acertar ahora: tres con una pista, dos con dos y una
+  /// con más.
+  int get estrellasEnJuego => (4 - _pistasVistas).clamp(1, 3);
+  int get estrellas => _estrellas;
 
-  void marcar(String funcion, bool cumple) {
-    if (casoActual == null || _avancePendiente) return;
-    _ficha[funcion] = cumple;
-  }
+  /// Tras acertar, el caso se destapa.
+  bool get casoDestapado => _avancePendiente && nivel.esFicha;
 
-  /// Fila que falta por marcar, para pedirla antes del veredicto.
-  String? get filaPendiente => nivel.funciones
-      .map((f) => f.id)
-      .where((f) => !_ficha.containsKey(f))
-      .firstOrNull;
+  bool get quedanPistas =>
+      casoActual != null && _pistasVistas < casoActual!.pistas.length;
 
-  /// La primera fila mal marcada: un ser vivo las cumple todas y lo que no
-  /// está vivo, ninguna.
-  String? get filaEquivocada {
-    final caso = casoActual;
-    if (caso == null) return null;
-    return nivel.funciones
-        .map((f) => f.id)
-        .where((f) => _ficha[f] != null && _ficha[f] != caso.vivo)
-        .firstOrNull;
+  /// Destapar otra pista no es una respuesta.
+  void verPista() {
+    if (!quedanPistas || _avancePendiente) return;
+    _pistasVistas++;
   }
 
   void veredicto(bool estaVivo) {
     final caso = casoActual;
-    if (caso == null || _avancePendiente || filaPendiente != null) return;
+    if (caso == null || _avancePendiente) return;
     ultimaEleccion = estaVivo ? 'vivo' : 'no-vivo';
-    final equivocada = filaEquivocada;
     if (estaVivo != caso.vivo) {
       resultado = _mal(caso.id, caso.mal);
+      // Tras un fallo se destapa otra pista para seguir pensando.
+      if (quedanPistas) _pistasVistas++;
       return;
     }
-    if (equivocada != null) {
-      // El veredicto está bien, pero el razonamiento de una fila no.
-      resultado = _mal('${caso.id}-$equivocada', caso.funciones[equivocada]!);
-      return;
-    }
+    _estrellas += estrellasEnJuego;
     _avancePendiente = true;
     resultado = _bien(caso.bien, ultimo: _caso == nivel.casos.length - 1);
   }
@@ -129,7 +117,7 @@ class PartidaVivo {
     _avancePendiente = false;
     if (nivel.esFicha) {
       _caso++;
-      _ficha.clear();
+      _pistasVistas = 1;
     } else {
       _muestra++;
     }

@@ -85,32 +85,42 @@ void main() {
     expect(find.text('Seres vivos encontrados: 1 de 5'), findsOneWidget);
   });
 
-  testWidgets('Medio: la ficha explica la función mal marcada', (tester) async {
+  testWidgets('Medio: cuantas menos pistas, más estrellas', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocarClave(tester, 'nivel-medio');
     final nivel = actividad.vivo!.niveles[1];
     final caso = nivel.casos.first;
-    FilledButton boton() => tester.widget<FilledButton>(
+    int estrellasEnJuego() => tester
+        .widgetList<Icon>(
+          find.descendant(
+            of: find.byKey(const Key('vivo-en-juego')),
+            matching: find.byType(Icon),
+          ),
+        )
+        .where((i) => i.color == const Color(0xFFFACC15))
+        .length;
+    expect(find.text(caso.pistas.first), findsOneWidget);
+    expect(find.text(caso.pistas[1]), findsNothing);
+    expect(estrellasEnJuego(), 3);
+    // Ver otra pista no es una respuesta, pero cuesta una estrella.
+    await tocarClave(tester, 'ver-pista');
+    expect(find.text(caso.pistas[1]), findsOneWidget);
+    expect(estrellasEnJuego(), 2);
+    // Un fallo explica y destapa otra pista; el caso sigue tapado.
+    await tocarClave(tester, caso.vivo ? 'veredicto-no-vivo' : 'veredicto-vivo');
+    expect(find.text(caso.mal), findsOneWidget);
+    expect(find.text(caso.pistas[2]), findsOneWidget);
+    expect(find.text(caso.nombre), findsNothing);
+    await tocarClave(tester, caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo');
+    expect(
       find.descendant(
-        of: find.byKey(const Key('veredicto-vivo')),
-        matching: find.byType(FilledButton),
-        matchRoot: true,
+        of: find.byKey(const Key('vivo-estrellas')),
+        matching: find.text('1'),
       ),
+      findsOneWidget,
     );
-    expect(boton().onPressed, isNull, reason: 'Faltan filas por marcar');
-    // Todo bien salvo una fila: el veredicto acertado no basta.
-    for (final f in nivel.funciones) {
-      final bien = f.id != 'relacion';
-      await tocarClave(tester, 'ficha-${f.id}-${caso.vivo == bien ? 'si' : 'no'}');
-    }
-    await tocarClave(tester, caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo');
-    expect(find.text(caso.funciones['relacion']!), findsOneWidget);
-    expect(find.byKey(ValueKey('mesa-${caso.id}')), findsOneWidget);
-
-    await tocarClave(tester, 'ficha-relacion-${caso.vivo ? 'si' : 'no'}');
-    await tocarClave(tester, caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo');
     expect(find.byKey(ValueKey('mesa-${nivel.casos[1].id}')), findsOneWidget);
   });
 

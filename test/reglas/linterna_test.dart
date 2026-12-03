@@ -40,6 +40,7 @@ void main() {
     }
     expect(nivel('facil').escenas.first.objetivos.map((o) => o.id), [
       'cabeza',
+      'cuello',
       'tronco',
       'brazos',
       'piernas',
@@ -49,7 +50,18 @@ void main() {
       'tejido',
       'organo',
       'aparato',
+      'organismo',
     ]);
+    // Cada escena tiene al menos cuatro partes; en Medio y Difícil se piden
+    // por su función, no por el nombre.
+    for (final n in linterna.niveles) {
+      for (final escena in n.escenas) {
+        expect(escena.objetivos.length, greaterThanOrEqualTo(4));
+        for (final o in escena.objetivos) {
+          expect(o.pregunta.isNotEmpty, n.id != 'facil', reason: o.id);
+        }
+      }
+    }
   });
 
   test('el centro de cada zona es de su objetivo y de ningún otro', () {

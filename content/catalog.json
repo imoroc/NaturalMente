@@ -12654,8 +12654,8 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Encuentra las partes del cuerpo y de la cara.",
-            "intro": "Toca en el dibujo lo que te pido.",
+            "resumen": "Encuentra las partes del cuerpo y de la cara con la lupa.",
+            "intro": "Mueve la lupa por el dibujo o toca donde está lo que te pido.",
             "curiosidad": "Los brazos y las piernas se llaman extremidades. ¡Tienes cuatro!",
             "despedida": "¡Muy bien! Ya conoces las partes de tu cuerpo.",
             "herramienta": "linterna",
@@ -12664,7 +12664,7 @@
               {
                 "id": "facil-1",
                 "dibujo": "nino",
-                "bien": "¡Completo! Cabeza, tronco y extremidades: las tres partes grandes del cuerpo.",
+                "bien": "¡Completo! Cabeza, cuello, tronco y extremidades: las partes grandes del cuerpo.",
                 "objetivos": [
                   {
                     "id": "cabeza",
@@ -12677,6 +12677,20 @@
                         "x": 0.5,
                         "y": 0.175,
                         "r": 0.14
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cuello",
+                    "nombre": "El cuello",
+                    "como": "¡El cuello! Une la cabeza con el tronco.",
+                    "aviso": "Eso es el cuello.",
+                    "pista": "Está justo debajo de la cabeza.",
+                    "zonas": [
+                      {
+                        "x": 0.5,
+                        "y": 0.29,
+                        "r": 0.06
                       }
                     ]
                   },
@@ -12742,19 +12756,43 @@
               {
                 "id": "facil-2",
                 "dibujo": "nino",
-                "bien": "¡Completo! El cuello, las manos y los pies también son partes del cuerpo.",
+                "bien": "¡Completo! Hombros, codos y rodillas nos dejan doblarnos; las manos y los pies, coger y andar.",
                 "objetivos": [
                   {
-                    "id": "cuello",
-                    "nombre": "El cuello",
-                    "como": "¡El cuello! Une la cabeza con el tronco.",
-                    "aviso": "Eso es el cuello.",
-                    "pista": "Está justo debajo de la cabeza.",
+                    "id": "hombros",
+                    "nombre": "Los hombros",
+                    "como": "¡Un hombro! Une el brazo con el tronco.",
+                    "aviso": "Eso es un hombro.",
+                    "pista": "Busca donde empieza el brazo, arriba del tronco.",
                     "zonas": [
                       {
-                        "x": 0.5,
-                        "y": 0.29,
-                        "r": 0.06
+                        "x": 0.3733,
+                        "y": 0.35,
+                        "r": 0.0467
+                      },
+                      {
+                        "x": 0.6267,
+                        "y": 0.35,
+                        "r": 0.0467
+                      }
+                    ]
+                  },
+                  {
+                    "id": "codos",
+                    "nombre": "Los codos",
+                    "como": "¡Un codo! Dobla el brazo por la mitad.",
+                    "aviso": "Eso es un codo.",
+                    "pista": "Está en la mitad del brazo.",
+                    "zonas": [
+                      {
+                        "x": 0.2933,
+                        "y": 0.47,
+                        "r": 0.0433
+                      },
+                      {
+                        "x": 0.7067,
+                        "y": 0.47,
+                        "r": 0.0433
                       }
                     ]
                   },
@@ -12774,6 +12812,25 @@
                         "x": 0.807,
                         "y": 0.625,
                         "r": 0.07
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rodillas",
+                    "nombre": "Las rodillas",
+                    "como": "¡Una rodilla! Dobla la pierna por la mitad.",
+                    "aviso": "Eso es una rodilla.",
+                    "pista": "Está en la mitad de la pierna.",
+                    "zonas": [
+                      {
+                        "x": 0.44,
+                        "y": 0.7625,
+                        "r": 0.0467
+                      },
+                      {
+                        "x": 0.56,
+                        "y": 0.7625,
+                        "r": 0.0467
                       }
                     ]
                   },
@@ -12801,7 +12858,7 @@
               {
                 "id": "facil-3",
                 "dibujo": "cara",
-                "bien": "¡Completo! En la cara están los ojos, la nariz y la boca. Las orejas, a los lados.",
+                "bien": "¡Completo! En la cara están los ojos, las cejas, la nariz, las mejillas y la boca. Las orejas, a los lados.",
                 "objetivos": [
                   {
                     "id": "ojos",
@@ -12823,6 +12880,25 @@
                     ]
                   },
                   {
+                    "id": "cejas",
+                    "nombre": "Las cejas",
+                    "como": "¡Una ceja! Evita que el sudor caiga en el ojo.",
+                    "aviso": "Eso es una ceja.",
+                    "pista": "Busca justo encima de los ojos.",
+                    "zonas": [
+                      {
+                        "x": 0.3467,
+                        "y": 0.365,
+                        "r": 0.04
+                      },
+                      {
+                        "x": 0.6533,
+                        "y": 0.365,
+                        "r": 0.04
+                      }
+                    ]
+                  },
+                  {
                     "id": "nariz",
                     "nombre": "La nariz",
                     "como": "¡La nariz! Con ella olemos y respiramos.",
@@ -12833,6 +12909,25 @@
                         "x": 0.5,
                         "y": 0.565,
                         "r": 0.07
+                      }
+                    ]
+                  },
+                  {
+                    "id": "mejillas",
+                    "nombre": "Las mejillas",
+                    "como": "¡Una mejilla! Está a cada lado de la nariz.",
+                    "aviso": "Eso es una mejilla.",
+                    "pista": "Busca a los lados de la nariz, debajo de los ojos.",
+                    "zonas": [
+                      {
+                        "x": 0.2733,
+                        "y": 0.595,
+                        "r": 0.05
+                      },
+                      {
+                        "x": 0.7267,
+                        "y": 0.595,
+                        "r": 0.05
                       }
                     ]
                   },
@@ -12877,8 +12972,8 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una radiografía: encuentra huesos, articulaciones y órganos.",
-            "intro": "Mira la radiografía y toca lo que te pido.",
+            "resumen": "Una radiografía: busca huesos, articulaciones y órganos por lo que hacen.",
+            "intro": "Mueve el visor de rayos X y toca lo que te pido.",
             "curiosidad": "El hueso más largo del cuerpo es el fémur, el del muslo.",
             "despedida": "¡Radiografía terminada! Huesos y articulaciones trabajan juntos para movernos.",
             "herramienta": "rayos",
@@ -12901,7 +12996,8 @@
                         "y": 0.17,
                         "r": 0.13
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca el hueso que protege el cerebro."
                   },
                   {
                     "id": "costillas",
@@ -12920,7 +13016,8 @@
                         "y": 0.425,
                         "r": 0.075
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca los huesos que protegen el corazón y los pulmones."
                   },
                   {
                     "id": "columna",
@@ -12934,14 +13031,75 @@
                         "y": 0.565,
                         "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca los huesos que sostienen la espalda."
+                  },
+                  {
+                    "id": "clavicula",
+                    "nombre": "La clavícula",
+                    "como": "¡La clavícula! Une el hombro con el centro del pecho.",
+                    "aviso": "Eso es la clavícula.",
+                    "pista": "Está arriba del pecho, de un hombro al centro.",
+                    "zonas": [
+                      {
+                        "x": 0.4133,
+                        "y": 0.315,
+                        "r": 0.03
+                      },
+                      {
+                        "x": 0.5867,
+                        "y": 0.315,
+                        "r": 0.03
+                      }
+                    ],
+                    "pregunta": "Toca el hueso que va del hombro al centro del pecho."
+                  },
+                  {
+                    "id": "pelvis",
+                    "nombre": "La pelvis",
+                    "como": "¡La pelvis! En ella se apoya la columna y se unen las piernas.",
+                    "aviso": "Eso es la pelvis.",
+                    "pista": "Está al final de la columna, donde empiezan las piernas.",
+                    "zonas": [
+                      {
+                        "x": 0.4133,
+                        "y": 0.64,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.5867,
+                        "y": 0.64,
+                        "r": 0.0333
+                      }
+                    ],
+                    "pregunta": "Toca el hueso donde se apoya la columna y se unen las piernas."
+                  },
+                  {
+                    "id": "femur",
+                    "nombre": "El fémur",
+                    "como": "¡El fémur! Es el hueso del muslo y el más largo del cuerpo.",
+                    "aviso": "Eso es el fémur.",
+                    "pista": "Está en el muslo, entre la cadera y la rodilla.",
+                    "zonas": [
+                      {
+                        "x": 0.4433,
+                        "y": 0.725,
+                        "r": 0.03
+                      },
+                      {
+                        "x": 0.5567,
+                        "y": 0.725,
+                        "r": 0.03
+                      }
+                    ],
+                    "pregunta": "Toca el hueso más largo del cuerpo."
                   }
                 ]
               },
               {
                 "id": "medio-2",
                 "dibujo": "esqueleto",
-                "bien": "¡Radiografía completa! Las articulaciones son las uniones que nos dejan doblarnos.",
+                "bien": "¡Radiografía completa! Las articulaciones son las uniones entre huesos que nos dejan movernos.",
                 "objetivos": [
                   {
                     "id": "hombro",
@@ -12960,7 +13118,8 @@
                         "y": 0.33,
                         "r": 0.055
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la articulación que deja girar el brazo en círculo."
                   },
                   {
                     "id": "codo",
@@ -12979,7 +13138,48 @@
                         "y": 0.48,
                         "r": 0.055
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la articulación que dobla el brazo por la mitad."
+                  },
+                  {
+                    "id": "muneca",
+                    "nombre": "La muñeca",
+                    "como": "¡La muñeca! Une la mano con el brazo y deja girarla.",
+                    "aviso": "Eso es la muñeca.",
+                    "pista": "Está al final del brazo, antes de la mano.",
+                    "zonas": [
+                      {
+                        "x": 0.2233,
+                        "y": 0.595,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.7767,
+                        "y": 0.595,
+                        "r": 0.0333
+                      }
+                    ],
+                    "pregunta": "Toca la articulación que une la mano con el brazo."
+                  },
+                  {
+                    "id": "cadera",
+                    "nombre": "La cadera",
+                    "como": "¡La cadera! Une la pierna con la pelvis.",
+                    "aviso": "Eso es la cadera.",
+                    "pista": "Está arriba de la pierna, junto a la pelvis.",
+                    "zonas": [
+                      {
+                        "x": 0.4467,
+                        "y": 0.665,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.5533,
+                        "y": 0.665,
+                        "r": 0.0333
+                      }
+                    ],
+                    "pregunta": "Toca la articulación que une la pierna con la pelvis."
                   },
                   {
                     "id": "rodilla",
@@ -12998,14 +13198,35 @@
                         "y": 0.795,
                         "r": 0.055
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la articulación que dobla la pierna."
+                  },
+                  {
+                    "id": "tobillo",
+                    "nombre": "El tobillo",
+                    "como": "¡El tobillo! Une el pie con la pierna.",
+                    "aviso": "Eso es el tobillo.",
+                    "pista": "Está al final de la pierna, encima del pie.",
+                    "zonas": [
+                      {
+                        "x": 0.4267,
+                        "y": 0.9125,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.5733,
+                        "y": 0.9125,
+                        "r": 0.0333
+                      }
+                    ],
+                    "pregunta": "Toca la articulación que une el pie con la pierna."
                   }
                 ]
               },
               {
                 "id": "medio-3",
                 "dibujo": "por-dentro",
-                "bien": "¡Radiografía completa! Los huesos protegen los órganos más importantes.",
+                "bien": "¡Radiografía completa! Cada órgano tiene su trabajo, y los huesos protegen los más delicados.",
                 "objetivos": [
                   {
                     "id": "cerebro",
@@ -13019,7 +13240,8 @@
                         "y": 0.16,
                         "r": 0.11
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca el órgano que piensa y manda órdenes al cuerpo."
                   },
                   {
                     "id": "corazon",
@@ -13033,7 +13255,8 @@
                         "y": 0.4625,
                         "r": 0.045
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca el órgano que bombea la sangre."
                   },
                   {
                     "id": "pulmones",
@@ -13052,7 +13275,38 @@
                         "y": 0.4,
                         "r": 0.065
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca los órganos donde entra el aire al respirar."
+                  },
+                  {
+                    "id": "estomago",
+                    "nombre": "El estómago",
+                    "como": "¡El estómago! Mezcla la comida con jugos que la deshacen.",
+                    "aviso": "Eso es el estómago.",
+                    "pista": "Está debajo del corazón, un poco a un lado.",
+                    "zonas": [
+                      {
+                        "x": 0.5533,
+                        "y": 0.555,
+                        "r": 0.04
+                      }
+                    ],
+                    "pregunta": "Toca el órgano donde la comida se deshace con jugos."
+                  },
+                  {
+                    "id": "intestinos",
+                    "nombre": "Los intestinos",
+                    "como": "¡Los intestinos! Un tubo muy largo donde se aprovecha lo bueno de la comida.",
+                    "aviso": "Eso son los intestinos.",
+                    "pista": "Son el tubo enrollado de la barriga.",
+                    "zonas": [
+                      {
+                        "x": 0.5,
+                        "y": 0.645,
+                        "r": 0.06
+                      }
+                    ],
+                    "pregunta": "Toca el tubo largo donde se aprovecha lo bueno de la comida."
                   }
                 ]
               }
@@ -13062,8 +13316,8 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Al microscopio: encuentra las partes de la célula y de qué está hecho el cuerpo.",
-            "intro": "Mira por el microscopio y toca lo que te pido.",
+            "resumen": "Al microscopio: busca cada parte de la célula por su función.",
+            "intro": "Mueve el microscopio por la muestra y toca lo que te pido.",
             "curiosidad": "Tu cuerpo tiene billones de células. Cada una es tan pequeña que no se ve sin microscopio.",
             "despedida": "¡Observación terminada! Todo el cuerpo está hecho de células.",
             "herramienta": "microscopio",
@@ -13111,7 +13365,8 @@
                         "y": 0.765,
                         "r": 0.06
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la capa fina que rodea la célula y elige qué entra y qué sale."
                   },
                   {
                     "id": "citoplasma",
@@ -13135,7 +13390,8 @@
                         "y": 0.7125,
                         "r": 0.07
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca el líquido donde flotan las partes de la célula."
                   },
                   {
                     "id": "nucleo",
@@ -13149,14 +13405,40 @@
                         "y": 0.4625,
                         "r": 0.12
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la parte que dirige la célula y guarda la información para hacer otra igual."
+                  },
+                  {
+                    "id": "mitocondrias",
+                    "nombre": "Las mitocondrias",
+                    "como": "¡Una mitocondria! En ella la célula saca la energía del alimento.",
+                    "aviso": "Eso es una mitocondria.",
+                    "pista": "Son las piezas alargadas de color naranja.",
+                    "zonas": [
+                      {
+                        "x": 0.36,
+                        "y": 0.55,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.6533,
+                        "y": 0.67,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.5,
+                        "y": 0.75,
+                        "r": 0.0333
+                      }
+                    ],
+                    "pregunta": "Toca donde la célula saca la energía del alimento."
                   }
                 ]
               },
               {
                 "id": "dificil-2",
                 "dibujo": "celula-vegetal",
-                "bien": "¡Completo! Esta es una célula vegetal, de una hoja.",
+                "bien": "¡Completo! Esta es una célula vegetal: tiene pared, cloroplastos y una vacuola grande.",
                 "objetivos": [
                   {
                     "id": "pared",
@@ -13185,7 +13467,28 @@
                         "y": 0.5,
                         "r": 0.055
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la capa dura que da forma a la célula de la planta."
+                  },
+                  {
+                    "id": "membrana",
+                    "nombre": "La membrana",
+                    "como": "¡La membrana! Las células de las plantas también la tienen, por dentro de la pared.",
+                    "aviso": "Eso es la membrana.",
+                    "pista": "Es la línea fina justo por dentro del borde grueso.",
+                    "zonas": [
+                      {
+                        "x": 0.5,
+                        "y": 0.1787,
+                        "r": 0.01
+                      },
+                      {
+                        "x": 0.5,
+                        "y": 0.8213,
+                        "r": 0.01
+                      }
+                    ],
+                    "pregunta": "Toca la capa fina que está justo por dentro de la pared."
                   },
                   {
                     "id": "cloroplastos",
@@ -13214,7 +13517,8 @@
                         "y": 0.425,
                         "r": 0.055
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca donde la célula fabrica su alimento con la luz."
                   },
                   {
                     "id": "vacuola",
@@ -13228,7 +13532,8 @@
                         "y": 0.5375,
                         "r": 0.13
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la bolsa donde se guarda el agua."
                   },
                   {
                     "id": "nucleo",
@@ -13242,14 +13547,15 @@
                         "y": 0.2875,
                         "r": 0.085
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la parte que dirige la célula."
                   }
                 ]
               },
               {
                 "id": "dificil-3",
                 "dibujo": "organizacion",
-                "bien": "¡Completo! Las células forman tejidos, los tejidos forman órganos y los órganos forman aparatos.",
+                "bien": "¡Completo! Las células forman tejidos, los tejidos órganos, los órganos aparatos y los aparatos un organismo.",
                 "objetivos": [
                   {
                     "id": "celula",
@@ -13263,7 +13569,8 @@
                         "y": 0.75,
                         "r": 0.17
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca la unidad viva más pequeña."
                   },
                   {
                     "id": "tejido",
@@ -13277,7 +13584,8 @@
                         "y": 0.3375,
                         "r": 0.19
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca un grupo de células iguales que trabajan juntas."
                   },
                   {
                     "id": "organo",
@@ -13291,7 +13599,8 @@
                         "y": 0.4125,
                         "r": 0.065
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca un órgano hecho de varios tejidos."
                   },
                   {
                     "id": "aparato",
@@ -13310,7 +13619,28 @@
                         "y": 0.3125,
                         "r": 0.04
                       }
-                    ]
+                    ],
+                    "pregunta": "Toca los órganos que trabajan juntos para digerir la comida."
+                  },
+                  {
+                    "id": "organismo",
+                    "nombre": "El organismo",
+                    "como": "¡El organismo! Todos los aparatos juntos forman un ser vivo completo.",
+                    "aviso": "Eso es el organismo entero.",
+                    "pista": "Es el cuerpo completo.",
+                    "zonas": [
+                      {
+                        "x": 0.2667,
+                        "y": 0.825,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.2667,
+                        "y": 0.155,
+                        "r": 0.04
+                      }
+                    ],
+                    "pregunta": "Toca el ser vivo completo."
                   }
                 ]
               }

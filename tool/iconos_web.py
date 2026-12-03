@@ -4,7 +4,12 @@ Uso: python tool/iconos_web.py  (necesita Pillow)
 
 - web/icons/Icon-*.png: el icono completo (también sirve de «maskable»,
   porque Natu queda dentro del círculo seguro del 80 %).
-- web/favicon.png: la cara de Natu, que se reconoce mejor en la pestaña.
+- web/favicon.png y web/favicon.ico: la cara de Natu, que se reconoce mejor
+  en la pestaña. El .ico hace falta porque algunos navegadores y buscadores
+  piden /favicon.ico sin mirar el HTML.
+
+Al cambiar el icono, sube también el ?v= de los enlaces en web/index.html
+para que los navegadores no sigan enseñando el que tenían guardado.
 """
 from pathlib import Path
 
@@ -31,6 +36,10 @@ def main() -> None:
         guardar(icono, lado, iconos / f'Icon-maskable-{lado}.png')
     cara = icono.crop(tuple(round(v * escala) for v in CARA))
     guardar(cara, 64, RAIZ / 'web' / 'favicon.png')
+    cara.save(
+        RAIZ / 'web' / 'favicon.ico',
+        sizes=[(16, 16), (32, 32), (48, 48), (64, 64)],
+    )
 
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ Este comportamiento forma parte de cada juego, tanto existente como nuevo, en F�
 - Cerrar esa pantalla permite seguir explorando las explicaciones y curiosidades. Los botones que queden en el ejercicio pueden mantenerse, pero no sustituyen la presentación automática de las opciones.
 - Mientras se guarda, las acciones de salida y reinicio esperan. Si guardar falla, se ofrece **Guardar de nuevo** sin volver a evaluar la respuesta ni sumar recompensas.
 - Tras confirmar el guardado de una partida con cromos nuevos, el paquete aparece automáticamente una vez. Rasgar el sello o pulsar **Abrir paquete** revela sus cartas y **Omitir apertura** devuelve al resultado. Desde el resultado, **Ver tu nuevo cromo** o **Ver tus nuevos cromos** lleva directamente a las cartas de esa partida. [Plan de apertura del paquete](plan-apertura-sobre-cromos.md).
+- Durante la partida, todos los juegos muestran arriba la línea del nivel con el enlace **Cambiar nivel** (`CabeceraNivel` en `lib/ui/componentes_juego.dart`). Volver al mundo lo hace la flecha de la barra superior; no se añade un botón «Volver a …» al final. Cuando hay que esperar, **Siguiente** sale fijo abajo, a todo lo ancho.
 - El reto diario ofrece **Volver al mapa** y **Armario de Natu**. No permite repetir ni cambiar la dificultad de una misión diaria ya completada.
 
 ## Componentes que hay que reutilizar
@@ -31,7 +32,7 @@ Si el juego usa `JuegoPage`, la integración ya está en la pantalla compartida.
 
 ## Coordinar un paso antes de presentar el siguiente
 
-La coordinación descrita en [el plan de transiciones](plan-feedback-y-transiciones.md) se aplica a los 30 juegos y al reto diario. La clasificación sencilla avanza automáticamente; los montajes conservan el tablero; la carrera de relevos avanza sola en Fácil y Medio y espera a **Continuar** en Difícil para descubrir los animales; la linterna conserva el tablero en cada hallazgo y espera a **Continuar** con la luz encendida al terminar cada escena; la película de la planta conserva la tira en cada fotograma y espera a **Continuar** mientras se proyecta cada rollo; la planta a oscuras espera a **Continuar** con la planta crecida después de cada reto; las adivinanzas, las explicaciones de especies y el reto diario esperan a **Continuar** cuando aún quedan pasos. El último paso conduce directamente al cierre automático.
+La coordinación descrita en [el plan de transiciones](plan-feedback-y-transiciones.md) se aplica a los 30 juegos y al reto diario. La clasificación sencilla avanza automáticamente; los montajes conservan el tablero; la carrera de relevos avanza sola en Fácil y Medio y espera a **Siguiente** en Difícil para descubrir los animales; la linterna conserva el tablero en cada hallazgo y espera a **Siguiente** con la luz encendida al terminar cada escena; la película de la planta conserva la tira en cada fotograma y espera a **Siguiente** mientras se proyecta cada rollo; la planta a oscuras espera a **Siguiente** con la planta crecida después de cada reto; las adivinanzas, las explicaciones de especies y el reto diario esperan a **Siguiente** cuando aún quedan pasos. El último paso conduce directamente al cierre automático.
 
 El mismo mixin proporciona estas operaciones adicionales:
 
@@ -39,10 +40,10 @@ El mismo mixin proporciona estas operaciones adicionales:
 | --- | --- |
 | `iniciarPasoEvaluado()` | Adquiere el paso sincrónicamente. Devuelve `false` si ya se está evaluando, confirmando, observando o avanzando; el evento se descarta. Llamar antes del primer `await`. |
 | `confirmarPaso(alContinuar: ..., esperarContinuar: false)` | Ejecuta `mostrarAcierto()` y conserva la escena evaluada hasta que termina el check. Después ejecuta el cambio de presentación dentro de `setState` e inicia un desvanecimiento de 160 ms. |
-| `esperarContinuar: true` | Al terminar el check conserva el resultado sin límite de lectura y ofrece **Continuar**. No usar en el último paso, que conduce directamente al cierre obligatorio. |
+| `esperarContinuar: true` | Al terminar el check conserva el resultado sin límite de lectura y ofrece **Siguiente**. No usar en el último paso, que conduce directamente al cierre obligatorio. |
 | `conservarTablero: true` | Retira el check y devuelve el control sin desvanecer el tablero acumulativo. Se usa en las piezas del cuerpo, sentidos y montaje del plato. |
 | `terminarIntentoConPista()` | Libera un intento evaluado que necesita una pista, sin check ni avance. |
-| `construirContenidoPaso(widget)` | Envuelve el cuerpo del ejercicio, con altura disponible acotada. Bloquea acciones táctiles, semánticas y foco de teclado del tablero durante el paso, dejando fuera la navegación de la cabecera. También presenta la transición y Continuar. |
+| `construirContenidoPaso(widget)` | Envuelve el cuerpo del ejercicio, con altura disponible acotada. Bloquea acciones táctiles, semánticas y foco de teclado del tablero durante el paso, dejando fuera la navegación de la cabecera. También presenta la transición y el botón Siguiente, fijo abajo. |
 | `fasePaso` y `pasoBloqueado` | Permiten conservar en pantalla los datos del paso y proteger los manejadores frente a eventos que llegan antes de reconstruir los widgets. |
 | `guardarPrecisionPaso(...)` | Aplica una única jugada a la precisión y encola su persistencia. Se llama después de adquirir el paso, fuera de los callbacks de guardado. Devuelve las semillas aceptadas para el resumen. |
 | `registrarGuardadoIntermedio(id, guardar)` | Serializa una escritura del paso y conserva el callback original si falla. Un identificador se ejecuta una sola vez dentro de la sesión, salvo el reintento explícito. |

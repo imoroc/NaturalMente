@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
@@ -237,14 +238,17 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: FilledButton.icon(
               key: const Key('continuar-paso'),
+              style: EstilosJuego.accion,
+              iconAlignment: IconAlignment.end,
               onPressed: () {
                 final avanzar = _avancePendiente;
                 avanzar?.call();
               },
-              child: const Texto('Continuar'),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+              label: const Texto('Siguiente'),
             ),
           ),
         ),

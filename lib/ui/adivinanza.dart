@@ -34,9 +34,6 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
   Actividad get actividad => widget.actividad;
 
   @override
-  String get volverA => 'Volver a La reserva';
-
-  @override
   List<NivelJuegoPropio> get nivelesJuego => [
     for (final nivel in _adivinanza.niveles)
       NivelJuegoPropio(

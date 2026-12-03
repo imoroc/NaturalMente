@@ -370,9 +370,11 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('vivo-cambiar-nivel'),
+          onCambiarNivel: _guardando ? null : _cambiarNivel,
         ),
         const SizedBox(height: 8),
         ProgresoPaso(
@@ -398,17 +400,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
         if (nivel.esParque) ..._parque(p, ancho),
         if (p.casoActual case final caso?) ..._ficha(p, caso, ancho),
         if (p.muestraActual case final muestra?) ..._muestra(p, muestra, ancho),
-        const SizedBox(height: 16),
-        OutlinedButton(
-          key: const Key('vivo-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando ? null : _cambiarNivel,
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.of(context).pop(),
-          child: const Texto('Volver a La reserva'),
-        ),
       ],
     );
   }

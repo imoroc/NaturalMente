@@ -69,6 +69,69 @@ class TarjetaJuego extends StatelessWidget {
   }
 }
 
+/// Línea con el nivel que se está jugando y el enlace «Cambiar nivel».
+/// Va arriba del tablero en todos los juegos; volver al mundo lo hace la
+/// flecha de la barra superior.
+class CabeceraNivel extends StatelessWidget {
+  const CabeceraNivel({
+    required this.texto,
+    this.onCambiarNivel,
+    this.claveCambiar = const Key('cambiar-nivel'),
+    super.key,
+  });
+
+  final String texto;
+  final VoidCallback? onCambiarNivel;
+  final Key claveCambiar;
+
+  @override
+  Widget build(BuildContext context) {
+    final linea = Text(
+      context.traducir(texto),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: context.coloresNaturales.contenido(const Color(0xFF64748B)),
+      ),
+    );
+    final enlace = TextButton.icon(
+      key: claveCambiar,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        minimumSize: const Size(0, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onPressed: onCambiarNivel,
+      icon: const Icon(Icons.swap_horiz_rounded, size: 16),
+      label: Text(
+        context.traducir('Cambiar nivel'),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final escala = MediaQuery.textScalerOf(context).scale(12) / 12;
+        // En pantallas estrechas con letra grande el enlace baja de línea.
+        if (limites.maxWidth < 260 * escala) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [linea, enlace],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: linea),
+            const SizedBox(width: 8),
+            enlace,
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Insignia dinámica al estilo Duolingo para la cabecera de cada juego:
 /// sincroniza con la racha global de `Progreso`, lanza partículas de fuego
 /// al subir el combo y evoluciona de color según el nivel de racha.

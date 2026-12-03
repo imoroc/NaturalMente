@@ -4,7 +4,7 @@ Aquí van las decisiones de alcance que ya están tomadas, con la fecha. Si una 
 
 ## 16 de noviembre de 2026
 
-**Confirmar antes de avanzar.** Todos los juegos conservan el reto acertado durante el feedback común y presentan después su siguiente acción. Las explicaciones necesarias pueden esperar a Continuar; la última respuesta, incluidas sus preguntas finales, mantiene la victoria y el cierre automáticos. Seleccionar o preparar una pieza no celebra un acierto.
+**Confirmar antes de avanzar.** Todos los juegos conservan el reto acertado durante el feedback común y presentan después su siguiente acción. Las explicaciones necesarias pueden esperar a Siguiente; la última respuesta, incluidas sus preguntas finales, mantiene la victoria y el cierre automáticos. Seleccionar o preparar una pieza no celebra un acierto.
 
 **La recompensa se acepta una vez y su guardado se puede reintentar.** El reintento persiste datos ya calculados, sin reevaluar ni sumar puntos. El reto diario conserva un cierre pendiente para recuperar una escritura parcial sin repetir el bono ni las preguntas. Se mantienen el límite diario, los ajustes independientes de sonido/vibración y el movimiento reducido. La implementación se documenta en [feedback-y-cierre.md](feedback-y-cierre.md) y [el plan de transiciones](plan-feedback-y-transiciones.md).
 

@@ -85,9 +85,6 @@ class _MemoriaPageState extends State<MemoriaPage>
   Actividad get actividad => widget.actividad;
 
   @override
-  String get volverA => 'Volver a El invernadero';
-
-  @override
   List<NivelJuegoPropio> get nivelesJuego => [
     for (final nivel in _memoria.niveles)
       NivelJuegoPropio(

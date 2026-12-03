@@ -489,9 +489,17 @@ class _HerbarioPageState extends State<HerbarioPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('herbario-cambiar-nivel'),
+          onCambiarNivel: _guardando
+              ? null
+              : () {
+                  context.sonidoToque();
+                  ocultarAcierto();
+                  setState(() => _partida = null);
+                },
         ),
         const SizedBox(height: 8),
         Texto(
@@ -645,28 +653,6 @@ class _HerbarioPageState extends State<HerbarioPage>
             child: const Texto('Otra vez'),
           ),
         ],
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: const Key('herbario-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando
-              ? null
-              : () {
-                  context.sonidoToque();
-                  ocultarAcierto();
-                  setState(() => _partida = null);
-                },
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando
-              ? null
-              : () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-          child: const Texto('Volver al invernadero'),
-        ),
       ],
     );
   }

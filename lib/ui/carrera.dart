@@ -548,9 +548,17 @@ class _CarreraPageState extends State<CarreraPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          style: Theme.of(context).textTheme.bodySmall,
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('carrera-cambiar-nivel'),
+          onCambiarNivel: _guardando
+              ? null
+              : () {
+                  ocultarAcierto();
+                  _relevo.value = 0;
+                  setState(() => _partida = null);
+                },
         ),
         const SizedBox(height: 8),
         ProgresoPaso(
@@ -623,23 +631,6 @@ class _CarreraPageState extends State<CarreraPage>
             label: const Texto('Ver curiosidad'),
           ),
         ],
-        const SizedBox(height: 12),
-        OutlinedButton(
-          key: const Key('carrera-cambiar-nivel'),
-          style: EstilosJuego.accion,
-          onPressed: _guardando
-              ? null
-              : () {
-                  ocultarAcierto();
-                  _relevo.value = 0;
-                  setState(() => _partida = null);
-                },
-          child: const Texto('Cambiar nivel'),
-        ),
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.of(context).pop(),
-          child: const Texto('Volver a La reserva'),
-        ),
       ],
     );
   }

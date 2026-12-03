@@ -180,12 +180,17 @@ class CabeceraMundo extends StatelessWidget {
     required this.titulo,
     this.tamano = 34,
     this.mostrarVolver = true,
+    this.sobreFondo = false,
     super.key,
   });
 
   final String titulo;
   final double tamano;
   final bool mostrarVolver;
+
+  /// Sobre un fondo oscuro a pantalla completa: título blanco y botón de
+  /// volver de papel con canto de latón, como el marco de los cromos.
+  final bool sobreFondo;
 
   @override
   Widget build(BuildContext context) {
@@ -197,9 +202,16 @@ class CabeceraMundo extends StatelessWidget {
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.maybePop(context),
             style: IconButton.styleFrom(
-              backgroundColor: colores.fondoAcierto,
-              foregroundColor: colores.acierto,
-              side: BorderSide(color: colores.acierto, width: 1.5),
+              backgroundColor: sobreFondo
+                  ? const Color(0xFFFBF2DA)
+                  : colores.fondoAcierto,
+              foregroundColor: sobreFondo
+                  ? const Color(0xFF6B4A12)
+                  : colores.acierto,
+              side: BorderSide(
+                color: sobreFondo ? const Color(0xFFC9973E) : colores.acierto,
+                width: 1.5,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -211,7 +223,13 @@ class CabeceraMundo extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Texto(titulo, style: _estiloMundo(colores.tinta, tamano)),
+            child: Texto(
+              titulo,
+              style: _estiloMundo(
+                sobreFondo ? Colors.white : colores.tinta,
+                tamano,
+              ),
+            ),
           ),
         ),
       ],

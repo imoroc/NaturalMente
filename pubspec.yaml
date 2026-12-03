@@ -24,6 +24,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
+  sensors_plus: ^7.1.1
 
 dev_dependencies:
   flutter_test:
@@ -33,7 +34,8 @@ dev_dependencies:
 
 flutter_launcher_icons:
   android: "ic_launcher"
-  ios: false
+  ios: true
+  remove_alpha_ios: true
   image_path: "assets/icono/icono.png"
   min_sdk_android: 21
   adaptive_icon_background: "#FDF6E2"
@@ -41,6 +43,8 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+  shaders:
+    - shaders/cristal.frag
   assets:
     - content/catalog.json
     - content/en.json

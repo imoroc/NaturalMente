@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/tema.dart';
 
@@ -255,37 +256,80 @@ class AlbumPage extends StatelessWidget {
             'Cromos conseguidos: $conseguidos de ${catalogo.fichas.length}',
           ),
           const SizedBox(height: 15),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: const AssetImage('assets/cromos/libro-abierto.webp'),
-                fit: BoxFit.fill,
-                colorFilter: Theme.of(context).brightness == Brightness.dark
-                    ? const ColorFilter.mode(
-                        Color(0x88000000),
-                        BlendMode.srcATop,
-                      )
-                    : null,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 26, 18, 46),
-              child: Column(
-                children: [
-                  for (final zona in catalogo.zonas)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: _EntradaAlbum(
-                        zona: zona,
-                        total: catalogo
-                            .fichasDe(zona.id)
-                            .where((f) => progreso.fichaDesbloqueada(f.id))
-                            .length,
+          LayoutBuilder(
+            builder: (context, medidas) {
+              // Los botones quedan dentro de las páginas del dibujo: sin
+              // tocar la tapa, el borde curvo de arriba ni las hojas de abajo.
+              final ancho = medidas.maxWidth;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: const AssetImage('assets/cromos/libro-abierto.webp'),
+                    fit: BoxFit.fill,
+                    colorFilter: Theme.of(context).brightness == Brightness.dark
+                        ? const ColorFilter.mode(
+                            Color(0x88000000),
+                            BlendMode.srcATop,
+                          )
+                        : null,
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    ancho * .085,
+                    ancho * .085,
+                    ancho * .085,
+                    ancho * .155,
+                  ),
+                  child: Stack(
+                    children: [
+                      Column(
+                        children: [
+                          for (final zona in catalogo.zonas)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: _EntradaAlbum(
+                                zona: zona,
+                                total: catalogo
+                                    .fichasDe(zona.id)
+                                    .where(
+                                      (f) => progreso.fichaDesbloqueada(f.id),
+                                    )
+                                    .length,
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                ],
-              ),
-            ),
+                      // El pliegue del lomo también pasa por encima de los
+                      // botones, como si estuvieran pegados en las páginas.
+                      const Positioned.fill(
+                        child: IgnorePointer(
+                          child: Center(
+                            child: FractionallySizedBox(
+                              widthFactor: .14,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Color(0x00000000),
+                                      Color(0x1F5A3D12),
+                                      Color(0x38402A0C),
+                                      Color(0x1F5A3D12),
+                                      Color(0x00000000),
+                                    ],
+                                    stops: [0, .38, .5, .62, 1],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -503,7 +547,6 @@ class _VistaCromo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colores = context.coloresNaturales;
     final zona = Alcance.of(context).catalogo.zonas
         .where((zona) => zona.id == ficha.zona)
         .firstOrNull;
@@ -512,103 +555,93 @@ class _VistaCromo extends StatelessWidget {
     return _PantallaAlbum(
       titulo: 'Mis cromos',
       anchoMaximo: 480,
+      centrarContenido: true,
+      fondo: Stack(
+        children: [
+          if (zona != null)
+            Positioned.fill(
+              child: Image.asset(
+                'assets/mundos/paisaje-${zona.id}.webp',
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0, .36, .76, 1],
+                  colors: [
+                    Color(0xCA15392B),
+                    Color(0x83173628),
+                    Color(0xC810291D),
+                    Color(0xFF10251D),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       construir: (medidas) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Material(
-            color: const Color(0xFF15392B),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-              side: BorderSide(
-                color: colores.borde(const Color(0xFF527862)),
-                width: 2,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                if (zona != null)
-                  Positioned.fill(
-                    child: Image.asset(
-                      'assets/mundos/paisaje-${zona.id}.webp',
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 26, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: _anchoCarta(medidas),
+                    child: CromoColeccionable(
+                      ficha: ficha,
+                      conseguida: conseguida,
+                      mundo: zona?.nombre,
+                      inclinable: true,
                     ),
                   ),
-                const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0, .36, .76, 1],
-                        colors: [
-                          Color(0xCA15392B),
-                          Color(0x83173628),
-                          Color(0xC810291D),
-                          Color(0xFF10251D),
-                        ],
+                  if (CromoColeccionable.necesitaRotuloExterior(
+                    context,
+                    _anchoCarta(medidas),
+                  ))
+                    RotuloExteriorCromo(
+                      titulo: ficha.titulo,
+                      mundo: conseguida ? zona?.nombre : null,
+                      datos: conseguida ? ficha.resumenCromo : const [],
+                      color: Colors.white,
+                    ),
+                  if (conseguida && !reducido) ...[
+                    const SizedBox(height: 15),
+                    const Texto(
+                      'Arrastra para inclinar',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFFE0EEE5),
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 26, 16, 16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: _anchoCarta(medidas),
-                          child: CromoColeccionable(
-                            ficha: ficha,
-                            conseguida: conseguida,
-                            mundo: zona?.nombre,
-                            inclinable: true,
-                          ),
+                  ],
+                  if (conseguida) ...[
+                    const SizedBox(height: 7),
+                    _EtiquetaAcabado(ficha.acabado),
+                  ] else ...[
+                    const SizedBox(height: 13),
+                    const ExcludeSemantics(
+                      child: Texto(
+                        'Por descubrir',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFE0EEE5),
                         ),
-                        if (CromoColeccionable.necesitaRotuloExterior(
-                          context,
-                          _anchoCarta(medidas),
-                        ))
-                          RotuloExteriorCromo(
-                            titulo: ficha.titulo,
-                            mundo: conseguida ? zona?.nombre : null,
-                            datos: conseguida ? ficha.resumenCromo : const [],
-                            color: Colors.white,
-                          ),
-                        if (conseguida && !reducido) ...[
-                          const SizedBox(height: 15),
-                          const Texto(
-                            'Arrastra para inclinar',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Color(0xFFE0EEE5),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                        if (conseguida) ...[
-                          const SizedBox(height: 7),
-                          _EtiquetaAcabado(ficha.acabado),
-                        ] else ...[
-                          const SizedBox(height: 13),
-                          const ExcludeSemantics(
-                            child: Texto(
-                              'Por descubrir',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFFE0EEE5),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                  ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -617,6 +650,8 @@ class _VistaCromo extends StatelessWidget {
               key: const Key('sobre-este-cromo'),
               arte: 'libro-abierto',
               titulo: 'Sobre este cromo',
+              fondo: const Color(0xFFFBF2DA),
+              borde: const Color(0xFFC9973E),
               onTap: () =>
                   mostrarDetalleFicha(context, ficha, desbloqueada: true),
             )
@@ -641,6 +676,7 @@ class _PantallaAlbum extends StatelessWidget {
     this.anchoMaximo = 560,
     this.pie,
     this.centrarContenido = false,
+    this.fondo,
     super.key,
   });
 
@@ -650,57 +686,78 @@ class _PantallaAlbum extends StatelessWidget {
   final Widget? pie;
   final bool centrarContenido;
 
+  /// Fondo oscuro a pantalla completa, detrás de la cabecera y el contenido.
+  final Widget? fondo;
+
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    return Scaffold(
-      backgroundColor: colores.oscuro ? colores.fondo : const Color(0xFFFAF5EC),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: anchoMaximo),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-                  child: CabeceraMundo(
-                    titulo: titulo,
-                    tamano: 30,
-                    mostrarVolver: Navigator.canPop(context),
-                  ),
+    final fondo = this.fondo;
+    final pantalla = Scaffold(
+      backgroundColor: fondo != null
+          ? const Color(0xFF10251D)
+          : colores.oscuro
+          ? colores.fondo
+          : const Color(0xFFFAF5EC),
+      body: Stack(
+        children: [
+          if (fondo != null) Positioned.fill(child: fondo),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: anchoMaximo),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                      child: CabeceraMundo(
+                        titulo: titulo,
+                        tamano: 30,
+                        mostrarVolver: Navigator.canPop(context),
+                        sobreFondo: fondo != null,
+                      ),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, medidas) {
+                          const margen = EdgeInsets.fromLTRB(12, 4, 12, 20);
+                          final contenido = construir(medidas);
+                          return SingleChildScrollView(
+                            padding: margen,
+                            child: DefaultTextStyle.merge(
+                              style: const TextStyle(
+                                fontFamily: 'NunitoInicio',
+                              ),
+                              child: centrarContenido
+                                  ? ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: math.max(
+                                          0,
+                                          medidas.maxHeight - margen.vertical,
+                                        ),
+                                      ),
+                                      child: Center(child: contenido),
+                                    )
+                                  : contenido,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    ?pie,
+                  ],
                 ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, medidas) {
-                      const margen = EdgeInsets.fromLTRB(12, 4, 12, 20);
-                      final contenido = construir(medidas);
-                      return SingleChildScrollView(
-                        padding: margen,
-                        child: DefaultTextStyle.merge(
-                          style: const TextStyle(fontFamily: 'NunitoInicio'),
-                          child: centrarContenido
-                              ? ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minHeight: math.max(
-                                      0,
-                                      medidas.maxHeight - margen.vertical,
-                                    ),
-                                  ),
-                                  child: Center(child: contenido),
-                                )
-                              : contenido,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                ?pie,
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
+    );
+    if (fondo == null) return pantalla;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: pantalla,
     );
   }
 }

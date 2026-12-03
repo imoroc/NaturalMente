@@ -14680,21 +14680,44 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Dos macetas iguales: una con luz y otra sin luz. Mide y compara.",
-            "intro": "Tenemos dos judías recién nacidas, iguales. ¿Qué le pasa a una planta sin luz? Vamos a averiguarlo con un experimento.",
+            "resumen": "Dos macetas iguales: predice, monta el experimento, mide con la regla y compara.",
+            "intro": "Tenemos dos judías recién nacidas, iguales. ¿Qué le pasa a una planta sin luz? Vamos a averiguarlo como en un laboratorio.",
             "curiosidad": "Una planta que lleva días a oscuras se pone pálida, pero si vuelve a la luz se pone verde otra vez.",
-            "despedida": "¡Experimento terminado! Sin luz, la planta se estira mucho pero crece pálida y débil: la luz la hace verde y fuerte.",
+            "despedida": "¡Experimento terminado! Sin luz, la planta se estira mucho pero crece pálida y débil. Con luz se pone verde y fuerte.",
             "retos": [
+              {
+                "id": "hipotesis",
+                "tipo": "hipotesis",
+                "pregunta": "Antes de empezar, piensa: ¿qué le pasará a una judía que pase diez días a oscuras? No hay respuesta mala: es tu predicción.",
+                "opciones": [
+                  {
+                    "id": "mas",
+                    "nombre": "Crecerá más alta"
+                  },
+                  {
+                    "id": "menos",
+                    "nombre": "Crecerá menos"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Crecerá igual"
+                  }
+                ],
+                "pista": "Elige lo que tú creas.",
+                "bien": "¡Apuntado! Ahora vamos a comprobarlo."
+              },
               {
                 "id": "colocar",
                 "tipo": "colocar",
-                "pregunta": "Queremos saber si la luz le hace falta a la planta. Pon cada maceta en un sitio y pulsa «Empezar».",
+                "pregunta": "Monta el experimento para saber si la judía necesita luz. Arrastra las macetas a su sitio, usa la regadera si quieres y pulsa «Empezar».",
                 "frases": {
                   "ventana": "Si las dos tienen luz, no sabremos qué pasa sin ella.",
-                  "armario": "Si las dos están a oscuras, no tenemos con qué comparar."
+                  "armario": "Si las dos están a oscuras, no tenemos con qué comparar.",
+                  "agua": "Si solo riegas una, no sabremos si cambia por la luz o por el agua.",
+                  "seca": "Sin agua no crecerá ninguna, y así no veremos qué hace la luz."
                 },
-                "pista": "Para comparar, las macetas tienen que estar en sitios distintos.",
-                "bien": "¡Buen experimento! Las dos son iguales y reciben la misma agua: lo único distinto es la luz."
+                "pista": "En un buen experimento solo cambia una cosa entre las dos macetas.",
+                "bien": "¡Buen experimento! Las dos son iguales y tienen la misma agua: lo único distinto es la luz."
               },
               {
                 "id": "medir",
@@ -14704,10 +14727,15 @@
                   "ventana": 8,
                   "armario": 14
                 },
-                "pregunta": "Arrastra los días hasta el día 10. Después, mira la regla: ¿qué planta ha crecido más alta?",
-                "mal": "Mira bien la regla: ¿hasta qué número llega cada planta?",
-                "pista": "Fíjate en la punta de cada tallo y en el número que tiene al lado.",
-                "bien": "¡Sí! La del armario mide más. ¿Será que está más sana? Vamos a mirar el color."
+                "pregunta": "Arrastra los días hasta el día 10. Después mide cada planta: sube la marca de la regla hasta la punta del tallo y pulsa «Anotar».",
+                "mal": "Esa marca no coincide con la punta del tallo. Míralo otra vez.",
+                "pista": "La punta es donde acaban las hojas de arriba.",
+                "bien": "¡Medidas anotadas! La del armario mide más.",
+                "frases": {
+                  "mas": "¡Lo predijiste bien! La del armario ha crecido más. Pero ¿estará más sana? Mira su color.",
+                  "menos": "Tú pensabas que crecería menos y ha crecido más. ¡Para eso sirven los experimentos!",
+                  "igual": "Tú pensabas que crecerían igual, pero la del armario se ha estirado mucho más."
+                }
               },
               {
                 "id": "color",
@@ -14762,6 +14790,31 @@
                 "respuesta": "buscar",
                 "pista": "Piensa en lo único que era distinto entre las dos macetas.",
                 "bien": "¡Exacto! A oscuras gasta su energía en estirarse hacia arriba, buscando luz."
+              },
+              {
+                "id": "recuperar",
+                "tipo": "pregunta",
+                "escena": "recuperar",
+                "pregunta": "Ponemos la judía pálida en la ventana. ¿Qué le pasará en unos días?",
+                "opciones": [
+                  {
+                    "id": "verde",
+                    "nombre": "Se pondrá verde otra vez"
+                  },
+                  {
+                    "id": "amarilla",
+                    "nombre": "Seguirá amarilla para siempre",
+                    "frase": "Sus hojas pálidas no están estropeadas: solo les faltaba algo."
+                  },
+                  {
+                    "id": "secar",
+                    "nombre": "Se secará enseguida",
+                    "frase": "Tiene agua y ahora también luz: no hay por qué secarse."
+                  }
+                ],
+                "respuesta": "verde",
+                "pista": "Piensa en qué le faltaba en el armario.",
+                "bien": "¡Sí! Con luz, sus hojas vuelven a fabricar el verde que les faltaba."
               }
             ]
           },
@@ -14777,7 +14830,7 @@
               {
                 "id": "caja-1",
                 "tipo": "camino",
-                "pregunta": "La luz entra por arriba. ¿Por qué hueco pasará el tallo? Tócalo y pulsa «Pasan los días».",
+                "pregunta": "La luz entra por arriba. Dibuja con el dedo el camino que crees que seguirá el tallo, o toca un hueco en cada tabique. Después pulsa «Pasan los días».",
                 "caja": {
                   "filas": 3,
                   "tabiques": [
@@ -14799,7 +14852,7 @@
               {
                 "id": "caja-2",
                 "tipo": "camino",
-                "pregunta": "Ahora hay dos tabiques. Elige un hueco en cada uno.",
+                "pregunta": "Ahora hay dos tabiques. Dibuja el camino del tallo hasta la luz.",
                 "caja": {
                   "filas": 3,
                   "tabiques": [
@@ -14853,6 +14906,34 @@
                 "mal": "El tallo ha pasado por otros huecos. Mira por dónde ha crecido.",
                 "pista": "El tallo no da rodeos: sube por el camino más corto hacia la luz.",
                 "bien": "¡Eso es! El tallo se dobla para salir por el lado donde está la luz."
+              },
+              {
+                "id": "girar",
+                "tipo": "pregunta",
+                "escena": "girar",
+                "pregunta": "Esta judía se ha inclinado hacia el cristal. Giramos la maceta para que la punta mire hacia dentro de la casa. ¿Cómo estará en unos días?",
+                "opciones": [
+                  {
+                    "id": "fuera",
+                    "nombre": "Doblada otra vez hacia fuera",
+                    "dibujo": "fuera"
+                  },
+                  {
+                    "id": "dentro",
+                    "nombre": "Doblada hacia el sofá",
+                    "frase": "Dentro de casa hay menos luz que junto al cristal.",
+                    "dibujo": "dentro"
+                  },
+                  {
+                    "id": "recta",
+                    "nombre": "Recta hacia el techo",
+                    "frase": "La luz le sigue llegando por un lado, no desde arriba.",
+                    "dibujo": "recta"
+                  }
+                ],
+                "respuesta": "fuera",
+                "pista": "Fíjate en por dónde entra la luz en la habitación.",
+                "bien": "¡Eso es! El tallo vuelve a girar hacia la luz. Por eso conviene girar las macetas de vez en cuando."
               },
               {
                 "id": "cerrada",
@@ -14910,8 +14991,8 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Cuenta las burbujas de una planta de agua con más o menos luz y descubre cómo fabrica su alimento la hoja.",
-            "intro": "Esta es una elodea, una planta que vive bajo el agua. Con luz suelta burbujas. Acerca y aleja la lámpara y cuenta cuántas salen en un minuto.",
+            "resumen": "Cuenta las burbujas de una planta de agua, estima con tu gráfica y monta la fábrica de la hoja.",
+            "intro": "Esta es una elodea, una planta que vive bajo el agua. Con luz suelta burbujas. Vamos a medir cuántas suelta con más o menos luz.",
             "curiosidad": "Más o menos la mitad del oxígeno del aire lo fabrican algas diminutas que viven en el mar.",
             "despedida": "¡Experimento terminado! Con la luz, la hoja convierte agua y dióxido de carbono en azúcar, su alimento, y suelta oxígeno.",
             "retos": [
@@ -14919,14 +15000,19 @@
                 "id": "elodea",
                 "tipo": "elodea",
                 "burbujas": {
-                  "10": 38,
-                  "20": 23,
-                  "30": 14,
-                  "40": 9,
-                  "50": 6
+                  "10": 12,
+                  "20": 8,
+                  "30": 5,
+                  "40": 3,
+                  "50": 2
                 },
+                "medibles": [
+                  10,
+                  30,
+                  50
+                ],
                 "medidasMinimas": 3,
-                "pregunta": "Mide con tres distancias distintas o más. Después responde: al alejar la lámpara, ¿qué pasa con las burbujas?",
+                "pregunta": "Pon la lámpara a una distancia, pulsa «Contar» y toca cada burbuja que salga. Mide a 10, 30 y 50 cm. Después responde: al alejar la lámpara, ¿qué pasa con las burbujas?",
                 "opciones": [
                   {
                     "id": "menos",
@@ -14948,6 +15034,32 @@
                 "bien": "¡Bien medido! Cuanta menos luz le llega, menos burbujas suelta la planta."
               },
               {
+                "id": "estimar",
+                "tipo": "pregunta",
+                "escena": "grafica",
+                "distancia": 20,
+                "pregunta": "No hemos medido a 20 cm. Mirando tu gráfica, ¿cuántas burbujas crees que saldrán?",
+                "opciones": [
+                  {
+                    "id": "ocho",
+                    "nombre": "Unas 8"
+                  },
+                  {
+                    "id": "catorce",
+                    "nombre": "Unas 14",
+                    "frase": "A 10 cm salían 12: más lejos no pueden salir más."
+                  },
+                  {
+                    "id": "tres",
+                    "nombre": "Unas 3",
+                    "frase": "A 30 cm ya salían 5: más cerca tienen que salir más."
+                  }
+                ],
+                "respuesta": "ocho",
+                "pista": "Busca entre qué dos barras cae 20 cm.",
+                "bien": "¡Buena estimación! A 20 cm salen 8: entre las de 10 y las de 30 cm."
+              },
+              {
                 "id": "apagada",
                 "tipo": "pregunta",
                 "escena": "elodea-apagada",
@@ -14958,8 +15070,8 @@
                     "nombre": "Casi ninguna"
                   },
                   {
-                    "id": "seis",
-                    "nombre": "Unas seis, como a 50 cm",
+                    "id": "dos",
+                    "nombre": "Unas dos, como a 50 cm",
                     "frase": "A 50 cm todavía le llegaba algo de luz. Ahora no le llega nada."
                   },
                   {
@@ -14998,82 +15110,86 @@
                 "bien": "¡Sí! Las burbujas son oxígeno: la planta lo suelta mientras fabrica su alimento."
               },
               {
-                "id": "fabricar",
-                "tipo": "fabricar",
-                "pregunta": "Esta hoja es una fábrica. Toca lo que necesita para fabricar su alimento y pulsa «Fabricar».",
+                "id": "fabrica",
+                "tipo": "fotosintesis",
+                "pregunta": "Completa la fábrica de la hoja: arrastra cada cosa al sitio por donde entra o sale. Sobra una.",
+                "ranuras": [
+                  {
+                    "id": "sol",
+                    "nombre": "Llega del sol",
+                    "lado": "entra",
+                    "respuesta": "luz",
+                    "mal": "Del sol no llega ni agua ni aire."
+                  },
+                  {
+                    "id": "raices",
+                    "nombre": "Sube desde las raíces",
+                    "lado": "entra",
+                    "respuesta": "agua",
+                    "mal": "Por el tallo sube desde las raíces lo que la planta bebe."
+                  },
+                  {
+                    "id": "poros",
+                    "nombre": "Entra del aire por los poros",
+                    "lado": "entra",
+                    "respuesta": "co2",
+                    "mal": "Por los poros de la hoja entra un gas del aire."
+                  },
+                  {
+                    "id": "planta",
+                    "nombre": "Va al resto de la planta",
+                    "lado": "sale",
+                    "respuesta": "azucar",
+                    "mal": "La hoja manda a toda la planta el alimento que fabrica."
+                  },
+                  {
+                    "id": "aire",
+                    "nombre": "Sale al aire",
+                    "lado": "sale",
+                    "respuesta": "oxigeno",
+                    "mal": "Al aire sale el gas de las burbujas de la elodea."
+                  }
+                ],
                 "ingredientes": [
                   {
                     "id": "luz",
                     "nombre": "Luz",
                     "entra": true,
-                    "aviso": "Sin luz, la fábrica no tiene energía para funcionar."
-                  },
-                  {
-                    "id": "tierra",
-                    "nombre": "Tierra",
-                    "entra": false,
-                    "aviso": "La tierra sujeta la planta, pero no entra en la hoja."
+                    "aviso": "La luz no va ahí."
                   },
                   {
                     "id": "agua",
                     "nombre": "Agua",
                     "entra": true,
-                    "aviso": "Falta algo que sube desde las raíces por el tallo."
-                  },
-                  {
-                    "id": "azucar",
-                    "nombre": "Azúcar",
-                    "entra": false,
-                    "aviso": "El azúcar es lo que fabrica la hoja: no hace falta meterlo."
+                    "aviso": "El agua no va ahí."
                   },
                   {
                     "id": "co2",
                     "nombre": "Dióxido de carbono",
                     "entra": true,
-                    "aviso": "Falta un gas del aire que entra por los poros de la hoja."
+                    "aviso": "El dióxido de carbono no va ahí."
+                  },
+                  {
+                    "id": "azucar",
+                    "nombre": "Azúcar",
+                    "entra": true,
+                    "aviso": "El azúcar no va ahí."
                   },
                   {
                     "id": "oxigeno",
                     "nombre": "Oxígeno",
-                    "entra": false,
-                    "aviso": "El oxígeno no entra para fabricar: es lo que sale en las burbujas."
-                  }
-                ],
-                "pista": "Son tres cosas: una llega del sol, otra de las raíces y otra del aire.",
-                "bien": "¡La fábrica funciona! La luz da la energía para unir el agua y el dióxido de carbono."
-              },
-              {
-                "id": "productos",
-                "tipo": "productos",
-                "pregunta": "¿Qué sale de la fábrica? Toca las dos cosas que produce la hoja y pulsa «Comprobar».",
-                "ingredientes": [
-                  {
-                    "id": "co2",
-                    "nombre": "Dióxido de carbono",
-                    "entra": false,
-                    "aviso": "El dióxido de carbono entraba en la hoja; no sale de ella al fabricar."
-                  },
-                  {
-                    "id": "azucar",
-                    "nombre": "Azúcar",
                     "entra": true,
-                    "aviso": "Falta el alimento que fabrica la hoja para toda la planta."
+                    "aviso": "El oxígeno no va ahí."
                   },
                   {
                     "id": "tierra",
                     "nombre": "Tierra",
                     "entra": false,
-                    "aviso": "La hoja no fabrica tierra."
-                  },
-                  {
-                    "id": "oxigeno",
-                    "nombre": "Oxígeno",
-                    "entra": true,
-                    "aviso": "Falta el gas de las burbujas de la elodea."
+                    "aviso": "La tierra no entra ni sale de la hoja: sujeta la planta y guarda el agua."
                   }
                 ],
-                "pista": "Una cosa la usa la planta para crecer y la otra la respiramos nosotros.",
-                "bien": "¡Perfecto! El azúcar alimenta a la planta y el oxígeno sale al aire."
+                "pista": "Lo que entra se usa para fabricar; lo que sale es lo fabricado.",
+                "bien": "¡La fábrica completa! Con la luz, el agua y el dióxido de carbono se convierten en azúcar y oxígeno."
               }
             ]
           }

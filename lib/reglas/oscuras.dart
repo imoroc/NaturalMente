@@ -22,9 +22,10 @@ double alturaEnDia({
 
 /// Estado de una partida de «El laboratorio de la luz», sin widgets.
 ///
-/// Mover las macetas, los días, la lámpara, los huecos o los ingredientes no
-/// se evalúa. Se evalúa empezar el experimento, elegir la planta más alta o
-/// un color, probar el camino, responder, fabricar y comprobar lo que sale.
+/// Predecir, mover las macetas, regar, pasar los días, mover la marca de la
+/// regla, la lámpara o los huecos no se evalúa. Se evalúa empezar el
+/// experimento, anotar una medida, elegir un color, probar el camino,
+/// responder y llevar cada cosa a su sitio en la fábrica de la hoja.
 class PartidaOscuras {
   PartidaOscuras({required this.nivel});
 
@@ -35,8 +36,12 @@ class PartidaOscuras {
   final Map<String, int> _intentos = {};
   Resultado? resultado;
 
+  /// Lo que predijo el niño en `hipotesis`.
+  String? prediccion;
+
   // colocar
   final Map<String, String?> sitios = {for (final m in macetasLuz) m: null};
+  final Set<String> regadas = {};
 
   /// Dónde quedaron las macetas al empezar el experimento. Se usa en el resto
   /// de retos del nivel.
@@ -44,6 +49,12 @@ class PartidaOscuras {
 
   // medir
   int dia = 0;
+
+  /// Dónde está la marca de la regla de cada maceta, en centímetros.
+  final Map<String, int> marcas = {for (final m in macetasLuz) m: 0};
+
+  /// Las medidas ya anotadas.
+  final Map<String, int> anotadas = {};
 
   // color
   final Map<String, String> colores = {};
@@ -54,15 +65,17 @@ class PartidaOscuras {
   /// Si el tallo ya ha crecido en la caja (para dibujarlo).
   bool tallo = false;
 
-  // elodea
-  int distancia = 20;
+  // elodea. Las medidas se conservan para los retos siguientes.
+  late int distancia = _distanciaInicial;
   final Map<int, int> medidas = {};
 
-  // fabricar y productos
-  final Set<String> metidos = {};
+  // fotosintesis: ranura → ingrediente ya colocado.
+  final Map<String, String> colocados = {};
 
-  /// En `fabricar`, si la hoja ya ha fabricado.
-  bool fabricado = false;
+  int get _distanciaInicial {
+    final medibles = reto.medibles;
+    return medibles.isEmpty ? 20 : medibles.first;
+  }
 
   int get indice => _indice;
   int get total => nivel.retos.length;
@@ -103,11 +116,29 @@ class PartidaOscuras {
 
   bool _es(String tipo) => !_hecho && reto.tipo == tipo;
 
+  // --- Predecir ---
+
+  /// Guarda la predicción y pasa al reto siguiente. No se evalúa.
+  bool predecir(String opcion) {
+    if (!_es('hipotesis') || _indice == total - 1) return false;
+    if (!reto.opciones.any((o) => o.id == opcion)) return false;
+    prediccion = opcion;
+    _indice++;
+    resultado = null;
+    return true;
+  }
+
   // --- Colocar ---
 
   void colocar(String maceta, String sitio) {
     if (!_es('colocar')) return;
     sitios[maceta] = sitio;
+    resultado = null;
+  }
+
+  void regar(String maceta) {
+    if (!_es('colocar')) return;
+    regadas.add(maceta);
     resultado = null;
   }
 
@@ -117,6 +148,10 @@ class PartidaOscuras {
     if (!_es('colocar') || !colocadas) return null;
     final lugares = sitios.values.toSet();
     if (lugares.length == 1) return _fallo(reto.frases[lugares.single]!);
+    if (regadas.isEmpty) return _fallo(reto.frases['seca']!);
+    if (regadas.length < macetasLuz.length) {
+      return _fallo(reto.frases['agua']!);
+    }
     montaje = {for (final m in macetasLuz) m: sitios[m]!};
     return _acierto(reto.bien);
   }
@@ -147,13 +182,32 @@ class PartidaOscuras {
 
   bool get diasCumplidos => reto.tipo != 'medir' || dia >= reto.dias;
 
-  Resultado? elegirAlta(String maceta) {
-    if (!_es('medir') || !diasCumplidos) return null;
-    final alta = reto.alturas.entries
-        .reduce((a, b) => b.value > a.value ? b : a)
-        .key;
-    if (montaje[maceta] != alta) return _fallo(reto.mal);
-    return _acierto(reto.bien);
+  /// Hasta dónde llega la regla, en centímetros.
+  int get largoRegla => 16;
+
+  void moverMarca(String maceta, int cm) {
+    if (!_es('medir') || anotadas.containsKey(maceta)) return;
+    marcas[maceta] = cm.clamp(0, largoRegla);
+    resultado = null;
+  }
+
+  /// Anota lo que marca la regla de [maceta]. Vale si coincide con la punta.
+  Resultado? anotar(String maceta) {
+    if (!_es('medir') || !diasCumplidos || anotadas.containsKey(maceta)) {
+      return null;
+    }
+    final real = reto.alturas[montaje[maceta]]!;
+    if (marcas[maceta] != real) return _fallo(reto.mal);
+    anotadas[maceta] = real;
+    if (anotadas.length == macetasLuz.length) {
+      return _acierto(reto.frases[prediccion] ?? reto.bien);
+    }
+    return resultado = Resultado(
+      acierto: true,
+      frase: '$real cm',
+      estado: 'bien',
+      gesto: 'feliz',
+    );
   }
 
   // --- Color ---
@@ -186,6 +240,18 @@ class PartidaOscuras {
     resultado = null;
   }
 
+  /// Usa un camino dibujado con el dedo. Devuelve `false` si atraviesa el
+  /// cartón; entonces no cambia nada.
+  bool trazar(List<(int, int)> celdas) {
+    if (!_es('camino')) return false;
+    final elegidos = huecosDeTrazo(reto.caja!, celdas);
+    if (elegidos == null) return false;
+    huecos.addAll(elegidos);
+    tallo = false;
+    resultado = null;
+    return true;
+  }
+
   bool get huecosElegidos =>
       reto.tipo == 'camino' &&
       reto.caja!.tabiques.every((t) => huecos.containsKey(t.fila));
@@ -202,17 +268,19 @@ class PartidaOscuras {
   // --- Elodea ---
 
   void moverLampara(int cm) {
-    if (!_es('elodea') || !reto.burbujas.containsKey(cm)) return;
+    if (!_es('elodea') || !reto.medibles.contains(cm)) return;
     distancia = cm;
     resultado = null;
   }
 
-  /// Cuenta las burbujas de un minuto con la lámpara donde está y lo anota.
-  int contar() {
-    final n = reto.burbujas[distancia] ?? 0;
-    if (_es('elodea')) medidas[distancia] = n;
+  /// Las burbujas que salen en un minuto con la lámpara donde está.
+  int get burbujasAhora => reto.burbujas[distancia] ?? 0;
+
+  /// Anota lo que ha contado el niño con la lámpara donde está.
+  void anotarBurbujas() {
+    if (!_es('elodea')) return;
+    medidas[distancia] = burbujasAhora;
     resultado = null;
-    return n;
   }
 
   bool get medidasSuficientes =>
@@ -225,36 +293,38 @@ class PartidaOscuras {
       return null;
     }
     if (!medidasSuficientes) return null;
-    if (opcionId == reto.respuesta) return _acierto(reto.bien);
+    if (opcionId == reto.respuesta) {
+      if (reto.escena == 'grafica') {
+        final elodea = nivel.retos.firstWhere((r) => r.tipo == 'elodea');
+        medidas[reto.distancia] = elodea.burbujas[reto.distancia]!;
+      }
+      return _acierto(reto.bien);
+    }
     return _fallo(reto.opciones.firstWhere((o) => o.id == opcionId).frase);
   }
 
-  // --- Hoja ---
+  // --- Fábrica de la hoja ---
 
-  void alternar(String id) {
-    if (_hecho || !const {'fabricar', 'productos'}.contains(reto.tipo)) return;
-    if (!metidos.remove(id)) metidos.add(id);
-    resultado = null;
-  }
-
-  /// Fabricar (en `fabricar`) o comprobar lo que sale (en `productos`).
-  Resultado? probarHoja() {
-    if (_hecho ||
-        !const {'fabricar', 'productos'}.contains(reto.tipo) ||
-        metidos.isEmpty) {
-      return null;
+  /// Lleva [ingrediente] a [ranura].
+  Resultado? llevar(String ingrediente, String ranura) {
+    if (!_es('fotosintesis') || colocados.containsKey(ranura)) return null;
+    if (colocados.containsValue(ingrediente)) return null;
+    final sitio = reto.ranuras.firstWhere((r) => r.id == ranura);
+    if (sitio.respuesta != ingrediente) {
+      final sobra = !reto.ranuras.any((r) => r.respuesta == ingrediente);
+      final frase = sobra
+          ? reto.ingredientes.firstWhere((i) => i.id == ingrediente).aviso
+          : sitio.mal;
+      return _fallo(frase);
     }
-    // Primero lo que sobra y luego lo que falta, en el orden del catálogo.
-    final sobra = reto.ingredientes
-        .where((i) => !i.entra && metidos.contains(i.id))
-        .firstOrNull;
-    final falta = reto.ingredientes
-        .where((i) => i.entra && !metidos.contains(i.id))
-        .firstOrNull;
-    final culpable = sobra ?? falta;
-    if (culpable != null) return _fallo(culpable.aviso);
-    fabricado = true;
-    return _acierto(reto.bien);
+    colocados[ranura] = ingrediente;
+    if (colocados.length == reto.ranuras.length) return _acierto(reto.bien);
+    return resultado = Resultado(
+      acierto: true,
+      frase: sitio.nombre,
+      estado: 'bien',
+      gesto: 'feliz',
+    );
   }
 
   /// Pasa al reto siguiente.
@@ -267,11 +337,7 @@ class PartidaOscuras {
     colores.clear();
     huecos.clear();
     tallo = false;
-    medidas.clear();
-    distancia = reto.burbujas.isEmpty
-        ? 20
-        : (reto.burbujas.keys.toList()..sort())[1];
-    metidos.clear();
-    fabricado = false;
+    distancia = _distanciaInicial;
+    colocados.clear();
   }
 }

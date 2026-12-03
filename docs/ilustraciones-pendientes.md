@@ -152,6 +152,9 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`. Para cambiarlo 
 | `caja-laberinto` | Una caja de cartón abierta por delante, vista de frente, sin tabiques (se pintan con código). |
 | `elodea` | Un vaso de agua con una ramita de elodea y una lámpara de flexo a un lado, por separado para poder moverla. |
 | `carta-colores` | Una tira de muestras de color, como las de pintura: verde intenso, amarillo pálido y marrón. |
+| `regadera` | Una regadera pequeña de colores, vista de lado, que se pueda arrastrar sobre las macetas. |
+| `judia-ventana` | Una judía en su maceta sobre un alféizar, en tres versiones: doblada hacia el cristal, doblada hacia dentro y recta; y otra pálida que se va poniendo verde. |
+| `fabrica-hoja` | Una hoja grande vista de frente con cinco huecos marcados alrededor: sol arriba, raíces abajo por el tallo, poros en el envés, el resto de la planta y el aire. |
 
 ## 11. Portadas de juegos recientes (4)
 

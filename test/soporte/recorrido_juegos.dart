@@ -381,15 +381,34 @@ Future<void> jugarNivel(
       for (final reto in nivel.retos) {
         expect(find.byType(FinJuego), findsNothing);
         switch (reto.tipo) {
+          case 'hipotesis':
+            await tocarClave(tester, 'hipotesis-${reto.opciones.first.id}');
           case 'colocar':
-            await tocarClave(tester, 'maceta-a-ventana');
-            await tocarClave(tester, 'maceta-b-armario');
+            for (final (maceta, sitio) in const [
+              ('a', 'ventana'),
+              ('b', 'armario'),
+            ]) {
+              await tocarClave(tester, 'maceta-$maceta');
+              await tocarClave(tester, 'sitio-$sitio');
+            }
+            for (final maceta in const ['a', 'b']) {
+              await tocarClave(tester, 'regadera');
+              await tocarClave(tester, 'maceta-$maceta');
+            }
             await tocarClave(tester, 'luz-empezar');
           case 'medir':
             for (var d = 0; d < reto.dias; d++) {
               await tocarClave(tester, 'dia-mas');
             }
-            await tocarClave(tester, 'alta-b');
+            for (final (maceta, sitio) in const [
+              ('a', 'ventana'),
+              ('b', 'armario'),
+            ]) {
+              for (var cm = 0; cm < reto.alturas[sitio]!; cm++) {
+                await tocarClave(tester, 'medida-$maceta-mas');
+              }
+              await tocarClave(tester, 'anotar-$maceta');
+            }
           case 'color':
             await tocarClave(
               tester,
@@ -400,29 +419,26 @@ Future<void> jugarNivel(
               'color-b-${reto.respuestasColor['armario']}',
             );
           case 'camino':
-            for (final MapEntry(:key, :value)
-                in huecosDelTallo(reto.caja!).entries) {
+            for (final MapEntry(:key, :value) in huecosDelTallo(
+              reto.caja!,
+            ).entries) {
               await tocarClave(tester, 'hueco-$key-$value');
             }
             await tocarClave(tester, 'luz-probar');
           case 'elodea':
-            final distancias = reto.burbujas.keys.toList()..sort();
-            for (final d in distancias.take(reto.medidasMinimas)) {
+            for (final d in reto.medibles) {
               await tocarClave(tester, 'lampara-$d');
               await tocarClave(tester, 'contar');
+              for (var i = 0; i < reto.burbujas[d]!; i++) {
+                await tocarClave(tester, 'burbuja-$i');
+              }
             }
             await tocarClave(tester, 'opcion-${reto.respuesta}');
-          case 'fabricar' || 'productos':
-            final prefijo = reto.tipo == 'fabricar'
-                ? 'ingrediente'
-                : 'producto';
-            for (final i in reto.ingredientes.where((i) => i.entra)) {
-              await tocarClave(tester, '$prefijo-${i.id}');
+          case 'fotosintesis':
+            for (final ranura in reto.ranuras) {
+              await tocarClave(tester, 'ficha-${ranura.respuesta}');
+              await tocarClave(tester, 'ranura-${ranura.id}');
             }
-            await tocarClave(
-              tester,
-              reto.tipo == 'fabricar' ? 'fabricar' : 'comprobar-productos',
-            );
           default:
             await tocarClave(tester, 'opcion-${reto.respuesta}');
         }

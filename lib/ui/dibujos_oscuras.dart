@@ -631,10 +631,17 @@ Offset baseMacetaCuarto(
 /// El cuarto de Fácil: la ventana a la izquierda, el armario a la derecha y
 /// las dos macetas donde estén.
 class PintorCuarto extends CustomPainter {
-  const PintorCuarto({required this.sitios, this.seleccionada});
+  const PintorCuarto({
+    required this.sitios,
+    this.seleccionada,
+    this.regadas = const {},
+  });
 
   final Map<String, String?> sitios;
   final String? seleccionada;
+
+  /// Las macetas que ya se han regado: se ve la tierra mojada y gotas.
+  final Set<String> regadas;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -656,6 +663,15 @@ class PintorCuarto extends CustomPainter {
         );
       }
       pintarJudia(canvas, base, 5, escala: .8, etiqueta: m.toUpperCase());
+      if (regadas.contains(m)) {
+        for (final d in const [
+          Offset(-6, -9),
+          Offset(6, -11),
+          Offset(0, -14),
+        ]) {
+          _gota(canvas, base + d, 1.6);
+        }
+      }
     }
     canvas.restore();
   }
@@ -663,19 +679,34 @@ class PintorCuarto extends CustomPainter {
   @override
   bool shouldRepaint(PintorCuarto old) =>
       old.sitios.toString() != sitios.toString() ||
-      old.seleccionada != seleccionada;
+      old.seleccionada != seleccionada ||
+      old.regadas.length != regadas.length;
 }
 
 /// Las dos plantas en su sitio, con una regla en medio. [plantas] lleva, en
 /// orden, la etiqueta, el sitio, lo que mide en centímetros y su palidez.
 class PintorBanco extends CustomPainter {
-  const PintorBanco({required this.plantas, this.maximo = 16});
+  const PintorBanco({
+    required this.plantas,
+    this.maximo = 16,
+    this.marcas = const [],
+  });
 
   final List<(String, String, double, double)> plantas;
   final int maximo;
 
-  static const _abajo = 68.0;
-  static const _porCm = 3.4;
+  /// La marca de la regla de cada planta (en el mismo orden), en cm, y si
+  /// ya está anotada.
+  final List<(int, bool)> marcas;
+
+  static const abajo = 68.0;
+  static const porCm = 3.4;
+  static const _abajo = abajo;
+  static const _porCm = porCm;
+
+  /// Los centímetros que corresponden a la altura [y] de un lienzo de
+  /// [alto] píxeles.
+  static double cmEn(double y, double alto) => (abajo - y * 75 / alto) / porCm;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -770,12 +801,32 @@ class PintorBanco extends CustomPainter {
         etiqueta: etiqueta,
       );
     }
+    // Las marcas: una flecha a cada lado de la regla.
+    for (final (i, (cm, anotada)) in marcas.indexed) {
+      final y = _abajo - cm * _porCm;
+      final color = anotada ? const Color(0xFF16A34A) : const Color(0xFFF97316);
+      final izquierda = i == 0;
+      final borde = izquierda ? 46.0 : 54.0;
+      final punta = Path()
+        ..moveTo(borde, y)
+        ..lineTo(borde + (izquierda ? -4 : 4), y - 2.4)
+        ..lineTo(borde + (izquierda ? -4 : 4), y + 2.4)
+        ..close();
+      canvas.drawPath(punta, _relleno(color));
+      canvas.drawLine(
+        Offset(izquierda ? 14 : 54, y),
+        Offset(izquierda ? 46 : 86, y),
+        _trazo(color.withValues(alpha: .7), .6),
+      );
+    }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(PintorBanco old) =>
-      old.plantas.toString() != plantas.toString() || old.maximo != maximo;
+      old.plantas.toString() != plantas.toString() ||
+      old.maximo != maximo ||
+      old.marcas.toString() != marcas.toString();
 }
 
 /// Geometría de la caja laberinto dentro de un lienzo de [size].
@@ -818,7 +869,11 @@ class PintorCaja extends CustomPainter {
     this.camino = const [],
     this.t = 0,
     this.cerrada = false,
+    this.trazo = const [],
   });
+
+  /// El camino que dibuja el niño con el dedo, en píxeles.
+  final List<Offset> trazo;
 
   final CajaDibujo caja;
   final Map<int, int> elegidos;
@@ -932,6 +987,17 @@ class PintorCaja extends CustomPainter {
       );
     }
     _macetaSola(canvas, base, g.celda / 30, null);
+    if (trazo.length > 1) {
+      final linea = Path()..moveTo(trazo.first.dx, trazo.first.dy);
+      for (final p in trazo.skip(1)) {
+        linea.lineTo(p.dx, p.dy);
+      }
+      canvas.drawPath(
+        linea,
+        _trazo(const Color(0xCCF59E0B), g.celda * .08)
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
   }
 
   @override
@@ -940,7 +1006,8 @@ class PintorCaja extends CustomPainter {
       old.elegidos.toString() != elegidos.toString() ||
       old.camino != camino ||
       old.t != t ||
-      old.cerrada != cerrada;
+      old.cerrada != cerrada ||
+      old.trazo.length != trazo.length;
 }
 
 /// Lo que hace falta para dibujar una caja, sin depender del modelo.
@@ -1091,4 +1158,103 @@ class PintorElodea extends CustomPainter {
       old.encendida != encendida ||
       old.fase != fase ||
       old.cuantas != cuantas;
+}
+
+void _gota(Canvas canvas, Offset c, double r) {
+  final gota = Path()
+    ..moveTo(c.dx, c.dy - r * 1.8)
+    ..quadraticBezierTo(c.dx + r * 1.2, c.dy, c.dx, c.dy + r)
+    ..quadraticBezierTo(c.dx - r * 1.2, c.dy, c.dx, c.dy - r * 1.8)
+    ..close();
+  canvas.drawPath(gota, _relleno(const Color(0xFF38BDF8)));
+}
+
+/// Una judía en el alféizar de una ventana. [curva] es hacia dónde se dobla:
+/// -1 hacia la ventana, 0 recta y 1 hacia dentro. [palidez] va de 0 a 1. Si
+/// [girada], se dibuja una flecha de giro en la maceta.
+class PintorVentana extends CustomPainter {
+  const PintorVentana({
+    this.curva = 0,
+    this.palidez = 0,
+    this.girada = false,
+    this.solo = false,
+  });
+
+  final double curva;
+  final double palidez;
+  final bool girada;
+
+  /// Sin habitación: solo la planta y el sol, para las opciones.
+  final bool solo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 75);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, 100, 75));
+    canvas.drawRect(const Rect.fromLTWH(0, 0, 100, 75), _relleno(_pared));
+    if (solo) {
+      canvas.drawCircle(const Offset(12, 14), 7, _relleno(_luz));
+    } else {
+      _ventana(canvas, const Rect.fromLTWH(4, 8, 30, 52));
+      final rayo = Path()
+        ..moveTo(34, 10)
+        ..lineTo(90, 62)
+        ..lineTo(34, 62)
+        ..close();
+      canvas.drawPath(rayo, _relleno(const Color(0x33FDE047)));
+      canvas.drawRect(const Rect.fromLTWH(30, 62, 70, 4), _relleno(_madera));
+    }
+    const base = Offset(58, 62);
+    final alto = solo ? 44.0 : 40.0;
+    final punta = base + Offset(curva * 24, -alto);
+    final control = Offset(base.dx, base.dy - alto * .75);
+    final verde = Color.lerp(verdeJudia, palidaJudia, palidez)!;
+    final tallo = Path()
+      ..moveTo(base.dx, base.dy)
+      ..quadraticBezierTo(control.dx, control.dy, punta.dx, punta.dy);
+    canvas.drawPath(
+      tallo,
+      _trazo(Color.lerp(verde, Colors.black, .12)!, 2.6 - palidez),
+    );
+    final medida = tallo.computeMetrics().first;
+    for (final f in const [.35, .6, .85]) {
+      final tg = medida.getTangentForOffset(medida.length * f)!;
+      final a = -tg.angle;
+      _hoja(canvas, tg.position, a - 1.2, 8 - 3 * palidez, verde);
+      _hoja(canvas, tg.position, a + 1.2, 8 - 3 * palidez, verde);
+    }
+    _macetaSola(canvas, base, 1.1, null);
+    if (girada) {
+      final arco = Rect.fromCenter(
+        center: base.translate(0, 4),
+        width: 26,
+        height: 10,
+      );
+      canvas.drawArc(
+        arco,
+        .3,
+        2.5,
+        false,
+        _trazo(const Color(0xFFF97316), 1.6),
+      );
+      final fin = Offset(arco.center.dx - 12.5, arco.center.dy + 1);
+      canvas.drawPath(
+        Path()
+          ..moveTo(fin.dx - 2.5, fin.dy - 2.5)
+          ..lineTo(fin.dx + 1, fin.dy + 2.5)
+          ..lineTo(fin.dx + 3, fin.dy - 2.5)
+          ..close(),
+        _relleno(const Color(0xFFF97316)),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorVentana old) =>
+      old.curva != curva ||
+      old.palidez != palidez ||
+      old.girada != girada ||
+      old.solo != solo;
 }

@@ -5,8 +5,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 // - Fácil: un parque en el que se hace pasar el tiempo. Lo vivo cambia
 //   (crece, tiene crías, brota) y se toca para encontrarlo; lo que no está
 //   vivo sigue igual o cambia por otra causa (el viento, el sol).
-// - Medio: casos que despistan, tapados, que se adivinan con las menos
-//   pistas posibles.
+// - Medio: cosas que despistan, una cada vez: ¿está vivo o no?
 // - Difícil: muestras al microscopio para clasificar en los cinco reinos o
 //   como no vivas.
 
@@ -51,14 +50,12 @@ class ElementoParque {
   }
 }
 
-/// Medio: un caso que despista, tapado, con pistas que se destapan de una
-/// en una. Las primeras pueden engañar; la última decide.
+/// Medio: una cosa que despista (parece viva y no lo está, o al revés).
 class CasoVivo {
   const CasoVivo({
     required this.id,
     required this.nombre,
     required this.vivo,
-    required this.pistas,
     required this.bien,
     required this.mal,
   });
@@ -66,7 +63,6 @@ class CasoVivo {
   final String id;
   final String nombre;
   final bool vivo;
-  final List<String> pistas;
   final String bien;
   final String mal;
 
@@ -74,7 +70,6 @@ class CasoVivo {
     id: m['id'] as String,
     nombre: m['nombre'] as String? ?? '',
     vivo: m['vivo'] as bool,
-    pistas: (m['pistas'] as List).cast<String>(),
     bien: m['bien'] as String? ?? '',
     mal: m['mal'] as String? ?? '',
   );
@@ -242,8 +237,7 @@ class Vivo {
 
     for (final c in ficha.casos) {
       exigir(
-        c.pistas.length >= 3 &&
-            c.pistas.every((p) => p.isNotEmpty) &&
+        c.nombre.isNotEmpty &&
             c.bien.isNotEmpty &&
             c.mal.isNotEmpty,
         'el caso ${c.id}',

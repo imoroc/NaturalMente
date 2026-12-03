@@ -7936,87 +7936,65 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Adivina si está vivo con las menos pistas posibles. ¡Ojo, que algunas engañan!",
-            "intro": "Lee la pista y decide si está vivo. Si dudas, destapa otra pista: cuantas menos uses, más estrellas.",
-            "despedida": "¡Detective de la vida! Crecer o moverse no basta: un ser vivo se nutre, se relaciona, se reproduce y está hecho de células.",
+            "resumen": "Cosas que despistan: ¿está vivo o no?",
+            "intro": "Algunas cosas parecen vivas y no lo están, y otras al revés. ¿Está vivo?",
+            "despedida": "¡No te han engañado! Crecer o moverse no basta: un ser vivo se alimenta, se relaciona, se reproduce y está hecho de células.",
             "casos": [
               {
                 "id": "vivo-semilla",
                 "nombre": "La semilla",
                 "vivo": true,
-                "pistas": [
-                  "Es pequeño, duro y parece que no hace nada.",
-                  "Si lo entierras y lo riegas, a los pocos días cambia.",
-                  "Le sale una raíz y después unas hojitas verdes.",
-                  "Al microscopio se ven células."
-                ],
-                "bien": "¡Muy bien! La semilla parece quieta, pero cumple las funciones vitales: está viva.",
-                "mal": "La semilla cumple las funciones vitales y tiene células: está viva, aunque parezca quieta."
-              },
-              {
-                "id": "vivo-seta",
-                "nombre": "La seta",
-                "vivo": true,
-                "pistas": [
-                  "No se mueve y no tiene hojas verdes.",
-                  "Sale en el bosque cuando llueve, sobre madera que se pudre.",
-                  "Suelta un polvillo del que nacen otros iguales.",
-                  "Al microscopio se ven células."
-                ],
-                "bien": "¡Sí! La seta es un hongo y cumple las funciones vitales: está viva.",
-                "mal": "La seta se alimenta, responde a la humedad, se reproduce y tiene células: está viva."
+                "bien": "¡Sí! Parece una piedrecita, pero dentro hay una planta viva: con agua, germina.",
+                "mal": "Parece que no hace nada, pero está viva: dentro hay una planta pequeñita que con agua germina y crece."
               },
               {
                 "id": "vivo-fuego",
                 "nombre": "El fuego",
                 "vivo": false,
-                "pistas": [
-                  "Se hace más grande si le echas leña.",
-                  "Se mueve y cambia de forma todo el rato.",
-                  "Necesita aire, y una chispa suya puede empezar otro igual.",
-                  "Al microscopio no se ve ninguna célula."
-                ],
-                "bien": "¡Bien visto! El fuego parece vivo, pero no cumple ninguna función vital ni tiene células.",
-                "mal": "El fuego crece y se mueve, pero no se alimenta, no nota nada, no tiene crías ni células. No está vivo."
+                "bien": "¡Bien visto! El fuego crece y se mueve, pero no se alimenta, no tiene crías ni células: no está vivo.",
+                "mal": "El fuego crece y se mueve, pero no se alimenta, no nace de otro ser vivo y no tiene células. No está vivo."
+              },
+              {
+                "id": "vivo-coral",
+                "nombre": "El coral",
+                "vivo": true,
+                "bien": "¡Eso es! Parece una roca, pero el coral está formado por animales diminutos que comen y crecen.",
+                "mal": "Parece una roca, pero el coral está formado por animalitos diminutos que se alimentan y se reproducen. Está vivo."
               },
               {
                 "id": "vivo-robot",
                 "nombre": "El robot de juguete",
                 "vivo": false,
-                "pistas": [
-                  "Se mueve solo por el suelo.",
-                  "Si lo tocas, reacciona y hace ruido.",
-                  "Cuando se le acaban las pilas, se para.",
-                  "Por dentro tiene metal, plástico y cables, y ninguna célula."
-                ],
-                "bien": "¡Eso es! El robot se mueve, pero no cumple las funciones vitales: no está vivo.",
-                "mal": "El robot se mueve porque está programado, pero no se alimenta, no se reproduce y no tiene células. No está vivo."
+                "bien": "¡Eso es! El robot se mueve y hace ruido, pero funciona con pilas: no come, no crece ni tiene crías.",
+                "mal": "Se mueve porque tiene pilas y está programado, pero no se alimenta, no crece y no tiene crías. No está vivo."
               },
               {
-                "id": "vivo-musgo",
-                "nombre": "El musgo",
+                "id": "vivo-levadura",
+                "nombre": "La levadura del pan",
                 "vivo": true,
-                "pistas": [
-                  "Es verde y blandito, como una alfombra pequeña.",
-                  "Si no llueve se seca, y con agua vuelve a abrirse.",
-                  "Crece sobre las piedras y suelta esporas.",
-                  "Al microscopio se ven células verdes."
-                ],
-                "bien": "¡Muy bien! El musgo es una planta pequeña que cumple las funciones vitales: está vivo.",
-                "mal": "El musgo fabrica su alimento, responde al agua, se reproduce y tiene células: está vivo."
+                "bien": "¡Muy bien! Parece polvo, pero son hongos diminutos vivos: por eso hacen subir la masa.",
+                "mal": "Parece un polvo, pero son hongos diminutos vivos: se alimentan del azúcar de la masa y la hacen subir."
               },
               {
                 "id": "vivo-cristal",
                 "nombre": "El cristal de sal",
                 "vivo": false,
-                "pistas": [
-                  "En agua muy salada se hace cada vez más grande.",
-                  "Tiene una forma muy ordenada, con caras planas.",
-                  "No come, no se mueve y no tiene crías.",
-                  "Al microscopio no hay células: solo cubitos de sal."
-                ],
-                "bien": "¡Bien pensado! El cristal crece, pero no cumple las funciones vitales: no está vivo.",
-                "mal": "Crecer no basta: el cristal no se alimenta, no se reproduce y no tiene células. No está vivo."
+                "bien": "¡Bien pensado! El cristal crece en agua salada, pero solo porque se le pegan granitos: no está vivo.",
+                "mal": "Crece en agua salada porque se le pegan más granitos de sal, pero no se alimenta ni tiene crías. No está vivo."
+              },
+              {
+                "id": "vivo-seta",
+                "nombre": "La seta",
+                "vivo": true,
+                "bien": "¡Sí! La seta no se mueve, pero es un hongo: se alimenta, crece y suelta esporas.",
+                "mal": "Aunque no se mueva, la seta es un hongo: se alimenta, crece y suelta esporas de las que nacen otras. Está viva."
+              },
+              {
+                "id": "vivo-nube",
+                "nombre": "La nube",
+                "vivo": false,
+                "bien": "¡Eso es! La nube se mueve y cambia de tamaño, pero por el viento y el vapor de agua: no está viva.",
+                "mal": "La nube se mueve y crece, pero la empuja el viento y se forma con vapor de agua. No se alimenta ni tiene crías: no está viva."
               }
             ]
           },

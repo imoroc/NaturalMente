@@ -78,6 +78,9 @@ class _OscurasPageState extends State<OscurasPage>
   /// Si se ha tocado la regadera: la próxima maceta que se toque se riega.
   bool _regando = false;
 
+  /// La maceta que se está arrastrando.
+  String? _arrastrando;
+
   /// Veces que ha crecido el tallo o se ha empezado a contar: reinicia la
   /// animación.
   int _crecidas = 0;
@@ -86,9 +89,8 @@ class _OscurasPageState extends State<OscurasPage>
   List<Offset> _trazo = const [];
   bool _trazoMalo = false;
 
-  /// Si están saliendo burbujas para contar, y cuáles se han tocado ya.
+  /// Si está corriendo el minuto de medir burbujas.
   bool _contando = false;
-  final Set<int> _tocadas = {};
 
   /// La ficha que se ha tocado en la fábrica de la hoja.
   String? _ficha;
@@ -131,7 +133,6 @@ class _OscurasPageState extends State<OscurasPage>
     _trazo = const [];
     _trazoMalo = false;
     _contando = false;
-    _tocadas.clear();
     _ficha = null;
   }
 
@@ -463,8 +464,7 @@ class _OscurasPageState extends State<OscurasPage>
           child: switch (reto.tipo) {
             'hipotesis' => _hipotesis(p),
             'colocar' => _colocar(p),
-            'medir' => _medir(p),
-            'color' => _color(p),
+            'crecer' => _crecer(p),
             'camino' => _camino(p, ancho),
             'elodea' => _elodea(p),
             'fotosintesis' => _fabrica(p),
@@ -582,9 +582,15 @@ class _OscurasPageState extends State<OscurasPage>
   );
 
   void _tocarMaceta(PartidaOscuras p, String m) => _cambiar(() {
+    final elegida = _elegida;
+    final sitio = p.sitios[m];
     if (_regando) {
       p.regar(m);
       _regando = false;
+    } else if (elegida != null && elegida != m && sitio != null) {
+      // Con una maceta elegida, tocar otra ya colocada la pone a su lado.
+      p.colocar(elegida, sitio);
+      _elegida = null;
     } else {
       _elegida = _elegida == m ? null : m;
     }
@@ -626,6 +632,7 @@ class _OscurasPageState extends State<OscurasPage>
                             sitios: p.sitios,
                             seleccionada: _elegida,
                             regadas: p.regadas,
+                            oculta: _arrastrando,
                           ),
                         ),
                       ),
@@ -652,17 +659,7 @@ class _OscurasPageState extends State<OscurasPage>
                               key: Key('sitio-$sitio'),
                               behavior: HitTestBehavior.opaque,
                               onTap: () => _tocarSitio(p, sitio),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  border: encima.isNotEmpty || _elegida != null
-                                      ? Border.all(
-                                          color: const Color(0xCCF59E0B),
-                                          width: 3,
-                                        )
-                                      : null,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
+                              child: const SizedBox.expand(),
                             ),
                           ),
                         ),
@@ -687,9 +684,15 @@ class _OscurasPageState extends State<OscurasPage>
                             rect: zona,
                             child: DragTarget<String>(
                               onWillAcceptWithDetails: (d) =>
-                                  d.data == 'regadera',
-                              onAcceptWithDetails: (_) =>
-                                  _cambiar(() => p.regar(m)),
+                                  d.data == 'regadera' ||
+                                  (sitio != null && d.data != 'maceta:$m'),
+                              onAcceptWithDetails: (d) => _cambiar(() {
+                                if (d.data == 'regadera') {
+                                  p.regar(m);
+                                } else if (sitio != null) {
+                                  p.colocar(d.data.substring(7), sitio);
+                                }
+                              }),
                               builder: (context, encima, _) => Semantics(
                                 button: true,
                                 selected: _elegida == m,
@@ -708,6 +711,12 @@ class _OscurasPageState extends State<OscurasPage>
                                 ].join(', '),
                                 child: Draggable<String>(
                                   data: 'maceta:$m',
+                                  onDragStarted: () => setState(() {
+                                    _arrastrando = m;
+                                    _elegida = null;
+                                  }),
+                                  onDragEnd: (_) =>
+                                      setState(() => _arrastrando = null),
                                   feedback: _arrastrada(
                                     Icons.local_florist_rounded,
                                     m.toUpperCase(),
@@ -820,8 +829,8 @@ class _OscurasPageState extends State<OscurasPage>
 
   /// Las dos plantas ordenadas: primero la de la ventana.
   List<(String, String, double, double)> _plantas(PartidaOscuras p) {
-    final medir = p.nivel.retos.firstWhere((r) => r.tipo == 'medir');
-    final t = p.reto.tipo == 'medir' ? p.dia / medir.dias : 1.0;
+    final crecer = p.nivel.retos.firstWhere((r) => r.tipo == 'crecer');
+    final t = p.reto.tipo == 'crecer' ? p.dia / crecer.dias : 1.0;
     return [
       for (final sitio in sitiosLuz)
         (
@@ -836,54 +845,12 @@ class _OscurasPageState extends State<OscurasPage>
   Widget _banco(PartidaOscuras p) =>
       ExcludeSemantics(child: _escena(PintorBanco(plantas: _plantas(p))));
 
-  void _marcarEn(PartidaOscuras p, Offset punto, Size tamano) {
-    final sitio = punto.dx < tamano.width / 2 ? sitiosLuz[0] : sitiosLuz[1];
-    final cm = PintorBanco.cmEn(punto.dy, tamano.height).round();
-    _cambiar(() => p.moverMarca(p.macetaEn(sitio), cm), sonido: false);
-  }
-
-  Widget _medir(PartidaOscuras p) {
+  Widget _crecer(PartidaOscuras p) {
     final reto = p.reto;
-    final colores = context.coloresNaturales;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: AspectRatio(
-            aspectRatio: 100 / 75,
-            child: LayoutBuilder(
-              builder: (context, c) {
-                final tamano = Size(c.maxWidth, c.maxHeight);
-                return GestureDetector(
-                  onTapDown: p.diasCumplidos
-                      ? (d) => _marcarEn(p, d.localPosition, tamano)
-                      : null,
-                  onVerticalDragUpdate: p.diasCumplidos
-                      ? (d) => _marcarEn(p, d.localPosition, tamano)
-                      : null,
-                  child: ExcludeSemantics(
-                    child: CustomPaint(
-                      size: tamano,
-                      painter: PintorBanco(
-                        plantas: _plantas(p),
-                        marcas: p.diasCumplidos
-                            ? [
-                                for (final sitio in sitiosLuz)
-                                  (
-                                    p.marcas[p.macetaEn(sitio)]!,
-                                    p.anotadas.containsKey(p.macetaEn(sitio)),
-                                  ),
-                              ]
-                            : const [],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
+        _banco(p),
         const SizedBox(height: 8),
         Texto(
           'Día ${p.dia} de ${reto.dias}',
@@ -901,10 +868,8 @@ class _OscurasPageState extends State<OscurasPage>
                 label: '${p.dia}',
                 semanticFormatterCallback: (v) =>
                     context.traducir('Día ${v.round()} de ${reto.dias}'),
-                onChanged: p.hecho || p.diasCumplidos
-                    ? null
-                    : (v) =>
-                          _cambiar(() => p.pasarDias(v.round()), sonido: false),
+                onChanged: (v) =>
+                    _cambiar(() => p.pasarDias(v.round()), sonido: false),
               ),
             ),
             IconButton.filledTonal(
@@ -917,139 +882,18 @@ class _OscurasPageState extends State<OscurasPage>
             ),
           ],
         ),
-        if (p.diasCumplidos)
-          for (final sitio in sitiosLuz)
-            Builder(
-              builder: (context) {
-                final m = p.macetaEn(sitio);
-                final anotada = p.anotadas[m];
-                final marca = p.marcas[m]!;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      Texto(
-                        'Maceta ${m.toUpperCase()}',
-                        style: const TextStyle(fontWeight: FontWeight.w900),
-                      ),
-                      if (anotada != null)
-                        Texto(
-                          '✓ $anotada cm',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 16,
-                            color: colores.contenido(const Color(0xFF15803D)),
-                          ),
-                        )
-                      else ...[
-                        IconButton.outlined(
-                          key: Key('medida-$m-menos'),
-                          tooltip: context.traducir('Bajar la marca'),
-                          onPressed: marca > 0
-                              ? () => _cambiar(() => p.moverMarca(m, marca - 1))
-                              : null,
-                          icon: const Icon(Icons.remove_rounded),
-                        ),
-                        SizedBox(
-                          width: 68,
-                          child: Text(
-                            '$marca cm',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                        IconButton.outlined(
-                          key: Key('medida-$m-mas'),
-                          tooltip: context.traducir('Subir la marca'),
-                          onPressed: marca < p.largoRegla
-                              ? () => _cambiar(() => p.moverMarca(m, marca + 1))
-                              : null,
-                          icon: const Icon(Icons.add_rounded),
-                        ),
-                        FilledButton.tonalIcon(
-                          key: Key('anotar-$m'),
-                          onPressed: () => _evaluar((p) => p.anotar(m)),
-                          icon: const Icon(Icons.edit_note_rounded),
-                          label: const Texto('Anotar'),
-                        ),
-                      ],
-                    ],
-                  ),
-                );
-              },
-            ),
-      ],
-    );
-  }
-
-  Widget _color(PartidaOscuras p) {
-    final reto = p.reto;
-    final colores = context.coloresNaturales;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _banco(p),
-        const SizedBox(height: 12),
-        for (final sitio in sitiosLuz)
-          Builder(
-            builder: (context) {
-              final m = p.macetaEn(sitio);
-              final bien = p.colores[m];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    Texto(
-                      'Maceta ${m.toUpperCase()}',
-                      style: const TextStyle(fontWeight: FontWeight.w900),
-                    ),
-                    for (final c in reto.colores)
-                      Semantics(
-                        button: true,
-                        selected: bien == c.id,
-                        label: context.traducir(c.nombre),
-                        child: InkWell(
-                          key: Key('color-$m-${c.id}'),
-                          borderRadius: BorderRadius.circular(24),
-                          onTap: () => _evaluar((p) => p.elegirColor(m, c.id)),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Color(c.color),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: bien == c.id
-                                    ? EstilosJuego.acierto
-                                    : colores.borde(const Color(0xFFCBD5E1)),
-                                width: bien == c.id ? 4 : 2,
-                              ),
-                            ),
-                            child: bien == c.id
-                                ? const Icon(
-                                    Icons.check_rounded,
-                                    color: Colors.white,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
+        const SizedBox(height: 8),
+        _boton(
+          clave: const Key('luz-seguir'),
+          texto: 'Seguir',
+          icono: Icons.arrow_forward_rounded,
+          onPressed: p.diasCumplidos
+              ? () => _cambiar(() {
+                  p.seguir();
+                  _limpiar();
+                })
+              : null,
+        ),
       ],
     );
   }
@@ -1345,173 +1189,129 @@ class _OscurasPageState extends State<OscurasPage>
 
   // Difícil.
 
-  /// Las burbujas que ya han salido en el conteo, según el avance [v].
-  int _salidas(double v, int total) =>
-      MediaQuery.disableAnimationsOf(context) ? total : (v * total).ceil();
-
-  void _tocarBurbuja(PartidaOscuras p, int i, int total) => _cambiar(() {
-    _tocadas.add(i);
-    if (_tocadas.length >= total) {
-      p.anotarBurbujas();
-      _contando = false;
+  /// Mide las burbujas de un minuto con la lámpara donde está. Con
+  /// movimiento reducido se anota enseguida; si no, al acabar la animación.
+  void _medirMinuto(PartidaOscuras p) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _cambiar(p.anotarBurbujas);
+      return;
     }
-  });
+    _cambiar(() {
+      _contando = true;
+      _crecidas++;
+    });
+  }
+
+  void _acabarMinuto(PartidaOscuras p) {
+    if (!mounted || !_contando || !identical(p, _partida)) return;
+    setState(() {
+      _contando = false;
+      p.anotarBurbujas();
+    });
+  }
 
   Widget _elodea(PartidaOscuras p) {
     final reto = p.reto;
-    final rapido = MediaQuery.disableAnimationsOf(context);
     final distancias = reto.burbujas.keys.toList()..sort();
     final ultima = p.medidas[p.distancia];
     final colores = context.coloresNaturales;
     final total = p.burbujasAhora;
-    return TweenAnimationBuilder<double>(
-      key: ValueKey('burbujas-$_crecidas'),
-      tween: Tween(begin: 0, end: _contando ? 1 : 0),
-      duration: Duration(milliseconds: rapido ? 0 : 350 * total),
-      builder: (context, v, _) {
-        final salidas = _contando ? _salidas(v, total) : 0;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ExcludeSemantics(
-              child: _escena(
-                PintorElodea(
-                  distancia: p.distancia,
-                  fase: v * 6 % 1,
-                  cuantas: _contando && v < 1 ? math.min(4, total) : 0,
-                ),
-                aspecto: .6,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final d in reto.medibles)
-                  ChoiceChip(
-                    key: Key('lampara-$d'),
-                    avatar: Icon(
-                      p.medidas.containsKey(d)
-                          ? Icons.check_circle_rounded
-                          : Icons.lightbulb_rounded,
-                      size: 16,
-                    ),
-                    label: Text('$d cm'),
-                    selected: p.distancia == d,
-                    onSelected: _contando
-                        ? null
-                        : (_) => _cambiar(() => p.moverLampara(d)),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (_contando)
-              _tubo(p, salidas, total, colores)
-            else
-              _boton(
-                clave: const Key('contar'),
-                texto: 'Contar burbujas un minuto',
-                icono: Icons.timer_rounded,
-                onPressed: p.hecho
-                    ? null
-                    : () => _cambiar(() {
-                        _tocadas.clear();
-                        _contando = true;
-                        _crecidas++;
-                      }),
-              ),
-            if (ultima != null && !_contando) ...[
-              const SizedBox(height: 6),
-              Texto(
-                'A ${p.distancia} cm: $ultima burbujas en un minuto',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w900),
-              ),
-            ],
-            const SizedBox(height: 10),
-            _graficaBurbujas(distancias, p.medidas, colores),
-            const SizedBox(height: 12),
-            if (!p.medidasSuficientes)
-              Texto(
-                'Faltan ${reto.medidasMinimas - p.medidas.length} medidas',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            _opciones(p, activas: p.medidasSuficientes && !_contando),
-          ],
-        );
-      },
-    );
-  }
-
-  /// El tubo donde se recogen las burbujas: se cuentan tocándolas.
-  Widget _tubo(
-    PartidaOscuras p,
-    int salidas,
-    int total,
-    ColoresNaturales colores,
-  ) {
-    const porFila = 6;
-    const lado = 44.0;
-    final filas = (total / porFila).ceil().clamp(1, 4);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          'Has contado ${_tocadas.length}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: filas * (lado + 8) + 12,
-          decoration: BoxDecoration(
-            color: colores.superficie(const Color(0xFFE0F2FE)),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colores.borde(const Color(0xFF7DD3FC))),
-          ),
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final hueco = c.maxWidth / porFila;
-              return Stack(
-                children: [
-                  for (var i = 0; i < salidas; i++)
-                    if (!_tocadas.contains(i))
-                      Positioned(
-                        left:
-                            (i % porFila) * hueco +
-                            (hueco - lado) / 2 +
-                            ((i * 7) % 5 - 2) * 2,
-                        top: 6 + (i ~/ porFila) * (lado + 8),
-                        width: lado,
-                        height: lado,
-                        child: Semantics(
-                          button: true,
-                          label: context.traducir('Burbuja'),
-                          child: GestureDetector(
-                            key: Key('burbuja-$i'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _tocarBurbuja(p, i, total),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white.withValues(alpha: .7),
-                                border: Border.all(
-                                  color: const Color(0xFF0EA5E9),
-                                  width: 2.5,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+        TweenAnimationBuilder<double>(
+          key: ValueKey('minuto-$_crecidas'),
+          tween: Tween(begin: 0, end: _contando ? 1 : 0),
+          duration: const Duration(milliseconds: 3200),
+          onEnd: () => _acabarMinuto(p),
+          builder: (context, v, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ExcludeSemantics(
+                child: _escena(
+                  PintorElodea(
+                    distancia: p.distancia,
+                    fase: v * 8 % 1,
+                    cuantas: _contando ? math.max(1, (total / 3).round()) : 0,
+                  ),
+                  aspecto: .6,
+                ),
+              ),
+              if (_contando) ...[
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        value: v,
+                        strokeWidth: 4,
                       ),
-                ],
-              );
-            },
+                    ),
+                    const SizedBox(width: 10),
+                    Texto(
+                      'Burbujas: ${(v * total).floor()}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final d in reto.medibles)
+              ChoiceChip(
+                key: Key('lampara-$d'),
+                avatar: Icon(
+                  p.medidas.containsKey(d)
+                      ? Icons.check_circle_rounded
+                      : Icons.lightbulb_rounded,
+                  size: 16,
+                ),
+                label: Text('$d cm'),
+                selected: p.distancia == d,
+                onSelected: _contando
+                    ? null
+                    : (_) => _cambiar(() => p.moverLampara(d)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _boton(
+          clave: const Key('contar'),
+          texto: 'Medir un minuto',
+          icono: Icons.timer_rounded,
+          onPressed: p.hecho || _contando ? null : () => _medirMinuto(p),
+        ),
+        if (ultima != null && !_contando) ...[
+          const SizedBox(height: 6),
+          Texto(
+            'A ${p.distancia} cm: $ultima burbujas en un minuto',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
+        ],
+        const SizedBox(height: 10),
+        _graficaBurbujas(distancias, p.medidas, colores),
+        const SizedBox(height: 12),
+        if (!p.medidasSuficientes)
+          Texto(
+            'Faltan ${reto.medidasMinimas - p.medidas.length} medidas',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        _opciones(p, activas: p.medidasSuficientes && !_contando),
       ],
     );
   }

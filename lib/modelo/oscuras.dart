@@ -7,12 +7,12 @@
 //   compararlo con lo que pase.
 // - `colocar`: dos macetas iguales; hay que ponerlas y regarlas para que lo
 //   único distinto sea la luz.
-// - `medir`: pasan los días y se mide cada planta con una regla.
-// - `color`: comparar el color de cada planta con una carta de colores.
+// - `crecer`: se arrastran los días y se observa cómo crecen las dos. No se
+//   evalúa: Natu compara lo que ha pasado con la predicción.
 // - `camino`: una caja con tabiques; predecir (dibujando o tocando huecos)
 //   por dónde pasará el tallo.
-// - `elodea`: acercar y alejar una lámpara de una planta de agua, contar las
-//   burbujas tocándolas y sacar una conclusión.
+// - `elodea`: poner la lámpara a varias distancias, medir las burbujas de un
+//   minuto (se cuentan solas) y explicar por qué cambian.
 // - `fotosintesis`: llevar cada cosa al sitio por el que entra en la hoja o
 //   sale de ella.
 // - `pregunta`: una pregunta sobre lo que se ha visto, con un dibujo.
@@ -76,23 +76,6 @@ class RanuraLuz {
     lado: m['lado'] as String? ?? 'entra',
     respuesta: m['respuesta'] as String,
     mal: m['mal'] as String? ?? '',
-  );
-}
-
-/// Un color de la carta de colores.
-class ColorLuz {
-  const ColorLuz({required this.id, required this.nombre, required this.color});
-
-  final String id;
-  final String nombre;
-
-  /// ARGB, por ejemplo 0xFF22A05A.
-  final int color;
-
-  factory ColorLuz.desdeMapa(Map<String, dynamic> m) => ColorLuz(
-    id: m['id'] as String,
-    nombre: m['nombre'] as String? ?? '',
-    color: int.parse((m['color'] as String).replaceFirst('#', 'FF'), radix: 16),
   );
 }
 
@@ -192,8 +175,6 @@ class RetoOscuras {
     this.frases = const {},
     this.dias = 10,
     this.alturas = const {},
-    this.colores = const [],
-    this.respuestasColor = const {},
     this.caja,
     this.burbujas = const {},
     this.medibles = const [],
@@ -227,20 +208,14 @@ class RetoOscuras {
 
   /// En `colocar`: qué dice Natu si las dos van a la `ventana` o al
   /// `armario`, si solo se riega una (`agua`) o ninguna (`seca`). En
-  /// `medir`: qué dice al acabar según lo que se predijo.
+  /// `crecer`: qué dice al acabar según lo que se predijo.
   final Map<String, String> frases;
 
-  // medir
+  // crecer
   final int dias;
 
   /// Lo que mide la planta de cada sitio al final, en centímetros.
   final Map<String, int> alturas;
-
-  // color
-  final List<ColorLuz> colores;
-
-  /// El color de las hojas de la planta de cada sitio.
-  final Map<String, String> respuestasColor;
 
   // camino
   final CajaLuz? caja;
@@ -262,8 +237,7 @@ class RetoOscuras {
   static const tipos = {
     'hipotesis',
     'colocar',
-    'medir',
-    'color',
+    'crecer',
     'camino',
     'elodea',
     'fotosintesis',
@@ -286,12 +260,6 @@ class RetoOscuras {
     frases: ((m['frases'] as Map?) ?? const {}).cast<String, String>(),
     dias: m['dias'] as int? ?? 10,
     alturas: ((m['alturas'] as Map?) ?? const {}).cast<String, int>(),
-    colores: (m['colores'] as List? ?? [])
-        .cast<Map<String, dynamic>>()
-        .map(ColorLuz.desdeMapa)
-        .toList(),
-    respuestasColor: ((m['respuestasColor'] as Map?) ?? const {})
-        .cast<String, String>(),
     caja: m['caja'] == null
         ? null
         : CajaLuz.desdeMapa(m['caja'] as Map<String, dynamic>),
@@ -485,11 +453,11 @@ class Oscuras {
               r.opciones.length >= 2 && r != nivel.retos.last,
               'predicción de $donde',
             );
-            final medir = nivel.retos.where((x) => x.tipo == 'medir');
+            final crecer = nivel.retos.where((x) => x.tipo == 'crecer');
             exigir(
-              medir.isEmpty ||
+              crecer.isEmpty ||
                   r.opciones.every(
-                    (o) => frase(medir.first.frases[o.id] ?? ''),
+                    (o) => frase(crecer.first.frases[o.id] ?? ''),
                   ),
               'lo que dice Natu de cada predicción en $donde',
             );
@@ -503,21 +471,13 @@ class Oscuras {
               ].every((k) => frase(r.frases[k] ?? '')),
               'frases de $donde',
             );
-          case 'medir':
+          case 'crecer':
             exigir(
               sitiosLuz.every(r.alturas.containsKey) &&
                   r.alturas.values.toSet().length == 2 &&
                   r.dias > 1 &&
-                  frase(r.mal),
+                  r != nivel.retos.last,
               'alturas de $donde',
-            );
-          case 'color':
-            final ids = r.colores.map((c) => c.id).toSet();
-            exigir(
-              r.colores.length >= 3 &&
-                  sitiosLuz.every((s) => ids.contains(r.respuestasColor[s])) &&
-                  frase(r.mal),
-              'colores de $donde',
             );
           case 'camino':
             final caja = r.caja;

@@ -22,10 +22,10 @@ double alturaEnDia({
 
 /// Estado de una partida de «El laboratorio de la luz», sin widgets.
 ///
-/// Predecir, mover las macetas, regar, pasar los días, mover la marca de la
-/// regla, la lámpara o los huecos no se evalúa. Se evalúa empezar el
-/// experimento, anotar una medida, elegir un color, probar el camino,
-/// responder y llevar cada cosa a su sitio en la fábrica de la hoja.
+/// Predecir, mover las macetas, regar, pasar los días, mover la lámpara o
+/// los huecos y medir las burbujas no se evalúa. Se evalúa empezar el
+/// experimento, probar el camino, responder y llevar cada cosa a su sitio en
+/// la fábrica de la hoja.
 class PartidaOscuras {
   PartidaOscuras({required this.nivel});
 
@@ -47,17 +47,8 @@ class PartidaOscuras {
   /// de retos del nivel.
   Map<String, String> montaje = const {'a': 'ventana', 'b': 'armario'};
 
-  // medir
+  // crecer
   int dia = 0;
-
-  /// Dónde está la marca de la regla de cada maceta, en centímetros.
-  final Map<String, int> marcas = {for (final m in macetasLuz) m: 0};
-
-  /// Las medidas ya anotadas.
-  final Map<String, int> anotadas = {};
-
-  // color
-  final Map<String, String> colores = {};
 
   // camino
   final Map<int, int> huecos = {};
@@ -156,79 +147,47 @@ class PartidaOscuras {
     return _acierto(reto.bien);
   }
 
-  // --- Medir ---
+  // --- Crecer ---
 
   /// Lo que mide ahora la planta de [maceta], en centímetros.
   double alturaDe(String maceta) {
-    final medir = nivel.retos.firstWhere(
-      (r) => r.tipo == 'medir',
+    final crecer = nivel.retos.firstWhere(
+      (r) => r.tipo == 'crecer',
       orElse: () => reto,
     );
     final sitio = montaje[maceta]!;
-    final hastaHoy = reto.tipo == 'medir' ? dia : medir.dias;
+    final hastaHoy = reto.tipo == 'crecer' ? dia : crecer.dias;
     return alturaEnDia(
       sitio: sitio,
       dia: reto.tipo == 'colocar' ? 0 : hastaHoy,
-      dias: medir.dias,
-      alturaFinal: medir.alturas[sitio] ?? 8,
+      dias: crecer.dias,
+      alturaFinal: crecer.alturas[sitio] ?? 8,
     );
   }
 
+  /// Pasa los días. Al llegar al último, Natu compara lo que ha pasado con
+  /// la predicción. No se evalúa.
   void pasarDias(int hasta) {
-    if (!_es('medir')) return;
+    if (!_es('crecer')) return;
     dia = hasta.clamp(0, reto.dias);
+    resultado = diasCumplidos
+        ? Resultado(
+            acierto: true,
+            frase: reto.frases[prediccion] ?? reto.bien,
+            estado: 'bien',
+            gesto: 'feliz',
+          )
+        : null;
+  }
+
+  bool get diasCumplidos => reto.tipo != 'crecer' || dia >= reto.dias;
+
+  /// Después de observar, pasa al reto siguiente. No se evalúa.
+  bool seguir() {
+    if (!_es('crecer') || !diasCumplidos || _indice == total - 1) return false;
+    _indice++;
     resultado = null;
-  }
-
-  bool get diasCumplidos => reto.tipo != 'medir' || dia >= reto.dias;
-
-  /// Hasta dónde llega la regla, en centímetros.
-  int get largoRegla => 16;
-
-  void moverMarca(String maceta, int cm) {
-    if (!_es('medir') || anotadas.containsKey(maceta)) return;
-    marcas[maceta] = cm.clamp(0, largoRegla);
-    resultado = null;
-  }
-
-  /// Anota lo que marca la regla de [maceta]. Vale si coincide con la punta.
-  Resultado? anotar(String maceta) {
-    if (!_es('medir') || !diasCumplidos || anotadas.containsKey(maceta)) {
-      return null;
-    }
-    final real = reto.alturas[montaje[maceta]]!;
-    if (marcas[maceta] != real) return _fallo(reto.mal);
-    anotadas[maceta] = real;
-    if (anotadas.length == macetasLuz.length) {
-      return _acierto(reto.frases[prediccion] ?? reto.bien);
-    }
-    return resultado = Resultado(
-      acierto: true,
-      frase: '$real cm',
-      estado: 'bien',
-      gesto: 'feliz',
-    );
-  }
-
-  // --- Color ---
-
-  Resultado? elegirColor(String maceta, String color) {
-    if (!_es('color')) return null;
-    final sitio = montaje[maceta]!;
-    if (colores[maceta] == reto.respuestasColor[sitio]) return null;
-    if (color != reto.respuestasColor[sitio]) return _fallo(reto.mal);
-    colores[maceta] = color;
-    if (macetasLuz.every(
-      (m) => colores[m] == reto.respuestasColor[montaje[m]],
-    )) {
-      return _acierto(reto.bien);
-    }
-    return resultado = Resultado(
-      acierto: true,
-      frase: reto.colores.firstWhere((c) => c.id == color).nombre,
-      estado: 'bien',
-      gesto: 'feliz',
-    );
+    return true;
   }
 
   // --- Camino ---
@@ -334,7 +293,6 @@ class PartidaOscuras {
     _hecho = false;
     resultado = null;
     dia = 0;
-    colores.clear();
     huecos.clear();
     tallo = false;
     distancia = _distanciaInicial;

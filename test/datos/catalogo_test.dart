@@ -19,15 +19,26 @@ void main() {
   });
 
   test('todos los cromos tienen su propio arte incluido en la app', () async {
-    final camello = catalogo.fichas.firstWhere((ficha) => ficha.id == 'camello');
-    expect(camello.acabado, AcabadoCromo.laton);
-    final especiales = catalogo.fichas.where(
-      (ficha) => ficha.acabado == AcabadoCromo.nacar,
+    final camello = catalogo.fichas.firstWhere(
+      (ficha) => ficha.id == 'camello',
+    );
+    expect(camello.acabado, AcabadoCromo.comun);
+    final legendarias = catalogo.fichas.where(
+      (ficha) => ficha.acabado == AcabadoCromo.legendaria,
     );
     expect(
-      especiales.map((ficha) => ficha.id),
+      legendarias.map((ficha) => ficha.id),
       containsAll(['pulpo', 'fotosintesis', 'intestinos']),
     );
+    expect({
+      for (final acabado in AcabadoCromo.values)
+        acabado: catalogo.fichas.where((ficha) => ficha.acabado == acabado).length,
+    }, {
+      AcabadoCromo.comun: 49,
+      AcabadoCromo.especial: 27,
+      AcabadoCromo.epica: 15,
+      AcabadoCromo.legendaria: 6,
+    });
     final recursos = (await AssetManifest.loadFromAssetBundle(rootBundle))
         .listAssets()
         .toSet();
@@ -39,10 +50,10 @@ void main() {
       expect(ficha.resumenCromo, hasLength(inInclusiveRange(1, 2)));
     }
     final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');
-    expect(
-      pulpo.resumenCromo.map((dato) => (dato.etiqueta, dato.valor)),
-      [(EtiquetaDatoCromo.grupo, 'Molusco'), (EtiquetaDatoCromo.habitat, 'Mar')],
-    );
+    expect(pulpo.resumenCromo.map((dato) => (dato.etiqueta, dato.valor)), [
+      (EtiquetaDatoCromo.grupo, 'Molusco'),
+      (EtiquetaDatoCromo.habitat, 'Mar'),
+    ]);
   });
 
   test('cada actividad tiene tipo, curso y frases', () {

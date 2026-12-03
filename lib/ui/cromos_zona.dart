@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -14,6 +15,7 @@ import 'package:naturalmente/ui/accion_natu.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
 import 'package:naturalmente/ui/sobre_cromos.dart';
+import 'package:naturalmente/ui/recogida_cromos.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
 
@@ -480,15 +482,15 @@ PageRoute<void> _rutaCromo(BuildContext context, Widget pagina) {
 
 Future<void> abrirCelebracionCromos(
   BuildContext context,
-  List<Ficha> fichas, {
+  List<CromoDelSobre> cromos, {
   bool conSobre = false,
 }) {
-  if (fichas.isEmpty) return Future.value();
+  if (cromos.isEmpty) return Future.value();
   if (!conSobre) context.sonidoToque();
   return Navigator.of(context).push(
     _rutaCromo(
       context,
-      _CelebracionCromos(fichas: List.unmodifiable(fichas), conSobre: conSobre),
+      _CelebracionCromos(cromos: List.unmodifiable(cromos), conSobre: conSobre),
     ),
   );
 }
@@ -565,7 +567,10 @@ class _VistaCromo extends StatelessWidget {
                             inclinable: true,
                           ),
                         ),
-                        if (RotuloExteriorCromo.necesario(context))
+                        if (CromoColeccionable.necesitaRotuloExterior(
+                          context,
+                          _anchoCarta(medidas),
+                        ))
                           RotuloExteriorCromo(
                             titulo: ficha.titulo,
                             mundo: conseguida ? zona?.nombre : null,
@@ -707,10 +712,7 @@ class _EtiquetaAcabado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (acabado) {
-      AcabadoCromo.laton => const Color(0xFFFFEAB6),
-      AcabadoCromo.nacar => const Color(0xFFD9FFF0),
-    };
+    final color = acabado.luz;
     return ExcludeSemantics(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -721,7 +723,7 @@ class _EtiquetaAcabado extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Texto(
-            nombreAcabadoCromo(acabado),
+            acabado.nombre,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: color,
@@ -736,9 +738,9 @@ class _EtiquetaAcabado extends StatelessWidget {
 }
 
 class _CelebracionCromos extends StatefulWidget {
-  const _CelebracionCromos({required this.fichas, required this.conSobre});
+  const _CelebracionCromos({required this.cromos, required this.conSobre});
 
-  final List<Ficha> fichas;
+  final List<CromoDelSobre> cromos;
   final bool conSobre;
 
   @override
@@ -746,11 +748,8 @@ class _CelebracionCromos extends StatefulWidget {
 }
 
 class _CelebracionCromosState extends State<_CelebracionCromos>
-    with TickerProviderStateMixin {
-  late final _entrada = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 300),
-  );
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late final _entrada = AnimationController(vsync: this);
   late final _rasgado = AnimationController(vsync: this, upperBound: 2);
   late final _revelacion = AnimationController(vsync: this, value: 1);
   late final _desplazamiento = AnimationController(
@@ -759,6 +758,14 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     value: 0,
   );
 
+  late final _iridiscencia = AnimationController(vsync: this, value: 1);
+  late final _recogida = AnimationController(vsync: this);
+
+  final _animaciones = <AnimationController>{};
+  Completer<void>? _reanudar;
+  bool _entradaIniciada = false;
+  (double, double)? _medidasPrecargadas;
+  bool _recogiendo = false;
   late bool _abierto = !widget.conSobre;
   bool _animando = false;
   bool _desdeSobre = false;
@@ -769,17 +776,75 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
   bool get _reducido => MediaQuery.disableAnimationsOf(context);
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) {
+      _reanudar?.complete();
+      _reanudar = null;
+    } else if (_reanudar == null) {
+      _reanudar = Completer<void>();
+      for (final animacion in _animaciones) {
+        animacion.stop(canceled: false);
+      }
+    }
+  }
+
+  bool get _sigueAbierto =>
+      mounted && ModalRoute.of(context)?.isCurrent == true;
+
+  Future<bool> _animar(
+    AnimationController controlador,
+    double destino,
+    int ms, {
+    Curve curva = Curves.linear,
+  }) async {
+    var duracion = Duration(milliseconds: ms);
+    try {
+      while (_sigueAbierto) {
+        if (_reanudar case final Completer<void> pausa) {
+          await pausa.future;
+          continue;
+        }
+        final inicio = controlador.value;
+        _animaciones.add(controlador);
+        await controlador
+            .animateTo(destino, duration: duracion, curve: curva)
+            .orCancel;
+        if (controlador.value == destino) return _sigueAbierto;
+        // La suspensión deja el controlador en su último fotograma.
+        duracion *= ((destino - controlador.value) / (destino - inicio)).abs();
+      }
+    } on TickerCanceled {
+      // La salida o el cambio de carta cancela el efecto.
+    } finally {
+      _animaciones.remove(controlador);
+    }
+    return false;
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_entradaIniciada) return;
+    _entradaIniciada = true;
     if (_reducido || !widget.conSobre) {
       _entrada.value = 1;
-    } else if (_entrada.value == 0 && !_entrada.isAnimating) {
-      _entrada.animateTo(1, curve: Curves.easeOutCubic);
+    } else {
+      unawaited(_animar(_entrada, 1, 240, curva: Curves.easeOutCubic));
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _reanudar?.complete();
+    _recogida.dispose();
+    _iridiscencia.dispose();
     _entrada.dispose();
     _rasgado.dispose();
     _revelacion.dispose();
@@ -799,22 +864,17 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     context.sonidoToque();
     setState(() => _animando = true);
     if (!reducido) {
-      if (_rasgado.value < 1) {
-        await _rasgado.animateTo(
-          1,
-          duration: Duration(
-            milliseconds: (360 * (1 - _rasgado.value)).round(),
-          ),
-          curve: Curves.easeOutCubic,
-        );
-        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (_rasgado.value < 1 &&
+          !await _animar(
+            _rasgado,
+            1,
+            (360 * (1 - _rasgado.value)).round(),
+            curva: Curves.easeOutCubic,
+          )) {
+        return;
       }
       // La boca queda libre antes de que la tira termine de caer.
-      await _rasgado.animateTo(
-        1.36,
-        duration: const Duration(milliseconds: 108),
-      );
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (!await _animar(_rasgado, 1.36, 108)) return;
     }
     setState(() {
       _abierto = true;
@@ -826,40 +886,61 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
       await _mostrarCarta(true);
       return;
     }
-    await Future.wait<void>([
-      _rasgado.animateTo(2, duration: const Duration(milliseconds: 192)),
-      _mostrarCarta(false),
-    ]);
+    await Future.wait<void>([_animar(_rasgado, 2, 192), _mostrarCarta(false)]);
   }
 
   Future<void> _mostrarCarta(bool reducido) async {
+    final cromo = widget.cromos[_indice];
+    final acabado = cromo.ficha.acabado;
     if (!reducido) {
-      final duracion = _desdeSobre ? 650 : 250;
-      await _revelacion.animateTo(
-        1,
-        duration: Duration(milliseconds: duracion),
-      );
-      if (!mounted) return;
+      final duracion = !_desdeSobre
+          ? 220
+          : switch (acabado) {
+              AcabadoCromo.comun => 520,
+              AcabadoCromo.especial => 650,
+              AcabadoCromo.epica => 760,
+              AcabadoCromo.legendaria => cromo.nueva ? 950 : 680,
+            };
+      if (!await _animar(_revelacion, 1, duracion)) return;
+      if (_desdeSobre && acabado == AcabadoCromo.legendaria) {
+        _iridiscencia.value = 0;
+        unawaited(_animar(_iridiscencia, 1, 1600));
+      }
     }
     setState(() => _animando = false);
   }
 
   bool _hayCarta(int paso) =>
-      _indice + paso >= 0 && _indice + paso < widget.fichas.length;
+      _indice + paso >= 0 && _indice + paso < widget.cromos.length;
+
+  bool get _esUltima => _indice == widget.cromos.length - 1;
+  bool get _puedeRecoger => widget.conSobre && _esUltima;
+
+  bool _puedeMover(int paso) => _hayCarta(paso) || (paso == 1 && _puedeRecoger);
 
   Future<void> _mover(int paso) async {
-    if (_animando || !_hayCarta(paso)) return;
+    if (_animando || !_puedeMover(paso)) return;
+    final recoger = paso == 1 && _puedeRecoger;
     final direccion = paso.sign;
     final reducido = _reducido;
     context.sonidoToque();
     setState(() => _animando = true);
-    if (!reducido) {
-      await _desplazamiento.animateTo(
-        -direccion.toDouble(),
-        duration: const Duration(milliseconds: 175),
-        curve: Curves.easeInCubic,
-      );
-      if (!mounted) return;
+    if (!reducido &&
+        !await _animar(
+          _desplazamiento,
+          -direccion.toDouble(),
+          175,
+          curva: Curves.easeInCubic,
+        )) {
+      return;
+    }
+    _iridiscencia.value = 1;
+    if (recoger) {
+      setState(() => _recogiendo = true);
+      if (!reducido && await _animar(_recogida, 1, 1725) && mounted) {
+        if (_sigueAbierto) Navigator.of(context).pop();
+      }
+      return;
     }
     _desplazamiento.value = 0;
     setState(() {
@@ -891,14 +972,67 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     builder: (context, medidas) => _construirCelebracion(context, medidas),
   );
 
+  void _precargarCartas(double ancho) {
+    final medidas = (ancho, MediaQuery.devicePixelRatioOf(context));
+    if (!widget.conSobre || _medidasPrecargadas == medidas) return;
+    _medidasPrecargadas = medidas;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _medidasPrecargadas != medidas) return;
+      for (final cromo in widget.cromos) {
+        unawaited(CromoColeccionable.precargar(context, cromo.ficha, ancho));
+      }
+    });
+  }
+
+  Widget _construirRecogida() {
+    final nuevos = widget.cromos.where((cromo) => cromo.nueva).length;
+    return _PantallaAlbum(
+      key: const Key('recogida-cromos'),
+      titulo: 'Mis cromos',
+      anchoMaximo: 480,
+      centrarContenido: true,
+      pie: _reducido
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+              child: FilledButton(
+                onPressed: _salir,
+                child: const Texto('Continuar'),
+              ),
+            )
+          : null,
+      construir: (medidas) => Column(
+        children: [
+          Semantics(
+            liveRegion: true,
+            header: true,
+            child: Texto(
+              nuevos == 1 ? '1 cromo nuevo' : '$nuevos cromos nuevos',
+              textAlign: TextAlign.center,
+              style: _tituloAlbum(context, 26),
+            ),
+          ),
+          const SizedBox(height: 12),
+          RecogidaCromos(
+            cromos: widget.cromos,
+            progreso: _recogida,
+            reducido: _reducido,
+            compacto: medidas.maxHeight < 340,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _construirCelebracion(BuildContext context, BoxConstraints pantalla) {
-    final ficha = widget.fichas[_indice];
-    final total = widget.fichas.length;
+    if (_recogiendo) return _construirRecogida();
+    final cromo = widget.cromos[_indice];
+    final ficha = cromo.ficha;
+    final acabado = ficha.acabado;
+    final total = widget.cromos.length;
     final quedanCromos = widget.conSobre && _ultimoRevelado < total - 1;
     final zonas = Alcance.of(context).catalogo.zonas;
     final zona = zonas.where((z) => z.id == ficha.zona).firstOrNull;
-    final zonaPaquete = widget.fichas.first.zona;
-    final rotuloExterior = RotuloExteriorCromo.necesario(context);
+    final zonaPaquete = widget.cromos.first.ficha.zona;
     final altoPantalla =
         pantalla.maxHeight - MediaQuery.paddingOf(context).vertical;
     final controlesEnContenido = altoPantalla < 480;
@@ -937,6 +1071,11 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
           _anchoCarta(medidas.copyWith(maxHeight: altoPantalla)),
           math.max(120.0, altoPantalla * .38),
         );
+        _precargarCartas(ancho);
+        final rotuloExterior = CromoColeccionable.necesitaRotuloExterior(
+          context,
+          ancho,
+        );
         final titulo = Semantics(
           header: true,
           child: Texto(
@@ -946,11 +1085,13 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
           ),
         );
         final puedeRasgar = !_abierto && !_animando && !_reducido;
-        final puedeDeslizar = _abierto && total > 1 && !_animando;
+        final puedeDeslizar =
+            _abierto && (total > 1 || _puedeRecoger) && !_animando;
+        final posicion = 'Cromo ${_indice + 1} de $total';
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            titulo,
+            if (!_abierto || cromo.nueva) titulo,
             if (!_abierto && controlesEnContenido) ...[?indicacion, abrir],
             GestureDetector(
               key: const Key('escena-sobre-cromos'),
@@ -964,7 +1105,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                           _desplazamiento.value +
                           detalle.delta.dx / (ancho * 1.65);
                       final paso = siguiente < 0 ? 1 : -1;
-                      _desplazamiento.value = _hayCarta(paso)
+                      _desplazamiento.value = _puedeMover(paso)
                           ? siguiente
                           : siguiente.clamp(-.06, .06);
                     }
@@ -977,7 +1118,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                       final paso = (recorrido == 0 ? velocidad : recorrido) < 0
                           ? 1
                           : -1;
-                      if (_hayCarta(paso) &&
+                      if (_puedeMover(paso) &&
                           (recorrido.abs() >= .16 || velocidad.abs() >= 500)) {
                         _mover(paso);
                       } else {
@@ -1004,14 +1145,23 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                       .firstOrNull
                       ?.nombre,
                   onRasgar: puedeRasgar ? _avanzarRasgado : null,
-                  carta: Semantics(
-                    liveRegion: total == 1 && _abierto && !_animando,
-                    child: CromoColeccionable(
-                      key: ValueKey(ficha.id),
-                      ficha: ficha,
-                      conseguida: true,
-                      mundo: zona?.nombre,
-                    ),
+                  acabado: acabado,
+                  pausaLegendaria:
+                      _desdeSobre &&
+                      cromo.nueva &&
+                      acabado == AcabadoCromo.legendaria,
+                  carta: CromoColeccionable(
+                    key: ValueKey(ficha.id),
+                    ficha: ficha,
+                    conseguida: true,
+                    mundo: zona?.nombre,
+                    nueva: _abierto && !_animando && cromo.nueva,
+                    etiquetaPosicion: _abierto && !_animando ? posicion : null,
+                    barrido: !_desdeSobre
+                        ? null
+                        : acabado == AcabadoCromo.legendaria
+                        ? _iridiscencia
+                        : _revelacion,
                   ),
                 ),
               ),
@@ -1023,6 +1173,20 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                   mundo: zona?.nombre,
                   datos: ficha.resumenCromo,
                   color: context.coloresNaturales.tinta,
+                ),
+              if (rotuloExterior && !_animando && cromo.nueva)
+                const Center(child: EtiquetaCromoNuevo()),
+              if (!_animando)
+                ExcludeSemantics(
+                  child: Center(
+                    child: Texto(
+                      acabado.nombre,
+                      style: TextStyle(
+                        color: context.coloresNaturales.tinta,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
                 ),
               if (total > 1)
                 Row(
@@ -1037,13 +1201,8 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                       icon: const Icon(Icons.chevron_left_rounded),
                     ),
                     Flexible(
-                      child: Semantics(
-                        liveRegion: !_animando,
-                        label: _animando ? null : context.tr(ficha.titulo),
-                        child: Texto(
-                          'Cromo ${_indice + 1} de $total',
-                          textAlign: TextAlign.center,
-                        ),
+                      child: ExcludeSemantics(
+                        child: Texto(posicion, textAlign: TextAlign.center),
                       ),
                     ),
                     IconButton(
@@ -1057,6 +1216,19 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                   ],
                 ),
               const SizedBox(height: 8),
+              if (!_animando && _puedeRecoger) ...[
+                if (!_reducido)
+                  const Texto(
+                    'Desliza para llevar al álbum',
+                    textAlign: TextAlign.center,
+                  ),
+                FilledButton.icon(
+                  key: const Key('celebracion-recoger-cromos'),
+                  onPressed: () => _mover(1),
+                  icon: const Icon(Icons.collections_bookmark_rounded),
+                  label: const Texto('Llevar a mi álbum'),
+                ),
+              ],
               if (quedanCromos)
                 AccionNatu(
                   key: const Key('celebracion-sacar-cromo'),

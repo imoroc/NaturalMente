@@ -62,14 +62,14 @@ class FinJuego extends StatefulWidget {
     required this.datos,
     required this.guardado,
     required this.onGuardarDeNuevo,
-    this.cromosNuevos,
+    this.cromosDelSobre,
     super.key,
   });
 
   final DatosFinJuego Function() datos;
   final Future<bool> guardado;
   final Future<bool> Function() onGuardarDeNuevo;
-  final List<Ficha> Function()? cromosNuevos;
+  final List<CromoDelSobre> Function()? cromosDelSobre;
 
   @override
   State<FinJuego> createState() => _FinJuegoState();
@@ -78,7 +78,7 @@ class FinJuego extends StatefulWidget {
 class _FinJuegoState extends State<FinJuego> {
   bool _guardando = true;
   bool _guardado = false;
-  List<Ficha> _nuevos = const [];
+  List<CromoDelSobre> _nuevos = const [];
 
   @override
   void initState() {
@@ -89,9 +89,12 @@ class _FinJuegoState extends State<FinJuego> {
   Future<void> _esperarGuardado(Future<bool> tarea) async {
     final guardado = await tarea;
     if (!mounted) return;
-    final nuevos = guardado && widget.datos().onRepetir != null
-        ? List<Ficha>.unmodifiable(widget.cromosNuevos?.call() ?? const [])
-        : const <Ficha>[];
+    final sobre = guardado && widget.datos().onRepetir != null
+        ? List<CromoDelSobre>.unmodifiable(
+            widget.cromosDelSobre?.call() ?? const [],
+          )
+        : const <CromoDelSobre>[];
+    final nuevos = sobre.where((cromo) => cromo.nueva).toList();
     setState(() {
       _guardado = guardado;
       _guardando = false;
@@ -100,7 +103,7 @@ class _FinJuegoState extends State<FinJuego> {
     if (nuevos.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      abrirCelebracionCromos(context, nuevos, conSobre: true);
+      abrirCelebracionCromos(context, sobre, conSobre: true);
     });
   }
 
@@ -197,7 +200,11 @@ class _FinJuegoState extends State<FinJuego> {
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(64, 56),
                             ),
-                            icon: _IconoCromosNuevos(fichas: nuevos),
+                            icon: _IconoCromosNuevos(
+                              fichas: nuevos
+                                  .map((cromo) => cromo.ficha)
+                                  .toList(),
+                            ),
                             label: Texto(
                               nuevos.length == 1
                                   ? 'Ver tu nuevo cromo'
@@ -457,16 +464,7 @@ class _CromoEnBoton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (borde, metal) = switch (ficha.acabado) {
-      AcabadoCromo.laton => (
-        const Color(0xFF9A702C),
-        const [Color(0xFFFFE8A6), Color(0xFFC89142), Color(0xFFFFE5A4)],
-      ),
-      AcabadoCromo.nacar => (
-        const Color(0xFF638B84),
-        const [Color(0xFFC0ECDA), Color(0xFFF2BFD6), Color(0xFFFFF2D1)],
-      ),
-    };
+    final acabado = ficha.acabado;
     return Container(
       width: 28,
       height: 38,
@@ -475,9 +473,9 @@ class _CromoEnBoton extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: metal,
+          colors: acabado.marco,
         ),
-        border: Border.all(color: borde),
+        border: Border.all(color: acabado.acento),
         borderRadius: BorderRadius.circular(4),
         boxShadow: const [
           BoxShadow(color: Color(0x55412D18), offset: Offset(1, 1)),
@@ -493,7 +491,11 @@ class _CromoEnBoton extends StatelessWidget {
           children: [
             IlustracionCromo(ficha, alto: 19),
             const SizedBox(height: 2),
-            SizedBox(width: 9, height: 1, child: ColoredBox(color: borde)),
+            SizedBox(
+              width: 9,
+              height: 1,
+              child: ColoredBox(color: acabado.acento),
+            ),
           ],
         ),
       ),

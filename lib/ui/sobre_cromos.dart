@@ -3,6 +3,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 /// Escena compartida entre la apertura y la navegación de las cartas.
@@ -22,6 +24,8 @@ class EscenaSobreCromos extends StatelessWidget {
     required this.nombreZona,
     required this.carta,
     this.onRasgar,
+    this.acabado,
+    this.pausaLegendaria = false,
     super.key,
   });
 
@@ -40,6 +44,14 @@ class EscenaSobreCromos extends StatelessWidget {
   final String? nombreZona;
   final Widget carta;
   final ValueChanged<double>? onRasgar;
+  final AcabadoCromo? acabado;
+  final bool pausaLegendaria;
+
+  static final _asomar = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween(begin: 0, end: .18), weight: 150),
+    TweenSequenceItem(tween: ConstantTween(.18), weight: 140),
+    TweenSequenceItem(tween: Tween(begin: .18, end: 1), weight: 660),
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +97,8 @@ class EscenaSobreCromos extends StatelessWidget {
           child: SizedBox(width: anchoCarta, child: carta),
         ),
         builder: (_, carta) {
-          final fase = reducido ? 1.0 : revelacion.value;
+          final pulso = reducido ? 1.0 : revelacion.value;
+          final fase = pausaLegendaria ? _asomar.transform(pulso) : pulso;
           final mov = reducido ? 0.0 : desplazamiento.value;
           final estaSaliendo = conSobre && desdeSobre && !reducido && fase < 1;
           const finSalida = .65;
@@ -122,6 +135,16 @@ class EscenaSobreCromos extends StatelessWidget {
                   ? paqueteX * (1 - salida)
                   : direccion * (1 - pose) * anchoCarta * 1.65);
 
+          final acabado = this.acabado;
+          final iluminar =
+              acabado != null && acabado != AcabadoCromo.comun && estaSaliendo;
+          final colorInterior = iluminar && acabado == AcabadoCromo.epica
+              ? Color.lerp(
+                  tinta,
+                  const Color(0xFF8550C8),
+                  math.sin(math.pi * pulso),
+                )!
+              : tinta;
           final inclinacion = -.085 * (1 - entrada.value);
           final frente = Stack(
             fit: StackFit.expand,
@@ -157,7 +180,23 @@ class EscenaSobreCromos extends StatelessWidget {
               alignment: Alignment.topCenter,
               children: [
                 if (conSobre)
-                  colocarPaquete(CustomPaint(painter: _InteriorPaquete(tinta))),
+                  colocarPaquete(
+                    CustomPaint(painter: _InteriorPaquete(colorInterior)),
+                  ),
+                if (iluminar)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _LuzDeRevelacion(
+                          acabado,
+                          pulso,
+                          boca,
+                          anchoCarta,
+                          pausaLegendaria,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (conSobre && !detrasDelBorde) colocarPaquete(frente),
                 // Cargar la ilustración del primer cromo mientras se ve el paquete.
                 if (!abierto) Offstage(child: carta),
@@ -482,4 +521,143 @@ class _SelloAdherido extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_SelloAdherido oldClipper) => oldClipper.corte != corte;
+}
+
+class _LuzDeRevelacion extends CustomPainter {
+  const _LuzDeRevelacion(
+    this.acabado,
+    this.fase,
+    this.boca,
+    this.anchoCarta,
+    this.pausaLegendaria,
+  );
+
+  final AcabadoCromo acabado;
+  final double fase;
+  final double boca;
+  final double anchoCarta;
+  final bool pausaLegendaria;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final legendaria = acabado == AcabadoCromo.legendaria;
+    final epica = acabado == AcabadoCromo.epica;
+    final intensidad = math.sin(math.pi * fase);
+    final centro = Offset(size.width / 2, boca);
+    final radio =
+        anchoCarta *
+        (legendaria
+            ? .90
+            : epica
+            ? .75
+            : .53);
+    final color = epica ? const Color(0xFFB36AFF) : acabado.luz;
+    final halo = Rect.fromCircle(center: centro, radius: radio);
+    if (pausaLegendaria) {
+      final superficie = Offset.zero & size;
+      canvas.drawRect(
+        superficie,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              Colors.transparent,
+              Colors.black.withValues(alpha: .25 * intensidad),
+            ],
+          ).createShader(superficie),
+      );
+    }
+    canvas.drawCircle(
+      centro,
+      radio,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: intensidad * .65),
+            color.withValues(alpha: 0),
+          ],
+        ).createShader(halo),
+    );
+    if (pausaLegendaria && fase < .42) {
+      final luz = Rect.fromCenter(
+        center: centro,
+        width: anchoCarta * .50,
+        height: anchoCarta * .17,
+      );
+      canvas.drawArc(
+        luz,
+        math.pi,
+        math.pi,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round
+          ..shader = LinearGradient(
+            colors: const [
+              Color(0xFF8AFFF0),
+              Color(0xFFFFF8D8),
+              Color(0xFFF2A5E8),
+            ].map((color) => color.withValues(alpha: intensidad)).toList(),
+          ).createShader(luz),
+      );
+    }
+
+    final cantidad = legendaria
+        ? 14
+        : epica
+        ? 9
+        : 4;
+    for (var i = 0; i < cantidad; i++) {
+      final avance = ((fase - .22 - (i % 3) * .045) / .70).clamp(0.0, 1.0);
+      if (avance == 0 || avance == 1) continue;
+      final lado = i.isEven ? -1 : 1;
+      final distancia = anchoCarta * (.31 + .29 * avance + (i % 4) * .035);
+      final punto =
+          centro +
+          Offset(
+            lado * distancia,
+            anchoCarta * ((i % 7 - 3) * .12 - avance * .31),
+          );
+      final pulso = math.sin(math.pi * avance);
+      final ladoEstrella = pulso * (3 + i % 4) * (legendaria ? 1.55 : 1.0);
+      final destello = Path()
+        ..moveTo(punto.dx, punto.dy - ladoEstrella)
+        ..quadraticBezierTo(
+          punto.dx + .9,
+          punto.dy - .9,
+          punto.dx + ladoEstrella,
+          punto.dy,
+        )
+        ..quadraticBezierTo(
+          punto.dx + .9,
+          punto.dy + .9,
+          punto.dx,
+          punto.dy + ladoEstrella,
+        )
+        ..quadraticBezierTo(
+          punto.dx - .9,
+          punto.dy + .9,
+          punto.dx - ladoEstrella,
+          punto.dy,
+        )
+        ..quadraticBezierTo(punto.dx - .9, punto.dy - .9, punto.dx, punto.dy);
+      canvas.drawPath(
+        destello,
+        Paint()
+          ..color = Color.lerp(
+            color,
+            Colors.white,
+            pulso,
+          )!.withValues(alpha: pulso),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LuzDeRevelacion anterior) =>
+      anterior.fase != fase ||
+      anterior.acabado != acabado ||
+      anterior.boca != boca ||
+      anterior.anchoCarta != anchoCarta ||
+      anterior.pausaLegendaria != pausaLegendaria;
 }

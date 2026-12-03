@@ -5,6 +5,76 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
+extension AparienciaCromo on AcabadoCromo {
+  Color get acento => switch (this) {
+    AcabadoCromo.comun => const Color(0xFF927E62),
+    AcabadoCromo.especial => const Color(0xFFC58520),
+    AcabadoCromo.epica => const Color(0xFF8F50C8),
+    AcabadoCromo.legendaria => const Color(0xFF708E89),
+  };
+
+  List<Color> get marco => switch (this) {
+    AcabadoCromo.comun => const [Color(0xFFE9DDC5), Color(0xFFD8C9AC)],
+    AcabadoCromo.especial => const [
+      Color(0xFFFFF4C7),
+      Color(0xFFA76B27),
+      Color(0xFFF7D87F),
+      Color(0xFFFFF1BC),
+      Color(0xFFB0813B),
+      Color(0xFFEFB955),
+    ],
+    AcabadoCromo.epica => const [
+      Color(0xFFE7CBFF),
+      Color(0xFF694094),
+      Color(0xFFAA76EA),
+      Color(0xFFF6DEFF),
+      Color(0xFF6D3DA3),
+      Color(0xFFBA8DFF),
+    ],
+    AcabadoCromo.legendaria => const [
+      Color(0xFFFFF7DA),
+      Color(0xFF80BFB9),
+      Color(0xFFF5BFDA),
+      Color(0xFFFFFDF2),
+      Color(0xFFA3E4D4),
+      Color(0xFFB7AFD7),
+    ],
+  };
+
+  Color get luz => switch (this) {
+    AcabadoCromo.comun => const Color(0xFFEDE1CA),
+    AcabadoCromo.especial => const Color(0xFFFFEAB6),
+    AcabadoCromo.epica => const Color(0xFFE7CAFF),
+    AcabadoCromo.legendaria => const Color(0xFFD9FFF0),
+  };
+}
+
+class EtiquetaCromoNuevo extends StatelessWidget {
+  const EtiquetaCromoNuevo({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color(0xFFFFEEE8),
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Texto(
+          '¡Nueva!',
+          style: TextStyle(
+            color: Color(0xFFA52726),
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+            height: 1.1,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class ArteCromo extends StatelessWidget {
   const ArteCromo(
     this.nombre, {
@@ -36,16 +106,34 @@ class IlustracionCromo extends StatelessWidget {
   final Ficha ficha;
   final double alto;
 
+  static int _anchoDecodificado(BuildContext context, double alto) {
+    final densidad = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    return (alto * 1.09 * densidad).ceil().clamp(1, 460);
+  }
+
+  static Future<void> precargar(
+    BuildContext context,
+    Ficha ficha,
+    double alto,
+  ) {
+    if (!ficha.arteCromo) return Future.value();
+    return precacheImage(
+      ResizeImage(
+        AssetImage('assets/cromos/${ficha.id}.webp'),
+        width: _anchoDecodificado(context, alto),
+      ),
+      context,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!ficha.arteCromo) return IlustracionFicha(id: ficha.id, alto: alto);
-    final ancho = alto * 1.09;
-    final densidad = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     return ArteCromo(
       ficha.id,
       alto: alto,
-      ancho: ancho,
-      anchoDecodificado: (ancho * densidad).ceil().clamp(1, 460),
+      ancho: alto * 1.09,
+      anchoDecodificado: _anchoDecodificado(context, alto),
     );
   }
 }
@@ -61,13 +149,8 @@ class CartaCromo extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     final radio = BorderRadius.circular(16);
-    final acento = !conseguida
-        ? const Color(0xFF928565)
-        : switch (ficha.acabado) {
-            AcabadoCromo.laton => const Color(0xFFC58520),
-            AcabadoCromo.nacar => const Color(0xFF708E89),
-          };
-    final marco = colores.borde(acento);
+    final acabado = conseguida ? ficha.acabado : null;
+    final marco = colores.borde(acabado?.acento ?? const Color(0xFF928565));
     final papel = colores.superficie(const Color(0xFFFFF4D6));
     final estiloTitulo = TextStyle(
       fontFamily: 'NunitoInicio',
@@ -95,15 +178,22 @@ class CartaCromo extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colores.superficie(const Color(0xFFFFF9E9)),
-              papel,
-              colores.superficie(const Color(0xFFFFE2A2)),
-            ],
-          ),
+          color: papel,
+          gradient: acabado == AcabadoCromo.comun
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors:
+                      (acabado?.marco ??
+                              const [
+                                Color(0xFFFFF9E9),
+                                Color(0xFFFFF4D6),
+                                Color(0xFFFFE2A2),
+                              ])
+                          .map(colores.superficie)
+                          .toList(),
+                ),
           borderRadius: radio,
           border: Border.all(color: marco, width: 2),
         ),
@@ -111,6 +201,7 @@ class CartaCromo extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: DecoratedBox(
             decoration: BoxDecoration(
+              color: acabado != null ? papel : null,
               border: Border.all(color: marco.withValues(alpha: .58)),
               borderRadius: BorderRadius.circular(10),
             ),

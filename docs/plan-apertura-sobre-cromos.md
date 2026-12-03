@@ -2,6 +2,8 @@
 
 Al ganar un nivel que desbloquea cromos, aparece un paquete vertical de cartas coleccionables. El jugador rasga el sello superior de lado a lado y ve salir los cromos uno por uno. El rediseño sustituye la apertura por solapa de la celebración actual y aprovecha su integración con el cierre del nivel.
 
+La composición del sobre por nivel, las rarezas y la recogida al álbum se detallan en [Rarezas y celebración de los cromos](plan-rarezas-y-celebracion-cromos.md).
+
 ## Diseño del paquete
 
 El envoltorio es estrecho, de lámina metalizada y con bandas selladas arriba y abajo. El frontal lleva a Natu y una ilustración del mundo del nivel, con la identidad visual de NaturalMente. Los pliegues, el relieve de los sellos y un reflejo suave dan volumen a la lámina. Una pequeña muesca en el borde superior señala dónde empezar a rasgar. El interior y los cromos quedan ocultos mientras el paquete está cerrado.

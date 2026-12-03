@@ -42,15 +42,10 @@ class ObjetivoLinterna {
     required this.aviso,
     required this.pista,
     required this.zonas,
-    this.pregunta = '',
   });
 
   final String id;
   final String nombre;
-
-  /// Cómo se pide, si no es por el nombre: «Toca el hueso que protege el
-  /// cerebro». El nombre aparece al encontrarlo.
-  final String pregunta;
 
   /// Lo que dice Natu al encontrarlo.
   final String como;
@@ -70,7 +65,6 @@ class ObjetivoLinterna {
       como: mapa['como'] as String? ?? '',
       aviso: mapa['aviso'] as String? ?? '',
       pista: mapa['pista'] as String? ?? '',
-      pregunta: mapa['pregunta'] as String? ?? '',
       zonas: (mapa['zonas'] as List? ?? [])
           .cast<Map<String, dynamic>>()
           .map(ZonaLinterna.desdeMapa)

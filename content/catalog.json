@@ -12996,8 +12996,7 @@
                         "y": 0.17,
                         "r": 0.13
                       }
-                    ],
-                    "pregunta": "Toca el hueso que protege el cerebro."
+                    ]
                   },
                   {
                     "id": "costillas",
@@ -13016,8 +13015,7 @@
                         "y": 0.425,
                         "r": 0.075
                       }
-                    ],
-                    "pregunta": "Toca los huesos que protegen el corazón y los pulmones."
+                    ]
                   },
                   {
                     "id": "columna",
@@ -13031,8 +13029,7 @@
                         "y": 0.565,
                         "r": 0.05
                       }
-                    ],
-                    "pregunta": "Toca los huesos que sostienen la espalda."
+                    ]
                   },
                   {
                     "id": "clavicula",
@@ -13051,8 +13048,7 @@
                         "y": 0.315,
                         "r": 0.03
                       }
-                    ],
-                    "pregunta": "Toca el hueso que va del hombro al centro del pecho."
+                    ]
                   },
                   {
                     "id": "pelvis",
@@ -13071,8 +13067,7 @@
                         "y": 0.64,
                         "r": 0.0333
                       }
-                    ],
-                    "pregunta": "Toca el hueso donde se apoya la columna y se unen las piernas."
+                    ]
                   },
                   {
                     "id": "femur",
@@ -13091,8 +13086,7 @@
                         "y": 0.725,
                         "r": 0.03
                       }
-                    ],
-                    "pregunta": "Toca el hueso más largo del cuerpo."
+                    ]
                   }
                 ]
               },
@@ -13118,8 +13112,7 @@
                         "y": 0.33,
                         "r": 0.055
                       }
-                    ],
-                    "pregunta": "Toca la articulación que deja girar el brazo en círculo."
+                    ]
                   },
                   {
                     "id": "codo",
@@ -13138,8 +13131,7 @@
                         "y": 0.48,
                         "r": 0.055
                       }
-                    ],
-                    "pregunta": "Toca la articulación que dobla el brazo por la mitad."
+                    ]
                   },
                   {
                     "id": "muneca",
@@ -13158,8 +13150,7 @@
                         "y": 0.595,
                         "r": 0.0333
                       }
-                    ],
-                    "pregunta": "Toca la articulación que une la mano con el brazo."
+                    ]
                   },
                   {
                     "id": "cadera",
@@ -13178,8 +13169,7 @@
                         "y": 0.665,
                         "r": 0.0333
                       }
-                    ],
-                    "pregunta": "Toca la articulación que une la pierna con la pelvis."
+                    ]
                   },
                   {
                     "id": "rodilla",
@@ -13198,8 +13188,7 @@
                         "y": 0.795,
                         "r": 0.055
                       }
-                    ],
-                    "pregunta": "Toca la articulación que dobla la pierna."
+                    ]
                   },
                   {
                     "id": "tobillo",
@@ -13218,8 +13207,7 @@
                         "y": 0.9125,
                         "r": 0.0333
                       }
-                    ],
-                    "pregunta": "Toca la articulación que une el pie con la pierna."
+                    ]
                   }
                 ]
               },
@@ -13240,8 +13228,7 @@
                         "y": 0.16,
                         "r": 0.11
                       }
-                    ],
-                    "pregunta": "Toca el órgano que piensa y manda órdenes al cuerpo."
+                    ]
                   },
                   {
                     "id": "corazon",
@@ -13255,8 +13242,7 @@
                         "y": 0.4625,
                         "r": 0.045
                       }
-                    ],
-                    "pregunta": "Toca el órgano que bombea la sangre."
+                    ]
                   },
                   {
                     "id": "pulmones",
@@ -13275,8 +13261,7 @@
                         "y": 0.4,
                         "r": 0.065
                       }
-                    ],
-                    "pregunta": "Toca los órganos donde entra el aire al respirar."
+                    ]
                   },
                   {
                     "id": "estomago",
@@ -13290,8 +13275,7 @@
                         "y": 0.555,
                         "r": 0.04
                       }
-                    ],
-                    "pregunta": "Toca el órgano donde la comida se deshace con jugos."
+                    ]
                   },
                   {
                     "id": "intestinos",
@@ -13305,8 +13289,7 @@
                         "y": 0.645,
                         "r": 0.06
                       }
-                    ],
-                    "pregunta": "Toca el tubo largo donde se aprovecha lo bueno de la comida."
+                    ]
                   }
                 ]
               }
@@ -13365,8 +13348,7 @@
                         "y": 0.765,
                         "r": 0.06
                       }
-                    ],
-                    "pregunta": "Toca la capa fina que rodea la célula y elige qué entra y qué sale."
+                    ]
                   },
                   {
                     "id": "citoplasma",
@@ -13390,8 +13372,7 @@
                         "y": 0.7125,
                         "r": 0.07
                       }
-                    ],
-                    "pregunta": "Toca el líquido donde flotan las partes de la célula."
+                    ]
                   },
                   {
                     "id": "nucleo",
@@ -13405,8 +13386,7 @@
                         "y": 0.4625,
                         "r": 0.12
                       }
-                    ],
-                    "pregunta": "Toca la parte que dirige la célula y guarda la información para hacer otra igual."
+                    ]
                   },
                   {
                     "id": "mitocondrias",
@@ -13430,8 +13410,7 @@
                         "y": 0.75,
                         "r": 0.0333
                       }
-                    ],
-                    "pregunta": "Toca donde la célula saca la energía del alimento."
+                    ]
                   }
                 ]
               },
@@ -13467,8 +13446,7 @@
                         "y": 0.5,
                         "r": 0.055
                       }
-                    ],
-                    "pregunta": "Toca la capa dura que da forma a la célula de la planta."
+                    ]
                   },
                   {
                     "id": "membrana",
@@ -13487,8 +13465,7 @@
                         "y": 0.8213,
                         "r": 0.01
                       }
-                    ],
-                    "pregunta": "Toca la capa fina que está justo por dentro de la pared."
+                    ]
                   },
                   {
                     "id": "cloroplastos",
@@ -13517,8 +13494,7 @@
                         "y": 0.425,
                         "r": 0.055
                       }
-                    ],
-                    "pregunta": "Toca donde la célula fabrica su alimento con la luz."
+                    ]
                   },
                   {
                     "id": "vacuola",
@@ -13532,8 +13508,7 @@
                         "y": 0.5375,
                         "r": 0.13
                       }
-                    ],
-                    "pregunta": "Toca la bolsa donde se guarda el agua."
+                    ]
                   },
                   {
                     "id": "nucleo",
@@ -13547,8 +13522,7 @@
                         "y": 0.2875,
                         "r": 0.085
                       }
-                    ],
-                    "pregunta": "Toca la parte que dirige la célula."
+                    ]
                   }
                 ]
               },
@@ -13569,8 +13543,7 @@
                         "y": 0.75,
                         "r": 0.17
                       }
-                    ],
-                    "pregunta": "Toca la unidad viva más pequeña."
+                    ]
                   },
                   {
                     "id": "tejido",
@@ -13584,8 +13557,7 @@
                         "y": 0.3375,
                         "r": 0.19
                       }
-                    ],
-                    "pregunta": "Toca un grupo de células iguales que trabajan juntas."
+                    ]
                   },
                   {
                     "id": "organo",
@@ -13599,8 +13571,7 @@
                         "y": 0.4125,
                         "r": 0.065
                       }
-                    ],
-                    "pregunta": "Toca un órgano hecho de varios tejidos."
+                    ]
                   },
                   {
                     "id": "aparato",
@@ -13619,8 +13590,7 @@
                         "y": 0.3125,
                         "r": 0.04
                       }
-                    ],
-                    "pregunta": "Toca los órganos que trabajan juntos para digerir la comida."
+                    ]
                   },
                   {
                     "id": "organismo",
@@ -13639,8 +13609,7 @@
                         "y": 0.155,
                         "r": 0.04
                       }
-                    ],
-                    "pregunta": "Toca el ser vivo completo."
+                    ]
                   }
                 ]
               }

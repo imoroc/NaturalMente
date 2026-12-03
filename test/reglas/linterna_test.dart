@@ -52,14 +52,10 @@ void main() {
       'aparato',
       'organismo',
     ]);
-    // Cada escena tiene al menos cuatro partes; en Medio y Difícil se piden
-    // por su función, no por el nombre.
+    // Cada escena tiene al menos cuatro partes.
     for (final n in linterna.niveles) {
       for (final escena in n.escenas) {
         expect(escena.objetivos.length, greaterThanOrEqualTo(4));
-        for (final o in escena.objetivos) {
-          expect(o.pregunta.isNotEmpty, n.id != 'facil', reason: o.id);
-        }
       }
     }
   });

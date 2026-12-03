@@ -20,6 +20,7 @@ import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
+import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -42,6 +43,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'adivinanza' => AdivinanzaPage(actividad: actividad),
   'vivo' => VivoPage(actividad: actividad),
   'respiracion' => RespiracionPage(actividad: actividad),
+  'cuidados' => CuidadosPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -209,6 +211,55 @@ Future<void> jugarNivel(
       }
       for (final muestra in nivel.muestras) {
         await tocarClave(tester, 'reino-${muestra.reino}');
+      }
+    case 'cuidados':
+      final nivel = actividad.cuidados!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (final reto in nivel.retos) {
+        final buenos = reto.objetos.where((o) => o.correcto);
+        switch (reto.tipo) {
+          case 'buscar':
+            for (final o in buenos) {
+              await tocarClave(tester, 'objeto-${o.id}');
+            }
+          case 'cazar':
+            for (final o in buenos) {
+              await tocarClave(tester, 'celula-${o.id}');
+            }
+          case 'taponar':
+            for (var i = 0; i < reto.huecos; i++) {
+              await tocarClave(tester, 'pieza-${buenos.first.id}');
+            }
+          case 'lavar':
+            final jabon = reto.opciones.firstWhere((o) => o.quita >= 1);
+            await tocarClave(tester, 'herramienta-${jabon.id}');
+            for (var i = 0; i < reto.frotes; i++) {
+              await tocarClave(tester, 'frotar');
+            }
+          case 'elegir' || 'predecir':
+            final buena = reto.opciones.firstWhere((o) => o.correcta);
+            await tocarClave(tester, 'opcion-${buena.id}');
+          case 'medidas':
+            for (final m
+                in reto.medidas.where((m) => m.sirve).take(reto.maxMedidas)) {
+              await tocarClave(tester, 'medida-${m.id}');
+            }
+            await tocarClave(tester, 'contagio-empezar');
+          case 'vacunas':
+            // Se vacuna a quienes rodean la mesa por donde llega el virus.
+            final clase = nivel.clase!;
+            final f0 = clase.cero ~/ clase.columnas;
+            final c0 = clase.cero % clase.columnas;
+            for (var i = 0; i < clase.total; i++) {
+              final df = (i ~/ clase.columnas - f0).abs();
+              final dc = (i % clase.columnas - c0).abs();
+              if (i != clase.cero && df <= 1 && dc <= 1) {
+                await tocarClave(tester, 'alumno-$i');
+              }
+            }
+            await tocarClave(tester, 'contagio-empezar');
+        }
       }
     case 'respiracion':
       final nivel = actividad.respiracion!.niveles.firstWhere(

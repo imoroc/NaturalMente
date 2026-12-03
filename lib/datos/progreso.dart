@@ -530,11 +530,11 @@ class Progreso extends ChangeNotifier {
       'recursos-plantas' =>
         'Se consigue en «Del huerto a la mesa» en el nivel Difícil (5º-6º).',
       'fruta-verdura' =>
-        'Se consigue en «¿Qué parte cuido?» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «Las defensas del cuerpo» desde el nivel Fácil (1º-2º).',
       'respirar-hondo' =>
-        'Se consigue en «¿Qué parte cuido?» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «Las defensas del cuerpo» a partir del nivel Medio (3º-4º).',
       'moverse-cada-dia' =>
-        'Se consigue en «¿Qué parte cuido?» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Las defensas del cuerpo» en el nivel Difícil (5º-6º).',
       'trucha-arroyo' =>
         'Se consigue en «¿Cómo respira?» desde el nivel Fácil (1º-2º).',
       'lombriz-galeria' =>
@@ -729,6 +729,9 @@ class Progreso extends ChangeNotifier {
     'respiracion' => [
       for (final n in actividad.respiracion?.niveles ?? const []) n.id,
     ],
+    'cuidados' => [
+      for (final n in actividad.cuidados?.niveles ?? const []) n.id,
+    ],
     _ => const [],
   };
 
@@ -790,6 +793,7 @@ class Progreso extends ChangeNotifier {
       'adivinanza',
       'vivo',
       'respiracion',
+      'cuidados',
     }.contains(actividad.tipo)) {
       return _nivelesJuego(actividad)
           .where((n) => nivelJuegoHecho(actividad, n))
@@ -824,6 +828,7 @@ class Progreso extends ChangeNotifier {
       'adivinanza',
       'vivo',
       'respiracion',
+      'cuidados',
     }.contains(actividad.tipo)) {
       final niveles = _nivelesJuego(actividad);
       return niveles.isEmpty ? 1 : niveles.length;

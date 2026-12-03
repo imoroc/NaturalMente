@@ -941,7 +941,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "¿Qué parte cuido?",
+      "juego": "Las defensas del cuerpo",
       "titulo": "Fruta y verdura",
       "frase": "La fruta y la verdura aportan vitaminas y fibra, y ayudan a que el estómago y los intestinos trabajen bien.",
       "curiosidad": "Cuantos más colores tenga tu plato, más vitaminas distintas tomas."
@@ -956,7 +956,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "¿Qué parte cuido?",
+      "juego": "Las defensas del cuerpo",
       "titulo": "Respirar hondo",
       "frase": "Respirar hondo y despacio llena los pulmones de aire y ayuda a calmar el cuerpo cuando estás nervioso.",
       "curiosidad": "Los pulmones están protegidos por las costillas, que se mueven al respirar."
@@ -971,7 +971,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "5º-6º",
-      "juego": "¿Qué parte cuido?",
+      "juego": "Las defensas del cuerpo",
       "titulo": "Un corazón fuerte",
       "frase": "Moverse cada día hace más fuerte el corazón, que es un músculo, y también los huesos y los músculos.",
       "curiosidad": "Con el ejercicio, el corazón bombea más sangre en cada latido y trabaja con menos esfuerzo."
@@ -9225,350 +9225,490 @@
     {
       "id": "cuidados",
       "zona": "cuerpo",
-      "tipo": "lugar",
-      "titulo": "¿Qué parte cuido?",
+      "tipo": "cuidados",
+      "titulo": "Las defensas del cuerpo",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada cuidado a la parte del cuerpo que protege o toca su tarjeta.",
-      "opciones": [
-        {
-          "id": "cabeza",
-          "nombre": "Cabeza"
-        },
-        {
-          "id": "barriga",
-          "nombre": "Abdomen"
-        },
-        {
-          "id": "extremidades",
-          "nombre": "Extremidades"
-        }
-      ],
-      "retos": [
-        {
-          "id": "cepillar-dientes",
-          "nombre": "Cepillarse los dientes",
-          "pregunta": "Te cepillas los dientes después de comer. ¿En qué parte del cuerpo están?",
-          "respuesta": "cabeza",
-          "pista": "Los dientes están en la boca, y la boca está en la cara.",
-          "curiosidad": "Los dientes de leche se caen para dejar sitio a los dientes definitivos.",
-          "frases": {
-            "cabeza": "¡Eso es! Los dientes están en la boca, dentro de la cabeza.",
-            "barriga": "La comida baja a la barriga, pero los dientes están en la boca, en la cabeza.",
-            "extremidades": "Los brazos y las piernas no tienen dientes: están en la boca, en la cabeza."
+      "intro": "Elige un nivel. Descubre cómo se defiende el cuerpo de los microbios.",
+      "cuidados": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Busca microbios con la lupa, lávate las manos y estornuda bien.",
+            "intro": "Los microbios son tan pequeños que no se ven. Vamos a buscarlos y a defendernos.",
+            "despedida": "¡Completo! Lavarse las manos, estornudar en el codo y tirar los pañuelos frena a los microbios.",
+            "retos": [
+              {
+                "id": "recreo",
+                "tipo": "buscar",
+                "intro": "Después del recreo hay microbios escondidos. Mira con la lupa y toca donde los haya.",
+                "bien": "¡Los has encontrado todos! Los microbios se quedan en lo que tocan muchas manos y en lo que sale de la nariz.",
+                "mal": "Pasa la lupa por cada cosa antes de tocarla.",
+                "objetos": [
+                  {
+                    "id": "manos",
+                    "nombre": "Manos después de jugar",
+                    "correcto": true,
+                    "frase": "¡Ahí hay! Las manos tocan de todo y se llenan de microbios.",
+                    "x": 0.2,
+                    "y": 0.28
+                  },
+                  {
+                    "id": "manzana",
+                    "nombre": "Manzana lavada",
+                    "correcto": false,
+                    "frase": "Mira con la lupa: casi no tiene. El agua se los ha llevado.",
+                    "x": 0.5,
+                    "y": 0.28
+                  },
+                  {
+                    "id": "pomo",
+                    "nombre": "Pomo de la puerta",
+                    "correcto": true,
+                    "frase": "¡Bien visto! Toda la clase lo toca al entrar y al salir.",
+                    "x": 0.82,
+                    "y": 0.28
+                  },
+                  {
+                    "id": "panuelo",
+                    "nombre": "Pañuelo usado",
+                    "correcto": true,
+                    "frase": "¡Eso es! Lo que sale de la nariz lleva muchos microbios.",
+                    "x": 0.2,
+                    "y": 0.74
+                  },
+                  {
+                    "id": "balon",
+                    "nombre": "Balón",
+                    "correcto": true,
+                    "frase": "¡Sí! Lo han tocado muchas manos y ha rodado por el suelo.",
+                    "x": 0.5,
+                    "y": 0.74
+                  },
+                  {
+                    "id": "toalla",
+                    "nombre": "Toalla limpia",
+                    "correcto": false,
+                    "frase": "Con la lupa no se ve ninguno: acaba de salir de la lavadora.",
+                    "x": 0.82,
+                    "y": 0.74
+                  }
+                ]
+              },
+              {
+                "id": "lavar",
+                "tipo": "lavar",
+                "intro": "Toca con qué te lavas y frota las manos hasta que no quede ningún microbio.",
+                "bien": "¡Manos limpias! El jabón despega los microbios y el agua se los lleva. Hay que frotar unos 20 segundos.",
+                "mal": "Elige con qué lavarte y frota.",
+                "frotes": 5,
+                "opciones": [
+                  {
+                    "id": "agua",
+                    "nombre": "Solo agua",
+                    "correcta": false,
+                    "frase": "El agua sola se lleva algunos, pero muchos siguen pegados. ¿Qué más hay junto al grifo?",
+                    "quita": 0.5
+                  },
+                  {
+                    "id": "jabon",
+                    "nombre": "Agua y jabón",
+                    "correcta": true,
+                    "frase": "Con jabón se despegan todos.",
+                    "quita": 1
+                  }
+                ]
+              },
+              {
+                "id": "estornudo",
+                "tipo": "elegir",
+                "intro": "¡Te viene un estornudo! ¿Dónde lo echas?",
+                "bien": "¡Bien!",
+                "mal": "Mira adónde van las gotitas.",
+                "escena": "estornudo",
+                "opciones": [
+                  {
+                    "id": "mano",
+                    "nombre": "En la mano",
+                    "correcta": false,
+                    "frase": "Las gotitas se quedan en la mano y pasan a todo lo que toques después."
+                  },
+                  {
+                    "id": "aire",
+                    "nombre": "Al aire",
+                    "correcta": false,
+                    "frase": "Las gotitas vuelan lejos y llegan a los que están cerca."
+                  },
+                  {
+                    "id": "codo",
+                    "nombre": "En el codo",
+                    "correcta": true,
+                    "frase": "¡Muy bien! El codo frena las gotitas y luego no tocas nada con él."
+                  }
+                ]
+              },
+              {
+                "id": "panuelo",
+                "tipo": "elegir",
+                "intro": "Te has sonado la nariz con un pañuelo. ¿Y ahora?",
+                "bien": "¡Bien!",
+                "mal": "Piensa dónde se quedan los microbios del pañuelo.",
+                "escena": "panuelo",
+                "opciones": [
+                  {
+                    "id": "bolsillo",
+                    "nombre": "Al bolsillo",
+                    "correcta": false,
+                    "frase": "Los microbios se quedarían contigo todo el día."
+                  },
+                  {
+                    "id": "papelera",
+                    "nombre": "A la papelera",
+                    "correcta": true,
+                    "frase": "¡Eso es! Y después, manos limpias. Así los microbios no se quedan contigo."
+                  },
+                  {
+                    "id": "mesa",
+                    "nombre": "En la mesa",
+                    "correcta": false,
+                    "frase": "Alguien podría tocarlo sin darse cuenta."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "Una herida en la rodilla: límpiala, ciérrala y caza los microbios que entren.",
+            "intro": "Natu se ha caído en el patio y se ha hecho una herida en la rodilla. ¡A defenderse!",
+            "despedida": "¡Completo! La piel es una muralla. Si se rompe, las plaquetas la cierran y los glóbulos blancos se comen a los microbios.",
+            "retos": [
+              {
+                "id": "limpiar",
+                "tipo": "elegir",
+                "intro": "Hay tierra en la herida. ¿Qué haces primero?",
+                "bien": "¡Bien!",
+                "mal": "Piensa en lo que hay en la tierra.",
+                "escena": "herida",
+                "opciones": [
+                  {
+                    "id": "tapar",
+                    "nombre": "Taparla tal como está",
+                    "correcta": false,
+                    "frase": "La tierra se quedaría dentro, con sus microbios. ¿Qué harías antes de taparla?"
+                  },
+                  {
+                    "id": "lavar",
+                    "nombre": "Lavarla con agua y jabón",
+                    "correcta": true,
+                    "frase": "¡Bien! Al lavarla se van la tierra y muchos microbios antes de que entren."
+                  },
+                  {
+                    "id": "soplar",
+                    "nombre": "Soplar fuerte",
+                    "correcta": false,
+                    "frase": "Soplar no quita la tierra, y en la boca también hay microbios."
+                  }
+                ]
+              },
+              {
+                "id": "taponar",
+                "tipo": "taponar",
+                "intro": "Mira por dentro: la sangre sale por el corte. Toca o arrastra al corte las piezas de la sangre que lo cierran.",
+                "bien": "¡Corte cerrado! Las plaquetas forman un tapón que se seca y se convierte en costra.",
+                "mal": "Mira qué hace cada pieza de la sangre.",
+                "huecos": 3,
+                "objetos": [
+                  {
+                    "id": "globulo-rojo",
+                    "nombre": "Glóbulo rojo",
+                    "correcto": false,
+                    "frase": "Ese lleva el oxígeno por todo el cuerpo, no cierra cortes. Prueba con otra pieza.",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "plaqueta",
+                    "nombre": "Plaqueta",
+                    "correcto": true,
+                    "frase": "¡Se pega! Las plaquetas se unen unas a otras y van cerrando el corte.",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "globulo-blanco",
+                    "nombre": "Glóbulo blanco",
+                    "correcto": false,
+                    "frase": "Ese lucha contra los microbios, pero no cierra el corte. Prueba con otra pieza.",
+                    "x": 0,
+                    "y": 0
+                  }
+                ]
+              },
+              {
+                "id": "cazar",
+                "tipo": "cazar",
+                "intro": "Antes de cerrarse han entrado microbios. Toca a cada intruso y un glóbulo blanco irá a comérselo.",
+                "bien": "¡No queda ninguno! Los glóbulos blancos son las defensas: buscan a los microbios y se los comen.",
+                "mal": "Busca lo que no es del cuerpo.",
+                "objetos": [
+                  {
+                    "id": "microbio-1",
+                    "nombre": "Microbio",
+                    "correcto": true,
+                    "frase": "¡Ñam! Uno menos.",
+                    "x": 0.18,
+                    "y": 0.3
+                  },
+                  {
+                    "id": "rojo-1",
+                    "nombre": "Glóbulo rojo",
+                    "correcto": false,
+                    "frase": "Ese es del cuerpo: lleva el oxígeno. Busca a los que vienen de fuera.",
+                    "x": 0.4,
+                    "y": 0.2
+                  },
+                  {
+                    "id": "microbio-2",
+                    "nombre": "Microbio",
+                    "correcto": true,
+                    "frase": "¡Atrapado!",
+                    "x": 0.72,
+                    "y": 0.22
+                  },
+                  {
+                    "id": "rojo-2",
+                    "nombre": "Glóbulo rojo",
+                    "correcto": false,
+                    "frase": "Ese es del cuerpo: lleva el oxígeno. Busca a los que vienen de fuera.",
+                    "x": 0.6,
+                    "y": 0.5
+                  },
+                  {
+                    "id": "microbio-3",
+                    "nombre": "Microbio",
+                    "correcto": true,
+                    "frase": "¡Se lo ha comido!",
+                    "x": 0.4,
+                    "y": 0.66
+                  },
+                  {
+                    "id": "piel",
+                    "nombre": "Célula de la piel",
+                    "correcto": false,
+                    "frase": "Esa es de tu piel y está ayudando a cerrar. Busca a los que vienen de fuera.",
+                    "x": 0.88,
+                    "y": 0.45
+                  },
+                  {
+                    "id": "rojo-3",
+                    "nombre": "Glóbulo rojo",
+                    "correcto": false,
+                    "frase": "Ese es del cuerpo: lleva el oxígeno. Busca a los que vienen de fuera.",
+                    "x": 0.15,
+                    "y": 0.72
+                  },
+                  {
+                    "id": "microbio-4",
+                    "nombre": "Microbio",
+                    "correcto": true,
+                    "frase": "¡Fuera!",
+                    "x": 0.82,
+                    "y": 0.76
+                  }
+                ]
+              },
+              {
+                "id": "costra",
+                "tipo": "elegir",
+                "intro": "Unos días después hay costra y pica. ¿Qué haces?",
+                "bien": "¡Bien!",
+                "mal": "Piensa en lo que está pasando debajo de la costra.",
+                "escena": "costra",
+                "opciones": [
+                  {
+                    "id": "arrancar",
+                    "nombre": "Arrancarla",
+                    "correcta": false,
+                    "frase": "La herida se abriría otra vez y podrían entrar microbios."
+                  },
+                  {
+                    "id": "rascar",
+                    "nombre": "Rascarla con las uñas",
+                    "correcta": false,
+                    "frase": "Debajo de las uñas hay muchos microbios, y la herida se puede abrir."
+                  },
+                  {
+                    "id": "dejar",
+                    "nombre": "Dejarla en paz",
+                    "correcta": true,
+                    "frase": "¡Así es! Debajo crece piel nueva. Cuando está lista, la costra se cae sola."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "Una gripe en clase: predice, elige medidas y pon vacunas para frenarla.",
+            "intro": "Ha llegado la gripe al cole. La causa un virus que pasa de unos a otros. Tú decides cómo frenarlo.",
+            "despedida": "¡Completo! Higiene, medidas en clase y vacunas: así se frenan los contagios.",
+            "clase": {
+              "filas": 4,
+              "columnas": 6,
+              "cero": 6,
+              "dias": 14,
+              "diasContagio": 5,
+              "diasContagioCasa": 2,
+              "diagonal": 0.5,
+              "umbrales": [
+                1,
+                1.5,
+                2,
+                0.5,
+                1,
+                1,
+                0,
+                3,
+                2.5,
+                0.5,
+                3,
+                1.5,
+                3,
+                1.5,
+                3,
+                1,
+                0.5,
+                1.5,
+                3,
+                0.5,
+                1.5,
+                0.5,
+                0.5,
+                2
+              ]
+            },
+            "retos": [
+              {
+                "id": "predecir",
+                "tipo": "predecir",
+                "intro": "Un compañero viene con gripe. Si nadie hace nada, ¿cuántos crees que enfermarán en dos semanas? Elige y mira qué pasa.",
+                "bien": "Por eso hay que frenarlo pronto.",
+                "mal": "Mira cómo pasa de mesa en mesa.",
+                "opciones": [
+                  {
+                    "id": "pocos",
+                    "nombre": "Solo él y uno más",
+                    "correcta": false,
+                    "frase": "Mira lo que ha pasado: cada nuevo enfermo contagia a los suyos."
+                  },
+                  {
+                    "id": "mitad",
+                    "nombre": "Más o menos la mitad",
+                    "correcta": false,
+                    "frase": "Fíjate bien: ¿se ha parado el contagio en algún sitio?"
+                  },
+                  {
+                    "id": "toda",
+                    "nombre": "Casi toda la clase",
+                    "correcta": true,
+                    "frase": "¡Bien pensado! Cada enfermo contagia a los de alrededor, y esos a los suyos."
+                  }
+                ]
+              },
+              {
+                "id": "medidas",
+                "tipo": "medidas",
+                "intro": "Vuelve a empezar. Elige 3 medidas y mira qué pasa en dos semanas. Consigue que enfermen 5 o menos.",
+                "bien": "¡Lo has frenado! Cada medida quita un poco de contagio, y juntas lo paran.",
+                "mal": "Con estas medidas el virus sigue pasando. Mira cuáles frenan de verdad lo que pasa de unos a otros.",
+                "maxMedidas": 3,
+                "meta": 5,
+                "medidas": [
+                  {
+                    "id": "manos",
+                    "nombre": "Lavarse las manos a menudo",
+                    "frase": "Las manos limpias llevan menos virus de mesa en mesa.",
+                    "factor": 0.65
+                  },
+                  {
+                    "id": "antibioticos",
+                    "nombre": "Tomar antibióticos",
+                    "frase": "Los antibióticos sirven contra bacterias, no contra virus como el de la gripe. Cambia esa medida."
+                  },
+                  {
+                    "id": "codo",
+                    "nombre": "Toser en el codo",
+                    "frase": "Así las gotitas no llegan a los demás.",
+                    "factor": 0.65
+                  },
+                  {
+                    "id": "ventilar",
+                    "nombre": "Abrir las ventanas",
+                    "frase": "El aire nuevo se lleva las gotitas que flotan.",
+                    "factor": 0.65
+                  },
+                  {
+                    "id": "abrigo",
+                    "nombre": "Ir muy abrigado",
+                    "frase": "El frío no contagia la gripe: la contagia un virus que pasa de unos a otros. Cambia esa medida."
+                  },
+                  {
+                    "id": "casa",
+                    "nombre": "Quedarse en casa si estás malo",
+                    "frase": "Un enfermo en casa no contagia a la clase.",
+                    "casa": true
+                  }
+                ]
+              },
+              {
+                "id": "vacunas",
+                "tipo": "vacunas",
+                "intro": "Llega otro virus por la misma mesa, y esta vez hay vacuna. Tienes 5: toca las mesas que vacunas para que no enferme nadie más.",
+                "bien": "¡Nadie más enfermo! El virus no tiene a quién pasar. Así las vacunas protegen también a los que no se han vacunado.",
+                "mal": "Mira a quién llega primero el virus.",
+                "vacunas": 5,
+                "meta": 1
+              },
+              {
+                "id": "memoria",
+                "tipo": "elegir",
+                "intro": "¿Qué hace una vacuna dentro del cuerpo?",
+                "bien": "¡Bien!",
+                "mal": "Piensa en qué pasa cuando el microbio llega después.",
+                "escena": "vacuna",
+                "opciones": [
+                  {
+                    "id": "matar",
+                    "nombre": "Mata los microbios que tienes",
+                    "correcta": false,
+                    "frase": "Si fuera así, habría que vacunarse cada día. Piensa en qué pasa cuando el microbio llega después."
+                  },
+                  {
+                    "id": "ensenar",
+                    "nombre": "Enseña a reconocer al microbio",
+                    "correcta": true,
+                    "frase": "¡Eso es! Las defensas lo recuerdan y, si llega de verdad, lo atacan muy rápido."
+                  },
+                  {
+                    "id": "piel",
+                    "nombre": "Hace la piel más dura",
+                    "correcta": false,
+                    "frase": "La vacuna no cambia la piel. Piensa en qué pasa dentro cuando llega el microbio."
+                  }
+                ]
+              }
+            ]
           }
-        },
-        {
-          "id": "lavar-manos",
-          "nombre": "Lavarse las manos",
-          "pregunta": "Te lavas las manos antes de comer. ¿En qué parte del cuerpo están las manos?",
-          "respuesta": "extremidades",
-          "pista": "Las manos están al final de los brazos.",
-          "curiosidad": "Los gérmenes son tan pequeños que no se ven, pero el jabón los arrastra con el agua.",
-          "frases": {
-            "extremidades": "¡Muy bien! Las manos están al final de los brazos, que son extremidades.",
-            "cabeza": "Las manos no están en la cabeza: están al final de los brazos.",
-            "barriga": "Las manos no están en la barriga: están al final de los brazos."
-          }
-        },
-        {
-          "id": "fruta-verdura",
-          "nombre": "Fruta y verdura",
-          "pregunta": "Comer fruta y verdura ayuda a que la comida avance bien. ¿Qué parte del cuerpo trabaja con la comida?",
-          "respuesta": "barriga",
-          "pista": "La comida llega al estómago y pasa por los intestinos, dentro de la barriga.",
-          "curiosidad": "La fibra de la fruta y la verdura ayuda a los intestinos a mover la comida.",
-          "frases": {
-            "barriga": "¡Eso es! El estómago y los intestinos están en la barriga y trabajan con la comida.",
-            "cabeza": "En la cabeza están el cerebro y la boca, pero la comida se digiere en la barriga.",
-            "extremidades": "Los brazos y las piernas no digieren: la comida se digiere en la barriga."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Cada cuidado protege una parte del cuerpo: la cabeza, la barriga o los brazos y las piernas.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "cabeza",
-              "nombre": "Cabeza"
-            },
-            {
-              "id": "barriga",
-              "nombre": "Abdomen"
-            },
-            {
-              "id": "extremidades",
-              "nombre": "Extremidades"
-            }
-          ],
-          "retos": [
-            {
-              "id": "cepillar-dientes",
-              "nombre": "Cepillarse los dientes",
-              "pregunta": "Te cepillas los dientes después de comer. ¿En qué parte del cuerpo están?",
-              "respuesta": "cabeza",
-              "pista": "Los dientes están en la boca, y la boca está en la cara.",
-              "curiosidad": "Los dientes de leche se caen para dejar sitio a los dientes definitivos.",
-              "frases": {
-                "cabeza": "¡Eso es! Los dientes están en la boca, dentro de la cabeza.",
-                "barriga": "La comida baja a la barriga, pero los dientes están en la boca, en la cabeza.",
-                "extremidades": "Los brazos y las piernas no tienen dientes: están en la boca, en la cabeza."
-              }
-            },
-            {
-              "id": "lavar-manos",
-              "nombre": "Lavarse las manos",
-              "pregunta": "Te lavas las manos antes de comer. ¿En qué parte del cuerpo están las manos?",
-              "respuesta": "extremidades",
-              "pista": "Las manos están al final de los brazos.",
-              "curiosidad": "Los gérmenes son tan pequeños que no se ven, pero el jabón los arrastra con el agua.",
-              "frases": {
-                "extremidades": "¡Muy bien! Las manos están al final de los brazos, que son extremidades.",
-                "cabeza": "Las manos no están en la cabeza: están al final de los brazos.",
-                "barriga": "Las manos no están en la barriga: están al final de los brazos."
-              }
-            },
-            {
-              "id": "fruta-verdura",
-              "nombre": "Fruta y verdura",
-              "pregunta": "Comer fruta y verdura ayuda a que la comida avance bien. ¿Qué parte del cuerpo trabaja con la comida?",
-              "respuesta": "barriga",
-              "pista": "La comida llega al estómago y pasa por los intestinos, dentro de la barriga.",
-              "curiosidad": "La fibra de la fruta y la verdura ayuda a los intestinos a mover la comida.",
-              "frases": {
-                "barriga": "¡Eso es! El estómago y los intestinos están en la barriga y trabajan con la comida.",
-                "cabeza": "En la cabeza están el cerebro y la boca, pero la comida se digiere en la barriga.",
-                "extremidades": "Los brazos y las piernas no digieren: la comida se digiere en la barriga."
-              }
-            },
-            {
-              "id": "dormir-diez-horas",
-              "nombre": "Dormir bien",
-              "pregunta": "Por la noche duermes muchas horas. ¿Qué parte del cuerpo descansa y guarda lo que has aprendido?",
-              "respuesta": "cabeza",
-              "pista": "Lo que piensas y lo que recuerdas está dentro de tu cabeza.",
-              "curiosidad": "Mientras duermes, el cerebro guarda lo que has aprendido durante el día.",
-              "frases": {
-                "cabeza": "¡Eso es! Al dormir descansa el cerebro, que está en la cabeza.",
-                "barriga": "La barriga también descansa, pero lo que aprendes lo guarda el cerebro, en la cabeza.",
-                "extremidades": "Los brazos y las piernas descansan, pero lo que aprendes lo guarda el cerebro, en la cabeza."
-              }
-            },
-            {
-              "id": "desayuno-completo",
-              "nombre": "Desayunar bien",
-              "pregunta": "Por la mañana desayunas leche, pan y fruta. ¿En qué parte del cuerpo se deshace la comida?",
-              "respuesta": "barriga",
-              "pista": "La comida baja hasta el estómago, que está dentro de la barriga.",
-              "curiosidad": "Un buen desayuno te da energía para jugar y aprender toda la mañana.",
-              "frases": {
-                "barriga": "¡Muy bien! El estómago, en la barriga, deshace el desayuno.",
-                "cabeza": "La comida entra por la boca, pero se deshace más abajo, en la barriga.",
-                "extremidades": "Los brazos y las piernas usan la energía, pero la comida se deshace en la barriga."
-              }
-            },
-            {
-              "id": "calentar-deporte",
-              "nombre": "Calentar antes de jugar",
-              "pregunta": "Antes de jugar al fútbol mueves los brazos y las piernas despacio. ¿Qué partes del cuerpo preparas?",
-              "respuesta": "extremidades",
-              "pista": "Los brazos y las piernas son las extremidades.",
-              "curiosidad": "Al calentar, los músculos se preparan y es más difícil hacerse daño.",
-              "frases": {
-                "extremidades": "¡Eso es! Calientas las extremidades: los brazos y las piernas.",
-                "cabeza": "La cabeza también juega, pero al calentar mueves los brazos y las piernas.",
-                "barriga": "La barriga no corre ni chuta: al calentar mueves los brazos y las piernas."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Ahora también cuidamos el pecho, donde están el corazón y los pulmones.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "cabeza",
-              "nombre": "Cabeza"
-            },
-            {
-              "id": "pecho",
-              "nombre": "Pecho"
-            },
-            {
-              "id": "barriga",
-              "nombre": "Abdomen"
-            },
-            {
-              "id": "extremidades",
-              "nombre": "Extremidades"
-            }
-          ],
-          "retos": [
-            {
-              "id": "musica-alta",
-              "nombre": "Música alta",
-              "pregunta": "Bajar el volumen de los auriculares protege tus oídos. ¿En qué parte del cuerpo están?",
-              "respuesta": "cabeza",
-              "pista": "Los oídos están a los lados de la cabeza.",
-              "curiosidad": "Los sonidos muy fuertes pueden dañar los oídos para siempre.",
-              "frases": {
-                "cabeza": "¡Muy bien! Los oídos están en la cabeza y conviene cuidarlos.",
-                "pecho": "En el pecho están el corazón y los pulmones. Los oídos están en la cabeza.",
-                "barriga": "En la barriga está la digestión. Los oídos están en la cabeza.",
-                "extremidades": "Los brazos y las piernas no oyen: los oídos están en la cabeza."
-              }
-            },
-            {
-              "id": "respirar-hondo",
-              "nombre": "Respirar hondo",
-              "pregunta": "Respirar hondo y despacio llena de aire los pulmones. ¿En qué parte del cuerpo están?",
-              "respuesta": "pecho",
-              "pista": "Notas cómo se hincha el pecho al tomar aire.",
-              "curiosidad": "Respirar hondo y despacio ayuda a calmarse cuando estás nervioso.",
-              "frases": {
-                "pecho": "¡Eso es! Los pulmones están en el pecho, protegidos por las costillas.",
-                "cabeza": "El aire entra por la nariz, pero los pulmones están en el pecho.",
-                "barriga": "La barriga se mueve un poco al respirar, pero los pulmones están en el pecho.",
-                "extremidades": "Los brazos y las piernas no respiran: los pulmones están en el pecho."
-              }
-            },
-            {
-              "id": "calentar-estirar",
-              "nombre": "Calentar y estirar",
-              "pregunta": "Antes de correr, calientas y estiras los músculos de las piernas. ¿Qué parte del cuerpo preparas?",
-              "respuesta": "extremidades",
-              "pista": "Las piernas y los brazos son las extremidades.",
-              "curiosidad": "Los músculos de las piernas están entre los más grandes del cuerpo.",
-              "frases": {
-                "extremidades": "¡Muy bien! Preparas las extremidades: piernas y brazos.",
-                "cabeza": "La cabeza no corre: calientas los músculos de las piernas.",
-                "pecho": "El pecho respira, pero los músculos que corren son los de las piernas.",
-                "barriga": "La barriga digiere, pero los músculos que corren son los de las piernas."
-              }
-            },
-            {
-              "id": "cena-enorme",
-              "nombre": "Cena enorme",
-              "pregunta": "Después de una cena enorme, ¿qué parte del cuerpo trabaja más para digerirla?",
-              "respuesta": "barriga",
-              "pista": "La comida se amasa en el estómago y avanza por los intestinos.",
-              "curiosidad": "Una cena ligera ayuda a descansar mejor, porque la digestión es más fácil.",
-              "frases": {
-                "barriga": "¡Eso es! El estómago y los intestinos trabajan mucho con una cena enorme.",
-                "cabeza": "El cerebro no digiere: de la cena se encarga la barriga.",
-                "pecho": "Los pulmones y el corazón siguen igual: de la cena se encarga la barriga.",
-                "extremidades": "Las piernas y los brazos no digieren: de la cena se encarga la barriga."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Hábitos que cuidan órganos concretos: el cerebro, el corazón, los intestinos y los músculos.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "cabeza",
-              "nombre": "Cabeza"
-            },
-            {
-              "id": "pecho",
-              "nombre": "Pecho"
-            },
-            {
-              "id": "barriga",
-              "nombre": "Abdomen"
-            },
-            {
-              "id": "extremidades",
-              "nombre": "Extremidades"
-            }
-          ],
-          "retos": [
-            {
-              "id": "dormir-examen",
-              "nombre": "Dormir bien",
-              "pregunta": "La noche antes de un examen duermes bien para pensar y recordar mejor. ¿En qué parte del cuerpo está el órgano que descansa?",
-              "respuesta": "cabeza",
-              "pista": "Es el órgano que piensa, recuerda y da las órdenes al cuerpo.",
-              "curiosidad": "Mientras duermes, el cerebro ordena lo que has aprendido durante el día.",
-              "frases": {
-                "cabeza": "¡Muy bien! El cerebro está en la cabeza y rinde mejor si has dormido.",
-                "pecho": "En el pecho están el corazón y los pulmones. El cerebro está en la cabeza.",
-                "barriga": "En la barriga está la digestión. El cerebro está en la cabeza.",
-                "extremidades": "Los músculos de brazos y piernas también descansan, pero pensar y recordar es cosa del cerebro, en la cabeza."
-              }
-            },
-            {
-              "id": "moverse-cada-dia",
-              "nombre": "Moverse cada día",
-              "pregunta": "Correr, saltar y jugar cada día hace más fuerte el corazón. ¿En qué parte del cuerpo está?",
-              "respuesta": "pecho",
-              "pista": "Está entre los pulmones, un poco a la izquierda del pecho.",
-              "curiosidad": "El corazón es un músculo, y se hace más fuerte con el ejercicio.",
-              "frases": {
-                "pecho": "¡Eso es! El corazón está en el pecho y el ejercicio lo hace más fuerte.",
-                "cabeza": "En la cabeza está el cerebro. El corazón está en el pecho.",
-                "barriga": "En la barriga están el estómago y los intestinos. El corazón está en el pecho.",
-                "extremidades": "Las piernas se mueven, pero el corazón está en el pecho."
-              }
-            },
-            {
-              "id": "beber-agua",
-              "nombre": "Beber agua",
-              "pregunta": "Beber agua ayuda a que el intestino funcione bien. ¿En qué parte del cuerpo están los intestinos?",
-              "respuesta": "barriga",
-              "pista": "Los intestinos son un tubo muy largo enrollado dentro de la barriga.",
-              "curiosidad": "Beber suficiente agua ayuda a que el intestino funcione bien.",
-              "frases": {
-                "barriga": "¡Eso es! Los intestinos están en la barriga y el agua les ayuda a trabajar.",
-                "cabeza": "La cabeza también necesita agua, pero los intestinos están en la barriga.",
-                "pecho": "El pecho también necesita agua, pero los intestinos están en la barriga.",
-                "extremidades": "Los músculos también necesitan agua, pero los intestinos están en la barriga."
-              }
-            },
-            {
-              "id": "jugar-parque",
-              "nombre": "Jugar en el parque",
-              "pregunta": "Correr y saltar en el parque fortalece los huesos y los músculos de las piernas. ¿Qué parte del cuerpo se hace más fuerte?",
-              "respuesta": "extremidades",
-              "pista": "Los huesos y los músculos que te hacen correr y saltar están en las piernas.",
-              "curiosidad": "Los huesos se hacen más fuertes cuando los usas: saltar y correr les ayuda.",
-              "frases": {
-                "extremidades": "¡Muy bien! Las piernas y los brazos se hacen más fuertes jugando.",
-                "cabeza": "La cabeza piensa, pero para correr trabajan las piernas.",
-                "pecho": "El pecho respira más rápido al correr, pero los que saltan son los músculos de las piernas.",
-                "barriga": "La barriga digiere. Para correr y saltar trabajan las piernas."
-              }
-            },
-            {
-              "id": "pantalla-cerca",
-              "nombre": "Pantalla cerca",
-              "pregunta": "Mirar una pantalla muy de cerca durante mucho rato cansa los ojos. ¿En qué parte del cuerpo están?",
-              "respuesta": "cabeza",
-              "pista": "Los ojos están en la cara, a los dos lados de la nariz.",
-              "curiosidad": "Mirar a lo lejos de vez en cuando descansa los ojos.",
-              "frases": {
-                "cabeza": "¡Eso es! Los ojos están en la cabeza y necesitan descansar de las pantallas.",
-                "pecho": "Los ojos no están en el pecho: están en la cabeza.",
-                "barriga": "Los ojos no están en la barriga: están en la cabeza.",
-                "extremidades": "Los ojos no están en los brazos ni en las piernas: están en la cabeza."
-              }
-            }
-          ]
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "respiracion",

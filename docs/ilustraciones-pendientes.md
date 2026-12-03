@@ -109,6 +109,28 @@ Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con códig
 
 Las vistas de la lupa (pulmones en el pecho, agujero del delfín, hocico de la tortuga, branquias del pez y del cangrejo, agujeritos del insecto, piel de la lombriz y de la rana, cuerpo de la medusa y agujero del caracol) se dibujan con código porque se animan una vez al abrirse.
 
-## 8. Portadas de juegos recientes (4)
+## 8. Las defensas del cuerpo
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_defensas.dart`. Para cambiarlo por ilustraciones:
+
+| id | Qué dibujar |
+| --- | --- |
+| `manos`, `pomo`, `panuelo`, `balon`, `manzana`, `toalla` | Las seis cosas de la escena del recreo, cada una sola y sin microbios: unas manos manchadas de jugar, el pomo de una puerta de clase, un pañuelo de papel arrugado, un balón algo sucio, una manzana con gotas de agua y una toalla doblada. Los microbios se pintan encima con código. |
+| `lavabo` | Un lavabo con el grifo abierto, visto de frente, con sitio para unas manos en el centro. |
+| `estornudo` | Un niño de perfil a punto de estornudar y dos compañeros sentados al lado. Sin gotitas: se animan con código. |
+| `herida`, `costra` | Una rodilla doblada con un rasguño con tierra, y la misma rodilla con una costra. |
+| `corte-piel` | Corte de la piel por dentro (capas de piel, un vaso sanguíneo debajo y un corte en V). |
+| `globulo-rojo`, `globulo-blanco`, `plaqueta`, `microbio`, `celula-piel` | Las piezas de la sangre y un microbio simpático, en el mismo estilo, para usar sueltas. |
+| `alumno-sano`, `alumno-enfermo`, `alumno-curado`, `alumno-vacunado` | Un niño en su mesa, de frente, en cuatro versiones. |
+
+Cromos propuestos para sustituir a los actuales (Fruta y verdura, Respirar hondo y Un corazón fuerte, que vienen del juego anterior y encajarían mejor en «Un día con Natu»):
+
+| id | Nivel | Qué dibujar |
+| --- | --- | --- |
+| `microbios-manos` | Fácil | Unas manos con espuma de jabón bajo el grifo y unos microbios verdes escapando. |
+| `globulos-blancos` | Medio | Un glóbulo blanco tragándose un microbio junto a una costra pequeña. |
+| `vacunas` | Difícil | Una clase con niños en sus mesas y un escudo verde sobre varios de ellos. |
+
+## 9. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

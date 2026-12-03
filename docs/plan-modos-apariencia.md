@@ -92,8 +92,8 @@ Durante la implementación, convertir cada fila en casos concretos marcados como
 
 Inventario del catálogo revisado, para comprobar que ninguna actividad queda fuera:
 
-- Pantalla compartida: `hogar`, `dieta`, `grupos`, `germinacion`, `polinizacion`, `estaciones`, `huerta`, `piezas`, `sentidos`, `vida`, `plantas`, `vivo`, `plato`, `habitos`, `cuidados`, `respiracion`, `savia`, `organos`, `emociones`.
-- Pantallas propias: `nacimiento`, `digestion`, `herbario`, `ecosistemas`, `cuida-reserva`, `memoria-plantas`, `quien-soy`.
+- Pantalla compartida: `hogar`, `dieta`, `grupos`, `germinacion`, `polinizacion`, `estaciones`, `huerta`, `piezas`, `sentidos`, `vida`, `plantas`, `vivo`, `plato`, `habitos`, `savia`, `organos`, `emociones`.
+- Pantallas propias: `nacimiento`, `digestion`, `herbario`, `ecosistemas`, `cuida-reserva`, `memoria-plantas`, `quien-soy`, `cuidados`, `respiracion`.
 - Además: expedición diaria, que no forma parte de estas 26 actividades.
 
 ## Pruebas y criterios de aceptación

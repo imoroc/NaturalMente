@@ -326,7 +326,7 @@ La tarjeta de Difícil representa comparar etiquetas, no seguir completando el p
 | Medio | Cuida tu descanso y tus emociones. | Care for your rest and feelings. | Niño durmiendo y conversación tranquila, sin presentar emociones como errores. |
 | Difícil | Protege tu cuerpo cada día. | Protect your body every day. | Postura con mochila y volumen moderado de auriculares, sin cambiar las decisiones del juego. |
 
-#### ¿Qué parte cuido? (`cuidados`)
+#### ¿Qué parte cuido? (`cuidados`, hoy «Las defensas del cuerpo»)
 
 | Nivel | Frase ES | Frase EN | Escena prevista |
 | --- | --- | --- | --- |

@@ -11,6 +11,7 @@ import 'package:naturalmente/modelo/carrera.dart';
 import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/modelo/pelicula.dart';
+import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/modelo/respiracion.dart';
 import 'package:naturalmente/modelo/vivo.dart';
 
@@ -227,6 +228,7 @@ class Actividad {
     this.adivinanza,
     this.vivo,
     this.respiracion,
+    this.cuidados,
   });
 
   final String id;
@@ -261,6 +263,7 @@ class Actividad {
   final Adivinanza? adivinanza;
   final Vivo? vivo;
   final Respiracion? respiracion;
+  final CuidadosCuerpo? cuidados;
 
 
   bool get tieneFrases {
@@ -277,6 +280,7 @@ class Actividad {
     if (tipo == 'adivinanza') return adivinanza != null;
     if (tipo == 'vivo') return vivo != null;
     if (tipo == 'respiracion') return respiracion != null;
+    if (tipo == 'cuidados') return cuidados != null;
     if (tipo == 'lugar') {
       return retos.isNotEmpty && retos.every((reto) => reto.frases.isNotEmpty);
     }
@@ -353,6 +357,11 @@ class Actividad {
           : Respiracion.desdeMapa(
               mapa['respiracion'] as Map<String, dynamic>,
             ),
+      cuidados: mapa['cuidados'] == null
+          ? null
+          : CuidadosCuerpo.desdeMapa(
+              mapa['cuidados'] as Map<String, dynamic>,
+            ),
     );
     actividad._comprobar();
     return actividad;
@@ -381,6 +390,7 @@ class Actividad {
       'adivinanza',
       'vivo',
       'respiracion',
+      'cuidados',
     ].contains(tipo)) {
       throw ArgumentError('La actividad $id tiene un tipo desconocido: $tipo.');
     }

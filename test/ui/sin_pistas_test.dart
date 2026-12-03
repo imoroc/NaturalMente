@@ -183,10 +183,11 @@ class _Foto {
 
 /// Claves que no son una respuesta: navegar, elegir pieza o confirmar.
 const _navegacion = [
-  'nivel-', 'continuar-paso', 'comprobar', 'avanzar', 'oscuras-probar',
+  'nivel-', 'continuar-paso', 'comprobar', 'avanzar', 'luz-empezar',
   'carrera-ya', 'pieza-', 'corredor-', 'animal-', 'objeto-', 'ingrediente-',
   'masticar', 'abrir', 'fin-', 'eco-pieza-', 'eco-restaurar', 'prueba-',
-  'observar-', 'ver-pista',
+  'observar-', 'ver-pista', 'luz-probar', 'maceta-', 'hueco-', 'dia-mas',
+  'lampara-', 'contar', 'producto-', 'fabricar',
 ];
 
 /// Familias de claves en las que el grupo de opciones se distingue por los dos

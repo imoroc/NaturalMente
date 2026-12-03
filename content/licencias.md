@@ -21,7 +21,7 @@ Las ilustraciones vectoriales de Natu, los juegos y las fichas se dibujaron expr
 | `lib/ui/dibujos_carrera.dart` | Carrera de relevos: fondos de los tramos y la lupa de Difícil |
 | `lib/ui/dibujos_linterna.dart` | Linterna y microscopio: el niño, la cara, el esqueleto con rayos X, las células y la oscuridad con la luz |
 | `lib/ui/dibujos_pelicula.dart` | La película de la planta: semillas, brotes, plantas, flores, frutos, la abeja, el viento, el pájaro y la ardilla |
-| `lib/ui/dibujos_oscuras.dart` | La planta a oscuras: el cuarto con ventana y armario, la caja con agujero, la judía, la mariposa y la hoja |
+| `lib/ui/dibujos_oscuras.dart` | El laboratorio de la luz: el cuarto con ventana y armario, el banco con la regla, la caja laberinto, la elodea con la lámpara, la judía y la hoja |
 
 ## Archivos de `assets/`
 

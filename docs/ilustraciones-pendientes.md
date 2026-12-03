@@ -25,9 +25,9 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 | `semilla-brote-planta` | La película de la planta | Tres momentos en fila sobre la tierra: una semilla, la misma semilla con un brote y una plantita con dos hojas. |
 | `ciclo-de-la-planta` | La película de la planta | Ciclo circular con flechas: semilla, planta que crece, flor y fruto con semillas. |
 | `de-semilla-a-semilla` | La película de la planta | Una flor con una abeja llevando polen y, al lado, un fruto abierto del que salen semillas que se lleva el viento. |
-| `planta-y-luz` | La planta a oscuras | Dos macetas juntas: una al sol, verde y fuerte; otra en una caja oscura, pálida, amarilla y caída. |
-| `crece-hacia-la-luz` | La planta a oscuras | Una maceta junto a una ventana, con el tallo doblado hacia los rayos de sol que entran por un lado. |
-| `hoja-fabrica` | La planta a oscuras | Una hoja verde grande y sonriente bajo el sol, con gotas de agua que entran, un azucarillo dentro y burbujitas de oxígeno que salen. |
+| `planta-y-luz` | El laboratorio de la luz | Dos macetas juntas: una al sol, verde y fuerte; otra en una caja oscura, pálida, amarilla y caída. |
+| `crece-hacia-la-luz` | El laboratorio de la luz | Una maceta junto a una ventana, con el tallo doblado hacia los rayos de sol que entran por un lado. |
+| `hoja-fabrica` | El laboratorio de la luz | Una hoja verde grande y sonriente bajo el sol, con gotas de agua que entran, un azucarillo dentro y burbujitas de oxígeno que salen. |
 | `vuela-nada-anda` | Carrera de relevos | Un pájaro volando, un pez nadando y un caballo andando, juntos en una escena con cielo, agua y prado. |
 | `formas-de-moverse` | Carrera de relevos | Una ardilla trepando un tronco, una rana saltando y una serpiente reptando. |
 | `cuerpo-movimiento` | Carrera de relevos | Las alas de un pájaro, la aleta de un pez, las patas largas de un saltamontes y un caracol con su rastro de baba. |
@@ -141,6 +141,18 @@ Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habi
 | `deberes`, `parque`, `merienda`, `videojuego`, `tele`, `leer`, `ducha` | Iconos cuadrados de los bloques de la tarde, de un solo color plano para ir sobre el color del bloque. |
 | `reloj-dormir` | Esfera de reloj de 12 horas con una luna y un sol pequeños, sin agujas (se pintan con código). |
 
-## 10. Portadas de juegos recientes (4)
+## 10. El laboratorio de la luz
 
-Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
+Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`. Para cambiarlo por ilustraciones:
+
+| id | Qué dibujar |
+| --- | --- |
+| `cuarto` | Un cuarto visto de frente con una ventana soleada a la izquierda (con alféizar) y un armario abierto y oscuro a la derecha, sin macetas. |
+| `judia-luz`, `judia-oscuras` | Una judía en su maceta en cuatro fases (2, 5, 8 y 10 días): con luz, verde y con hojas grandes; a oscuras, más larga, fina, amarilla y con hojas pequeñas. |
+| `caja-laberinto` | Una caja de cartón abierta por delante, vista de frente, sin tabiques (se pintan con código). |
+| `elodea` | Un vaso de agua con una ramita de elodea y una lámpara de flexo a un lado, por separado para poder moverla. |
+| `carta-colores` | Una tira de muestras de color, como las de pintura: verde intenso, amarillo pálido y marrón. |
+
+## 11. Portadas de juegos recientes (4)
+
+Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
+import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/digestion.dart';
@@ -379,19 +380,51 @@ Future<void> jugarNivel(
       );
       for (final reto in nivel.retos) {
         expect(find.byType(FinJuego), findsNothing);
-        if (reto.tipo == 'fabricar') {
-          for (final ingrediente in reto.ingredientes) {
-            if (ingrediente.entra) {
-              await tocarClave(tester, 'ingrediente-${ingrediente.id}');
+        switch (reto.tipo) {
+          case 'colocar':
+            await tocarClave(tester, 'maceta-a-ventana');
+            await tocarClave(tester, 'maceta-b-armario');
+            await tocarClave(tester, 'luz-empezar');
+          case 'medir':
+            for (var d = 0; d < reto.dias; d++) {
+              await tocarClave(tester, 'dia-mas');
             }
-          }
-        } else {
-          await tocarClave(tester, 'opcion-${reto.respuesta}');
-        }
-        await tocarClave(tester, 'oscuras-probar');
-        if (reto != nivel.retos.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          await tocarClave(tester, 'continuar-paso');
+            await tocarClave(tester, 'alta-b');
+          case 'color':
+            await tocarClave(
+              tester,
+              'color-a-${reto.respuestasColor['ventana']}',
+            );
+            await tocarClave(
+              tester,
+              'color-b-${reto.respuestasColor['armario']}',
+            );
+          case 'camino':
+            for (final MapEntry(:key, :value)
+                in huecosDelTallo(reto.caja!).entries) {
+              await tocarClave(tester, 'hueco-$key-$value');
+            }
+            await tocarClave(tester, 'luz-probar');
+          case 'elodea':
+            final distancias = reto.burbujas.keys.toList()..sort();
+            for (final d in distancias.take(reto.medidasMinimas)) {
+              await tocarClave(tester, 'lampara-$d');
+              await tocarClave(tester, 'contar');
+            }
+            await tocarClave(tester, 'opcion-${reto.respuesta}');
+          case 'fabricar' || 'productos':
+            final prefijo = reto.tipo == 'fabricar'
+                ? 'ingrediente'
+                : 'producto';
+            for (final i in reto.ingredientes.where((i) => i.entra)) {
+              await tocarClave(tester, '$prefijo-${i.id}');
+            }
+            await tocarClave(
+              tester,
+              reto.tipo == 'fabricar' ? 'fabricar' : 'comprobar-productos',
+            );
+          default:
+            await tocarClave(tester, 'opcion-${reto.respuesta}');
         }
       }
     case 'carrera':

@@ -8,9 +8,9 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/oscuras.dart';
+import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
-import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
@@ -19,22 +19,12 @@ import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-/// Icono de cada opción de montaje.
-IconData iconoOpcionOscuras(String id) => switch (id) {
-  'ventana' => Icons.wb_sunny_rounded,
-  'armario' => Icons.door_back_door_rounded,
-  'caja-izquierda' => Icons.west_rounded,
-  'caja-arriba' => Icons.north_rounded,
-  'caja-derecha' => Icons.east_rounded,
-  _ => Icons.help_outline_rounded,
-};
-
 IconData _iconoIngrediente(String id) => switch (id) {
   'tierra' => Icons.terrain_rounded,
   'luz' => Icons.wb_sunny_rounded,
   'azucar' => Icons.view_in_ar_rounded,
   'agua' => Icons.water_drop_rounded,
-  'aire' => Icons.air_rounded,
+  'co2' => Icons.air_rounded,
   'oxigeno' => Icons.bubble_chart_rounded,
   _ => Icons.circle_outlined,
 };
@@ -44,13 +34,23 @@ Color _colorIngrediente(String id) => switch (id) {
   'luz' => const Color(0xFFEAB308),
   'azucar' => const Color(0xFFDB2777),
   'agua' => const Color(0xFF2563EB),
-  'aire' => const Color(0xFF64748B),
+  'co2' => const Color(0xFF64748B),
   'oxigeno' => const Color(0xFF0EA5E9),
   _ => const Color(0xFF475569),
 };
 
-/// «La planta a oscuras»: un experimento con una judía. Se elige dónde va la
-/// maceta (o qué le pasará), pasan los días y se ve cómo ha crecido.
+CajaDibujo _dibujoDe(CajaLuz caja) => CajaDibujo(
+  columnas: caja.columnas,
+  filas: caja.filas,
+  tabiques: [for (final t in caja.tabiques) (t.fila, t.huecos)],
+  lado: caja.lado,
+  salida: caja.salida,
+);
+
+/// «El laboratorio de la luz»: experimentos con plantas y luz. En Fácil se
+/// comparan dos macetas, en Medio se predice el camino del tallo en una caja
+/// laberinto y en Difícil se cuentan las burbujas de una planta de agua y se
+/// mira por dentro la hoja.
 class OscurasPage extends StatefulWidget {
   const OscurasPage({required this.actividad, super.key});
 
@@ -66,25 +66,37 @@ class _OscurasPageState extends State<OscurasPage>
   bool _guardando = false;
   bool _guardado = false;
   int _vuelta = 0;
-
-  /// Lo que dice Natu si se pulsa el botón sin haber elegido nada.
-  String? _aviso;
-
   int _comboActual = 0;
   int _mejorComboSesion = 0;
   int _semillasSesion = 0;
   bool _pistaEnPaso = false;
   int _pistasSesion = 0;
 
+  /// La maceta que se acaba de tocar en el cuarto, para marcarla.
+  String? _elegida;
+
+  /// Veces que ha crecido el tallo o se han contado burbujas: reinicia la
+  /// animación.
+  int _crecidas = 0;
+
+  final Map<String, List<OpcionLuz>> _orden = {};
+
   Oscuras get _oscuras => widget.actividad.oscuras!;
+
+  List<OpcionLuz> _barajadas(RetoOscuras reto) =>
+      _orden[reto.id] ??= BarajadorOpciones.barajarConRespuesta(
+        clave: 'luz-${reto.id}',
+        opciones: reto.opciones,
+        idDe: (o) => o.id,
+        respuestaCorrecta: reto.respuesta,
+      );
 
   void _empezar(NivelOscuras nivel) {
     ocultarAcierto();
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
-      _vuelta += 1;
+      _vuelta++;
       _partida = PartidaOscuras(nivel: nivel);
-      _aviso = null;
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -92,6 +104,9 @@ class _OscurasPageState extends State<OscurasPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      _elegida = null;
+      _crecidas = 0;
+      _orden.clear();
     });
   }
 
@@ -125,86 +140,56 @@ class _OscurasPageState extends State<OscurasPage>
     }
   }
 
-  bool get _quieta {
-    final partida = _partida;
-    return partida == null ||
-        partida.completa ||
-        partida.resuelto ||
-        pasoBloqueado;
-  }
-
-  void _elegir(String opcionId) {
-    final partida = _partida;
-    if (partida == null || _quieta) return;
-    context.sonidoSeleccion();
-    setState(() {
-      _aviso = null;
-      partida.elegir(opcionId);
-    });
-  }
-
-  void _alternar(String ingredienteId) {
-    final partida = _partida;
-    if (partida == null || _quieta) return;
-    context.sonidoSeleccion();
-    setState(() {
-      _aviso = null;
-      partida.alternar(ingredienteId);
-    });
-  }
-
-  void _probar() {
-    final partida = _partida;
-    final reto = partida?.retoActual;
-    if (partida == null || reto == null || _quieta) return;
-    if (!partida.listo) {
-      context.sonidoToque();
-      setState(
-        () => _aviso = reto.tipo == 'fabricar'
-            ? 'Toca primero lo que entra en la hoja.'
-            : 'Elige primero una opción.',
-      );
+  /// Evalúa algo y muestra el resultado.
+  void _evaluar(Resultado? Function(PartidaOscuras p) accion) {
+    final p = _partida!;
+    if (p.hecho || !iniciarPasoEvaluado()) return;
+    Resultado? r;
+    setState(() => r = accion(p));
+    if (r == null) {
+      terminarIntentoConPista();
       return;
     }
-    if (!iniciarPasoEvaluado()) return;
-    final estabaCompleta = partida.completa;
-    late bool bien;
-    setState(() {
-      _aviso = null;
-      bien = partida.probar() ?? false;
-    });
-    if (bien) {
-      _registrarPasoPrecision(true);
-      if (partida.completa && !estabaCompleta) {
-        mostrarAcierto(finalDeNivel: true);
-        _guardarSiCompleta();
-      } else {
-        // Se deja mirar la planta antes del reto siguiente.
-        confirmarPaso(
-          alContinuar: () {
-            partida.siguiente();
-            _aviso = null;
-          },
-          esperarContinuar: true,
-        );
-      }
-    } else {
-      _registrarPasoPrecision(false);
+    _registrarPasoPrecision(r!.acierto);
+    if (!r!.acierto) {
       terminarIntentoConPista();
       context.sonidoPista();
+      return;
+    }
+    if (p.completa) {
+      mostrarAcierto(finalDeNivel: true);
+      _guardar();
+      return;
+    }
+    if (p.hecho) {
+      confirmarPaso(
+        alContinuar: () {
+          p.siguiente();
+          _elegida = null;
+        },
+      );
+    } else {
+      confirmarPaso(alContinuar: () {}, conservarTablero: true);
     }
   }
 
-  Future<void> _guardarSiCompleta() async {
+  void _cambiar(VoidCallback cambio, {bool sonido = true}) {
+    final p = _partida!;
+    if (p.hecho || pasoBloqueado) return;
+    if (sonido) context.sonidoSeleccion();
+    setState(cambio);
+  }
+
+  Future<void> _guardar() async {
     final partida = _partida;
     if (partida == null || !partida.completa || _guardando || _guardado) return;
     final progreso = Alcance.of(context).progreso;
-    final actividadGuardada = widget.actividad;
-    final nivelGuardado = partida.nivel.id;
+    final actividad = widget.actividad;
+    final nivel = partida.nivel.id;
     setState(() => _guardando = true);
     await registrarGuardadoFinal(() async {
       try {
-        await progreso.marcarNivelJuego(actividadGuardada, nivelGuardado);
+        await progreso.marcarNivelJuego(actividad, nivel);
         if (mounted && identical(partida, _partida)) {
           setState(() => _guardado = true);
         }
@@ -222,85 +207,16 @@ class _OscurasPageState extends State<OscurasPage>
     }
   }
 
-  void _mostrarCuriosidad(NivelOscuras nivel) {
-    context.sonidoDescubrimiento();
-    final fichas = Progreso.fichasDeNivel(widget.actividad.id, nivel.id);
-    final fichaId = fichas.isEmpty ? 'planta-y-luz' : fichas.first;
-    final titulo =
-        Alcance.of(context).catalogo.fichas
-            .where((f) => f.id == fichaId)
-            .firstOrNull
-            ?.titulo ??
-        widget.actividad.titulo;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IlustracionFicha(id: fichaId, alto: 64),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              const Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          titulo,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: nivel.curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _cambiarNivel() {
+    ocultarAcierto();
+    setState(() => _partida = null);
   }
 
   @override
   DatosFinJuego? construirFinJuego() {
-    if (!(_partida?.completa == true)) return null;
-    final nivel = _partida!.nivel;
+    final p = _partida;
+    if (p == null || !p.completa) return null;
+    final nivel = p.nivel;
     return DatosFinJuego(
       actividad: widget.actividad.titulo,
       nivel: nivel.nombre,
@@ -316,17 +232,14 @@ class _OscurasPageState extends State<OscurasPage>
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),
-      onCambiarNivel: () {
-        ocultarAcierto();
-        setState(() => _partida = null);
-      },
+      onCambiarNivel: _cambiarNivel,
       onVolver: () => Navigator.of(context).pop(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final partida = _partida;
+    final p = _partida;
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
@@ -348,17 +261,14 @@ class _OscurasPageState extends State<OscurasPage>
           top: false,
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${partida?.nivel.id ?? 'selector'}-$_vuelta'),
+              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
               padding: const EdgeInsets.all(16),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 640),
-                  child: partida == null
+                  child: p == null
                       ? _selector()
-                      : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 640),
-                        ),
+                      : _juego(p, math.min(constraints.maxWidth - 32, 640)),
                 ),
               ),
             ),
@@ -368,15 +278,13 @@ class _OscurasPageState extends State<OscurasPage>
     );
   }
 
-  // --- Selector de nivel ---
+  // --- Selector ---
 
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
-    final niveles = _oscuras.niveles;
+    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
+    final colores = context.coloresNaturales;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -388,744 +296,723 @@ class _OscurasPageState extends State<OscurasPage>
             gesto: 'hola',
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < niveles.length; i++) ...[
-            _tarjetaNivel(
-              niveles[i],
-              estrellas: i + 1,
-              hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
-              progreso: progreso,
-              fichasCatalogo: fichasCatalogo,
-            ),
-            const SizedBox(height: EstilosJuego.separacion + 4),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _tarjetaNivel(
-    NivelOscuras nivel, {
-    required int estrellas,
-    required bool hecho,
-    required Progreso progreso,
-    required Map<String, String> fichasCatalogo,
-  }) {
-    final colores = context.coloresNaturales;
-    final escenario = _escenarioDe(nivel, null);
-    return TarjetaJuego(
-      claveAccion: Key('nivel-${nivel.id}'),
-      borde: colores.borde(
-        hecho ? EstilosJuego.acierto : const Color(0xFF4ADE80),
-      ),
-      sombra: colores.sombra(
-        hecho ? const Color(0xFF239E56) : const Color(0xFF15803D),
-      ),
-      radio: 20,
-      onTap: () => _empezar(nivel),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Texto(
-                    nivel.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                for (var s = 0; s < estrellas; s++)
-                  Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: colores.contenido(
-                      hecho ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-                    ),
-                  ),
-              ],
-            ),
-            Texto(
-              'Pensado para ${nivel.curso}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            EtiquetaRecomendado(nivelId: nivel.id),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                ExcludeSemantics(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      width: 72,
-                      height: 72 * aspectoEscenaOscuras,
-                      child: CustomPaint(
-                        painter: PintorOscuras(
-                          escenario: escenario,
-                          montaje: escenario == 'caja'
-                              ? 'caja-derecha'
-                              : 'ventana',
-                          crecimiento: escenario == 'caja' ? 'derecha' : 'sana',
-                          t: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: Texto(nivel.resumen)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final fichaId in Progreso.fichasDeNivel(
+          for (final (i, nivel) in _oscuras.niveles.indexed) ...[
+            Builder(
+              builder: (context) {
+                final hecho = progreso.nivelJuegoHecho(
+                  widget.actividad,
+                  nivel.id,
+                );
+                final cromos = Progreso.fichasDeNivel(
                   widget.actividad.id,
                   nivel.id,
-                ))
-                  _chipCromo(
-                    fichasCatalogo[fichaId] ?? fichaId,
-                    progreso.fichaDesbloqueada(fichaId),
+                );
+                return TarjetaJuego(
+                  claveAccion: Key('nivel-${nivel.id}'),
+                  borde: colores.borde(
+                    hecho ? EstilosJuego.acierto : const Color(0xFFF59E0B),
                   ),
-              ],
+                  sombra: colores.sombra(
+                    hecho ? const Color(0xFF239E56) : const Color(0xFFB45309),
+                  ),
+                  radio: 20,
+                  onTap: () => _empezar(nivel),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Texto(
+                                nivel.nombre,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                            for (var s = 0; s <= i; s++)
+                              Icon(
+                                Icons.star_rounded,
+                                size: 18,
+                                color: colores.contenido(
+                                  hecho
+                                      ? const Color(0xFFF59E0B)
+                                      : const Color(0xFFCBD5E1),
+                                ),
+                              ),
+                          ],
+                        ),
+                        Texto(
+                          'Pensado para ${nivel.curso}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        EtiquetaRecomendado(nivelId: nivel.id),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            if (cromos.isNotEmpty)
+                              ExcludeSemantics(
+                                child: MiniaturaOscuras(
+                                  cromo: cromos.first,
+                                  alto: 54,
+                                ),
+                              ),
+                            const SizedBox(width: 10),
+                            Expanded(child: Texto(nivel.resumen)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        for (final fichaId in cromos)
+                          Texto(
+                            'Cromo: ${fichas[fichaId] ?? fichaId}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: colores.contenido(
+                                progreso.fichaDesbloqueada(fichaId)
+                                    ? const Color(0xFF92400E)
+                                    : const Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
+                        if (hecho) ...[
+                          const SizedBox(height: 6),
+                          Texto(
+                            '✓ Nivel superado',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: colores.contenido(const Color(0xFF15803D)),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
-            if (hecho) ...[
-              const SizedBox(height: 6),
-              Texto(
-                '✓ Nivel superado',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: colores.contenido(const Color(0xFF15803D)),
-                ),
-              ),
-            ],
+            const SizedBox(height: 12),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipCromo(String titulo, bool desbloqueado) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(
-          desbloqueado ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: context.coloresNaturales.borde(
-            desbloqueado ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            desbloqueado
-                ? Icons.auto_stories_rounded
-                : Icons.lock_outline_rounded,
-            size: 13,
-            color: context.coloresNaturales.contenido(
-              desbloqueado ? const Color(0xFFB45309) : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Texto(
-              'Cromo: $titulo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: context.coloresNaturales.contenido(
-                  desbloqueado
-                      ? const Color(0xFF92400E)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
   }
 
-  /// cuarto o caja, según dónde esté la maceta o, si aún no hay sitio, según
-  /// las opciones del nivel.
-  String _escenarioDe(NivelOscuras nivel, String? montaje) {
-    if (montaje != null) return montaje.startsWith('caja') ? 'caja' : 'cuarto';
-    return nivel.opciones.any((o) => o.id.startsWith('caja'))
-        ? 'caja'
-        : 'cuarto';
-  }
+  // --- Partida ---
 
-  // --- El experimento ---
-
-  Widget _juego(PartidaOscuras partida, double ancho) {
-    final nivel = partida.nivel;
-    final reto = partida.retoActual;
+  Widget _juego(PartidaOscuras p, double ancho) {
+    final nivel = p.nivel;
+    final reto = p.reto;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
-          claveCambiar: const Key('oscuras-cambiar-nivel'),
-          onCambiarNivel: _guardando
-              ? null
-              : () {
-                  ocultarAcierto();
-                  setState(() => _partida = null);
-                },
+          claveCambiar: const Key('luz-cambiar-nivel'),
+          onCambiarNivel: _guardando ? null : _cambiarNivel,
         ),
         const SizedBox(height: 8),
         ProgresoPaso(
           child: LinearProgressIndicator(
-            key: const Key('oscuras-progreso'),
-            value: partida.progreso,
+            key: const Key('luz-progreso'),
+            value: p.progreso,
             minHeight: 10,
             borderRadius: BorderRadius.circular(10),
-            semanticsLabel: context.traducir('Progreso del experimento'),
-            semanticsValue: '${(partida.progreso * 100).round()} %',
+            semanticsLabel: context.traducir('Pasos del experimento'),
+            semanticsValue: '${(p.progreso * 100).round()} %',
           ),
         ),
-        const SizedBox(height: 10),
-        Texto(
-          'Retos: ${partida.retosHechos} de ${nivel.retos.length}',
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 10),
-        if (reto != null) ...[
-          _pregunta(reto),
-          const SizedBox(height: 12),
-          if (reto.tipo == 'fabricar')
-            _fabrica(partida, reto, math.min(ancho, 420))
-          else ...[
-            Center(child: _escena(partida, reto, math.min(ancho, 420))),
-            const SizedBox(height: 12),
-            _opciones(partida, reto),
-          ],
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            key: const Key('oscuras-probar'),
-            style: EstilosJuego.accion,
-            onPressed: _quieta ? null : _probar,
-            icon: Icon(
-              reto.tipo == 'fabricar'
-                  ? Icons.precision_manufacturing_rounded
-                  : Icons.wb_twilight_rounded,
-              size: 20,
-            ),
-            label: Texto(
-              reto.tipo == 'fabricar' ? 'Fabricar' : 'Pasan los días',
-            ),
-          ),
-        ],
         const SizedBox(height: 12),
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
             quien: widget.actividad.quien,
-            frase: _aviso ?? partida.resultado?.frase ?? nivel.intro,
-            gesto: _aviso != null
-                ? 'pensando'
-                : partida.resultado?.gesto ?? 'hola',
+            frase: p.resultado?.frase ?? reto.pregunta,
+            gesto: p.resultado?.gesto ?? 'pensando',
           ),
         ),
-        if (partida.completa) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const Key('curiosidad-oscuras'),
-            style: EstilosJuego.accion,
-            onPressed: () => _mostrarCuriosidad(nivel),
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Texto('Ver curiosidad'),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _pregunta(RetoOscuras reto) {
-    final colores = context.coloresNaturales;
-    return Container(
-      key: const Key('oscuras-pregunta'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colores.superficie(const Color(0xFFFEF9C3)),
-        borderRadius: BorderRadius.circular(EstilosJuego.radio),
-        border: Border.all(
-          color: colores.borde(const Color(0xFFFACC15)),
-          width: 2,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.science_rounded,
-            color: colores.contenido(const Color(0xFFB45309)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Texto(
-              reto.pregunta,
-              style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _descripcion(String? crecimiento) => switch (crecimiento) {
-    'sana' => 'La planta ha salido verde y fuerte.',
-    'palida' => 'La planta ha salido pálida y larguirucha.',
-    'izquierda' => 'La planta se ha doblado hacia la izquierda.',
-    'derecha' => 'La planta se ha doblado hacia la derecha.',
-    _ => 'Todavía no han pasado los días.',
-  };
-
-  Widget _escena(PartidaOscuras partida, RetoOscuras reto, double ancho) {
-    final nivel = partida.nivel;
-    final montaje = partida.montajeVisible;
-    final escenario = _escenarioDe(nivel, montaje);
-    final crecimiento = partida.crecimiento;
-    final totalDias = nivel.id == 'dificil' ? 10 : 7;
-    final sinMovimiento = MediaQuery.disableAnimationsOf(context);
-    final alto = ancho * aspectoEscenaOscuras;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: context
-          .traducir('Maceta con una judía. {0}')
-          .replaceFirst('{0}', context.traducir(_descripcion(crecimiento))),
-      child: Container(
-        key: const Key('oscuras-escena'),
-        width: ancho,
-        height: alto,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: context.coloresNaturales.borde(
-              partida.resuelto ? EstilosJuego.acierto : const Color(0xFFE2DEC9),
-            ),
-            width: 3,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: TweenAnimationBuilder<double>(
-          key: ValueKey('dias-${partida.dias}-${crecimiento ?? 'nada'}'),
-          tween: Tween(
-            begin: crecimiento == null || sinMovimiento ? 1 : 0,
-            end: 1,
-          ),
-          duration: crecimiento == null || sinMovimiento
-              ? Duration.zero
-              : const Duration(milliseconds: 1600),
-          curve: Curves.easeOutCubic,
-          builder: (context, t, _) => Stack(
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: PintorOscuras(
-                    escenario: escenario,
-                    montaje: montaje,
-                    crecimiento: crecimiento,
-                    t: t,
-                    meta: reto.meta,
-                  ),
-                ),
-              ),
-              if (crecimiento != null)
-                Positioned(
-                  right: 10,
-                  top: 10,
-                  child: ExcludeSemantics(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: .6),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        context
-                            .traducir('Día {0}')
-                            .replaceFirst(
-                              '{0}',
-                              '${math.max(1, (t * totalDias).round())}',
-                            ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Las opciones del nivel, siempre en el mismo orden.
-  Widget _opciones(PartidaOscuras partida, RetoOscuras reto) {
-    final colores = context.coloresNaturales;
-    final opciones = partida.nivel.opciones;
-    final probada = partida.probado != null ? partida.elegida : null;
-    final fallo = partida.resultado?.acierto == false;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Texto(
-          reto.tipo == 'predecir'
-              ? 'Qué crees que pasará'
-              : 'Dónde pones la maceta',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
-            letterSpacing: .6,
-            color: colores.contenido(const Color(0xFFB45309)),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            for (var i = 0; i < opciones.length; i++) ...[
-              Expanded(
-                child: _opcion(
-                  opciones[i],
-                  reto,
-                  elegida: partida.elegida == opciones[i].id,
-                  fallada: fallo && probada == opciones[i].id,
-                  acertada: partida.resuelto && probada == opciones[i].id,
-                ),
-              ),
-              if (i < opciones.length - 1) const SizedBox(width: 8),
-            ],
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _opcion(
-    OpcionOscuras opcion,
-    RetoOscuras reto, {
-    required bool elegida,
-    required bool fallada,
-    required bool acertada,
-  }) {
-    final colores = context.coloresNaturales;
-    final nombre = context.traducir(opcion.nombre);
-    final borde = acertada
-        ? EstilosJuego.acierto
-        : fallada
-        ? EstilosJuego.fallo
-        : elegida
-        ? const Color(0xFFF59E0B)
-        : const Color(0xFFE2DEC9);
-    return Semantics(
-      button: true,
-      selected: elegida,
-      label: elegida
-          ? context.traducir('Elegido: {0}').replaceFirst('{0}', nombre)
-          : nombre,
-      excludeSemantics: true,
-      onTap: _quieta ? null : () => _elegir(opcion.id),
-      child: GestureDetector(
-        key: Key('opcion-${opcion.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _elegir(opcion.id),
-        child: AnimatedContainer(
-          duration: duracionSeleccionPaso(context),
-          constraints: const BoxConstraints(minHeight: 96),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          decoration: BoxDecoration(
-            color: colores.superficie(
-              elegida ? const Color(0xFFFEF9C3) : Colors.white,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: colores.borde(borde),
-              width: elegida || fallada || acertada ? 3 : 2,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (reto.tipo == 'predecir')
-                SizedBox.square(
-                  dimension: 44,
-                  child: CustomPaint(painter: PintorPrediccion(opcion.id)),
-                )
-              else
-                Icon(
-                  iconoOpcionOscuras(opcion.id),
-                  size: 32,
-                  color: colores.contenido(
-                    opcion.id == 'armario'
-                        ? const Color(0xFF5B3A1E)
-                        : const Color(0xFFCA8A04),
-                  ),
-                ),
-              const SizedBox(height: 6),
-              Texto(
-                opcion.nombre,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                  height: 1.15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // --- La hoja fábrica ---
-
-  Widget _fabrica(PartidaOscuras partida, RetoOscuras reto, double ancho) {
-    final colores = context.coloresNaturales;
-    final metidos = [
-      for (final i in reto.ingredientes)
-        if (partida.metidos.contains(i.id)) i,
-    ];
-    final alto = ancho * .6;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Semantics(
-            container: true,
-            liveRegion: true,
-            label: partida.fabricado
-                ? '${context.traducir('Sale de la hoja')}: ${context.traducir('Azúcar y oxígeno')}'
-                : context
-                      .traducir('Dentro de la hoja: {0}')
-                      .replaceFirst(
-                        '{0}',
-                        metidos
-                            .map((i) => context.traducir(i.nombre))
-                            .join(', '),
-                      ),
-            child: SizedBox(
-              key: const Key('oscuras-hoja'),
-              width: ancho,
-              height: alto,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: PintorHojaFabrica(encendida: partida.fabricado),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: ancho * .14),
-                        child: partida.fabricado
-                            ? _salidaHoja()
-                            : Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: [
-                                  for (final i in metidos) _fichaHoja(i),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Texto(
-          'Qué entra en la hoja',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
-            letterSpacing: .6,
-            color: colores.contenido(const Color(0xFFB45309)),
-          ),
-        ),
-        const SizedBox(height: 6),
-        LayoutBuilder(
-          builder: (context, restricciones) {
-            const columnas = 3;
-            const separacion = 8.0;
-            final lado =
-                (restricciones.maxWidth - separacion * (columnas - 1)) /
-                columnas;
-            return Wrap(
-              spacing: separacion,
-              runSpacing: separacion,
-              children: [
-                for (final i in reto.ingredientes)
-                  SizedBox(
-                    width: lado,
-                    child: _ingrediente(
-                      i,
-                      metido: partida.metidos.contains(i.id),
-                    ),
-                  ),
-              ],
-            );
+        const SizedBox(height: 12),
+        KeyedSubtree(
+          key: ValueKey('reto-${reto.id}'),
+          child: switch (reto.tipo) {
+            'colocar' => _colocar(p),
+            'medir' => _medir(p),
+            'color' => _color(p),
+            'camino' => _camino(p, ancho),
+            'elodea' => _elodea(p),
+            'fabricar' || 'productos' => _hoja(p),
+            _ => _pregunta(p),
           },
         ),
       ],
     );
   }
 
-  Widget _fichaHoja(IngredienteOscuras ingrediente) => ExcludeSemantics(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .92),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _iconoIngrediente(ingrediente.id),
-            size: 16,
-            color: _colorIngrediente(ingrediente.id),
-          ),
-          const SizedBox(width: 4),
-          Texto(
-            ingrediente.nombre,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF14532D),
-            ),
-          ),
-        ],
-      ),
+  Widget _escena(CustomPainter pintor, {double aspecto = .75}) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: AspectRatio(
+      aspectRatio: 1 / aspecto,
+      child: CustomPaint(painter: pintor),
     ),
   );
 
-  Widget _salidaHoja() => ExcludeSemantics(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .94),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Texto(
-            'Sale de la hoja',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF15803D),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                _iconoIngrediente('azucar'),
-                color: _colorIngrediente('azucar'),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                _iconoIngrediente('oxigeno'),
-                color: _colorIngrediente('oxigeno'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          const Texto(
-            'Azúcar y oxígeno',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF14532D),
-            ),
-          ),
-        ],
-      ),
+  Widget _boton({
+    required Key clave,
+    required String texto,
+    required IconData icono,
+    required VoidCallback? onPressed,
+  }) => Center(
+    child: FilledButton.icon(
+      key: clave,
+      onPressed: onPressed,
+      icon: Icon(icono),
+      label: Texto(texto),
     ),
   );
 
-  Widget _ingrediente(IngredienteOscuras ingrediente, {required bool metido}) {
-    final colores = context.coloresNaturales;
-    final nombre = context.traducir(ingrediente.nombre);
-    return Semantics(
-      button: true,
-      toggled: metido,
-      label: nombre,
-      excludeSemantics: true,
-      onTap: _quieta ? null : () => _alternar(ingrediente.id),
-      child: GestureDetector(
-        key: Key('ingrediente-${ingrediente.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _alternar(ingrediente.id),
-        child: AnimatedContainer(
-          duration: duracionSeleccionPaso(context),
-          constraints: const BoxConstraints(minHeight: 84),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: colores.superficie(
-              metido ? const Color(0xFFECFDF3) : Colors.white,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: colores.borde(
-                metido ? EstilosJuego.acierto : const Color(0xFFE2DEC9),
-              ),
-              width: metido ? 3 : 2,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+  // Fácil.
+
+  Widget _colocar(PartidaOscuras p) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ExcludeSemantics(
+        child: _escena(PintorCuarto(sitios: p.sitios, seleccionada: _elegida)),
+      ),
+      const SizedBox(height: 12),
+      for (final m in macetasLuz)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Icon(
-                metido
-                    ? Icons.check_circle_rounded
-                    : _iconoIngrediente(ingrediente.id),
-                size: 28,
-                color: colores.contenido(
-                  metido
-                      ? EstilosJuego.acierto
-                      : _colorIngrediente(ingrediente.id),
-                ),
-              ),
-              const SizedBox(height: 4),
               Texto(
-                ingrediente.nombre,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12.5,
-                  height: 1.1,
-                ),
+                'Maceta ${m.toUpperCase()}',
+                style: const TextStyle(fontWeight: FontWeight.w900),
               ),
+              for (final sitio in sitiosLuz)
+                ChoiceChip(
+                  key: Key('maceta-$m-$sitio'),
+                  avatar: Icon(
+                    sitio == 'ventana'
+                        ? Icons.wb_sunny_rounded
+                        : Icons.door_back_door_rounded,
+                    size: 18,
+                  ),
+                  label: Texto(sitio == 'ventana' ? 'Ventana' : 'Armario'),
+                  selected: p.sitios[m] == sitio,
+                  onSelected: (_) => _cambiar(() {
+                    _elegida = m;
+                    p.colocar(m, sitio);
+                  }),
+                ),
             ],
           ),
         ),
+      const SizedBox(height: 4),
+      _boton(
+        clave: const Key('luz-empezar'),
+        texto: 'Empezar',
+        icono: Icons.science_rounded,
+        onPressed: p.colocadas
+            ? () => _evaluar((p) => p.empezarExperimento())
+            : null,
       ),
+    ],
+  );
+
+  /// Las dos plantas ordenadas: primero la de la ventana.
+  List<(String, String, double, double)> _plantas(
+    PartidaOscuras p, {
+    double? avance,
+  }) {
+    final medir = p.nivel.retos.firstWhere((r) => r.tipo == 'medir');
+    final t = avance ?? (p.reto.tipo == 'medir' ? p.dia / medir.dias : 1.0);
+    return [
+      for (final sitio in sitiosLuz)
+        (
+          p.macetaEn(sitio).toUpperCase(),
+          sitio,
+          p.alturaDe(p.macetaEn(sitio)),
+          sitio == 'armario' ? math.min(1.0, t * 1.4) : 0.0,
+        ),
+    ];
+  }
+
+  Widget _banco(PartidaOscuras p) =>
+      ExcludeSemantics(child: _escena(PintorBanco(plantas: _plantas(p))));
+
+  Widget _medir(PartidaOscuras p) {
+    final reto = p.reto;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _banco(p),
+        const SizedBox(height: 8),
+        Texto(
+          'Día ${p.dia} de ${reto.dias}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                key: const Key('dias-slider'),
+                value: p.dia.toDouble(),
+                max: reto.dias.toDouble(),
+                divisions: reto.dias,
+                label: '${p.dia}',
+                semanticFormatterCallback: (v) =>
+                    context.traducir('Día ${v.round()} de ${reto.dias}'),
+                onChanged: p.hecho
+                    ? null
+                    : (v) =>
+                          _cambiar(() => p.pasarDias(v.round()), sonido: false),
+              ),
+            ),
+            IconButton.filledTonal(
+              key: const Key('dia-mas'),
+              tooltip: context.traducir('Un día más'),
+              onPressed: p.dia < reto.dias
+                  ? () => _cambiar(() => p.pasarDias(p.dia + 1))
+                  : null,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            for (final sitio in sitiosLuz)
+              OutlinedButton.icon(
+                key: Key('alta-${p.macetaEn(sitio)}'),
+                onPressed: p.diasCumplidos
+                    ? () => _evaluar((p) => p.elegirAlta(p.macetaEn(sitio)))
+                    : null,
+                icon: const Icon(Icons.straighten_rounded),
+                label: Texto('Maceta ${p.macetaEn(sitio).toUpperCase()}'),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _color(PartidaOscuras p) {
+    final reto = p.reto;
+    final colores = context.coloresNaturales;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _banco(p),
+        const SizedBox(height: 12),
+        for (final sitio in sitiosLuz)
+          Builder(
+            builder: (context) {
+              final m = p.macetaEn(sitio);
+              final bien = p.colores[m];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Texto(
+                      'Maceta ${m.toUpperCase()}',
+                      style: const TextStyle(fontWeight: FontWeight.w900),
+                    ),
+                    for (final c in reto.colores)
+                      Semantics(
+                        button: true,
+                        selected: bien == c.id,
+                        label: context.traducir(c.nombre),
+                        child: InkWell(
+                          key: Key('color-$m-${c.id}'),
+                          borderRadius: BorderRadius.circular(24),
+                          onTap: () => _evaluar((p) => p.elegirColor(m, c.id)),
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Color(c.color),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: bien == c.id
+                                    ? EstilosJuego.acierto
+                                    : colores.borde(const Color(0xFFCBD5E1)),
+                                width: bien == c.id ? 4 : 2,
+                              ),
+                            ),
+                            child: bien == c.id
+                                ? const Icon(
+                                    Icons.check_rounded,
+                                    color: Colors.white,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  // Preguntas.
+
+  Widget _dibujoPregunta(PartidaOscuras p) {
+    final escena = p.reto.escena;
+    switch (escena) {
+      case 'macetas':
+        return _banco(p);
+      case 'caja' || 'caja-cerrada':
+        final caja = p.nivel.retos
+            .where((r) => r.caja != null)
+            .lastOrNull
+            ?.caja;
+        if (caja == null) return const SizedBox.shrink();
+        final cerrada = escena == 'caja-cerrada';
+        return ExcludeSemantics(
+          child: SizedBox(
+            height: 220,
+            child: CustomPaint(
+              painter: PintorCaja(
+                caja: _dibujoDe(caja),
+                camino: cerrada ? const [] : caminoDelTallo(caja).camino,
+                t: cerrada ? (p.hecho ? 1 : 0) : 1,
+                cerrada: cerrada,
+              ),
+            ),
+          ),
+        );
+      case 'elodea' || 'elodea-apagada':
+        return ExcludeSemantics(
+          child: _escena(
+            PintorElodea(
+              distancia: 20,
+              encendida: escena == 'elodea',
+              fase: .4,
+              cuantas: escena == 'elodea' ? 8 : 0,
+            ),
+            aspecto: .6,
+          ),
+        );
+      default:
+        return ExcludeSemantics(
+          child: _escena(const PintorHojaFabrica(encendida: true), aspecto: .6),
+        );
+    }
+  }
+
+  Widget _opciones(PartidaOscuras p, {bool activas = true}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final o in _barajadas(p.reto))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: TarjetaJuego(
+            claveAccion: Key('opcion-${o.id}'),
+            borde: const Color(0xFFD6CFC0),
+            onTap: activas ? () => _evaluar((p) => p.responder(o.id)) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Texto(
+                o.nombre,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: activas ? null : const Color(0xFF94A3B8),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _pregunta(PartidaOscuras p) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [_dibujoPregunta(p), const SizedBox(height: 12), _opciones(p)],
+  );
+
+  // Medio.
+
+  Widget _camino(PartidaOscuras p, double ancho) {
+    final caja = p.reto.caja!;
+    final dibujo = _dibujoDe(caja);
+    final rapido = MediaQuery.disableAnimationsOf(context);
+    final alto = math.min(ancho * 1.05, 380.0);
+    final camino = p.tallo ? caminoDelTallo(caja).camino : const <(int, int)>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: alto,
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final tamano = Size(c.maxWidth, alto);
+              final g = GeometriaCaja(caja.columnas, caja.filas, tamano);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey('tallo-$_crecidas'),
+                      tween: Tween(begin: p.tallo && !rapido ? 0 : 1, end: 1),
+                      duration: Duration(milliseconds: rapido ? 0 : 1100),
+                      curve: Curves.easeInOut,
+                      builder: (context, t, _) => CustomPaint(
+                        painter: PintorCaja(
+                          caja: dibujo,
+                          elegidos: p.huecos,
+                          camino: camino,
+                          t: t,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final tabique in caja.tabiques)
+                    for (final col in tabique.huecos)
+                      Positioned.fromRect(
+                        rect: g.hueco(tabique.fila, col).inflate(6),
+                        child: Semantics(
+                          button: true,
+                          selected: p.huecos[tabique.fila] == col,
+                          label: context.traducir(
+                            'Hueco ${col + 1} del tabique ${tabique.fila + 1}',
+                          ),
+                          child: GestureDetector(
+                            key: Key('hueco-${tabique.fila}-$col'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _cambiar(
+                              () => p.elegirHueco(tabique.fila, col),
+                            ),
+                          ),
+                        ),
+                      ),
+                ],
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        _boton(
+          clave: const Key('luz-probar'),
+          texto: 'Pasan los días',
+          icono: Icons.wb_sunny_rounded,
+          onPressed: p.huecosElegidos && !p.tallo
+              ? () {
+                  _crecidas++;
+                  _evaluar((p) => p.probarCamino());
+                }
+              : null,
+        ),
+      ],
+    );
+  }
+
+  // Difícil.
+
+  Widget _elodea(PartidaOscuras p) {
+    final reto = p.reto;
+    final rapido = MediaQuery.disableAnimationsOf(context);
+    final distancias = reto.burbujas.keys.toList()..sort();
+    final ultima = p.medidas[p.distancia];
+    final colores = context.coloresNaturales;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey('burbujas-$_crecidas'),
+            tween: Tween(begin: 0, end: _crecidas == 0 ? 0 : 1),
+            duration: Duration(milliseconds: rapido ? 0 : 2200),
+            builder: (context, v, _) => _escena(
+              PintorElodea(
+                distancia: p.distancia,
+                fase: v * 3 % 1,
+                cuantas: v > 0 && v < 1 || rapido
+                    ? ((reto.burbujas[p.distancia] ?? 0) / 3).round()
+                    : 0,
+              ),
+              aspecto: .6,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final d in distancias)
+              ChoiceChip(
+                key: Key('lampara-$d'),
+                avatar: const Icon(Icons.lightbulb_rounded, size: 16),
+                label: Text('$d cm'),
+                selected: p.distancia == d,
+                onSelected: (_) => _cambiar(() => p.moverLampara(d)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _boton(
+          clave: const Key('contar'),
+          texto: 'Contar burbujas un minuto',
+          icono: Icons.timer_rounded,
+          onPressed: p.hecho
+              ? null
+              : () => _cambiar(() {
+                  p.contar();
+                  _crecidas++;
+                }),
+        ),
+        if (ultima != null) ...[
+          const SizedBox(height: 6),
+          Texto(
+            'A ${p.distancia} cm: $ultima burbujas en un minuto',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
+        ],
+        const SizedBox(height: 10),
+        _graficaBurbujas(distancias, p.medidas, colores),
+        const SizedBox(height: 12),
+        if (!p.medidasSuficientes)
+          Texto(
+            'Faltan ${reto.medidasMinimas - p.medidas.length} medidas',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        _opciones(p, activas: p.medidasSuficientes),
+      ],
+    );
+  }
+
+  Widget _graficaBurbujas(
+    List<int> distancias,
+    Map<int, int> medidas,
+    ColoresNaturales colores,
+  ) {
+    const alto = 110.0;
+    final maximo = 40;
+    return Semantics(
+      label: [
+        for (final d in distancias)
+          if (medidas[d] != null) '$d cm: ${medidas[d]}',
+      ].join(', '),
+      child: ExcludeSemantics(
+        child: Column(
+          children: [
+            Texto(
+              'Burbujas en un minuto',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              height: alto + 48,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final d in distancias)
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (medidas[d] != null)
+                            Text(
+                              '${medidas[d]}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 6),
+                            height: alto * (medidas[d] ?? 0) / maximo,
+                            decoration: BoxDecoration(
+                              color: colores.contenido(const Color(0xFF0EA5E9)),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(6),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            height: 2,
+                            color: colores.borde(const Color(0xFF94A3B8)),
+                          ),
+                          const SizedBox(height: 2),
+                          Text('$d cm', style: const TextStyle(fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _hoja(PartidaOscuras p) {
+    final reto = p.reto;
+    final fabricar = reto.tipo == 'fabricar';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: _escena(
+            PintorHojaFabrica(encendida: !fabricar || p.fabricado),
+            aspecto: .6,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Texto(
+          fabricar ? 'Entra en la hoja' : 'Sale de la hoja',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final i in reto.ingredientes)
+              FilterChip(
+                key: Key('${fabricar ? 'ingrediente' : 'producto'}-${i.id}'),
+                avatar: Icon(
+                  _iconoIngrediente(i.id),
+                  size: 18,
+                  color: _colorIngrediente(i.id),
+                ),
+                label: Texto(i.nombre),
+                selected: p.metidos.contains(i.id),
+                onSelected: (_) => _cambiar(() => p.alternar(i.id)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _boton(
+          clave: Key(fabricar ? 'fabricar' : 'comprobar-productos'),
+          texto: fabricar ? 'Fabricar' : 'Comprobar',
+          icono: fabricar ? Icons.factory_rounded : Icons.check_rounded,
+          onPressed: p.metidos.isEmpty
+              ? null
+              : () => _evaluar((p) => p.probarHoja()),
+        ),
+      ],
     );
   }
 }

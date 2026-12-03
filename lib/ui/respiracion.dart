@@ -501,7 +501,7 @@ class _RespiracionPageState extends State<RespiracionPage>
                 ),
               ),
               Texto(
-                'Mira por dónde le entra el oxígeno.',
+                'Obsérvalo de cerca.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

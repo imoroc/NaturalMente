@@ -3,15 +3,18 @@
 //
 // Cada nivel es una serie de retos de un experimento:
 //
-// - `colocar`: dos macetas iguales; hay que ponerlas para comparar con luz y
-//   sin luz.
-// - `medir`: pasan los días y se mide con una regla cuál ha crecido más.
+// - `hipotesis`: qué cree el niño que pasará. No se evalúa: se guarda para
+//   compararlo con lo que pase.
+// - `colocar`: dos macetas iguales; hay que ponerlas y regarlas para que lo
+//   único distinto sea la luz.
+// - `medir`: pasan los días y se mide cada planta con una regla.
 // - `color`: comparar el color de cada planta con una carta de colores.
-// - `camino`: una caja con tabiques; predecir por qué hueco pasará el tallo.
+// - `camino`: una caja con tabiques; predecir (dibujando o tocando huecos)
+//   por dónde pasará el tallo.
 // - `elodea`: acercar y alejar una lámpara de una planta de agua, contar las
-//   burbujas y sacar una conclusión.
-// - `fabricar`: meter en la hoja lo que necesita para fabricar su alimento.
-// - `productos`: elegir lo que sale de la hoja.
+//   burbujas tocándolas y sacar una conclusión.
+// - `fotosintesis`: llevar cada cosa al sitio por el que entra en la hoja o
+//   sale de ella.
 // - `pregunta`: una pregunta sobre lo que se ha visto, con un dibujo.
 
 /// Los sitios del cuarto de Fácil.
@@ -21,7 +24,12 @@ const sitiosLuz = ['ventana', 'armario'];
 const macetasLuz = ['a', 'b'];
 
 class OpcionLuz {
-  const OpcionLuz({required this.id, required this.nombre, this.frase = ''});
+  const OpcionLuz({
+    required this.id,
+    required this.nombre,
+    this.frase = '',
+    this.dibujo,
+  });
 
   final String id;
   final String nombre;
@@ -29,10 +37,45 @@ class OpcionLuz {
   /// Lo que dice Natu si se elige y no es la respuesta.
   final String frase;
 
+  /// Dibujo de la opción, si lo tiene (por ejemplo, hacia dónde se dobla).
+  final String? dibujo;
+
   factory OpcionLuz.desdeMapa(Map<String, dynamic> m) => OpcionLuz(
     id: m['id'] as String,
     nombre: m['nombre'] as String? ?? '',
     frase: m['frase'] as String? ?? '',
+    dibujo: m['dibujo'] as String?,
+  );
+}
+
+/// Un sitio de la fábrica de la hoja: por dónde entra o sale algo.
+class RanuraLuz {
+  const RanuraLuz({
+    required this.id,
+    required this.nombre,
+    required this.lado,
+    required this.respuesta,
+    required this.mal,
+  });
+
+  final String id;
+  final String nombre;
+
+  /// `entra` o `sale`.
+  final String lado;
+
+  /// El ingrediente que va aquí.
+  final String respuesta;
+
+  /// Lo que dice Natu si se pone aquí otra cosa.
+  final String mal;
+
+  factory RanuraLuz.desdeMapa(Map<String, dynamic> m) => RanuraLuz(
+    id: m['id'] as String,
+    nombre: m['nombre'] as String? ?? '',
+    lado: m['lado'] as String? ?? 'entra',
+    respuesta: m['respuesta'] as String,
+    mal: m['mal'] as String? ?? '',
   );
 }
 
@@ -109,7 +152,7 @@ class CajaLuz {
   );
 }
 
-/// Algo que se puede meter en la hoja o que puede salir de ella.
+/// Algo que se puede llevar a la fábrica de la hoja.
 class IngredienteLuz {
   const IngredienteLuz({
     required this.id,
@@ -121,10 +164,10 @@ class IngredienteLuz {
   final String id;
   final String nombre;
 
-  /// En `fabricar`, si la hoja lo necesita; en `productos`, si sale de ella.
+  /// Si entra o sale de la hoja (si no, sobra).
   final bool entra;
 
-  /// Lo que dice Natu si se equivoca con él.
+  /// Lo que dice Natu si se pone donde no va y sobra.
   final String aviso;
 
   factory IngredienteLuz.desdeMapa(Map<String, dynamic> m) => IngredienteLuz(
@@ -153,8 +196,11 @@ class RetoOscuras {
     this.respuestasColor = const {},
     this.caja,
     this.burbujas = const {},
+    this.medibles = const [],
     this.medidasMinimas = 3,
+    this.distancia = 0,
     this.ingredientes = const [],
+    this.ranuras = const [],
   });
 
   final String id;
@@ -180,7 +226,8 @@ class RetoOscuras {
   final String respuesta;
 
   /// En `colocar`: qué dice Natu si las dos van a la `ventana` o al
-  /// `armario`.
+  /// `armario`, si solo se riega una (`agua`) o ninguna (`seca`). En
+  /// `medir`: qué dice al acabar según lo que se predijo.
   final Map<String, String> frases;
 
   // medir
@@ -200,19 +247,26 @@ class RetoOscuras {
 
   // elodea: burbujas por minuto según la distancia de la lámpara (en cm).
   final Map<int, int> burbujas;
+
+  /// Las distancias a las que se puede poner la lámpara.
+  final List<int> medibles;
   final int medidasMinimas;
 
-  // fabricar y productos
+  /// En la pregunta de la gráfica, la distancia que se estima.
+  final int distancia;
+
+  // fotosintesis
   final List<IngredienteLuz> ingredientes;
+  final List<RanuraLuz> ranuras;
 
   static const tipos = {
+    'hipotesis',
     'colocar',
     'medir',
     'color',
     'camino',
     'elodea',
-    'fabricar',
-    'productos',
+    'fotosintesis',
     'pregunta',
   };
 
@@ -246,10 +300,16 @@ class RetoOscuras {
           in ((m['burbujas'] as Map?) ?? const {}).entries)
         int.parse(key as String): value as int,
     },
+    medibles: (m['medibles'] as List? ?? []).cast<int>(),
     medidasMinimas: m['medidasMinimas'] as int? ?? 3,
+    distancia: m['distancia'] as int? ?? 0,
     ingredientes: (m['ingredientes'] as List? ?? [])
         .cast<Map<String, dynamic>>()
         .map(IngredienteLuz.desdeMapa)
+        .toList(),
+    ranuras: (m['ranuras'] as List? ?? [])
+        .cast<Map<String, dynamic>>()
+        .map(RanuraLuz.desdeMapa)
         .toList(),
   );
 }
@@ -345,6 +405,25 @@ Map<int, int> huecosDelTallo(CajaLuz caja) {
   };
 }
 
+/// Los huecos que elige un camino dibujado con el dedo, casilla a casilla
+/// (fila, columna). Devuelve `null` si el camino atraviesa el cartón de un
+/// tabique.
+Map<int, int>? huecosDeTrazo(CajaLuz caja, List<(int, int)> celdas) {
+  final huecos = <int, int>{};
+  for (var i = 0; i + 1 < celdas.length; i++) {
+    final (f, c) = celdas[i];
+    final (f2, c2) = celdas[i + 1];
+    if (f2 == f) continue;
+    final abajo = f2 > f ? f : f2;
+    final tabique = caja.tabiques.where((t) => t.fila == abajo).firstOrNull;
+    if (tabique == null) continue;
+    final col = c2 == c ? c : null;
+    if (col == null || !tabique.huecos.contains(col)) return null;
+    huecos[abajo] = col;
+  }
+  return huecos;
+}
+
 class Oscuras {
   Oscuras({required this.niveles}) {
     _comprobar();
@@ -401,10 +480,27 @@ class Oscuras {
                   (o.id == r.respuesta || frase(o.frase)),
             );
         switch (r.tipo) {
+          case 'hipotesis':
+            exigir(
+              r.opciones.length >= 2 && r != nivel.retos.last,
+              'predicción de $donde',
+            );
+            final medir = nivel.retos.where((x) => x.tipo == 'medir');
+            exigir(
+              medir.isEmpty ||
+                  r.opciones.every(
+                    (o) => frase(medir.first.frases[o.id] ?? ''),
+                  ),
+              'lo que dice Natu de cada predicción en $donde',
+            );
           case 'colocar':
             exigir(
-              frase(r.frases['ventana'] ?? '') &&
-                  frase(r.frases['armario'] ?? ''),
+              const [
+                'ventana',
+                'armario',
+                'agua',
+                'seca',
+              ].every((k) => frase(r.frases[k] ?? '')),
               'frases de $donde',
             );
           case 'medir':
@@ -444,7 +540,8 @@ class Oscuras {
               for (final d in r.burbujas.keys.toList()..sort()) r.burbujas[d]!,
             ];
             exigir(
-              valores.length >= r.medidasMinimas &&
+              r.medibles.length >= r.medidasMinimas &&
+                  r.medibles.every(r.burbujas.containsKey) &&
                   r.medidasMinimas >= 2 &&
                   [
                     for (var i = 1; i < valores.length; i++)
@@ -453,18 +550,31 @@ class Oscuras {
                   opcionesBien(),
               'burbujas de $donde',
             );
-          case 'fabricar' || 'productos':
+          case 'fotosintesis':
+            final ids = r.ingredientes.map((i) => i.id).toSet();
+            final respuestas = r.ranuras.map((x) => x.respuesta).toList();
             exigir(
-              r.ingredientes.length >= 3 &&
-                  r.ingredientes.any((i) => i.entra) &&
-                  r.ingredientes.any((i) => !i.entra) &&
+              r.ranuras.length >= 3 &&
+                  respuestas.toSet().length == respuestas.length &&
+                  respuestas.every(ids.contains) &&
+                  r.ranuras.every((x) => x.nombre.isNotEmpty && frase(x.mal)) &&
+                  r.ingredientes.any((i) => !respuestas.contains(i.id)) &&
                   r.ingredientes.every(
                     (i) => i.nombre.isNotEmpty && frase(i.aviso),
                   ),
-              'ingredientes de $donde',
+              'fábrica de $donde',
             );
           case 'pregunta':
             exigir(opcionesBien() && r.escena.isNotEmpty, 'opciones de $donde');
+            if (r.escena == 'grafica') {
+              final elodea = nivel.retos.where((x) => x.tipo == 'elodea');
+              exigir(
+                elodea.isNotEmpty &&
+                    elodea.first.burbujas.containsKey(r.distancia) &&
+                    !elodea.first.medibles.contains(r.distancia),
+                'la gráfica de $donde estima una distancia no medida',
+              );
+            }
         }
       }
     }

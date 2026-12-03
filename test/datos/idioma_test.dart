@@ -104,6 +104,12 @@ void main() {
       'forma',
       'organo',
       'escena',
+      'hora',
+      'momento',
+      'medidor',
+      'despertar',
+      'desde',
+      'hasta',
     };
     void comprobar(Object? valor, [String campo = '']) {
       if (valor is Map) {

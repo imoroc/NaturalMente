@@ -214,12 +214,13 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 - **Mecánica**: Fácil, unir el órgano con su sentido. Medio, situaciones («huele a quemado», «el agua está fría») en las que hay que elegir qué sentido avisa. Difícil, por qué el aviso llega al cerebro y qué es un reflejo.
 - **Si no acierta**: «Con los ojos cerrados también sabrías que el agua está fría. ¿Qué parte de ti lo nota?».
 
-### ¿Me cuida o no?
+### Un día con Natu
 - **Prioridad**: MVP.
-- **Estado**: implementado (`habitos`, tipo `lugar`) con los tres niveles, cromos por nivel (Higiene, Descanso y movimiento, Cuidar los sentidos) y textos en español e inglés. Reutiliza la pantalla y las reglas de «Cada uno a su hogar»: no tiene modelo ni reglas propias. No cuenta para la medalla.
-- **Mecánica**: sale una tarjeta con un dibujo de una costumbre y se arrastra (o se toca) «Me cuida» o «No me cuida». Casi sin texto.
-- **Niveles**: Fácil, higiene, merienda y juego (1º, «Cuido mi cuerpo»). Medio, sueño, pantallas antes de dormir, una hora de actividad física, respirar hondo y cenas pesadas (4º, «El bienestar»). Difícil, auriculares a todo volumen, pantalla muy cerca, postura y dormir antes de un examen, con una pregunta extra de qué se cuida: oído, vista, aparato locomotor o sistema nervioso (6º, «Nos relacionamos»).
-- **Si no acierta**: Natu explica por qué esa costumbre cuida o no, y a la segunda añade la pista.
+- **Estado**: implementado en Dentro de mí (`habitos`, tipo `dia`; antes «¿Me cuida o no?», se conserva el id para no perder el progreso ni los cromos Higiene, Descanso y movimiento y Cuidar los sentidos). Modelo en `lib/modelo/dia_natu.dart`, reglas sin widgets en `lib/reglas/dia_natu.dart` (incluida la simulación de la semana), pantalla en `lib/ui/dia_natu.dart` y dibujos provisionales en `lib/ui/dibujos_dia_natu.dart`. Las opciones reutilizan los dibujos de hábitos. No cuenta para la medalla.
+- **Por qué cambió**: separar costumbres en «Me cuida» o «No me cuida» era una clasificación simple. Ahora se ve la consecuencia: lo que hace Natu en cada momento mueve sus medidores (energía, ánimo, descanso, higiene y cuerpo). Las comidas solo aparecen por el momento del día (desayunar o no, cenar ligero): qué alimentos son mejores es de «Un plato que cuida», y los microbios, de «Las defensas del cuerpo».
+- **Niveles**: Fácil (1º-2º), una línea del día de 7:30 a 20:30 con seis momentos y tres opciones creíbles en cada uno. Si no elige la mejor, los medidores enseñan qué pasaría y se vuelve a elegir. Por la noche, un repaso: qué de lo que ha hecho le dio más energía. Medio (3º-4º), repartir 3 horas de tarde en bloques (deberes, parque, merienda, pantallas, leer, ducha) y vivirla; después, la cena, el rato antes de dormir y la hora de acostarse en un reloj para dormir entre 9 y 12 horas. Difícil (5º-6º), tres gráficas de la semana con un día malo y un diario en el que buscar la causa (una serie hasta la una, salir sin desayunar y correr sin calentar, una tarde entera de consola); al final, ajustar la hora de acostarse, el movimiento y las pantallas para que la energía no baje de la línea ningún día.
+- **Semana**: el sueño que falta se acumula de un día para otro, moverse entre 60 y 120 minutos da energía y cada hora de pantalla por encima de una la quita. Es determinista y las pruebas comprueban que arreglar solo una o dos cosas no basta.
+- **Si no acierta**: Natu cuenta qué le pasa con esa elección (le ruge la tripa, bosteza en clase, le escuecen los ojos) sin decir qué hay que hacer, y a la segunda cambia de gesto.
 
 ### Las defensas del cuerpo
 - **Prioridad**: MVP.
@@ -238,10 +239,7 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 - **Estado**: implementado (`plato`, tipo `lugar`) en Dentro de mí, con el motor de «Cada uno a su hogar». Fácil separa seis alimentos de merienda en «Para cada día» o «De vez en cuando» y los va poniendo en «Mi merienda»; Medio llena «Mi plato» por partes (la mitad verduras y frutas, un cuarto proteínas, un cuarto cereales); Difícil lee cinco etiquetas inventadas (más de 15 g de azúcar, 1,5 g de sal o 20 g de grasa en 100 g) y compara cada producto con otro. Dibujos y bandeja en `lib/ui/dibujos_plato.dart`. Cromos por nivel: Una merienda que cuida, El plato equilibrado y Leer una etiqueta. No cuenta para la medalla.
 
 ### Un día sano
-- **Prioridad**: MVP.
-- **Mecánica**: ordenar el día de un personaje (dormir, desayunar, lavarse los dientes, jugar, comer) y elegir entre dos opciones en cada momento.
-- **Niveles**: Fácil, higiene y comida. Medio, también descanso y ejercicio. Difícil, hábitos que cuidan el cuerpo a largo plazo.
-- **Por qué**: cubre la higiene, el descanso y el movimiento de 1º y 4º con una sola mecánica.
+- **Estado**: incluido en «Un día con Natu».
 
 ### Arma el esqueleto
 - **Prioridad**: Extra.

@@ -131,6 +131,16 @@ Cromos propuestos para sustituir a los actuales (Fruta y verdura, Respirar hondo
 | `globulos-blancos` | Medio | Un glóbulo blanco tragándose un microbio junto a una costra pequeña. |
 | `vacunas` | Difícil | Una clase con niños en sus mesas y un escudo verde sobre varios de ellos. |
 
-## 9. Portadas de juegos recientes (4)
+## 9. Un día con Natu
+
+Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habitos/`). El resto se dibuja con código en `lib/ui/dibujos_dia_natu.dart`.
+
+| id | Qué dibujar |
+| --- | --- |
+| `despertar`, `desayuno`, `cole`, `recreo`, `comida`, `tarde`, `cena`, `noche` | Escenas apaisadas de cada momento del día, con el cielo de esa hora (amanecer, mañana, tarde, anochecer, noche) y sin personajes, para poner la hora encima. |
+| `deberes`, `parque`, `merienda`, `videojuego`, `tele`, `leer`, `ducha` | Iconos cuadrados de los bloques de la tarde, de un solo color plano para ir sobre el color del bloque. |
+| `reloj-dormir` | Esfera de reloj de 12 horas con una luna y un sol pequeños, sin agujas (se pintan con código). |
+
+## 10. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

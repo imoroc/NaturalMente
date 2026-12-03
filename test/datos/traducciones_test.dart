@@ -59,6 +59,12 @@ void main() {
       'meta',
       'acabado',
       'escena',
+      'hora',
+      'momento',
+      'medidor',
+      'despertar',
+      'desde',
+      'hasta',
     };
 
     final sinTraduccion = <String>{};

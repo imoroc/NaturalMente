@@ -6,6 +6,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/digestion.dart';
@@ -21,6 +22,7 @@ import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
+import 'package:naturalmente/ui/dia_natu.dart';
 import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -44,6 +46,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'vivo' => VivoPage(actividad: actividad),
   'respiracion' => RespiracionPage(actividad: actividad),
   'cuidados' => CuidadosPage(actividad: actividad),
+  'dia' => DiaNatuPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -211,6 +214,62 @@ Future<void> jugarNivel(
       }
       for (final muestra in nivel.muestras) {
         await tocarClave(tester, 'reino-${muestra.reino}');
+      }
+    case 'dia':
+      final nivel = actividad.dia!.niveles.firstWhere((n) => n.id == nivelId);
+      final elegidas = <OpcionDia>[];
+      for (final paso in nivel.pasos) {
+        switch (paso.tipo) {
+          case 'momento':
+            final mejor = paso.opciones.firstWhere((o) => o.mejor);
+            elegidas.add(mejor);
+            await tocarClave(tester, 'opcion-${mejor.id}');
+          case 'repaso':
+            final buena = elegidas.reduce(
+              (a, b) =>
+                  (b.efectos[paso.medidor] ?? 0) >
+                      (a.efectos[paso.medidor] ?? 0)
+                  ? b
+                  : a,
+            );
+            await tocarClave(tester, 'repaso-${buena.id}');
+          case 'tarde':
+            // Lo mínimo de cada regla y el resto con bloques libres.
+            var quedan = paso.minutos;
+            for (final regla in paso.reglas.where((r) => r.min != null)) {
+              final b = paso.bloques.firstWhere((b) => b.tipo == regla.tipo);
+              for (var m = 0; m < regla.min!; m += b.minutos) {
+                await tocarClave(tester, 'bloque-${b.id}');
+                quedan -= b.minutos;
+              }
+            }
+            final libre = paso.bloques.firstWhere((b) => b.tipo == 'otro');
+            for (; quedan > 0; quedan -= libre.minutos) {
+              await tocarClave(tester, 'bloque-${libre.id}');
+            }
+            await tocarClave(tester, 'vivir-tarde');
+          case 'dormir':
+            final despertar = horaDecimal(paso.despertar);
+            var acostarse = horaDecimal(paso.hasta) - 1;
+            while (24 - acostarse + despertar < paso.horasMin) {
+              await tocarClave(tester, 'dormir-antes');
+              acostarse -= .5;
+            }
+            await tocarClave(tester, 'a-dormir');
+          case 'diario':
+            for (final e in paso.entradas.where((e) => e.causa)) {
+              await tocarClave(tester, 'entrada-${e.id}');
+            }
+          case 'semana':
+            for (var i = 0; i < 3; i++) {
+              await tocarClave(tester, 'acostarse-menos');
+              await tocarClave(tester, 'actividad-mas');
+            }
+            for (var i = 0; i < 4; i++) {
+              await tocarClave(tester, 'pantallas-menos');
+            }
+            await tocarClave(tester, 'probar-semana');
+        }
       }
     case 'cuidados':
       final nivel = actividad.cuidados!.niveles.firstWhere(

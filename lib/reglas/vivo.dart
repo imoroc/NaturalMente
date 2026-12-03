@@ -3,9 +3,9 @@ import 'package:naturalmente/reglas/resolver.dart';
 
 /// Estado de una partida de «¿Vivo o no vivo?», sin widgets.
 ///
-/// Mover el tiempo, destapar una pista, enfocar el microscopio o mirar cómo
-/// se alimenta no son respuestas: solo ayudan a pensar. Se evalúa tocar un
-/// ser vivo en el parque, el veredicto de cada caso y el reino elegido.
+/// Mover el tiempo, enfocar el microscopio o mirar cómo se alimenta no son
+/// respuestas: solo ayudan a pensar. Se evalúa tocar un ser vivo en el
+/// parque, la decisión de cada cosa y el reino elegido.
 class PartidaVivo {
   PartidaVivo({required this.vivo, required this.nivel});
 
@@ -42,33 +42,15 @@ class PartidaVivo {
     resultado = _mal(id, elemento.frase);
   }
 
-  // --- Medio: adivinar con pocas pistas ---
+  // --- Medio: cosas que despistan ---
 
   var _caso = 0;
-  var _pistasVistas = 1;
-  var _estrellas = 0;
 
   CasoVivo? get casoActual =>
       nivel.esFicha && _caso < nivel.casos.length ? nivel.casos[_caso] : null;
 
-  int get pistasVistas => _pistasVistas;
-
-  /// Estrellas que da acertar ahora: tres con una pista, dos con dos y una
-  /// con más.
-  int get estrellasEnJuego => (4 - _pistasVistas).clamp(1, 3);
-  int get estrellas => _estrellas;
-
-  /// Tras acertar, el caso se destapa.
-  bool get casoDestapado => _avancePendiente && nivel.esFicha;
-
-  bool get quedanPistas =>
-      casoActual != null && _pistasVistas < casoActual!.pistas.length;
-
-  /// Destapar otra pista no es una respuesta.
-  void verPista() {
-    if (!quedanPistas || _avancePendiente) return;
-    _pistasVistas++;
-  }
+  /// Tras acertar, la cosa sigue a la vista con su explicación.
+  bool get casoResuelto => _avancePendiente && nivel.esFicha;
 
   void veredicto(bool estaVivo) {
     final caso = casoActual;
@@ -76,11 +58,8 @@ class PartidaVivo {
     ultimaEleccion = estaVivo ? 'vivo' : 'no-vivo';
     if (estaVivo != caso.vivo) {
       resultado = _mal(caso.id, caso.mal);
-      // Tras un fallo se destapa otra pista para seguir pensando.
-      if (quedanPistas) _pistasVistas++;
       return;
     }
-    _estrellas += estrellasEnJuego;
     _avancePendiente = true;
     resultado = _bien(caso.bien, ultimo: _caso == nivel.casos.length - 1);
   }
@@ -117,7 +96,6 @@ class PartidaVivo {
     _avancePendiente = false;
     if (nivel.esFicha) {
       _caso++;
-      _pistasVistas = 1;
     } else {
       _muestra++;
     }

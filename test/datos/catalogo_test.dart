@@ -607,14 +607,14 @@ void main() {
     final parque = niveles['facil']!.elementos;
     expect(parque.where((e) => e.vivo), hasLength(5));
     expect(parque.map((e) => e.cambio), containsAll(['evapora', 'viento']));
-    // Medio: ficha de las tres funciones vitales y las células.
-    expect(niveles['medio']!.funciones.map((f) => f.id), [
-      'nutricion',
-      'relacion',
-      'reproduccion',
-      'celulas',
-    ]);
-    expect(niveles['medio']!.casos.where((c) => c.vivo), hasLength(3));
+    // Medio: casos tapados con pistas; las primeras pueden engañar y la
+    // última, sobre las células, decide.
+    final casos = niveles['medio']!.casos;
+    expect(casos.where((c) => c.vivo), hasLength(3));
+    for (final caso in casos) {
+      expect(caso.pistas.length, greaterThanOrEqualTo(3), reason: caso.id);
+      expect(caso.pistas.last, contains('célula'), reason: caso.id);
+    }
     final dificil = niveles['dificil']!;
     expect(dificil.reinos.map((r) => r.id), [
       'animales',

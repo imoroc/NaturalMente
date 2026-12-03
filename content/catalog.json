@@ -7936,111 +7936,87 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Casos que despistan: rellena su ficha de funciones vitales y da tu veredicto.",
-            "intro": "Lee lo que se observa, marca qué funciones vitales cumple y decide si está vivo.",
-            "despedida": "¡Detective de la vida! Un ser vivo se nutre, se relaciona, se reproduce y está hecho de células.",
-            "funciones": [
-              {
-                "id": "nutricion",
-                "nombre": "Nutrición: se alimenta"
-              },
-              {
-                "id": "relacion",
-                "nombre": "Relación: nota lo que pasa y responde"
-              },
-              {
-                "id": "reproduccion",
-                "nombre": "Reproducción: tiene descendencia"
-              },
-              {
-                "id": "celulas",
-                "nombre": "Está hecho de células"
-              }
-            ],
+            "resumen": "Adivina si está vivo con las menos pistas posibles. ¡Ojo, que algunas engañan!",
+            "intro": "Lee la pista y decide si está vivo. Si dudas, destapa otra pista: cuantas menos uses, más estrellas.",
+            "despedida": "¡Detective de la vida! Crecer o moverse no basta: un ser vivo se nutre, se relaciona, se reproduce y está hecho de células.",
             "casos": [
               {
                 "id": "vivo-semilla",
                 "nombre": "La semilla",
                 "vivo": true,
-                "observacion": "Parece una piedrecita. Si la plantas y la riegas, a los pocos días sale una plantita. Al microscopio se ven células.",
+                "pistas": [
+                  "Es pequeño, duro y parece que no hace nada.",
+                  "Si lo entierras y lo riegas, a los pocos días cambia.",
+                  "Le sale una raíz y después unas hojitas verdes.",
+                  "Al microscopio se ven células."
+                ],
                 "bien": "¡Muy bien! La semilla parece quieta, pero cumple las funciones vitales: está viva.",
-                "mal": "La semilla cumple las funciones vitales y tiene células: está viva, aunque parezca quieta.",
-                "funciones": {
-                  "nutricion": "Guarda alimento dentro y lo usa para germinar.",
-                  "relacion": "Nota el agua y el calor, y entonces despierta y germina.",
-                  "reproduccion": "Es la forma en que se reproduce la planta: de ella nace una planta nueva.",
-                  "celulas": "Al microscopio se ven sus células."
-                }
+                "mal": "La semilla cumple las funciones vitales y tiene células: está viva, aunque parezca quieta."
               },
               {
                 "id": "vivo-seta",
                 "nombre": "La seta",
                 "vivo": true,
-                "observacion": "Sale en el bosque cuando llueve, sobre hojas y madera que se pudren. Suelta un polvillo. Al microscopio se ven células.",
+                "pistas": [
+                  "No se mueve y no tiene hojas verdes.",
+                  "Sale en el bosque cuando llueve, sobre madera que se pudre.",
+                  "Suelta un polvillo del que nacen otros iguales.",
+                  "Al microscopio se ven células."
+                ],
                 "bien": "¡Sí! La seta es un hongo y cumple las funciones vitales: está viva.",
-                "mal": "La seta se alimenta, responde a la humedad, se reproduce y tiene células: está viva.",
-                "funciones": {
-                  "nutricion": "Absorbe su alimento de las hojas y la madera que se pudren.",
-                  "relacion": "Sale cuando hay humedad y suelta sus esporas cuando está madura.",
-                  "reproduccion": "El polvillo son esporas, de las que nacen hongos nuevos.",
-                  "celulas": "Está hecha de células."
-                }
+                "mal": "La seta se alimenta, responde a la humedad, se reproduce y tiene células: está viva."
               },
               {
                 "id": "vivo-fuego",
                 "nombre": "El fuego",
                 "vivo": false,
-                "observacion": "Si le echas leña, se hace más grande. Se mueve con el aire. Una chispa puede encender otro fuego. Al microscopio no se ve ninguna célula.",
+                "pistas": [
+                  "Se hace más grande si le echas leña.",
+                  "Se mueve y cambia de forma todo el rato.",
+                  "Necesita aire, y una chispa suya puede empezar otro igual.",
+                  "Al microscopio no se ve ninguna célula."
+                ],
                 "bien": "¡Bien visto! El fuego parece vivo, pero no cumple ninguna función vital ni tiene células.",
-                "mal": "El fuego crece y se mueve, pero no se alimenta, no nota nada, no tiene crías ni células. No está vivo.",
-                "funciones": {
-                  "nutricion": "Gasta leña y aire, pero no se alimenta: es una reacción química.",
-                  "relacion": "Se mueve con el aire, pero no nota ni siente nada.",
-                  "reproduccion": "Una chispa enciende otro fuego, pero no nace de un ser vivo ni tiene crías.",
-                  "celulas": "No tiene células: son gases calientes que brillan."
-                }
+                "mal": "El fuego crece y se mueve, pero no se alimenta, no nota nada, no tiene crías ni células. No está vivo."
               },
               {
                 "id": "vivo-robot",
                 "nombre": "El robot de juguete",
                 "vivo": false,
-                "observacion": "Funciona con pilas. Si lo tocas, se mueve y suena. Lo fabrican en una fábrica. Por dentro tiene plástico, metal y cables.",
+                "pistas": [
+                  "Se mueve solo por el suelo.",
+                  "Si lo tocas, reacciona y hace ruido.",
+                  "Cuando se le acaban las pilas, se para.",
+                  "Por dentro tiene metal, plástico y cables, y ninguna célula."
+                ],
                 "bien": "¡Eso es! El robot se mueve, pero no cumple las funciones vitales: no está vivo.",
-                "mal": "El robot se mueve porque está programado, pero no se alimenta, no se reproduce y no tiene células. No está vivo.",
-                "funciones": {
-                  "nutricion": "No se alimenta: funciona con pilas.",
-                  "relacion": "Se mueve y suena porque está programado, no porque note nada.",
-                  "reproduccion": "No tiene crías: lo fabrican en una fábrica.",
-                  "celulas": "No tiene células: es plástico, metal y cables."
-                }
+                "mal": "El robot se mueve porque está programado, pero no se alimenta, no se reproduce y no tiene células. No está vivo."
               },
               {
                 "id": "vivo-musgo",
                 "nombre": "El musgo",
                 "vivo": true,
-                "observacion": "Crece sobre las piedras húmedas y es verde. Si no llueve, se seca y se encoge; con agua vuelve a abrirse. Al microscopio se ven células verdes.",
+                "pistas": [
+                  "Es verde y blandito, como una alfombra pequeña.",
+                  "Si no llueve se seca, y con agua vuelve a abrirse.",
+                  "Crece sobre las piedras y suelta esporas.",
+                  "Al microscopio se ven células verdes."
+                ],
                 "bien": "¡Muy bien! El musgo es una planta pequeña que cumple las funciones vitales: está vivo.",
-                "mal": "El musgo fabrica su alimento, responde al agua, se reproduce y tiene células: está vivo.",
-                "funciones": {
-                  "nutricion": "Absorbe agua y fabrica su alimento con la luz.",
-                  "relacion": "Se cierra cuando le falta agua y se abre cuando llueve.",
-                  "reproduccion": "Suelta esporas de las que nacen musgos nuevos.",
-                  "celulas": "Está hecho de células verdes."
-                }
+                "mal": "El musgo fabrica su alimento, responde al agua, se reproduce y tiene células: está vivo."
               },
               {
                 "id": "vivo-cristal",
                 "nombre": "El cristal de sal",
                 "vivo": false,
-                "observacion": "Si lo dejas en agua muy salada, se hace más grande. No come ni se mueve. Al microscopio se ven cubitos de sal, sin células.",
+                "pistas": [
+                  "En agua muy salada se hace cada vez más grande.",
+                  "Tiene una forma muy ordenada, con caras planas.",
+                  "No come, no se mueve y no tiene crías.",
+                  "Al microscopio no hay células: solo cubitos de sal."
+                ],
                 "bien": "¡Bien pensado! El cristal crece, pero no cumple las funciones vitales: no está vivo.",
-                "mal": "Crecer no basta: el cristal no se alimenta, no se reproduce y no tiene células. No está vivo.",
-                "funciones": {
-                  "nutricion": "No se alimenta.",
-                  "relacion": "No nota nada de lo que pasa a su alrededor.",
-                  "reproduccion": "Se hace más grande porque se le pegan granitos de sal, pero no tiene crías.",
-                  "celulas": "No tiene células: es un mineral."
-                }
+                "mal": "Crecer no basta: el cristal no se alimenta, no se reproduce y no tiene células. No está vivo."
               }
             ]
           },

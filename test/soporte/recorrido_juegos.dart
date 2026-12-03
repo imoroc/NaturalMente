@@ -200,10 +200,8 @@ Future<void> jugarNivel(
         await tocarClave(tester, 'parque-${e.id}');
       }
       for (final caso in nivel.casos) {
-        // Marcar la ficha no es una respuesta; lo que se evalúa es el veredicto.
-        for (final f in nivel.funciones) {
-          await tocarClave(tester, 'ficha-${f.id}-${caso.vivo ? 'si' : 'no'}');
-        }
+        // Destapar una pista no es una respuesta; se evalúa el veredicto.
+        await tocarClave(tester, 'ver-pista');
         await tocarClave(
           tester,
           caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo',

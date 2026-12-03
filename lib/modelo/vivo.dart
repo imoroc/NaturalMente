@@ -5,7 +5,8 @@ import 'package:naturalmente/modelo/actividad.dart';
 // - Fácil: un parque en el que se hace pasar el tiempo. Lo vivo cambia
 //   (crece, tiene crías, brota) y se toca para encontrarlo; lo que no está
 //   vivo sigue igual o cambia por otra causa (el viento, el sol).
-// - Medio: casos que despistan con su ficha de funciones vitales.
+// - Medio: casos que despistan, tapados, que se adivinan con las menos
+//   pistas posibles.
 // - Difícil: muestras al microscopio para clasificar en los cinco reinos o
 //   como no vivas.
 
@@ -50,51 +51,32 @@ class ElementoParque {
   }
 }
 
-/// Medio: una de las cuatro filas de la ficha.
-class FuncionVital {
-  const FuncionVital({required this.id, required this.nombre});
-
-  final String id;
-  final String nombre;
-
-  factory FuncionVital.desdeMapa(Map<String, dynamic> m) =>
-      FuncionVital(id: m['id'] as String, nombre: m['nombre'] as String? ?? '');
-}
-
-/// Medio: un caso que despista. Un ser vivo cumple todas las funciones
-/// vitales y tiene células; lo que no está vivo no cumple ninguna, aunque
-/// parezca que sí.
+/// Medio: un caso que despista, tapado, con pistas que se destapan de una
+/// en una. Las primeras pueden engañar; la última decide.
 class CasoVivo {
   const CasoVivo({
     required this.id,
     required this.nombre,
     required this.vivo,
-    required this.observacion,
+    required this.pistas,
     required this.bien,
     required this.mal,
-    required this.funciones,
   });
 
   final String id;
   final String nombre;
   final bool vivo;
-
-  /// Lo que se observa, sin decir si está vivo.
-  final String observacion;
+  final List<String> pistas;
   final String bien;
   final String mal;
-
-  /// Por qué cumple (o no) cada función.
-  final Map<String, String> funciones;
 
   factory CasoVivo.desdeMapa(Map<String, dynamic> m) => CasoVivo(
     id: m['id'] as String,
     nombre: m['nombre'] as String? ?? '',
     vivo: m['vivo'] as bool,
-    observacion: m['observacion'] as String? ?? '',
+    pistas: (m['pistas'] as List).cast<String>(),
     bien: m['bien'] as String? ?? '',
     mal: m['mal'] as String? ?? '',
-    funciones: (m['funciones'] as Map<String, dynamic>).cast<String, String>(),
   );
 }
 
@@ -154,7 +136,6 @@ class NivelVivo {
     required this.intro,
     required this.despedida,
     this.elementos = const [],
-    this.funciones = const [],
     this.casos = const [],
     this.reinos = const [],
     this.muestras = const [],
@@ -167,7 +148,6 @@ class NivelVivo {
   final String intro;
   final String despedida;
   final List<ElementoParque> elementos;
-  final List<FuncionVital> funciones;
   final List<CasoVivo> casos;
   final List<Opcion> reinos;
   final List<MuestraVivo> muestras;
@@ -190,7 +170,6 @@ class NivelVivo {
       intro: m['intro'] as String? ?? '',
       despedida: m['despedida'] as String? ?? '',
       elementos: lista('elementos', ElementoParque.desdeMapa),
-      funciones: lista('funciones', FuncionVital.desdeMapa),
       casos: lista('casos', CasoVivo.desdeMapa),
       reinos: lista('reinos', Opcion.desdeMapa),
       muestras: lista('muestras', MuestraVivo.desdeMapa),
@@ -261,17 +240,12 @@ class Vivo {
       );
     }
 
-    final funciones = {for (final f in ficha.funciones) f.id};
-    exigir(
-      funciones.containsAll(const ['nutricion', 'relacion', 'reproduccion', 'celulas']),
-      'la ficha necesita las cuatro filas',
-    );
     for (final c in ficha.casos) {
       exigir(
-        c.observacion.isNotEmpty &&
+        c.pistas.length >= 3 &&
+            c.pistas.every((p) => p.isNotEmpty) &&
             c.bien.isNotEmpty &&
-            c.mal.isNotEmpty &&
-            funciones.every((f) => (c.funciones[f] ?? '').isNotEmpty),
+            c.mal.isNotEmpty,
         'el caso ${c.id}',
       );
     }

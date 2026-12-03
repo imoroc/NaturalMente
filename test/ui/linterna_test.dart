@@ -159,6 +159,22 @@ void main() {
     expect(mision(), contains(objetivos[1].nombre));
   });
 
+  test('la membrana es solo el borde: el interior es citoplasma', () {
+    final membrana = formaObjetivoLinterna('celula-animal', 'membrana')!;
+    final citoplasma = formaObjetivoLinterna('celula-animal', 'citoplasma')!;
+    // El centro de la célula y un punto entre el núcleo y el borde.
+    for (final punto in const [Offset(150, 200), Offset(95, 140), Offset(90, 265)]) {
+      expect(membrana.contains(punto), isFalse, reason: '$punto');
+      expect(citoplasma.contains(punto), isTrue, reason: '$punto');
+    }
+    // El borde sí es membrana; fuera de la célula, nada.
+    expect(membrana.contains(const Offset(150, 52)), isTrue);
+    expect(membrana.contains(const Offset(150, 5)), isFalse);
+    final pared = formaObjetivoLinterna('celula-vegetal', 'pared')!;
+    expect(pared.contains(const Offset(150, 200)), isFalse);
+    expect(pared.contains(const Offset(150, 58)), isTrue);
+  });
+
   test('cada parte se detecta por su forma y no por la de otra', () {
     // Los puntos de las zonas del catálogo caen dentro de la forma de su
     // parte, y la primera forma que contiene el punto es la suya.

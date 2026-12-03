@@ -743,8 +743,15 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
   }
 
   /// Un anillo entre dos formas: la membrana o la pared celular.
-  Path anillo(Path fuera, Path dentro) =>
-      Path.combine(PathOperation.difference, fuera, dentro);
+  ///
+  /// Se hace con la regla par-impar y no restando formas: la resta no se
+  /// aplica igual en todos los motores de dibujo y, donde falla, el anillo
+  /// ocupaba la célula entera (cualquier toque era la membrana y el
+  /// citoplasma no se podía encontrar).
+  Path anillo(Path fuera, Path dentro) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addPath(fuera, Offset.zero)
+    ..addPath(dentro, Offset.zero);
 
   Path elipseCelula(double escala) {
     final borde = Path();

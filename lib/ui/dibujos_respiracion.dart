@@ -38,8 +38,9 @@ class DibujoAnimalRespira extends StatelessWidget {
   }
 }
 
-/// Lo que se ve con la lupa: el órgano en el propio animal. Al abrirse, el
-/// aire o el agua recorren el dibujo una vez (sin repetir, para respetar el
+/// Lo que se ve con la lupa: solo lo que se ve por fuera del animal (un
+/// agujero, una tapa, la piel), sin los órganos de dentro ni el camino del
+/// oxígeno. Al abrirse se mueve una vez (sin repetir, para respetar el
 /// movimiento reducido y no distraer).
 class LupaRespira extends StatelessWidget {
   const LupaRespira({required this.organo, this.tamano = 160, super.key});
@@ -157,22 +158,6 @@ void _pulmones(Canvas canvas, Offset c, double escala, {double lleno = 1}) {
   canvas.restore();
 }
 
-/// Bolitas de oxígeno que avanzan de [desde] a [hasta] según [t].
-void _oxigeno(
-  Canvas canvas,
-  Offset desde,
-  Offset hasta,
-  double t, {
-  int n = 3,
-}) {
-  for (var i = 0; i < n; i++) {
-    final f = ((t + i / n) % 1.0);
-    final p = Offset.lerp(desde, hasta, f)!;
-    canvas.drawCircle(p, 2.6, _relleno(const Color(0xFF38BDF8)));
-    canvas.drawCircle(p, 2.6, _trazo(Colors.white, .8));
-  }
-}
-
 void _flecha(Canvas canvas, Offset a, Offset b, Color color) {
   canvas.drawLine(a, b, _trazo(color, 2.4));
   final d = (b - a) / (b - a).distance;
@@ -210,8 +195,11 @@ class _PintorLupa extends CustomPainter {
 
   final String organo;
 
-  /// De 0 a 1: cómo va el aire o el agua.
+  /// De 0 a 1: el movimiento que se ve al abrir la lupa.
   final double t;
+
+  /// Sube y baja una vez mientras se abre la lupa.
+  double get _pulso => math.sin(t * math.pi);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -221,9 +209,11 @@ class _PintorLupa extends CustomPainter {
     canvas.drawPath(circulo, _relleno(const Color(0xFFFFFBEB)));
     canvas.save();
     canvas.clipPath(circulo);
+    // Solo lo que se ve por fuera: la lupa no enseña los órganos de
+    // dentro ni por dónde entra el oxígeno. Eso lo tiene que pensar el niño.
     switch (organo) {
       case 'pulmones':
-        _lupaPulmones(canvas);
+        _lupaHocico(canvas);
       case 'espiraculo':
         _lupaEspiraculo(canvas);
       case 'nariz':
@@ -237,7 +227,7 @@ class _PintorLupa extends CustomPainter {
       case 'piel':
         _lupaPiel(canvas);
       case 'piel-pulmones':
-        _lupaPielPulmones(canvas);
+        _lupaPielAnfibio(canvas);
       case 'todo-cuerpo':
         _lupaTodoCuerpo(canvas);
       case 'neumostoma':
@@ -253,33 +243,49 @@ class _PintorLupa extends CustomPainter {
     canvas.restore();
   }
 
-  /// Un pecho por dentro: el aire entra por la nariz y llena los pulmones.
-  void _lupaPulmones(Canvas canvas) {
-    final pecho = RRect.fromLTRBR(22, 20, 78, 92, const Radius.circular(24));
-    canvas.drawRRect(pecho, _relleno(const Color(0xFFFDE7D3)));
-    canvas.drawRRect(pecho, _trazo(const Color(0xFFD6A77A), 2));
-    // Costillas.
-    for (var y = 46.0; y < 84; y += 9) {
-      canvas.drawArc(
-        Rect.fromCenter(center: Offset(50, y), width: 52, height: 14),
-        math.pi * 1.05,
-        math.pi * .9,
-        false,
-        _trazo(const Color(0xFFE7C9A9), 2),
+  /// Un hocico con dos orificios; en el aire frío se ve el vaho.
+  void _lupaHocico(Canvas canvas) {
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 100, 100),
+      _relleno(const Color(0xFFE0F2FE)),
+    );
+    final cabeza = Path()
+      ..moveTo(-4, 100)
+      ..cubicTo(-4, 40, 40, 30, 70, 46)
+      ..cubicTo(84, 54, 84, 70, 70, 74)
+      ..cubicTo(50, 80, 40, 92, 40, 104)
+      ..close();
+    canvas.drawPath(cabeza, _relleno(const Color(0xFF57534E)));
+    canvas.drawPath(cabeza, _trazo(const Color(0xFF292524), 2));
+    canvas.drawCircle(const Offset(36, 50), 4, _relleno(Colors.white));
+    canvas.drawCircle(
+      const Offset(37, 50),
+      2,
+      _relleno(const Color(0xFF0C0A09)),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(74, 58), width: 5, height: 3.4),
+      _relleno(const Color(0xFF0C0A09)),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(71, 63), width: 5, height: 3.4),
+      _relleno(const Color(0xFF0C0A09)),
+    );
+    // Vaho delante de la nariz.
+    for (final (dx, dy, r) in const [
+      (8.0, -4.0, 4.0),
+      (14.0, -8.0, 5.0),
+      (20.0, -4.0, 4.0),
+    ]) {
+      canvas.drawCircle(
+        Offset(78 + dx * _pulso, 60 + dy * _pulso),
+        r * (.4 + .6 * _pulso),
+        _relleno(Colors.white.withValues(alpha: .8)),
       );
     }
-    _pulmones(canvas, const Offset(50, 58), 1.15, lleno: math.sin(t * math.pi));
-    _oxigeno(canvas, const Offset(50, 4), const Offset(50, 40), t);
-    _flecha(
-      canvas,
-      const Offset(36, 8),
-      const Offset(44, 24),
-      const Color(0xFF0284C7),
-    );
   }
 
-  /// El lomo de un cetáceo en la superficie: suelta el aire por un
-  /// agujero de la cabeza y vuelve a llenar los pulmones.
+  /// El lomo de un cetáceo en la superficie, con su agujero y el chorro.
   void _lupaEspiraculo(Canvas canvas) {
     _agua(canvas, 58);
     final lomo = Path()
@@ -290,13 +296,11 @@ class _PintorLupa extends CustomPainter {
       ..close();
     canvas.drawPath(lomo, _relleno(const Color(0xFF64748B)));
     canvas.drawPath(lomo, _trazo(const Color(0xFF334155), 2));
-    // El agujero de la cabeza.
     canvas.drawOval(
       Rect.fromCenter(center: const Offset(46, 53), width: 12, height: 5),
       _relleno(const Color(0xFF1E293B)),
     );
-    // El chorro: sale aire con gotitas.
-    final alto = 10 + 34 * math.sin(t * math.pi).clamp(.35, 1);
+    final alto = 10 + 34 * _pulso.clamp(.35, 1);
     for (final (dx, dy, r) in const [
       (0.0, 1.0, 3.2),
       (-6.0, .8, 2.6),
@@ -305,22 +309,13 @@ class _PintorLupa extends CustomPainter {
       (4.0, .45, 2.0),
       (0.0, .3, 2.4),
     ]) {
-      canvas.drawCircle(
-        Offset(46 + dx * alto / 40, 50 - alto * dy),
-        r,
-        _relleno(const Color(0xFFE0F2FE)),
-      );
-      canvas.drawCircle(
-        Offset(46 + dx * alto / 40, 50 - alto * dy),
-        r,
-        _trazo(const Color(0xFF7DD3FC), .8),
-      );
+      final c = Offset(46 + dx * alto / 40, 50 - alto * dy);
+      canvas.drawCircle(c, r, _relleno(const Color(0xFFE0F2FE)));
+      canvas.drawCircle(c, r, _trazo(const Color(0xFF7DD3FC), .8));
     }
-    // Los pulmones se intuyen dentro.
-    _pulmones(canvas, const Offset(64, 82), .55, lleno: t);
   }
 
-  /// El hocico de la tortuga asoma del agua: dos orificios para tomar aire.
+  /// El hocico de la tortuga asoma del agua, con dos agujeritos.
   void _lupaNariz(Canvas canvas) {
     _agua(canvas, 52);
     final cabeza = Path()
@@ -329,6 +324,8 @@ class _PintorLupa extends CustomPainter {
       ..cubicTo(94, 48, 92, 62, 80, 66)
       ..cubicTo(60, 72, 44, 84, 40, 100)
       ..close();
+    canvas.save();
+    canvas.translate(0, 6 * (1 - _pulso));
     canvas.drawPath(cabeza, _relleno(const Color(0xFF65A30D)));
     canvas.drawPath(cabeza, _trazo(const Color(0xFF365314), 2));
     for (final (x, y) in const [(40.0, 66.0), (52.0, 58.0), (30.0, 80.0)]) {
@@ -339,7 +336,6 @@ class _PintorLupa extends CustomPainter {
       3.5,
       _relleno(const Color(0xFF1C1917)),
     );
-    // Los orificios de la nariz, en la punta.
     canvas.drawCircle(
       const Offset(86, 50),
       1.8,
@@ -350,17 +346,10 @@ class _PintorLupa extends CustomPainter {
       1.8,
       _relleno(const Color(0xFF1C1917)),
     );
-    _oxigeno(canvas, const Offset(90, 14), const Offset(85, 47), t);
-    _flecha(
-      canvas,
-      const Offset(72, 12),
-      const Offset(80, 34),
-      const Color(0xFF0284C7),
-    );
+    canvas.restore();
   }
 
-  /// La cabeza de un pez con la tapa levantada: láminas rojas por las que
-  /// pasa el agua.
+  /// La cabeza de un pez: la tapa se abre y deja ver algo rojo debajo.
   void _lupaBranquias(Canvas canvas) {
     _agua(canvas, 0);
     final cuerpo = Path()
@@ -370,7 +359,6 @@ class _PintorLupa extends CustomPainter {
       ..close();
     canvas.drawPath(cuerpo, _relleno(const Color(0xFFCBD5E1)));
     canvas.drawPath(cuerpo, _trazo(const Color(0xFF475569), 2));
-    // Las láminas rojas, como peines.
     for (var i = 0; i < 4; i++) {
       final x = 34.0 + i * 6;
       canvas.drawArc(
@@ -380,22 +368,13 @@ class _PintorLupa extends CustomPainter {
         false,
         _trazo(const Color(0xFFDC2626), 3),
       );
-      for (var y = 36.0; y < 70; y += 3) {
-        final dentro = (y - 52).abs() < 16;
-        if (dentro) {
-          canvas.drawLine(
-            Offset(x + 6, y),
-            Offset(x + 10, y),
-            _trazo(const Color(0xFFF87171), 1.2),
-          );
-        }
-      }
     }
-    // La tapa (opérculo), levantada.
+    // La tapa se abre y se cierra.
+    final abre = 4 + 12 * _pulso;
     final tapa = Path()
-      ..moveTo(60, 28)
-      ..quadraticBezierTo(76, 52, 60, 76)
-      ..quadraticBezierTo(70, 52, 60, 28)
+      ..moveTo(50, 28)
+      ..quadraticBezierTo(50 + abre + 10, 52, 50, 76)
+      ..quadraticBezierTo(50 + abre, 52, 50, 28)
       ..close();
     canvas.drawPath(tapa, _relleno(const Color(0xFF94A3B8)));
     canvas.drawPath(tapa, _trazo(const Color(0xFF475569), 2));
@@ -404,35 +383,23 @@ class _PintorLupa extends CustomPainter {
       4,
       _relleno(const Color(0xFF0F172A)),
     );
-    // El agua entra por la boca y sale por detrás de las láminas.
-    _flecha(
-      canvas,
-      const Offset(-2, 58),
-      const Offset(16, 58),
-      const Color(0xFFE0F2FE),
+    // La boca, abierta.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(4, 58),
+        width: 8,
+        height: 4 + 4 * _pulso,
+      ),
+      _relleno(const Color(0xFF334155)),
     );
-    _flecha(
-      canvas,
-      const Offset(70, 70),
-      const Offset(88, 84),
-      const Color(0xFFE0F2FE),
-    );
-    _oxigeno(canvas, const Offset(4, 58), const Offset(40, 54), t);
   }
 
-  /// Bajo el caparazón de un cangrejo: penachos junto a las patas, siempre
-  /// mojados.
+  /// Bajo el caparazón de un cangrejo: penachos blandos junto a las patas.
   void _lupaBranquiasPatas(Canvas canvas) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, 100, 100),
       _relleno(const Color(0xFFFFEDD5)),
     );
-    final caparazon = Path()
-      ..moveTo(-4, 40)
-      ..quadraticBezierTo(50, -6, 104, 40)
-      ..lineTo(104, 30)
-      ..lineTo(-4, 30)
-      ..close();
     canvas.drawPath(
       Path()
         ..moveTo(-4, 44)
@@ -442,16 +409,19 @@ class _PintorLupa extends CustomPainter {
         ..close(),
       _relleno(const Color(0xFFEA580C)),
     );
-    canvas.drawPath(caparazon, _trazo(const Color(0xFF9A3412), 2));
+    canvas.drawPath(
+      Path()
+        ..moveTo(-4, 44)
+        ..quadraticBezierTo(50, 0, 104, 44),
+      _trazo(const Color(0xFF9A3412), 2),
+    );
     for (var i = 0; i < 4; i++) {
       final x = 20.0 + i * 20;
-      // La pata.
       canvas.drawLine(
         Offset(x, 60),
         Offset(x - 4, 100),
         _trazo(const Color(0xFFC2410C), 7),
       );
-      // El penacho (branquia) junto a la pata.
       for (var j = 0; j < 6; j++) {
         final a = -math.pi / 2 + (j - 2.5) * .28;
         canvas.drawLine(
@@ -461,7 +431,6 @@ class _PintorLupa extends CustomPainter {
         );
       }
     }
-    // Gotas: tienen que estar húmedas.
     for (final (x, y) in const [(14.0, 70.0), (48.0, 66.0), (88.0, 72.0)]) {
       canvas.drawPath(
         Path()
@@ -471,22 +440,28 @@ class _PintorLupa extends CustomPainter {
         _relleno(const Color(0xFF38BDF8)),
       );
     }
-    _oxigeno(canvas, const Offset(50, 96), const Offset(46, 54), t);
   }
 
-  /// El costado de un insecto: agujeritos en fila y tubitos que llevan el
-  /// aire por dentro.
+  /// El costado de un insecto: anillos con un agujerito en cada uno. El
+  /// cuerpo se hincha y se deshincha.
   void _lupaTraqueas(Canvas canvas) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, 100, 100),
       _relleno(const Color(0xFFECFCCB)),
     );
+    final hincha = 3 * _pulso;
     for (var i = 0; i < 4; i++) {
       final x = 2.0 + i * 25;
-      final seg = RRect.fromLTRBR(x, 18, x + 24, 82, const Radius.circular(10));
+      final seg = RRect.fromLTRBR(
+        x,
+        22 - hincha,
+        x + 24,
+        78 + hincha,
+        const Radius.circular(10),
+      );
       canvas.drawRRect(seg, _relleno(const Color(0xFF84CC16)));
       canvas.drawRRect(seg, _trazo(const Color(0xFF3F6212), 2));
-      final agujero = Offset(x + 12, 30);
+      final agujero = Offset(x + 12, 40);
       canvas.drawOval(
         Rect.fromCenter(center: agujero, width: 7, height: 5),
         _relleno(const Color(0xFF1A2E05)),
@@ -495,96 +470,87 @@ class _PintorLupa extends CustomPainter {
         Rect.fromCenter(center: agujero, width: 7, height: 5),
         _trazo(const Color(0xFFFDE68A), 1.2),
       );
-      // Los tubitos se ramifican por dentro.
-      final tubo = _trazo(const Color(0xFFF8FAFC), 2);
-      canvas.drawLine(agujero, Offset(x + 12, 52), tubo);
-      canvas.drawLine(
-        Offset(x + 12, 52),
-        Offset(x + 4, 70),
-        _trazo(const Color(0xFFF8FAFC), 1.4),
-      );
-      canvas.drawLine(
-        Offset(x + 12, 52),
-        Offset(x + 20, 70),
-        _trazo(const Color(0xFFF8FAFC), 1.4),
-      );
-      canvas.drawLine(
-        Offset(x + 6, 64),
-        Offset(x + 2, 76),
-        _trazo(const Color(0xFFF8FAFC), .9),
-      );
-      canvas.drawLine(
-        Offset(x + 18, 64),
-        Offset(x + 22, 76),
-        _trazo(const Color(0xFFF8FAFC), .9),
-      );
-      _oxigeno(canvas, Offset(x + 12, 8), Offset(x + 12, 52), t, n: 2);
     }
   }
 
-  /// Un trozo de piel húmeda: el oxígeno la atraviesa y pasa a la sangre.
+  /// Un trozo de piel de lombriz: anillos y brillo de humedad.
   void _lupaPiel(Canvas canvas) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, 100, 100),
-      _relleno(const Color(0xFFFEF3C7)),
+      _relleno(const Color(0xFF78350F)),
     );
-    final piel = Rect.fromLTRB(0, 40, 100, 100);
-    canvas.drawRect(piel, _relleno(const Color(0xFFFDA4AF)));
-    // Anillos de la lombriz.
-    for (var x = 8.0; x < 100; x += 14) {
+    final piel = RRect.fromLTRBR(-6, 26, 106, 78, const Radius.circular(24));
+    canvas.drawRRect(piel, _relleno(const Color(0xFFFDA4AF)));
+    canvas.drawRRect(piel, _trazo(const Color(0xFFBE185D), 2));
+    for (var x = 8.0; x < 100; x += 12) {
       canvas.drawLine(
-        Offset(x, 40),
-        Offset(x, 100),
+        Offset(x, 27),
+        Offset(x, 77),
         _trazo(const Color(0xFFF472B6), 2),
       );
     }
-    // Brillo de humedad.
     canvas.drawLine(
-      const Offset(0, 42),
-      const Offset(100, 42),
-      _trazo(const Color(0xFFE0F2FE), 3),
+      const Offset(4, 34),
+      const Offset(96, 34),
+      _trazo(Colors.white.withValues(alpha: .8), 3),
     );
-    // Vasitos de sangre debajo.
-    final sangre = Path()..moveTo(0, 74);
-    for (var x = 0.0; x < 100; x += 20) {
-      sangre.cubicTo(x + 6, 64, x + 14, 84, x + 20, 74);
-    }
-    canvas.drawPath(sangre, _trazo(const Color(0xFFDC2626), 3));
-    for (final x in const [20.0, 50.0, 80.0]) {
-      _oxigeno(canvas, Offset(x, 10), Offset(x, 72), t, n: 2);
+    for (final (x, y) in const [(20.0, 46.0), (58.0, 60.0), (84.0, 44.0)]) {
+      canvas.drawCircle(
+        Offset(x, y),
+        2.4,
+        _relleno(Colors.white.withValues(alpha: .75)),
+      );
     }
   }
 
-  /// La piel de un anfibio y, dentro, unos pulmones pequeños.
-  void _lupaPielPulmones(Canvas canvas) {
+  /// La cabeza de un anfibio: piel lisa y húmeda, orificios en el hocico y
+  /// la garganta que sube y baja.
+  void _lupaPielAnfibio(Canvas canvas) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, 100, 100),
       _relleno(const Color(0xFFFEF9C3)),
     );
-    final cuerpo = RRect.fromLTRBR(-6, 34, 106, 112, const Radius.circular(30));
-    canvas.drawRRect(cuerpo, _relleno(const Color(0xFF4ADE80)));
-    canvas.drawRRect(cuerpo, _trazo(const Color(0xFF166534), 2));
-    for (final (x, y) in const [
-      (14.0, 48.0),
-      (84.0, 52.0),
-      (20.0, 86.0),
-      (82.0, 88.0),
-    ]) {
+    final cabeza = Path()
+      ..moveTo(-4, 30)
+      ..cubicTo(40, 20, 80, 30, 96, 52)
+      ..cubicTo(80, 62, 40, 64, -4, 62)
+      ..close();
+    canvas.drawPath(cabeza, _relleno(const Color(0xFF4ADE80)));
+    canvas.drawPath(cabeza, _trazo(const Color(0xFF166534), 2));
+    // La garganta se hincha.
+    final garganta = Rect.fromCenter(
+      center: Offset(54, 64 + 4 * _pulso),
+      width: 44,
+      height: 12 + 14 * _pulso,
+    );
+    canvas.drawOval(garganta, _relleno(const Color(0xFFFEF08A)));
+    canvas.drawOval(garganta, _trazo(const Color(0xFF166534), 1.6));
+    canvas.drawCircle(
+      const Offset(40, 34),
+      7,
+      _relleno(const Color(0xFFFDE047)),
+    );
+    canvas.drawCircle(
+      const Offset(40, 34),
+      3.5,
+      _relleno(const Color(0xFF14532D)),
+    );
+    canvas.drawCircle(
+      const Offset(88, 46),
+      1.8,
+      _relleno(const Color(0xFF14532D)),
+    );
+    for (final (x, y) in const [(14.0, 44.0), (64.0, 40.0)]) {
       canvas.drawCircle(Offset(x, y), 4, _relleno(const Color(0xFF166534)));
     }
     canvas.drawLine(
-      const Offset(0, 37),
-      const Offset(100, 37),
-      _trazo(const Color(0xFFE0F2FE), 2.5),
+      const Offset(10, 34),
+      const Offset(70, 30),
+      _trazo(Colors.white.withValues(alpha: .7), 2.4),
     );
-    _pulmones(canvas, const Offset(50, 72), .7, lleno: math.sin(t * math.pi));
-    _oxigeno(canvas, const Offset(16, 6), const Offset(16, 60), t, n: 2);
-    _oxigeno(canvas, const Offset(84, 6), const Offset(84, 64), t, n: 2);
-    _oxigeno(canvas, const Offset(50, 4), const Offset(50, 50), t, n: 2);
   }
 
-  /// Un cuerpo muy fino, sin pulmones ni branquias ni sangre: el oxígeno
-  /// del agua llega directo a cada célula.
+  /// Un cuerpo transparente y muy fino.
   void _lupaTodoCuerpo(Canvas canvas) {
     _agua(canvas, 0);
     final campana = Path()
@@ -594,37 +560,18 @@ class _PintorLupa extends CustomPainter {
       ..close();
     canvas.drawPath(campana, _relleno(const Color(0xAAF5D0FE)));
     canvas.drawPath(campana, _trazo(const Color(0xFFA21CAF), 2));
-    // Las células de la pared.
-    for (var i = 0; i < 9; i++) {
-      final a = math.pi + i * math.pi / 8;
-      canvas.drawCircle(
-        Offset(50 + math.cos(a) * 34, 56 + math.sin(a) * 34),
-        3.6,
-        _relleno(const Color(0xFFE879F9)),
-      );
-    }
     for (var x = 18.0; x < 86; x += 12) {
+      final onda = 3 * _pulso * (x.toInt().isEven ? 1 : -1);
       canvas.drawLine(
         Offset(x, 68),
-        Offset(x + 2, 96),
+        Offset(x + onda, 96),
         _trazo(const Color(0xFFD946EF), 1.6),
-      );
-    }
-    for (var i = 0; i < 5; i++) {
-      final a = math.pi + (i + .5) * math.pi / 5;
-      final dentro = Offset(50 + math.cos(a) * 34, 56 + math.sin(a) * 34);
-      _oxigeno(
-        canvas,
-        dentro + Offset(math.cos(a) * 18, math.sin(a) * 18),
-        dentro,
-        t,
-        n: 1,
       );
     }
   }
 
-  /// El borde de la concha de un caracol: un agujero que se abre para que
-  /// entre el aire a una cavidad con vasitos.
+  /// El borde de la concha de un caracol: un agujero que se abre y se
+  /// cierra.
   void _lupaNeumostoma(Canvas canvas) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, 100, 100),
@@ -654,32 +601,14 @@ class _PintorLupa extends CustomPainter {
       ..close();
     canvas.drawPath(manto, _relleno(const Color(0xFFD6D3D1)));
     canvas.drawPath(manto, _trazo(const Color(0xFF78716C), 2));
-    // La cavidad con vasitos, como un pulmón.
-    final cavidad = Rect.fromLTRB(40, 60, 92, 92);
-    canvas.drawOval(cavidad, _relleno(const Color(0xFFFBCFE8)));
-    for (var i = 0; i < 5; i++) {
-      canvas.drawLine(
-        Offset(48 + i * 9, 64),
-        Offset(44 + i * 10, 88),
-        _trazo(const Color(0xFFDB2777), 1.4),
-      );
-    }
-    // El agujero, que se abre.
-    final abierto = 4 + 4 * math.sin(t * math.pi);
+    final abierto = 2 + 6 * _pulso;
     canvas.drawOval(
       Rect.fromCenter(
-        center: const Offset(28, 56),
+        center: const Offset(40, 58),
         width: abierto * 2,
         height: abierto * 1.4,
       ),
       _relleno(const Color(0xFF292524)),
-    );
-    _oxigeno(canvas, const Offset(10, 82), const Offset(28, 58), t, n: 2);
-    _flecha(
-      canvas,
-      const Offset(30, 60),
-      const Offset(46, 74),
-      const Color(0xFF0284C7),
     );
   }
 

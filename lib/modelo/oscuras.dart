@@ -3,16 +3,14 @@
 //
 // Cada nivel es una serie de retos de un experimento:
 //
-// - `hipotesis`: qué cree el niño que pasará. No se evalúa: se guarda para
-//   compararlo con lo que pase.
 // - `colocar`: dos macetas iguales; hay que ponerlas y regarlas para que lo
 //   único distinto sea la luz.
 // - `crecer`: se arrastran los días y se observa cómo crecen las dos. No se
-//   evalúa: Natu compara lo que ha pasado con la predicción.
+//   evalúa.
 // - `camino`: una caja con tabiques; predecir (dibujando o tocando huecos)
 //   por dónde pasará el tallo.
-// - `elodea`: poner la lámpara a varias distancias, medir las burbujas de un
-//   minuto (se cuentan solas) y explicar por qué cambian.
+// - `elodea`: acercar y alejar la lámpara, ver cómo cambian las burbujas que
+//   suben de la planta y explicar por qué.
 // - `fotosintesis`: llevar cada cosa al sitio por el que entra en la hoja o
 //   sale de ella.
 // - `pregunta`: una pregunta sobre lo que se ha visto, con un dibujo.
@@ -179,7 +177,6 @@ class RetoOscuras {
     this.burbujas = const {},
     this.medibles = const [],
     this.medidasMinimas = 3,
-    this.distancia = 0,
     this.ingredientes = const [],
     this.ranuras = const [],
   });
@@ -199,16 +196,15 @@ class RetoOscuras {
   /// Lo que dice Natu al fallar, si no depende de la opción.
   final String mal;
 
-  /// En `pregunta`, qué se dibuja: `macetas`, `caja`, `caja-cerrada`,
-  /// `elodea`, `elodea-apagada` u `hoja`.
+  /// En `pregunta`, qué se dibuja: `macetas`, `recuperar`, `girar`, `caja`,
+  /// `caja-cerrada`, `elodea`, `elodea-apagada`, `lago` u `hoja`.
   final String escena;
 
   final List<OpcionLuz> opciones;
   final String respuesta;
 
   /// En `colocar`: qué dice Natu si las dos van a la `ventana` o al
-  /// `armario`, si solo se riega una (`agua`) o ninguna (`seca`). En
-  /// `crecer`: qué dice al acabar según lo que se predijo.
+  /// `armario`, si solo se riega una (`agua`) o ninguna (`seca`).
   final Map<String, String> frases;
 
   // crecer
@@ -225,17 +221,15 @@ class RetoOscuras {
 
   /// Las distancias a las que se puede poner la lámpara.
   final List<int> medibles;
-  final int medidasMinimas;
 
-  /// En la pregunta de la gráfica, la distancia que se estima.
-  final int distancia;
+  /// Cuántas distancias distintas hay que probar antes de responder.
+  final int medidasMinimas;
 
   // fotosintesis
   final List<IngredienteLuz> ingredientes;
   final List<RanuraLuz> ranuras;
 
   static const tipos = {
-    'hipotesis',
     'colocar',
     'crecer',
     'camino',
@@ -270,7 +264,6 @@ class RetoOscuras {
     },
     medibles: (m['medibles'] as List? ?? []).cast<int>(),
     medidasMinimas: m['medidasMinimas'] as int? ?? 3,
-    distancia: m['distancia'] as int? ?? 0,
     ingredientes: (m['ingredientes'] as List? ?? [])
         .cast<Map<String, dynamic>>()
         .map(IngredienteLuz.desdeMapa)
@@ -448,19 +441,6 @@ class Oscuras {
                   (o.id == r.respuesta || frase(o.frase)),
             );
         switch (r.tipo) {
-          case 'hipotesis':
-            exigir(
-              r.opciones.length >= 2 && r != nivel.retos.last,
-              'predicción de $donde',
-            );
-            final crecer = nivel.retos.where((x) => x.tipo == 'crecer');
-            exigir(
-              crecer.isEmpty ||
-                  r.opciones.every(
-                    (o) => frase(crecer.first.frases[o.id] ?? ''),
-                  ),
-              'lo que dice Natu de cada predicción en $donde',
-            );
           case 'colocar':
             exigir(
               const [
@@ -526,15 +506,6 @@ class Oscuras {
             );
           case 'pregunta':
             exigir(opcionesBien() && r.escena.isNotEmpty, 'opciones de $donde');
-            if (r.escena == 'grafica') {
-              final elodea = nivel.retos.where((x) => x.tipo == 'elodea');
-              exigir(
-                elodea.isNotEmpty &&
-                    elodea.first.burbujas.containsKey(r.distancia) &&
-                    !elodea.first.medibles.contains(r.distancia),
-                'la gráfica de $donde estima una distancia no medida',
-              );
-            }
         }
       }
     }

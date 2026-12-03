@@ -15,6 +15,7 @@ import 'package:naturalmente/ui/dibujos_oscuras.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/laboratorio_vivo.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -81,16 +82,15 @@ class _OscurasPageState extends State<OscurasPage>
   /// La maceta que se está arrastrando.
   String? _arrastrando;
 
-  /// Veces que ha crecido el tallo o se ha empezado a contar: reinicia la
-  /// animación.
+  /// Veces que ha crecido el tallo: reinicia la animación.
   int _crecidas = 0;
 
   /// El camino que dibuja el dedo en la caja y si atravesaba el cartón.
   List<Offset> _trazo = const [];
   bool _trazoMalo = false;
 
-  /// Si está corriendo el minuto de medir burbujas.
-  bool _contando = false;
+  /// Lo mojada que está la tierra de cada maceta mientras se riega.
+  final Map<String, double> _humedad = {};
 
   /// La ficha que se ha tocado en la fábrica de la hoja.
   String? _ficha;
@@ -121,6 +121,7 @@ class _OscurasPageState extends State<OscurasPage>
       _pistaEnPaso = false;
       _pistasSesion = 0;
       _crecidas = 0;
+      _humedad.clear();
       _orden.clear();
       _limpiar();
     });
@@ -132,7 +133,6 @@ class _OscurasPageState extends State<OscurasPage>
     _regando = false;
     _trazo = const [];
     _trazoMalo = false;
-    _contando = false;
     _ficha = null;
   }
 
@@ -462,7 +462,6 @@ class _OscurasPageState extends State<OscurasPage>
         KeyedSubtree(
           key: ValueKey('reto-${reto.id}'),
           child: switch (reto.tipo) {
-            'hipotesis' => _hipotesis(p),
             'colocar' => _colocar(p),
             'crecer' => _crecer(p),
             'camino' => _camino(p, ancho),
@@ -537,50 +536,6 @@ class _OscurasPageState extends State<OscurasPage>
 
   // Fácil.
 
-  Widget _hipotesis(PartidaOscuras p) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExcludeSemantics(
-        child: _escena(const PintorCuarto(sitios: {'a': 'armario', 'b': null})),
-      ),
-      const SizedBox(height: 12),
-      for (final o in p.reto.opciones)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: TarjetaJuego(
-            claveAccion: Key('hipotesis-${o.id}'),
-            borde: const Color(0xFFD6CFC0),
-            onTap: () => _cambiar(() {
-              p.predecir(o.id);
-              _limpiar();
-            }),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(switch (o.id) {
-                    'mas' => Icons.north_rounded,
-                    'menos' => Icons.south_rounded,
-                    _ => Icons.drag_handle_rounded,
-                  }, color: const Color(0xFFB45309)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Texto(
-                      o.nombre,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
-
   void _tocarMaceta(PartidaOscuras p, String m) => _cambiar(() {
     final elegida = _elegida;
     final sitio = p.sitios[m];
@@ -595,6 +550,17 @@ class _OscurasPageState extends State<OscurasPage>
       _elegida = _elegida == m ? null : m;
     }
   });
+
+  /// Le llega agua de la regadera a [m].
+  void _mojar(PartidaOscuras p, String m, double cantidad) {
+    if (p.hecho || pasoBloqueado || p.regadas.contains(m)) return;
+    final humedad = math.min(1.0, (_humedad[m] ?? 0) + cantidad);
+    setState(() {
+      _humedad[m] = humedad;
+      if (humedad >= 1) p.regar(m);
+    });
+    if (humedad >= 1) context.sonidoSeleccion();
+  }
 
   void _tocarSitio(PartidaOscuras p, String sitio) {
     final m = _elegida;
@@ -632,6 +598,7 @@ class _OscurasPageState extends State<OscurasPage>
                             sitios: p.sitios,
                             seleccionada: _elegida,
                             regadas: p.regadas,
+                            humedad: _humedad,
                             oculta: _arrastrando,
                           ),
                         ),
@@ -684,15 +651,10 @@ class _OscurasPageState extends State<OscurasPage>
                             rect: zona,
                             child: DragTarget<String>(
                               onWillAcceptWithDetails: (d) =>
-                                  d.data == 'regadera' ||
-                                  (sitio != null && d.data != 'maceta:$m'),
-                              onAcceptWithDetails: (d) => _cambiar(() {
-                                if (d.data == 'regadera') {
-                                  p.regar(m);
-                                } else if (sitio != null) {
-                                  p.colocar(d.data.substring(7), sitio);
-                                }
-                              }),
+                                  sitio != null && d.data != 'maceta:$m',
+                              onAcceptWithDetails: (d) => _cambiar(
+                                () => p.colocar(d.data.substring(7), sitio!),
+                              ),
                               builder: (context, encima, _) => Semantics(
                                 button: true,
                                 selected: _elegida == m,
@@ -744,36 +706,26 @@ class _OscurasPageState extends State<OscurasPage>
                           );
                         },
                       ),
+                    Positioned.fill(
+                      child: RegaderaCuarto(
+                        escala: s,
+                        macetas: {
+                          for (final m in macetasLuz)
+                            if (m != _arrastrando)
+                              m: baseMacetaCuarto(m, p.sitios[m], p.sitios),
+                        },
+                        elegida: _regando,
+                        activa: !p.hecho,
+                        alMojar: (m, c) => _mojar(p, m, c),
+                        alTocar: () => _cambiar(() {
+                          _regando = !_regando;
+                          _elegida = null;
+                        }),
+                      ),
+                    ),
                   ],
                 );
               },
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: Semantics(
-            button: true,
-            selected: _regando,
-            label: context.traducir('Regadera'),
-            child: Draggable<String>(
-              data: 'regadera',
-              feedback: _arrastrada(Icons.water_drop_rounded, null),
-              child: GestureDetector(
-                key: const Key('regadera'),
-                onTap: () => _cambiar(() {
-                  _regando = !_regando;
-                  _elegida = null;
-                }),
-                child: ExcludeSemantics(
-                  child: _tarjetaFicha(
-                    icono: Icons.water_drop_rounded,
-                    color: const Color(0xFF0284C7),
-                    texto: 'Regadera',
-                    elegida: _regando,
-                  ),
-                ),
-              ),
             ),
           ),
         ),
@@ -936,15 +888,6 @@ class _OscurasPageState extends State<OscurasPage>
             (v) => _escena(PintorVentana(curva: v, girada: true)),
           ),
         );
-      case 'grafica':
-        final elodea = p.nivel.retos.firstWhere((r) => r.tipo == 'elodea');
-        final distancias = elodea.burbujas.keys.toList()..sort();
-        return _graficaBurbujas(
-          distancias,
-          p.medidas,
-          context.coloresNaturales,
-          buscada: p.hecho ? null : reto.distancia,
-        );
       case 'caja' || 'caja-cerrada':
         final caja = p.nivel.retos
             .where((r) => r.caja != null)
@@ -966,16 +909,18 @@ class _OscurasPageState extends State<OscurasPage>
           ),
         );
       case 'elodea' || 'elodea-apagada':
+        final elodea = p.nivel.retos.firstWhere((r) => r.tipo == 'elodea');
+        final cerca = elodea.burbujas.keys.reduce(math.min);
+        // Antes de responder se ve como estaba; al acertar, se apaga.
+        final apagada = escena == 'elodea-apagada' && p.hecho;
+        return ElodeaViva(
+          distancia: cerca,
+          porMinuto: elodea.burbujas[cerca]!,
+          encendida: !apagada,
+        );
+      case 'lago':
         return ExcludeSemantics(
-          child: _escena(
-            PintorElodea(
-              distancia: 20,
-              encendida: escena == 'elodea',
-              fase: .4,
-              cuantas: escena == 'elodea' ? 8 : 0,
-            ),
-            aspecto: .6,
-          ),
+          child: _escena(const PintorLago(), aspecto: .6),
         );
       default:
         return ExcludeSemantics(
@@ -1189,80 +1134,20 @@ class _OscurasPageState extends State<OscurasPage>
 
   // Difícil.
 
-  /// Mide las burbujas de un minuto con la lámpara donde está. Con
-  /// movimiento reducido se anota enseguida; si no, al acabar la animación.
-  void _medirMinuto(PartidaOscuras p) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _cambiar(p.anotarBurbujas);
-      return;
-    }
-    _cambiar(() {
-      _contando = true;
-      _crecidas++;
-    });
-  }
-
-  void _acabarMinuto(PartidaOscuras p) {
-    if (!mounted || !_contando || !identical(p, _partida)) return;
-    setState(() {
-      _contando = false;
-      p.anotarBurbujas();
-    });
-  }
-
   Widget _elodea(PartidaOscuras p) {
     final reto = p.reto;
-    final distancias = reto.burbujas.keys.toList()..sort();
-    final ultima = p.medidas[p.distancia];
-    final colores = context.coloresNaturales;
-    final total = p.burbujasAhora;
+    final distancias = [...reto.medibles]..sort();
+    final faltan = reto.medidasMinimas - p.probadas.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TweenAnimationBuilder<double>(
-          key: ValueKey('minuto-$_crecidas'),
-          tween: Tween(begin: 0, end: _contando ? 1 : 0),
-          duration: const Duration(milliseconds: 3200),
-          onEnd: () => _acabarMinuto(p),
-          builder: (context, v, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ExcludeSemantics(
-                child: _escena(
-                  PintorElodea(
-                    distancia: p.distancia,
-                    fase: v * 8 % 1,
-                    cuantas: _contando ? math.max(1, (total / 3).round()) : 0,
-                  ),
-                  aspecto: .6,
-                ),
-              ),
-              if (_contando) ...[
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(
-                        value: v,
-                        strokeWidth: 4,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Texto(
-                      'Burbujas: ${(v * total).floor()}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+        ElodeaViva(
+          distancia: p.distancia,
+          porMinuto: p.burbujasAhora,
+          distancias: distancias,
+          alMover: p.hecho
+              ? null
+              : (d) => _cambiar(() => p.moverLampara(d), sonido: false),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -1270,137 +1155,25 @@ class _OscurasPageState extends State<OscurasPage>
           spacing: 6,
           runSpacing: 6,
           children: [
-            for (final d in reto.medibles)
+            for (final d in distancias)
               ChoiceChip(
                 key: Key('lampara-$d'),
-                avatar: Icon(
-                  p.medidas.containsKey(d)
-                      ? Icons.check_circle_rounded
-                      : Icons.lightbulb_rounded,
-                  size: 16,
-                ),
+                avatar: const Icon(Icons.lightbulb_rounded, size: 16),
                 label: Text('$d cm'),
                 selected: p.distancia == d,
-                onSelected: _contando
-                    ? null
-                    : (_) => _cambiar(() => p.moverLampara(d)),
+                onSelected: (_) => _cambiar(() => p.moverLampara(d)),
               ),
           ],
         ),
-        const SizedBox(height: 8),
-        _boton(
-          clave: const Key('contar'),
-          texto: 'Medir un minuto',
-          icono: Icons.timer_rounded,
-          onPressed: p.hecho || _contando ? null : () => _medirMinuto(p),
-        ),
-        if (ultima != null && !_contando) ...[
-          const SizedBox(height: 6),
-          Texto(
-            'A ${p.distancia} cm: $ultima burbujas en un minuto',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w900),
-          ),
-        ],
-        const SizedBox(height: 10),
-        _graficaBurbujas(distancias, p.medidas, colores),
         const SizedBox(height: 12),
-        if (!p.medidasSuficientes)
+        if (faltan > 0)
           Texto(
-            'Faltan ${reto.medidasMinimas - p.medidas.length} medidas',
+            'Prueba la lámpara en $faltan sitios más antes de responder',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-        _opciones(p, activas: p.medidasSuficientes && !_contando),
+        _opciones(p, activas: p.probadasSuficientes),
       ],
-    );
-  }
-
-  Widget _graficaBurbujas(
-    List<int> distancias,
-    Map<int, int> medidas,
-    ColoresNaturales colores, {
-    int? buscada,
-  }) {
-    const alto = 110.0;
-    final maximo = math.max(
-      12,
-      medidas.values.fold(0, (a, b) => math.max(a, b)),
-    );
-    return Semantics(
-      label: [
-        for (final d in distancias)
-          if (medidas[d] != null) '$d cm: ${medidas[d]}',
-      ].join(', '),
-      child: ExcludeSemantics(
-        child: Column(
-          children: [
-            Texto(
-              'Burbujas en un minuto',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 4),
-            SizedBox(
-              height: alto + 48,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final d in distancias)
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (medidas[d] != null)
-                            Text(
-                              '${medidas[d]}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                              ),
-                            )
-                          else if (d == buscada)
-                            Text(
-                              '?',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 20,
-                                color: colores.contenido(
-                                  const Color(0xFFF97316),
-                                ),
-                              ),
-                            ),
-                          Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 6),
-                            height: alto * (medidas[d] ?? 0) / maximo,
-                            decoration: BoxDecoration(
-                              color: colores.contenido(const Color(0xFF0EA5E9)),
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(6),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            height: 2,
-                            color: colores.borde(const Color(0xFF94A3B8)),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '$d cm',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: d == buscada
-                                  ? FontWeight.w900
-                                  : FontWeight.normal,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

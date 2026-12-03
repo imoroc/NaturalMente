@@ -22,7 +22,6 @@ void main() {
 
   test('cada nivel es un experimento distinto', () {
     expect(nivel('facil').retos.map((r) => r.tipo), [
-      'hipotesis',
       'colocar',
       'crecer',
       'pregunta',
@@ -39,9 +38,8 @@ void main() {
   });
 
   /// Una partida de Fácil ya montada como es debido.
-  PartidaOscuras montada({String prediccion = 'mas'}) {
+  PartidaOscuras montada() {
     final p = PartidaOscuras(nivel: nivel('facil'));
-    expect(p.predecir(prediccion), isTrue);
     p.colocar('a', 'ventana');
     p.colocar('b', 'armario');
     p.regar('a');
@@ -52,19 +50,10 @@ void main() {
   }
 
   group('Fácil: dos macetas iguales', () {
-    test('la predicción no se evalúa y se guarda', () {
-      final p = PartidaOscuras(nivel: nivel('facil'));
-      expect(p.predecir('nada'), isFalse);
-      expect(p.predecir('menos'), isTrue);
-      expect(p.prediccion, 'menos');
-      expect(p.resultado, isNull);
-      expect(p.reto.tipo, 'colocar');
-    });
-
     test(
       'solo vale un experimento justo: un sitio distinto y las dos con agua',
       () {
-        final p = PartidaOscuras(nivel: nivel('facil'))..predecir('mas');
+        final p = PartidaOscuras(nivel: nivel('facil'));
         final reto = p.reto;
         expect(p.empezarExperimento(), isNull, reason: 'Faltan macetas');
         p.colocar('a', 'armario');
@@ -83,8 +72,8 @@ void main() {
       },
     );
 
-    test('se observa cómo crecen y Natu lo compara con la predicción', () {
-      final p = montada(prediccion: 'menos');
+    test('se observa cómo crecen sin evaluar nada', () {
+      final p = montada();
       final reto = p.reto;
       expect(reto.tipo, 'crecer');
       expect(p.alturaDe('a'), p.alturaDe('b'), reason: 'Empiezan iguales');
@@ -96,7 +85,7 @@ void main() {
       expect(p.dia, reto.dias);
       expect(p.alturaDe('a'), reto.alturas['ventana']);
       expect(p.alturaDe('b'), reto.alturas['armario']);
-      expect(p.resultado!.frase, reto.frases['menos']);
+      expect(p.resultado!.frase, reto.bien);
       expect(p.hecho, isFalse, reason: 'Observar no se evalúa');
       expect(p.seguir(), isTrue);
       expect(p.reto.tipo, 'pregunta');
@@ -204,53 +193,31 @@ void main() {
       }
     });
 
-    test('no se responde hasta medir lo suficiente', () {
+    test('no se responde hasta probar la lámpara en varios sitios', () {
       final p = PartidaOscuras(nivel: nivel('dificil'));
       final reto = p.reto;
+      expect(p.probadas, {reto.medibles.first});
       expect(p.responder(reto.respuesta), isNull);
-      p.anotarBurbujas();
-      expect(p.medidas, {
-        reto.medibles.first: reto.burbujas[reto.medibles.first],
-      });
-      p.anotarBurbujas();
-      expect(p.medidas, hasLength(1), reason: 'Repetir no cuenta dos veces');
-      final noMedible = reto.burbujas.keys.firstWhere(
-        (d) => !reto.medibles.contains(d),
-      );
-      p.moverLampara(noMedible);
-      expect(p.distancia, reto.medibles.first);
-      for (final d in reto.medibles.skip(1)) {
+      p.moverLampara(reto.medibles.first);
+      expect(p.probadas, hasLength(1), reason: 'Repetir no cuenta dos veces');
+      p.moverLampara(99);
+      expect(p.distancia, reto.medibles.first, reason: 'No se puede poner ahí');
+      final otras = reto.medibles.skip(1).take(reto.medidasMinimas - 1);
+      for (final d in otras) {
+        expect(p.probadasSuficientes, isFalse);
         p.moverLampara(d);
         expect(p.burbujasAhora, reto.burbujas[d]);
-        p.anotarBurbujas();
+        expect(p.resultado, isNull, reason: 'Mover la lámpara no se evalúa');
       }
-      expect(p.medidasSuficientes, isTrue);
+      expect(p.probadasSuficientes, isTrue);
       final otra = reto.opciones.firstWhere((o) => o.id != reto.respuesta);
       expect(p.responder(otra.id)!.frase, otra.frase);
       expect(p.responder(reto.respuesta)!.acierto, isTrue);
     });
 
-    test('al estimar bien, la medida que faltaba aparece en la gráfica', () {
-      final p = PartidaOscuras(nivel: nivel('dificil'));
-      final elodea = p.reto;
-      for (final d in elodea.medibles) {
-        p.moverLampara(d);
-        p.anotarBurbujas();
-      }
-      p.responder(elodea.respuesta);
-      p.siguiente();
-      expect(p.reto.escena, 'grafica');
-      expect(p.medidas.containsKey(p.reto.distancia), isFalse);
-      p.responder(p.reto.respuesta);
-      expect(p.medidas[p.reto.distancia], elodea.burbujas[p.reto.distancia]);
-    });
-
     test('cada cosa a su sitio en la fábrica de la hoja; sobra la tierra', () {
       final p = PartidaOscuras(nivel: nivel('dificil'));
-      for (final d in p.reto.medibles) {
-        p.moverLampara(d);
-        p.anotarBurbujas();
-      }
+      p.reto.medibles.forEach(p.moverLampara);
       while (p.reto.tipo != 'fotosintesis') {
         p.responder(p.reto.respuesta);
         p.siguiente();

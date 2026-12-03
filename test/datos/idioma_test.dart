@@ -101,6 +101,8 @@ void main() {
       'montaje',
       'meta',
       'acabado',
+      'factor',
+      'semilla',
       'forma',
       'organo',
       'escena',

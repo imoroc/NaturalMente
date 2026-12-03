@@ -234,29 +234,17 @@ void main() {
     await _tocar(tester, const Key('zona-invernadero'));
     await _tocar(tester, const Key('juego-germinacion'));
     await _tocar(tester, const Key('nivel-facil'));
-    await _tocar(tester, const Key('avanzar'));
-    expect(find.textContaining('Falta preparar'), findsOneWidget);
-    expect(find.byKey(const Key('avanzar'), skipOffstage: false), findsOneWidget);
-
-    // Día 1 -> Día 3 (sale la primera raíz)
-    await _tocar(tester, const Key('control-suelo-algodon'));
-    await _tocar(tester, const Key('control-agua-justa'));
-    await _tocar(tester, const Key('control-luz-justa'));
-    await _tocar(tester, const Key('avanzar'));
-    expect(find.textContaining('Día 3'), findsWidgets);
-
-    // Día 3 -> Día 5 (la planta bebió agua; volvemos a regar para que suba el tallo)
-    await _tocar(tester, const Key('control-agua-justa'));
-    await _tocar(tester, const Key('avanzar'));
-    expect(find.textContaining('Día 5'), findsWidgets);
-
-    // Día 5 -> Día 7 (último riego para abrir las hojas verdes)
-    await _tocar(tester, const Key('control-agua-justa'));
-    await _tocar(tester, const Key('avanzar'));
-    expect(find.byKey(const Key('curiosidad-germinacion'), skipOffstage: false), findsOneWidget);
-    expect(find.byKey(const Key('etapa-germinacion-1'), skipOffstage: false), findsOneWidget);
-    await _tocar(tester, const Key('etapa-germinacion-1'));
-    expect(find.byKey(const Key('volver-controles'), skipOffstage: false), findsOneWidget);
+    // La judía seca se lleva a un sitio; al sol no se ablanda.
+    await _tocar(tester, const Key('sitio-sol'));
+    expect(find.textContaining('sigue igual de dura'), findsOneWidget);
+    await _tocar(tester, const Key('sitio-agua'));
+    // Pelar y abrir no se evalúan: se hacen con el dedo.
+    await _tocar(tester, const Key('semilla-pelar'));
+    await _tocar(tester, const Key('semilla-pelar'));
+    await _tocar(tester, const Key('semilla-pelar'));
+    expect(find.byKey(const Key('semilla-abrir')), findsOneWidget);
+    await _tocar(tester, const Key('semilla-cambiar-nivel'));
+    expect(find.byKey(const Key('nivel-medio')), findsOneWidget);
 
     await _atras(tester);
     await _atras(tester);

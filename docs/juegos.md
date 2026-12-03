@@ -92,9 +92,26 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Laboratorio de germinación
 - **Prioridad**: Obligatorio.
-- **Mecánica**: controles de agua, luz y suelo, y un botón de avanzar el tiempo. La judía brota o no.
-- **Niveles**: Fácil, solo agua y luz, con dos opciones cada uno. Medio, los tres controles con tres opciones (lo que hay ahora). Difícil, se añade la temperatura y hay que llegar a la flor, no solo al brote.
-- **Si no acierta**: habla la planta. «Tengo tanta agua que no puedo respirar». La segunda vez, la pista dice qué control mirar.
+- **Estado**: implementado (`germinacion`, tipo propio). El modelo está en `lib/modelo/germinacion.dart`, las reglas en `lib/reglas/germinacion.dart`, la pantalla en `lib/ui/germinacion.dart` y los dibujos en `lib/ui/dibujos_germinacion.dart`. Se conservan los cromos: semilla, huerto y fotosíntesis. Sustituye al antiguo motor de controles (agua, luz y suelo por días), que confundía a los niños y repetía lo que ya enseña «El laboratorio de la luz».
+- **Qué aporta**: es el único juego sobre la semilla por dentro y sobre lo que necesita para germinar. La luz y el riego de una planta ya crecida van en «El laboratorio de la luz». El ciclo de vida completo va en «La película de la planta».
+- **Fácil (1º-2º) «¿Qué hay dentro de una semilla?»**:
+  1. Se lleva la judía seca a donde pasará la noche: vaso de agua, ventana al sol o nevera.
+  2. Se pela frotando con el dedo.
+  3. Se abre arrastrando una mitad.
+  4. Se busca la plantita dormida (el embrión) entre las mitades y la piel.
+  5. Dos preguntas para razonar: para qué sirven las mitades gordas (son su comida) y qué pasa si se siembra una mitad sin la plantita.
+- **Medio (3º-4º) «Los cinco botes»**:
+  1. Cinco botes con judías: algodón seco, algodón mojado, sumergida, nevera y armario. Cada bote muestra con iconos si tiene agua, aire, calor y luz.
+  2. Se pulsa «Pasan cinco días» y se ve en cuáles germina.
+  3. Para cada factor se tocan los dos botes que solo se diferencian en él, como en un experimento controlado. La sorpresa: no hace falta luz (germina en el armario).
+  4. Para el frío hay que comparar la nevera con el armario, porque los dos están a oscuras.
+  5. Cierra una pregunta sobre por qué necesitará tierra más adelante.
+- **Difícil (5º-6º) «¿A qué profundidad la siembro?»**:
+  1. Se arrastra cada semilla (judía, pipa de girasol y rábano) hacia abajo en un corte de tierra con regla, o se usan las flechas.
+  2. Al pulsar «Pasan los días», el brote sube gastando una barra de comida. Demasiado arriba, se seca. Demasiado hondo, se acaba la comida antes de llegar a la luz.
+  3. Cierran dos preguntas: por qué el rábano va casi en la superficie y de dónde saca el alimento la planta cuando se acaba la reserva (la fotosíntesis).
+- **Evaluación**: pelar, abrir, pasar los días, elegir el primer bote y mover la semilla no se evalúan. Natu cuenta lo descubierto y el juego sigue solo. Se evalúan el sitio del remojo, la parte tocada, cada pareja de botes, cada siembra y cada respuesta.
+- **Si no acierta**: Natu explica qué ha pasado: «Ha pasado la noche al sol y sigue igual de dura», «entre esos dos botes cambia otra cosa» o «el brote se ha quedado sin comida». La pista llega al segundo fallo y no da la respuesta.
 
 ### Herbario desmontable
 - **Prioridad**: MVP.

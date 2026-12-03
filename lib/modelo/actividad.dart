@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/rescate.dart';
 import 'package:naturalmente/modelo/carrera.dart';
 import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
+import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/modelo/pelicula.dart';
 import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
@@ -122,7 +123,6 @@ class NivelLugar {
     this.curiosidad = '',
     this.opciones = const [],
     this.retos = const [],
-    this.controles = const [],
     this.pasos = const [],
     this.respuesta = const [],
     this.frases = const {},
@@ -138,7 +138,6 @@ class NivelLugar {
   final String curiosidad;
   final List<Opcion> opciones;
   final List<Reto> retos;
-  final List<Control> controles;
   final List<Opcion> pasos;
   final List<String> respuesta;
   final Map<String, String> frases;
@@ -158,10 +157,6 @@ class NivelLugar {
           .cast<Map<String, dynamic>>()
           .map(Reto.desdeMapa)
           .toList(),
-      controles: (mapa['controles'] as List? ?? [])
-          .cast<Map<String, dynamic>>()
-          .map(Control.desdeMapa)
-          .toList(),
       pasos: _opciones(mapa['pasos']),
       respuesta: (mapa['respuesta'] as List? ?? []).cast<String>(),
       frases: _frases(mapa['frases']),
@@ -171,26 +166,6 @@ class NivelLugar {
           : PreguntaExtra.desdeMapa(
               mapa['preguntaFinal'] as Map<String, dynamic>,
             ),
-    );
-  }
-}
-
-class Control {
-  const Control({
-    required this.id,
-    required this.nombre,
-    required this.opciones,
-  });
-
-  final String id;
-  final String nombre;
-  final List<Opcion> opciones;
-
-  factory Control.desdeMapa(Map<String, dynamic> mapa) {
-    return Control(
-      id: mapa['id'] as String,
-      nombre: mapa['nombre'] as String,
-      opciones: _opciones(mapa['opciones']),
     );
   }
 }
@@ -207,7 +182,6 @@ class Actividad {
     required this.intro,
     required this.opciones,
     required this.retos,
-    required this.controles,
     required this.frases,
     required this.pasos,
     required this.respuesta,
@@ -225,6 +199,7 @@ class Actividad {
     this.linterna,
     this.pelicula,
     this.oscuras,
+    this.germinacion,
     this.memoria,
     this.adivinanza,
     this.vivo,
@@ -243,7 +218,6 @@ class Actividad {
   final String intro;
   final List<Opcion> opciones;
   final List<Reto> retos;
-  final List<Control> controles;
   final Map<String, String> frases;
   final List<Opcion> pasos;
   final List<String> respuesta;
@@ -261,6 +235,7 @@ class Actividad {
   final Linterna? linterna;
   final Pelicula? pelicula;
   final Oscuras? oscuras;
+  final LaboratorioSemilla? germinacion;
   final Memoria? memoria;
   final Adivinanza? adivinanza;
   final Vivo? vivo;
@@ -279,6 +254,7 @@ class Actividad {
     if (tipo == 'linterna') return linterna != null;
     if (tipo == 'pelicula') return pelicula != null;
     if (tipo == 'oscuras') return oscuras != null;
+    if (tipo == 'germinacion') return germinacion != null;
     if (tipo == 'memoria') return memoria != null;
     if (tipo == 'adivinanza') return adivinanza != null;
     if (tipo == 'vivo') return vivo != null;
@@ -306,10 +282,6 @@ class Actividad {
       retos: (mapa['retos'] as List? ?? [])
           .cast<Map<String, dynamic>>()
           .map(Reto.desdeMapa)
-          .toList(),
-      controles: (mapa['controles'] as List? ?? [])
-          .cast<Map<String, dynamic>>()
-          .map(Control.desdeMapa)
           .toList(),
       frases: _frases(mapa['frases']),
       pasos: _opciones(mapa['pasos']),
@@ -347,6 +319,11 @@ class Actividad {
       oscuras: mapa['oscuras'] == null
           ? null
           : Oscuras.desdeMapa(mapa['oscuras'] as Map<String, dynamic>),
+      germinacion: mapa['germinacion'] == null
+          ? null
+          : LaboratorioSemilla.desdeMapa(
+              mapa['germinacion'] as Map<String, dynamic>,
+            ),
       memoria: mapa['memoria'] == null
           ? null
           : Memoria.desdeMapa(mapa['memoria'] as Map<String, dynamic>),
@@ -380,7 +357,6 @@ class Actividad {
     }
     if (!const [
       'lugar',
-      'controles',
       'orden',
       'herbario',
 
@@ -393,6 +369,7 @@ class Actividad {
       'linterna',
       'pelicula',
       'oscuras',
+      'germinacion',
       'memoria',
       'adivinanza',
       'vivo',
@@ -420,21 +397,6 @@ class Actividad {
               );
             }
           }
-        }
-      }
-    }
-    if (tipo == 'controles') {
-      for (final estado in const [
-        'falta',
-        'ahogada',
-        'seca',
-        'sinAgarre',
-        'sedienta',
-        'palida',
-        'brote',
-      ]) {
-        if (!frases.containsKey(estado)) {
-          throw ArgumentError('A $id le falta la frase de $estado.');
         }
       }
     }

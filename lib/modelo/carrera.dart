@@ -1,6 +1,6 @@
-// Datos de «Carrera de relevos». Cada ronda es un relevo: una pista con
-// tramos fijos (cielo, cuesta, piedras, túnel, agua…) y un corredor para cada
-// tramo. En Difícil el corredor se presenta como una parte del cuerpo vista
+// Datos de «Carrera de relevos». Cada ronda es un relevo contra un equipo
+// rival: una pista con tramos fijos (cielo, cuesta, piedras, túnel, agua…) y
+// un corredor para cada tramo. En Difícil el corredor se presenta como una parte del cuerpo vista
 // con la lupa y al terminar el relevo se descubre de qué animal era.
 
 /// Un tramo de la pista. Su orden en el nivel es fijo.
@@ -188,6 +188,9 @@ class Carrera {
           nivel.curiosidad.isEmpty ||
           nivel.despedida.isEmpty ||
           nivel.tramos.length < 2 ||
+          // Con seis tramos o más, un relevo con un atasco ganaría al rival
+          // (ver `tiempoRival` en las reglas).
+          nivel.tramos.length > 5 ||
           nivel.rondas.isEmpty) {
         throw ArgumentError(
           'El nivel ${nivel.id} de la carrera está incompleto.',

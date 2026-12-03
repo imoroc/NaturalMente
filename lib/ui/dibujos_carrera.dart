@@ -260,3 +260,73 @@ class _PintorTramo extends CustomPainter {
   @override
   bool shouldRepaint(_PintorTramo old) => old.id != id || old.oscuro != oscuro;
 }
+
+/// La calle del equipo rival: una pista de atletismo con su raya.
+class CalleRival extends StatelessWidget {
+  const CalleRival({super.key});
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _PintorCalle(oscuro: context.coloresNaturales.oscuro),
+  );
+}
+
+class _PintorCalle extends CustomPainter {
+  const _PintorCalle({required this.oscuro});
+
+  final bool oscuro;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pista = oscuro ? const Color(0xFF7C2D12) : const Color(0xFFE4775A);
+    canvas.drawRect(Offset.zero & size, Paint()..color = pista);
+    final raya = Paint()
+      ..color = Colors.white.withValues(alpha: .7)
+      ..strokeWidth = 1.6;
+    canvas.drawLine(Offset.zero, Offset(size.width, 0), raya);
+    for (var x = 0.0; x < size.width; x += 14) {
+      canvas.drawLine(
+        Offset(x, size.height / 2),
+        Offset(x + 7, size.height / 2),
+        Paint()
+          ..color = Colors.white.withValues(alpha: .35)
+          ..strokeWidth = 1.2,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorCalle old) => old.oscuro != oscuro;
+}
+
+/// La línea de meta, a cuadros.
+class LineaMeta extends StatelessWidget {
+  const LineaMeta({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(painter: _PintorMeta());
+}
+
+class _PintorMeta extends CustomPainter {
+  const _PintorMeta();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lado = size.width / 2;
+    for (var fila = 0; fila * lado < size.height; fila++) {
+      for (var c = 0; c < 2; c++) {
+        canvas.drawRect(
+          Rect.fromLTWH(c * lado, fila * lado, lado, lado),
+          Paint()
+            ..color = (fila + c).isEven
+                ? const Color(0xFF111827)
+                : Colors.white,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorMeta old) => false;
+}

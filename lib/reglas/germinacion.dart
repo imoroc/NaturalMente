@@ -1,40 +1,12 @@
 import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 
-/// Cómo fue una siembra de Difícil.
-class SiembraSemilla {
-  const SiembraSemilla({
-    required this.profundidad,
-    required this.subida,
-    required this.motivo,
-    this.mes,
-  });
-
-  /// A qué profundidad estaba la semilla, en cm.
-  final double profundidad;
-
-  /// Cuánto llegó a subir el brote antes de quedarse sin comida (o de salir).
-  final double subida;
-
-  /// `bien` (salió), `somera` (se secó arriba), `honda` (no llegó a la luz),
-  /// `frio` o `caliente` (la tierra no estaba a su temperatura).
-  final String motivo;
-
-  /// En qué mes se sembró (de 1 a 12), si se eligió.
-  final int? mes;
-
-  /// Si el brote llegó a la luz.
-  bool get salio => motivo == 'bien';
-
-  /// Si la semilla ni siquiera despertó.
-  bool get dormida => subida == 0;
-}
-
 /// Estado de una partida del «Laboratorio de germinación», sin widgets.
 ///
-/// Pelar, abrir, preparar el bote, elegir el mes y mover la semilla no se
-/// evalúa. Se evalúa dónde se remoja la judía, qué parte se toca al buscar la
-/// plantita, que cada experimento sea justo, cada siembra y cada respuesta.
+/// Pelar, abrir y mover las marcas de altura no se evalúa. Se evalúa dónde se
+/// remoja la judía, qué parte se toca al buscar la plantita, la herramienta
+/// con que se arregla cada maceta, cada predicción del germinador y cada
+/// respuesta.
 class PartidaSemilla {
   PartidaSemilla({required this.nivel});
 
@@ -55,20 +27,17 @@ class PartidaSemilla {
   double pelado = 0;
   double abierto = 0;
 
-  // Medio
-  String contenido = 'mojado';
-  String sitio = 'ventana';
-
-  /// Lo descubierto en cada experimento: si la judía necesita cada cosa.
-  final Map<String, bool> conclusiones = {};
-
   // Difícil
-  double profundidad = 0;
-  int? mes;
-  SiembraSemilla? siembra;
+  /// Hasta dónde se predice que crecerá cada plantita del experimento de los
+  /// cotiledones, de 0 a [alturaMaxima].
+  final Map<String, int> alturas = {for (final p in plantulasCotiledones) p: 0};
 
-  /// Las pruebas de la judía de Difícil, en orden.
-  final List<SiembraSemilla> cuaderno = [];
+  /// Las marcas de altura que se pueden poner en el germinador.
+  static const alturaMaxima = 5;
+
+  /// Lo que crece de verdad cada plantita en diez días: cuanta más comida
+  /// (cotiledones) conserva, más.
+  static const alturasReales = {'dos': 5, 'uno': 3, 'cero': 1};
 
   int get indice => _indice;
   int get total => nivel.retos.length;
@@ -158,124 +127,59 @@ class PartidaSemilla {
 
   // --- Medio ---
 
-  /// El bote que se está preparando.
-  BoteSemilla get tuBote => BoteSemilla.preparado(contenido, sitio);
-
-  /// En qué se diferencia el bote preparado del testigo.
-  Set<String> get cambios => BoteSemilla.testigo.diferencias(tuBote);
-
-  void elegirContenido(String c) {
-    if (!_es('experimento') || !contenidosBote.contains(c)) return;
-    contenido = c;
-    resultado = null;
-  }
-
-  void elegirSitio(String s) {
-    if (!_es('experimento') || !sitiosBote.contains(s)) return;
-    sitio = s;
-    resultado = null;
-  }
-
-  /// Si el experimento preparado es justo: solo cambia lo que se investiga.
-  bool get experimentoJusto =>
-      cambios.length == 1 && cambios.single == reto.factor;
-
-  /// Pasan los días con el bote preparado, después de predecir si [germinara].
-  /// Si el experimento no es justo, no se hace.
-  Resultado? probar({required bool germinara}) {
-    if (!_es('experimento')) return null;
-    final c = cambios;
-    if (c.isEmpty) return _fallo(reto.igual);
-    if (c.length > 1) return _fallo(reto.varias);
-    if (c.single != reto.factor) return _fallo(reto.mal);
-    final germino = tuBote.germina;
-    conclusiones[reto.factor] = !germino;
-    final prediccion = germinara == germino
-        ? nivel.prediccionBien
-        : nivel.prediccionMal;
-    return _acierto('${reto.bien} $prediccion');
+  /// Usa [herramienta] en la maceta y pasan los días.
+  Resultado? usar(String herramienta) {
+    if (!_es('detective')) return null;
+    final h = nivel.herramientas.where((h) => h.id == herramienta).firstOrNull;
+    if (h == null) return null;
+    if (herramienta == reto.respuesta) return _acierto(reto.bien);
+    return _fallo(h.frase);
   }
 
   // --- Difícil ---
 
-  /// Pone la semilla a [cm] de profundidad, de medio en medio centímetro.
-  void enterrar(double cm) {
-    if (_hecho || !reto.siembra) return;
-    profundidad = ((cm * 2).round() / 2).clamp(0.0, profundidadMaxima);
-    siembra = null;
-    resultado = null;
-  }
+  /// Hacia dónde apunta la raíz, en la pantalla, después de girar el
+  /// germinador [giro] grados en el sentido de las agujas del reloj. Al
+  /// empezar apunta hacia abajo.
+  static String direccionGirada(int giro) => switch (giro % 360) {
+    90 => 'izquierda',
+    180 => 'arriba',
+    270 => 'derecha',
+    _ => 'abajo',
+  };
 
-  /// Elige el mes de la siembra (de 1 a 12).
-  void elegirMes(int m) {
-    if (!_es('planificar') || m < 1 || m > 12) return;
-    mes = m;
-    siembra = null;
-    resultado = null;
-  }
+  /// Hacia dónde crece la raíz, esté como esté el germinador: nota la
+  /// gravedad.
+  static const raizCreceHacia = 'abajo';
 
-  /// La temperatura de la tierra en el mes [m].
-  int temperaturaEn(int m) => nivel.temperaturas[m - 1];
-
-  /// Lo que pasaría al sembrar la semilla de [reto] a [d] cm con la tierra a
-  /// [temperatura] °C (si es null, no importa): fuera de su temperatura no
-  /// germina; demasiado arriba se seca; demasiado hondo, el brote sube hasta
-  /// gastar la comida y se queda bajo tierra (o, si necesita luz, ni despierta).
-  static SiembraSemilla simular(
-    RetoSemilla reto,
-    double d, {
-    int? temperatura,
-    int? mes,
-  }) {
-    String motivo;
-    if (temperatura != null && temperatura < reto.temperaturaMinima) {
-      motivo = 'frio';
-    } else if (temperatura != null && temperatura > reto.temperaturaMaxima) {
-      motivo = 'caliente';
-    } else if (d < reto.minimo) {
-      motivo = 'somera';
-    } else if (d > reto.maximo) {
-      motivo = 'honda';
-    } else {
-      motivo = 'bien';
-    }
-    return SiembraSemilla(
-      profundidad: d,
-      subida: switch (motivo) {
-        'bien' => d,
-        'honda' when !reto.luz => reto.maximo,
-        _ => 0,
-      },
-      motivo: motivo,
-      mes: mes,
+  /// Predice hacia dónde crecerá la raíz después de girar el germinador.
+  Resultado? predecirRaiz(String direccion) {
+    if (!_es('girar') || !direccionesRaiz.contains(direccion)) return null;
+    if (direccion == raizCreceHacia) return _acierto(reto.bien);
+    return _fallo(
+      direccion == direccionGirada(reto.giro) ? reto.recta : reto.mal,
     );
   }
 
-  /// Lo que pasaría con lo elegido ahora, sin evaluarlo.
-  SiembraSemilla? get prevision {
-    if (!reto.siembra) return null;
-    if (reto.tipo == 'planificar') {
-      final m = mes;
-      if (m == null) return null;
-      return simular(reto, profundidad, temperatura: temperaturaEn(m), mes: m);
-    }
-    return simular(reto, profundidad);
+  /// Pone la marca de lo que se cree que crecerá [plantula].
+  void predecirAltura(String plantula, int altura) {
+    if (!_es('cotiledones') || !alturas.containsKey(plantula)) return;
+    alturas[plantula] = altura.clamp(0, alturaMaxima);
+    resultado = null;
   }
 
-  /// Pasan los días: el brote sube gastando la comida de la semilla.
-  Resultado? sembrar() {
-    if (_hecho || !reto.siembra) return null;
-    final s = prevision;
-    if (s == null) return null;
-    siembra = s;
-    if (reto.tipo == 'sembrar') cuaderno.add(s);
-    return switch (s.motivo) {
-      'bien' => _acierto(reto.bien),
-      'frio' => _fallo(reto.frio),
-      'caliente' => _fallo(reto.caliente),
-      'somera' => _fallo(reto.somera),
-      _ => _fallo(reto.mal),
-    };
+  /// Si las marcas están en el orden en que crecerán de verdad.
+  bool get ordenCotiledones =>
+      alturas['dos']! > alturas['uno']! && alturas['uno']! > alturas['cero']!;
+
+  /// Pasan diez días en el germinador de los cotiledones.
+  Resultado? comprobarCotiledones() {
+    if (!_es('cotiledones')) return null;
+    if (ordenCotiledones) return _acierto(reto.bien);
+    if (alturas.values.toSet().length < alturas.length) {
+      return _fallo(reto.igual);
+    }
+    return _fallo(reto.mal);
   }
 
   // --- Preguntas ---
@@ -295,10 +199,8 @@ class PartidaSemilla {
     _hecho = false;
     resultado = null;
     aviso = null;
-    contenido = 'mojado';
-    sitio = 'ventana';
-    profundidad = 0;
-    mes = null;
-    siembra = null;
+    for (final p in plantulasCotiledones) {
+      alturas[p] = 0;
+    }
   }
 }

@@ -201,7 +201,7 @@ En cada sitio hay fichas (nombre, una frase, una curiosidad y curso orientativo)
 Juegos que tienen que estar para diciembre:
 
 1. Cada uno a su hogar. Llevar un animal a desierto, mar, polo o bosque. El camello en el polo dice que pasa mucho frío. A la segunda, la pista habla de un sitio seco y con poca agua, sin regalar la palabra desierto. También delfín, pingüino emperador y oso pardo. El pardo es de bosque. El del hielo es otro oso.
-2. Laboratorio de germinación. Judía. Se abre una semilla para encontrar la plantita y su comida. Se diseñan experimentos justos para ver que germina con agua, aire y calor, aunque no tenga luz. Se planifica la siembra: la profundidad según el tamaño y el mes según la temperatura de la tierra.
+2. Laboratorio de germinación. Judía. Se abre una semilla para encontrar la plantita y su comida. En el huerto, se averigua por qué no germinan las macetas (sin agua, sin aire, con frío, al aire o demasiado hondas) y se arreglan: la luz no hace falta. En un germinador de cristal se ve que la raíz siempre crece hacia abajo y que los cotiledones alimentan a la plantita.
 3. Cada pieza en su sitio. Corazón, pulmones y estómago, o el camino de la comida, sin listar la solución. Para la etiqueta de 1º-2º: ojo, oído, piel y un plato que cuide. Para 5º-6º: célula y cerebro.
 4. Así empieza una vida. Los cuatro pasos de arriba.
 

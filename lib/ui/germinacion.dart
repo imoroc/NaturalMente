@@ -20,9 +20,10 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 /// «Laboratorio de germinación»: en Fácil se abre una judía para encontrar
-/// la plantita que lleva dentro, en Medio se comparan botes para descubrir
-/// qué necesita una semilla para germinar y en Difícil se decide a qué
-/// profundidad se siembra cada semilla según la comida que lleva.
+/// la plantita que lleva dentro, en Medio se investiga por qué no germinan
+/// las macetas del huerto y se arreglan, y en Difícil se predice en un
+/// germinador de cristal hacia dónde crece la raíz y para qué sirven los
+/// cotiledones.
 class GerminacionPage extends StatefulWidget {
   const GerminacionPage({required this.actividad, super.key});
 
@@ -44,14 +45,23 @@ class _GerminacionPageState extends State<GerminacionPage>
   bool _pistaEnPaso = false;
   int _pistasSesion = 0;
 
-  /// El brote que sube en Difícil.
+  /// Los días que pasan en Medio y Difícil, de 0 a 1.
   late final AnimationController _brote = AnimationController(vsync: this);
 
-  /// Lo que se está viendo crecer en Difícil, antes de evaluarlo.
-  SiembraSemilla? _simulacion;
+  /// Si están pasando los días, antes de evaluar.
+  bool _animando = false;
 
-  /// Si están pasando los días en un experimento de Medio.
-  bool _animandoDias = false;
+  /// La herramienta que se está usando en la maceta de Medio.
+  String? _usando;
+
+  /// Si se mira bajo la tierra con la lupa en Medio.
+  bool _lupa = false;
+
+  /// Hacia dónde se predice que crecerá la raíz en Difícil.
+  String? _rumbo;
+
+  /// Lo arrastrado desde la raíz en Difícil.
+  Offset _arrastreRaiz = Offset.zero;
 
   /// Lo frotado sin contar todavía (para no avisar a cada píxel).
   double _frotado = 0;
@@ -66,13 +76,15 @@ class _GerminacionPageState extends State<GerminacionPage>
     super.dispose();
   }
 
-  List<OpcionSemilla> _barajadas(RetoSemilla reto) =>
-      _orden[reto.id] ??= BarajadorOpciones.barajarConRespuesta(
-        clave: 'semilla-${reto.id}',
-        opciones: reto.opciones,
-        idDe: (o) => o.id,
-        respuestaCorrecta: reto.respuesta,
-      );
+  List<OpcionSemilla> _barajadas(
+    RetoSemilla reto, [
+    List<OpcionSemilla>? opciones,
+  ]) => _orden[reto.id] ??= BarajadorOpciones.barajarConRespuesta(
+    clave: 'semilla-${reto.id}',
+    opciones: opciones ?? reto.opciones,
+    idDe: (o) => o.id,
+    respuestaCorrecta: reto.respuesta,
+  );
 
   void _empezar(NivelSemilla nivel) {
     ocultarAcierto();
@@ -88,11 +100,19 @@ class _GerminacionPageState extends State<GerminacionPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
-      _simulacion = null;
-      _animandoDias = false;
+      _reiniciarPaso();
       _frotado = 0;
       _orden.clear();
     });
+  }
+
+  /// Deja como al empezar un reto lo que se ve en Medio y Difícil.
+  void _reiniciarPaso() {
+    _animando = false;
+    _usando = null;
+    _lupa = false;
+    _rumbo = null;
+    _arrastreRaiz = Offset.zero;
   }
 
   void _registrarPasoPrecision(bool acierto) {
@@ -157,7 +177,7 @@ class _GerminacionPageState extends State<GerminacionPage>
     confirmarPaso(
       alContinuar: () {
         p.siguiente();
-        _simulacion = null;
+        _reiniciarPaso();
         _brote.value = 0;
       },
     );
@@ -209,8 +229,7 @@ class _GerminacionPageState extends State<GerminacionPage>
     _brote.stop();
     setState(() {
       _partida = null;
-      _simulacion = null;
-      _animandoDias = false;
+      _reiniciarPaso();
     });
   }
 
@@ -402,21 +421,10 @@ class _GerminacionPageState extends State<GerminacionPage>
         aspectoJudia,
       ),
       'medio' => (
-        PintorBote(bote: BoteSemilla.testigo, crecido: 1),
-        1 / aspectoBote,
+        const PintorMaceta(problema: 'pajaro', lupa: true),
+        1 / aspectoMaceta,
       ),
-      _ => (
-        const PintorSiembra(
-          semilla: 'judia',
-          tamano: 1.5,
-          profundidad: 3.5,
-          subido: 3.5,
-          salio: true,
-          hojas: 1,
-          regla: false,
-        ),
-        1 / aspectoSiembra,
-      ),
+      _ => (const PintorGerminador(giro: 90, crecido: 1), 1.0),
     };
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
@@ -470,9 +478,10 @@ class _GerminacionPageState extends State<GerminacionPage>
             'pelar' => _pelar(p, ancho),
             'abrir' => _abrir(p, ancho),
             'buscar' => _buscar(p),
-            'experimento' => _experimento(p),
-            'sembrar' || 'planificar' => _sembrar(p),
-            _ => _pregunta(p, ancho),
+            'detective' => _detective(p),
+            'girar' => _girar(p),
+            'cotiledones' => _experimentoCotiledones(p),
+            _ => _pregunta(p),
           },
         ),
       ],
@@ -737,829 +746,646 @@ class _GerminacionPageState extends State<GerminacionPage>
 
   // Medio.
 
-  Widget _iconoFactor(String factor, bool si) {
-    final (icono, color) = switch (factor) {
-      'agua' => (Icons.water_drop_rounded, const Color(0xFF2563EB)),
-      'aire' => (Icons.air_rounded, const Color(0xFF0EA5E9)),
-      'calor' => (Icons.thermostat_rounded, const Color(0xFFEA580C)),
-      _ => (Icons.wb_sunny_rounded, const Color(0xFFEAB308)),
-    };
-    return Semantics(
-      label:
-          '${context.traducir(_nombreFactor(factor))}: ${context.traducir(si ? 'sí' : 'no')}',
-      child: ExcludeSemantics(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                icono,
-                size: 20,
-                color: si ? color : const Color(0xFFCBD5E1),
-              ),
-              if (!si)
-                Transform.rotate(
-                  angle: -.8,
-                  child: Container(
-                    width: 24,
-                    height: 2.6,
-                    color: const Color(0xFFDC2626),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static String _nombreFactor(String factor) => switch (factor) {
-    'agua' => 'Agua',
-    'aire' => 'Aire',
-    'calor' => 'Calor',
-    _ => 'Luz',
+  static IconData _iconoHerramienta(String id) => switch (id) {
+    'regar' => Icons.water_drop_rounded,
+    'drenar' => Icons.filter_alt_rounded,
+    'abrigar' => Icons.checkroom_rounded,
+    'tapar' => Icons.landscape_rounded,
+    'subir' => Icons.upload_rounded,
+    _ => Icons.lightbulb_rounded,
   };
 
-  /// Un bote con su nombre y lo que tiene: agua, aire, calor y luz.
-  Widget _bote(
-    BoteSemilla bote,
-    String titulo, {
-    double crecido = 0,
-    int? dia,
-  }) {
-    final colores = context.coloresNaturales;
-    return Container(
-      decoration: BoxDecoration(
-        color: colores.superficie(Colors.white),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(width: 2, color: const Color(0xFFD6CFC0)),
+  /// La etiqueta del día que pasa en una animación.
+  Widget _etiquetaDia(int dia) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .9),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Texto(
+      'Día $dia',
+      style: const TextStyle(
+        fontWeight: FontWeight.w900,
+        color: Color(0xFF1E293B),
       ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
-            child: Texto(
-              titulo,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ),
-          AspectRatio(
-            aspectRatio: 1 / aspectoBote,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: CustomPaint(
-                      painter: PintorBote(bote: bote, crecido: crecido),
-                    ),
-                  ),
-                ),
-                if (dia != null)
-                  Positioned(
-                    left: 6,
-                    top: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .9),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Texto(
-                        'Día $dia',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                for (final f in factoresBote)
-                  _iconoFactor(f, bote.factores[f]!),
-              ],
-            ),
-          ),
-        ],
-      ),
+    ),
+  );
+
+  /// El día que va pasando: de 1 a [dias].
+  Widget _contadorDias(int dias) => AnimatedBuilder(
+    animation: _brote,
+    builder: (context, _) =>
+        _etiquetaDia(1 + (_brote.value * (dias - 1)).round()),
+  );
+
+  /// Lo que se ve en la maceta: el problema, la herramienta que se usa y, si
+  /// la arregla, la plantita que sale.
+  CustomPainter _pintorMaceta(PartidaSemilla p) {
+    final reto = p.reto;
+    final usando = p.hecho ? reto.respuesta : _usando;
+    return PintorMaceta(
+      problema: reto.problema,
+      lupa: _lupa,
+      herramienta: usando,
+      arregla: usando == reto.respuesta,
+      t: p.hecho ? 1 : (_animando ? _brote.value : 0),
     );
   }
 
-  /// Lo descubierto en los experimentos de Medio.
-  Widget _cuadernoMedio(PartidaSemilla p) {
+  Widget _detective(PartidaSemilla p) {
+    final reto = p.reto;
+    final libre = !_animando && !p.hecho;
     final colores = context.coloresNaturales;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: colores.superficie(const Color(0xFFFFFBEB)),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colores.borde(const Color(0xFFFCD34D))),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Texto(
-            'Mi cuaderno: ¿lo necesita para germinar?',
-            style: TextStyle(fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final f in factoresBote)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colores.superficie(Colors.white),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _iconoFactor(f, true),
-                      const SizedBox(width: 4),
-                      Texto(
-                        switch (p.conclusiones[f]) {
-                          true => 'Sí',
-                          false => 'No',
-                          null => '¿?',
-                        },
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: colores.contenido(switch (p.conclusiones[f]) {
-                            true => const Color(0xFF15803D),
-                            false => const Color(0xFFB91C1C),
-                            null => const Color(0xFF64748B),
-                          }),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _eleccion({
-    required Key clave,
-    required String texto,
-    required IconData icono,
-    required bool elegida,
-    required VoidCallback? onTap,
-  }) {
-    final colores = context.coloresNaturales;
-    return Semantics(
-      button: true,
-      selected: elegida,
-      child: GestureDetector(
-        key: clave,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: colores.superficie(
-              elegida ? const Color(0xFFDCFCE7) : Colors.white,
-            ),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              width: elegida ? 3 : 2,
-              color: colores.borde(
-                elegida ? const Color(0xFF16A34A) : const Color(0xFFD6CFC0),
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icono, size: 20, color: const Color(0xFF475569)),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Texto(
-                  texto,
-                  maxLines: 2,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _experimento(PartidaSemilla p) {
-    final libre = !_animandoDias && !p.hecho;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _cuadernoMedio(p),
-        const SizedBox(height: 10),
-        AnimatedBuilder(
-          animation: _brote,
-          builder: (context, _) {
-            final pasando = _animandoDias || p.hecho;
-            final crecido = pasando ? _brote.value : 0.0;
-            final dia = pasando ? 1 + (_brote.value * 4).round() : null;
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _bote(
-                    BoteSemilla.testigo,
-                    'Testigo',
-                    crecido: crecido,
-                    dia: dia,
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: DragTarget<String>(
+              onWillAcceptWithDetails: (_) => libre,
+              onAcceptWithDetails: (d) => _usar(p, d.data),
+              builder: (context, encima, _) => AnimatedContainer(
+                key: const Key('maceta-huerto'),
+                duration: const Duration(milliseconds: 180),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    width: 3,
+                    color: encima.isNotEmpty
+                        ? const Color(0xFF16A34A)
+                        : colores.borde(const Color(0xFFD6CFC0)),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _bote(p.tuBote, 'Tu bote', crecido: crecido, dia: dia),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: AspectRatio(
+                    aspectRatio: 1 / aspectoMaceta,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Semantics(
+                            image: true,
+                            label: context.traducir('Maceta'),
+                            child: AnimatedBuilder(
+                              animation: _brote,
+                              builder: (context, _) =>
+                                  CustomPaint(painter: _pintorMaceta(p)),
+                            ),
+                          ),
+                        ),
+                        if (_animando)
+                          Positioned(left: 8, top: 8, child: _contadorDias(10)),
+                        Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: IconButton.filledTonal(
+                            key: const Key('lupa'),
+                            tooltip: context.traducir(
+                              _lupa ? 'Quitar la lupa' : 'Mirar bajo la tierra',
+                            ),
+                            isSelected: _lupa,
+                            onPressed: () {
+                              context.sonidoSeleccion();
+                              setState(() => _lupa = !_lupa);
+                            },
+                            icon: Icon(
+                              _lupa
+                                  ? Icons.zoom_out_rounded
+                                  : Icons.search_rounded,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            );
-          },
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
-        const Texto(
-          '¿Qué pones dentro de tu bote?',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (id, texto, icono) in const [
-              ('mojado', 'Algodón mojado', Icons.water_drop_outlined),
-              ('seco', 'Algodón seco', Icons.cloud_outlined),
-              ('lleno', 'Bote lleno de agua', Icons.waves_rounded),
-            ])
-              _eleccion(
-                clave: Key('contenido-$id'),
-                texto: texto,
-                icono: icono,
-                elegida: p.contenido == id,
-                onTap: libre
-                    ? () => _cambiar(() => p.elegirContenido(id))
-                    : null,
-              ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        const Texto(
-          '¿Dónde lo pones?',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (id, texto, icono) in const [
-              ('ventana', 'Junto a la ventana', Icons.window_rounded),
-              ('armario', 'Dentro del armario', Icons.door_sliding_rounded),
-              ('balcon', 'En el balcón helado', Icons.ac_unit_rounded),
-            ])
-              _eleccion(
-                clave: Key('lugar-$id'),
-                texto: texto,
-                icono: icono,
-                elegida: p.sitio == id,
-                onTap: libre ? () => _cambiar(() => p.elegirSitio(id)) : null,
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        const Texto(
-          '¿Qué crees que pasará en tu bote?',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 8),
         Wrap(
           alignment: WrapAlignment.center,
-          spacing: 10,
+          spacing: 8,
           runSpacing: 8,
           children: [
-            FilledButton.icon(
-              key: const Key('prediccion-si'),
-              onPressed: libre ? () => _probar(p, germinara: true) : null,
-              icon: const Icon(Icons.eco_rounded),
-              label: const Texto('Germinará'),
-            ),
-            FilledButton.tonalIcon(
-              key: const Key('prediccion-no'),
-              onPressed: libre ? () => _probar(p, germinara: false) : null,
-              icon: const Icon(Icons.block_rounded),
-              label: const Texto('No germinará'),
-            ),
+            for (final h in _barajadas(reto, p.nivel.herramientas))
+              _herramienta(p, h, libre),
           ],
         ),
+        if (libre)
+          _indicacion(
+            Icons.swipe_rounded,
+            'Arrastra una herramienta a la maceta o tócala.',
+          ),
       ],
     );
   }
 
-  /// Si el experimento es justo, pasan cinco días con los dos botes y después
-  /// se evalúa; si no, Natu explica qué falla sin esperar.
-  Future<void> _probar(PartidaSemilla p, {required bool germinara}) async {
-    if (p.hecho || _animandoDias) return;
-    if (!p.experimentoJusto) {
-      _evaluar((p) => p.probar(germinara: germinara));
-      return;
-    }
-    if (!iniciarPasoEvaluado()) return;
+  Widget _herramienta(PartidaSemilla p, OpcionSemilla h, bool libre) {
+    final colores = context.coloresNaturales;
+    final usada = _usando == h.id || (p.hecho && p.reto.respuesta == h.id);
+    final ficha = AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: colores.superficie(
+          usada ? const Color(0xFFDCFCE7) : Colors.white,
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          width: usada ? 3 : 2,
+          color: colores.borde(
+            usada ? const Color(0xFF16A34A) : const Color(0xFFD6CFC0),
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            _iconoHerramienta(h.id),
+            size: 22,
+            color: const Color(0xFF475569),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Texto(
+              h.nombre,
+              maxLines: 2,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+    final tocar = Semantics(
+      button: true,
+      child: GestureDetector(
+        key: Key('herramienta-${h.id}'),
+        onTap: libre ? () => _usar(p, h.id) : null,
+        child: ficha,
+      ),
+    );
+    if (!libre) return tocar;
+    return Draggable<String>(
+      data: h.id,
+      onDragStarted: context.sonidoSeleccion,
+      feedback: Material(
+        type: MaterialType.transparency,
+        child: CircleAvatar(
+          radius: 26,
+          backgroundColor: const Color(0xFFDCFCE7),
+          child: Icon(
+            _iconoHerramienta(h.id),
+            size: 30,
+            color: const Color(0xFF166534),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: .4, child: ficha),
+      child: tocar,
+    );
+  }
+
+  /// Usa la herramienta, pasan los días y después se evalúa.
+  Future<void> _usar(PartidaSemilla p, String herramienta) async {
+    if (p.hecho || _animando || !iniciarPasoEvaluado()) return;
     context.sonidoSeleccion();
-    setState(() => _animandoDias = true);
+    setState(() {
+      _animando = true;
+      _usando = herramienta;
+    });
+    await _animar(const Duration(milliseconds: 2600));
+    if (!mounted || !identical(p, _partida)) return;
+    setState(() {
+      _animando = false;
+      if (herramienta != p.reto.respuesta) _usando = null;
+    });
+    _aplicar(p, (p) => p.usar(herramienta));
+  }
+
+  /// Hace avanzar [_brote] de 0 a 1, o lo pone al final si se reduce el
+  /// movimiento.
+  Future<void> _animar(Duration duracion) async {
     if (MediaQuery.disableAnimationsOf(context)) {
       _brote.value = 1;
-    } else {
-      _brote.duration = const Duration(milliseconds: 2600);
-      await _brote.forward(from: 0).orCancel.catchError((_) {});
+      return;
     }
-    if (!mounted || !identical(p, _partida)) return;
-    setState(() => _animandoDias = false);
-    _aplicar(p, (p) => p.probar(germinara: germinara));
+    _brote.duration = duracion;
+    await _brote.forward(from: 0).orCancel.catchError((_) {});
   }
 
   // Difícil.
 
-  String _numero(double n) {
-    final texto = n == n.roundToDouble()
-        ? '${n.round()}'
-        : n.toStringAsFixed(1);
-    return IdiomaScope.of(context)?.codigo == 'en'
-        ? texto
-        : texto.replaceAll('.', ',');
+  /// Hacia dónde apunta un arrastre, si es lo bastante largo.
+  static String? _direccion(Offset d) {
+    if (d.distance < 24) return null;
+    if (d.dx.abs() > d.dy.abs()) return d.dx > 0 ? 'derecha' : 'izquierda';
+    return d.dy > 0 ? 'abajo' : 'arriba';
   }
 
-  static const _meses = [
-    'Enero',
-    'Febrero',
-    'Marzo',
-    'Abril',
-    'Mayo',
-    'Junio',
-    'Julio',
-    'Agosto',
-    'Septiembre',
-    'Octubre',
-    'Noviembre',
-    'Diciembre',
-  ];
-
-  /// La ficha de la semilla: lo que mide (con una regla) y lo que necesita.
-  Widget _ficha(RetoSemilla reto) {
-    final colores = context.coloresNaturales;
-    final datos = [
-      'Mide ${_numero(reto.tamano)} cm',
-      if (reto.tipo == 'planificar')
-        'Germina con la tierra entre ${reto.temperaturaMinima} y ${reto.temperaturaMaxima} °C',
-      if (reto.luz) 'Necesita luz para germinar',
-    ];
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colores.superficie(Colors.white),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colores.borde(const Color(0xFFD6CFC0))),
-      ),
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: SizedBox(
-              width: 96,
-              height: 68,
-              child: CustomPaint(
-                painter: PintorFichaSemilla(
-                  semilla: reto.semilla,
-                  tamano: reto.tamano,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _girar(PartidaSemilla p) {
+    final reto = p.reto;
+    final libre = !_animando && !p.hecho;
+    Widget flecha(String dir, IconData icono) => IconButton.filledTonal(
+      key: Key('raiz-$dir'),
+      tooltip: context.traducir(switch (dir) {
+        'arriba' => 'Hacia arriba',
+        'abajo' => 'Hacia abajo',
+        'izquierda' => 'Hacia la izquierda',
+        _ => 'Hacia la derecha',
+      }),
+      isSelected: _rumbo == dir,
+      iconSize: 30,
+      onPressed: libre ? () => _predecirRaiz(p, dir) : null,
+      icon: Icon(icono),
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          children: [
+            flecha('arriba', Icons.arrow_upward_rounded),
+            const SizedBox(height: 4),
+            Row(
               children: [
-                Texto(
-                  reto.nombreSemilla,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                flecha('izquierda', Icons.arrow_back_rounded),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Semantics(
+                              image: true,
+                              label: context.traducir('Germinador de cristal'),
+                              // Arrastres verticales y horizontales (no
+                              // `pan`), para ganarle el gesto al desplazamiento
+                              // de la página al arrastrar hacia abajo.
+                              child: GestureDetector(
+                                key: const Key('germinador-cristal'),
+                                onVerticalDragStart: libre
+                                    ? (_) => _empezarArrastreRaiz()
+                                    : null,
+                                onVerticalDragUpdate: libre
+                                    ? (d) => _arrastrarRaiz(d.delta)
+                                    : null,
+                                onVerticalDragEnd: libre
+                                    ? (_) => _soltarRaiz(p)
+                                    : null,
+                                onHorizontalDragStart: libre
+                                    ? (_) => _empezarArrastreRaiz()
+                                    : null,
+                                onHorizontalDragUpdate: libre
+                                    ? (d) => _arrastrarRaiz(d.delta)
+                                    : null,
+                                onHorizontalDragEnd: libre
+                                    ? (_) => _soltarRaiz(p)
+                                    : null,
+                                child: AnimatedBuilder(
+                                  animation: _brote,
+                                  builder: (context, _) => CustomPaint(
+                                    painter: PintorGerminador(
+                                      giro: reto.giro,
+                                      crecido: p.hecho
+                                          ? 1
+                                          : (_animando ? _brote.value : 0),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_animando)
+                            Positioned(
+                              left: 8,
+                              top: 8,
+                              child: _contadorDias(5),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                for (final d in datos)
-                  Texto(d, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(width: 4),
+                flecha('derecha', Icons.arrow_forward_rounded),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// La gráfica de la temperatura de la tierra; se toca un mes para elegirlo.
-  Widget _grafica(PartidaSemilla p, {required bool activa}) {
-    final temperaturas = p.nivel.temperaturas;
-    final maxima = temperaturas.reduce(math.max);
-    final colores = context.coloresNaturales;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
-      decoration: BoxDecoration(
-        color: colores.superficie(Colors.white),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colores.borde(const Color(0xFFD6CFC0))),
-      ),
-      child: Column(
-        children: [
-          const Texto(
-            'Temperatura de la tierra (°C)',
-            style: TextStyle(fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            height: 156,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var m = 1; m <= 12; m++)
-                  Expanded(child: _barraMes(p, m, maxima, activa: activa)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _barraMes(
-    PartidaSemilla p,
-    int m,
-    int maxima, {
-    required bool activa,
-  }) {
-    final t = p.temperaturaEn(m);
-    final elegido = p.mes == m;
-    final nombre = context.traducir(_meses[m - 1]);
-    final verde = context.coloresNaturales.contenido(const Color(0xFF15803D));
-    return Semantics(
-      button: true,
-      selected: elegido,
-      label: '$nombre, $t °C',
-      child: GestureDetector(
-        key: Key('mes-$m'),
-        behavior: HitTestBehavior.opaque,
-        onTap: activa ? () => _cambiar(() => p.elegirMes(m)) : null,
-        child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                '$t',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  color: elegido ? verde : null,
-                ),
+            const SizedBox(height: 4),
+            flecha('abajo', Icons.arrow_downward_rounded),
+            if (libre)
+              _indicacion(
+                Icons.swipe_rounded,
+                'Arrastra desde la raíz o toca una flecha.',
               ),
-              const SizedBox(height: 2),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                height: 8 + 82 * t / maxima,
-                decoration: BoxDecoration(
-                  color: Color.lerp(
-                    const Color(0xFF60A5FA),
-                    const Color(0xFFF97316),
-                    t / maxima,
-                  ),
-                  borderRadius: BorderRadius.circular(4),
-                  border: elegido
-                      ? Border.all(color: const Color(0xFF15803D), width: 3)
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                nombre.substring(0, 3),
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: elegido ? FontWeight.w900 : FontWeight.w600,
-                  color: elegido ? verde : null,
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
   }
 
-  /// Las pruebas apuntadas de la judía.
-  Widget _cuadernoSiembras(PartidaSemilla p) {
-    final colores = context.coloresNaturales;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colores.superficie(const Color(0xFFFFFBEB)),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colores.borde(const Color(0xFFFCD34D))),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Texto(
-            'Mi cuaderno de siembras',
-            style: TextStyle(fontWeight: FontWeight.w900),
-          ),
-          if (p.cuaderno.isEmpty)
-            const Texto('Todavía no hay pruebas.')
-          else
-            for (final s in p.cuaderno)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      s.salio
-                          ? Icons.check_circle_rounded
-                          : Icons.cancel_rounded,
-                      size: 20,
-                      color: s.salio
-                          ? const Color(0xFF16A34A)
-                          : const Color(0xFFDC2626),
-                    ),
-                    const SizedBox(width: 6),
-                    Texto(
-                      'A ${_numero(s.profundidad)} cm',
-                      style: const TextStyle(fontWeight: FontWeight.w900),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Texto(switch (s.motivo) {
-                        'bien' => 'Salió a la luz',
-                        'somera' => 'Se secó sin despertar',
-                        _ => 'Se quedó sin comida bajo tierra',
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-        ],
-      ),
-    );
+  void _empezarArrastreRaiz() => _arrastreRaiz = Offset.zero;
+
+  void _arrastrarRaiz(Offset delta) => setState(() {
+    _arrastreRaiz += delta;
+    _rumbo = _direccion(_arrastreRaiz);
+  });
+
+  void _soltarRaiz(PartidaSemilla p) {
+    final dir = _rumbo;
+    setState(() => _rumbo = null);
+    if (dir != null) _predecirRaiz(p, dir);
   }
 
-  Widget _sembrar(PartidaSemilla p) {
-    final reto = p.reto;
-    final animando = _simulacion != null;
-    final planificar = reto.tipo == 'planificar';
-    final listo = !animando && !p.hecho && (!planificar || p.mes != null);
-    void mover(double cm) {
-      final ahora = ((cm * 2).round() / 2).clamp(0.0, profundidadMaxima);
-      if (ahora != p.profundidad) {
-        _cambiar(() => p.enterrar(ahora), sonido: false);
-        _brote.value = 0;
-      }
+  /// Si la predicción es buena, pasan los días y se ve crecer la raíz; si
+  /// no, Natu lo dice sin enseñar lo que pasará.
+  Future<void> _predecirRaiz(PartidaSemilla p, String dir) async {
+    if (p.hecho || _animando) return;
+    if (dir != PartidaSemilla.raizCreceHacia) {
+      _evaluar((p) => p.predecirRaiz(dir));
+      return;
     }
+    if (!iniciarPasoEvaluado()) return;
+    context.sonidoSeleccion();
+    setState(() {
+      _animando = true;
+      _rumbo = dir;
+    });
+    await _animar(const Duration(milliseconds: 2800));
+    if (!mounted || !identical(p, _partida)) return;
+    setState(() {
+      _animando = false;
+      _rumbo = null;
+    });
+    _aplicar(p, (p) => p.predecirRaiz(dir));
+  }
 
+  static const _cotiledones = {'dos': 2, 'uno': 1, 'cero': 0};
+
+  static const _nombrePlantula = {
+    'dos': 'Con sus 2 cotiledones',
+    'uno': 'Con 1 cotiledón',
+    'cero': 'Sin cotiledones',
+  };
+
+  /// Lo que mide ahora la plantita [id]: recién germinada al empezar y, al
+  /// pasar los días, lo que crece de verdad.
+  double _alturaPlantula(PartidaSemilla p, String id) {
+    const inicio = .4;
+    final real = PartidaSemilla.alturasReales[id]!.toDouble();
+    final v = p.hecho ? 1.0 : (_animando ? _brote.value : 0.0);
+    return inicio + (real - inicio) * v;
+  }
+
+  Widget _experimentoCotiledones(PartidaSemilla p) {
+    final libre = !_animando && !p.hecho;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ficha(reto),
-        const SizedBox(height: 10),
-        if (planificar) ...[
-          _grafica(p, activa: !animando),
-          const SizedBox(height: 10),
-        ],
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: AspectRatio(
-                aspectRatio: 1 / aspectoSiembra,
-                child: LayoutBuilder(
-                  builder: (context, c) {
-                    final s = c.maxWidth / 100;
-                    double cmEn(Offset local) =>
-                        (local.dy / s - sueloEnSiembra) / cmEnSiembra;
-                    return Semantics(
-                      label: context.traducir('Tierra'),
-                      value: '${_numero(p.profundidad)} cm',
-                      child: GestureDetector(
-                        key: const Key('siembra-tierra'),
-                        behavior: HitTestBehavior.opaque,
-                        onVerticalDragStart: animando
-                            ? null
-                            : (d) => mover(cmEn(d.localPosition)),
-                        onVerticalDragUpdate: animando
-                            ? null
-                            : (d) => mover(cmEn(d.localPosition)),
-                        child: AnimatedBuilder(
-                          animation: _brote,
-                          builder: (context, _) =>
-                              CustomPaint(painter: _pintorSiembra(p)),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+        if (_animando || p.hecho)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: p.hecho ? _etiquetaDia(10) : _contadorDias(10),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconButton.filledTonal(
-              key: const Key('hondo-menos'),
-              tooltip: context.traducir('Menos hondo'),
-              onPressed: animando || p.profundidad <= 0
-                  ? null
-                  : () {
-                      _cambiar(() => p.enterrar(p.profundidad - .5));
-                      _brote.value = 0;
-                    },
-              icon: const Icon(Icons.arrow_upward_rounded),
-            ),
-            const SizedBox(width: 12),
-            Texto(
-              '${_numero(p.profundidad)} cm',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(width: 12),
-            IconButton.filledTonal(
-              key: const Key('hondo-mas'),
-              tooltip: context.traducir('Más hondo'),
-              onPressed: animando || p.profundidad >= profundidadMaxima
-                  ? null
-                  : () {
-                      _cambiar(() => p.enterrar(p.profundidad + .5));
-                      _brote.value = 0;
-                    },
-              icon: const Icon(Icons.arrow_downward_rounded),
-            ),
+            for (final (i, id) in plantulasCotiledones.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: _plantula(p, id, libre)),
+            ],
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Center(
           child: FilledButton.icon(
-            key: const Key('sembrar'),
-            onPressed: listo ? () => _sembrarYa(p) : null,
+            key: const Key('germinador-dias'),
+            onPressed: libre ? () => _comprobarCotiledones(p) : null,
             icon: const Icon(Icons.fast_forward_rounded),
-            label: Texto(
-              planificar && p.mes == null
-                  ? 'Elige antes el mes'
-                  : 'Pasan los días',
-            ),
+            label: const Texto('Pasan los días'),
           ),
         ),
-        if (reto.tipo == 'sembrar') ...[
-          const SizedBox(height: 12),
-          _cuadernoSiembras(p),
-        ],
+        if (libre)
+          _indicacion(
+            Icons.swipe_vertical_rounded,
+            'Sube o baja la marca de cada plantita.',
+          ),
       ],
     );
   }
 
-  CustomPainter _pintorSiembra(PartidaSemilla p) {
-    final reto = p.reto;
-    final s = _simulacion ?? p.siembra;
-    final v = s == null ? 0.0 : (_simulacion != null ? _brote.value : 1.0);
-    // El brote sube en el 80 % del tiempo; luego abre las hojas.
-    final subida = s == null ? 0.0 : s.subida * math.min(1, v / .8);
-    return PintorSiembra(
-      semilla: reto.semilla,
-      tamano: reto.tamano,
-      profundidad: p.profundidad,
-      subido: subida,
-      salio: s?.salio ?? false,
-      seca: s != null && s.dormida && v > .4,
-      helada: s?.motivo == 'frio' && v > .2,
-      reserva: 1 - subida / reto.maximo,
-      hojas: s != null && s.salio ? ((v - .8) / .2).clamp(0.0, 1.0) : 0,
+  Widget _plantula(PartidaSemilla p, String id, bool libre) {
+    final colores = context.coloresNaturales;
+    final prediccion = p.alturas[id]!;
+    final nombre = _nombrePlantula[id]!;
+    return Container(
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          width: 2,
+          color: colores.borde(const Color(0xFFD6CFC0)),
+        ),
+      ),
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: AspectRatio(
+              aspectRatio: 1 / aspectoPlantula,
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final s = c.maxWidth / 100;
+                  void marcar(Offset local) {
+                    final n = ((alturaEnPlantula(0) - local.dy / s) / 28)
+                        .round();
+                    if (n != p.alturas[id]) {
+                      _cambiar(() => p.predecirAltura(id, n), sonido: false);
+                    }
+                  }
+
+                  return Semantics(
+                    label: context.traducir(nombre),
+                    value: '$prediccion',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: libre ? (d) => marcar(d.localPosition) : null,
+                      onVerticalDragStart: libre
+                          ? (d) => marcar(d.localPosition)
+                          : null,
+                      onVerticalDragUpdate: libre
+                          ? (d) => marcar(d.localPosition)
+                          : null,
+                      child: AnimatedBuilder(
+                        animation: _brote,
+                        builder: (context, _) => CustomPaint(
+                          painter: PintorPlantula(
+                            cotiledones: _cotiledones[id]!,
+                            altura: _alturaPlantula(p, id),
+                            prediccion: prediccion,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                key: Key('altura-$id-menos'),
+                tooltip: context.traducir('Más bajita'),
+                onPressed: libre && prediccion > 0
+                    ? () => _cambiar(() => p.predecirAltura(id, prediccion - 1))
+                    : null,
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              IconButton(
+                key: Key('altura-$id-mas'),
+                tooltip: context.traducir('Más alta'),
+                onPressed: libre && prediccion < PartidaSemilla.alturaMaxima
+                    ? () => _cambiar(() => p.predecirAltura(id, prediccion + 1))
+                    : null,
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Texto(
+              nombre,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Future<void> _sembrarYa(PartidaSemilla p) async {
-    final simulacion = p.prevision;
-    if (p.hecho || _simulacion != null || simulacion == null) return;
+  /// Si las marcas están en buen orden, pasan los días y se ve crecer cada
+  /// plantita; si no, Natu lo dice sin enseñar lo que pasará.
+  Future<void> _comprobarCotiledones(PartidaSemilla p) async {
+    if (p.hecho || _animando) return;
+    if (!p.ordenCotiledones) {
+      _evaluar((p) => p.comprobarCotiledones());
+      return;
+    }
     if (!iniciarPasoEvaluado()) return;
     context.sonidoSeleccion();
-    setState(() => _simulacion = simulacion);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _brote.value = 1;
-    } else {
-      _brote.duration = Duration(
-        milliseconds: 900 + (simulacion.subida * 260).round(),
-      );
-      await _brote.forward(from: 0).orCancel.catchError((_) {});
-    }
+    setState(() => _animando = true);
+    await _animar(const Duration(milliseconds: 2800));
     if (!mounted || !identical(p, _partida)) return;
-    setState(() => _simulacion = null);
-    _aplicar(p, (p) => p.sembrar());
+    setState(() => _animando = false);
+    _aplicar(p, (p) => p.comprobarCotiledones());
   }
 
   // Preguntas.
 
-  Widget _dibujoPregunta(PartidaSemilla p, double ancho) {
-    switch (p.reto.escena) {
-      case 'abierta':
-        return _marco(
-          const ExcludeSemantics(
-            child: CustomPaint(
-              painter: PintorJudia(pelado: 1, abierto: 1, piel: true),
+  Widget _cuadro(CustomPainter pintor, double aspecto, {double maximo = 360}) =>
+      Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maximo),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: aspecto,
+              child: ExcludeSemantics(child: CustomPaint(painter: pintor)),
             ),
           ),
-        );
-      case 'mitad':
-        return _marco(
-          const ExcludeSemantics(
-            child: CustomPaint(painter: PintorMitadSembrada()),
-          ),
-          aspecto: 100 / 62,
-        );
-      case 'lleno' || 'testigo':
-        final lleno = p.reto.escena == 'lleno';
-        return Center(
-          child: SizedBox(
-            width: math.min(200, ancho * .5),
-            child: _bote(
-              lleno
-                  ? BoteSemilla.preparado('lleno', 'ventana')
-                  : BoteSemilla.testigo,
-              lleno ? 'Bote lleno de agua' : 'Testigo',
-              crecido: 1,
-            ),
-          ),
-        );
-      case 'cuaderno':
-        final judia = p.nivel.retos.firstWhere((r) => r.tipo == 'sembrar');
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        ),
+      );
+
+  Widget _fichaTamano(String semilla, double tamano, String nombre) {
+    final colores = context.coloresNaturales;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: colores.superficie(Colors.white),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colores.borde(const Color(0xFFD6CFC0))),
+        ),
+        child: Column(
           children: [
-            _ficha(judia),
-            const SizedBox(height: 8),
-            _cuadernoSiembras(p),
-          ],
-        );
-      default:
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: const AspectRatio(
-                aspectRatio: 1 / aspectoSiembra,
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: PintorSiembra(
-                      semilla: 'judia',
-                      tamano: 1.5,
-                      profundidad: 3.5,
-                      subido: 3.5,
-                      salio: true,
-                      hojas: 1,
-                      reserva: 0,
-                      regla: false,
-                    ),
-                  ),
+            SizedBox(
+              width: 120,
+              height: 70,
+              child: ExcludeSemantics(
+                child: CustomPaint(
+                  painter: PintorFichaSemilla(semilla: semilla, tamano: tamano),
                 ),
               ),
             ),
-          ),
-        );
-    }
+            const SizedBox(height: 4),
+            Texto(
+              nombre,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget _pregunta(PartidaSemilla p, double ancho) => Column(
+  Widget _dibujoPregunta(PartidaSemilla p) => switch (p.reto.escena) {
+    'abierta' => _marco(
+      const ExcludeSemantics(
+        child: CustomPaint(
+          painter: PintorJudia(pelado: 1, abierto: 1, piel: true),
+        ),
+      ),
+    ),
+    'mitad' => _marco(
+      const ExcludeSemantics(
+        child: CustomPaint(painter: PintorMitadSembrada()),
+      ),
+      aspecto: 100 / 62,
+    ),
+    'bajo-tierra' => _cuadro(
+      const PintorMaceta(problema: 'bien', lupa: true),
+      1 / aspectoMaceta,
+      maximo: 300,
+    ),
+    'desierto' => _cuadro(const PintorDesierto(), 100 / 62),
+    'surco' => _cuadro(const PintorSurco(), 100 / 50),
+    'tamanos' => Row(
+      children: [
+        _fichaTamano('calabaza', 1.5, 'Pipa de calabaza'),
+        const SizedBox(width: 10),
+        _fichaTamano('zanahoria', .3, 'Semilla de zanahoria'),
+      ],
+    ),
+    _ => _cuadro(
+      const PintorSiembra(
+        semilla: 'judia',
+        tamano: 1.5,
+        profundidad: 3.5,
+        subido: 3.5,
+        salio: true,
+        hojas: 1,
+        reserva: 0,
+      ),
+      1 / aspectoSiembra,
+    ),
+  };
+
+  Widget _pregunta(PartidaSemilla p) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _dibujoPregunta(p, ancho),
+      _dibujoPregunta(p),
       const SizedBox(height: 12),
       for (final o in _barajadas(p.reto))
         Padding(

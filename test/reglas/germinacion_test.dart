@@ -29,16 +29,16 @@ void main() {
     ]);
     expect(
       nivel('medio').retos
-          .where((r) => r.tipo == 'experimento')
-          .map((r) => r.factor),
-      unorderedEquals(factoresBote),
+          .where((r) => r.tipo == 'detective')
+          .map((r) => r.problema),
+      unorderedEquals(problemasHuerto),
     );
     expect(nivel('dificil').retos.map((r) => r.tipo), [
-      'sembrar',
+      'girar',
+      'girar',
       'pregunta',
-      'planificar',
-      'planificar',
-      'planificar',
+      'cotiledones',
+      'pregunta',
       'pregunta',
     ]);
   });
@@ -88,194 +88,145 @@ void main() {
     });
   });
 
-  /// Cómo se prepara un bote que solo cambia [factor] respecto al testigo.
-  (String, String) preparacion(String factor) => [
-    for (final c in contenidosBote)
-      for (final s in sitiosBote)
-        if (BoteSemilla.testigo
-                .diferencias(BoteSemilla.preparado(c, s))
-                .join() ==
-            factor)
-          (c, s),
-  ].single;
+  group('Medio: el huerto detective', () {
+    test('cada maceta se arregla con una herramienta distinta', () {
+      final medio = nivel('medio');
+      final arreglos = [
+        for (final r in medio.retos)
+          if (r.tipo == 'detective') r.respuesta,
+      ];
+      expect(arreglos.toSet(), hasLength(arreglos.length));
+      expect(
+        medio.herramientas.map((h) => h.id),
+        containsAll([...arreglos, 'luz']),
+        reason: 'La lámpara no arregla ninguna: no hace falta luz',
+      );
+    });
 
-  group('Medio: diseña tu experimento', () {
-    test(
-      'cada cosa se puede quitar con un solo cambio, y solo de una forma',
-      () {
-        for (final f in factoresBote) {
-          expect(() => preparacion(f), returnsNormally, reason: f);
-        }
-        expect(BoteSemilla.testigo.germina, isTrue);
-        expect(BoteSemilla.preparado('mojado', 'armario').germina, isTrue);
-      },
-    );
-
-    test('solo vale un experimento justo', () {
+    test('una herramienta equivocada no la arregla, y al segundo fallo hay '
+        'pista', () {
       final p = PartidaSemilla(nivel: nivel('medio'));
       final reto = p.reto;
-      expect(reto.factor, 'agua');
-      expect(p.probar(germinara: true)!.frase, reto.igual);
-      p.elegirContenido('seco');
-      p.elegirSitio('armario');
-      expect(p.cambios, {'agua', 'luz'});
-      expect(p.probar(germinara: false)!.frase, startsWith(reto.varias));
-      p.elegirContenido('mojado');
-      expect(p.probar(germinara: false)!.frase, startsWith(reto.mal));
-      expect(p.conclusiones, isEmpty, reason: 'Aún no hay experimento');
-      p.elegirSitio('ventana');
-      p.elegirContenido('seco');
-      final r = p.probar(germinara: true)!;
-      expect(r.acierto, isTrue);
-      expect(r.frase, contains(p.nivel.prediccionMal));
-      expect(p.conclusiones, {'agua': true});
-    });
-
-    test('la luz no hace falta, y acertar la predicción se celebra', () {
-      final p = PartidaSemilla(nivel: nivel('medio'));
-      while (p.reto.factor != 'luz') {
-        final (c, s) = preparacion(p.reto.factor);
-        p.elegirContenido(c);
-        p.elegirSitio(s);
-        p.probar(germinara: false);
-        p.siguiente();
-      }
-      expect(p.contenido, 'mojado', reason: 'Cada experimento empieza igual');
-      p.elegirSitio('armario');
-      final r = p.probar(germinara: true)!;
-      expect(r.frase, contains(p.nivel.prediccionBien));
-      expect(p.conclusiones['luz'], isFalse);
-      expect(p.conclusiones.values.where((v) => v), hasLength(2));
-    });
-  });
-
-  group('Difícil: planificar la siembra', () {
-    test('la judía se prueba a varias profundidades y se apunta', () {
-      final p = PartidaSemilla(nivel: nivel('dificil'));
-      final reto = p.reto;
-      p.enterrar(.2);
-      expect(p.profundidad, 0, reason: 'Va de medio en medio centímetro');
-      expect(p.sembrar()!.frase, reto.somera);
-      expect(p.siembra!.dormida, isTrue);
-      p.enterrar(99);
-      expect(p.profundidad, profundidadMaxima);
-      expect(p.siembra, isNull, reason: 'Moverla borra la siembra anterior');
-      expect(p.sembrar()!.frase, startsWith(reto.mal));
-      expect(p.siembra!.subida, reto.maximo);
-      p.enterrar(reto.minimo);
-      expect(p.sembrar()!.acierto, isTrue);
-      expect(p.cuaderno.map((s) => s.motivo), ['somera', 'honda', 'bien']);
-    });
-
-    test('la regla de dos o tres veces su tamaño vale para todas', () {
-      for (final r in nivel('dificil').retos.where((r) => r.siembra)) {
-        if (r.luz) {
-          expect(r.minimo, 0, reason: '${r.id} necesita luz');
-          continue;
-        }
-        expect(r.minimo, lessThanOrEqualTo(r.tamano * 2), reason: r.id);
-        expect(r.maximo, greaterThanOrEqualTo(r.tamano * 3), reason: r.id);
-        expect(r.maximo, lessThan(r.tamano * 4), reason: r.id);
-      }
-    });
-
-    test('hay que elegir un mes con la tierra a su temperatura', () {
-      final p = PartidaSemilla(nivel: nivel('dificil'));
-      while (p.reto.tipo != 'planificar') {
-        if (p.reto.tipo == 'sembrar') {
-          p.enterrar(p.reto.minimo);
-          p.sembrar();
-        } else {
-          p.responder(p.reto.respuesta);
-        }
-        p.siguiente();
-      }
-      final reto = p.reto;
-      p.enterrar(reto.minimo);
-      expect(p.sembrar(), isNull, reason: 'Falta el mes');
-      final frio = [
-        for (var m = 1; m <= 12; m++)
-          if (p.temperaturaEn(m) < reto.temperaturaMinima) m,
-      ];
-      final calor = [
-        for (var m = 1; m <= 12; m++)
-          if (p.temperaturaEn(m) > reto.temperaturaMaxima) m,
-      ];
-      expect(frio.isNotEmpty || calor.isNotEmpty, isTrue);
-      if (frio.isNotEmpty) {
-        p.elegirMes(frio.first);
-        expect(p.sembrar()!.frase, startsWith(reto.frio));
-      }
-      if (calor.isNotEmpty) {
-        p.elegirMes(calor.first);
-        expect(p.sembrar()!.frase, startsWith(reto.caliente));
-        expect(p.cuaderno, hasLength(1), reason: 'Solo se apunta la judía');
-      }
-      final bueno = [
-        for (var m = 1; m <= 12; m++)
-          if (p.temperaturaEn(m) >= reto.temperaturaMinima &&
-              p.temperaturaEn(m) <= reto.temperaturaMaxima)
-            m,
-      ].first;
-      p.elegirMes(bueno);
-      expect(p.sembrar()!.acierto, isTrue);
-    });
-
-    test('la lechuga necesita luz: tapada no despierta', () {
-      final lechuga = nivel('dificil').retos.firstWhere((r) => r.luz);
-      final honda = PartidaSemilla.simular(lechuga, 3, temperatura: 15);
-      expect(honda.motivo, 'honda');
-      expect(honda.dormida, isTrue, reason: 'Ni siquiera germina');
-      expect(PartidaSemilla.simular(lechuga, 0, temperatura: 15).salio, isTrue);
+      final luz = p.nivel.herramientas.firstWhere((h) => h.id == 'luz');
+      expect(p.usar('luz')!.frase, luz.frase);
+      expect(p.hecho, isFalse);
+      expect(p.usar('nada'), isNull);
+      final otra = p.nivel.herramientas.firstWhere(
+        (h) => h.id != reto.respuesta && h.id != 'luz',
+      );
+      expect(p.usar(otra.id)!.frase, '${otra.frase} ${reto.pista}');
+      expect(p.usar(reto.respuesta)!.acierto, isTrue);
+      expect(p.usar(reto.respuesta), isNull, reason: 'Ya está arreglada');
     });
 
     test('al terminar se despide', () {
-      final p = PartidaSemilla(nivel: nivel('dificil'));
+      final p = PartidaSemilla(nivel: nivel('medio'));
       while (!p.completa) {
-        if (p.reto.siembra) {
-          p.enterrar(p.reto.minimo);
-          if (p.reto.tipo == 'planificar') {
-            p.elegirMes(
-              [
-                for (var m = 1; m <= 12; m++)
-                  if (p.temperaturaEn(m) >= p.reto.temperaturaMinima &&
-                      p.temperaturaEn(m) <= p.reto.temperaturaMaxima)
-                    m,
-              ].first,
-            );
-          }
-          p.sembrar();
+        if (p.reto.tipo == 'detective') {
+          p.usar(p.reto.respuesta);
         } else {
           p.responder(p.reto.respuesta);
         }
         p.siguiente();
       }
       expect(p.resultado!.frase, endsWith(p.nivel.despedida));
+    });
+  });
+
+  group('Difícil: el germinador de cristal', () {
+    test('al girar el bote, la raíz siempre crece hacia abajo', () {
+      expect(PartidaSemilla.direccionGirada(90), 'izquierda');
+      expect(PartidaSemilla.direccionGirada(180), 'arriba');
+      expect(PartidaSemilla.direccionGirada(270), 'derecha');
+      final p = PartidaSemilla(nivel: nivel('dificil'));
+      final reto = p.reto;
+      expect(reto.giro, 90);
+      expect(p.predecirRaiz('izquierda')!.frase, reto.recta);
+      expect(p.predecirRaiz('arriba')!.frase, startsWith(reto.mal));
+      expect(p.predecirRaiz('dentro'), isNull);
+      expect(p.predecirRaiz('abajo')!.acierto, isTrue);
+      p.siguiente();
+      expect(p.reto.giro, 180);
+      expect(
+        p.predecirRaiz('arriba')!.frase,
+        p.reto.recta,
+        reason: 'Boca abajo, la raíz apunta al techo',
+      );
+      expect(p.predecirRaiz('abajo')!.acierto, isTrue);
+    });
+
+    test('con más cotiledones, más crece', () {
+      final p = PartidaSemilla(nivel: nivel('dificil'));
+      while (p.reto.tipo != 'cotiledones') {
+        if (p.reto.tipo == 'girar') {
+          p.predecirRaiz(PartidaSemilla.raizCreceHacia);
+        } else {
+          p.responder(p.reto.respuesta);
+        }
+        p.siguiente();
+      }
+      final reto = p.reto;
+      final reales = PartidaSemilla.alturasReales;
+      expect(reales['dos']! > reales['uno']! && reales['uno']! > 0, isTrue);
+      expect(p.comprobarCotiledones()!.frase, reto.igual);
+      p.predecirAltura('dos', 1);
+      p.predecirAltura('uno', 3);
+      p.predecirAltura('cero', 5);
+      expect(p.comprobarCotiledones()!.frase, startsWith(reto.mal));
+      p.predecirAltura('dos', 99);
+      expect(p.alturas['dos'], PartidaSemilla.alturaMaxima);
+      p.predecirAltura('uno', 2);
+      p.predecirAltura('cero', 0);
+      expect(p.ordenCotiledones, isTrue);
+      expect(p.comprobarCotiledones()!.acierto, isTrue);
+      p.predecirAltura('dos', 0);
+      expect(p.alturas['dos'], PartidaSemilla.alturaMaxima, reason: 'Hecho');
+    });
+
+    test('al terminar se despide', () {
+      final p = PartidaSemilla(nivel: nivel('dificil'));
+      while (!p.completa) {
+        switch (p.reto.tipo) {
+          case 'girar':
+            p.predecirRaiz(PartidaSemilla.raizCreceHacia);
+          case 'cotiledones':
+            p.predecirAltura('dos', 3);
+            p.predecirAltura('uno', 2);
+            p.predecirAltura('cero', 1);
+            p.comprobarCotiledones();
+          default:
+            p.responder(p.reto.respuesta);
+        }
+        p.siguiente();
+        if (!p.completa) {
+          expect(p.alturas.values, everyElement(0), reason: 'Empieza de cero');
+        }
+      }
+      expect(p.resultado!.frase, endsWith(p.nivel.despedida));
       expect(p.progreso, 1);
     });
   });
 
-  test('un laboratorio con una siembra imposible no se carga', () {
-    final dificil = nivel('dificil');
-    final r = dificil.retos.firstWhere((r) => r.tipo == 'planificar');
+  test('un huerto con una herramienta que no existe no se carga', () {
+    final medio = nivel('medio');
     expect(
       () => LaboratorioSemilla(
         niveles: [
           nivel('facil'),
-          nivel('medio'),
           NivelSemilla(
-            id: dificil.id,
-            nombre: dificil.nombre,
-            curso: dificil.curso,
-            resumen: dificil.resumen,
-            intro: dificil.intro,
-            curiosidad: dificil.curiosidad,
-            despedida: dificil.despedida,
-            retos: dificil.retos,
-            temperaturas: [
-              for (final _ in dificil.temperaturas) r.temperaturaMaxima + 1,
-            ],
+            id: medio.id,
+            nombre: medio.nombre,
+            curso: medio.curso,
+            resumen: medio.resumen,
+            intro: medio.intro,
+            curiosidad: medio.curiosidad,
+            despedida: medio.despedida,
+            retos: medio.retos,
+            herramientas: medio.herramientas
+                .where((h) => h.id != 'regar')
+                .toList(),
           ),
+          nivel('dificil'),
         ],
       ),
       throwsArgumentError,

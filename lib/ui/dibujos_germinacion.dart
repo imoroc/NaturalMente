@@ -2,11 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:naturalmente/modelo/germinacion.dart';
-
 // Dibujos del «Laboratorio de germinación». Son provisionales, hechos con
 // formas simples: la judía que se pela y se abre, los sitios donde pasa la
-// noche, los botes del experimento y el corte de tierra donde se siembra.
+// noche, las macetas del huerto, el germinador de cristal y las escenas de
+// las preguntas.
 
 const _pielJudia = Color(0xFF9F3B2B);
 const _pielHinchada = Color(0xFFB9573F);
@@ -402,169 +401,14 @@ class PintorSitio extends CustomPainter {
       old.sitio != sitio || old.judia != judia || old.hinchada != hinchada;
 }
 
-/// Un bote de Medio. [crecido] va de 0 (recién puesto) a 1 (cinco días
-/// después): solo germina si tiene agua, aire y calor; a oscuras, el brote
-/// sale pálido y largo.
-class PintorBote extends CustomPainter {
-  const PintorBote({required this.bote, this.crecido = 0});
-
-  final BoteSemilla bote;
-  final double crecido;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / 100;
-    final f = bote.factores;
-    final luz = f['luz']!;
-    final frio = !f['calor']!;
-    final fondo = frio
-        ? (luz ? const Color(0xFFDCEEFB) : const Color(0xFF1E3A5F))
-        : luz
-        ? const Color(0xFFFFF7D6)
-        : const Color(0xFF3F3A36);
-    canvas.drawRect(Offset.zero & size, _relleno(fondo));
-    if (frio && luz) {
-      // La barandilla del balcón y la nieve en el suelo.
-      final barra = _trazo(const Color(0xFF64748B), 1.6 * s);
-      canvas.drawLine(Offset(0, 70 * s), Offset(100 * s, 70 * s), barra);
-      for (var x = 6.0; x < 100; x += 12) {
-        canvas.drawLine(Offset(x * s, 70 * s), Offset(x * s, 118 * s), barra);
-      }
-      canvas.drawRect(
-        Rect.fromLTWH(0, 116 * s, size.width, size.height - 116 * s),
-        _relleno(Colors.white),
-      );
-    } else if (!frio && !luz) {
-      // Las puertas del armario, abiertas para verlo.
-      final puerta = _relleno(const Color(0xFF6B4F3A));
-      canvas.drawRect(Rect.fromLTWH(0, 0, 10 * s, size.height), puerta);
-      canvas.drawRect(Rect.fromLTWH(90 * s, 0, 10 * s, size.height), puerta);
-    }
-    if (luz) {
-      canvas.drawCircle(
-        Offset(84 * s, 14 * s),
-        8 * s,
-        _relleno(const Color(0xFFFACC15)),
-      );
-    }
-    if (frio) {
-      final hielo = _trazo(const Color(0xFF93C5FD), 1.6 * s);
-      for (final c in [Offset(16 * s, 14 * s), Offset(62 * s, 24 * s)]) {
-        for (var i = 0; i < 3; i++) {
-          final a = i * math.pi / 3;
-          final d = Offset(math.cos(a), math.sin(a)) * 5 * s;
-          canvas.drawLine(c - d, c + d, hielo);
-        }
-      }
-    }
-    final vidrio = RRect.fromRectAndCorners(
-      Rect.fromLTWH(22 * s, 34 * s, 56 * s, 84 * s),
-      bottomLeft: Radius.circular(8 * s),
-      bottomRight: Radius.circular(8 * s),
-    );
-    canvas.drawRRect(
-      vidrio,
-      _relleno(Colors.white.withValues(alpha: luz && !frio ? .55 : .14)),
-    );
-    final base = 118 * s;
-    final hundida = !f['aire']!;
-    Offset grano;
-    if (hundida) {
-      // Bote lleno de agua: la judía está en el fondo y no le llega el aire.
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          Rect.fromLTWH(22 * s, 40 * s, 56 * s, 78 * s),
-          bottomLeft: Radius.circular(8 * s),
-          bottomRight: Radius.circular(8 * s),
-        ),
-        _relleno(const Color(0xFF60A5FA).withValues(alpha: .55)),
-      );
-      grano = Offset(50 * s, base - 8 * s);
-    } else {
-      // Algodón en el fondo, mojado o seco.
-      final algodon = f['agua']!
-          ? const Color(0xFFD6E9FB)
-          : const Color(0xFFFFFFFF);
-      for (final (dx, dy, r) in [
-        (32.0, 108.0, 9.0),
-        (44.0, 104.0, 10.0),
-        (57.0, 105.0, 10.0),
-        (68.0, 108.0, 9.0),
-        (50.0, 112.0, 10.0),
-      ]) {
-        canvas.drawCircle(Offset(dx * s, dy * s), r * s, _relleno(algodon));
-      }
-      if (f['agua']!) {
-        for (final (dx, dy) in [(36.0, 110.0), (60.0, 108.0), (48.0, 114.0)]) {
-          canvas.drawCircle(
-            Offset(dx * s, dy * s),
-            1.4 * s,
-            _relleno(const Color(0xFF3B82F6)),
-          );
-        }
-      }
-      grano = Offset(50 * s, 95 * s);
-    }
-    final germina = bote.germina && crecido > 0;
-    if (germina) {
-      // La raíz baja hacia el algodón y el tallo sube.
-      final largo = (luz ? 34 : 48) * crecido * s;
-      canvas.drawLine(
-        grano + Offset(-6 * s, 4 * s),
-        grano + Offset(-8 * s, 4 * s + 16 * crecido * s),
-        _trazo(const Color(0xFFF5F5F4), 2.2 * s),
-      );
-      final punta = grano + Offset(4 * s, -largo);
-      final tallo = Path()
-        ..moveTo(grano.dx, grano.dy - 4 * s)
-        ..quadraticBezierTo(
-          grano.dx + 10 * s,
-          grano.dy - largo * .5,
-          punta.dx,
-          punta.dy,
-        );
-      canvas.drawPath(tallo, _trazo(luz ? _tallo : _palido, 3 * s));
-      if (crecido > .55) {
-        final t = (crecido - .55) / .45;
-        final hoja = luz ? const Color(0xFF22A05A) : const Color(0xFFF2EBA0);
-        final tam = (luz ? 9 : 4) * t * s;
-        for (final lado in [-1.0, 1.0]) {
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: punta + Offset(lado * tam * .7, -tam * .3),
-              width: tam * 1.5,
-              height: tam * .8,
-            ),
-            _relleno(hoja),
-          );
-        }
-      }
-    }
-    pintarGrano(canvas, grano, s * .62, hinchada: f['agua']!);
-    canvas.drawRRect(
-      vidrio,
-      _trazo(
-        luz && !frio ? const Color(0xFF94A3B8) : const Color(0xFFCBD5E1),
-        2.2 * s,
-      ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(PintorBote old) =>
-      old.bote != bote || old.crecido != crecido;
-}
-
-/// Aspecto (alto / ancho) de un bote.
-const aspectoBote = 1.25;
-
-/// Color de cada semilla de Difícil.
+/// Color de cada semilla.
 Color colorSemilla(String semilla) => switch (semilla) {
   'girasol' => const Color(0xFF334155),
   'rabano' => const Color(0xFF92400E),
   'guisante' => const Color(0xFF65A30D),
   'calabaza' => const Color(0xFFF1E2B3),
   'lechuga' => const Color(0xFF57534E),
+  'zanahoria' => const Color(0xFFA16207),
   _ => _pielHinchada,
 };
 
@@ -584,6 +428,7 @@ void pintarSemillaDe(
         'rabano' || 'guisante' => .9,
         'calabaza' => .55,
         'lechuga' => .32,
+        'zanahoria' => .45,
         _ => .65,
       };
   final forma = semilla == 'judia'
@@ -678,9 +523,8 @@ const sueloEnSiembra = 18.0;
 
 const aspectoSiembra = .8;
 
-/// El corte de tierra de Difícil: la semilla a [profundidad] cm, con su
-/// brote [subido] cm hacia arriba. [reserva] es la comida que le queda (de 1
-/// a 0). Si [seca], la semilla se ha quedado sin despertar.
+/// Un corte de tierra: la semilla a [profundidad] cm, con su brote [subido]
+/// cm hacia arriba. [reserva] es la comida que le queda (de 1 a 0).
 class PintorSiembra extends CustomPainter {
   const PintorSiembra({
     required this.semilla,
@@ -688,11 +532,8 @@ class PintorSiembra extends CustomPainter {
     required this.profundidad,
     this.subido = 0,
     this.salio = false,
-    this.seca = false,
-    this.helada = false,
     this.reserva,
     this.hojas = 0,
-    this.regla = true,
   });
 
   final String semilla;
@@ -700,17 +541,12 @@ class PintorSiembra extends CustomPainter {
   final double profundidad;
   final double subido;
   final bool salio;
-  final bool seca;
-
-  /// Si la tierra está helada (no era su temperatura).
-  final bool helada;
 
   /// La barra de comida; si es null, no se dibuja.
   final double? reserva;
 
   /// Lo abiertas que están las hojas al salir (0 a 1).
   final double hojas;
-  final bool regla;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -746,14 +582,6 @@ class PintorSiembra extends CustomPainter {
         grumo,
       );
     }
-    if (helada) {
-      // Escarcha sobre la tierra.
-      canvas.drawRect(
-        Rect.fromLTWH(0, suelo - 1.2 * s, size.width, 2.4 * s),
-        _relleno(Colors.white.withValues(alpha: .85)),
-      );
-    }
-    if (regla) _pintarRegla(canvas, s, alto);
     final semillaEn = Offset(48 * s, suelo + profundidad * cmEnSiembra * s);
     // El brote sube desde la semilla.
     if (subido > 0) {
@@ -822,14 +650,12 @@ class PintorSiembra extends CustomPainter {
     final w = tamano * cmEnSiembra * s;
     // Gasta su comida: cuanto menos le queda, más arrugada.
     final gastada = (reserva == null ? 0.0 : 1 - reserva!).clamp(0.0, 1.0);
-    final color = seca
-        ? const Color(0xFF78716C)
-        : Color.lerp(
-            colorSemilla(semilla),
-            const Color(0xFF78716C),
-            gastada * .6,
-          )!;
-    final escala = seca ? .85 : 1 - gastada * .25;
+    final color = Color.lerp(
+      colorSemilla(semilla),
+      const Color(0xFF78716C),
+      gastada * .6,
+    )!;
+    final escala = 1 - gastada * .25;
     // Las semillas diminutas se agrandan un poco para que se vean.
     pintarSemillaDe(
       canvas,
@@ -839,48 +665,6 @@ class PintorSiembra extends CustomPainter {
       color,
       .8 * s,
     );
-    if (seca) {
-      final grieta = _trazo(const Color(0xFF44403C), .8 * s);
-      canvas.drawLine(
-        c + Offset(-w * .2, -w * .12),
-        c + Offset(w * .1, w * .06),
-        grieta,
-      );
-    }
-  }
-
-  void _pintarRegla(Canvas canvas, double s, double alto) {
-    final regla = Rect.fromLTWH(
-      3 * s,
-      sueloEnSiembra * s - 2 * s,
-      11 * s,
-      (profundidadMaxima * cmEnSiembra + 4) * s,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(regla, Radius.circular(1.5 * s)),
-      _relleno(const Color(0xFFFDE68A)),
-    );
-    final raya = _trazo(const Color(0xFF78350F), .6 * s);
-    for (var cm = 0; cm <= profundidadMaxima; cm++) {
-      final y = (sueloEnSiembra + cm * cmEnSiembra) * s;
-      canvas.drawLine(Offset(10 * s, y), Offset(14 * s, y), raya);
-      final texto = TextPainter(
-        text: TextSpan(
-          text: '$cm',
-          style: TextStyle(
-            fontSize: 3.6 * s,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF78350F),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      texto.paint(canvas, Offset(5 * s, y - texto.height / 2));
-      if (cm < profundidadMaxima) {
-        final medio = y + cmEnSiembra / 2 * s;
-        canvas.drawLine(Offset(12 * s, medio), Offset(14 * s, medio), raya);
-      }
-    }
   }
 
   void _pintarReserva(Canvas canvas, double s, double alto, double r) {
@@ -919,10 +703,8 @@ class PintorSiembra extends CustomPainter {
       old.profundidad != profundidad ||
       old.subido != subido ||
       old.salio != salio ||
-      old.seca != seca ||
       old.reserva != reserva ||
       old.hojas != hojas ||
-      old.helada != helada ||
       old.semilla != semilla;
 }
 
@@ -969,4 +751,853 @@ class PintorMitadSembrada extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorMitadSembrada old) => false;
+}
+
+/// Aspecto (alto / ancho) de una maceta de Medio.
+const aspectoMaceta = 1.0;
+
+const _azulAgua = Color(0xFF3B82F6);
+const _raiz = Color(0xFFFAFAF9);
+const _bordeRaiz = Color(0xFFA8A29E);
+
+/// Una raíz o un tallo que va de [desde] y crece [pasos] pasos de [paso],
+/// empezando en el ángulo [inicio] y girando poco a poco hacia [objetivo]
+/// (en radianes, en la pantalla: π/2 es hacia abajo).
+Path _crecer(
+  Offset desde,
+  double inicio,
+  double objetivo,
+  int pasos,
+  double paso,
+) {
+  final camino = Path()..moveTo(desde.dx, desde.dy);
+  var a = inicio;
+  var p = desde;
+  for (var i = 0; i < pasos; i++) {
+    var giro = objetivo - a;
+    while (giro > math.pi) {
+      giro -= 2 * math.pi;
+    }
+    while (giro <= -math.pi + .01) {
+      giro += 2 * math.pi;
+    }
+    a += giro.clamp(-.11, .11);
+    p += Offset(math.cos(a), math.sin(a)) * paso;
+    camino.lineTo(p.dx, p.dy);
+  }
+  return camino;
+}
+
+void _pintarRaiz(Canvas canvas, Path raiz, double s) {
+  canvas.drawPath(raiz, _trazo(_bordeRaiz, 3.2 * s));
+  canvas.drawPath(raiz, _trazo(_raiz, 2 * s));
+}
+
+/// Dos hojitas en [punta], de [tam] de largo.
+void _pintarHojitas(Canvas canvas, Offset punta, double tam, Color color) {
+  for (final lado in [-1.0, 1.0]) {
+    canvas.save();
+    canvas.translate(punta.dx, punta.dy);
+    canvas.rotate(lado * -.45);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(lado * tam * .55, 0),
+        width: tam * 1.1,
+        height: tam * .5,
+      ),
+      _relleno(color),
+    );
+    canvas.restore();
+  }
+}
+
+/// Un copo de nieve en [c].
+void _pintarCopo(Canvas canvas, Offset c, double r, Paint trazo) {
+  for (var i = 0; i < 3; i++) {
+    final a = i * math.pi / 3;
+    final d = Offset(math.cos(a), math.sin(a)) * r;
+    canvas.drawLine(c - d, c + d, trazo);
+  }
+}
+
+/// Una maceta del huerto de Medio vista de frente, con las pistas de su
+/// [problema] (uno de `problemasHuerto`, o `bien` si no le pasa nada). Con
+/// [lupa] se ve, en un círculo, la semilla bajo la tierra.
+///
+/// [herramienta] es la que se está usando y [t] lo que ha avanzado, de 0 a 1:
+/// primero se usa y luego pasan los días. Si [arregla], el problema se va y
+/// sale la plantita.
+class PintorMaceta extends CustomPainter {
+  const PintorMaceta({
+    required this.problema,
+    this.lupa = false,
+    this.herramienta,
+    this.arregla = false,
+    this.t = 0,
+  });
+
+  final String problema;
+  final bool lupa;
+  final String? herramienta;
+  final bool arregla;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    // Cuánto se ha ido el problema y cuánto ha crecido la plantita.
+    final arreglo = arregla ? ((t - .3) / .35).clamp(0.0, 1.0) : 0.0;
+    final brote = arregla ? ((t - .6) / .4).clamp(0.0, 1.0) : 0.0;
+    final queda = 1 - arreglo;
+
+    // El cielo y el tiempo que hace.
+    canvas.drawRect(
+      Offset.zero & size,
+      _relleno(switch (problema) {
+        'seca' => const Color(0xFFFDE68A),
+        'charco' => const Color(0xFFCBD5E1),
+        'helada' => const Color(0xFFDCEEFB),
+        _ => const Color(0xFFE0F2FE),
+      }),
+    );
+    switch (problema) {
+      case 'seca':
+        final sol = Offset(82 * s, 16 * s);
+        final rayo = _trazo(const Color(0xFFF59E0B), 1.6 * s);
+        for (var i = 0; i < 8; i++) {
+          final a = i * math.pi / 4;
+          final d = Offset(math.cos(a), math.sin(a));
+          canvas.drawLine(sol + d * 12 * s, sol + d * 16 * s, rayo);
+        }
+        canvas.drawCircle(sol, 10 * s, _relleno(const Color(0xFFF59E0B)));
+      case 'charco':
+        final nube = _relleno(const Color(0xFF94A3B8));
+        for (final (dx, dy, r) in [
+          (22.0, 16.0, 7.0),
+          (31.0, 12.0, 9.0),
+          (40.0, 16.0, 7.0),
+          (70.0, 20.0, 6.0),
+          (78.0, 17.0, 7.5),
+        ]) {
+          canvas.drawCircle(Offset(dx * s, dy * s), r * s, nube);
+        }
+      case 'helada':
+        final hielo = _trazo(const Color(0xFF60A5FA), 1.3 * s);
+        for (final (dx, dy) in [
+          (14.0, 14.0),
+          (34.0, 26.0),
+          (66.0, 12.0),
+          (86.0, 28.0),
+          (10.0, 40.0),
+          (90.0, 50.0),
+        ]) {
+          _pintarCopo(canvas, Offset(dx * s, dy * s), 3.2 * s, hielo);
+        }
+      default:
+        canvas.drawCircle(
+          Offset(84 * s, 14 * s),
+          7 * s,
+          _relleno(const Color(0xFFFACC15)),
+        );
+    }
+
+    // La lámpara, detrás de la maceta.
+    final uso = (t / .3).clamp(0.0, 1.0);
+    if (herramienta == 'luz') {
+      final pie = _trazo(const Color(0xFF475569), 1.8 * s);
+      canvas.drawLine(Offset(8 * s, 88 * s), Offset(8 * s, 22 * s), pie);
+      canvas.drawLine(Offset(8 * s, 22 * s), Offset(22 * s, 26 * s), pie);
+      canvas.drawCircle(
+        Offset(26 * s, 32 * s),
+        16 * s * uso,
+        _relleno(const Color(0xFFFDE047).withValues(alpha: .45)),
+      );
+      final pantalla = Path()
+        ..moveTo(18 * s, 22 * s)
+        ..lineTo(32 * s, 28 * s)
+        ..lineTo(24 * s, 34 * s)
+        ..close();
+      canvas.drawPath(pantalla, _relleno(const Color(0xFF334155)));
+    }
+
+    // La mesa y la maceta.
+    canvas.drawRect(
+      Rect.fromLTWH(0, 88 * s, size.width, size.height - 88 * s),
+      _relleno(const Color(0xFFA8A29E)),
+    );
+    final cuerpo = Path()
+      ..moveTo(24 * s, 52 * s)
+      ..lineTo(31 * s, 88 * s)
+      ..lineTo(69 * s, 88 * s)
+      ..lineTo(76 * s, 52 * s)
+      ..close();
+    canvas.drawPath(cuerpo, _relleno(const Color(0xFFC2410C)));
+    final borde = RRect.fromRectAndRadius(
+      Rect.fromLTWH(20 * s, 45 * s, 60 * s, 8 * s),
+      Radius.circular(2 * s),
+    );
+    canvas.drawRRect(borde, _relleno(const Color(0xFFEA580C)));
+
+    // La tierra, vista desde arriba.
+    final superficie = Rect.fromCenter(
+      center: Offset(50 * s, 46.5 * s),
+      width: 54 * s,
+      height: 7 * s,
+    );
+    const tierraSeca = Color(0xFFD6B48A);
+    final colorTierra = switch (problema) {
+      'seca' => Color.lerp(tierraSeca, _tierra, arreglo)!,
+      'charco' => Color.lerp(_tierraOscura, _tierra, arreglo)!,
+      _ => _tierra,
+    };
+    canvas.drawOval(superficie, _relleno(colorTierra));
+    switch (problema) {
+      case 'seca' when queda > 0:
+        final grieta = _trazo(
+          const Color(0xFF78350F).withValues(alpha: queda),
+          .9 * s,
+        );
+        for (final (x1, y1, x2, y2) in [
+          (30.0, 46.0, 38.0, 48.0),
+          (38.0, 48.0, 44.0, 45.5),
+          (52.0, 47.5, 60.0, 45.0),
+          (60.0, 45.0, 68.0, 47.5),
+          (45.0, 49.0, 50.0, 47.0),
+        ]) {
+          canvas.drawLine(
+            Offset(x1 * s, y1 * s),
+            Offset(x2 * s, y2 * s),
+            grieta,
+          );
+        }
+      case 'charco' when queda > 0:
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: superficie.center,
+            width: superficie.width * (.15 + .8 * queda),
+            height: superficie.height * .8,
+          ),
+          _relleno(const Color(0xFF60A5FA).withValues(alpha: .8 * queda)),
+        );
+        final burbuja = _trazo(Colors.white.withValues(alpha: queda), .8 * s);
+        for (final (dx, dy, r) in [
+          (40.0, 46.0, 1.4),
+          (55.0, 47.0, 1.1),
+          (62.0, 45.5, 1.6),
+        ]) {
+          canvas.drawCircle(Offset(dx * s, dy * s), r * s, burbuja);
+        }
+      case 'helada' when queda > 0:
+        canvas.drawOval(
+          superficie,
+          _relleno(Colors.white.withValues(alpha: .88 * queda)),
+        );
+        // Carámbanos colgando del borde.
+        final hielo = _relleno(
+          const Color(0xFFBFDBFE).withValues(alpha: queda),
+        );
+        for (final (x, largo) in [
+          (26.0, 6.0),
+          (34.0, 4.0),
+          (47.0, 7.0),
+          (58.0, 4.5),
+          (70.0, 6.0),
+        ]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo((x - 2) * s, 53 * s)
+              ..lineTo((x + 2) * s, 53 * s)
+              ..lineTo(x * s, (53 + largo) * s)
+              ..close(),
+            hielo,
+          );
+        }
+      case 'pajaro' when arreglo < .5:
+        // La semilla al aire, con picotazos, y el pájaro en el borde.
+        pintarGrano(canvas, Offset(57 * s, 45.6 * s), .2 * s, hinchada: true);
+        final picotazo = _relleno(_tierraOscura);
+        for (final (dx, dy) in [(42.0, 47.0), (46.0, 45.5), (64.0, 47.5)]) {
+          canvas.drawCircle(Offset(dx * s, dy * s), .9 * s, picotazo);
+        }
+        _pintarPajaro(canvas, Offset(30 * s, 39 * s), s);
+    }
+
+    // Lo que hace cada herramienta.
+    switch (herramienta) {
+      case 'regar' when t < .4:
+        final gota = _relleno(_azulAgua);
+        for (var i = 0; i < 6; i++) {
+          canvas.drawOval(
+            Rect.fromCenter(
+              center: Offset(
+                (35 + i * 6) * s,
+                (18 + (i % 2) * 5 + uso * 24) * s,
+              ),
+              width: 2 * s,
+              height: 3.2 * s,
+            ),
+            gota,
+          );
+        }
+      case 'drenar':
+        final agujero = _relleno(const Color(0xFF431407));
+        for (final x in [42.0, 50.0, 58.0]) {
+          canvas.drawCircle(Offset(x * s, 84 * s), 1.4 * s * uso, agujero);
+          if (problema == 'charco' && t < .7) {
+            canvas.drawOval(
+              Rect.fromCenter(
+                center: Offset(x * s, (88 + uso * 6) * s),
+                width: 1.6 * s,
+                height: 2.6 * s,
+              ),
+              _relleno(_azulAgua),
+            );
+          }
+        }
+      case 'tapar' when t < .4:
+        final grano = _relleno(_tierraOscura);
+        for (var i = 0; i < 7; i++) {
+          canvas.drawCircle(
+            Offset((38 + i * 4) * s, (24 + (i % 3) * 3 + uso * 20) * s),
+            1.3 * s,
+            grano,
+          );
+        }
+      case 'subir' when t < .45:
+        // Una pala de jardín.
+        canvas.save();
+        canvas.translate(70 * s, 32 * s);
+        canvas.rotate(.6);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-2 * s, -14 * s, 4 * s, 10 * s),
+            Radius.circular(1.5 * s),
+          ),
+          _relleno(const Color(0xFF92400E)),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(-4 * s, -4 * s)
+            ..lineTo(4 * s, -4 * s)
+            ..lineTo(0, 8 * s)
+            ..close(),
+          _relleno(const Color(0xFF94A3B8)),
+        );
+        canvas.restore();
+    }
+
+    // La plantita que sale.
+    if (brote > 0) {
+      final punta = Offset(50 * s, (46 - 20 * brote) * s);
+      canvas.drawLine(Offset(50 * s, 46.5 * s), punta, _trazo(_tallo, 2.4 * s));
+      _pintarHojitas(canvas, punta, 9 * brote * s, const Color(0xFF22A05A));
+    }
+
+    // La campana que abriga la maceta.
+    if (herramienta == 'abrigar') {
+      final campana = Path()
+        ..moveTo(16 * s, 88 * s)
+        ..lineTo(16 * s, 40 * s)
+        ..quadraticBezierTo(16 * s, 14 * s, 50 * s, 14 * s)
+        ..quadraticBezierTo(84 * s, 14 * s, 84 * s, 40 * s)
+        ..lineTo(84 * s, 88 * s);
+      canvas.drawPath(
+        campana,
+        _relleno(Colors.white.withValues(alpha: .25 * uso)),
+      );
+      canvas.drawPath(
+        campana,
+        _trazo(Colors.white.withValues(alpha: .9 * uso), 1.6 * s),
+      );
+    }
+
+    if (lupa) _pintarLupa(canvas, s, arreglo, brote);
+  }
+
+  void _pintarPajaro(Canvas canvas, Offset c, double s) {
+    final pluma = _relleno(const Color(0xFF78350F));
+    canvas.drawOval(
+      Rect.fromCenter(center: c, width: 12 * s, height: 8 * s),
+      pluma,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - 5 * s, c.dy - 1 * s)
+        ..lineTo(c.dx - 11 * s, c.dy - 4 * s)
+        ..lineTo(c.dx - 10 * s, c.dy + 1 * s)
+        ..close(),
+      pluma,
+    );
+    final cabeza = c + Offset(6 * s, -3 * s);
+    canvas.drawCircle(cabeza, 3.6 * s, pluma);
+    canvas.drawPath(
+      Path()
+        ..moveTo(cabeza.dx + 3 * s, cabeza.dy - 1 * s)
+        ..lineTo(cabeza.dx + 7 * s, cabeza.dy + 1.5 * s)
+        ..lineTo(cabeza.dx + 2.6 * s, cabeza.dy + 1.4 * s)
+        ..close(),
+      _relleno(const Color(0xFFF59E0B)),
+    );
+    canvas.drawCircle(
+      cabeza + Offset(1 * s, -1 * s),
+      .8 * s,
+      _relleno(Colors.black),
+    );
+    final pata = _trazo(const Color(0xFFF59E0B), .8 * s);
+    for (final dx in [-1.5, 1.5]) {
+      canvas.drawLine(
+        c + Offset(dx * s, 3.5 * s),
+        c + Offset(dx * s, 6.5 * s),
+        pata,
+      );
+    }
+  }
+
+  /// Lo que se ve con la lupa: un corte de la tierra con la semilla.
+  void _pintarLupa(Canvas canvas, double s, double arreglo, double brote) {
+    final centro = Offset(50 * s, 70 * s);
+    final radio = 17 * s;
+    final circulo = Path()
+      ..addOval(Rect.fromCircle(center: centro, radius: radio));
+    canvas.save();
+    canvas.clipPath(circulo);
+    canvas.drawCircle(
+      centro,
+      radio,
+      _relleno(switch (problema) {
+        'seca' => Color.lerp(const Color(0xFFC9A57A), _tierra, arreglo)!,
+        'charco' => Color.lerp(const Color(0xFF4A3220), _tierra, arreglo)!,
+        _ => _tierra,
+      }),
+    );
+    final grumo = _relleno(_tierraOscura);
+    final azar = math.Random(5);
+    for (var i = 0; i < 18; i++) {
+      canvas.drawCircle(
+        centro +
+            Offset(
+              (azar.nextDouble() - .5) * 2 * radio,
+              (azar.nextDouble() - .5) * 2 * radio,
+            ),
+        (.5 + azar.nextDouble() * .8) * s,
+        grumo,
+      );
+    }
+    if (problema == 'charco' && arreglo < 1) {
+      // Agua entre los granos de tierra y burbujas que suben.
+      canvas.drawCircle(
+        centro,
+        radio,
+        _relleno(
+          const Color(0xFF60A5FA).withValues(alpha: .45 * (1 - arreglo)),
+        ),
+      );
+      final burbuja = _trazo(
+        Colors.white.withValues(alpha: 1 - arreglo),
+        .7 * s,
+      );
+      for (final (dx, dy) in [(-6.0, -8.0), (7.0, -4.0), (-2.0, -12.0)]) {
+        canvas.drawCircle(centro + Offset(dx * s, dy * s), 1.2 * s, burbuja);
+      }
+    }
+    final honda = problema == 'honda';
+    final y = honda ? 79.0 + (62 - 79) * arreglo : 62.0;
+    final semilla = Offset(50 * s, y * s);
+    final escala = .34 * s;
+    if (brote > 0 || problema == 'bien') {
+      final crecido = problema == 'bien' ? .6 : brote;
+      _pintarRaiz(
+        canvas,
+        _crecer(
+          semilla + Offset(-4 * s, 3 * s),
+          math.pi / 2,
+          math.pi / 2,
+          (crecido * 14).round(),
+          s,
+        ),
+        s,
+      );
+      final arriba = problema == 'bien'
+          ? semilla.dy - 8 * s
+          : centro.dy - radio - 2 * s;
+      canvas.drawLine(
+        semilla + Offset(2 * s, -3 * s),
+        Offset(semilla.dx + 2 * s, arriba),
+        _trazo(problema == 'bien' ? _palido : _tallo, 2 * s),
+      );
+      if (problema == 'bien') {
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(semilla.dx + 3.5 * s, arriba),
+            width: 3 * s,
+            height: 3 * s,
+          ),
+          math.pi,
+          math.pi,
+          false,
+          _trazo(_palido, 2 * s),
+        );
+      }
+    }
+    final hielo = _trazo(
+      const Color(0xFF2563EB).withValues(alpha: 1 - arreglo),
+      .8 * s,
+    );
+    switch (problema) {
+      case 'pajaro' when arreglo < .5:
+        // El hoyo vacío: la semilla no está.
+        canvas.drawOval(
+          Rect.fromCenter(center: semilla, width: 12 * s, height: 6 * s),
+          _relleno(const Color(0xFF3F2A17)),
+        );
+      case 'charco' when arreglo < .5:
+        // Ahogada, la semilla se pudre.
+        final forma = rinon(semilla, 15 * s, 10 * s);
+        canvas.drawPath(forma, _relleno(const Color(0xFF57534E)));
+        canvas.drawPath(forma, _trazo(const Color(0xFF292524), .8 * s));
+        final moho = _relleno(const Color(0xFFD6D3D1));
+        for (final (dx, dy) in [(-3.0, 0.0), (2.0, 1.5), (4.0, -1.0)]) {
+          canvas.drawCircle(semilla + Offset(dx * s, dy * s), .8 * s, moho);
+        }
+      case 'honda' when arreglo < .5:
+        pintarGrano(canvas, semilla, escala, hinchada: true);
+        // Un brote pálido que se quedó sin comida antes de llegar arriba.
+        final tallo = Path()
+          ..moveTo(semilla.dx + 2 * s, semilla.dy - 3 * s)
+          ..quadraticBezierTo(
+            semilla.dx + 5 * s,
+            semilla.dy - 9 * s,
+            semilla.dx + 1 * s,
+            semilla.dy - 13 * s,
+          );
+        canvas.drawPath(tallo, _trazo(_palido, 1.8 * s));
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(semilla.dx + 2.4 * s, semilla.dy - 13 * s),
+            width: 3 * s,
+            height: 3 * s,
+          ),
+          math.pi,
+          math.pi,
+          false,
+          _trazo(_palido, 1.8 * s),
+        );
+      default:
+        pintarGrano(
+          canvas,
+          semilla,
+          escala,
+          hinchada: problema != 'seca' || arreglo > .5,
+        );
+        if (problema == 'helada' && arreglo < 1) {
+          _pintarCopo(canvas, semilla + Offset(-5 * s, -5 * s), 2.6 * s, hielo);
+          _pintarCopo(canvas, semilla + Offset(6 * s, 3 * s), 2 * s, hielo);
+        }
+    }
+    canvas.restore();
+    canvas.drawCircle(centro, radio, _trazo(const Color(0xFF334155), 2.4 * s));
+    canvas.drawLine(
+      centro + Offset(radio * .72, radio * .72),
+      centro + Offset(radio * 1.15, radio * 1.15),
+      _trazo(const Color(0xFF334155), 3.4 * s),
+    );
+  }
+
+  @override
+  bool shouldRepaint(PintorMaceta old) =>
+      old.problema != problema ||
+      old.lupa != lupa ||
+      old.herramienta != herramienta ||
+      old.arregla != arregla ||
+      old.t != t;
+}
+
+/// El germinador de cristal de Difícil: una judía apretada contra el cristal
+/// con su raíz. El bote está girado [giro] grados (en el sentido de las agujas
+/// del reloj) y [crecido] (de 0 a 1) es lo que han crecido después la raíz y
+/// el tallo: la raíz se curva hacia abajo y el tallo hacia arriba.
+class PintorGerminador extends CustomPainter {
+  const PintorGerminador({required this.giro, this.crecido = 0});
+
+  final int giro;
+  final double crecido;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final centro = Offset(50 * s, 48 * s);
+    final angulo = giro * math.pi / 180;
+    canvas.drawRect(Offset.zero & size, _relleno(const Color(0xFFF1F5F9)));
+    // El suelo de la habitación: siempre abajo.
+    canvas.drawRect(
+      Rect.fromLTWH(0, 92 * s, size.width, size.height - 92 * s),
+      _relleno(const Color(0xFFD6D3D1)),
+    );
+
+    canvas.save();
+    canvas.translate(centro.dx, centro.dy);
+    canvas.rotate(angulo);
+    final vidrio = RRect.fromRectAndRadius(
+      Rect.fromLTWH(-24 * s, -32 * s, 48 * s, 66 * s),
+      Radius.circular(6 * s),
+    );
+    canvas.drawRRect(vidrio, _relleno(Colors.white.withValues(alpha: .7)));
+    canvas.drawRect(
+      Rect.fromLTWH(-20 * s, -28 * s, 40 * s, 58 * s),
+      _relleno(const Color(0xFFFFFBEB)),
+    );
+    // Gotas en el papel secante mojado.
+    final gota = _relleno(const Color(0xFF93C5FD));
+    for (final (dx, dy) in [(-14.0, 20.0), (12.0, 14.0), (-8.0, -20.0)]) {
+      canvas.drawCircle(Offset(dx * s, dy * s), 1.2 * s, gota);
+    }
+    canvas.drawRRect(vidrio, _trazo(const Color(0xFF64748B), 2 * s));
+    // La tapa, para ver cómo está girado.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(-26 * s, -38 * s, 52 * s, 7 * s),
+        Radius.circular(2 * s),
+      ),
+      _relleno(const Color(0xFF0F766E)),
+    );
+    _pintarRaiz(
+      canvas,
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(0, 13 * s),
+      s,
+    );
+    pintarGrano(canvas, Offset(0, -6 * s), .4 * s, hinchada: true);
+    canvas.restore();
+
+    if (crecido <= 0) return;
+    Offset girado(Offset o) => Offset(
+      o.dx * math.cos(angulo) - o.dy * math.sin(angulo),
+      o.dx * math.sin(angulo) + o.dy * math.cos(angulo),
+    );
+    // La raíz sigue creciendo desde su punta y busca el suelo.
+    _pintarRaiz(
+      canvas,
+      _crecer(
+        centro + girado(Offset(0, 13 * s)),
+        math.pi / 2 + angulo,
+        math.pi / 2,
+        (crecido * 30).round(),
+        s,
+      ),
+      s,
+    );
+    // El tallo sale por el otro lado y busca arriba.
+    final tallo = ((crecido - .25) / .75).clamp(0.0, 1.0);
+    if (tallo > 0) {
+      final camino = _crecer(
+        centro + girado(Offset(0, -12 * s)),
+        -math.pi / 2 + angulo,
+        -math.pi / 2,
+        (tallo * 26).round(),
+        s,
+      );
+      canvas.drawPath(camino, _trazo(const Color(0xFF65A30D), 2.4 * s));
+      if (tallo > .7) {
+        final fin = camino.computeMetrics().last;
+        final punta = fin.getTangentForOffset(fin.length)!.position;
+        _pintarHojitas(
+          canvas,
+          punta,
+          8 * ((tallo - .7) / .3) * s,
+          const Color(0xFF22A05A),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorGerminador old) =>
+      old.giro != giro || old.crecido != crecido;
+}
+
+/// Aspecto (alto / ancho) de una plantita del experimento de los cotiledones.
+const aspectoPlantula = 1.9;
+
+/// Dónde está, en el lienzo de una plantita (100 de ancho), la marca de
+/// altura [n].
+double alturaEnPlantula(double n) => 168 - n * 28;
+
+/// Una plantita del experimento de Difícil con [cotiledones] (2, 1 o 0), de
+/// [altura] marcas de alto. [prediccion] es la marca de lo que se cree que
+/// crecerá. Los cotiledones encogen según la plantita gasta su comida.
+class PintorPlantula extends CustomPainter {
+  const PintorPlantula({
+    required this.cotiledones,
+    required this.altura,
+    this.prediccion,
+  });
+
+  final int cotiledones;
+  final double altura;
+  final int? prediccion;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    canvas.drawRect(Offset.zero & size, _relleno(const Color(0xFFF8FAFC)));
+    final suelo = alturaEnPlantula(0) * s;
+    // Las rayas de las marcas.
+    final raya = _trazo(const Color(0xFFE2E8F0), 1 * s);
+    for (var n = 1; n <= 5; n++) {
+      final y = alturaEnPlantula(n.toDouble()) * s;
+      canvas.drawLine(Offset(4 * s, y), Offset(96 * s, y), raya);
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(0, suelo, size.width, size.height - suelo),
+      _relleno(_tierra),
+    );
+    _pintarRaiz(
+      canvas,
+      _crecer(
+        Offset(50 * s, suelo),
+        math.pi / 2,
+        math.pi / 2,
+        (8 + altura * 2).round(),
+        s,
+      ),
+      s,
+    );
+    final punta = Offset(
+      50 * s,
+      math.min(alturaEnPlantula(altura) * s, suelo - 14 * s),
+    );
+    canvas.drawLine(Offset(50 * s, suelo), punta, _trazo(_tallo, 3 * s));
+    _pintarHojitas(
+      canvas,
+      punta,
+      (6 + altura * 3.5) * s,
+      const Color(0xFF22A05A),
+    );
+    // Los cotiledones, pegados abajo del tallo: se van vaciando.
+    final lleno = 1 - altura / 7;
+    for (final lado in [-1.0, 1.0].take(cotiledones)) {
+      final forma = Path()
+        ..addOval(
+          Rect.fromCenter(
+            center: Offset(50 * s + lado * 10 * s, suelo - 8 * s),
+            width: 18 * lleno * s,
+            height: 11 * lleno * s,
+          ),
+        );
+      canvas.drawPath(forma, _relleno(_carneJudia));
+      canvas.drawPath(forma, _trazo(_bordeCarne, 1.2 * s));
+    }
+    if (prediccion case final n?) {
+      final y = alturaEnPlantula(n.toDouble()) * s;
+      final marca = _trazo(const Color(0xFF7C3AED), 2.2 * s);
+      for (var x = 4.0; x < 86; x += 10) {
+        canvas.drawLine(Offset(x * s, y), Offset((x + 6) * s, y), marca);
+      }
+      canvas.drawCircle(
+        Offset(92 * s, y),
+        4 * s,
+        _relleno(const Color(0xFF7C3AED)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorPlantula old) =>
+      old.cotiledones != cotiledones ||
+      old.altura != altura ||
+      old.prediccion != prediccion;
+}
+
+/// Un surco recién sembrado: cada judía ha caído a su manera.
+class PintorSurco extends CustomPainter {
+  const PintorSurco();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    canvas.drawRect(Offset.zero & size, _relleno(const Color(0xFFE0F2FE)));
+    canvas.drawRect(
+      Rect.fromLTWH(0, 22 * s, size.width, size.height - 22 * s),
+      _relleno(_tierra),
+    );
+    // El surco abierto.
+    canvas.drawRect(
+      Rect.fromLTWH(8 * s, 22 * s, 84 * s, 16 * s),
+      _relleno(_tierraOscura),
+    );
+    for (final (x, giro) in [
+      (20.0, 0.0),
+      (38.0, math.pi / 2),
+      (58.0, math.pi),
+      (78.0, -2.3),
+    ]) {
+      canvas.save();
+      canvas.translate(x * s, 31 * s);
+      canvas.rotate(giro);
+      pintarGrano(canvas, Offset.zero, .3 * s, hinchada: true);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorSurco old) => false;
+}
+
+/// El desierto: arena seca, un cactus y semillas dormidas.
+class PintorDesierto extends CustomPainter {
+  const PintorDesierto();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    canvas.drawRect(Offset.zero & size, _relleno(const Color(0xFFFEF3C7)));
+    canvas.drawCircle(
+      Offset(80 * s, 14 * s),
+      8 * s,
+      _relleno(const Color(0xFFF59E0B)),
+    );
+    final duna = Path()
+      ..moveTo(0, 38 * s)
+      ..quadraticBezierTo(30 * s, 26 * s, 60 * s, 36 * s)
+      ..quadraticBezierTo(82 * s, 42 * s, 100 * s, 32 * s)
+      ..lineTo(100 * s, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(duna, _relleno(const Color(0xFFE7C38A)));
+    // Un cactus.
+    final cactus = _trazo(const Color(0xFF4D7C0F), 5 * s);
+    for (final (x1, y1, x2, y2) in [
+      (24.0, 38.0, 24.0, 16.0),
+      (24.0, 28.0, 17.0, 28.0),
+      (17.0, 28.0, 17.0, 21.0),
+      (24.0, 24.0, 31.0, 24.0),
+      (31.0, 24.0, 31.0, 18.0),
+    ]) {
+      canvas.drawLine(Offset(x1 * s, y1 * s), Offset(x2 * s, y2 * s), cactus);
+    }
+    // Semillas dormidas en la arena.
+    final semilla = _relleno(const Color(0xFF78350F));
+    for (final (dx, dy) in [(46.0, 48.0), (62.0, 52.0), (74.0, 47.0)]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(dx * s, dy * s),
+          width: 3 * s,
+          height: 2 * s,
+        ),
+        semilla,
+      );
+    }
+    final grieta = _trazo(const Color(0xFFB45309), .8 * s);
+    for (final (x1, y1, x2, y2) in [
+      (40.0, 56.0, 50.0, 58.0),
+      (50.0, 58.0, 56.0, 55.0),
+      (66.0, 58.0, 76.0, 56.0),
+    ]) {
+      canvas.drawLine(Offset(x1 * s, y1 * s), Offset(x2 * s, y2 * s), grieta);
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorDesierto old) => false;
 }

@@ -3479,7 +3479,7 @@
       "curso": "1º-6º, según el nivel",
       "medalla": true,
       "quien": "Natu dice",
-      "intro": "Elige un nivel. Investiga qué hay dentro de una semilla, qué necesita para despertar y cómo planificar su siembra.",
+      "intro": "Elige un nivel. Investiga qué hay dentro de una semilla, qué necesita para despertar y cómo crece bajo tierra.",
       "germinacion": {
         "niveles": [
           {
@@ -3609,106 +3609,137 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Diseña tus propios experimentos: prepara un bote cambiando una sola cosa, predice qué pasará y descubre qué necesita una semilla para germinar.",
-            "intro": "El bote testigo tiene agua, aire, calor y luz, y su judía germina. Para saber si necesita algo, prepara otro bote igual quitándole solo eso.",
+            "resumen": "Haz de detective en el huerto de Natu: busca pistas en cada maceta, mira bajo la tierra con la lupa y arregla lo que no deja germinar a las semillas.",
+            "intro": "Las semillas del huerto de Natu no germinan. Cada maceta esconde una pista de lo que les pasa.",
             "curiosidad": "Las semillas de algunos pinos solo se abren después de un incendio: así nacen cuando el bosque vuelve a tener sitio y luz.",
-            "despedida": "¡Experimentos terminados! Para germinar, una semilla necesita agua, aire y una temperatura templada. No le hacen falta ni la luz ni la tierra.",
-            "prediccionBien": "¡Y lo habías predicho!",
-            "prediccionMal": "No es lo que habías predicho: por eso los científicos lo comprueban.",
-            "retos": [
+            "despedida": "¡Huerto salvado! Para germinar, una semilla necesita agua, aire, una temperatura templada y estar enterrada a su medida. La luz no le hace falta para despertar.",
+            "herramientas": [
               {
-                "id": "agua",
-                "tipo": "experimento",
-                "factor": "agua",
-                "pregunta": "¿Necesita agua la semilla para germinar? Prepara tu bote quitándole solo el agua y di qué crees que pasará.",
-                "mal": "Has cambiado una cosa, pero no es el agua. Así no sabremos si la necesita.",
-                "bien": "Sin agua, la judía no se ha despertado: la necesita para germinar.",
-                "igual": "Tu bote es igual que el testigo: si los dos germinan, no aprendemos nada. Cambia una cosa.",
-                "varias": "Has cambiado más de una cosa. Si no germina, ¿cuál tendría la culpa? Cambia solo una.",
-                "pista": "Compara tu bote con el testigo cosa por cosa: solo puede haber una diferencia, y tiene que ser la que investigas."
+                "id": "regar",
+                "nombre": "Regar",
+                "frase": "Has regado y han pasado los días, pero no ha salido nada. El agua no era lo que faltaba aquí."
               },
               {
-                "id": "aire",
-                "tipo": "experimento",
-                "factor": "aire",
-                "pregunta": "¿Necesita aire? Prepara tu bote para que a la judía no le llegue el aire, sin cambiar nada más.",
-                "mal": "Has cambiado una cosa, pero a tu judía le sigue llegando el aire.",
-                "bien": "Sumergida no le llega el aire y no ha germinado, aunque tiene agua de sobra. La semilla respira: necesita aire.",
-                "igual": "Tu bote es igual que el testigo: si los dos germinan, no aprendemos nada. Cambia una cosa.",
-                "varias": "Has cambiado más de una cosa. Si no germina, ¿cuál tendría la culpa? Cambia solo una.",
-                "pista": "Compara tu bote con el testigo cosa por cosa: solo puede haber una diferencia, y tiene que ser la que investigas."
+                "id": "drenar",
+                "nombre": "Abrir agujeros",
+                "frase": "Has abierto agujeros en la maceta y han pasado los días, pero no ha salido nada. No era eso."
+              },
+              {
+                "id": "abrigar",
+                "nombre": "Abrigar",
+                "frase": "La has abrigado y han pasado los días, pero no ha salido nada. No le faltaba calor."
+              },
+              {
+                "id": "tapar",
+                "nombre": "Tapar con tierra",
+                "frase": "Has echado más tierra encima y han pasado los días, pero no ha salido nada. No era eso."
+              },
+              {
+                "id": "subir",
+                "nombre": "Sembrar menos hondo",
+                "frase": "Has vuelto a sembrar las semillas más arriba y han pasado los días, pero no ha salido nada. No era eso."
               },
               {
                 "id": "luz",
-                "tipo": "experimento",
-                "factor": "luz",
-                "pregunta": "¿Necesita luz? Deja tu bote sin luz, sin cambiar nada más.",
-                "mal": "Has cambiado una cosa, pero tu bote sigue teniendo luz.",
-                "bien": "¡Sorpresa! A oscuras también ha germinado: para despertar no necesita luz. Usa la comida que guarda dentro.",
-                "igual": "Tu bote es igual que el testigo: si los dos germinan, no aprendemos nada. Cambia una cosa.",
-                "varias": "Has cambiado más de una cosa. Si no germina, ¿cuál tendría la culpa? Cambia solo una.",
-                "pista": "Compara tu bote con el testigo cosa por cosa: solo puede haber una diferencia, y tiene que ser la que investigas."
+                "nombre": "Poner una lámpara",
+                "frase": "Le has puesto una lámpara y han pasado los días, pero no ha salido nada. Bajo tierra siempre está oscuro y aun así las semillas germinan."
+              }
+            ],
+            "retos": [
+              {
+                "id": "seca",
+                "tipo": "detective",
+                "problema": "seca",
+                "respuesta": "regar",
+                "pregunta": "Hace dos semanas que Natu sembró judías en esta maceta y no ha salido nada. Busca pistas, mira con la lupa y arréglala con una herramienta.",
+                "pista": "Fíjate en el color de la tierra, en sus grietas y en cómo está la semilla.",
+                "bien": "¡Ha germinado! La tierra estaba tan reseca que la judía no podía beber. Con agua se hincha y despierta."
               },
               {
-                "id": "calor",
-                "tipo": "experimento",
-                "factor": "calor",
-                "pregunta": "¿Puede germinar con mucho frío? Prepara tu bote para que pase frío, sin cambiar nada más.",
-                "mal": "Has cambiado una cosa, pero tu bote no pasa frío.",
-                "bien": "En el balcón helado no ha germinado: necesita una temperatura templada.",
-                "igual": "Tu bote es igual que el testigo: si los dos germinan, no aprendemos nada. Cambia una cosa.",
-                "varias": "Has cambiado más de una cosa. Si no germina, ¿cuál tendría la culpa? Cambia solo una.",
-                "pista": "Compara tu bote con el testigo cosa por cosa: solo puede haber una diferencia, y tiene que ser la que investigas."
+                "id": "pajaro",
+                "tipo": "detective",
+                "problema": "pajaro",
+                "respuesta": "tapar",
+                "pregunta": "En esta otra maceta tampoco ha salido nada. Alguien ha pasado por aquí… ¿qué ves?",
+                "pista": "Mira qué hay encima y quién anda cerca. Con la lupa, busca la semilla en su hoyo.",
+                "bien": "¡Ya sale! Al aire, la semilla se secaba y los pájaros se la comían. Enterrada, está húmeda y escondida."
+              },
+              {
+                "id": "helada",
+                "tipo": "detective",
+                "problema": "helada",
+                "respuesta": "abrigar",
+                "pregunta": "Esta maceta pasa las noches en el balcón y sus semillas siguen sin despertar.",
+                "pista": "Fíjate en lo blanco que cubre la maceta y en lo que cae del cielo.",
+                "bien": "¡Ha germinado! Con tanto frío la semilla no despierta. Abrigada, la tierra se templa y sale la plantita."
               },
               {
                 "id": "charco",
-                "tipo": "pregunta",
-                "escena": "lleno",
-                "pregunta": "Tras muchos días de lluvia, el huerto se ha encharcado y las semillas recién sembradas se han podrido sin germinar. ¿Qué les ha faltado?",
-                "opciones": [
-                  {
-                    "id": "aire",
-                    "nombre": "Aire"
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Agua",
-                    "frase": "Agua tenían de sobra: el huerto estaba encharcado."
-                  },
-                  {
-                    "id": "luz",
-                    "nombre": "Luz",
-                    "frase": "Recuerda tu experimento a oscuras: para germinar no hace falta luz."
-                  }
-                ],
-                "respuesta": "aire",
-                "pista": "Piensa en cuál de tus botes se parecía a un huerto encharcado.",
-                "bien": "¡Exacto! Con la tierra llena de agua no queda aire, y la semilla se ahoga, igual que en tu bote lleno."
+                "tipo": "detective",
+                "problema": "charco",
+                "respuesta": "drenar",
+                "pregunta": "Natu riega muchísimo esta maceta y, aun así, sus semillas tampoco germinan.",
+                "pista": "Mira lo que brilla encima y las burbujas. Con la lupa, mira cómo está la semilla.",
+                "bien": "¡Por fin! La tierra estaba encharcada: sin aire, la semilla se ahoga y se pudre. Al escurrir el agua vuelve a respirar."
               },
               {
-                "id": "tierra",
+                "id": "honda",
+                "tipo": "detective",
+                "problema": "honda",
+                "respuesta": "subir",
+                "pregunta": "Esta maceta parece perfecta: está húmeda, sin charcos ni hielo, y no hay pájaros. Pero no sale nada.",
+                "pista": "Mira con la lupa dónde está la semilla y hasta dónde llegó su brote.",
+                "bien": "¡Ha salido! Estaba tan honda que su comida se acababa antes de llegar arriba. Más cerca de la superficie, le basta."
+              },
+              {
+                "id": "oscuro",
                 "tipo": "pregunta",
-                "escena": "testigo",
-                "pregunta": "Ningún bote estaba plantado y la judía germinó. Pero si se queda en el algodón muchas semanas, ¿qué pasará?",
+                "escena": "bajo-tierra",
+                "pregunta": "Bajo la tierra está muy oscuro y, aun así, las semillas germinan. ¿Por qué?",
                 "opciones": [
                   {
-                    "id": "tierra",
-                    "nombre": "Necesitará tierra para seguir"
+                    "id": "luz",
+                    "nombre": "Para despertar no les hace falta luz"
                   },
                   {
-                    "id": "igual",
-                    "nombre": "Crecerá igual en el algodón",
-                    "frase": "La comida de la semilla se acaba. Para seguir creciendo necesita las sales minerales de la tierra."
+                    "id": "pasa",
+                    "nombre": "Entre los granos de tierra pasa luz",
+                    "frase": "La tierra no deja pasar la luz: unos centímetros abajo ya está totalmente oscuro."
                   },
                   {
-                    "id": "agua",
-                    "nombre": "Bastará con echarle más agua",
-                    "frase": "El agua sola no basta: el algodón no tiene las sales minerales que hay en la tierra."
+                    "id": "arriba",
+                    "nombre": "Solo germinan las que quedan arriba",
+                    "frase": "También germinan las que están enterradas, aunque allí no llegue nada de luz."
                   }
                 ],
-                "respuesta": "tierra",
-                "pista": "Piensa en lo que pasa cuando se le acabe la comida que guardaba la semilla.",
-                "bien": "¡Exacto! Para despertar le basta lo que guarda. Para hacerse grande necesita las sales minerales de la tierra."
+                "respuesta": "luz",
+                "pista": "Recuerda la lámpara del huerto: ¿hizo falta en alguna maceta?",
+                "bien": "¡Eso es! Bajo tierra germinan a oscuras con la comida que guardan. La luz la necesitarán después, para sus hojas."
+              },
+              {
+                "id": "desierto",
+                "tipo": "pregunta",
+                "escena": "desierto",
+                "pregunta": "En el desierto casi nunca llueve, pero en la arena hay semillas dormidas durante años. ¿Cuándo crees que germinan?",
+                "opciones": [
+                  {
+                    "id": "lluvia",
+                    "nombre": "Justo después de una lluvia"
+                  },
+                  {
+                    "id": "calor",
+                    "nombre": "En el día más caluroso del año",
+                    "frase": "Con calor pero sin agua, la semilla no puede hincharse ni despertar."
+                  },
+                  {
+                    "id": "viento",
+                    "nombre": "Cuando el viento las entierra",
+                    "frase": "Enterrada pero seca, la semilla sigue dormida. ¿Qué le falta en el desierto?"
+                  }
+                ],
+                "respuesta": "lluvia",
+                "pista": "Piensa en la primera maceta que arreglaste.",
+                "bien": "¡Exacto! Esperan dormidas hasta que llega el agua. Tras una lluvia, el desierto se llena de flores en pocos días."
               }
             ]
           },
@@ -3716,117 +3747,89 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Descubre a qué profundidad se siembra y planifica el huerto: elige el mes en la gráfica de temperatura y la profundidad de cada semilla según su ficha.",
-            "intro": "Al germinar, el brote sube por la tierra usando la comida de la semilla. Si está muy hondo, se le acaba antes de llegar a la luz.",
+            "resumen": "Investiga con un germinador de cristal: gira el bote y predice hacia dónde crecerá la raíz, y descubre para qué sirven los cotiledones.",
+            "intro": "En un germinador de cristal, la semilla crece pegada al cristal y se ve todo lo que hace bajo tierra.",
             "curiosidad": "Las semillas de las orquídeas son tan pequeñas como el polvo y casi no llevan comida: necesitan la ayuda de un hongo para germinar.",
-            "despedida": "¡Huerto planificado! Cada semilla se siembra en su época y a la profundidad que le permite su comida. Al salir a la luz, sus hojas empiezan a fabricar su propio alimento.",
-            "temperaturas": [
-              5,
-              7,
-              10,
-              13,
-              17,
-              22,
-              26,
-              25,
-              21,
-              15,
-              10,
-              6
-            ],
+            "despedida": "¡Investigación terminada! La raíz siempre busca hacia abajo y el tallo hacia arriba, y los cotiledones alimentan a la plantita hasta que sus hojas fabrican su propio alimento.",
             "retos": [
               {
-                "id": "judia",
-                "tipo": "sembrar",
-                "semilla": "judia",
-                "nombreSemilla": "Judía",
-                "tamano": 1.5,
-                "minimo": 3,
-                "maximo": 4.5,
-                "pregunta": "Es mayo y la tierra está templada. Arrastra la judía hacia abajo hasta la profundidad que quieras y pulsa «Pasan los días». Cada prueba se apunta en tu cuaderno.",
-                "pista": "Mira la barra de comida mientras sube el brote y prueba otra profundidad.",
-                "bien": "¡Ha salido! Su comida le ha bastado para llegar a la luz. Mira tu cuaderno.",
-                "mal": "El brote se ha quedado sin comida antes de llegar a la luz. Estaba demasiado hondo para esta semilla.",
-                "somera": "Tan cerca de la superficie, la tierra se seca enseguida y la judía no llega a empaparse para despertar."
+                "id": "tumbado",
+                "tipo": "girar",
+                "giro": 90,
+                "pregunta": "Esta judía ha echado una raíz en el germinador. Natu ha tumbado el bote. ¿Hacia dónde crecerá la raíz estos días? Arrastra desde su punta o toca una flecha.",
+                "pista": "Piensa en qué tira de todas las cosas de la habitación, esté como esté el bote.",
+                "recta": "Si siguiera recta, iría hacia ahí. Pero la raíz no se guía por el bote, sino por otra cosa.",
+                "mal": "La raíz no crecerá hacia ahí. Piensa en hacia dónde crecía antes de que Natu moviera el bote.",
+                "bien": "¡Muy bien predicho! La raíz se ha curvado para crecer hacia abajo, y el tallo hacia arriba. Las plantas notan hacia dónde tira la gravedad: es el gravitropismo."
               },
               {
-                "id": "regla",
+                "id": "reves",
+                "tipo": "girar",
+                "giro": 180,
+                "pregunta": "Ahora Natu ha puesto el bote boca abajo: la raíz apunta al techo. ¿Hacia dónde crecerá?",
+                "pista": "Piensa en qué tira de todas las cosas de la habitación, esté como esté el bote.",
+                "recta": "Ahora apunta al techo, pero recuerda lo que hizo la raíz cuando el bote estaba tumbado.",
+                "mal": "La raíz no crecerá hacia ahí. Recuerda lo que hizo cuando el bote estaba tumbado.",
+                "bien": "¡Exacto! Aunque estaba del revés, la raíz ha dado la vuelta para crecer hacia abajo, y el tallo para subir."
+              },
+              {
+                "id": "surco",
                 "tipo": "pregunta",
-                "escena": "cuaderno",
-                "pregunta": "Mira tu cuaderno de siembras. ¿Qué regla usan los hortelanos para saber a qué profundidad sembrar?",
+                "escena": "surco",
+                "pregunta": "Al sembrar, las judías caen al surco cada una a su manera: unas de lado y otras del revés. ¿Hay que colocarlas una a una?",
                 "opciones": [
                   {
-                    "id": "veces",
-                    "nombre": "Unas dos o tres veces su tamaño"
+                    "id": "solas",
+                    "nombre": "No: la raíz y el tallo se enderezan solos"
                   },
                   {
-                    "id": "diez",
-                    "nombre": "Siempre a diez centímetros",
-                    "frase": "Una semilla pequeña no tendría comida para subir tanto."
+                    "id": "cielo",
+                    "nombre": "Sí: del revés, la raíz saldría hacia el cielo",
+                    "frase": "Recuerda el bote boca abajo: ¿siguió la raíz apuntando al techo?"
                   },
                   {
-                    "id": "pequena",
-                    "nombre": "Cuanto más pequeña, más honda",
-                    "frase": "Al revés: la pequeña lleva poca comida y su brote no podría subir tanto."
+                    "id": "germinar",
+                    "nombre": "Sí: del revés no llegan a germinar",
+                    "frase": "Del revés germinan igual: acuérdate de la judía del bote boca abajo."
                   }
                 ],
-                "respuesta": "veces",
-                "pista": "Compara lo que mide la judía con la profundidad a la que salió bien.",
-                "bien": "¡Eso es! Se entierra cada semilla unas dos o tres veces lo que mide: así su comida le basta para llegar a la luz."
+                "respuesta": "solas",
+                "pista": "Recuerda lo que hizo la raíz en el bote boca abajo.",
+                "bien": "¡Eso es! Caigan como caigan, la raíz se curva hacia abajo y el tallo hacia arriba. Nadie tiene que colocarlas."
               },
               {
-                "id": "guisante",
-                "tipo": "planificar",
-                "semilla": "guisante",
-                "nombreSemilla": "Guisante",
-                "tamano": 0.8,
-                "minimo": 1.5,
-                "maximo": 2.5,
-                "pregunta": "Ahora planifica tú. Lee la ficha del guisante, elige un mes en la gráfica de la temperatura de la tierra y entiérralo a su profundidad.",
-                "pista": "Busca en la gráfica un mes con la temperatura que pide la ficha, y entierra la semilla unas dos o tres veces lo que mide.",
-                "bien": "¡Bien planificado! El guisante aguanta el fresco: se siembra a finales de invierno o en otoño.",
-                "mal": "El brote se ha quedado sin comida antes de llegar a la luz. Estaba demasiado hondo para el guisante.",
-                "somera": "Tan arriba la tierra se seca y el guisante no llega a despertar. Tápalo un poco más.",
-                "temperaturaMinima": 5,
-                "temperaturaMaxima": 20,
-                "frio": "Ese mes la tierra está demasiado fría para el guisante: se queda dormido y acaba pudriéndose.",
-                "caliente": "Ese mes la tierra está demasiado caliente para el guisante y no germina."
+                "id": "cotiledones",
+                "tipo": "cotiledones",
+                "pregunta": "Las mitades gordas de la judía se llaman cotiledones. Natu se los ha quitado a dos plantitas recién germinadas: a una, uno; a otra, los dos. Pon la marca de cada plantita donde crees que llegará en diez días y pulsa «Pasan los días».",
+                "pista": "Recuerda qué guardaban las mitades gordas de la judía por dentro.",
+                "igual": "Has puesto dos marcas a la misma altura. ¿Tienen todas lo mismo para crecer?",
+                "mal": "Las plantitas no crecerán en ese orden. Piensa en lo que le has quitado a cada una.",
+                "bien": "¡Bien predicho! Con sus dos cotiledones crece más, porque tiene más comida. Sin ellos apenas crece hasta que sus hojas fabrican alimento."
               },
               {
-                "id": "calabaza",
-                "tipo": "planificar",
-                "semilla": "calabaza",
-                "nombreSemilla": "Pipa de calabaza",
-                "tamano": 1.5,
-                "minimo": 3,
-                "maximo": 4.5,
-                "pregunta": "Ahora una pipa de calabaza. Lee su ficha, elige el mes y la profundidad.",
-                "pista": "Busca en la gráfica un mes con la temperatura que pide la ficha, y entierra la semilla unas dos o tres veces lo que mide.",
-                "bien": "¡Muy bien! La calabaza necesita la tierra caliente: se siembra a finales de primavera o en verano.",
-                "mal": "El brote se ha quedado sin comida antes de llegar a la luz. Estaba demasiado hondo para la calabaza.",
-                "somera": "Tan arriba la tierra se seca y la pipa no llega a despertar. Tápala más.",
-                "temperaturaMinima": 16,
-                "temperaturaMaxima": 35,
-                "frio": "Ese mes la tierra está demasiado fría para la calabaza: no germina y se pudre.",
-                "caliente": "Ese mes la tierra está demasiado caliente para la calabaza."
-              },
-              {
-                "id": "lechuga",
-                "tipo": "planificar",
-                "semilla": "lechuga",
-                "nombreSemilla": "Semilla de lechuga",
-                "tamano": 0.3,
-                "minimo": 0,
-                "maximo": 0.5,
-                "pregunta": "Por último, la lechuga. Su ficha tiene algo especial: léela bien antes de sembrar.",
-                "pista": "Lee la ficha: hay algo que esta semilla necesita para despertar y que no tiene bajo mucha tierra.",
-                "bien": "¡Perfecto! La lechuga es de las pocas semillas que necesitan luz para germinar: se siembra casi sin tapar.",
-                "mal": "Tan tapada no le llega la luz, y la lechuga la necesita para despertar.",
-                "luz": true,
-                "temperaturaMinima": 5,
-                "temperaturaMaxima": 22,
-                "frio": "Ese mes la tierra está demasiado fría para la lechuga.",
-                "caliente": "Ese mes la tierra está demasiado caliente: con tanto calor la lechuga no germina."
+                "id": "grande",
+                "tipo": "pregunta",
+                "escena": "tamanos",
+                "pregunta": "Una pipa de calabaza es mucho más grande que una semilla de zanahoria. ¿Por qué la pipa se puede sembrar más honda?",
+                "opciones": [
+                  {
+                    "id": "comida",
+                    "nombre": "Lleva más comida para subir"
+                  },
+                  {
+                    "id": "pesa",
+                    "nombre": "Pesa más y se hunde mejor",
+                    "frase": "Pesar más no la ayuda a salir: su brote tiene que subir hasta la luz."
+                  },
+                  {
+                    "id": "raiz",
+                    "nombre": "Su raíz es más larga desde el principio",
+                    "frase": "Al germinar, las dos empiezan con una raicita diminuta. La diferencia está dentro de la semilla."
+                  }
+                ],
+                "respuesta": "comida",
+                "pista": "Piensa en lo que le pasó a la plantita sin cotiledones.",
+                "bien": "¡Eso es! La pipa grande lleva más comida y su brote puede subir más hasta la luz. Las semillas diminutas se siembran casi en la superficie."
               },
               {
                 "id": "despues",

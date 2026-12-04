@@ -188,8 +188,7 @@ const _navegacion = [
   'masticar', 'abrir', 'fin-', 'eco-pieza-', 'eco-restaurar', 'prueba-',
   'observar-', 'ver-pista', 'luz-probar', 'maceta-', 'hueco-', 'dia-mas',
   'lampara-', 'sitio-', 'regadera', 'luz-seguir',
-  'ficha-', 'ranura-', 'semilla-', 'hondo-', 'sembrar', 'contenido-', 'lugar-',
-  'prediccion-', 'mes-',
+  'ficha-', 'ranura-', 'semilla-', 'lupa', 'altura-', 'germinador-',
 ];
 
 /// Familias de claves en las que el grupo de opciones se distingue por los dos

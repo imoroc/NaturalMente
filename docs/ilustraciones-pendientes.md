@@ -167,8 +167,13 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_germinacion.dart`. Para cambia
 | `judia-pelada` | La misma judía sin piel, color crema, con la raya donde se separan las dos mitades. Mejor en capas: la piel por trozos para quitarla poco a poco. |
 | `judia-abierta` | Las dos mitades (cotiledones) vistas por dentro, separadas en un plato. La plantita (embrión) pegada al borde de una mitad, pequeña pero reconocible: raicita y dos hojitas. La piel quitada a un lado. |
 | `sitios-remojo` | Tres viñetas cuadradas: un vaso de agua, una ventana con sol y alféizar, y el interior de una nevera con baldas. Sin la judía, que se pinta encima. |
-| `botes` | Un bote de cristal con algodón mojado, con algodón seco o lleno de agua (la judía en el fondo), en tres sitios: junto a una ventana con sol, dentro de un armario oscuro y en un balcón helado con nieve. Con y sin brote: verde con sol y pálido y largo a oscuras. |
-| `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, sin semilla ni regla. Además, por separado y a la misma escala: judía, guisante, pipa de calabaza y semilla de lechuga, y un brote con gancho. |
+| `macetas-huerto` | Una maceta de barro vista de frente en una mesa, con la tierra a la vista. Variantes de lo que la rodea: tierra reseca y agrietada con un sol fuerte; una judía encima de la tierra, picotazos y un pájaro en el borde; escarcha, carámbanos y copos; un charco con burbujas y nubes grises. Además, una plantita recién salida. |
+| `lupa-tierra` | Una lupa con un corte redondo de tierra y, dentro, cinco variantes: judía arrugada en tierra seca, hoyo vacío, judía con cristales de hielo, judía oscura y podrida en tierra encharcada, y judía muy honda con un brote pálido en gancho que no llega arriba. |
+| `herramientas-huerto` | Seis iconos: regadera, maceta con agujeros que escurre, campana de cristal para abrigar, puñado de tierra, pala de jardín y lámpara. |
+| `germinador` | Un bote de cristal con tapa, papel secante mojado y una judía apretada contra el cristal con una raicita. Por separado, la raíz y el tallo en tiras para curvarlos. |
+| `plantulas-cotiledones` | Tres plantitas de judía recién germinadas en tierra: con sus dos cotiledones, con uno y sin ninguno. Cada una en cinco alturas, con los cotiledones cada vez más arrugados. |
+| `escenas-semilla` | Un surco con judías caídas de cualquier manera; un desierto con un cactus y semillas en la arena; la pipa de calabaza y la semilla de zanahoria sobre una regla. |
+| `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, una judía y un brote con hojas que acaba de salir. |
 | `ficha-semilla` | Una tarjeta de ficha técnica con hueco para la semilla sobre una regla de 2 cm. |
 
 ## 12. Portadas de juegos recientes (4)

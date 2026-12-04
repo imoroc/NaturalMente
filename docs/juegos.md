@@ -100,19 +100,19 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
   3. Se abre arrastrando una mitad.
   4. Se busca la plantita dormida (el embrión) entre las mitades y la piel.
   5. Dos preguntas para razonar: para qué sirven las mitades gordas (son su comida) y qué pasa si se siembra una mitad sin la plantita.
-- **Medio (3º-4º) «Diseña tu experimento»**:
-  1. Un bote testigo (algodón mojado junto a la ventana) germina. Al lado, «tu bote», que el niño prepara eligiendo qué pone dentro (algodón mojado, algodón seco o el bote lleno de agua) y dónde lo deja (ventana, armario o balcón helado). Los iconos de agua, aire, calor y luz de cada bote muestran en qué se diferencian.
-  2. Para cada pregunta (¿necesita agua?, ¿aire?, ¿luz?, ¿calor?) hay que preparar un experimento justo: cambiar solo lo que se investiga. El reto del aire es el que hace pensar: hay que llenar el bote de agua.
-  3. Antes de ver el resultado, el niño predice si germinará. Pasan cinco días con los dos botes a la vez y Natu comenta la predicción. La sorpresa es que a oscuras también germina.
-  4. Lo descubierto se apunta en un cuaderno (agua, aire, calor: sí; luz: no).
-  5. Cierran dos preguntas de aplicación: por qué se pudren las semillas en un huerto encharcado y por qué necesitará tierra más adelante.
-- **Difícil (5º-6º) «Planifica el huerto»**:
-  1. Con la judía (ficha: mide 1,5 cm), el niño prueba profundidades arrastrándola en un corte de tierra con regla. El brote sube gastando una barra de comida: arriba se seca, demasiado hondo se queda sin comida. Cada prueba se apunta en el cuaderno de siembras.
-  2. Con el cuaderno, deduce la regla de los hortelanos: enterrar unas dos o tres veces su tamaño.
-  3. Planifica el guisante, la calabaza y la lechuga con su ficha (tamaño y temperatura a la que germina). Elige el mes en una gráfica de la temperatura de la tierra y la profundidad. Fuera de su temperatura no germina.
-  4. La lechuga necesita luz para germinar: se siembra casi sin tapar, la excepción a lo descubierto en Medio.
-  5. Cierra la pregunta de la fotosíntesis.
-- **Evaluación**: pelar, abrir, preparar el bote, elegir el mes y mover la semilla no se evalúan. La predicción tampoco: solo se comenta. Se evalúan el sitio del remojo, la parte tocada, que cada experimento sea justo, cada siembra y cada respuesta.
+- **Medio (3º-4º) «El huerto detective»**:
+  1. Las semillas del huerto de Natu no germinan. Cada maceta enseña las pistas de su problema: tierra reseca y agrietada con un sol fuerte, una semilla al aire con picotazos y un pájaro, escarcha y carámbanos, un charco con burbujas o, en una maceta que parece perfecta, nada a simple vista.
+  2. Con la lupa se mira bajo la tierra: la semilla arrugada, el hoyo vacío, la semilla con hielo, la semilla podrida en el agua o la semilla demasiado honda, con un brote pálido que se quedó sin comida antes de llegar arriba.
+  3. Se arrastra (o se toca) una herramienta: regar, abrir agujeros, abrigar, tapar con tierra, sembrar menos hondo o poner una lámpara. Pasan los días: si era la buena, el problema desaparece y sale la plantita; si no, no sale nada y Natu explica por qué no servía.
+  4. La lámpara no arregla ninguna maceta: bajo tierra siempre está oscuro y las semillas germinan igual.
+  5. Cierran dos preguntas para razonar: por qué germinan a oscuras bajo la tierra y cuándo germinan las semillas del desierto.
+- **Difícil (5º-6º) «El germinador de cristal»**:
+  1. Una judía con su raíz pegada al cristal de un germinador. Natu tumba el bote y el niño predice hacia dónde crecerá la raíz, arrastrando desde su punta o con una flecha. Si acierta, pasan los días y se ve cómo la raíz se curva hacia abajo y el tallo hacia arriba (gravitropismo). Si no, Natu lo dice sin enseñar lo que pasará.
+  2. Lo mismo con el bote boca abajo, con la raíz apuntando al techo.
+  3. Pregunta: si al sembrar hay que colocar las judías una a una.
+  4. Experimento de los cotiledones: tres plantitas recién germinadas, con dos, uno o ningún cotiledón. El niño pone en cada una la marca de lo que cree que crecerá en diez días; si el orden es bueno, se ven crecer mientras los cotiledones se vacían.
+  5. Cierran dos preguntas: por qué una pipa de calabaza se puede sembrar más honda que una semilla de zanahoria y de dónde saca el alimento la planta cuando se acaba el de la semilla (fotosíntesis).
+- **Evaluación**: pelar, abrir, usar la lupa y mover las marcas de altura no se evalúan. Se evalúan el sitio del remojo, la parte tocada, la herramienta de cada maceta, cada predicción del germinador y cada respuesta.
 - **Si no acierta**: Natu explica qué ha pasado: «Ha pasado la noche al sol y sigue igual de dura», «has cambiado más de una cosa: si no germina, ¿cuál tendría la culpa?» o «el brote se ha quedado sin comida». La pista llega al segundo fallo y no da la respuesta.
 
 ### Herbario desmontable

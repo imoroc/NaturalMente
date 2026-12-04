@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/objeto_natu.dart';
+import 'package:naturalmente/reglas/sobre_natu.dart';
 
 // Lo que el niño ya ha superado. El resto de la app no sabe si está
 // en memoria o en el teléfono.
@@ -1081,6 +1084,74 @@ class Progreso extends ChangeNotifier {
     return true;
   }
 
+  /// Si el jugador tiene ese objeto: un accesorio (comprado, de un logro o de
+  /// un sobre) o un disfraz.
+  bool tieneObjetoNatu(ObjetoNatu objeto) => switch (objeto.tipo) {
+    TipoObjetoNatu.accesorio => trajeDesbloqueado(objeto.id),
+    TipoObjetoNatu.disfraz => hecho(objeto.clave),
+  };
+
+  /// Las [ObjetoNatu.clave] de todo lo que el jugador tiene de Natu.
+  Set<String> get clavesObjetosNatu => {
+    for (final objeto in objetosNatu)
+      if (tieneObjetoNatu(objeto)) objeto.clave,
+  };
+
+  /// Abre un sobre: cobra el precio, sortea los objetos, guarda lo que ha
+  /// tocado y devuelve las semillas de los repetidos.
+  ///
+  /// Todo se guarda aquí, en el teléfono, antes de devolver el resultado: la
+  /// animación llega después, y aunque se vaya la conexión o se cierre la app
+  /// el premio ya es del jugador. Devuelve `null` si no le llegan las semillas
+  /// o si no se ha podido guardar, y en ese caso no cambia nada.
+  Future<ResultadoSobre?> abrirSobre({
+    ConfigSobre config = configSobreNatu,
+    Random? azar,
+  }) => _serializarEconomia(() => _abrirSobre(config, azar ?? Random.secure()));
+
+  Future<ResultadoSobre?> _abrirSobre(ConfigSobre config, Random azar) async {
+    // Igual que al comprar un accesorio: antes de gastar, se hace duradero el
+    // cierre de una expedición pendiente para que un reinicio no devuelva un
+    // saldo anterior al sobre.
+    for (final cierre in _cierresPreparados.values.toList()) {
+      if (!hecho('expedicion/${cierre.fecha}') &&
+          !await _guardarExpedicionSinCola(cierre)) {
+        return null;
+      }
+    }
+    if (config.precio < 0 || _semillasActuales < config.precio) return null;
+    final resultado = ResultadoSobre(
+      premios: sortearSobre(
+        config: config,
+        yaTiene: clavesObjetosNatu,
+        azar: azar,
+      ),
+      precio: config.precio,
+    );
+    final claves = [for (final premio in resultado.nuevos) premio.objeto.clave];
+    final semillasAntes = _semillasActuales;
+    _semillasActuales =
+        semillasAntes - config.precio + resultado.semillasDevueltas;
+    try {
+      // Primero el premio y después el cobro. Si la app se cerrase entre los
+      // dos pasos, el jugador se queda con el premio sin pagar, nunca al revés.
+      await _marcarVarios(claves);
+      await _escribirPrecision();
+    } catch (_) {
+      _semillasActuales = semillasAntes;
+      _hechos.removeAll(claves);
+      try {
+        await _prefs.setStringList(_clave, _hechos.toList());
+        await _escribirPrecision();
+      } catch (_) {
+        // Sin más remedio: el siguiente guardado deja todo como está en memoria.
+      }
+      return null;
+    }
+    notifyListeners();
+    return resultado;
+  }
+
   Future<bool> equiparTraje(String trajeId) async {
     if (!trajeDesbloqueado(trajeId)) return false;
     try {
@@ -1399,6 +1470,19 @@ class Progreso extends ChangeNotifier {
       ),
     },
   );
+
+  /// Marca varios hechos de una vez: se guardan todos o ninguno.
+  Future<void> _marcarVarios(Iterable<String> ids) async {
+    final nuevos = ids.where((id) => !_hechos.contains(id)).toList();
+    if (nuevos.isEmpty) return;
+    _hechos.addAll(nuevos);
+    try {
+      await _exigirGuardado(_prefs.setStringList(_clave, _hechos.toList()));
+    } catch (_) {
+      _hechos.removeAll(nuevos);
+      rethrow;
+    }
+  }
 
   Future<void> _marcar(String id) async {
     final registro = Zone.current[_claveCromosDePartida];

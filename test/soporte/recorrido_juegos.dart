@@ -455,7 +455,7 @@ Future<void> jugarNivel(
         expect(find.byType(FinJuego), findsNothing);
         switch (paso.tipo) {
           case 'organo':
-            await tocarClave(tester, 'organo-${paso.respuesta}');
+            await tocarClave(tester, 'sentido-${paso.respuesta}');
           case 'camino':
             for (final nodo in paso.orden) {
               await tocarClave(tester, 'nodo-$nodo');

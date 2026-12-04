@@ -83,20 +83,20 @@ void main() {
     await arrastrar(
       tester,
       find.byKey(const ValueKey('estimulo')),
-      find.byKey(const Key('organo-ojos')),
+      find.byKey(const Key('sentido-vista')),
     );
-    expect(dice(tambor.frases['ojos']!), findsOneWidget);
+    expect(dice(tambor.frases['vista']!), findsOneWidget);
 
     // Se puede soltar en el propio dibujo: en una oreja.
     await arrastrar(
       tester,
       find.byKey(const ValueKey('estimulo')),
-      find.byKey(const Key('organo-orejas-zona-1')),
+      find.byKey(const Key('sentido-oido-zona-1')),
     );
     expect(dice(facil.pasos[1].pregunta), findsOneWidget);
 
     // O tocar la parte en el dibujo.
-    await tocar(tester, 'organo-nariz-zona');
+    await tocar(tester, 'sentido-olfato-zona');
     expect(dice(facil.pasos[2].pregunta), findsOneWidget);
   });
 
@@ -106,7 +106,7 @@ void main() {
     await tocar(tester, 'nivel-medio');
     final medio = niveles[1];
     for (final paso in medio.pasos.take(3)) {
-      await tocar(tester, 'organo-${paso.respuesta}');
+      await tocar(tester, 'sentido-${paso.respuesta}');
     }
     expect(dice(medio.pasos[3].pregunta), findsOneWidget);
     expect(find.byKey(const Key('opcion-olfato')), findsNothing);
@@ -125,13 +125,22 @@ void main() {
     expect(dice(medio.pasos[3].pregunta), findsOneWidget);
     await tocar(tester, 'opcion-olfato');
 
-    // El compás: con 20 mm, dos puntas en el dedo y una en la espalda.
-    await tocar(tester, 'zona-yema');
-    expect(find.text('Notas 2 puntas'), findsOneWidget);
+    // El compás, con las puntas a 1 cm: se lleva a la yema del dedo (dos
+    // puntas) y se toca la espalda (una). Comparar deja contestar.
+    await arrastrar(
+      tester,
+      find.byKey(const ValueKey('compas')),
+      find.byKey(const Key('zona-yema')),
+    );
+    expect(find.text('Notas dos puntas'), findsOneWidget);
     expect(find.byKey(const Key('opcion-sensores')), findsNothing);
-    await tocar(tester, 'zona-espalda');
-    expect(find.text('Notas 1 punta'), findsOneWidget);
-    expect(find.byKey(const Key('opcion-sensores')), findsOneWidget);
+    await tocar(tester, 'zona-brazo');
+    expect(
+      find.byKey(const Key('opcion-sensores')),
+      findsOneWidget,
+      reason: 'Ya hay un sitio con dos puntas y otro con una',
+    );
+    expect(find.text('Notas una punta'), findsOneWidget);
   });
 
   testWidgets('Difícil: la regla se atrapa al apoyar el dedo y mide el '

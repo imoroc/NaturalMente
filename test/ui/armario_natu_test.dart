@@ -1,0 +1,155 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/reglas/sobre_natu.dart';
+import 'package:naturalmente/ui/expedicion_diaria.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<Progreso> _abrirArmario(WidgetTester tester, {int semillas = 0}) async {
+  // Pantalla alta: así la tienda entera cabe sin tener que desplazarse.
+  await tester.binding.setSurfaceSize(const Size(430, 1800));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  SharedPreferences.setMockInitialValues({});
+  final progreso = await Progreso.abrir();
+  if (semillas > 0) await progreso.sumarSemillas(semillas);
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('es')],
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            key: const Key('abrir-armario-prueba'),
+            onPressed: () => mostrarArmarioNatu(context, progreso),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.byKey(const Key('abrir-armario-prueba')));
+  await tester.pumpAndSettle();
+  return progreso;
+}
+
+Future<void> _tocar(WidgetTester tester, String clave) async {
+  final buscado = find.byKey(Key(clave));
+  final vista = find.byKey(const Key('vista-desbloquear-natu'));
+  if (buscado.evaluate().isEmpty && vista.evaluate().isNotEmpty) {
+    // La lista construye solo lo que se ve: hay que bajar hasta el objeto.
+    await tester.scrollUntilVisible(
+      buscado,
+      120,
+      scrollable: find
+          .descendant(of: vista, matching: find.byType(Scrollable))
+          .first,
+    );
+  }
+  await tester.ensureVisible(buscado);
+  await tester.pumpAndSettle();
+  await tester.tap(buscado);
+  await tester.pumpAndSettle();
+}
+
+/// Acciona una tarjeta de la lista sin depender de dónde queda en pantalla.
+Future<void> _tocarTarjeta(WidgetTester tester, String clave) async {
+  final tarjeta = find.byKey(Key(clave));
+  final vista = find.byKey(const Key('vista-desbloquear-natu'));
+  if (tarjeta.evaluate().isEmpty && vista.evaluate().isNotEmpty) {
+    // La lista construye solo lo que se ve: hay que bajar hasta la tarjeta.
+    await tester.scrollUntilVisible(
+      tarjeta,
+      120,
+      scrollable: find
+          .descendant(of: vista, matching: find.byType(Scrollable))
+          .first,
+    );
+  }
+  expect(tarjeta, findsOneWidget);
+  final tinta = find.descendant(of: tarjeta, matching: find.byType(InkWell));
+  tester.widget<InkWell>(tinta.first).onTap!();
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('el armario abre en Desbloquear y cambia a Colección', (
+    tester,
+  ) async {
+    await _abrirArmario(tester);
+    expect(find.byKey(const Key('vista-desbloquear-natu')), findsOneWidget);
+    expect(find.byKey(const Key('vista-coleccion-natu')), findsNothing);
+    await _tocar(tester, 'armario-pestana-coleccion');
+    expect(find.byKey(const Key('vista-coleccion-natu')), findsOneWidget);
+    expect(find.byKey(const Key('contador-coleccion-natu')), findsOneWidget);
+    await _tocar(tester, 'armario-pestana-desbloquear');
+    expect(find.byKey(const Key('vista-desbloquear-natu')), findsOneWidget);
+    await _tocar(tester, 'cerrar-armario-natu');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sin semillas no se puede abrir el sobre', (tester) async {
+    await _abrirArmario(tester);
+    final boton = tester.widget<FilledButton>(
+      find.byKey(const Key('abrir-sobre-natu')),
+    );
+    expect(boton.onPressed, isNull);
+  });
+
+  testWidgets('el aviso del sobre se puede cancelar sin gastar', (tester) async {
+    final progreso = await _abrirArmario(tester, semillas: 500);
+    await _tocar(tester, 'abrir-sobre-natu');
+    expect(find.byKey(const Key('confirmar-sobre')), findsOneWidget);
+    await _tocar(tester, 'cancelar-sobre');
+    expect(progreso.semillas, 500);
+    expect(progreso.clavesObjetosNatu, isEmpty);
+  });
+
+  testWidgets('abrir un sobre cobra, enseña los premios y los guarda', (
+    tester,
+  ) async {
+    final progreso = await _abrirArmario(tester, semillas: 500);
+    await _tocar(tester, 'abrir-sobre-natu');
+    await _tocar(tester, 'confirmar-sobre');
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    // El sobre ya está cobrado y guardado antes de la animación.
+    expect(progreso.clavesObjetosNatu, isNotEmpty);
+    expect(find.byKey(const Key('abrir-paquete-natu')), findsOneWidget);
+    await _tocar(tester, 'abrir-paquete-natu');
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    for (var i = 0; i < 4; i++) {
+      if (find.byKey(const Key('terminar-sobre-natu')).evaluate().isNotEmpty) {
+        break;
+      }
+      await _tocar(tester, 'objeto-natu-siguiente');
+    }
+    expect(find.byKey(const Key('terminar-sobre-natu')), findsOneWidget);
+    expect(
+      progreso.semillas,
+      greaterThanOrEqualTo(500 - configSobreNatu.precio),
+    );
+    await _tocar(tester, 'terminar-sobre-natu');
+    expect(find.byKey(const Key('abrir-sobre-natu')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('comprar un accesorio pide confirmación', (tester) async {
+    final progreso = await _abrirArmario(tester, semillas: 500);
+    expect(progreso.trajeDesbloqueado('explorador'), isFalse);
+    await _tocarTarjeta(tester, 'tienda-natu-explorador');
+    expect(find.byKey(const Key('confirmar-compra')), findsOneWidget);
+    await _tocar(tester, 'cancelar-compra');
+    expect(progreso.trajeDesbloqueado('explorador'), isFalse);
+    await _tocarTarjeta(tester, 'tienda-natu-explorador');
+    await _tocar(tester, 'confirmar-compra');
+    expect(progreso.trajeDesbloqueado('explorador'), isTrue);
+    expect(progreso.semillas, lessThan(500));
+  });
+}

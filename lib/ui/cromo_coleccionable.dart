@@ -85,8 +85,13 @@ class CromoColeccionable extends StatefulWidget {
     this.nueva = false,
     this.barrido,
     this.etiquetaPosicion,
+    this.ilustracion,
     super.key,
   });
+
+  /// Dibujo propio para el centro de la carta. Sin él se usa el de la ficha.
+  /// Sirve para cartas que no son fichas del catálogo (los objetos de Natu).
+  final Widget? ilustracion;
 
   final Ficha ficha;
   final bool conseguida;
@@ -304,6 +309,7 @@ class _CromoColeccionableState extends State<CromoColeccionable>
             luz: _posicion,
             textura: _texturaDe(context, ficha),
             carta: _carta,
+            ilustracion: widget.ilustracion,
           ),
         ),
       ),
@@ -347,8 +353,14 @@ class _CromoColeccionableState extends State<CromoColeccionable>
                       child: ExcludeSemantics(child: contenido),
                       builder: (context, posicion, cara) {
                         const radian = math.pi / 180;
-                        final horizontal = (-5 + 8 * posicion.dx).clamp(-8, 8);
-                        final vertical = (3 - 6 * posicion.dy).clamp(-6, 6);
+                        // Hasta 25° a cada lado en horizontal y 18° en
+                        // vertical: con la perspectiva de abajo la carta se
+                        // ve claramente en diagonal sin deformarse.
+                        final horizontal = (-5 + 25 * posicion.dx).clamp(
+                          -25,
+                          25,
+                        );
+                        final vertical = (3 - 18 * posicion.dy).clamp(-18, 18);
                         return Transform(
                           key: const Key('inclinacion-cromo'),
                           alignment: Alignment.center,
@@ -1155,8 +1167,10 @@ class _ContenidoCromo extends StatelessWidget {
     required this.luz,
     required this.textura,
     required this.carta,
+    this.ilustracion,
   });
 
+  final Widget? ilustracion;
   final Ficha ficha;
   final bool conseguida;
   final String? mundo;
@@ -1284,10 +1298,12 @@ class _ContenidoCromo extends StatelessWidget {
                         child: conseguida
                             ? _FiguraPlastico(
                                 luz: luz,
-                                child: IlustracionCromo(
-                                  ficha,
-                                  alto: _altoIlustracion(anchoInterior),
-                                ),
+                                child:
+                                    ilustracion ??
+                                    IlustracionCromo(
+                                      ficha,
+                                      alto: _altoIlustracion(anchoInterior),
+                                    ),
                               )
                             : const Padding(
                                 padding: EdgeInsets.all(52),

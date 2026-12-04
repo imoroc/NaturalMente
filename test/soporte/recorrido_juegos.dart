@@ -311,6 +311,18 @@ Future<void> jugarNivel(
               }
             }
             await tocarClave(tester, 'contagio-empezar');
+          case 'emergencia':
+            // Proteger, avisar y socorrer en orden; marcar el número (no se
+            // evalúa), llamar y decir lo que hace falta.
+            for (final paso in reto.pasos) {
+              await tocarClave(tester, 'pas-${paso.id}');
+            }
+            for (final cifra in reto.numero.split('')) {
+              await tocarClave(tester, 'tecla-$cifra');
+            }
+            await tocarClave(tester, 'tecla-llamar');
+            final buena = reto.opciones.firstWhere((o) => o.correcta);
+            await tocarClave(tester, 'opcion-${buena.id}');
         }
       }
     case 'respiracion':

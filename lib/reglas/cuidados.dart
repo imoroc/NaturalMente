@@ -56,9 +56,10 @@ List<int> enfermosPorDia(ClaseContagio clase, List<int> dias) => [
 /// Estado de una partida de «Las defensas del cuerpo», sin widgets.
 ///
 /// Mover la lupa, elegir con qué lavarse, frotar antes de terminar, marcar
-/// medidas o poner vacunas no se evalúa. Se evalúa tocar un objeto o una
-/// célula, colocar una pieza, terminar de frotar, responder y ver cómo
-/// acaba el contagio.
+/// medidas, poner vacunas o marcar cifras en el teléfono no se evalúa. Se
+/// evalúa tocar un objeto o una célula, colocar una pieza, terminar de
+/// frotar, responder, ver cómo acaba el contagio, cada paso de una
+/// emergencia y la llamada.
 class PartidaDefensas {
   PartidaDefensas({required this.nivel});
 
@@ -88,6 +89,18 @@ class PartidaDefensas {
   /// Lo último que se ha simulado, para dibujarlo.
   List<int>? contagio;
 
+  // emergencia
+  final List<String> pasosHechos = [];
+  String marcado = '';
+  bool llamado = false;
+
+  /// En qué parte de la emergencia se está: `pasos`, `telefono` o `llamada`.
+  String get fase => pasosHechos.length < reto.pasos.length
+      ? 'pasos'
+      : !llamado
+      ? 'telefono'
+      : 'llamada';
+
   int get indice => _indice;
   int get total => nivel.retos.length;
   RetoDefensa get reto => nivel.retos[_indice];
@@ -106,6 +119,8 @@ class PartidaDefensas {
               encontrados.length / r.objetos.where((o) => o.correcto).length,
             'taponar' => colocadas / r.huecos,
             'lavar' => 1 - microbios,
+            'emergencia' =>
+              (pasosHechos.length + (llamado ? 1 : 0)) / (r.pasos.length + 2),
             _ => 0.0,
           };
     return (_indice + parcial) / total;
@@ -188,19 +203,71 @@ class PartidaDefensas {
     return _fallo('${r.id}/$id', opcion.frase);
   }
 
-  /// Responder una pregunta (`elegir` o `predecir`).
+  /// Responder una pregunta (`elegir` o `predecir`), o qué decir en la
+  /// llamada de una emergencia.
   Resultado? elegir(String opcionId) {
     final r = reto;
-    if (_retoHecho || !const {'elegir', 'predecir'}.contains(r.tipo)) {
+    final llamada = r.tipo == 'emergencia' && fase == 'llamada';
+    if (_retoHecho ||
+        !(const {'elegir', 'predecir'}.contains(r.tipo) || llamada)) {
       return null;
     }
     final opcion = r.opciones.firstWhere((o) => o.id == opcionId);
     elegida = opcionId;
     if (!opcion.correcta) return _fallo('${r.id}/$opcionId', opcion.frase);
     return _acierto(
-      r.tipo == 'predecir' ? '${opcion.frase} ${r.bien}' : opcion.frase,
+      r.tipo == 'elegir' ? opcion.frase : '${opcion.frase} ${r.bien}',
       terminaReto: true,
     );
+  }
+
+  /// Tocar un paso de la emergencia. Tiene que ser el que toca ahora.
+  Resultado? paso(String pasoId) {
+    final r = reto;
+    if (_retoHecho || r.tipo != 'emergencia' || fase != 'pasos') return null;
+    if (pasosHechos.contains(pasoId)) return null;
+    final elegido = r.pasos.firstWhere((o) => o.id == pasoId);
+    final toca = r.pasos[pasosHechos.length];
+    if (elegido.id != toca.id) {
+      return _fallo('${r.id}/${toca.id}', elegido.aviso);
+    }
+    pasosHechos.add(pasoId);
+    return _acierto(elegido.frase);
+  }
+
+  /// Marcar una cifra en el teléfono. No se evalúa.
+  void marcar(String cifra) {
+    if (_retoHecho || reto.tipo != 'emergencia' || fase != 'telefono') return;
+    if (marcado.length >= 9) return;
+    marcado += cifra;
+    resultado = null;
+  }
+
+  /// Borrar la última cifra. No se evalúa.
+  void borrar() {
+    if (marcado.isEmpty || fase != 'telefono') return;
+    marcado = marcado.substring(0, marcado.length - 1);
+    resultado = null;
+  }
+
+  /// Llamar al número marcado. Se evalúa.
+  Resultado? llamar() {
+    final r = reto;
+    if (_retoHecho || r.tipo != 'emergencia' || fase != 'telefono') {
+      return null;
+    }
+    if (marcado.isEmpty) return null;
+    if (marcado != r.numero) {
+      marcado = '';
+      final clave = '${r.id}/numero';
+      final segunda = (_intentos[clave] ?? 0) >= 1;
+      return _fallo(
+        clave,
+        segunda ? '${r.numeroMal} ${r.numeroPista}' : r.numeroMal,
+      );
+    }
+    llamado = true;
+    return _acierto(r.pregunta);
   }
 
   void alternarMedida(String id) {
@@ -280,5 +347,8 @@ class PartidaDefensas {
     medidasElegidas.clear();
     vacunados.clear();
     contagio = null;
+    pasosHechos.clear();
+    marcado = '';
+    llamado = false;
   }
 }

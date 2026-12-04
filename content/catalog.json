@@ -9498,9 +9498,9 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una herida en la rodilla: límpiala, ciérrala y caza los microbios que entren.",
+            "resumen": "Una herida en la rodilla: límpiala, ciérrala y caza los microbios. Y qué hacer si alguien se hace mucho daño.",
             "intro": "Natu se ha caído en el patio y se ha hecho una herida en la rodilla. ¡A defenderse!",
-            "despedida": "¡Completo! La piel es una muralla. Si se rompe, las plaquetas la cierran y los glóbulos blancos se comen a los microbios.",
+            "despedida": "¡Completo! La piel es una muralla: si se rompe, las plaquetas la cierran y los glóbulos blancos se comen a los microbios. Y si alguien se hace mucho daño: proteger, avisar al 112 y socorrer.",
             "retos": [
               {
                 "id": "limpiar",
@@ -9662,6 +9662,57 @@
                     "nombre": "Dejarla en paz",
                     "correcta": true,
                     "frase": "¡Así es! Debajo crece piel nueva. Cuando está lista, la costra se cae sola."
+                  }
+                ]
+              },
+              {
+                "id": "emergencia",
+                "tipo": "emergencia",
+                "intro": "Otro día, en el parque, un niño se cae del tobogán, se da un golpe en la cabeza y no contesta. ¿Qué hacéis?",
+                "bien": "Proteger, avisar y socorrer: así se ayuda en una emergencia. El 112 es gratis y funciona aunque el móvil no tenga saldo.",
+                "mal": "Piensa en qué hay que hacer antes de acercarse.",
+                "pasos": [
+                  {
+                    "id": "proteger",
+                    "nombre": "Mirar que no haya peligro para él ni para ti",
+                    "frase": "¡Proteger! Primero miras que no haya peligro, por ejemplo un columpio que se mueve: así no hay dos heridos.",
+                    "aviso": "Espera: es lo primero que hay que hacer."
+                  },
+                  {
+                    "id": "avisar",
+                    "nombre": "Llamar a un adulto y al teléfono de emergencias",
+                    "frase": "¡Avisar! Gritas para que venga un adulto y llamáis a emergencias. Toca el teléfono.",
+                    "aviso": "Pedir ayuda es muy importante, pero antes hay que mirar si es seguro acercarse."
+                  },
+                  {
+                    "id": "socorrer",
+                    "nombre": "Quedarse a su lado, hablarle y no moverle",
+                    "frase": "¡Socorrer! Te quedas con él y le hablas para que esté tranquilo. No se le mueve: si se ha hecho daño en el cuello, podría empeorar.",
+                    "aviso": "Si solo le ayudas tú, nadie sabe que hace falta ayuda. ¿Qué haces antes?"
+                  }
+                ],
+                "numero": "112",
+                "numeroMal": "Ese no es el teléfono de emergencias.",
+                "numeroPista": "Tiene tres cifras y es el mismo en toda Europa: uno, uno, dos.",
+                "pregunta": "«Emergencias, dígame». ¿Qué le cuentas?",
+                "opciones": [
+                  {
+                    "id": "prisa",
+                    "nombre": "Que vengan muy deprisa, que es urgente",
+                    "correcta": false,
+                    "frase": "Ya saben que es urgente, pero así no saben adónde ir ni qué llevar. ¿Qué les hace falta saber?"
+                  },
+                  {
+                    "id": "nombre",
+                    "nombre": "Mi nombre y en qué curso estoy",
+                    "correcta": false,
+                    "frase": "Te lo pueden preguntar, pero no les ayuda a llegar. ¿Qué les hace falta saber?"
+                  },
+                  {
+                    "id": "donde",
+                    "nombre": "Dónde estamos y qué le ha pasado",
+                    "correcta": true,
+                    "frase": "¡Muy bien! Así saben adónde ir y qué llevar. No cuelgues hasta que te lo digan: te explicarán qué hacer mientras llegan."
                   }
                 ]
               }

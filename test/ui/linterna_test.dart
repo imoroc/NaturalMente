@@ -65,7 +65,9 @@ void main() {
     await tester.tapAt(rect.topLeft + const Offset(8, 8));
     await tester.pumpAndSettle();
     expect(
-      find.text('Ahí no hay nada de la lista. Prueba en otra parte del dibujo.'),
+      find.text(
+        'Ahí no hay nada de la lista. Prueba en otra parte del dibujo.',
+      ),
       findsOneWidget,
     );
     expect(find.byKey(const Key('check-acierto')), findsNothing);
@@ -124,7 +126,8 @@ void main() {
     await tester.ensureVisible(escena);
     await tester.pumpAndSettle();
     final rect = tester.getRect(escena);
-    final cabeza = actividad.linterna!.niveles.first.escenas.first.objetivos.first;
+    final cabeza =
+        actividad.linterna!.niveles.first.escenas.first.objetivos.first;
     final destino = Offset(
       rect.left + cabeza.zonas.first.x * rect.width,
       rect.top + cabeza.zonas.first.y * rect.height,
@@ -144,26 +147,82 @@ void main() {
     expect(find.text(cabeza.como), findsOneWidget);
   });
 
-  testWidgets('al acertar se ve la explicación y lo siguiente que hay que señalar', (
-    tester,
-  ) async {
+  testWidgets(
+    'al acertar se ve la explicación y lo siguiente que hay que señalar',
+    (tester) async {
+      await abrir(tester);
+      await tocar(tester, 'nivel-medio');
+      final objetivos = actividad.linterna!.niveles[1].escenas.first.objetivos;
+      String mision() =>
+          tester.widget<Texto>(find.byKey(const Key('linterna-pregunta'))).data;
+      expect(mision(), contains(objetivos.first.nombre));
+      await tocar(tester, 'zona-${objetivos.first.id}-0');
+      // Natu explica lo encontrado y la tarjeta ya pide lo siguiente.
+      expect(find.text(objetivos.first.como), findsOneWidget);
+      expect(mision(), contains(objetivos[1].nombre));
+    },
+  );
+
+  testWidgets('Medio: el brazo se dobla arrastrando y el músculo se señala '
+      'después', (tester) async {
     await abrir(tester);
     await tocar(tester, 'nivel-medio');
-    final objetivos = actividad.linterna!.niveles[1].escenas.first.objetivos;
-    String mision() =>
-        tester.widget<Texto>(find.byKey(const Key('linterna-pregunta'))).data;
-    expect(mision(), contains(objetivos.first.nombre));
-    await tocar(tester, 'zona-${objetivos.first.id}-0');
-    // Natu explica lo encontrado y la tarjeta ya pide lo siguiente.
-    expect(find.text(objetivos.first.como), findsOneWidget);
-    expect(mision(), contains(objetivos[1].nombre));
+    final medio = actividad.linterna!.niveles[1];
+    for (final escena in medio.escenas.take(2)) {
+      for (final objetivo in escena.objetivos) {
+        await tocar(tester, 'zona-${objetivo.id}-0');
+      }
+    }
+    expect(
+      find.text('Primero dobla el brazo: arrastra la mano hacia el hombro.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('linterna-senalar')), findsNothing);
+
+    // Tocar el bíceps con el brazo estirado no se evalúa: se dice qué hacer.
+    await tocar(tester, 'zona-biceps-0');
+    expect(find.byKey(const Key('check-acierto')), findsNothing);
+    expect(
+      find.text('Primero dobla el brazo: arrastra la mano hacia el hombro.'),
+      findsNWidgets(2),
+    );
+
+    // Se arrastra la mano hacia el hombro.
+    final escena = find.byKey(const Key('linterna-escena'));
+    await tester.ensureVisible(escena);
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(escena);
+    Offset punto(double x, double y) =>
+        rect.topLeft + Offset(x / 300 * rect.width, y / 400 * rect.height);
+    final gesto = await tester.startGesture(punto(100, 380));
+    await gesto.moveTo(punto(180, 300));
+    await tester.pump();
+    await gesto.moveTo(punto(240, 60));
+    await tester.pump();
+    await gesto.up();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('check-acierto')), findsNothing);
+    expect(
+      find.text('¿Qué músculo se ha encogido para doblar el brazo?'),
+      findsOneWidget,
+    );
+    await tocar(tester, 'zona-biceps-0');
+    expect(find.byKey(const Key('objetivo-biceps')), findsOneWidget);
+    expect(
+      find.text('Primero estira el brazo: arrastra la mano hacia abajo.'),
+      findsOneWidget,
+    );
   });
 
   test('la membrana es solo el borde: el interior es citoplasma', () {
     final membrana = formaObjetivoLinterna('celula-animal', 'membrana')!;
     final citoplasma = formaObjetivoLinterna('celula-animal', 'citoplasma')!;
     // El centro de la célula y un punto entre el núcleo y el borde.
-    for (final punto in const [Offset(150, 200), Offset(95, 140), Offset(90, 265)]) {
+    for (final punto in const [
+      Offset(150, 200),
+      Offset(95, 140),
+      Offset(90, 265),
+    ]) {
       expect(membrana.contains(punto), isFalse, reason: '$punto');
       expect(citoplasma.contains(punto), isTrue, reason: '$punto');
     }
@@ -188,16 +247,22 @@ void main() {
         final ordenados = [...escena.objetivos]
           ..sort((a, b) => prioridad(a.id).compareTo(prioridad(b.id)));
         for (final objetivo in escena.objetivos) {
+          // En el brazo, cada parte se mira con el brazo como se pide.
+          final codo = objetivo.postura == 'doblado' ? 1.0 : 0.0;
           for (final zona in objetivo.zonas) {
             final punto = Offset(zona.x * 300, zona.y * 400);
             final primero = ordenados.firstWhere(
               (o) =>
-                  formaObjetivoLinterna(escena.dibujo, o.id)?.contains(punto) ??
+                  formaObjetivoLinterna(
+                    escena.dibujo,
+                    o.id,
+                    codo: codo,
+                  )?.contains(punto) ??
                   false,
               orElse: () => objetivo,
             );
             expect(
-              formaObjetivoLinterna(escena.dibujo, objetivo.id),
+              formaObjetivoLinterna(escena.dibujo, objetivo.id, codo: codo),
               isNotNull,
               reason: '${escena.id}: ${objetivo.id} sin forma',
             );

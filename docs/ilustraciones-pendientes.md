@@ -232,6 +232,17 @@ Hoy se dibujan con código en `lib/ui/dibujos_vivero.dart`. Cada planta necesita
 | `vivero-geranio` | Un geranio con ramilletes de flores rojas y tallos con nudos marcados. Trozos: un esqueje (un trozo de tallo con dos hojas redondas), una hoja suelta con su rabito y un ramillete de flores con su rabito. |
 | `cromo-plantas-sin-semillas` | El cromo `de-semilla-a-semilla` ahora se titula «Plantas sin semillas»: hay que cambiar su ilustración (`assets/cromos/de-semilla-a-semilla.webp`, hoy un diente de león soplado) por una fresera con su estolón y una plantita hija. |
 
-## 16. Portadas de juegos recientes (4)
+## 16. El brazo por dentro («Explora el cuerpo», Medio)
+
+Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de radiografía que el esqueleto. El antebrazo gira en el codo y los músculos cambian de forma mientras se arrastra, así que conviene que la ilustración vaya por piezas sueltas, sobre fondo transparente, que se colocan encima del dibujo:
+
+| id | Qué dibujar |
+| --- | --- |
+| `brazo-superior` | El brazo de perfil, del hombro al codo, en radiografía: el húmero blanco, la silueta azul del brazo y un trozo del tronco a la izquierda. Delante del hueso, el hueco para el bíceps; detrás, el del tríceps. |
+| `brazo-antebrazo` | El antebrazo con el cúbito y el radio, y la mano con el pulgar hacia delante, en la misma radiografía. Se gira desde el codo. |
+| `biceps-relajado`, `biceps-encogido` | El bíceps rojo con sus fibras: largo y delgado (relajado) y corto y abultado (encogido, más vivo). Con sus tendones blancos en las puntas. |
+| `triceps-relajado`, `triceps-encogido` | Lo mismo con el tríceps, detrás del húmero. |
+
+## 17. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

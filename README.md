@@ -69,7 +69,7 @@ Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividad
 | **El cuerpo**<br>*(Cuerpo humano)* | **El viaje de la sangre** (`organos`) | Seguir a la sangre por el cuerpo: el corazón, el circuito y los aparatos que trabajan en equipo para la nutrición | Buscar el corazón con el fonendo y predecir cómo late al dormir, andar y correr + 2 preguntas | Llevar un glóbulo rojo por el circuito, cargar y soltar oxígeno y dióxido de carbono, y mover el diafragma al respirar | Paradas en pulmones, intestino, riñón y músculo: qué recoge o deja la sangre y a qué aparato pertenece cada órgano + preguntas sobre los riñones y el sudor | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **¿Cómo me siento?** (`emociones`) | Reconocer emociones en situaciones cotidianas y pensar cómo apoyar a otras personas | Alegría, tristeza, enfado y miedo | Añadir vergüenza y nervios | Identificar emociones ajenas y elegir formas de ayudar | 3 |
 
-| **El cuerpo**<br>*(Cuerpo humano)* | **Explora el cuerpo** (`linterna`) | Mover un visor que amplía y señalar la parte que se pide; lo encontrado queda rotulado | Con lupa: 16 partes del cuerpo y de la cara | Rayos X: 17 huesos, articulaciones y órganos | Microscopio: 14 partes de la célula y niveles de organización | 3 |
+| **El cuerpo**<br>*(Cuerpo humano)* | **Explora el cuerpo** (`linterna`) | Mover un visor que amplía y señalar la parte que se pide; lo encontrado queda rotulado | Con lupa: 16 partes del cuerpo y de la cara | Rayos X: 17 huesos, articulaciones y órganos, y un brazo que se dobla para ver el bíceps, el tríceps y los tendones | Microscopio: 14 partes de la célula y niveles de organización | 3 |
 ---
 
 ## Arquitectura del proyecto

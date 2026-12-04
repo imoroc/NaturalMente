@@ -3,11 +3,17 @@
 // encontrar con la luz. La lista no cambia de orden; lo que cambia es dónde
 // está cada cosa en el dibujo.
 
+import 'package:naturalmente/modelo/actividad.dart';
+
 /// Proporción alto/ancho de todas las escenas.
 const aspectoEscenaLinterna = 4 / 3;
 
 /// Herramientas con las que se mira la escena.
 const herramientasLinterna = {'linterna', 'rayos', 'microscopio'};
+
+/// Posturas del brazo que se dobla. Una parte con postura solo se puede
+/// señalar con el brazo así: el músculo que se ha encogido se ve al moverlo.
+const posturasBrazo = {'doblado', 'estirado'};
 
 /// Un círculo del dibujo donde está el objetivo. `x` e `y` van de 0 a 1 sobre
 /// el ancho y el alto de la escena; `r` es el radio en proporción al ancho.
@@ -42,10 +48,18 @@ class ObjetivoLinterna {
     required this.aviso,
     required this.pista,
     required this.zonas,
+    this.postura = '',
+    this.pregunta = '',
   });
 
   final String id;
   final String nombre;
+
+  /// Cómo tiene que estar el brazo para señalarlo, o vacío.
+  final String postura;
+
+  /// Lo que se pregunta en lugar de «Busca: …», o vacío.
+  final String pregunta;
 
   /// Lo que dice Natu al encontrarlo.
   final String como;
@@ -65,6 +79,8 @@ class ObjetivoLinterna {
       como: mapa['como'] as String? ?? '',
       aviso: mapa['aviso'] as String? ?? '',
       pista: mapa['pista'] as String? ?? '',
+      postura: mapa['postura'] as String? ?? '',
+      pregunta: mapa['pregunta'] as String? ?? '',
       zonas: (mapa['zonas'] as List? ?? [])
           .cast<Map<String, dynamic>>()
           .map(ZonaLinterna.desdeMapa)
@@ -79,6 +95,7 @@ class EscenaLinterna {
     required this.dibujo,
     required this.bien,
     required this.objetivos,
+    this.pregunta,
   });
 
   final String id;
@@ -91,11 +108,20 @@ class EscenaLinterna {
 
   final List<ObjetivoLinterna> objetivos;
 
+  /// Pregunta que llega al encontrarlo todo, antes de terminar la escena.
+  final PreguntaExtra? pregunta;
+
+  /// La escena del brazo que se dobla y se estira.
+  bool get brazo => dibujo == 'brazo';
+
   factory EscenaLinterna.desdeMapa(Map<String, dynamic> mapa) {
     return EscenaLinterna(
       id: mapa['id'] as String,
       dibujo: mapa['dibujo'] as String? ?? '',
       bien: mapa['bien'] as String? ?? '',
+      pregunta: mapa['pregunta'] == null
+          ? null
+          : PreguntaExtra.desdeMapa(mapa['pregunta'] as Map<String, dynamic>),
       objetivos: (mapa['objetivos'] as List? ?? [])
           .cast<Map<String, dynamic>>()
           .map(ObjetivoLinterna.desdeMapa)
@@ -195,7 +221,21 @@ class Linterna {
             ids.toSet().length != ids.length) {
           throw ArgumentError('La escena ${escena.id} está incompleta.');
         }
+        escena.pregunta?.comprobar(escena.id);
         for (final objetivo in escena.objetivos) {
+          final postura = objetivo.postura;
+          if (postura.isNotEmpty &&
+              (!escena.brazo || !posturasBrazo.contains(postura))) {
+            throw ArgumentError(
+              'El objetivo ${objetivo.id} pide una postura que no existe.',
+            );
+          }
+          if (objetivo.pregunta.isNotEmpty &&
+              !objetivo.pregunta.endsWith('?')) {
+            throw ArgumentError(
+              'La pregunta de ${objetivo.id} tiene que acabar en «?».',
+            );
+          }
           if (objetivo.nombre.isEmpty ||
               !frase(objetivo.como) ||
               !frase(objetivo.aviso) ||

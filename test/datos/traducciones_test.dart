@@ -18,6 +18,7 @@ void main() {
     // Estos campos almacenan identificadores, no texto que se muestre.
     const camposTecnicos = {
       'id',
+      'postura',
       'zona',
       'tipo',
       'respuesta',

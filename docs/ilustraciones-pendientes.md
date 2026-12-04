@@ -86,7 +86,8 @@ Hoy el claro y los recursos se pintan con código y con iconos.
 - **Fondo del claro** (`assets/ilustraciones/claro/fondo.webp`, 1200 × 750 px): pradera con unos árboles al fondo, sin animales, sin sol ni charca (se añaden encima cuando el niño los da).
 - **Recursos** (cuadrados, 240 × 240 px): sol, nube de lluvia, charca, mata de hierba, conejo, madriguera, piedra, bolsa de patatas fritas.
 - **Seres de la red**: hierba verde y hierba pálida, encina con bellotas, hojas caídas y setas sobre la hojarasca. Los animales ya existen; el búho debe ser un búho real (orejas de plumas, ojos naranjas).
-- **Sucesos** (para la tarjeta de cada uno): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro.
+- **Sucesos** (para la tarjeta de cada uno): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro, y una jaula de granja abierta con visones saliendo (especie invasora).
+- **Visón americano** (`claro:vison`, hoy dibujado con código en `lib/ui/ecosistema.dart`): de perfil, cuerpo alargado marrón muy oscuro, patas cortas, cola larga y una mancha blanca en la barbilla. Mejor como animal detallado (`animal:vison`), con el mismo estilo que el conejo y el zorro.
 
 ## 6. ¿Vivo o no vivo?
 

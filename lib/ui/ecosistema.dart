@@ -1305,6 +1305,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     'hierba': Color(0xFF16A34A),
     'conejo': Color(0xFF92400E),
     'zorro': Color(0xFFEA580C),
+    'vison': Color(0xFF7C3AED),
   };
 
   static String _preguntaPrediccion(String ser) => switch (ser) {
@@ -1329,6 +1330,12 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     final suceso = p.sucesoActual;
     if (suceso == null) return const [];
     final serie = SimulacionClaro.simular(suceso);
+    final seres = [
+      'hierba',
+      'conejo',
+      'zorro',
+      if (suceso.conInvasora) 'vison',
+    ];
     final prediccion = p.prediccionActual;
     final predichas = {for (final a in p.acertadas) a.ser: a.respuesta};
     return [
@@ -1375,7 +1382,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             final v =
                 serie[i].de(ser) +
                 (serie[i + 1].de(ser) - serie[i].de(ser)) * f;
-            return v / SimulacionClaro.equilibrio.de(ser);
+            return v / SimulacionClaro.base(suceso, ser);
           }
 
           return Column(
@@ -1389,12 +1396,16 @@ class _EcosistemaPageState extends State<EcosistemaPage>
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  for (final ser in const ['hierba', 'conejo', 'zorro']) ...[
+                  for (final ser in seres) ...[
                     if (ser != 'hierba')
                       Padding(
                         padding: const EdgeInsets.only(bottom: 40),
                         child: Icon(
-                          Icons.arrow_forward_rounded,
+                          // El visón llega de fuera: no es un eslabón más de
+                          // la cadena, sino otro cazador de conejos.
+                          ser == 'vison'
+                              ? Icons.add_rounded
+                              : Icons.arrow_forward_rounded,
                           size: 18,
                           color: context.coloresNaturales.contenido(
                             const Color(0xFFB45309),
@@ -1409,6 +1420,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                         entra: suceso.afecta == ser ? suceso.id : null,
                         preguntando: prediccion?.ser == ser,
                         predicha: predichas[ser],
+                        eslabones: seres.length,
                       ),
                     ),
                   ],
@@ -1427,11 +1439,13 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                     key: const Key('eco-grafica'),
                     painter: _PintorGrafica(
                       serie: serie,
+                      suceso: suceso,
                       avance: avance,
                       colores: {
-                        for (final MapEntry(:key, :value)
-                            in _coloresSer.entries)
-                          key: context.coloresNaturales.contenido(value),
+                        for (final ser in seres)
+                          ser: context.coloresNaturales.contenido(
+                            _coloresSer[ser]!,
+                          ),
                       },
                       ejes: context.coloresNaturales.borde(
                         const Color(0xFFCBD5E1),
@@ -1463,7 +1477,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                   spacing: 12,
                   runSpacing: 4,
                   children: [
-                    for (final ser in const ['hierba', 'conejo', 'zorro'])
+                    for (final ser in seres)
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1571,10 +1585,11 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     required String? entra,
     required bool preguntando,
     required String? predicha,
+    int eslabones = 3,
   }) {
     // Tres en equilibrio, de ninguno a seis según cambie.
     final cuantos = (relativo * 3).round().clamp(0, 6);
-    final tamano = math.min(28.0, (ancho / 3 - 26) / 3);
+    final tamano = math.min(28.0, (ancho / eslabones - 26) / 3);
     final datos = _ecosistema.ser(ser);
     final color = _coloresSer[ser]!;
     return Semantics(
@@ -1988,6 +2003,107 @@ class _PintorDibujoClaro extends CustomPainter {
           ..strokeCap = StrokeCap.round;
         canvas.drawLine(Offset(w * .5, h * .32), Offset(w * .5, h * .68), mas);
         canvas.drawLine(Offset(w * .32, h * .5), Offset(w * .68, h * .5), mas);
+      case 'vison':
+        // Provisional: un visón oscuro, alargado, de patas cortas y cola
+        // larga.
+        final pelo = const Color(0xFF3F2A1E);
+        relleno(
+          Path()
+            ..moveTo(w * .9, h * .62)
+            ..quadraticBezierTo(w * .98, h * .4, w * .86, h * .3)
+            ..quadraticBezierTo(w * .9, h * .48, w * .78, h * .6)
+            ..close(),
+          pelo,
+        );
+        relleno(
+          Path()..addRRect(
+            RRect.fromLTRBR(
+              w * .2,
+              h * .46,
+              w * .82,
+              h * .7,
+              Radius.circular(h * .12),
+            ),
+          ),
+          pelo,
+        );
+        for (final x in const [.26, .4, .64, .76]) {
+          relleno(
+            Path()..addRRect(
+              RRect.fromLTRBR(
+                w * x,
+                h * .64,
+                w * (x + .07),
+                h * .8,
+                Radius.circular(w * .03),
+              ),
+            ),
+            pelo,
+          );
+        }
+        relleno(
+          Path()..addOval(
+            Rect.fromCircle(center: Offset(w * .2, h * .48), radius: w * .13),
+          ),
+          pelo,
+        );
+        relleno(
+          Path()..addOval(
+            Rect.fromCircle(center: Offset(w * .15, h * .36), radius: w * .045),
+          ),
+          pelo,
+        );
+        // La mancha blanca de la barbilla.
+        relleno(
+          Path()..addOval(
+            Rect.fromCenter(
+              center: Offset(w * .12, h * .56),
+              width: w * .1,
+              height: h * .06,
+            ),
+          ),
+          Colors.white,
+        );
+        canvas.drawCircle(
+          Offset(w * .15, h * .46),
+          w * .022,
+          Paint()..color = Colors.white,
+        );
+      case 'suceso-invasora':
+        // Una jaula de granja con la puerta abierta.
+        relleno(
+          Path()..addOval(
+            Rect.fromCircle(center: Offset(w * .5, h * .5), radius: w * .32),
+          ),
+          const Color(0xFFEDE9FE),
+        );
+        final reja = Paint()
+          ..color = const Color(0xFF6D28D9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * .05
+          ..strokeCap = StrokeCap.round;
+        canvas.drawRect(Rect.fromLTRB(w * .3, h * .32, w * .62, h * .68), reja);
+        canvas.drawLine(
+          Offset(w * .41, h * .32),
+          Offset(w * .41, h * .68),
+          reja,
+        );
+        canvas.drawLine(
+          Offset(w * .51, h * .32),
+          Offset(w * .51, h * .68),
+          reja,
+        );
+        // La puerta, abierta hacia fuera.
+        canvas.drawLine(
+          Offset(w * .62, h * .32),
+          Offset(w * .76, h * .4),
+          reja,
+        );
+        canvas.drawLine(
+          Offset(w * .76, h * .4),
+          Offset(w * .76, h * .74),
+          reja,
+        );
       case 'suceso-sin-zorros':
         relleno(
           Path()..addOval(
@@ -2347,12 +2463,14 @@ class _PintorFlechas extends CustomPainter {
 class _PintorGrafica extends CustomPainter {
   const _PintorGrafica({
     required this.serie,
+    required this.suceso,
     required this.avance,
     required this.colores,
     required this.ejes,
   });
 
   final List<PoblacionClaro> serie;
+  final SucesoClaro suceso;
   final double avance;
   final Map<String, Color> colores;
   final Color ejes;
@@ -2376,7 +2494,7 @@ class _PintorGrafica extends CustomPainter {
       canvas.drawLine(Offset(x, medio), Offset(x + 5, medio), eje);
     }
     for (final MapEntry(key: ser, value: color) in colores.entries) {
-      final base = SimulacionClaro.equilibrio.de(ser);
+      final base = SimulacionClaro.base(suceso, ser);
       Offset punto(int i) => Offset(
         w * i / n,
         (h - 6) - ((serie[i].de(ser) / base) / 2).clamp(0.0, 1.0) * (h - 12),

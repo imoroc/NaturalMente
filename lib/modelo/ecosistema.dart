@@ -173,6 +173,7 @@ class SucesoClaro {
     this.lluvia = 1,
     this.conejos = 1,
     this.zorros = 1,
+    this.invasores = 0,
   });
 
   final String id;
@@ -188,8 +189,16 @@ class SucesoClaro {
   final double conejos;
   final double zorros;
 
+  /// Cuántos visones americanos llegan al claro (una especie invasora que
+  /// caza conejos y a la que aquí nadie caza). 0 si no llegan.
+  final double invasores;
+
+  bool get conInvasora => invasores > 0;
+
   /// El eslabón por el que entra el cambio en la cadena.
-  String get afecta => lluvia != 1
+  String get afecta => conInvasora
+      ? 'vison'
+      : lluvia != 1
       ? 'hierba'
       : conejos != 1
       ? 'conejo'
@@ -203,6 +212,7 @@ class SucesoClaro {
     lluvia: (m['lluvia'] as num? ?? 1).toDouble(),
     conejos: (m['conejos'] as num? ?? 1).toDouble(),
     zorros: (m['zorros'] as num? ?? 1).toDouble(),
+    invasores: (m['invasores'] as num? ?? 0).toDouble(),
     predicciones: (m['predicciones'] as List? ?? [])
         .cast<Map<String, dynamic>>()
         .map(PrediccionClaro.desdeMapa)
@@ -358,6 +368,10 @@ class Ecosistema {
     }
 
     for (final s in dificil.sucesos) {
+      exigir(
+        !s.conInvasora || ids.contains('vison'),
+        'falta el ser vison para ${s.id}',
+      );
       exigir(
         s.nombre.isNotEmpty &&
             s.descripcion.isNotEmpty &&

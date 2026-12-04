@@ -173,18 +173,26 @@ class PartidaRed extends PartidaClaro {
 
 // --- Difícil: el equilibrio del claro ---
 
-/// Cuánta hierba (0-100), cuántos conejos y cuántos zorros hay en el claro.
+/// Cuánta hierba (0-100), cuántos conejos y cuántos zorros hay en el claro,
+/// y cuántos visones si ha llegado esa especie invasora.
 class PoblacionClaro {
-  const PoblacionClaro(this.hierba, this.conejos, this.zorros);
+  const PoblacionClaro(
+    this.hierba,
+    this.conejos,
+    this.zorros, [
+    this.visones = 0,
+  ]);
 
   final double hierba;
   final double conejos;
   final double zorros;
+  final double visones;
 
   double de(String ser) => switch (ser) {
     'hierba' => hierba,
     'conejo' => conejos,
     'zorro' => zorros,
+    'vison' => visones,
     _ => throw ArgumentError('No se cuenta $ser.'),
   };
 }
@@ -200,24 +208,35 @@ abstract final class SimulacionClaro {
     var h = equilibrio.hierba;
     var c = equilibrio.conejos * suceso.conejos;
     var z = equilibrio.zorros * suceso.zorros;
-    final serie = [PoblacionClaro(h, c, z)];
+    var v = suceso.invasores;
+    final serie = [PoblacionClaro(h, c, z, v)];
     for (var i = 0; i < estaciones; i++) {
       final hierba = h + suceso.lluvia * h * (1 - h / 100) - 0.012 * c * h;
-      final conejos = c + 0.0048 * c * h - 0.15 * c - 0.03 * c * z;
+      // El visón caza conejos como el zorro, pero aquí nadie lo caza a él y
+      // muere menos.
+      final conejos =
+          c + 0.0048 * c * h - 0.15 * c - 0.03 * c * z - 0.03 * c * v;
       final zorros = z + 0.0075 * c * z - 0.25 * z;
+      final visones = v + 0.0075 * c * v - 0.12 * v;
       h = hierba.clamp(1, 100).toDouble();
       c = conejos < 0 ? 0 : conejos;
       z = zorros < 0 ? 0 : zorros;
-      serie.add(PoblacionClaro(h, c, z));
+      v = visones < 0 ? 0 : visones;
+      serie.add(PoblacionClaro(h, c, z, v));
     }
     return serie;
   }
+
+  /// Con qué se compara cada especie: el claro en equilibrio o, para el
+  /// visón, los que llegaron.
+  static double base(SucesoClaro suceso, String ser) =>
+      ser == 'vison' ? suceso.invasores : equilibrio.de(ser);
 
   /// Cómo le va a cada especie durante los dos años respecto al claro en
   /// equilibrio: la media de las estaciones, que es lo que se ve en la
   /// gráfica aunque al final empiece a recuperarse.
   static String tendencia(SucesoClaro suceso, String ser) {
-    final antes = equilibrio.de(ser);
+    final antes = base(suceso, ser);
     final serie = simular(suceso).skip(1);
     final despues =
         serie.fold<double>(0, (s, p) => s + p.de(ser)) / serie.length;

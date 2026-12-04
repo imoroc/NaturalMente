@@ -53,8 +53,6 @@ nacimiento medio respuesta-mariposa-crecer eco crece
 nacimiento medio respuesta-rana-agua eco agua,cola
 oscuras medio opcion-caja-derecha eco derec
 oscuras medio opcion-caja-izquierda eco izqui
-pelicula dificil carta-semilla-animal eco avell
-pelicula dificil carta-semilla-animal eco cerez
 piezas dificil adaptacion-cerebro-relacion eco nervi
 plantas dificil adaptacion-amapola-silvestre eco silve
 plantas dificil adaptacion-encina-silvestre eco silve

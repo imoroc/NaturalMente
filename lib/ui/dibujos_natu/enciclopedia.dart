@@ -356,14 +356,14 @@ class DatosEnciclopedicosFicha {
       ),
       'de-semilla-a-semilla' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Reproducción',
-        habitatOSistema: 'Polinización y dispersión de las semillas',
+        habitatOSistema: 'Hijas que salen de un trozo de la madre',
         locomocionOFuncion:
-            'El polen viaja de flor en flor con insectos o con el viento',
+            'Tubérculos, estolones, bulbos y esquejes',
         alimentacionOProceso:
-            'Las semillas viajan lejos con el viento, el agua o los animales',
+            'La planta hija es igual que su madre',
         datoCientifico:
-            'Las semillas del diente de león pueden volar varios kilómetros con su paracaídas de pelitos.',
-        tipoMovimiento: 'vuelo',
+            'Una sola fresera puede llenar un huerto de fresas hijas con sus estolones en un verano.',
+        tipoMovimiento: 'pulso',
       ),
       'planta-y-luz' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Lo que necesitan',

@@ -62,7 +62,7 @@ class ObjetoNatu {
 
 /// Los disfraces solo salen en los sobres cuando están dibujados. Se pone a
 /// `true` al terminarlos.
-const disfracesDisponibles = false;
+const disfracesDisponibles = true;
 
 /// Todos los objetos de Natu. Los accesorios comunes y especiales son los
 /// pequeños de siempre; los disfraces son épicos y, cuando se vean terminados,

@@ -91,6 +91,10 @@ class DibujoMascota extends StatelessWidget {
             child: CustomPaint(
               painter: PintorMascotaNatu(
                 gesto: gesto,
+                sinCaparazon: esTrajeDisfraz(trajeEfectivo),
+                disfraz: esTrajeDisfraz(trajeEfectivo)
+                    ? idDeDisfraz(trajeEfectivo)
+                    : null,
                 colorPanuelo:
                     colorPanuelo ??
                     PerfilesScope.maybeOf(context)?.activo.colorPanuelo,

@@ -11,12 +11,24 @@ part of '../dibujos_natu.dart';
 /// - `'estudio'`: Pose de lectura sentada con su libro abierto de Ciencias Naturales.
 /// - `'pista'`: Pose de motivación señalando con entusiasmo («¡Tú puedes!»).
 class PintorMascotaNatu extends CustomPainter {
-  const PintorMascotaNatu({required this.gesto, this.colorPanuelo});
+  const PintorMascotaNatu({
+    required this.gesto,
+    this.colorPanuelo,
+    this.sinCaparazon = false,
+    this.disfraz,
+  });
 
   final String gesto;
 
   /// Color del pañuelo de la Natu de cada perfil. Sin él, el naranja original.
   final Color? colorPanuelo;
+
+  /// Con un disfraz puesto no se ve el caparazón.
+  final bool sinCaparazon;
+
+  /// Disfraz puesto (sin el prefijo `disfraz_`). En la pose del libro se pinta
+  /// aquí, debajo del libro; en las demás poses va encima de Natu.
+  final String? disfraz;
 
   Color get _panuelo => colorPanuelo ?? _cPanuelo;
   // El naranja de siempre conserva su sombra original.
@@ -400,8 +412,11 @@ class PintorMascotaNatu extends CustomPainter {
       ),
       Radius.circular(w * 0.10),
     );
-    canvas.drawRRect(cuerpoPath, Paint()..color = _cPlastron);
-    canvas.drawRRect(cuerpoPath, pTrazo);
+    // Con disfraz, el cuerpo lo pone el disfraz (inclinado).
+    if (disfraz == null) {
+      canvas.drawRRect(cuerpoPath, Paint()..color = _cPlastron);
+      canvas.drawRRect(cuerpoPath, pTrazo);
+    }
 
     // Caparazón vivo arqueado arriba a la izquierda con brotes y flor
     _pintarCaparazonMusgo(
@@ -438,14 +453,26 @@ class PintorMascotaNatu extends CustomPainter {
       pTrazoFino,
     );
 
-    // Pañuelo naranja en el cuello inclinado
-    _pintarPanueloExplorador(
-      canvas,
-      cuello: Offset(w * 0.55, h * 0.53),
-      ancho: w * 0.30,
-      alto: h * 0.15,
-      pTrazo: pTrazo,
-    );
+    // Con disfraz: cuerpo, perneras y torso del disfraz van debajo de la
+    // cabeza (así el cuerpo nunca tapa la cara).
+    final disfrazPuesto = disfraz;
+    if (disfrazPuesto != null) {
+      PintorDisfrazNatu(
+        id: disfrazPuesto,
+        gesto: 'pensando',
+        enCapaNatu: true,
+        parte: 'cuerpo',
+      ).paint(canvas, Size(w, h));
+    } else {
+      // Pañuelo naranja en el cuello inclinado
+      _pintarPanueloExplorador(
+        canvas,
+        cuello: Offset(w * 0.55, h * 0.53),
+        ancho: w * 0.30,
+        alto: h * 0.15,
+        pTrazo: pTrazo,
+      );
+    }
 
     // Cabeza inclinada hacia delante mirando al brote con curiosidad
     _pintarCabezaTortuga(
@@ -461,6 +488,14 @@ class PintorMascotaNatu extends CustomPainter {
       pTrazo: pTrazo,
       pTrazoFino: pTrazoFino,
     );
+    if (disfrazPuesto != null) {
+      PintorDisfrazNatu(
+        id: disfrazPuesto,
+        gesto: 'pensando',
+        enCapaNatu: true,
+        parte: 'capucha',
+      ).paint(canvas, Size(w, h));
+    }
 
     // Brazo delantero sosteniendo la lupa
     _pintarBrazoTortuga(
@@ -471,6 +506,14 @@ class PintorMascotaNatu extends CustomPainter {
       grosor: w * 0.09,
       pTrazo: pTrazo,
     );
+    if (disfrazPuesto != null) {
+      PintorDisfrazNatu(
+        id: disfrazPuesto,
+        gesto: 'pensando',
+        enCapaNatu: true,
+        parte: 'mangas',
+      ).paint(canvas, Size(w, h));
+    }
 
     // Montículo de tierra y pequeño brote verde que Natu investiga (abajo derecha)
     final tierra = Path()
@@ -611,6 +654,15 @@ class PintorMascotaNatu extends CustomPainter {
     );
 
     // Libro abierto de Ciencias Naturales frente al pecho
+    final disfrazPuesto = disfraz;
+    if (disfrazPuesto != null) {
+      PintorDisfrazNatu(
+        id: disfrazPuesto,
+        gesto: 'estudio',
+        enCapaNatu: true,
+      ).paint(canvas, Size(w, h));
+    }
+
     final paginasPath = Path()
       ..moveTo(w * 0.26, h * 0.55)
       ..quadraticBezierTo(w * 0.39, h * 0.51, w * 0.52, h * 0.56)
@@ -814,6 +866,7 @@ class PintorMascotaNatu extends CustomPainter {
     required Paint pTrazo,
     required Paint pTrazoFino,
   }) {
+    if (sinCaparazon) return;
     canvas.save();
     canvas.translate(centro.dx, centro.dy);
     canvas.rotate(rotacion);
@@ -1384,5 +1437,8 @@ class PintorMascotaNatu extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PintorMascotaNatu oldDelegate) =>
-      oldDelegate.gesto != gesto || oldDelegate.colorPanuelo != colorPanuelo;
+      oldDelegate.gesto != gesto ||
+      oldDelegate.colorPanuelo != colorPanuelo ||
+      oldDelegate.sinCaparazon != sinCaparazon ||
+      oldDelegate.disfraz != disfraz;
 }

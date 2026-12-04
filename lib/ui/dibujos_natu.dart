@@ -8,6 +8,7 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'dibujos_natu/accesorios_y_logo.dart';
+part 'dibujos_natu/disfraces.dart';
 part 'dibujos_natu/mascota.dart';
 part 'dibujos_natu/animales.dart';
 part 'dibujos_natu/fichas_habitos_insignias.dart';

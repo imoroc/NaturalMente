@@ -14,7 +14,7 @@ const dibujosLinterna = {
   'nino',
   'cara',
   'esqueleto',
-  'por-dentro',
+  'protege',
   'celula-animal',
   'celula-vegetal',
   'organizacion',
@@ -62,10 +62,16 @@ class EscenaLinternaPintor extends CustomPainter {
       case 'esqueleto':
         _rayos(canvas);
         _esqueleto(canvas, 1);
-      case 'por-dentro':
+      case 'protege':
+        // Los huesos y, detrás, en suave, los órganos que guardan.
         _rayos(canvas);
-        _esqueleto(canvas, .4);
+        _esqueleto(canvas, 1);
+        canvas.saveLayer(
+          null,
+          Paint()..color = const Color(0xFF000000).withValues(alpha: .55),
+        );
         _organos(canvas);
+        canvas.restore();
       case 'celula-animal':
         _portaobjetos(canvas);
         _celulaAnimal(canvas);
@@ -724,6 +730,8 @@ Path? formaObjetivoLinterna(
   double codo = 0,
 }) {
   if (dibujo == 'brazo') return formaParteBrazo(objetivo, codo);
+  // En «Huesos que protegen» se tocan los mismos huesos del esqueleto.
+  if (dibujo == 'protege') return formaObjetivoLinterna('esqueleto', objetivo);
   Path circulo(double x, double y, double r) =>
       Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
   Path ovalo(double x, double y, double ancho, double alto) => Path()
@@ -870,14 +878,6 @@ Path? formaObjetivoLinterna(
     ('esqueleto', 'rodilla') => union([
       circulo(131, 318, 15),
       circulo(169, 318, 15),
-    ]),
-    ('por-dentro', 'cerebro') => ovalo(150, 62, 70, 54),
-    ('por-dentro', 'corazon') => rect(138, 164, 180, 204),
-    ('por-dentro', 'estomago') => rect(144, 202, 194, 242),
-    ('por-dentro', 'intestinos') => rect(114, 238, 186, 282),
-    ('por-dentro', 'pulmones') => union([
-      ovalo(118, 165, 52, 84),
-      ovalo(184, 160, 48, 78),
     ]),
     ('celula-animal', 'nucleo') => circulo(165, 185, 42),
     ('celula-animal', 'membrana') => anillo(

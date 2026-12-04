@@ -88,6 +88,7 @@ const Set<String> idsNuevosJuegos = {
   'inv-artropodo',
   'inv-molusco',
   'inv-anelido-cnidario',
+  'temp-sangre',
 
   // Retos grupos
   'caballo-prado',

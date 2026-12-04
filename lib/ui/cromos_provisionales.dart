@@ -28,6 +28,7 @@ const cromosConArtePendiente = {
   'necesidades-seres-vivos',
   'especie-invasora',
   'de-semilla-a-semilla',
+  'artropodo',
 };
 
 /// Dibujo provisional del cromo [id], o `null` si no tiene.
@@ -62,6 +63,7 @@ Widget? cromoProvisional(String id, double tamano) {
     ),
     'especie-invasora' => dibujoSerClaro('claro:vison', tamano),
     'de-semilla-a-semilla' => MiniaturaPelicula(cromo: id, alto: tamano),
+    'artropodo' => DibujoNuevoJuego(id: 'temp-sangre', tamano: tamano),
     _ => null,
   };
 }

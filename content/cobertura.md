@@ -21,7 +21,8 @@ No se copia una frase de las guías. Lo de Tierra y universo no está aquí a pr
 | Adaptaciones (frío, agua, comida) | 3º-4º | Cada uno a su hogar (Medio y Difícil); Picos, dientes y huellas (Medio); Carrera de relevos (Difícil): la parte del cuerpo y su movimiento | hogar; rana, tucan, pulpo. dieta; pico-garra. carrera; cuerpo-movimiento |
 | Ciclo de vida | 3º-4º | ¿Huevo o barriga? (Medio y Difícil): ciclos de la rana y la mariposa | nacimiento; renacuajo, mariposa |
 | Cómo respiran los animales | 1º-6º | ¿Cómo respira?: pulmones o branquias (Fácil); también tráqueas y piel (Medio); piel y pulmones y todo el cuerpo (Difícil) | respiracion; trucha-arroyo, lombriz-galeria, rana-charca |
-| Invertebrados: artrópodos, moluscos, anélidos… | 5º-6º | ¿Huesos o caparazón? (Difícil) y ¿Quién soy? (Difícil): la clave dicotómica | grupos; artropodo. quien-soy; vertebrados-invertebrados |
+| Invertebrados: artrópodos, moluscos, anélidos… | 5º-6º | ¿Quién soy? (Difícil): la clave dicotómica | quien-soy; vertebrados-invertebrados |
+| Sangre caliente y sangre fría | 5º-6º | ¿Huesos o caparazón? (Difícil): termómetros al amanecer y al mediodía, y cámara térmica | grupos; artropodo |
 | Especies del entorno y cuidado | 5º-6º | Cuida la reserva (Difícil): especies amenazadas y medidas para protegerlas | cuida-reserva; especies-amenazadas |
 
 El juego principal de la zona es «Cada uno a su hogar».
@@ -55,7 +56,7 @@ El juego principal es «Laboratorio de germinación».
 | Un plato que cuida | 1º-2º | Un plato que cuida (Fácil y Medio): merienda de cada día y plato por partes | plato; merienda, plato-equilibrado |
 | Los microbios y la higiene de las manos | 1º-2º | Las defensas del cuerpo (Fácil) | cuidados; fruta-verdura |
 | Dónde están los órganos | 1º-4º | Cada pieza en su sitio | piezas; corazon, cerebro, estomago, pulmones, esqueleto |
-| Huesos, articulaciones y músculos | 3º-4º | Explora el cuerpo (Medio): cráneo, costillas, columna, articulaciones, el bíceps y el tríceps | linterna; huesos-articulaciones |
+| Huesos, articulaciones y músculos | 3º-4º | Explora el cuerpo (Medio): cráneo, costillas, columna, articulaciones, qué protege cada hueso, el bíceps y el tríceps | linterna; huesos-articulaciones |
 | Camino de la comida | 3º-4º | El viaje de la comida | digestion; dientes, aparato-digestivo, nutrientes |
 | El corazón, la sangre y la respiración | 1º-4º | El viaje de la sangre (Fácil y Medio) | organos; aparato-circulatorio, aparato-respiratorio |
 | Descanso y movimiento | 3º-4º | Un día con Natu (Medio): la tarde, la cena y la hora de dormir | habitos; descanso |

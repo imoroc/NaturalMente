@@ -51,7 +51,7 @@ class _PintorLaboratorioInteractivo extends CustomPainter {
     canvas.drawRRect(
       cajaDer,
       Paint()
-        ..color = (actividadId == 'grupos' && modo == 0)
+        ..color = (actividadId == 'grupos' && modo == 0 && nivel != 'dificil')
             ? const Color(0xFF0F172A)
             : colores.superficie(const Color(0xFFF1F5F9)),
     );
@@ -301,6 +301,8 @@ class _PintorLaboratorioInteractivo extends CustomPainter {
           }
         }
       }
+    } else if (actividadId == 'grupos' && nivel == 'dificil') {
+      _pintarTermometros(canvas, modo);
     } else if (actividadId == 'grupos') {
       final esVertebrado =
           respuestaId == 'grupo-vertebrado' || respuestaId.startsWith('vert-');
@@ -1753,6 +1755,105 @@ class _PintorLaboratorioInteractivo extends CustomPainter {
     canvas.restore();
   }
 
+  /// «¿Huesos o caparazón?» (Difícil): dos termómetros, el del aire (o el
+  /// agua) y el del animal, al amanecer o al mediodía; o la cámara térmica.
+  void _pintarTermometros(Canvas canvas, int modo) {
+    final t = _temperaturasGrupos[retoId];
+    if (t == null) return;
+    const iconos = _PintorNuevoJuego();
+    if (modo == 2) {
+      // Cámara térmica al amanecer: lo caliente brilla en naranja y lo frío
+      // se confunde con el fondo.
+      final marco = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(6, 6, 88, 92),
+        const Radius.circular(12),
+      );
+      canvas.drawRRect(marco, Paint()..color = const Color(0xFF1E3A8A));
+      const caja = Rect.fromLTWH(14, 14, 72, 76);
+      canvas.saveLayer(caja, Paint());
+      canvas.save();
+      canvas.translate(14, 14);
+      canvas.scale(.72, .76);
+      iconos._dibujarIcono(canvas, retoId);
+      canvas.restore();
+      final caliente = t.cuerpoAmanecer >= 30;
+      canvas.drawRect(
+        caja,
+        Paint()
+          ..blendMode = BlendMode.srcIn
+          ..shader = RadialGradient(
+            colors: caliente
+                ? const [Color(0xFFFEF08A), Color(0xFFF97316), Color(0xFFDC2626)]
+                : const [Color(0xFF3B82F6), Color(0xFF2563EB), Color(0xFF1D4ED8)],
+          ).createShader(caja),
+      );
+      canvas.restore();
+      return;
+    }
+    final mediodia = modo == 1;
+    final ambiente = mediodia ? t.ambienteMediodia : t.ambienteAmanecer;
+    final cuerpo = mediodia ? t.cuerpoMediodia : t.cuerpoAmanecer;
+    final marco = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(6, 6, 88, 92),
+      const Radius.circular(12),
+    );
+    canvas.drawRRect(
+      marco,
+      Paint()
+        ..color = mediodia ? const Color(0xFFFEF3C7) : const Color(0xFFE0E7FF),
+    );
+    if (mediodia) {
+      iconos._solito(canvas, const Offset(50, 16), 5);
+    } else {
+      iconos._lunita(canvas, const Offset(50, 16), 6);
+    }
+    void numero(double x, int grados, Color color) {
+      final texto = TextPainter(
+        text: TextSpan(
+          text: '$grados°',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            color: color,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      texto.paint(canvas, Offset(x - texto.width / 2, 26));
+    }
+
+    // A la izquierda, el aire o el agua; a la derecha, el animal.
+    const colorAmbiente = Color(0xFF0EA5E9);
+    final colorCuerpo = cuerpo >= 30
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF2563EB);
+    numero(28, ambiente, const Color(0xFF0369A1));
+    numero(70, cuerpo, colorCuerpo);
+    iconos._termometro(canvas, 28, 42, 70, ambiente / 45, colorAmbiente, 9);
+    iconos._termometro(canvas, 70, 42, 70, cuerpo / 45, colorCuerpo, 9);
+    // Debajo de cada uno, de qué es: una gota de agua o una nube de aire, y
+    // el propio animal.
+    if (t.enAgua) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(28, 82)
+          ..quadraticBezierTo(22, 90, 28, 94)
+          ..quadraticBezierTo(34, 90, 28, 82),
+        Paint()..color = colorAmbiente,
+      );
+    } else {
+      final nube = Paint()..color = const Color(0xFF94A3B8);
+      canvas.drawCircle(const Offset(24, 90), 4, nube);
+      canvas.drawCircle(const Offset(30, 88), 5, nube);
+      canvas.drawCircle(const Offset(35, 91), 3.5, nube);
+    }
+    canvas.save();
+    canvas.translate(61, 83);
+    canvas.scale(.18, .16);
+    iconos._dibujarIcono(canvas, retoId);
+    canvas.restore();
+  }
+
   @override
   bool shouldRepaint(covariant _PintorLaboratorioInteractivo oldDelegate) =>
       oldDelegate.colores != colores ||
@@ -1762,3 +1863,22 @@ class _PintorLaboratorioInteractivo extends CustomPainter {
       oldDelegate.respuestaId != respuestaId ||
       oldDelegate.modo != modo;
 }
+
+/// Temperaturas de «¿Huesos o caparazón?» (Difícil), en grados: las del aire
+/// (o el agua) y las del animal, al amanecer y al mediodía.
+typedef _Temperaturas = ({
+  int ambienteAmanecer,
+  int cuerpoAmanecer,
+  int ambienteMediodia,
+  int cuerpoMediodia,
+  bool enAgua,
+});
+
+const Map<String, _Temperaturas> _temperaturasGrupos = {
+  'oso-pardo': (ambienteAmanecer: 8, cuerpoAmanecer: 37, ambienteMediodia: 26, cuerpoMediodia: 37, enAgua: false),
+  'buho-nocturno': (ambienteAmanecer: 6, cuerpoAmanecer: 40, ambienteMediodia: 24, cuerpoMediodia: 40, enAgua: false),
+  'lagartija-sol': (ambienteAmanecer: 8, cuerpoAmanecer: 9, ambienteMediodia: 26, cuerpoMediodia: 34, enAgua: false),
+  'trucha-arroyo': (ambienteAmanecer: 9, cuerpoAmanecer: 9, ambienteMediodia: 13, cuerpoMediodia: 13, enAgua: true),
+  'rana-charca': (ambienteAmanecer: 10, cuerpoAmanecer: 10, ambienteMediodia: 21, cuerpoMediodia: 21, enAgua: true),
+  'saltamontes-prado': (ambienteAmanecer: 8, cuerpoAmanecer: 9, ambienteMediodia: 26, cuerpoMediodia: 32, enAgua: false),
+};

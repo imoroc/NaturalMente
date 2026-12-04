@@ -1031,7 +1031,7 @@ const _bancoDificil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'd-artropodo',
     zonaNombre: 'Reserva de Animales',
-    fichaIlustracion: 'artropodo',
+    fichaIlustracion: 'vertebrados-invertebrados',
     pregunta:
         '¿Cómo diferenciamos científicamente a un insecto como la abeja de un arácnido como la araña dentro de los artrópodos?',
     opciones: [
@@ -1337,7 +1337,7 @@ const _retosMedio = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'm-vf-insectos',
     zonaNombre: 'Reserva de Animales',
-    fichaIlustracion: 'artropodo',
+    fichaIlustracion: 'vertebrados-invertebrados',
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los insectos tienen seis patas.',
     opciones: ['Verdadero', 'Falso'],
@@ -1483,7 +1483,7 @@ const _retosDificil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'd-intruso-artropodos',
     zonaNombre: 'Reserva de Animales',
-    fichaIlustracion: 'artropodo',
+    fichaIlustracion: 'vertebrados-invertebrados',
     tipo: FormatoRetoDiario.intruso,
     pregunta: 'Tres son artrópodos y uno no. ¿Cuál es?',
     opciones: ['Araña', 'Cangrejo', 'Hormiga', 'Lombriz'],

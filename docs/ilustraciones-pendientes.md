@@ -188,7 +188,7 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart` (el niño de
 | `natu-actividades` | Natu durmiendo con una luna, andando con la mochila y corriendo. |
 | `circuito-sangre` | Un esquema amable del cuerpo con los pulmones arriba, el corazón en medio y un músculo de la pierna abajo, unidos por dos circuitos de tubos rojos y azules con flechas. |
 | `globulo-rojo` | Un glóbulo rojo con cara, en dos colores: rojo oscuro (sin oxígeno) y rojo vivo (con oxígeno). |
-| `paradas-sangre` | Cuatro órganos grandes con un vaso sanguíneo al lado: pulmones con alvéolos, intestino delgado con vellosidades, riñón con uréter y vejiga (vacía y llena) y músculo con fibras. |
+| `paradas-sangre` | Cuatro órganos grandes (pulmones con alvéolos, intestino delgado con vellosidades, riñón con uréter y vejiga vacía y llena, músculo con fibras) y, para cada uno, un fondo de intercambio en dos franjas: arriba el interior del órgano (aire del alvéolo, comida digerida, riñón, músculo), en medio una pared fina con poros y abajo un capilar con sangre roja. |
 | `sustancias` | Cuatro iconos: oxígeno (burbujita azul), dióxido de carbono (nube gris), nutrientes (granitos dorados) y desechos (motitas verdes). |
 | `diafragma` | El tronco por dentro de frente: nariz, tráquea, bronquios, pulmones y el diafragma como una cúpula debajo, en dos posiciones (arriba con los pulmones vacíos y abajo con los pulmones llenos). |
 

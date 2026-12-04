@@ -6,6 +6,7 @@ import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/modelo/circulacion.dart';
 import 'package:naturalmente/ui/circulacion.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,8 +73,33 @@ void main() {
   Finder dice(String frase) =>
       find.textContaining(frase.length > 40 ? frase.substring(0, 40) : frase);
 
-  testWidgets('Medio: el glóbulo rojo se arrastra hasta su destino y la '
-      'carga, hasta la sangre', (tester) async {
+  /// Desliza [clave] en vertical, como un dedo que la empuja.
+  Future<void> deslizar(WidgetTester tester, String clave, double dy) async {
+    final finder = find.byKey(Key(clave));
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.drag(finder, Offset(0, dy));
+    await tester.pumpAndSettle();
+  }
+
+  /// Toca lo que resuelve [paso].
+  Future<void> resolver(WidgetTester tester, PasoSangre paso) async {
+    if (paso.tipo == 'parada') {
+      for (final s in [...paso.salen, ...paso.entran]) {
+        await tocar(tester, 'carga-$s');
+      }
+      return;
+    }
+    await tocar(tester, switch (paso.tipo) {
+      'ruta' => 'ruta-${paso.respuesta}',
+      'aparato' => 'aparato-${paso.respuesta}',
+      'diafragma' => 'diafragma-${paso.respuesta}',
+      _ => 'opcion-${paso.respuesta}',
+    });
+  }
+
+  testWidgets('Medio: el glóbulo rojo se arrastra hasta su destino y el '
+      'oxígeno y el CO₂ cruzan la pared', (tester) async {
     await abrir(tester);
     await tocar(tester, 'nivel-medio');
     final medio = niveles[1];
@@ -93,12 +119,19 @@ void main() {
     );
     final parada = medio.pasos[1];
     expect(dice(parada.pregunta), findsOneWidget);
+    expect(find.byKey(const ValueKey('pared-intercambio')), findsOneWidget);
 
-    await arrastrar(
-      tester,
-      find.byKey(const Key('carga-o2')),
-      find.byKey(const ValueKey('sangre-vaso')),
+    final o2 = find.byKey(const Key('carga-o2'));
+    final antes = tester.getCenter(o2).dy;
+    await deslizar(tester, 'carga-o2', 120);
+    expect(dice(parada.parcial), findsOneWidget);
+    expect(
+      tester.getCenter(o2).dy,
+      greaterThan(antes),
+      reason: 'El oxígeno baja a la sangre',
     );
+
+    await deslizar(tester, 'carga-co2', -120);
     expect(dice(medio.pasos[2].pregunta), findsOneWidget);
   });
 
@@ -109,60 +142,52 @@ void main() {
     await tocar(tester, 'nivel-medio');
     final medio = niveles[1];
     for (final paso in medio.pasos.where((p) => p.tipo != 'diafragma')) {
-      await tocar(
-        tester,
-        paso.tipo == 'parada'
-            ? 'carga-${paso.respuestas.single}'
-            : 'ruta-${paso.respuesta}',
-      );
+      await resolver(tester, paso);
     }
     final pecho = find.byKey(const ValueKey('pecho-natu'));
     await tester.ensureVisible(pecho);
     await tester.pumpAndSettle();
-    await tester.fling(pecho, const Offset(0, 120), 800);
+    await tester.drag(pecho, const Offset(0, 40));
     await tester.pumpAndSettle();
     expect(dice(medio.pasos.last.pregunta), findsOneWidget);
   });
 
-  testWidgets('Difícil: en el riñón se suelta en el órgano, y en el músculo '
-      'hace falta recoger las dos cosas', (tester) async {
+  testWidgets('Difícil: el riñón se queda con los desechos, y en el músculo '
+      'cruzan cuatro cosas', (tester) async {
     await abrir(tester);
     await tocar(tester, 'nivel-dificil');
     final dificil = niveles[2];
     var i = 0;
     while (dificil.pasos[i].lugar != 'rinon' ||
         dificil.pasos[i].tipo != 'parada') {
-      final paso = dificil.pasos[i];
-      await tocar(tester, switch (paso.tipo) {
-        'parada' => 'carga-${paso.respuestas.single}',
-        'aparato' => 'aparato-${paso.respuesta}',
-        _ => 'opcion-${paso.respuesta}',
-      });
+      await resolver(tester, dificil.pasos[i]);
       i++;
     }
+    final rinon = dificil.pasos[i];
     expect(
       find.byKey(const Key('carga-co2')),
       findsNothing,
-      reason: 'Solo se puede dejar lo que lleva la sangre',
+      reason: 'El CO₂ ya salió en los pulmones',
     );
-    await arrastrar(
-      tester,
-      find.byKey(const Key('carga-desechos')),
-      find.byKey(const ValueKey('organo-rinon')),
-    );
+    final nutrientes = find.byKey(const Key('carga-nutrientes'));
+    final antes = tester.getCenter(nutrientes);
+    await tocar(tester, 'carga-nutrientes');
+    expect(dice(rinon.frases['nutrientes']!), findsOneWidget);
+    expect(tester.getCenter(nutrientes), antes, reason: 'Un fallo no la mueve');
+
+    await deslizar(tester, 'carga-desechos', -120);
     expect(dice(dificil.pasos[i + 1].pregunta), findsOneWidget);
     await tocar(tester, 'aparato-excretor');
 
     final musculo = dificil.pasos[i + 2];
-    expect(musculo.respuestas, hasLength(2));
-    await tocar(tester, 'carga-${musculo.respuestas.first}');
-    expect(dice(musculo.parcial), findsOneWidget);
-    expect(
-      find.byKey(Key('carga-${musculo.respuestas.first}')),
-      findsNothing,
-      reason: 'Lo ya recogido sale de la bandeja',
-    );
-    await tocar(tester, 'carga-${musculo.respuestas.last}');
+    expect(musculo.lugar, 'musculo');
+    expect(musculo.cruces, 4);
+    final orden = [...musculo.salen, ...musculo.entran];
+    for (final s in orden.take(3)) {
+      await tocar(tester, 'carga-$s');
+      expect(dice(musculo.parcial), findsOneWidget);
+    }
+    await tocar(tester, 'carga-${orden.last}');
     expect(dice(dificil.pasos[i + 3].pregunta), findsOneWidget);
   });
 }

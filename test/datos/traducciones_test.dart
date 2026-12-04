@@ -69,12 +69,11 @@ void main() {
       'lado',
       'respuestasColor',
       'actividad',
-      'accion',
       'lugar',
-      'respuestas',
-      'suelta',
-      'devuelve',
       'cargaInicial',
+      'entran',
+      'salen',
+      'organo',
     };
 
     final sinTraduccion = <String>{};

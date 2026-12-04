@@ -458,7 +458,7 @@ Future<void> jugarNivel(
           _ => 'opcion',
         };
         if (paso.tipo == 'parada') {
-          for (final sustancia in paso.respuestas) {
+          for (final sustancia in [...paso.salen, ...paso.entran]) {
             await tocarClave(tester, 'carga-$sustancia');
           }
         } else {

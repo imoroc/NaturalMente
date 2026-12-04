@@ -566,6 +566,14 @@ Future<void> jugarNivel(
         (n) => n.id == nivelId,
       );
       for (final ronda in nivel.rondas) {
+        if (nivel.conClave) {
+          // En la clave se elige la frase buena de cada pareja; al llegar al
+          // grupo se pasa sola al animal siguiente.
+          for (final (_, lado) in nivel.camino(ronda.grupo)!) {
+            await tocarClave(tester, 'rama-$lado');
+          }
+          continue;
+        }
         await tocarClave(tester, 'adivina-${ronda.respuesta}');
         if (ronda != nivel.rondas.last) await tocarClave(tester, 'continuar-paso');
       }

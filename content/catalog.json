@@ -12556,105 +12556,222 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Cinco animales y seis opciones: vertebrados e invertebrados.",
-            "intro": "Las primeras pistas dicen a qué grupo pertenezco. ¡Piensa como un científico!",
+            "resumen": "Seis animales y una clave dicotómica: vertebrados e invertebrados, paso a paso.",
+            "intro": "Una clave dicotómica clasifica con parejas de frases. En cada pareja, elige la frase que describe al animal y sigue hasta su grupo.",
             "curiosidad": "Casi todos los animales que existen son invertebrados: los insectos, por sí solos, son muchísimos más que todos los vertebrados.",
-            "despedida": "¡Sabes clasificar los animales como un biólogo!",
+            "despedida": "¡Ya sabes usar una clave dicotómica como los biólogos!",
             "rondas": [
               {
                 "id": "murcielago",
                 "respuesta": "murcielago",
-                "pistas": [
-                  "Soy un vertebrado.",
-                  "Vuelo, pero no soy un ave.",
-                  "Mis crías nacen del vientre de su madre y toman leche.",
-                  "Me oriento con ecos en la oscuridad."
-                ],
-                "candidatos": [
-                  "murcielago",
-                  "buho",
-                  "mariposa",
-                  "aguila",
-                  "abeja",
-                  "ardilla"
-                ],
-                "frase": "¡Sí, soy el murciélago! Soy el único mamífero que vuela."
-              },
-              {
-                "id": "arana",
-                "respuesta": "arana",
-                "pistas": [
-                  "Soy un invertebrado.",
-                  "Tengo el cuerpo con partes y patas articuladas.",
-                  "Tengo ocho patas, no seis.",
-                  "Tejo una red para cazar."
-                ],
-                "candidatos": [
-                  "arana",
-                  "abeja",
-                  "mariposa",
-                  "caracol",
-                  "lombriz",
-                  "cangrejo"
-                ],
-                "frase": "¡Sí, soy la araña! Soy un artrópodo, pero no un insecto: tengo ocho patas."
-              },
-              {
-                "id": "caracol",
-                "respuesta": "caracol",
-                "pistas": [
-                  "Soy un invertebrado de cuerpo blando.",
-                  "Soy un molusco.",
-                  "Llevo mi casa a cuestas.",
-                  "Dejo un rastro brillante al moverme."
-                ],
-                "candidatos": [
-                  "caracol",
-                  "lombriz",
-                  "arana",
-                  "salamandra",
-                  "rana",
-                  "abeja"
-                ],
-                "frase": "¡Sí, soy el caracol! Soy un molusco con concha."
+                "grupo": "mamifero",
+                "frase": "¡Soy un mamífero! Tengo pelo y mis crías toman leche. Soy el único mamífero que vuela de verdad.",
+                "avisos": {
+                  "1": "El murciélago tiene un esqueleto de huesos con columna vertebral, como el tuyo.",
+                  "2": "Mira bien su cuerpo: el murciélago está cubierto de pelo suave. Sus alas son de piel, no de plumas."
+                }
               },
               {
                 "id": "salamandra",
                 "respuesta": "salamandra",
-                "pistas": [
-                  "Soy un vertebrado de piel húmeda y sin escamas.",
-                  "Soy un anfibio.",
-                  "Vivo en lugares húmedos del bosque.",
-                  "Tengo manchas amarillas y negras."
-                ],
-                "candidatos": [
-                  "salamandra",
-                  "lagartija",
-                  "rana",
-                  "trucha",
-                  "caracol",
-                  "lombriz"
-                ],
-                "frase": "¡Sí, soy la salamandra! Soy un anfibio, como la rana, pero con cola."
+                "grupo": "anfibio",
+                "frase": "¡Soy un anfibio, como la rana! Mi piel desnuda tiene que estar siempre húmeda.",
+                "avisos": {
+                  "1": "La salamandra tiene un esqueleto de huesos con columna vertebral.",
+                  "2": "Fíjate en su piel: la salamandra no tiene ni un pelo.",
+                  "3": "La salamandra no tiene ni una pluma.",
+                  "4": "La salamandra adulta vive en la tierra húmeda y respira con pulmones. Solo de larva tiene branquias.",
+                  "5": "Aunque se parece a una lagartija, la salamandra no tiene escamas: su piel es lisa y húmeda."
+                }
+              },
+              {
+                "id": "arana",
+                "respuesta": "arana",
+                "grupo": "aracnido",
+                "frase": "¡Soy un arácnido! Soy un artrópodo como los insectos, pero tengo ocho patas y ninguna antena.",
+                "avisos": {
+                  "1": "La araña no tiene huesos por dentro: la sostiene una cubierta dura por fuera.",
+                  "6": "Mira sus patas: tienen articulaciones, como pequeñas bisagras.",
+                  "7": "Cuenta sus patas: la araña tiene más de seis.",
+                  "8": "Mírala otra vez: la araña no tiene antenas ni caparazón, y sus patas son ocho."
+                }
+              },
+              {
+                "id": "caracol",
+                "respuesta": "caracol",
+                "grupo": "molusco",
+                "frase": "¡Soy un molusco! Tengo el cuerpo blando y llevo mi concha a cuestas.",
+                "avisos": {
+                  "1": "El caracol no tiene huesos por dentro: su cuerpo es blando.",
+                  "6": "El caracol no tiene patas: se arrastra sobre un pie blando y musculoso.",
+                  "9": "El caracol no está hecho de anillos: es blando y lleva su concha."
+                }
               },
               {
                 "id": "abeja",
                 "respuesta": "abeja",
-                "pistas": [
-                  "Soy un invertebrado.",
-                  "Soy un insecto: tengo seis patas.",
-                  "Vivo con miles de compañeras.",
-                  "Llevo el polen de flor en flor y hago miel."
-                ],
-                "candidatos": [
-                  "abeja",
-                  "mariposa",
-                  "arana",
-                  "caracol",
-                  "murcielago",
-                  "lombriz"
-                ],
-                "frase": "¡Sí, soy la abeja! Soy un insecto y ayudo a polinizar las flores."
+                "grupo": "insecto",
+                "frase": "¡Soy un insecto! Tengo seis patas, dos antenas y el cuerpo en tres partes.",
+                "avisos": {
+                  "1": "La abeja no tiene huesos por dentro: la protege una cubierta dura por fuera.",
+                  "6": "Mira sus patas: la abeja tiene patas articuladas y el cuerpo en tres partes.",
+                  "7": "Cuenta las patas de la abeja: son justo seis."
+                }
+              },
+              {
+                "id": "cangrejo",
+                "respuesta": "cangrejo",
+                "grupo": "crustaceo",
+                "frase": "¡Soy un crustáceo! Tengo caparazón, antenas y diez patas, y vivo en el agua del río.",
+                "avisos": {
+                  "1": "El cangrejo de río no tiene huesos por dentro: lo protege un caparazón duro.",
+                  "6": "Mira sus patas: el cangrejo tiene patas articuladas, con pinzas delante.",
+                  "7": "Cuenta sus patas: el cangrejo tiene más de seis.",
+                  "8": "El cangrejo de río tiene antenas, caparazón y diez patas, contando las pinzas."
+                }
+              }
+            ],
+            "clave": [
+              {
+                "id": "1",
+                "a": {
+                  "texto": "Tiene columna vertebral: es un vertebrado",
+                  "siguiente": "2"
+                },
+                "b": {
+                  "texto": "No tiene columna vertebral: es un invertebrado",
+                  "siguiente": "6"
+                }
+              },
+              {
+                "id": "2",
+                "a": {
+                  "texto": "Tiene el cuerpo cubierto de pelo",
+                  "grupo": "mamifero"
+                },
+                "b": {
+                  "texto": "No tiene ni un pelo en el cuerpo",
+                  "siguiente": "3"
+                }
+              },
+              {
+                "id": "3",
+                "a": {
+                  "texto": "Tiene plumas",
+                  "grupo": "ave"
+                },
+                "b": {
+                  "texto": "No tiene plumas",
+                  "siguiente": "4"
+                }
+              },
+              {
+                "id": "4",
+                "a": {
+                  "texto": "Respira con branquias toda su vida y tiene aletas",
+                  "grupo": "pez"
+                },
+                "b": {
+                  "texto": "De adulto respira con pulmones",
+                  "siguiente": "5"
+                }
+              },
+              {
+                "id": "5",
+                "a": {
+                  "texto": "Tiene la piel seca, cubierta de escamas",
+                  "grupo": "reptil"
+                },
+                "b": {
+                  "texto": "Tiene la piel desnuda y húmeda",
+                  "grupo": "anfibio"
+                }
+              },
+              {
+                "id": "6",
+                "a": {
+                  "texto": "Tiene patas articuladas y el cuerpo por partes",
+                  "siguiente": "7"
+                },
+                "b": {
+                  "texto": "Tiene el cuerpo blando, sin patas articuladas",
+                  "siguiente": "9"
+                }
+              },
+              {
+                "id": "7",
+                "a": {
+                  "texto": "Tiene seis patas",
+                  "grupo": "insecto"
+                },
+                "b": {
+                  "texto": "Tiene más de seis patas",
+                  "siguiente": "8"
+                }
+              },
+              {
+                "id": "8",
+                "a": {
+                  "texto": "Tiene ocho patas y no tiene antenas",
+                  "grupo": "aracnido"
+                },
+                "b": {
+                  "texto": "Tiene diez patas, antenas y caparazón",
+                  "grupo": "crustaceo"
+                }
+              },
+              {
+                "id": "9",
+                "a": {
+                  "texto": "Se arrastra sobre un pie y muchas veces lleva concha",
+                  "grupo": "molusco"
+                },
+                "b": {
+                  "texto": "Tiene el cuerpo largo, hecho de anillos",
+                  "grupo": "anelido"
+                }
+              }
+            ],
+            "grupos": [
+              {
+                "id": "mamifero",
+                "nombre": "Mamífero"
+              },
+              {
+                "id": "ave",
+                "nombre": "Ave"
+              },
+              {
+                "id": "pez",
+                "nombre": "Pez"
+              },
+              {
+                "id": "reptil",
+                "nombre": "Reptil"
+              },
+              {
+                "id": "anfibio",
+                "nombre": "Anfibio"
+              },
+              {
+                "id": "insecto",
+                "nombre": "Insecto"
+              },
+              {
+                "id": "aracnido",
+                "nombre": "Arácnido"
+              },
+              {
+                "id": "crustaceo",
+                "nombre": "Crustáceo"
+              },
+              {
+                "id": "molusco",
+                "nombre": "Molusco"
+              },
+              {
+                "id": "anelido",
+                "nombre": "Anélido"
               }
             ]
           }

@@ -78,6 +78,8 @@ void main() {
       'hacia',
       'estimulo',
       'prueba',
+      'siguiente',
+      'grupo',
     };
 
     final sinTraduccion = <String>{};

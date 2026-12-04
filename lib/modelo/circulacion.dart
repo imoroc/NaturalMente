@@ -3,7 +3,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 // Datos de «El viaje de la sangre»: se sigue a la sangre por el cuerpo.
 //
 // - Fácil: encontrar el corazón con el fonendo y predecir cómo late cuando
-//   Natu duerme, anda o corre.
+//   se duerme, se anda o se corre.
 // - Medio: llevar un glóbulo rojo por el circuito (corazón, pulmones,
 //   corazón, músculo), cargar y descargar el oxígeno y respirar con el
 //   diafragma.
@@ -17,8 +17,8 @@ const zonasFonendo = ['cabeza', 'pecho', 'barriga', 'piernas'];
 /// Cómo puede latir el corazón, de más despacio a más deprisa.
 const latidosCorazon = ['lento', 'normal', 'rapido'];
 
-/// Lo que hace Natu mientras se escucha su corazón.
-const actividadesNatu = {
+/// Lo que se está haciendo mientras se escucha el corazón.
+const actividadesCorazon = {
   'dormir': 'lento',
   'andar': 'normal',
   'correr': 'rapido',
@@ -45,16 +45,16 @@ const tiposPasoSangre = {
 
 /// Un paso del viaje.
 ///
-/// - `buscar`: tocar en el cuerpo de Natu dónde se oye el corazón
+/// - `buscar`: tocar en el cuerpo dónde se oye el corazón
 ///   ([respuesta] es una de [zonasFonendo]).
-/// - `ritmo`: Natu hace [actividad] y se elige cómo late su corazón.
+/// - `ritmo`: se hace [actividad] y se elige cómo late el corazón.
 /// - `ruta`: el glóbulo rojo está en [desde] y se elige adónde va
 ///   ([opciones] son los destinos).
 /// - `parada`: en [lugar], la sangre y el órgano están separados por una
 ///   pared fina. Al llegar, en el órgano hay [organo] y en la sangre, lo
 ///   que lleva. Hay que pasar a la sangre lo que [entran] y sacar de ella lo
 ///   que [salen]; lo demás se queda donde está.
-/// - `diafragma`: Natu va a [fase] y se mueve el diafragma.
+/// - `diafragma`: se va a [fase] y se mueve el diafragma.
 /// - `aparato`: a qué aparato pertenece [lugar].
 /// - `pregunta`: una pregunta para razonar.
 class PasoSangre {
@@ -299,7 +299,7 @@ class Circulacion {
         switch (p.tipo) {
           case 'ritmo':
             exigir(
-              actividadesNatu[p.actividad] == p.respuesta,
+              actividadesCorazon[p.actividad] == p.respuesta,
               'el latido de $donde no cuadra con la actividad',
             );
           case 'ruta':

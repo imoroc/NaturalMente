@@ -48,17 +48,9 @@ const _nombresLatido = {
 };
 
 const _escenasActividad = {
-  'dormir': (Icons.bedtime_rounded, 'Natu está durmiendo', Color(0xFF6366F1)),
-  'andar': (
-    Icons.directions_walk_rounded,
-    'Natu está andando',
-    Color(0xFF0D9488),
-  ),
-  'correr': (
-    Icons.directions_run_rounded,
-    'Natu está corriendo',
-    Color(0xFFEA580C),
-  ),
+  'dormir': (Icons.bedtime_rounded, 'Durmiendo', Color(0xFF6366F1)),
+  'andar': (Icons.directions_walk_rounded, 'Andando', Color(0xFF0D9488)),
+  'correr': (Icons.directions_run_rounded, 'Corriendo', Color(0xFFEA580C)),
 };
 
 const _nombresZona = {
@@ -1155,7 +1147,7 @@ class _CirculacionPageState extends State<CirculacionPage>
     );
   }
 
-  // Medio: respira con Natu.
+  // Medio: respirar moviendo el diafragma.
 
   Widget _diafragma(PartidaSangre p, double ancho) {
     final paso = p.paso;
@@ -1174,7 +1166,7 @@ class _CirculacionPageState extends State<CirculacionPage>
       children: [
         Center(
           child: GestureDetector(
-            key: const ValueKey('pecho-natu'),
+            key: const ValueKey('pecho-diafragma'),
             // El diafragma sigue al dedo; al soltarlo, se evalúa hacia dónde.
             onVerticalDragUpdate: p.hecho || _animando
                 ? null

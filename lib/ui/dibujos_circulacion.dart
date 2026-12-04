@@ -1,0 +1,666 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:material_ui/material_ui.dart';
+
+// Dibujos de «El viaje de la sangre». Son provisionales, hechos con código
+// (ver docs/ilustraciones-pendientes.md). Casi todos se dibujan en unidades
+// de s = ancho / 100.
+
+const rojoVivo = Color(0xFFE11D48);
+const rojoOscuro = Color(0xFF7F1D3A);
+const _arteria = Color(0xFFDC2626);
+const _vena = Color(0xFF2563EB);
+const _pulmon = Color(0xFFF9A8D4);
+const _pulmonBorde = Color(0xFFDB2777);
+const _musculo = Color(0xFFE76F6F);
+const _piel = Color(0xFFF2C29B);
+
+Paint _relleno(Color color) => Paint()..color = color;
+
+Paint _trazo(Color color, double ancho) => Paint()
+  ..color = color
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = ancho
+  ..strokeCap = StrokeCap.round
+  ..strokeJoin = StrokeJoin.round;
+
+/// El color de la sangre según lleve oxígeno o no (de 0, sin, a 1, con).
+Color colorSangre(double oxigeno) =>
+    Color.lerp(rojoOscuro, rojoVivo, oxigeno.clamp(0, 1))!;
+
+/// Cuántos latidos caben en la tira de cada ritmo.
+const golpesLatido = {'lento': 2, 'normal': 4, 'rapido': 7};
+
+/// Un corazón con forma de corazón, centrado en [c] y de ancho [a].
+Path caminoCorazon(Offset c, double a) {
+  final m = a / 2;
+  return Path()
+    ..moveTo(c.dx, c.dy + m * .95)
+    ..cubicTo(
+      c.dx - m * 1.4,
+      c.dy + m * .1,
+      c.dx - m * .9,
+      c.dy - m * 1.05,
+      c.dx,
+      c.dy - m * .45,
+    )
+    ..cubicTo(
+      c.dx + m * .9,
+      c.dy - m * 1.05,
+      c.dx + m * 1.4,
+      c.dy + m * .1,
+      c.dx,
+      c.dy + m * .95,
+    )
+    ..close();
+}
+
+/// Lo que crece un corazón en cada latido, con [fase] de 0 a 1 y [golpes]
+/// latidos en ese tiempo.
+double escalaLatido(double fase, int golpes) {
+  if (fase <= 0 || fase >= 1) return 1;
+  final v = math.sin(fase * golpes * math.pi * 2);
+  return 1 + .14 * math.max(0, v);
+}
+
+void _corazon(Canvas canvas, Offset c, double a, {double escala = 1}) {
+  canvas.save();
+  canvas.translate(c.dx, c.dy);
+  canvas.scale(escala);
+  final camino = caminoCorazon(Offset.zero, a);
+  canvas.drawPath(camino, _relleno(const Color(0xFFE11D48)));
+  canvas.drawPath(camino, _trazo(const Color(0xFF9F1239), a * .06));
+  // Brillo y arterias que salen por arriba.
+  canvas.drawOval(
+    Rect.fromCenter(
+      center: Offset(-a * .2, -a * .12),
+      width: a * .18,
+      height: a * .1,
+    ),
+    _relleno(Colors.white.withValues(alpha: .45)),
+  );
+  canvas.restore();
+}
+
+/// Un glóbulo rojo visto de frente: un disco con el centro hundido.
+void globuloRojo(Canvas canvas, Offset c, double r, Color color) {
+  canvas.drawCircle(c + Offset(0, r * .15), r, _relleno(Colors.black26));
+  canvas.drawCircle(c, r, _relleno(color));
+  canvas.drawCircle(
+    c,
+    r * .52,
+    _relleno(Color.lerp(color, Colors.black, .22)!),
+  );
+  canvas.drawCircle(
+    c + Offset(-r * .4, -r * .45),
+    r * .16,
+    _relleno(Colors.white.withValues(alpha: .5)),
+  );
+}
+
+// --- Fácil ---
+
+/// Encima del niño de la linterna (300 × 400 puntos): el fonendo donde se
+/// ha tocado y, cuando se encuentra, el corazón latiendo en el pecho.
+class PintorFonendo extends CustomPainter {
+  const PintorFonendo({this.zona, this.corazon = false, this.fase = 0});
+
+  /// Dónde está el fonendo (una de `zonasFonendo`), o null.
+  final String? zona;
+  final bool corazon;
+
+  /// De 0 a 1 mientras el corazón late tras encontrarlo.
+  final double fase;
+
+  /// El centro de cada zona, en los puntos del dibujo del niño.
+  static const centros = {
+    'cabeza': Offset(150, 70),
+    'pecho': Offset(150, 166),
+    'barriga': Offset(150, 222),
+    'piernas': Offset(150, 320),
+  };
+
+  /// La caja que se puede tocar para cada zona, en los mismos puntos.
+  static const cajas = {
+    'cabeza': Rect.fromLTRB(100, 24, 200, 112),
+    'pecho': Rect.fromLTRB(100, 120, 200, 200),
+    'barriga': Rect.fromLTRB(100, 200, 200, 250),
+    'piernas': Rect.fromLTRB(100, 250, 200, 384),
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 300, size.height / 400);
+    if (corazon) {
+      final escala = escalaLatido(fase, 3);
+      canvas.drawCircle(
+        const Offset(158, 180),
+        30 * escala,
+        _relleno(const Color(0xFFFECDD3).withValues(alpha: .7)),
+      );
+      _corazon(canvas, const Offset(158, 182), 34, escala: escala);
+    }
+    final z = zona;
+    if (z != null) {
+      final punto =
+          centros[z]! + (z == 'pecho' ? const Offset(8, 14) : Offset.zero);
+      // El tubo del fonendo, que sube hasta las orejas de Natu (fuera).
+      final tubo = Path()
+        ..moveTo(punto.dx, punto.dy)
+        ..cubicTo(
+          punto.dx + 60,
+          punto.dy - 10,
+          270,
+          punto.dy - 60,
+          280,
+          math.max(20, punto.dy - 120),
+        );
+      canvas.drawPath(tubo, _trazo(const Color(0xFF334155), 5));
+      canvas.drawCircle(punto, 15, _relleno(const Color(0xFF94A3B8)));
+      canvas.drawCircle(punto, 10, _relleno(const Color(0xFFE2E8F0)));
+      canvas.drawCircle(punto, 15, _trazo(const Color(0xFF334155), 3));
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorFonendo old) =>
+      old.zona != zona || old.corazon != corazon || old.fase != fase;
+}
+
+/// Un corazón que late y, debajo, la tira de sus latidos.
+class PintorLatido extends CustomPainter {
+  const PintorLatido({required this.golpes, this.fase = 0, this.color});
+
+  final int golpes;
+
+  /// De 0 a 1 mientras late (0 o 1: quieto).
+  final double fase;
+
+  /// El color de la tira; por defecto, rojo.
+  final Color? color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final alto = size.height / s;
+    _corazon(
+      canvas,
+      Offset(50 * s, alto * .32 * s),
+      34 * s,
+      escala: escalaLatido(fase, golpes),
+    );
+    // La tira: una línea con un pico por latido.
+    final base = alto * .8 * s;
+    final linea = Path()..moveTo(6 * s, base);
+    final paso = 88 * s / golpes;
+    for (var i = 0; i < golpes; i++) {
+      final x = 6 * s + paso * i + paso * .35;
+      linea
+        ..lineTo(x, base)
+        ..lineTo(x + 2 * s, base - 4 * s)
+        ..lineTo(x + 4 * s, base + 3 * s)
+        ..lineTo(x + 6 * s, base - 14 * s)
+        ..lineTo(x + 8 * s, base + 5 * s)
+        ..lineTo(x + 10 * s, base);
+    }
+    linea.lineTo(94 * s, base);
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        2 * s,
+        base - 18 * s,
+        98 * s,
+        base + 9 * s,
+        Radius.circular(4 * s),
+      ),
+      _relleno(const Color(0xFF0F172A)),
+    );
+    canvas.drawPath(linea, _trazo(color ?? const Color(0xFF4ADE80), 1.6 * s));
+    if (fase > 0 && fase < 1) {
+      final x = 6 * s + 88 * s * fase;
+      canvas.drawCircle(
+        Offset(x, base),
+        2.2 * s,
+        _relleno(const Color(0xFFBBF7D0)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorLatido old) =>
+      old.golpes != golpes || old.fase != fase || old.color != color;
+}
+
+// --- Medio: el circuito ---
+
+/// Dónde está cada sitio del circuito, en un cuadro de 100 × 110.
+const _sitiosCircuito = {
+  'pulmones': Offset(50, 17),
+  'corazon': Offset(50, 50),
+  'musculo': Offset(50, 92),
+};
+
+/// Las cuatro tuberías del circuito: dos al salir del corazón y dos de
+/// vuelta. Se dibujan con su color: rojo con oxígeno, azul sin él.
+Path tuboCircuito(String desde, String hasta, double s) {
+  Offset p(double x, double y) => Offset(x * s, y * s);
+  final a = _sitiosCircuito[desde]!;
+  final b = _sitiosCircuito[hasta]!;
+  // Por la izquierda las que salen del corazón y por la derecha las que
+  // vuelven a él.
+  final lado = desde == 'corazon' ? -1.0 : 1.0;
+  final x = 50 + lado * 34;
+  return Path()
+    ..moveTo(a.dx * s, a.dy * s)
+    ..cubicTo(
+      p(x, a.dy).dx,
+      p(x, a.dy).dy,
+      p(x, b.dy).dx,
+      p(x, b.dy).dy,
+      b.dx * s,
+      b.dy * s,
+    );
+}
+
+/// Si una tubería lleva sangre con oxígeno.
+bool tuboConOxigeno(String desde, String hasta) =>
+    (desde == 'pulmones' && hasta == 'corazon') ||
+    (desde == 'corazon' && hasta == 'musculo');
+
+const tubosCircuito = [
+  ('corazon', 'pulmones'),
+  ('pulmones', 'corazon'),
+  ('corazon', 'musculo'),
+  ('musculo', 'corazon'),
+];
+
+/// El mapa del circuito con el glóbulo rojo.
+class PintorCircuito extends CustomPainter {
+  const PintorCircuito({
+    required this.lugar,
+    required this.oxigeno,
+    this.destino,
+    this.t = 0,
+  });
+
+  /// Dónde está el glóbulo rojo.
+  final String lugar;
+
+  /// Adónde viaja (mientras [t] va de 0 a 1).
+  final String? destino;
+  final double t;
+
+  /// De 0 (oscuro) a 1 (rojo vivo).
+  final double oxigeno;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    // La silueta del cuerpo, muy suave.
+    final cuerpo = Paint()..color = const Color(0xFFFDE7D6);
+    canvas.drawRRect(
+      RRect.fromLTRBR(18 * s, 4 * s, 82 * s, 106 * s, Radius.circular(24 * s)),
+      cuerpo,
+    );
+    for (final (desde, hasta) in tubosCircuito) {
+      final tubo = tuboCircuito(desde, hasta, s);
+      final color = tuboConOxigeno(desde, hasta) ? _arteria : _vena;
+      canvas.drawPath(tubo, _trazo(color.withValues(alpha: .25), 9 * s));
+      canvas.drawPath(tubo, _trazo(color, 4 * s));
+      // Una flecha a mitad de camino que dice hacia dónde va la sangre.
+      final m = tubo.computeMetrics().first;
+      final mitad = m.getTangentForOffset(m.length * .5)!;
+      final dir = mitad.vector;
+      final perp = Offset(-dir.dy, dir.dx);
+      final punta = mitad.position + dir * 3 * s;
+      canvas.drawPath(
+        Path()
+          ..moveTo(punta.dx, punta.dy)
+          ..lineTo(
+            (mitad.position - dir * 2 * s + perp * 3 * s).dx,
+            (mitad.position - dir * 2 * s + perp * 3 * s).dy,
+          )
+          ..lineTo(
+            (mitad.position - dir * 2 * s - perp * 3 * s).dx,
+            (mitad.position - dir * 2 * s - perp * 3 * s).dy,
+          )
+          ..close(),
+        _relleno(Colors.white),
+      );
+    }
+    _pulmones(canvas, _sitiosCircuito['pulmones']! * s, 30 * s);
+    _musculoPierna(canvas, _sitiosCircuito['musculo']! * s, 26 * s);
+    _corazon(canvas, _sitiosCircuito['corazon']! * s, 20 * s);
+
+    var donde = _sitiosCircuito[lugar]! * s;
+    final d = destino;
+    if (d != null && t > 0) {
+      final m = tuboCircuito(lugar, d, s).computeMetrics().first;
+      donde = m.getTangentForOffset(m.length * t.clamp(0, 1))!.position;
+    }
+    globuloRojo(
+      canvas,
+      donde + Offset(9 * s, -6 * s) * (d == null ? 1 : 0),
+      6 * s,
+      colorSangre(oxigeno),
+    );
+  }
+
+  @override
+  bool shouldRepaint(PintorCircuito old) =>
+      old.lugar != lugar ||
+      old.destino != destino ||
+      old.t != t ||
+      old.oxigeno != oxigeno;
+}
+
+void _pulmones(Canvas canvas, Offset c, double a, {double llenado = 1}) {
+  final ancho = a * (.38 + .06 * llenado);
+  final alto = a * (.62 + .1 * llenado);
+  for (final lado in [-1.0, 1.0]) {
+    final centro = c + Offset(lado * a * .25, a * .08);
+    final pulmon = Path()
+      ..addRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromCenter(center: centro, width: ancho, height: alto),
+          topLeft: Radius.circular(ancho * (lado < 0 ? .9 : .4)),
+          topRight: Radius.circular(ancho * (lado < 0 ? .4 : .9)),
+          bottomLeft: Radius.circular(ancho * .3),
+          bottomRight: Radius.circular(ancho * .3),
+        ),
+      );
+    canvas.drawPath(pulmon, _relleno(_pulmon));
+    canvas.drawPath(pulmon, _trazo(_pulmonBorde, a * .03));
+  }
+  // Tráquea y bronquios.
+  final via = _trazo(const Color(0xFF94A3B8), a * .06);
+  canvas.drawLine(c + Offset(0, -a * .45), c + Offset(0, -a * .1), via);
+  canvas.drawLine(c + Offset(0, -a * .1), c + Offset(-a * .2, a * .05), via);
+  canvas.drawLine(c + Offset(0, -a * .1), c + Offset(a * .2, a * .05), via);
+}
+
+void _musculoPierna(Canvas canvas, Offset c, double a) {
+  final rect = Rect.fromCenter(center: c, width: a * .55, height: a * .8);
+  final fibra = RRect.fromRectAndRadius(rect, Radius.circular(a * .27));
+  canvas.drawRRect(fibra, _relleno(_musculo));
+  final linea = _trazo(const Color(0xFFB91C1C).withValues(alpha: .5), a * .03);
+  for (var i = -2; i <= 2; i++) {
+    final x = c.dx + i * a * .08;
+    canvas.drawLine(
+      Offset(x, rect.top + a * .12),
+      Offset(x, rect.bottom - a * .12),
+      linea,
+    );
+  }
+  canvas.drawRRect(fibra, _trazo(const Color(0xFFB91C1C), a * .03));
+}
+
+// --- Paradas ---
+
+/// El órgano de una parada, grande, con un vaso sanguíneo que pasa por
+/// él. [t] va de 0 a 1 mientras se hace el intercambio; en el riñón, la
+/// orina baja a la vejiga.
+class PintorParada extends CustomPainter {
+  const PintorParada({required this.lugar, this.t = 0, this.vejiga = 0});
+
+  final String lugar;
+  final double t;
+
+  /// Lo llena que está la vejiga, de 0 a 1.
+  final double vejiga;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Cabe entero aunque el recuadro sea más bajo que ancho.
+    final s = math.min(size.width, size.height * 1.1) / 100;
+    final c = size.center(Offset.zero);
+    switch (lugar) {
+      case 'pulmones':
+        _pulmones(canvas, c, 80 * s, llenado: .6 + .4 * t);
+        // Alvéolos: racimos de burbujas al final de los bronquios.
+        for (final p in const [
+          Offset(-20, 10),
+          Offset(-26, 22),
+          Offset(18, 10),
+          Offset(24, 22),
+        ]) {
+          for (final q in const [Offset(0, 0), Offset(4, 3), Offset(-3, 4)]) {
+            canvas.drawCircle(
+              c + (p + q) * s,
+              2.6 * s,
+              _relleno(const Color(0xFFFBCFE8)),
+            );
+            canvas.drawCircle(
+              c + (p + q) * s,
+              2.6 * s,
+              _trazo(_pulmonBorde, .5 * s),
+            );
+          }
+        }
+      case 'musculo':
+        _musculoPierna(canvas, c, 80 * s);
+      case 'intestino':
+        _intestino(canvas, c, 80 * s);
+      case 'rinon':
+        _rinon(canvas, c, 80 * s, vejiga);
+      case 'corazon':
+        _corazon(canvas, c, 60 * s);
+    }
+  }
+
+  void _intestino(Canvas canvas, Offset c, double a) {
+    final tubo = Path()..moveTo(c.dx - a * .4, c.dy - a * .3);
+    for (var i = 0; i < 4; i++) {
+      final y = c.dy - a * .3 + i * a * .2;
+      tubo.cubicTo(
+        c.dx + (i.isEven ? a * .55 : -a * .55),
+        y,
+        c.dx + (i.isEven ? a * .55 : -a * .55),
+        y + a * .2,
+        c.dx + (i.isEven ? a * .1 : -a * .1),
+        y + a * .2,
+      );
+    }
+    canvas.drawPath(tubo, _trazo(const Color(0xFFF472B6), a * .14));
+    canvas.drawPath(tubo, _trazo(const Color(0xFFFBCFE8), a * .07));
+    // Vellosidades en la pared, como pelillos.
+    final metrica = tubo.computeMetrics().first;
+    final pelo = _trazo(const Color(0xFFDB2777), a * .012);
+    for (var d = 0.0; d < metrica.length; d += a * .05) {
+      final tg = metrica.getTangentForOffset(d)!;
+      final n = Offset(-tg.vector.dy, tg.vector.dx);
+      canvas.drawLine(
+        tg.position + n * a * .07,
+        tg.position + n * a * .1,
+        pelo,
+      );
+    }
+  }
+
+  void _rinon(Canvas canvas, Offset c, double a, double vejiga) {
+    final rinon = Path()
+      ..moveTo(c.dx - a * .05, c.dy - a * .42)
+      ..cubicTo(
+        c.dx - a * .5,
+        c.dy - a * .45,
+        c.dx - a * .5,
+        c.dy + a * .15,
+        c.dx - a * .05,
+        c.dy + a * .1,
+      )
+      ..cubicTo(
+        c.dx + a * .05,
+        c.dy,
+        c.dx - a * .08,
+        c.dy - a * .12,
+        c.dx + a * .02,
+        c.dy - a * .2,
+      )
+      ..cubicTo(
+        c.dx + a * .08,
+        c.dy - a * .28,
+        c.dx + a * .1,
+        c.dy - a * .4,
+        c.dx - a * .05,
+        c.dy - a * .42,
+      )
+      ..close();
+    canvas.drawPath(rinon, _relleno(const Color(0xFFB45309)));
+    canvas.drawPath(rinon, _trazo(const Color(0xFF78350F), a * .025));
+    // Uréter que baja hasta la vejiga.
+    final ureter = Path()
+      ..moveTo(c.dx - a * .02, c.dy - a * .14)
+      ..cubicTo(
+        c.dx + a * .15,
+        c.dy,
+        c.dx + a * .2,
+        c.dy + a * .2,
+        c.dx + a * .22,
+        c.dy + a * .3,
+      );
+    canvas.drawPath(ureter, _trazo(const Color(0xFFFDE68A), a * .04));
+    canvas.drawPath(ureter, _trazo(const Color(0xFFCA8A04), a * .012));
+    final bolsa = Rect.fromCenter(
+      center: c + Offset(a * .25, a * .4),
+      width: a * .3,
+      height: a * .22,
+    );
+    canvas.drawOval(bolsa, _relleno(const Color(0xFFFEF3C7)));
+    canvas.save();
+    canvas.clipPath(Path()..addOval(bolsa));
+    final nivel = bolsa.bottom - bolsa.height * vejiga.clamp(0, 1);
+    canvas.drawRect(
+      Rect.fromLTRB(bolsa.left, nivel, bolsa.right, bolsa.bottom),
+      _relleno(const Color(0xFFFACC15)),
+    );
+    canvas.restore();
+    canvas.drawOval(bolsa, _trazo(const Color(0xFFCA8A04), a * .02));
+    // Gotas de orina bajando por el uréter.
+    if (t > 0 && t < 1) {
+      final m = ureter.computeMetrics().first;
+      for (final desfase in const [0.0, .33, .66]) {
+        final f = (t * 2 + desfase) % 1;
+        final punto = m.getTangentForOffset(m.length * f)!.position;
+        canvas.drawCircle(punto, a * .02, _relleno(const Color(0xFFEAB308)));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorParada old) =>
+      old.lugar != lugar || old.t != t || old.vejiga != vejiga;
+}
+
+/// El vaso sanguíneo de una parada, con el glóbulo rojo que cambia de color.
+class PintorVaso extends CustomPainter {
+  const PintorVaso({required this.oxigeno, this.t = 0});
+
+  /// De 0 a 1.
+  final double oxigeno;
+
+  /// De 0 a 1 mientras el glóbulo rojo pasa por el vaso.
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final alto = size.height / s;
+    final vaso = RRect.fromLTRBR(
+      4 * s,
+      alto * .5 * s - 14 * s,
+      96 * s,
+      alto * .5 * s + 14 * s,
+      Radius.circular(14 * s),
+    );
+    canvas.drawRRect(vaso, _relleno(const Color(0xFFFFE4E6)));
+    canvas.drawRRect(vaso, _trazo(const Color(0xFFFDA4AF), 2 * s));
+    final x = lerpDouble(30, 70, t)! * s;
+    globuloRojo(canvas, Offset(x, alto * .5 * s), 11 * s, colorSangre(oxigeno));
+  }
+
+  @override
+  bool shouldRepaint(PintorVaso old) => old.oxigeno != oxigeno || old.t != t;
+}
+
+// --- Respira con Natu ---
+
+/// El pecho por dentro: tráquea, pulmones y diafragma. Con [llenado] a 1
+/// los pulmones están llenos y el diafragma abajo.
+class PintorDiafragma extends CustomPainter {
+  const PintorDiafragma({required this.llenado, this.aire = 0});
+
+  final double llenado;
+
+  /// Si el aire entra (1), sale (-1) o está quieto (0), para las flechas.
+  final int aire;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final l = llenado.clamp(0.0, 1.0);
+    // El tronco.
+    final tronco = RRect.fromLTRBR(
+      (14 - 4 * l) * s,
+      22 * s,
+      (86 + 4 * l) * s,
+      100 * s,
+      Radius.circular(22 * s),
+    );
+    canvas.drawRRect(tronco, _relleno(_piel.withValues(alpha: .45)));
+    canvas.drawRRect(tronco, _trazo(const Color(0xFFD9A07A), 1.5 * s));
+    // Cabeza y nariz arriba.
+    canvas.drawCircle(Offset(50 * s, 9 * s), 9 * s, _relleno(_piel));
+    canvas.drawCircle(
+      Offset(50 * s, 11 * s),
+      1.6 * s,
+      _relleno(const Color(0xFFD9A07A)),
+    );
+    _pulmones(
+      canvas,
+      Offset(50 * s, (52 + 3 * l) * s),
+      (54 + 12 * l) * s,
+      llenado: l,
+    );
+    // El diafragma: una cúpula bajo los pulmones que baja al coger aire.
+    final y = (78 + 10 * l) * s;
+    final cupula = Path()
+      ..moveTo(16 * s, y + 6 * s)
+      ..quadraticBezierTo(50 * s, y - (14 - 8 * l) * s, 84 * s, y + 6 * s);
+    canvas.drawPath(cupula, _trazo(_musculo, 4.5 * s));
+    canvas.drawPath(cupula, _trazo(const Color(0xFFB91C1C), 1 * s));
+    if (aire != 0) {
+      final flecha = _trazo(
+        aire > 0 ? const Color(0xFF0EA5E9) : const Color(0xFF64748B),
+        2.2 * s,
+      );
+      for (final x in [42.0, 58.0]) {
+        final a = Offset(x * s, (aire > 0 ? 0 : 20) * s);
+        final b = Offset(x * s, (aire > 0 ? 20 : 0) * s);
+        canvas.drawLine(a, b, flecha);
+        final dir = aire > 0 ? 1.0 : -1.0;
+        canvas.drawLine(b, b + Offset(-3 * s, -3 * s * dir), flecha);
+        canvas.drawLine(b, b + Offset(3 * s, -3 * s * dir), flecha);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorDiafragma old) =>
+      old.llenado != llenado || old.aire != aire;
+}
+
+/// Un dibujo pequeño de un sitio del cuerpo, para los botones.
+class IconoLugarSangre extends StatelessWidget {
+  const IconoLugarSangre({required this.lugar, this.tamano = 40, super.key});
+
+  final String lugar;
+  final double tamano;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: tamano,
+    child: CustomPaint(painter: PintorParada(lugar: lugar)),
+  );
+}

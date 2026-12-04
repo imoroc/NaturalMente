@@ -25,6 +25,7 @@ import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
+import 'package:naturalmente/ui/circulacion.dart';
 import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -50,6 +51,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'respiracion' => RespiracionPage(actividad: actividad),
   'cuidados' => CuidadosPage(actividad: actividad),
   'dia' => DiaNatuPage(actividad: actividad),
+  'circulacion' => CirculacionPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -439,6 +441,28 @@ Future<void> jugarNivel(
             await tocarClave(tester, 'germinador-dias');
           default:
             await tocarClave(tester, 'opcion-${reto.respuesta}');
+        }
+      }
+    case 'circulacion':
+      final nivel = actividad.circulacion!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (final paso in nivel.pasos) {
+        expect(find.byType(FinJuego), findsNothing);
+        final prefijo = switch (paso.tipo) {
+          'buscar' => 'zona',
+          'ritmo' => 'latido',
+          'ruta' => 'ruta',
+          'diafragma' => 'diafragma',
+          'aparato' => 'aparato',
+          _ => 'opcion',
+        };
+        if (paso.tipo == 'parada') {
+          for (final sustancia in paso.respuestas) {
+            await tocarClave(tester, 'carga-$sustancia');
+          }
+        } else {
+          await tocarClave(tester, '$prefijo-${paso.respuesta}');
         }
       }
     case 'carrera':

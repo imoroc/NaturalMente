@@ -36,7 +36,7 @@ void main() {
     }, {
       AcabadoCromo.comun: 49,
       AcabadoCromo.especial: 27,
-      AcabadoCromo.epica: 15,
+      AcabadoCromo.epica: 16,
       AcabadoCromo.legendaria: 6,
     });
     final recursos = (await AssetManifest.loadFromAssetBundle(rootBundle))
@@ -179,6 +179,11 @@ void main() {
           actividad.cuidados!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'circulacion') {
+        expect(
+          actividad.circulacion!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else if (actividad.tipo == 'dia') {
         expect(
           actividad.dia!.niveles.map((n) => n.id).toList(),
@@ -252,11 +257,11 @@ void main() {
     }
   });
 
-  test('el álbum tiene 97 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
-    expect(catalogo.fichas.length, 97);
+  test('el álbum tiene 98 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
+    expect(catalogo.fichas.length, 98);
     expect(catalogo.fichasDe('reserva').length, 32);
     expect(catalogo.fichasDe('invernadero').length, 32);
-    expect(catalogo.fichasDe('cuerpo').length, 33);
+    expect(catalogo.fichasDe('cuerpo').length, 34);
 
     SharedPreferences.setMockInitialValues({});
     final progreso = await Progreso.abrir();
@@ -316,8 +321,10 @@ void main() {
     expect(progreso.fichaDesbloqueada('esqueleto'), isTrue);
     expect(progreso.fichaDesbloqueada('intestinos'), isFalse);
 
+    expect(progreso.fichaDesbloqueada('sistema-nervioso'), isFalse);
     await progreso.marcarNivelLugar(piezas, 'dificil');
     expect(progreso.fichaDesbloqueada('intestinos'), isTrue);
+    expect(progreso.fichaDesbloqueada('sistema-nervioso'), isTrue);
 
     await progreso.marcarNivelLugar(vida, 'facil');
     expect(progreso.fichaDesbloqueada('una-vida'), isTrue);
@@ -444,7 +451,7 @@ void main() {
       'cuidados': ['fruta-verdura', 'respirar-hondo', 'moverse-cada-dia'],
       'respiracion': ['trucha-arroyo', 'lombriz-galeria', 'rana-charca'],
       'savia': ['savia-planta', 'fotosintesis-hoja', 'savia-elaborada'],
-      'organos': ['aparato-circulatorio', 'aparato-respiratorio', 'sistema-nervioso'],
+      'organos': ['aparato-circulatorio', 'aparato-respiratorio', 'aparato-excretor'],
     };
     for (final entrada in cromos.entries) {
       final juego = catalogo.actividades.firstWhere((a) => a.id == entrada.key);

@@ -114,6 +114,13 @@ void main() {
       'color',
       'lado',
       'respuestasColor',
+      'actividad',
+      'accion',
+      'lugar',
+      'respuestas',
+      'suelta',
+      'devuelve',
+      'cargaInicial',
     };
     void comprobar(Object? valor, [String campo = '']) {
       if (valor is Map) {

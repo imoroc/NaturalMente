@@ -25,6 +25,7 @@ const _cromosConWebp = <String>{
   'anfibio',
   'aparato-circulatorio',
   'aparato-digestivo',
+  'aparato-excretor',
   'aparato-respiratorio',
   'artropodo',
   'asi-vive-una-planta',

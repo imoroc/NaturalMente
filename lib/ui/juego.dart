@@ -788,7 +788,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
               'cuidados',
               'respiracion',
               'savia',
-              'organos',
             }.contains(actividad.id)) {
           await progreso.desbloquearFicha(reto.id);
         }
@@ -854,7 +853,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           'cuidados',
           'respiracion',
           'savia',
-          'organos',
         }.contains(actividad.id)) {
           await progreso.desbloquearFicha(reto.id);
         }

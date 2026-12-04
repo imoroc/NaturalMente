@@ -68,6 +68,13 @@ void main() {
       'hasta',
       'lado',
       'respuestasColor',
+      'actividad',
+      'accion',
+      'lugar',
+      'respuestas',
+      'suelta',
+      'devuelve',
+      'cargaInicial',
     };
 
     final sinTraduccion = <String>{};
@@ -147,7 +154,7 @@ void main() {
     }
   });
 
-  test('las 97 fichas tienen traducción para todos los campos enciclopédicos visibles', () {
+  test('las 98 fichas tienen traducción para todos los campos enciclopédicos visibles', () {
     final traducciones = jsonDecode(
       File('content/en.json').readAsStringSync(),
     ) as Map<String, dynamic>;

@@ -176,6 +176,22 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_germinacion.dart`. Para cambia
 | `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, una judía y un brote con hojas que acaba de salir. |
 | `ficha-semilla` | Una tarjeta de ficha técnica con hueco para la semilla sobre una regla de 2 cm. |
 
-## 12. Portadas de juegos recientes (4)
+## 12. El viaje de la sangre
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart` (el niño de la escena del fonendo es el de Explora el cuerpo). El cromo `aparato-excretor` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
+
+| id | Qué dibujar |
+| --- | --- |
+| `aparato-excretor` (cromo, `assets/cromos/aparato-excretor.webp`) | Como el cromo del aparato circulatorio: la silueta de un niño de frente y, dentro, los dos riñones con forma de judía, los dos tubitos (uréteres) que bajan y la vejiga con un poco de orina amarilla. |
+| `fonendo` | Un fonendo infantil de colores, con la campana redonda y los dos auriculares. |
+| `latidos` | Un corazón simpático en tres versiones (tranquilo, normal, acelerado con gotitas de sudor) y una pantallita negra con la línea verde del latido. |
+| `natu-actividades` | Natu durmiendo con una luna, andando con la mochila y corriendo. |
+| `circuito-sangre` | Un esquema amable del cuerpo con los pulmones arriba, el corazón en medio y un músculo de la pierna abajo, unidos por dos circuitos de tubos rojos y azules con flechas. |
+| `globulo-rojo` | Un glóbulo rojo con cara, en dos colores: rojo oscuro (sin oxígeno) y rojo vivo (con oxígeno). |
+| `paradas-sangre` | Cuatro órganos grandes con un vaso sanguíneo al lado: pulmones con alvéolos, intestino delgado con vellosidades, riñón con uréter y vejiga (vacía y llena) y músculo con fibras. |
+| `sustancias` | Cuatro iconos: oxígeno (burbujita azul), dióxido de carbono (nube gris), nutrientes (granitos dorados) y desechos (motitas verdes). |
+| `diafragma` | El tronco por dentro de frente: nariz, tráquea, bronquios, pulmones y el diafragma como una cúpula debajo, en dos posiciones (arriba con los pulmones vacíos y abajo con los pulmones llenos). |
+
+## 13. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

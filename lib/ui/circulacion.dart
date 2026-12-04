@@ -789,6 +789,14 @@ class _CirculacionPageState extends State<CirculacionPage>
   Widget _ruta(PartidaSangre p, double ancho) {
     final paso = p.paso;
     final lado = math.min(ancho, 380.0);
+    final s = lado / 100;
+    final quieto = !_animando && !p.hecho;
+    // El glóbulo descansa junto al sitio donde está, sobre el propio mapa.
+    final globulo = math.max(16 * s, 48.0);
+    final junto =
+        (sitiosCircuito[p.lugar]! + const Offset(9, -6)) * s -
+        Offset(globulo / 2, globulo / 2);
+    final destino = 30 * s;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -796,22 +804,44 @@ class _CirculacionPageState extends State<CirculacionPage>
           child: SizedBox(
             width: lado,
             height: lado * 1.1,
-            child: _animado(
-              () => CustomPaint(
-                painter: PintorCircuito(
-                  lugar: _animando ? paso.desde : p.lugar,
-                  destino: _animando ? _eleccion : null,
-                  t: _t,
-                  oxigeno: _oxigeno(p),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: _animado(
+                    () => CustomPaint(
+                      painter: PintorCircuito(
+                        lugar: _animando ? paso.desde : p.lugar,
+                        destino: _animando ? _eleccion : null,
+                        t: _t,
+                        oxigeno: _oxigeno(p),
+                        conGlobulo: !quieto,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                // Cada destino del mapa recibe el glóbulo y se puede tocar.
+                for (final o in paso.opciones)
+                  Positioned(
+                    left: sitiosCircuito[o.id]!.dx * s - destino / 2,
+                    top: sitiosCircuito[o.id]!.dy * s - destino / 2,
+                    width: destino,
+                    height: destino,
+                    child: _destinoMapa(p, o),
+                  ),
+                if (quieto)
+                  Positioned(
+                    left: junto.dx,
+                    top: junto.dy,
+                    child: _globuloArrastrable(p, globulo),
+                  ),
+              ],
             ),
           ),
         ),
         const SizedBox(height: 8),
-        _instruccion('Arrastra el glóbulo rojo o toca adónde va.'),
-        Center(child: _globuloArrastrable(p)),
-        const SizedBox(height: 10),
+        _instruccion('Arrastra el glóbulo rojo por el mapa o toca adónde va.'),
+        const SizedBox(height: 4),
         Row(
           children: [
             for (final (i, o) in paso.opciones.indexed) ...[
@@ -853,9 +883,51 @@ class _CirculacionPageState extends State<CirculacionPage>
     );
   }
 
-  Widget _globuloArrastrable(PartidaSangre p) {
-    Widget globulo(double tamano) => SizedBox.square(
-      dimension: tamano,
+  /// Un sitio del mapa al que puede ir el glóbulo: un aro que se ilumina al
+  /// acercarlo y que también se toca.
+  Widget _destinoMapa(PartidaSangre p, Opcion o) {
+    final reducido = MediaQuery.disableAnimationsOf(context);
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (d) => d.data == 'globulo',
+      onAcceptWithDetails: (_) => _elegir(o.id),
+      builder: (context, candidatos, _) {
+        final encima = candidatos.isNotEmpty;
+        final fallo = p.ultimaEleccion == o.id && p.resultado?.estado == 'mal';
+        return Semantics(
+          button: true,
+          label: context.traducir(o.nombre),
+          child: GestureDetector(
+            key: Key('mapa-${o.id}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: p.hecho || _animando ? null : () => _elegir(o.id),
+            child: AnimatedContainer(
+              duration: reducido
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: encima
+                    ? const Color(0xFFFDE047).withValues(alpha: .35)
+                    : Colors.transparent,
+                border: Border.all(
+                  color: fallo
+                      ? const Color(0xFFDC2626)
+                      : encima
+                      ? const Color(0xFFF59E0B)
+                      : Colors.white.withValues(alpha: .9),
+                  width: encima ? 4 : 2.5,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _globuloArrastrable(PartidaSangre p, double tamano) {
+    Widget globulo(double t) => SizedBox.square(
+      dimension: t,
       child: CustomPaint(painter: _PintorGlobulo(oxigeno: _oxigeno(p))),
     );
     return Semantics(
@@ -867,11 +939,11 @@ class _CirculacionPageState extends State<CirculacionPage>
         dragAnchorStrategy: pointerDragAnchorStrategy,
         onDragStarted: context.sonidoSeleccion,
         feedback: Transform.translate(
-          offset: const Offset(-28, -28),
-          child: globulo(56),
+          offset: Offset(-tamano * .6, -tamano * .6),
+          child: globulo(tamano * 1.2),
         ),
-        childWhenDragging: Opacity(opacity: .3, child: globulo(56)),
-        child: globulo(56),
+        childWhenDragging: Opacity(opacity: .3, child: globulo(tamano)),
+        child: globulo(tamano),
       ),
     );
   }

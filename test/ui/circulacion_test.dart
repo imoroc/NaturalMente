@@ -98,42 +98,53 @@ void main() {
     });
   }
 
-  testWidgets('Medio: el glóbulo rojo se arrastra hasta su destino y el '
-      'oxígeno y el CO₂ cruzan la pared', (tester) async {
-    await abrir(tester);
-    await tocar(tester, 'nivel-medio');
-    final medio = niveles[1];
-    expect(dice(medio.pasos[0].pregunta), findsOneWidget);
+  testWidgets(
+    'Medio: el glóbulo rojo se arrastra por el mapa hasta su destino y el '
+    'oxígeno y el CO₂ cruzan la pared',
+    (tester) async {
+      await abrir(tester);
+      await tocar(tester, 'nivel-medio');
+      final medio = niveles[1];
+      expect(dice(medio.pasos[0].pregunta), findsOneWidget);
 
-    await arrastrar(
-      tester,
-      find.byKey(const ValueKey('globulo')),
-      find.byKey(const Key('ruta-musculo')),
-    );
-    expect(dice(medio.pasos[0].mal), findsOneWidget, reason: 'Va sin oxígeno');
+      await arrastrar(
+        tester,
+        find.byKey(const ValueKey('globulo')),
+        find.byKey(const Key('mapa-musculo')),
+      );
+      expect(
+        dice(medio.pasos[0].mal),
+        findsOneWidget,
+        reason: 'Va sin oxígeno',
+      );
 
-    await arrastrar(
-      tester,
-      find.byKey(const ValueKey('globulo')),
-      find.byKey(const Key('ruta-pulmones')),
-    );
-    final parada = medio.pasos[1];
-    expect(dice(parada.pregunta), findsOneWidget);
-    expect(find.byKey(const ValueKey('pared-intercambio')), findsOneWidget);
+      await arrastrar(
+        tester,
+        find.byKey(const ValueKey('globulo')),
+        find.byKey(const Key('mapa-pulmones')),
+      );
+      final parada = medio.pasos[1];
+      expect(dice(parada.pregunta), findsOneWidget);
+      expect(find.byKey(const ValueKey('pared-intercambio')), findsOneWidget);
 
-    final o2 = find.byKey(const Key('carga-o2'));
-    final antes = tester.getCenter(o2).dy;
-    await deslizar(tester, 'carga-o2', 120);
-    expect(dice(parada.parcial), findsOneWidget);
-    expect(
-      tester.getCenter(o2).dy,
-      greaterThan(antes),
-      reason: 'El oxígeno baja a la sangre',
-    );
+      final o2 = find.byKey(const Key('carga-o2'));
+      final antes = tester.getCenter(o2).dy;
+      await deslizar(tester, 'carga-o2', 120);
+      expect(dice(parada.parcial), findsOneWidget);
+      expect(
+        tester.getCenter(o2).dy,
+        greaterThan(antes),
+        reason: 'El oxígeno baja a la sangre',
+      );
 
-    await deslizar(tester, 'carga-co2', -120);
-    expect(dice(medio.pasos[2].pregunta), findsOneWidget);
-  });
+      await deslizar(tester, 'carga-co2', -120);
+      expect(dice(medio.pasos[2].pregunta), findsOneWidget);
+
+      // También se puede tocar el sitio en el propio mapa.
+      await tocar(tester, 'mapa-corazon');
+      expect(dice(medio.pasos[3].pregunta), findsOneWidget);
+    },
+  );
 
   testWidgets('Medio: el diafragma se desliza hacia abajo para coger aire', (
     tester,

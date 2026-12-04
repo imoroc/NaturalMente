@@ -89,8 +89,101 @@ class _PintorNuevoJuego extends CustomPainter {
     canvas.restore();
   }
 
+  /// Un termómetro de pie: el tubo va de [arriba] a [abajo] y [nivel]
+  /// (de 0 a 1) dice hasta dónde sube el líquido.
+  void _termometro(
+    Canvas c,
+    double x,
+    double arriba,
+    double abajo,
+    double nivel,
+    Color liquido, [
+    double ancho = 12,
+  ]) {
+    final tubo = RRect.fromRectAndRadius(
+      Rect.fromLTRB(x - ancho / 2, arriba, x + ancho / 2, abajo),
+      Radius.circular(ancho / 2),
+    );
+    final bulbo = Offset(x, abajo + ancho * .2);
+    c.drawRRect(tubo, _fill(Colors.white));
+    c.drawCircle(bulbo, ancho * .85, _fill(liquido));
+    final alto = (abajo - arriba - ancho * .4) * nivel.clamp(0.0, 1.0);
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(x - ancho * .22, abajo - alto, x + ancho * .22, abajo + 2),
+        Radius.circular(ancho * .22),
+      ),
+      _fill(liquido),
+    );
+    c.drawRRect(tubo, _stroke(const Color(0xFF334155), 2.0));
+    c.drawCircle(bulbo, ancho * .85, _stroke(const Color(0xFF334155), 2.0));
+    for (var i = 1; i <= 4; i++) {
+      final y = arriba + (abajo - arriba) * i / 5;
+      c.drawLine(
+        Offset(x + ancho / 2, y),
+        Offset(x + ancho / 2 + 4, y),
+        _stroke(const Color(0xFF334155), 1.4),
+      );
+    }
+  }
+
+  void _solito(Canvas c, Offset centro, double r) {
+    for (var i = 0; i < 8; i++) {
+      final a = i * math.pi / 4;
+      c.drawLine(
+        centro + Offset(math.cos(a), math.sin(a)) * (r + 2),
+        centro + Offset(math.cos(a), math.sin(a)) * (r + 6),
+        _stroke(const Color(0xFFF59E0B), 2.0),
+      );
+    }
+    c.drawCircle(centro, r, _fill(const Color(0xFFFACC15)));
+  }
+
+  void _lunita(Canvas c, Offset centro, double r) {
+    final luna = Path()
+      ..addOval(Rect.fromCircle(center: centro, radius: r))
+      ..addOval(
+        Rect.fromCircle(center: centro + Offset(r * .55, -r * .35), radius: r),
+      )
+      ..fillType = PathFillType.evenOdd;
+    c.save();
+    c.clipPath(Path()..addOval(Rect.fromCircle(center: centro, radius: r)));
+    c.drawPath(luna, _fill(const Color(0xFF6366F1)));
+    c.restore();
+  }
+
+  void _flecha(Canvas c, Offset desde, Offset hasta, Color color) {
+    c.drawLine(desde, hasta, _stroke(color, 3.0));
+    final d = (hasta - desde) / (hasta - desde).distance;
+    final n = Offset(-d.dy, d.dx);
+    c.drawPath(
+      Path()
+        ..moveTo(hasta.dx + d.dx * 3, hasta.dy + d.dy * 3)
+        ..lineTo(hasta.dx - d.dx * 6 + n.dx * 5, hasta.dy - d.dy * 6 + n.dy * 5)
+        ..lineTo(hasta.dx - d.dx * 6 - n.dx * 5, hasta.dy - d.dy * 6 - n.dy * 5)
+        ..close(),
+      _fill(color),
+    );
+  }
+
   void _dibujarIcono(Canvas c, String id) {
     switch (id) {
+      // ==================== TEMPERATURA DEL CUERPO ====================
+      case 'temp-sangre':
+        // Los dos a la vez: el cuerpo caliente siempre y el que cambia.
+        c.drawCircle(
+          const Offset(50, 50),
+          43,
+          _grad(const Rect.fromLTWH(7, 7, 86, 86), const Color(0xFFFFF1F2), const Color(0xFFBFDBFE),
+              begin: Alignment.centerLeft, end: Alignment.centerRight),
+        );
+        c.drawCircle(const Offset(50, 50), 43, _stroke(const Color(0xFF475569), 2.2));
+        _solito(c, const Offset(50, 20), 6);
+        _termometro(c, 32, 26, 70, .78, const Color(0xFFDC2626), 11);
+        _termometro(c, 66, 26, 70, .35, const Color(0xFF2563EB), 11);
+        _flecha(c, const Offset(80, 56), const Offset(80, 40), const Color(0xFFEA580C));
+        break;
+
       // ==================== CROMOS Y DIETAS ====================
       case 'herbivoro':
       case 'diente-herbivoro':

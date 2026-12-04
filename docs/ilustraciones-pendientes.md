@@ -1,6 +1,6 @@
 # Ilustraciones de los juegos
 
-Las 11 ilustraciones de cromos de la sección 1 y las 14 situaciones de «¿Cómo me siento?» de esta lista ya están en la app. También tienen WebP los seis hábitats de «Cada uno a su hogar» y las cuatro portadas que se habían compuesto con dibujos de Flutter. La lista conserva las referencias para futuras ilustraciones. Los 13 cromos de la sección 18 todavía se ven con un dibujo provisional.
+Las 11 ilustraciones de cromos de la sección 1 y las 14 situaciones de «¿Cómo me siento?» de esta lista ya están en la app. También tienen WebP los seis hábitats de «Cada uno a su hogar» y las cuatro portadas que se habían compuesto con dibujos de Flutter. La lista conserva las referencias para futuras ilustraciones. Los 14 cromos de la sección 18 todavía se ven con un dibujo provisional.
 
 ## Estilo común
 
@@ -20,7 +20,7 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 | id | Juego | Qué dibujar |
 | --- | --- | --- |
 | `partes-del-cuerpo` | Explora el cuerpo | Un niño de pie, de frente, con la cabeza, el tronco, los brazos y las piernas bien marcados por colores suaves distintos. |
-| `huesos-articulaciones` | Explora el cuerpo | Un esqueleto infantil simpático, de pie, saludando, con las rodillas y los codos marcados con un círculo. |
+| `huesos-articulaciones` | Explora el cuerpo | Un esqueleto infantil simpático, de pie, saludando, con las rodillas y los codos marcados con un círculo. (Ya está hecho; si se rehace, que se vea también el bíceps del brazo que saluda y el corazón detrás de las costillas.) |
 | `partes-de-la-celula` | Explora el cuerpo | Una célula redonda vista al microscopio: borde (membrana) rosado, interior (citoplasma) gelatinoso y un núcleo morado en el centro. |
 | `semilla-brote-planta` | La película de la planta | Tres momentos en fila sobre la tierra: una semilla, la misma semilla con un brote y una plantita con dos hojas. |
 | `ciclo-de-la-planta` | La película de la planta | Ciclo circular con flechas: semilla, planta que crece, flor y fruto con semillas. |
@@ -242,7 +242,7 @@ Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de r
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
 
-## 18. Cromos que han cambiado o son nuevos (13)
+## 18. Cromos que han cambiado o son nuevos (14)
 
 Estos cromos han cambiado de contenido para que encajen con lo que enseña su nivel, o son nuevos. Se ha quitado su ilustración anterior y, mientras tanto, se ven con un dibujo provisional hecho con código (`lib/ui/cromos_provisionales.dart`). Conservan su id para no perder el progreso guardado.
 
@@ -257,6 +257,7 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `cuidar-sentidos` | Un día con Natu, Difícil | Una semana con energía | Una cama con la luna en la ventana, unas zapatillas de deporte y una tableta apagada, sobre siete barras de colores que suben. |
 | `huerto` | Laboratorio de germinación, Medio | Lo que necesita una semilla | Una semilla bajo tierra, cortada para verla, con una gota de agua, unas burbujas de aire y un termómetro templado alrededor; arriba, una plantita asomando. |
 | `fotosintesis` | Laboratorio de germinación, Difícil | Raíz abajo, tallo arriba | Una judía en un bote de cristal tumbado: la raíz se curva hacia abajo y el tallo hacia arriba, con los dos cotiledones abiertos. |
+| `artropodo` | ¿Huesos o caparazón?, Difícil | Sangre caliente y sangre fría | Una mañana fría en el campo: un zorro (o un oso) con el aliento echando vaho y, a su lado, una lagartija sobre una piedra tomando el primer sol. Encima de cada uno, un termómetro: el del zorro, alto y rojo; el de la lagartija, bajo y azul. |
 | `vertebrados-invertebrados` | ¿Quién soy?, Difícil | La clave dicotómica | Un cuaderno abierto con un camino de flechas que se divide en dos, y otra vez en dos, hasta llegar al dibujo de un caracol. |
 | `fotosintesis-hoja` | El viaje de la savia, Difícil | La planta también respira | Una hoja grande de noche, con la luna, y dos flechas: una de oxígeno que entra y otra de dióxido de carbono que sale. |
 | `la-flor-por-dentro` | Memoria de las plantas, Difícil | Del pistilo al fruto | Una flor abierta por la mitad con el pistilo en el centro y, al lado, un tomate cortado con sus semillas. |

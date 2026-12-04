@@ -770,17 +770,17 @@
     {
       "id": "artropodo",
       "resumenCromo": [
-        { "etiqueta": "Grupo", "valor": "Invertebrados" },
-        { "etiqueta": "Ejemplo", "valor": "Cangrejo" }
+        { "etiqueta": "Tipo", "valor": "Temperatura del cuerpo" },
+        { "etiqueta": "Ejemplo", "valor": "Lagartija al sol" }
       ],
       "zona": "reserva",
       "acabado": "especial",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "¿Huesos o caparazón?",
-      "titulo": "Artrópodos, moluscos y más",
-      "frase": "Los invertebrados incluyen artrópodos con patas articuladas, moluscos de cuerpo blando, anélidos con anillos y cnidarios como las medusas.",
-      "curiosidad": "Los insectos tienen seis patas y antenas, mientras que las arañas tienen ocho patas y ningún par de antenas."
+      "titulo": "Sangre caliente y sangre fría",
+      "frase": "Los mamíferos y las aves fabrican su propio calor y tienen el cuerpo siempre caliente. Los demás animales se enfrían o se calientan con el ambiente.",
+      "curiosidad": "Por eso la lagartija toma el sol por la mañana: hasta que no se calienta, se mueve muy despacio."
     },
     {
       "id": "ser-vivo",
@@ -1289,16 +1289,16 @@
       "id": "huesos-articulaciones",
       "resumenCromo": [
         { "etiqueta": "Sistema", "valor": "Locomotor" },
-        { "etiqueta": "Función", "valor": "Proteger órganos" }
+        { "etiqueta": "Función", "valor": "Sostener, proteger y mover" }
       ],
       "zona": "cuerpo",
       "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Explora el cuerpo",
-      "titulo": "Huesos y articulaciones",
-      "frase": "Los huesos forman el esqueleto, que sostiene el cuerpo y protege el cerebro, el corazón y los pulmones.",
-      "curiosidad": "Donde se unen dos huesos hay una articulación. Gracias a ella puedes doblar el codo o la rodilla."
+      "titulo": "Huesos, articulaciones y músculos",
+      "frase": "Los huesos sostienen el cuerpo y protegen los órganos: el cráneo guarda el cerebro, y las costillas, el corazón y los pulmones. Los músculos tiran de los huesos y las articulaciones dejan que se doblen.",
+      "curiosidad": "Un músculo solo sabe tirar, nunca empujar. Por eso trabajan en pareja, como el bíceps y el tríceps del brazo."
     },
     {
       "id": "partes-de-la-celula",
@@ -3136,7 +3136,7 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Activa el visor de rayos X, la lupa de piel y el contador de patas para clasificar cada especie.",
+      "intro": "Activa el visor de rayos X, la lupa de piel o los termómetros para estudiar cada especie.",
       "opciones": [
         { "id": "grupo-vertebrado", "nombre": "Vertebrado" },
         { "id": "grupo-invertebrado", "nombre": "Invertebrado" }
@@ -3397,146 +3397,226 @@
           "id": "dificil",
           "nombre": "Difícil",
           "curso": "5º-6º",
-          "resumen": "Usa el contador de patas y el escáner para distinguir los principales grupos de invertebrados.",
+          "resumen": "Usa los termómetros y la cámara térmica para descubrir qué animales fabrican su propio calor y cuáles se calientan con el ambiente.",
           "preguntaAdaptacion": true,
           "opciones": [
-            { "id": "inv-artropodo", "nombre": "Artrópodos" },
-            { "id": "inv-molusco", "nombre": "Moluscos" },
-            { "id": "inv-anelido-cnidario", "nombre": "Anélidos y Cnidarios" }
+            {
+              "id": "temp-constante",
+              "nombre": "Sangre caliente"
+            },
+            {
+              "id": "temp-variable",
+              "nombre": "Sangre fría"
+            }
           ],
           "retos": [
             {
-              "id": "abeja-colmena",
-              "nombre": "Abeja",
-              "pregunta": "Usa el contador de patas y la lupa con la abeja. ¿A qué grupo de invertebrados pertenece?",
-              "respuesta": "inv-artropodo",
-              "pista": "Usa el contador de patas: los insectos tienen 6 patas articuladas y son artrópodos.",
-              "curiosidad": "Las abejas bailan en el panal para indicar a sus compañeras dónde están las flores.",
+              "id": "oso-pardo",
+              "nombre": "Oso pardo",
+              "pregunta": "Mide la temperatura del oso al amanecer y al mediodía. ¿Su cuerpo cambia con el aire o se queda igual?",
+              "respuesta": "temp-constante",
+              "pista": "Su cuerpo está a unos 37 °C, haga frío o calor.",
+              "curiosidad": "En invierno el oso hiberna: duerme meses en su osera y su cuerpo se enfría solo unos pocos grados.",
               "frases": {
-                "inv-artropodo": "¡Muy bien! La abeja es un insecto, dentro del grupo de los artrópodos.",
-                "inv-molusco": "No tiene cuerpo blando con concha, sino patas articuladas y exoesqueleto.",
-                "inv-anelido-cnidario": "Tiene patas articuladas, antenas y alas."
+                "temp-constante": "¡Muy bien! El oso es un mamífero: fabrica su propio calor y su pelo lo guarda.",
+                "temp-variable": "Mira los termómetros: al amanecer y al mediodía marca lo mismo, unos 37 °C."
               },
               "adaptacion": {
-                "enunciado": "¿Cómo distinguimos a un insecto como la abeja de un arácnido como la araña?",
+                "enunciado": "¿Por qué un oso necesita comer mucho más que un animal de sangre fría de su mismo tamaño?",
                 "opciones": [
-                  { "id": "huesos", "nombre": "Los insectos tienen 8 patas y antenas, y los arácnidos 6 patas" },
-                  { "id": "seis", "nombre": "Los insectos tienen 6 patas y 2 antenas, y los arácnidos 8 patas sin antenas" },
-                  { "id": "concha", "nombre": "Los insectos tienen alas y los arácnidos no, y no hay más diferencias" }
+                  {
+                    "id": "calor",
+                    "nombre": "Porque mantenerse siempre a 37 °C gasta mucha energía"
+                  },
+                  {
+                    "id": "crecer",
+                    "nombre": "Porque los animales de sangre caliente no dejan nunca de crecer"
+                  },
+                  {
+                    "id": "enfriar",
+                    "nombre": "Porque la comida le sirve para enfriarse cuando hace calor"
+                  }
                 ],
-                "respuesta": "seis",
+                "respuesta": "calor",
                 "frases": {
-                  "seis": "¡Exacto! Contar las patas (6 en insectos, 8 en arácnidos) es el truco infalible.",
-                  "huesos": "Es al revés: los insectos tienen 6 patas y los arácnidos, como la araña, 8.",
-                  "concha": "Hay insectos sin alas, como las hormigas obreras. Lo que siempre los distingue son las patas y las antenas."
+                  "calor": "¡Exacto! Mantener el cuerpo a 37 °C cuesta mucha energía, y esa energía sale de la comida.",
+                  "crecer": "Los osos dejan de crecer de adultos. Comen tanto porque fabricar su calor gasta mucha energía.",
+                  "enfriar": "Al revés: la comida le da energía para fabricar calor y mantenerse a 37 °C."
                 }
               }
             },
             {
-              "id": "caracol-huerta",
-              "nombre": "Caracol",
-              "pregunta": "Mira con la lupa y el contador de patas cómo se desplaza el caracol. ¿Qué invertebrado es?",
-              "respuesta": "inv-molusco",
-              "pista": "Los animales de cuerpo blando con pie musculoso y concha son moluscos.",
-              "curiosidad": "Cuando hace mucho calor o sequía, el caracol se encierra en su concha para no perder humedad.",
+              "id": "buho-nocturno",
+              "nombre": "Búho",
+              "pregunta": "El búho caza de noche, cuando el aire está frío. Mide su temperatura al amanecer y al mediodía. ¿En qué grupo va?",
+              "respuesta": "temp-constante",
+              "pista": "Las aves mantienen el cuerpo a unos 40 °C.",
+              "curiosidad": "El búho tiene plumas tan suaves que vuela sin hacer ruido.",
               "frases": {
-                "inv-molusco": "¡Genial! El caracol es un molusco gasterópodo.",
-                "inv-artropodo": "No tiene patas articuladas; se desliza sobre un único pie musculoso.",
-                "inv-anelido-cnidario": "Su cuerpo no está dividido en anillos ni tiene tentáculos urticantes."
+                "temp-constante": "¡Muy bien! Las aves fabrican su propio calor: el búho está a unos 40 °C día y noche.",
+                "temp-variable": "Compara los termómetros: el aire cambia mucho, pero el búho siempre está a unos 40 °C."
               },
               "adaptacion": {
-                "enunciado": "¿Qué tienen en común el caracol, la almeja y el pulpo para ser todos moluscos?",
+                "enunciado": "¿Qué hace el búho para no perder calor en una noche helada?",
                 "opciones": [
-                  { "id": "blando", "nombre": "Tienen el cuerpo blando y musculoso, a veces con concha" },
-                  { "id": "seis", "nombre": "Todos tienen una concha dura que protege su cuerpo" },
-                  { "id": "columna", "nombre": "Todos viven en el mar y respiran con branquias" }
+                  {
+                    "id": "plumas",
+                    "nombre": "Ahueca las plumas, que lo abrigan como un edredón"
+                  },
+                  {
+                    "id": "sol",
+                    "nombre": "Busca una piedra que haya estado al sol para calentarse"
+                  },
+                  {
+                    "id": "agua",
+                    "nombre": "Se mete en el agua del río, que está más templada"
+                  }
                 ],
-                "respuesta": "blando",
+                "respuesta": "plumas",
                 "frases": {
-                  "blando": "¡Bravo! Todos los moluscos comparten ese cuerpo blando y musculoso.",
-                  "seis": "El pulpo no tiene concha. Lo que comparten es el cuerpo blando y musculoso.",
-                  "columna": "El caracol de huerta vive en tierra y respira aire. Lo que los une es el cuerpo blando."
+                  "plumas": "¡Bravo! Las plumas ahuecadas guardan una capa de aire que no deja escapar su calor.",
+                  "sol": "De noche no hay sol, y el búho no lo necesita: fabrica su calor y las plumas lo guardan.",
+                  "agua": "Mojado perdería calor muy deprisa. Lo que hace es ahuecar las plumas para abrigarse."
                 }
               }
             },
             {
-              "id": "medusa-costa",
-              "nombre": "Medusa",
-              "pregunta": "Inspecciona en el laboratorio la estructura corporal de la medusa. ¿En qué grupo va?",
-              "respuesta": "inv-anelido-cnidario",
-              "pista": "Es un invertebrado marino muy sencillo con tentáculos: un cnidario.",
-              "curiosidad": "Más de nueve décimas partes del cuerpo de una medusa son simplemente agua.",
+              "id": "lagartija-sol",
+              "nombre": "Lagartija",
+              "pregunta": "Mide la temperatura de la lagartija al amanecer y al mediodía, después de tomar el sol. ¿Qué le pasa a su cuerpo?",
+              "respuesta": "temp-variable",
+              "pista": "Su cuerpo se enfría y se calienta con el ambiente.",
+              "curiosidad": "En invierno la lagartija se esconde en una grieta y pasa los meses fríos casi sin moverse.",
               "frases": {
-                "inv-anelido-cnidario": "¡Exacto! La medusa es un cnidario acuático de cuerpo gelatinoso.",
-                "inv-artropodo": "No tiene caparazón duro ni patas articuladas.",
-                "inv-molusco": "No tiene pie musculoso ni concha calcárea."
+                "temp-variable": "¡Exacto! La lagartija es un reptil de sangre fría: su cuerpo toma el calor de fuera.",
+                "temp-constante": "Compara los termómetros: al amanecer está casi tan fría como el aire, y al sol se calienta."
               },
               "adaptacion": {
-                "enunciado": "¿Para qué utiliza la medusa los tentáculos que cuelgan de su sombrilla?",
+                "enunciado": "¿Por qué la lagartija toma el sol por la mañana antes de salir a cazar?",
                 "opciones": [
-                  { "id": "caminar", "nombre": "Para nadar, moviéndolos como si fueran aletas" },
-                  { "id": "capturar", "nombre": "Para defenderse y atrapar pequeño alimento mientras flota en el agua marina" },
-                  { "id": "roer", "nombre": "Para sujetarse a las rocas y no ser arrastrada por las olas" }
+                  {
+                    "id": "calentar",
+                    "nombre": "Para calentarse y espabilarse: hasta entonces va muy lenta"
+                  },
+                  {
+                    "id": "color",
+                    "nombre": "Para ponerse más morena y esconderse mejor entre las piedras"
+                  },
+                  {
+                    "id": "dormir",
+                    "nombre": "Porque al sol se duerme y así descansa para la noche"
+                  }
                 ],
-                "respuesta": "capturar",
+                "respuesta": "calentar",
                 "frases": {
-                  "capturar": "¡Muy bien! Sus tentáculos tienen células especiales para atrapar su alimento en el mar.",
-                  "caminar": "La medusa nada abriendo y cerrando su sombrilla. Los tentáculos pican para cazar y defenderse.",
-                  "roer": "Eso lo hacen las anémonas con su pie. La medusa flota y usa los tentáculos para cazar y defenderse."
+                  "calentar": "¡Muy bien! Con el cuerpo caliente sus músculos van rápidos y ya puede cazar insectos.",
+                  "color": "No toma el sol para cambiar de color, sino para calentarse: fría casi no puede moverse.",
+                  "dormir": "Al sol se espabila: se calienta y así puede moverse deprisa para cazar."
                 }
               }
             },
             {
-              "id": "arana-tela",
-              "nombre": "Araña de jardín",
-              "pregunta": "Examina la cubierta y cuenta las patas de la araña de jardín. ¿En qué grupo la clasificas?",
-              "respuesta": "inv-artropodo",
-              "pista": "Sus 8 patas tienen articulaciones; es un arácnido dentro de los artrópodos.",
-              "curiosidad": "Un hilo de tela de araña es más elástico y resistente que un hilo de acero del mismo grosor.",
+              "id": "trucha-arroyo",
+              "nombre": "Trucha",
+              "pregunta": "Mete el termómetro en el arroyo y mide a la trucha por la mañana y al mediodía. ¿En qué grupo va?",
+              "respuesta": "temp-variable",
+              "pista": "Su cuerpo está a la misma temperatura que el agua.",
+              "curiosidad": "Las truchas necesitan agua fría y limpia: en el agua fría cabe más oxígeno para respirar.",
               "frases": {
-                "inv-artropodo": "¡Perfecto! Los arácnidos tienen patas articuladas y pertenecen a los artrópodos.",
-                "inv-molusco": "Tiene 8 patas articuladas y exoesqueleto, no cuerpo blando de molusco.",
-                "inv-anelido-cnidario": "No es un gusano anillado ni una medusa: tiene patas articuladas."
+                "temp-variable": "¡Muy bien! Los peces son de sangre fría: su cuerpo está como el agua que los rodea.",
+                "temp-constante": "Mira: la trucha siempre marca lo mismo que el agua. Si el agua se enfría, ella también."
               },
               "adaptacion": {
-                "enunciado": "¿Qué significa la palabra «artrópodo»?",
+                "enunciado": "En invierno el agua del arroyo está helada. ¿Qué le pasa a la trucha?",
                 "opciones": [
-                  { "id": "blando", "nombre": "Significa «cuerpo con anillos», como el de la lombriz" },
-                  { "id": "plumas", "nombre": "Significa «animal con muchas patas», sean como sean" },
-                  { "id": "articuladas", "nombre": "Significa «patas articuladas», unidas a un esqueleto externo protector" }
+                  {
+                    "id": "lenta",
+                    "nombre": "Su cuerpo se enfría, se mueve más despacio y necesita comer menos"
+                  },
+                  {
+                    "id": "pelo",
+                    "nombre": "Le sale una capa de pelo para abrigarse"
+                  },
+                  {
+                    "id": "tiritar",
+                    "nombre": "Tirita sin parar para mantener el cuerpo a 37 °C"
+                  }
                 ],
-                "respuesta": "articuladas",
+                "respuesta": "lenta",
                 "frases": {
-                  "articuladas": "¡Muy bien! Insectos, arácnidos, crustáceos y miriápodos comparten sus patas articuladas.",
-                  "blando": "Los animales con el cuerpo en anillos son los anélidos. «Artrópodo» significa «patas articuladas».",
-                  "plumas": "No importa cuántas: lo que los define es que sus patas tienen articulaciones, como bisagras."
+                  "lenta": "¡Exacto! Con el cuerpo frío todo va más despacio, y gasta mucha menos energía.",
+                  "pelo": "Los peces no tienen pelo. Su cuerpo se enfría con el agua y se vuelven más lentos.",
+                  "tiritar": "Tiritar para calentarse lo hacen los animales de sangre caliente. La trucha se enfría con el agua."
                 }
               }
             },
             {
-              "id": "lombriz-humeda",
-              "nombre": "Lombriz",
-              "pregunta": "Observa con la lupa de piel y el contador de patas el cuerpo de la lombriz. ¿Dónde está?",
-              "respuesta": "inv-anelido-cnidario",
-              "pista": "Los gusanos con el cuerpo segmentado en anillos se llaman anélidos.",
-              "curiosidad": "Al excavar galerías en el huerto, las lombrices airean la tierra y la hacen más fértil para las plantas.",
+              "id": "rana-charca",
+              "nombre": "Rana",
+              "pregunta": "Mide a la rana en la charca a primera hora y al mediodía. ¿Su temperatura cambia?",
+              "respuesta": "temp-variable",
+              "pista": "Los anfibios están a la temperatura de su charca.",
+              "curiosidad": "La rana no bebe con la boca: toma el agua a través de su piel.",
               "frases": {
-                "inv-anelido-cnidario": "¡Sobresaliente! La lombriz es un anélido porque su cuerpo está formado por anillos.",
-                "inv-artropodo": "No tiene patas articuladas ni exoesqueleto rígido.",
-                "inv-molusco": "No tiene concha; su cuerpo está segmentado en anillos."
+                "temp-variable": "¡Genial! La rana es un anfibio de sangre fría: se enfría y se calienta con la charca.",
+                "temp-constante": "Fíjate: su temperatura sube y baja con la del agua."
               },
               "adaptacion": {
-                "enunciado": "¿Por qué la lombriz de tierra pertenece al grupo de los anélidos?",
+                "enunciado": "¿Dónde pasa la rana el invierno?",
                 "opciones": [
-                  { "id": "alas", "nombre": "Porque vive bajo tierra y no tiene patas ni huesos" },
-                  { "id": "branquias", "nombre": "Porque su cuerpo es blando y lleva una pequeña concha" },
-                  { "id": "anillos", "nombre": "Porque su cuerpo blando y cilíndrico está dividido en muchos anillos" }
+                  {
+                    "id": "barro",
+                    "nombre": "Enterrada en el barro o bajo piedras, quieta, hasta que vuelve el calor"
+                  },
+                  {
+                    "id": "nido",
+                    "nombre": "En un nido de hierba seca que construye en un árbol"
+                  },
+                  {
+                    "id": "viaje",
+                    "nombre": "Viaja muy lejos, a países donde hace calor"
+                  }
                 ],
-                "respuesta": "anillos",
+                "respuesta": "barro",
                 "frases": {
-                  "anillos": "¡Exacto! La palabra «anélido» viene precisamente de esos pequeños anillos.",
-                  "alas": "Hay otros animales sin patas ni huesos que no son anélidos. La clave son los anillos de su cuerpo.",
-                  "branquias": "La lombriz no tiene concha; eso es de algunos moluscos. Su cuerpo está dividido en anillos."
+                  "barro": "¡Muy bien! Quieta y fría gasta poquísima energía hasta la primavera.",
+                  "nido": "Las ranas no hacen nidos en los árboles. Se esconden en el barro y pasan el frío casi sin moverse.",
+                  "viaje": "Viajar lejos lo hacen algunas aves. La rana se esconde en el barro hasta que vuelve el calor."
+                }
+              }
+            },
+            {
+              "id": "saltamontes-prado",
+              "nombre": "Saltamontes",
+              "pregunta": "Mide al saltamontes al amanecer, con el rocío, y al mediodía, entre la hierba caliente. ¿En qué grupo va?",
+              "respuesta": "temp-variable",
+              "pista": "Los insectos toman el calor del ambiente.",
+              "curiosidad": "Con el frío de la mañana el saltamontes apenas salta; cuando se calienta, salta veinte veces su largo.",
+              "frases": {
+                "temp-variable": "¡Bravo! Los insectos también son de sangre fría: el sol les da el calor.",
+                "temp-constante": "Compara: al amanecer está frío como la hierba, y al mediodía, caliente."
+              },
+              "adaptacion": {
+                "enunciado": "¿Por qué en invierno casi no se ven saltamontes?",
+                "opciones": [
+                  {
+                    "id": "huevos",
+                    "nombre": "Porque con el frío los adultos mueren, y solo quedan sus huevos bajo tierra"
+                  },
+                  {
+                    "id": "casas",
+                    "nombre": "Porque se van a vivir dentro de las casas, donde hace calor"
+                  },
+                  {
+                    "id": "blancos",
+                    "nombre": "Porque se vuelven blancos y no se distinguen en la nieve"
+                  }
+                ],
+                "respuesta": "huevos",
+                "frases": {
+                  "huevos": "¡Exacto! En primavera, cuando la tierra se calienta, nacen saltamontes nuevos de esos huevos.",
+                  "casas": "Los saltamontes no se refugian en las casas. Los adultos mueren con el frío y quedan sus huevos bajo tierra.",
+                  "blancos": "No cambian de color. Los adultos mueren con el frío y la siguiente generación espera en huevos bajo tierra."
                 }
               }
             }
@@ -13802,7 +13882,7 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una radiografía: busca huesos, articulaciones y órganos, y mueve un brazo para ver sus músculos.",
+            "resumen": "Una radiografía: busca huesos y articulaciones, descubre qué protege cada hueso y mueve un brazo para ver sus músculos.",
             "intro": "Mueve el visor de rayos X y toca lo que te pido.",
             "curiosidad": "El hueso más largo del cuerpo es el fémur, el del muslo.",
             "despedida": "¡Radiografía terminada! Huesos, articulaciones y músculos trabajan juntos para movernos.",
@@ -14119,82 +14199,77 @@
                 }
               },
               {
-                "id": "medio-3",
-                "dibujo": "por-dentro",
-                "bien": "¡Radiografía completa! Cada órgano tiene su trabajo, y los huesos protegen los más delicados.",
+                "id": "medio-protege",
+                "dibujo": "protege",
+                "bien": "¡Radiografía completa! Los huesos más duros rodean a los órganos más delicados.",
                 "objetivos": [
                   {
-                    "id": "cerebro",
-                    "nombre": "El cerebro",
-                    "como": "¡El cerebro! Lo protege el cráneo.",
-                    "aviso": "Eso es el cerebro.",
-                    "pista": "Está dentro del cráneo.",
+                    "id": "craneo",
+                    "nombre": "El cráneo",
+                    "pregunta": "¿Qué hueso protege el cerebro?",
+                    "como": "¡El cráneo! Es una caja de hueso duro que rodea el cerebro. Por eso, en bici, el casco lo protege todavía más.",
+                    "aviso": "Eso es el cráneo.",
+                    "pista": "Busca la caja de hueso que rodea al cerebro.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.16,
-                        "r": 0.11
+                        "y": 0.17,
+                        "r": 0.13
                       }
                     ]
                   },
                   {
-                    "id": "corazon",
-                    "nombre": "El corazón",
-                    "como": "¡El corazón! Lo protegen las costillas.",
-                    "aviso": "Eso es el corazón.",
-                    "pista": "Está en el pecho, entre los dos pulmones.",
+                    "id": "costillas",
+                    "nombre": "Las costillas",
+                    "pregunta": "¿Qué huesos protegen el corazón y los pulmones?",
+                    "como": "¡Las costillas! Forman una jaula alrededor del corazón y los pulmones, y se mueven un poco cada vez que respiras.",
+                    "aviso": "Eso son las costillas.",
+                    "pista": "Son huesos curvos alrededor del pecho.",
                     "zonas": [
                       {
-                        "x": 0.527,
-                        "y": 0.4625,
-                        "r": 0.045
-                      }
-                    ]
-                  },
-                  {
-                    "id": "pulmones",
-                    "nombre": "Los pulmones",
-                    "como": "¡Un pulmón! Tenemos dos, detrás de las costillas.",
-                    "aviso": "Eso es un pulmón.",
-                    "pista": "Son dos, a los lados del corazón.",
-                    "zonas": [
-                      {
-                        "x": 0.393,
-                        "y": 0.4125,
-                        "r": 0.065
+                        "x": 0.4,
+                        "y": 0.425,
+                        "r": 0.075
                       },
                       {
-                        "x": 0.613,
-                        "y": 0.4,
-                        "r": 0.065
+                        "x": 0.6,
+                        "y": 0.425,
+                        "r": 0.075
                       }
                     ]
                   },
                   {
-                    "id": "estomago",
-                    "nombre": "El estómago",
-                    "como": "¡El estómago! Mezcla la comida con jugos que la deshacen.",
-                    "aviso": "Eso es el estómago.",
-                    "pista": "Está debajo del corazón, un poco a un lado.",
-                    "zonas": [
-                      {
-                        "x": 0.5533,
-                        "y": 0.555,
-                        "r": 0.04
-                      }
-                    ]
-                  },
-                  {
-                    "id": "intestinos",
-                    "nombre": "Los intestinos",
-                    "como": "¡Los intestinos! Un tubo muy largo donde se aprovecha lo bueno de la comida.",
-                    "aviso": "Eso son los intestinos.",
-                    "pista": "Son el tubo enrollado de la barriga.",
+                    "id": "columna",
+                    "nombre": "La columna",
+                    "pregunta": "¿Qué hueso protege la médula espinal, el cable de nervios que baja desde el cerebro?",
+                    "como": "¡La columna! La médula espinal pasa por dentro de las vértebras, como un cable dentro de un tubo.",
+                    "aviso": "Eso es la columna.",
+                    "pista": "Baja por el centro de la espalda.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.645,
-                        "r": 0.06
+                        "y": 0.565,
+                        "r": 0.05
+                      }
+                    ]
+                  },
+                  {
+                    "id": "pelvis",
+                    "nombre": "La pelvis",
+                    "pregunta": "¿Qué hueso sostiene la parte de abajo de la barriga, como un cuenco?",
+                    "como": "¡La pelvis! Es como un cuenco de hueso que sujeta la vejiga y el final de los intestinos.",
+                    "aviso": "Eso es la pelvis.",
+                    "pista": "Está abajo del todo del tronco, donde empiezan las piernas.",
+                    "zonas": [
+                      {
+                        "x": 0.4133,
+                        "y": 0.64,
+                        "r": 0.0333
+                      },
+                      {
+                        "x": 0.5867,
+                        "y": 0.64,
+                        "r": 0.0333
                       }
                     ]
                   }

@@ -11,6 +11,7 @@ bool opcionSinDibujo(String id) =>
       'dieta-', 'adaptacion-', 'huella-', 'grupo-', 'vert-', 'inv-',
       'flor-', 'viaje-', 'planta-', 'arbol-', 'hoja-', 'bosque-', 'huerta-',
       'huerto-', 'recurso-', 'proceso-', 'parte-', 'tubo-', 'poro-',
+      'temp-',
     ].any(id.startsWith) ||
     idsSitiosVivo.contains(id) ||
     idsSitiosPlato.contains(id);

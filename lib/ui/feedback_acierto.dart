@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/zona.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/atencion_paso.dart';
@@ -442,7 +443,15 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     _finAbierto = true;
     var ultimosDatos = construirFinJuego()!;
     final reducido = MediaQuery.disableAnimationsOf(context);
-    final catalogo = Alcance.maybeOf(context)?.catalogo;
+    final alcance = Alcance.maybeOf(context);
+    final catalogo = alcance?.catalogo;
+    final otroJuego = alcance == null
+        ? null
+        : otroJuegoDeLaZona(
+            alcance.catalogo,
+            alcance.progreso,
+            ultimosDatos.actividad,
+          );
     final nuevos = _cromosPartida;
     final concedidos = _cromosConcedidos;
     List<CromoDelSobre> cromos() => [
@@ -466,6 +475,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         guardado: _guardadoFinal ?? Future.value(true),
         cromosDelSobre: cromos,
         onGuardarDeNuevo: () => registrarGuardadoFinal(_guardarDeNuevo!),
+        otroJuego: otroJuego,
       ),
       transitionBuilder: (_, animacion, _, child) => FadeTransition(
         opacity: animacion,
@@ -487,6 +497,10 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         datos.onRepetir?.call();
       case AccionFinJuego.siguiente:
         datos.siguiente?.empezar();
+      case AccionFinJuego.otroJuego:
+        if (otroJuego != null) {
+          abrirActividad(context, otroJuego, reemplazar: true);
+        }
       case AccionFinJuego.nivel:
         datos.onCambiarNivel?.call();
       case AccionFinJuego.volver:

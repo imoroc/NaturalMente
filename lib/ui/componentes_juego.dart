@@ -164,32 +164,13 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (discreta) {
-      return SizedBox(
+      // La misma llama que en el selector, con el número que presenta el
+      // coordinador: sube (y se celebra) cuando se confirma el acierto.
+      return Semantics(
         key: const Key('precision-discreta'),
-        width: 80,
-        child: Semantics(
-          label: '${context.traducir('Aciertos seguidos')}: $_comboLocal',
-          excludeSemantics: true,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.check_circle_outline_rounded,
-                size: 18,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '$_comboLocal',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-              ),
-            ],
-          ),
-        ),
+        label: '${context.traducir('Aciertos seguidos')}: $_comboLocal',
+        excludeSemantics: true,
+        child: _construirContenido(context, _comboLocal),
       );
     }
     final progreso = Alcance.maybeOf(context)?.progreso;
@@ -233,8 +214,10 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
                 ? const Color(0xFF9A3412)
                 : const Color(0xFF92400E);
 
+    // Durante la partida, sin el rótulo del hito: el título necesita el sitio
+    // en pantallas estrechas. La llama, el número y la animación se quedan.
     final mostrarHito =
-        hito.isNotEmpty && MediaQuery.sizeOf(context).width >= 380;
+        !discreta && hito.isNotEmpty && MediaQuery.sizeOf(context).width >= 380;
 
     return MediaQuery.withNoTextScaling(
       child: Padding(
@@ -245,7 +228,10 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
             TweenAnimationBuilder<double>(
               key: ValueKey<String>('combo-anim-$c'),
               tween: Tween<double>(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 620),
+              // Con movimiento reducido, sin pulso ni chispas.
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 620),
               curve: Curves.easeOutCubic,
               builder: (context, t, child) {
                 final pulso = activo

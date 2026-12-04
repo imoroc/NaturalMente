@@ -176,12 +176,16 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
   DatosFinJuego? construirFinJuego() {
     final nivelId = nivelActual;
     if (nivelId == null || !partidaCompleta) return null;
+    // Una sola lista: si cada llamada creara la suya, indexOf no encontraría
+    // el nivel actual y no se ofrecería el siguiente.
+    final niveles = nivelesJuego;
+    final nivel = niveles.firstWhere((n) => n.id == nivelId);
     return DatosFinJuego(
       actividad: actividad.titulo,
-      nivel: _nivel.nombre,
+      nivel: nivel.nombre,
       siguiente: prepararSiguienteNivel(
-        nivelesJuego,
-        _nivel,
+        niveles,
+        nivel,
         (nivel) => nivel.nombre,
         (nivel) => empezar(nivel.id),
       ),

@@ -36,34 +36,44 @@ import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-void abrirActividad(BuildContext context, Actividad actividad) {
-  context.sonidoToque();
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => switch (actividad.tipo) {
-        'ecosistema' => EcosistemaPage(actividad: actividad),
-        'herbario' => HerbarioPage(actividad: actividad),
-        'nacimiento' => NacimientoPage(actividad: actividad),
-        'viaje' => ViajePage(actividad: actividad),
-        'rescate' => RescatePage(actividad: actividad),
-        'carrera' => CarreraPage(actividad: actividad),
-        'linterna' => LinternaPage(actividad: actividad),
-        'pelicula' => PeliculaPage(actividad: actividad),
-        'oscuras' => OscurasPage(actividad: actividad),
-        'germinacion' => GerminacionPage(actividad: actividad),
-        'memoria' => MemoriaPage(actividad: actividad),
-        'adivinanza' => AdivinanzaPage(actividad: actividad),
-        'vivo' => VivoPage(actividad: actividad),
-        'respiracion' => RespiracionPage(actividad: actividad),
-        'cuidados' => CuidadosPage(actividad: actividad),
-        'dia' => DiaNatuPage(actividad: actividad),
-        'circulacion' => CirculacionPage(actividad: actividad),
-        'savia' => SaviaPage(actividad: actividad),
-        'sentidos' => SentidosPage(actividad: actividad),
-        _ => JuegoPage(actividad: actividad),
-      },
-    ),
+/// Abre el juego de [actividad]. Con [reemplazar], ocupa el sitio del juego
+/// actual (al recomendar otro desde el cierre), sin volver a sonar.
+void abrirActividad(
+  BuildContext context,
+  Actividad actividad, {
+  bool reemplazar = false,
+}) {
+  if (!reemplazar) context.sonidoToque();
+  final navegador = Navigator.of(context);
+  final ruta = MaterialPageRoute<void>(
+    builder: (_) => switch (actividad.tipo) {
+      'ecosistema' => EcosistemaPage(actividad: actividad),
+      'herbario' => HerbarioPage(actividad: actividad),
+      'nacimiento' => NacimientoPage(actividad: actividad),
+      'viaje' => ViajePage(actividad: actividad),
+      'rescate' => RescatePage(actividad: actividad),
+      'carrera' => CarreraPage(actividad: actividad),
+      'linterna' => LinternaPage(actividad: actividad),
+      'pelicula' => PeliculaPage(actividad: actividad),
+      'oscuras' => OscurasPage(actividad: actividad),
+      'germinacion' => GerminacionPage(actividad: actividad),
+      'memoria' => MemoriaPage(actividad: actividad),
+      'adivinanza' => AdivinanzaPage(actividad: actividad),
+      'vivo' => VivoPage(actividad: actividad),
+      'respiracion' => RespiracionPage(actividad: actividad),
+      'cuidados' => CuidadosPage(actividad: actividad),
+      'dia' => DiaNatuPage(actividad: actividad),
+      'circulacion' => CirculacionPage(actividad: actividad),
+      'savia' => SaviaPage(actividad: actividad),
+      'sentidos' => SentidosPage(actividad: actividad),
+      _ => JuegoPage(actividad: actividad),
+    },
   );
+  if (reemplazar) {
+    navegador.pushReplacement(ruta);
+  } else {
+    navegador.push(ruta);
+  }
 }
 
 class ZonaPage extends StatefulWidget {

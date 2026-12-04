@@ -39,13 +39,21 @@ const _nombresOrgano = {
   'mano': 'La mano',
 };
 
-/// El dibujo de cada parte en sus tarjetas.
-const _dibujoOrgano = {
-  'ojos': 'ojos',
-  'orejas': 'orejas',
-  'nariz': 'nariz',
-  'boca': 'lengua',
-  'mano': 'piel',
+const _nombresSentido = {
+  'vista': 'Vista',
+  'oido': 'Oído',
+  'olfato': 'Olfato',
+  'gusto': 'Gusto',
+  'tacto': 'Tacto',
+};
+
+/// El dibujo del órgano de cada sentido, en su tarjeta.
+const _dibujoSentido = {
+  'vista': 'ojos',
+  'oido': 'orejas',
+  'olfato': 'nariz',
+  'gusto': 'lengua',
+  'tacto': 'piel',
 };
 
 const _nombresNodo = {
@@ -118,9 +126,9 @@ class _SentidosPageState extends State<SentidosPage>
   String? _mordisco;
   final Set<String> _mordidos = {};
 
-  // Compás.
-  double _milimetros = 20;
-  final Map<String, (int, int)> _pruebasCompas = {};
+  // Compás: las puntas siempre a 1 cm.
+  static const _milimetros = 10;
+  final Map<String, int> _pruebasCompas = {};
 
   // Regla.
   final _azar = math.Random();
@@ -147,7 +155,6 @@ class _SentidosPageState extends State<SentidosPage>
     _pinza = false;
     _mordisco = null;
     _mordidos.clear();
-    _milimetros = 20;
     _pruebasCompas.clear();
     _estadoRegla = _EstadoRegla.quieta;
     _caida = 0;
@@ -668,14 +675,16 @@ class _SentidosPageState extends State<SentidosPage>
                     () => CustomPaint(
                       painter: PintorCabeza(
                         antifaz: paso.antifaz,
-                        encendida: elegido,
+                        encendida: organoDeSentido[elegido],
                         t: _visto(p),
                       ),
                     ),
                   ),
                 ),
-                for (final id in organosSentidos)
-                  for (final (i, zona) in zonasCabeza[id]!.indexed)
+                // Cada sentido se elige en su parte del cuerpo.
+                for (final id in sentidosCuerpo)
+                  for (final (i, zona)
+                      in zonasCabeza[organoDeSentido[id]]!.indexed)
                     Positioned(
                       left: zona.left * s,
                       top: zona.top * s,
@@ -686,7 +695,9 @@ class _SentidosPageState extends State<SentidosPage>
                         (encima) => Semantics(
                           button: true,
                           label: i == 0
-                              ? context.traducir(_nombresOrgano[id]!)
+                              ? context.traducir(
+                                  _nombresOrgano[organoDeSentido[id]]!,
+                                )
                               : null,
                           child: Material(
                             color: encima
@@ -696,8 +707,8 @@ class _SentidosPageState extends State<SentidosPage>
                             child: InkWell(
                               key: Key(
                                 i == 0
-                                    ? 'organo-$id-zona'
-                                    : 'organo-$id-zona-$i',
+                                    ? 'sentido-$id-zona'
+                                    : 'sentido-$id-zona-$i',
                               ),
                               borderRadius: BorderRadius.circular(10),
                               onTap: quieta ? () => _elegir(id) : null,
@@ -714,7 +725,7 @@ class _SentidosPageState extends State<SentidosPage>
                   );
                   final destinoCentro = elegido == null
                       ? Offset.zero
-                      : centrosCabeza[elegido]! * s;
+                      : centrosCabeza[organoDeSentido[elegido]]! * s;
                   final origen = const Offset(tamano / 2 + 2, tamano / 2 + 2);
                   final centro = Offset.lerp(origen, destinoCentro, t)!;
                   final medida = tamano * (1 - .45 * t);
@@ -749,18 +760,18 @@ class _SentidosPageState extends State<SentidosPage>
           ),
         ),
         _instruccion(
-          'Arrastra el dibujo hasta una parte de tu cuerpo, o tócala.',
+          'Arrastra el dibujo hasta una parte de tu cuerpo, o toca un sentido.',
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final (i, id) in organosSentidos.indexed) ...[
+            for (final (i, id) in sentidosCuerpo.indexed) ...[
               if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: destino(
                   id,
                   (encima) => TarjetaJuego(
-                    claveAccion: Key('organo-$id'),
+                    claveAccion: Key('sentido-$id'),
                     borde: _bordeOpcion(p, id, const Color(0xFFBFD1FA)),
                     destacada: encima,
                     onTap: quieta ? () => _elegir(id) : null,
@@ -773,21 +784,21 @@ class _SentidosPageState extends State<SentidosPage>
                         children: [
                           ExcludeSemantics(
                             child: Opacity(
-                              opacity: paso.antifaz && id == 'ojos' ? .4 : 1,
+                              opacity: paso.antifaz && id == 'vista' ? .4 : 1,
                               child: DibujoSentido(
-                                id: _dibujoOrgano[id]!,
+                                id: _dibujoSentido[id]!,
                                 tamano: 40,
                               ),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Texto(
-                            _nombresOrgano[id]!,
+                            _nombresSentido[id]!,
                             textAlign: TextAlign.center,
-                            maxLines: 2,
+                            maxLines: 1,
                             style: const TextStyle(
                               fontWeight: FontWeight.w900,
-                              fontSize: 12,
+                              fontSize: 13,
                               height: 1.1,
                             ),
                           ),
@@ -1076,116 +1087,178 @@ class _SentidosPageState extends State<SentidosPage>
     final p = _partida!;
     if (p.hecho) return;
     context.sonidoSeleccion();
-    final mm = _milimetros.round();
-    setState(() => _pruebasCompas[zona] = (mm, puntasNotadas(zona, mm)));
-    if (_pruebasCompas.length >= 2) _probar();
+    setState(() => _pruebasCompas[zona] = puntasNotadas(zona, _milimetros));
+    // Hay que comparar: un sitio donde se notan dos y otro donde solo una.
+    if (_pruebasCompas.containsValue(1) && _pruebasCompas.containsValue(2)) {
+      _probar();
+    }
   }
 
   Widget _compas(PartidaSentidos p, double ancho) {
+    final lado = math.min(ancho, 420.0);
+    final s = lado / 100;
     final colores = context.coloresNaturales;
+    const compas = SizedBox(
+      width: 64,
+      height: 34,
+      child: CustomPaint(painter: PintorCompas(milimetros: _milimetros * 2.0)),
+    );
+
+    /// Uno o dos puntos rojos: lo que se nota.
+    Widget puntas(int n) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < n; i++)
+          Container(
+            width: 9,
+            height: 9,
+            margin: const EdgeInsets.symmetric(horizontal: 1.5),
+            decoration: const BoxDecoration(
+              color: Color(0xFFDC2626),
+              shape: BoxShape.circle,
+            ),
+          ),
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _instruccion(
+          'Lleva el compás a un sitio del cuerpo, o toca ese sitio.',
+        ),
         Center(
           child: SizedBox(
-            width: 160,
-            height: 80,
-            child: CustomPaint(painter: PintorCompas(milimetros: _milimetros)),
+            width: lado,
+            height: PintorEspalda.alto * s,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: PintorEspalda(
+                      probados: _pruebasCompas.keys.toSet(),
+                    ),
+                  ),
+                ),
+                for (final MapEntry(key: zona, value: c)
+                    in sitiosCompas.entries) ...[
+                  Positioned(
+                    left: (c.dx - 7) * s,
+                    top: (c.dy - 7) * s,
+                    width: 14 * s,
+                    height: 14 * s,
+                    child: DragTarget<String>(
+                      onWillAcceptWithDetails: (d) => d.data == 'compas',
+                      onAcceptWithDetails: (_) => _tocarZona(zona),
+                      builder: (context, candidatos, _) => Semantics(
+                        button: true,
+                        label: context.traducir(_nombresZona[zona]!),
+                        child: Material(
+                          color: candidatos.isNotEmpty
+                              ? const Color(0xFF7C3AED).withValues(alpha: .25)
+                              : Colors.transparent,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            key: Key('zona-$zona'),
+                            customBorder: const CircleBorder(),
+                            onTap: p.hecho ? null : () => _tocarZona(zona),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Lo que notas en ese sitio, en un bocadillo encima.
+                  if (_pruebasCompas[zona] case final n?)
+                    Positioned(
+                      left: (c.dx - 6) * s,
+                      top: (c.dy - 7) * s - 26,
+                      child: IgnorePointer(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: const Color(0xFF7C3AED),
+                              width: 2,
+                            ),
+                          ),
+                          child: puntas(n),
+                        ),
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
-        Row(
-          children: [
-            Expanded(
-              child: Slider(
-                key: const Key('compas-separacion'),
-                min: 2,
-                max: 50,
-                divisions: 48,
-                value: _milimetros,
-                label: '${_milimetros.round()} mm',
-                semanticFormatterCallback: (v) => '${v.round()} mm',
-                onChanged: p.hecho
-                    ? null
-                    : (v) => setState(() => _milimetros = v),
-              ),
-            ),
-            SizedBox(
-              width: 64,
-              child: Texto(
-                '${_milimetros.round()} mm',
-                style: const TextStyle(fontWeight: FontWeight.w900),
-              ),
-            ),
-          ],
-        ),
-        Texto(
-          'Separación de las puntas',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        _instruccion('Toca una zona de la piel para probar.'),
-        GridView.count(
-          crossAxisCount: ancho > 520 ? 4 : 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: .95,
-          children: [
-            for (final zona in umbralDosPuntos.keys)
-              TarjetaJuego(
-                claveAccion: Key('zona-$zona'),
-                borde: colores.borde(
-                  _pruebasCompas.containsKey(zona)
-                      ? const Color(0xFF7C3AED)
-                      : const Color(0xFFE5D3A1),
-                ),
-                onTap: p.hecho ? null : () => _tocarZona(zona),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: AspectRatio(
-                          aspectRatio: 1,
-                          child: CustomPaint(
-                            painter: PintorZonaPiel(zona: zona),
-                          ),
-                        ),
+        const SizedBox(height: 10),
+        Center(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            children: [
+              Semantics(
+                label: context.traducir('Compás'),
+                child: Draggable<String>(
+                  key: const ValueKey('compas'),
+                  data: 'compas',
+                  onDragStarted: context.sonidoSeleccion,
+                  feedback: const Material(
+                    color: Colors.transparent,
+                    child: compas,
+                  ),
+                  childWhenDragging: const Opacity(opacity: .3, child: compas),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: colores.superficie(Colors.white),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: colores.borde(const Color(0xFF94A3B8)),
+                        width: 2,
                       ),
-                      Texto(
-                        _nombresZona[zona]!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Texto(
-                        switch (_pruebasCompas[zona]) {
-                          null => 'Sin probar',
-                          (_, 1) => 'Notas 1 punta',
-                          _ => 'Notas 2 puntas',
-                        },
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: colores.contenido(
-                            _pruebasCompas.containsKey(zona)
-                                ? const Color(0xFF6D28D9)
-                                : const Color(0xFF64748B),
-                          ),
-                        ),
-                      ),
-                      if (_pruebasCompas[zona] case (final mm, _))
-                        Texto('$mm mm', style: const TextStyle(fontSize: 11)),
-                    ],
+                    ),
+                    child: compas,
                   ),
                 ),
               ),
-          ],
+              _rotulo('Puntas a 1 cm'),
+            ],
+          ),
         ),
+        if (_pruebasCompas.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Texto(
+            'Lo que notas',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          for (final MapEntry(key: zona, value: n) in _pruebasCompas.entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                children: [
+                  Texto(
+                    _nombresZona[zona]!,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  const Texto('·'),
+                  Texto(n == 1 ? 'Notas una punta' : 'Notas dos puntas'),
+                  const SizedBox(width: 6),
+                  puntas(n),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }
@@ -1290,6 +1363,10 @@ class _SentidosPageState extends State<SentidosPage>
                     painter: PintorRegla(
                       caida: _caida,
                       cerrados: _estadoRegla == _EstadoRegla.atrapada,
+                      soltada:
+                          _estadoRegla != _EstadoRegla.quieta &&
+                          _estadoRegla != _EstadoRegla.esperando &&
+                          _estadoRegla != _EstadoRegla.adelantada,
                     ),
                   ),
                 ),

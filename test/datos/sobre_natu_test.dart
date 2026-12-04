@@ -31,26 +31,27 @@ void main() {
       expect(porLogro, Progreso.trajesPorLogro);
     });
 
-    test('los disfraces no tocan hasta que estén dibujados', () {
-      expect(disfracesDisponibles, isFalse);
+    test('los disfraces ya están dibujados y pueden tocar', () {
+      expect(disfracesDisponibles, isTrue);
       expect(
         objetosNatu
             .where((o) => o.tipo == TipoObjetoNatu.disfraz)
-            .any((o) => o.enSobre),
-        isFalse,
+            .every((o) => o.enSobre),
+        isTrue,
       );
       final azar = Random(9);
-      for (var i = 0; i < 200; i++) {
+      var salioDisfraz = false;
+      for (var i = 0; i < 300 && !salioDisfraz; i++) {
         final premios = sortearSobre(
           config: configSobreNatu,
           yaTiene: const {},
           azar: azar,
         );
-        expect(
-          premios.any((p) => p.objeto.tipo == TipoObjetoNatu.disfraz),
-          isFalse,
+        salioDisfraz = premios.any(
+          (p) => p.objeto.tipo == TipoObjetoNatu.disfraz,
         );
       }
+      expect(salioDisfraz, isTrue);
     });
 
     test('hay 20 disfraces, todos épicos por ahora', () {

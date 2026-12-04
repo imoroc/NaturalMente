@@ -48,20 +48,20 @@ void main() {
     test('con el antifaz, los ojos no sirven y se dice por qué', () {
       final p = PartidaSentidos(nivel: nivel('facil'));
       expect(p.paso.antifaz, isTrue);
-      expect(p.responder('codo'), isNull, reason: 'No es una parte');
-      final ojos = p.responder('ojos')!;
+      expect(p.responder('codo'), isNull, reason: 'No es un sentido');
+      final ojos = p.responder('vista')!;
       expect(ojos.acierto, isFalse);
-      expect(ojos.frase, p.paso.frases['ojos']);
-      expect(p.responder('nariz')!.frase, endsWith(p.paso.pista));
-      expect(p.completaria('orejas'), isTrue);
-      expect(p.responder('orejas')!.acierto, isTrue);
+      expect(ojos.frase, p.paso.frases['vista']);
+      expect(p.responder('olfato')!.frase, endsWith(p.paso.pista));
+      expect(p.completaria('oido'), isTrue);
+      expect(p.responder('oido')!.acierto, isTrue);
     });
 
     test('sin antifaz, el arcoíris se ve y el nivel se despide', () {
       final p = PartidaSentidos(nivel: nivel('facil'));
       avanzarHasta(p, 'arcoiris');
       expect(p.paso.antifaz, isFalse);
-      expect(p.responder('ojos')!.acierto, isTrue);
+      expect(p.responder('vista')!.acierto, isTrue);
       while (!p.completa) {
         p.siguiente();
         acertar(p);
@@ -197,7 +197,7 @@ void main() {
                 pista: primero.pista,
                 estimulo: 'arcoiris',
                 antifaz: true,
-                respuesta: 'ojos',
+                respuesta: 'vista',
               ),
               ...facil.pasos.skip(1),
             ],

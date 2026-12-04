@@ -1033,6 +1033,7 @@ class Progreso extends ChangeNotifier {
     'leyenda_natu' ||
     'medalla_aula' =>
       'insignia',
+    final id when id.startsWith('disfraz_') => 'disfraz',
     _ => 'ninguno',
   };
 
@@ -1063,8 +1064,14 @@ class Progreso extends ChangeNotifier {
     return activos.join(',');
   }
 
-  bool trajeDesbloqueado(String trajeId) =>
-      trajeId == 'ninguno' || hecho('traje/$trajeId');
+  bool trajeDesbloqueado(String trajeId) {
+    if (trajeId == 'ninguno') return true;
+    // Un disfraz se equipa como `disfraz_<id>` y se guarda como `disfraz/<id>`.
+    if (trajeId.startsWith('disfraz_')) {
+      return hecho('disfraz/${trajeId.substring('disfraz_'.length)}');
+    }
+    return hecho('traje/$trajeId');
+  }
 
   Set<String> get trajesDesbloqueados => {
     'ninguno',
@@ -1207,6 +1214,12 @@ class Progreso extends ChangeNotifier {
     if (alternarSiYaEsta && actuales.contains(trajeId)) {
       actuales.remove(trajeId);
     } else {
+      // Un disfraz no se combina con nada, y un accesorio quita el disfraz.
+      if (slotNuevo == 'disfraz') {
+        actuales.clear();
+      } else {
+        actuales.removeWhere((id) => slotDeTraje(id) == 'disfraz');
+      }
       actuales.removeWhere((id) => slotDeTraje(id) == slotNuevo);
       actuales.add(trajeId);
     }

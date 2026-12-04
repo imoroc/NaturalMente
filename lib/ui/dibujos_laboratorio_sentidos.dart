@@ -341,118 +341,128 @@ class PintorPinza extends CustomPainter {
   bool shouldRepaint(covariant PintorPinza old) => false;
 }
 
-/// La prueba de la regla: la regla cuelga entre tus dedos abiertos y, al
-/// caer, el número que queda entre los dedos dice cuánto ha caído.
+/// La prueba de la regla: alguien sujeta la regla por arriba y tus dedos
+/// esperan abiertos abajo, a la altura del 0. Al soltarla, la regla cae
+/// entre tus dedos: el número que queda entre ellos dice cuánto ha caído.
 class PintorRegla extends CustomPainter {
   const PintorRegla({
     required this.caida,
     required this.cerrados,
-    this.colorTexto = const Color(0xFF1F2937),
+    required this.soltada,
   });
 
   /// Lo que ha caído, en centímetros (de 0 a [largo]).
   final double caida;
 
-  /// Si los dedos ya se han cerrado sobre la regla.
+  /// Si tus dedos ya se han cerrado sobre la regla.
   final bool cerrados;
 
-  final Color colorTexto;
+  /// Si la mano de arriba ya ha soltado la regla.
+  final bool soltada;
 
   static const largo = 30.0;
 
   /// Alto del dibujo para un ancho de 100.
   static const alto = 150.0;
 
+  /// Dónde están tus dedos y cuánto mide 1 cm en el dibujo.
+  static const dedos = 80.0;
+  static const cm = 2.2;
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s);
-    // Los dedos están en y = 118; 1 cm de regla son 3,4 puntos.
-    const dedos = 118.0;
-    const cm = 3.4;
-    final cero = dedos - caida * cm;
+    final piel = Paint()..color = _piel;
+    final borde = Paint()
+      ..color = _contorno
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .9;
+    void dedo(Rect r) {
+      final rr = RRect.fromRectAndRadius(r, const Radius.circular(3));
+      canvas.drawRRect(rr, piel);
+      canvas.drawRRect(rr, borde);
+    }
+
+    // El 0 de la regla empieza entre tus dedos y baja al caer.
+    final cero = dedos + caida * cm;
     final arriba = cero - largo * cm;
+
+    // Tu índice pasa por detrás de la regla.
+    dedo(Rect.fromLTRB(cerrados ? 36 : 28, dedos - 4, 70, dedos + 2));
+
     canvas.save();
     canvas.clipRect(const Rect.fromLTWH(0, 0, 100, alto));
-    final regla = Rect.fromLTRB(40, arriba, 60, cero + 3);
+    final regla = Rect.fromLTRB(42, arriba, 58, cero);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(regla, const Radius.circular(2)),
+      RRect.fromRectAndRadius(regla, const Radius.circular(1.5)),
       Paint()..color = const Color(0xFFFDE68A),
     );
     canvas.drawRRect(
-      RRect.fromRectAndRadius(regla, const Radius.circular(2)),
+      RRect.fromRectAndRadius(regla, const Radius.circular(1.5)),
       Paint()
         ..color = const Color(0xFFB45309)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = .8,
+        ..strokeWidth = .7,
     );
     final marca = Paint()
       ..color = const Color(0xFF78350F)
-      ..strokeWidth = .5;
+      ..strokeWidth = .4;
     for (var i = 0; i <= largo; i++) {
       final y = cero - i * cm;
-      canvas.drawLine(Offset(40, y), Offset(i % 5 == 0 ? 47 : 44, y), marca);
-      if (i % 5 == 0) {
+      canvas.drawLine(Offset(42, y), Offset(i % 5 == 0 ? 48 : 45, y), marca);
+      if (i % 5 == 0 && i > 0) {
         final texto = TextPainter(
           text: TextSpan(
             text: '$i',
             style: const TextStyle(
-              fontSize: 5,
+              fontSize: 4.2,
               fontWeight: FontWeight.w800,
               color: Color(0xFF78350F),
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        texto.paint(canvas, Offset(49, y - texto.height / 2));
+        texto.paint(canvas, Offset(49.5, y - texto.height / 2));
       }
     }
     canvas.restore();
 
-    // Pulgar e índice, a cada lado de la regla.
-    final dedo = Paint()..color = _piel;
-    final borde = Paint()
-      ..color = _contorno
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = .9;
-    final hueco = cerrados ? 0.0 : 7.0;
-    final izq = RRect.fromRectAndRadius(
-      Rect.fromLTWH(22 - hueco + 7, dedos - 4, 11 + (cerrados ? 0 : 0), 8),
-      const Radius.circular(4),
+    // La mano de arriba: sujeta la regla con dos dedos y la suelta.
+    final abierta = soltada ? 6.0 : 0.0;
+    final palmaArriba = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(60, 2, 30, 16),
+      const Radius.circular(7),
     );
-    final der = RRect.fromRectAndRadius(
-      Rect.fromLTWH(60 + hueco - 7 + 7, dedos - 4, 11, 8),
-      const Radius.circular(4),
+    dedo(Rect.fromLTRB(34 - abierta, 8 - abierta / 2, 64, 13 - abierta / 2));
+    canvas.drawRRect(palmaArriba, piel);
+    canvas.drawRRect(palmaArriba, borde);
+    dedo(Rect.fromLTRB(58 + abierta, 12 - abierta / 2, 68, 18 - abierta / 2));
+
+    // Tu mano, a la derecha, con el pulgar por delante de la regla.
+    final palma = RRect.fromRectAndRadius(
+      Rect.fromLTWH(64, dedos - 8, 26, 22),
+      const Radius.circular(9),
     );
-    final mano = Path()
-      ..moveTo(10, alto)
-      ..quadraticBezierTo(12, dedos + 8, 26, dedos + 6)
-      ..lineTo(74, dedos + 6)
-      ..quadraticBezierTo(88, dedos + 8, 90, alto)
-      ..close();
-    canvas.drawPath(mano, dedo);
-    canvas.drawPath(mano, borde);
-    for (final d in [izq, der]) {
-      canvas.drawRRect(d, dedo);
-      canvas.drawRRect(d, borde);
+    canvas.drawRRect(palma, piel);
+    canvas.drawRRect(palma, borde);
+    canvas.drawRect(Rect.fromLTWH(86, dedos - 5, 14, 16), piel);
+    dedo(Rect.fromLTRB(cerrados ? 58 : 64, dedos + 1, 72, dedos + 7));
+
+    // La altura de tus dedos.
+    final guia = Paint()
+      ..color = const Color(0x88DC2626)
+      ..strokeWidth = .5;
+    for (var x = 4.0; x < 26; x += 3) {
+      canvas.drawLine(Offset(x, dedos), Offset(x + 1.6, dedos), guia);
     }
-    // La línea de los dedos.
-    canvas.drawLine(
-      const Offset(14, dedos),
-      const Offset(86, dedos),
-      Paint()
-        ..color = const Color(0x55DC2626)
-        ..strokeWidth = .6,
-    );
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant PintorRegla old) =>
-      old.caida != caida ||
-      old.cerrados != cerrados ||
-      old.colorTexto != colorTexto;
+      old.caida != caida || old.cerrados != cerrados || old.soltada != soltada;
 }
 
 /// El compás con sus dos puntas separadas [milimetros].
@@ -489,12 +499,23 @@ class PintorCompas extends CustomPainter {
       old.milimetros != milimetros;
 }
 
-/// Una zona de la piel para la prueba del compás, con un punto rojo donde
-/// se toca.
-class PintorZonaPiel extends CustomPainter {
-  const PintorZonaPiel({required this.zona});
+/// Dónde se prueba el compás en [PintorEspalda] (rejilla 100 × 64).
+const sitiosCompas = {
+  'espalda': Offset(27, 44),
+  'brazo': Offset(58, 29),
+  'palma': Offset(78, 30),
+  'yema': Offset(95, 26),
+};
 
-  final String zona;
+/// Tú, de espaldas, con el brazo estirado y la palma hacia arriba, para la
+/// prueba del compás. Cada sitio de prueba lleva un círculo de puntos.
+class PintorEspalda extends CustomPainter {
+  const PintorEspalda({this.probados = const {}});
+
+  static const alto = 64.0;
+
+  /// Los sitios donde ya se ha probado.
+  final Set<String> probados;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -505,73 +526,101 @@ class PintorZonaPiel extends CustomPainter {
     final borde = Paint()
       ..color = _contorno
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
+      ..strokeWidth = .9
       ..strokeJoin = StrokeJoin.round;
-    final punto = Paint()..color = const Color(0xFFDC2626);
-    switch (zona) {
-      case 'yema':
-        final dedo = RRect.fromRectAndRadius(
-          const Rect.fromLTWH(34, 10, 32, 86),
-          const Radius.circular(16),
-        );
-        canvas.drawRRect(dedo, piel);
-        canvas.drawRRect(dedo, borde);
+
+    // El brazo que cuelga.
+    final caido = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(5, 26, 7, 30),
+      const Radius.circular(3.5),
+    );
+    canvas.drawRRect(caido, piel);
+    canvas.drawRRect(caido, borde);
+
+    // El brazo estirado hacia la derecha, hasta la muñeca.
+    final brazo = Path()
+      ..moveTo(40, 23)
+      ..lineTo(72, 26)
+      ..lineTo(72, 33)
+      ..lineTo(40, 33)
+      ..close();
+    canvas.drawPath(brazo, piel);
+    canvas.drawPath(brazo, borde);
+
+    // La mano, con la palma hacia arriba y los dedos estirados.
+    for (var k = 0; k < 4; k++) {
+      final y = 25.0 + k * 2.4;
+      final dedo = RRect.fromRectAndRadius(
+        Rect.fromLTWH(82, y, k == 0 ? 16 : 14 - k * 1.2, 2.6),
+        const Radius.circular(1.3),
+      );
+      canvas.drawRRect(dedo, piel);
+      canvas.drawRRect(dedo, borde..strokeWidth = .6);
+    }
+    borde.strokeWidth = .9;
+    final palma = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(70, 24, 15, 12),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(palma, piel);
+    canvas.drawRRect(palma, borde);
+    final pulgar = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(74, 19, 3, 7),
+      const Radius.circular(1.5),
+    );
+    canvas.drawRRect(pulgar, piel);
+    canvas.drawRRect(pulgar, borde);
+
+    // La espalda y la cabeza, de espaldas.
+    final espalda = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(11, 21, 32, 43),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(espalda, piel);
+    canvas.drawRRect(espalda, borde);
+    canvas.drawLine(
+      const Offset(27, 26),
+      const Offset(27, 60),
+      Paint()
+        ..color = _pielOscura
+        ..strokeWidth = .8,
+    );
+    canvas.drawRect(const Rect.fromLTWH(22, 15, 10, 7), piel);
+    canvas.drawCircle(const Offset(27, 10), 9, piel);
+    canvas.drawCircle(const Offset(27, 10), 9, borde);
+    final pelo = Path()
+      ..addArc(
+        Rect.fromCircle(center: const Offset(27, 10), radius: 9.2),
+        math.pi * .85,
+        math.pi * 1.3,
+      )
+      ..close();
+    canvas.drawPath(pelo, Paint()..color = _pelo);
+
+    // Los sitios de prueba.
+    for (final MapEntry(key: id, value: c) in sitiosCompas.entries) {
+      final hecho = probados.contains(id);
+      final anillo = Paint()
+        ..color = hecho ? const Color(0xFF7C3AED) : const Color(0xFF64748B)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .8;
+      const r = 4.2;
+      for (var a = 0.0; a < math.pi * 2; a += math.pi / 6) {
         canvas.drawArc(
-          const Rect.fromLTWH(40, 14, 20, 16),
-          math.pi,
-          math.pi,
+          Rect.fromCircle(center: c, radius: r),
+          a,
+          math.pi / 10,
           false,
-          borde..strokeWidth = 1.6,
+          anillo,
         );
-        canvas.drawCircle(const Offset(50, 22), 5, punto);
-      case 'palma':
-        final palma = RRect.fromRectAndRadius(
-          const Rect.fromLTWH(22, 38, 56, 54),
-          const Radius.circular(16),
-        );
-        for (var i = 0; i < 4; i++) {
-          final d = RRect.fromRectAndRadius(
-            Rect.fromLTWH(24 + i * 14, i == 0 || i == 3 ? 14 : 6, 11, 40),
-            const Radius.circular(6),
-          );
-          canvas.drawRRect(d, piel);
-          canvas.drawRRect(d, borde);
-        }
-        canvas.drawRRect(palma, piel);
-        canvas.drawRRect(palma, borde);
-        canvas.drawCircle(const Offset(50, 66), 5, punto);
-      case 'brazo':
-        final brazo = Path()
-          ..moveTo(8, 40)
-          ..quadraticBezierTo(50, 28, 92, 42)
-          ..lineTo(92, 66)
-          ..quadraticBezierTo(50, 74, 8, 62)
-          ..close();
-        canvas.drawPath(brazo, piel);
-        canvas.drawPath(brazo, borde);
-        canvas.drawCircle(const Offset(50, 51), 5, punto);
-      default:
-        // La espalda: hombros y la línea de la columna.
-        final espalda = Path()
-          ..moveTo(14, 96)
-          ..quadraticBezierTo(10, 26, 36, 18)
-          ..quadraticBezierTo(50, 26, 64, 18)
-          ..quadraticBezierTo(90, 26, 86, 96)
-          ..close();
-        canvas.drawPath(espalda, piel);
-        canvas.drawPath(espalda, borde);
-        canvas.drawLine(
-          const Offset(50, 30),
-          const Offset(50, 92),
-          borde..strokeWidth = 1.2,
-        );
-        canvas.drawCircle(const Offset(50, 58), 5, punto);
+      }
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant PintorZonaPiel old) => old.zona != zona;
+  bool shouldRepaint(covariant PintorEspalda old) =>
+      old.probados.join() != probados.join();
 }
 
 /// Dónde está cada sitio del camino del aviso en [PintorNervios]

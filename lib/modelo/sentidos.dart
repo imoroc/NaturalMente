@@ -10,8 +10,17 @@ import 'package:naturalmente/modelo/actividad.dart';
 // - Difícil: la prueba de la regla (tiempo de reacción), el camino del aviso
 //   por los nervios, el atajo de los reflejos y el punto ciego.
 
-/// Las partes del cuerpo con las que se nota algo.
-const organosSentidos = ['ojos', 'orejas', 'nariz', 'boca', 'mano'];
+/// Los cinco sentidos, que se eligen llevando algo a su parte del cuerpo.
+const sentidosCuerpo = ['vista', 'oido', 'olfato', 'gusto', 'tacto'];
+
+/// La parte del cuerpo de cada sentido.
+const organoDeSentido = {
+  'vista': 'ojos',
+  'oido': 'orejas',
+  'olfato': 'nariz',
+  'gusto': 'boca',
+  'tacto': 'mano',
+};
 
 /// Por dónde puede pasar un aviso en un paso `camino`.
 const nodosNervios = ['ojo', 'piel', 'cerebro', 'medula', 'musculo'];
@@ -26,9 +35,9 @@ const tiposPasoSentidos = {'organo', 'experimento', 'camino', 'pregunta'};
 
 /// Un paso del laboratorio.
 ///
-/// - `organo`: llega algo ([estimulo], un dibujo de los sentidos) y se lleva
-///   a la parte del cuerpo que lo nota ([respuesta] es una de
-///   [organosSentidos]). Con [antifaz], los ojos están tapados.
+/// - `organo`: llega algo ([estimulo], un dibujo de los sentidos) y se elige
+///   el sentido que lo nota llevándolo a su parte del cuerpo ([respuesta] es
+///   uno de [sentidosCuerpo]). Con [antifaz], los ojos están tapados.
 /// - `experimento`: se hace la prueba [prueba] (hacerla no se evalúa) y
 ///   después se explica lo que ha pasado ([opciones]).
 /// - `camino`: se tocan, en orden, los sitios por los que pasa el aviso
@@ -96,7 +105,7 @@ class PasoSentidos {
 
   /// Las opciones válidas de este paso.
   List<String> get idsOpciones => switch (tipo) {
-    'organo' => organosSentidos,
+    'organo' => sentidosCuerpo,
     'camino' => nodosNervios,
     _ => [for (final o in opciones) o.id],
   };
@@ -220,7 +229,7 @@ class LaboratorioSentidos {
           case 'organo':
             exigir(p.estimulo.isNotEmpty, 'falta lo que se nota en $donde');
             exigir(
-              !(p.antifaz && p.respuesta == 'ojos'),
+              !(p.antifaz && p.respuesta == 'vista'),
               'en $donde se ve con los ojos tapados',
             );
           case 'camino':

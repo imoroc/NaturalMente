@@ -179,20 +179,6 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    context.tr(
-                                      '¡Combina accesorios de distintas ranuras (Cabeza + Ojos + Emblema) y desbloquea reliquias por logros!',
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: context.coloresNaturales.contenido(
-                                        Color(0xFF54331D),
-                                      ),
-                                      height: 1.25,
-                                    ),
-                                  ),
                                   const SizedBox(height: 6),
                                   Wrap(
                                     spacing: 6,

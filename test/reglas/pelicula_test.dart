@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,31 +21,34 @@ void main() {
   NivelPelicula nivel(String id) =>
       pelicula.niveles.firstWhere((n) => n.id == id);
 
-  test('cada nivel tiene tres rollos y su tira crece con la dificultad', () {
-    expect(pelicula.niveles.map((n) => n.rollos.length), [3, 3, 3]);
-    expect(pelicula.niveles.map((n) => n.rollos.first.fotogramas.length), [
-      3,
-      5,
-      6,
-    ]);
+  test('Fácil y Medio ordenan la vida desde la semilla; Difícil, sin '
+      'semillas', () {
+    expect(pelicula.niveles.map((n) => n.rollos.length), [3, 3, 4]);
     expect(nivel('facil').rollos.first.fotogramas.map((f) => f.id), [
       'semilla',
       'brote',
       'planta',
     ]);
-    // En Difícil la tira es una rueda y hay cartas que no van.
-    for (final rollo in nivel('dificil').rollos) {
-      expect(rollo.rueda, isTrue);
-      expect(rollo.bandeja.length, greaterThan(rollo.fotogramas.length));
-      expect(
-        rollo.fotogramas.map((f) => f.id),
-        containsAll(['semilla', 'germina', 'flor', 'fruto']),
-      );
-    }
+    expect(nivel('medio').rollos.first.fotogramas, hasLength(5));
+    final dificil = nivel('dificil');
+    expect(dificil.rollos.every((r) => r.vivero), isTrue);
+    // Un tubérculo, un estolón, un bulbo y un esqueje.
+    expect(dificil.rollos.map((r) => r.respuesta), [
+      'trozo-ojo',
+      'estolon',
+      'bulbo',
+      'esqueje',
+    ]);
+    expect(dificil.preguntaFinal, isNotNull);
+    // El trozo bueno no está siempre en el mismo sitio.
+    expect({
+      for (final r in dificil.rollos)
+        r.trozos.indexWhere((t) => t.id == r.respuesta),
+    }, hasLength(greaterThan(1)));
   });
 
   test('la carta buena no cae siempre en el mismo sitio de la bandeja', () {
-    for (final n in pelicula.niveles) {
+    for (final n in pelicula.niveles.where((n) => n.id != 'dificil')) {
       final total = n.rollos.first.fotogramas.length;
       for (var i = 0; i < total; i++) {
         final sitios = {
@@ -56,15 +60,64 @@ void main() {
     }
   });
 
-  test('en Difícil el polen y las semillas viajan de formas distintas', () {
-    final polen = {
-      for (final rollo in nivel('dificil').rollos) rollo.fotogramas[3].id,
-    };
-    final viaje = {
-      for (final rollo in nivel('dificil').rollos) rollo.fotogramas.last.id,
-    };
-    expect(polen, {'polen-abeja', 'polen-viento'});
-    expect(viaje, {'semilla-animal', 'semilla-viento'});
+  test('en el vivero, un trozo que no crece se explica y a la segunda da la '
+      'pista; el bueno proyecta la película', () {
+    final partida = PartidaPelicula(nivel: nivel('dificil'));
+    final rollo = partida.rolloActual!;
+    expect(
+      partida.hueco,
+      isNull,
+      reason: 'En el vivero no hay tira que llenar',
+    );
+    final liso = rollo.trozo('trozo-liso')!;
+    expect(partida.poner('trozo-liso'), JugadaPelicula.fallo);
+    expect(partida.resultado!.frase, liso.aviso);
+    expect(partida.fallada, 'trozo-liso');
+    expect(partida.poner('trozo-liso'), JugadaPelicula.fallo);
+    expect(partida.resultado!.frase, '${liso.aviso} ${rollo.pista}');
+    expect(partida.proyectando, isFalse);
+    expect(partida.poner('no-existe'), JugadaPelicula.nada);
+
+    expect(partida.poner('trozo-ojo'), JugadaPelicula.acierto);
+    expect(partida.proyectando, isTrue);
+    expect(partida.fallada, isNull);
+    expect(partida.resultado!.frase, '${rollo.como} ${rollo.bien}');
+    expect(partida.poner('hoja'), JugadaPelicula.nada);
+    partida.siguiente();
+    expect(partida.rolloActual!.planta, 'fresa');
+  });
+
+  test('tras el último rollo llega la pregunta final, que cierra el nivel', () {
+    final partida = PartidaPelicula(nivel: nivel('dificil'));
+    final pregunta = partida.nivel.preguntaFinal!;
+    for (final rollo in partida.nivel.rollos) {
+      expect(partida.completaria(rollo.respuesta), isFalse);
+      expect(partida.poner(rollo.respuesta), JugadaPelicula.acierto);
+      expect(partida.completa, isFalse);
+      partida.siguiente();
+    }
+    expect(partida.enPregunta, isTrue);
+    expect(partida.rolloActual, isNull);
+    expect(partida.poner('bulbo'), JugadaPelicula.nada);
+    expect(partida.responder('abeja'), JugadaPelicula.fallo);
+    expect(partida.resultado!.frase, pregunta.frases['abeja']);
+    expect(partida.completaria(pregunta.respuesta), isTrue);
+    expect(partida.responder(pregunta.respuesta), JugadaPelicula.acierto);
+    expect(partida.completa, isTrue);
+    expect(partida.progreso, 1);
+    expect(partida.resultado!.frase, endsWith(partida.nivel.despedida));
+    expect(partida.responder(pregunta.respuesta), JugadaPelicula.nada);
+  });
+
+  test('rechaza un trozo que no se sabe dibujar', () {
+    final mapa = jsonDecode(File('content/catalog.json').readAsStringSync());
+    final datos = (mapa['actividades'] as List).firstWhere(
+      (a) => a['id'] == 'pelicula',
+    )['pelicula'];
+    final rollo = datos['niveles'][2]['rollos'][0] as Map<String, dynamic>;
+    expect(() => Pelicula.desdeMapa(datos), returnsNormally);
+    (rollo['trozos'] as List).first['id'] = 'raiz';
+    expect(() => Pelicula.desdeMapa(datos), throwsArgumentError);
   });
 
   test('poner otra carta explica cuándo va y a la segunda da la pista', () {
@@ -89,7 +142,7 @@ void main() {
   });
 
   test('al llenar la tira se proyecta y se pasa de rollo', () {
-    final partida = PartidaPelicula(nivel: nivel('dificil'));
+    final partida = PartidaPelicula(nivel: nivel('medio'));
     for (final rollo in partida.nivel.rollos) {
       expect(partida.rolloActual, same(rollo));
       for (final fotograma in rollo.fotogramas) {

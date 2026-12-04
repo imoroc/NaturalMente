@@ -1362,17 +1362,17 @@
     {
       "id": "de-semilla-a-semilla",
       "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Polinización" },
-        { "etiqueta": "Ejemplo", "valor": "Dispersión" }
+        { "etiqueta": "Proceso", "valor": "Sin semillas" },
+        { "etiqueta": "Ejemplo", "valor": "Estolón" }
       ],
       "zona": "invernadero",
       "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
       "juego": "La película de la planta",
-      "titulo": "De semilla a semilla",
-      "frase": "Para que la flor dé fruto, el polen tiene que llegar al pistilo. Después, las semillas viajan para crecer lejos.",
-      "curiosidad": "El polen viaja con insectos o con el viento, y las semillas con el viento, el agua o los animales."
+      "titulo": "Plantas sin semillas",
+      "frase": "Algunas plantas tienen hijas sin semillas: con un tubérculo, un estolón, un bulbo o un esqueje.",
+      "curiosidad": "Una planta que sale de un trozo de su madre es igual que ella."
     },
     {
       "id": "planta-y-luz",
@@ -14691,281 +14691,145 @@
           },
           {
             "id": "dificil",
-            "nombre": "Difícil",
+            "nombre": "Plantas sin semillas",
             "curso": "5º-6º",
-            "resumen": "Una rueda de seis fotogramas: quién lleva el polen y cómo viajan las semillas.",
-            "intro": "La película es una rueda: termina donde empieza. Elige bien quién lleva el polen y cómo viaja la semilla.",
-            "curiosidad": "Las ardillas entierran más avellanas de las que recuerdan. Las que olvidan se convierten en avellanos nuevos.",
-            "despedida": "¡Fin! De semilla a semilla: así continúa la vida de las plantas.",
+            "resumen": "Cuatro plantas que tienen hijas sin semillas: elige el trozo que crece y mira su película.",
+            "intro": "Algunas plantas no necesitan semillas: un trozo de la madre puede ser una planta nueva. Lleva a la maceta el trozo que crecerá.",
+            "curiosidad": "Casi todos los plátanos que comes vienen de plataneras sin semillas: los agricultores las multiplican con los hijos que les salen junto al tronco.",
+            "despedida": "¡Fin! Tubérculos, estolones, bulbos y esquejes: un trozo de la madre basta para tener una planta nueva igual a ella.",
             "rollos": [
               {
-                "id": "dificil-cerezo",
-                "planta": "cerezo",
-                "titulo": "El cerezo",
-                "bien": "¡Acción! El hueso cae lejos y la rueda vuelve a empezar: de semilla a semilla.",
-                "rueda": true,
-                "fotogramas": [
+                "id": "dificil-patata",
+                "tipo": "vivero",
+                "planta": "patata",
+                "titulo": "La patata",
+                "pregunta": "Tienes una patata vieja con bultitos que asoman. ¿Qué trozo llevarías a la maceta para tener otra patatera?",
+                "trozos": [
                   {
-                    "id": "semilla",
-                    "como": "El hueso de la cereza guarda la semilla.",
-                    "pista": "Empieza por lo que se mete en la tierra."
+                    "id": "hoja",
+                    "nombre": "Una hoja de la patatera",
+                    "aviso": "Una hoja sola no echa raíces: se seca en pocos días."
                   },
                   {
-                    "id": "germina",
-                    "como": "¡Germina! Con agua y calor, el hueso se abre y echa raíz.",
-                    "pista": "Ahora la semilla se abre y saca la raíz."
+                    "id": "trozo-ojo",
+                    "nombre": "Un trozo con un ojo"
                   },
                   {
-                    "id": "flor",
-                    "como": "El cerezo crece y en primavera se llena de flores blancas.",
-                    "pista": "Antes del polen tiene que haber una flor."
-                  },
-                  {
-                    "id": "polen-abeja",
-                    "como": "La abeja busca néctar y lleva el polen de una flor a otra.",
-                    "pista": "Mira la flor del cerezo: tiene pétalos y néctar, y eso atrae a un insecto."
-                  },
-                  {
-                    "id": "fruto",
-                    "como": "Con el polen, la flor se convierte en una cereza.",
-                    "pista": "Cuando el polen llega a la flor, esta se convierte en fruto."
-                  },
-                  {
-                    "id": "semilla-animal",
-                    "como": "El pájaro se come la cereza y suelta el hueso lejos del árbol.",
-                    "pista": "La cereza es dulce y roja: algún animal se la come y suelta el hueso lejos."
+                    "id": "trozo-liso",
+                    "nombre": "Un trozo sin ojos",
+                    "aviso": "Ese trozo guarda comida, pero no tiene ninguna yema: de él no puede salir un tallo."
                   }
                 ],
-                "bandeja": [
-                  {
-                    "id": "flor",
-                    "nombre": "Flor",
-                    "fase": "flor",
-                    "aviso": "La flor sale cuando la planta ya es adulta: antes tiene que germinar y crecer."
-                  },
-                  {
-                    "id": "polen-viento",
-                    "nombre": "El viento lleva el polen",
-                    "fase": "viento-polen",
-                    "aviso": "El cerezo tiene flores blancas con néctar: no espera al viento, lo visitan las abejas."
-                  },
-                  {
-                    "id": "semilla",
-                    "nombre": "Semilla",
-                    "fase": "semilla",
-                    "aviso": "La semilla abre la película: de ella nace todo."
-                  },
-                  {
-                    "id": "fruto",
-                    "nombre": "Fruto",
-                    "fase": "fruto",
-                    "aviso": "El fruto se forma cuando el polen llega al pistilo: antes hace falta la polinización."
-                  },
-                  {
-                    "id": "semilla-viento",
-                    "nombre": "El viento lleva las semillas",
-                    "fase": "viento-semillas",
-                    "aviso": "La cereza pesa mucho para volar: su hueso viaja dentro de un pájaro."
-                  },
-                  {
-                    "id": "germina",
-                    "nombre": "Germina",
-                    "fase": "germina",
-                    "aviso": "Para germinar, la semilla necesita agua, aire y calor: va justo después de la semilla."
-                  },
-                  {
-                    "id": "polen-abeja",
-                    "nombre": "Una abeja lleva el polen",
-                    "fase": "abeja",
-                    "aviso": "La abeja lleva polen de flor en flor: primero tiene que haber flores."
-                  },
-                  {
-                    "id": "semilla-animal",
-                    "nombre": "Un pájaro se come la cereza",
-                    "fase": "pajaro",
-                    "aviso": "Las semillas viajan al final, cuando el fruto ya está maduro."
-                  }
-                ]
+                "respuesta": "trozo-ojo",
+                "como": "¡Eso es! Los ojos de la patata son yemas: de cada uno sale un tallo con hojas y raíces.",
+                "pista": "Busca un trozo con uno de esos bultitos de los que salen brotes.",
+                "bien": "La patata es un tallo bajo tierra que guarda alimento: un tubérculo. Las patatas nuevas son iguales que la madre."
               },
               {
-                "id": "dificil-diente-leon",
-                "planta": "diente-leon",
-                "titulo": "El diente de león",
-                "bien": "¡Acción! Las semillas aterrizan lejos y la rueda vuelve a empezar: de semilla a semilla.",
-                "rueda": true,
-                "fotogramas": [
-                  {
-                    "id": "semilla",
-                    "como": "La semilla del diente de león cae en la tierra.",
-                    "pista": "Empieza por lo que se mete en la tierra."
-                  },
-                  {
-                    "id": "germina",
-                    "como": "¡Germina! Saca una raíz larga hacia abajo.",
-                    "pista": "Ahora la semilla se abre y saca la raíz."
-                  },
+                "id": "dificil-fresa",
+                "tipo": "vivero",
+                "planta": "fresa",
+                "titulo": "La fresera",
+                "pregunta": "La fresera tiene fresas, flores y unos tallos largos que corren por el suelo. Sin usar semillas, ¿qué llevarías a la maceta para tener otra fresera?",
+                "trozos": [
                   {
                     "id": "flor",
-                    "como": "Sale una flor amarilla llena de néctar.",
-                    "pista": "Antes del polen tiene que haber una flor."
+                    "nombre": "Una flor",
+                    "aviso": "Una flor cortada se marchita: no tiene raíces ni puede sacarlas."
                   },
                   {
-                    "id": "polen-abeja",
-                    "como": "La abeja se mancha de polen y lo lleva a otra flor.",
-                    "pista": "Su flor amarilla y llena de néctar atrae a los insectos."
+                    "id": "fresa",
+                    "nombre": "Una fresa",
+                    "aviso": "Una fresa en la tierra se pudre. Sus puntitos son semillas, y aquí buscamos una hija sin semillas."
                   },
                   {
-                    "id": "fruto",
-                    "como": "La flor se cierra y se abre como una bola blanca de frutos.",
-                    "pista": "Cuando el polen llega a la flor, esta se convierte en fruto."
-                  },
-                  {
-                    "id": "semilla-viento",
-                    "como": "¡Sopla el viento! Cada semilla vuela con su paracaídas.",
-                    "pista": "Mira el fruto: cada semilla lleva un paracaídas de pelitos."
+                    "id": "estolon",
+                    "nombre": "El estolón"
                   }
                 ],
-                "bandeja": [
-                  {
-                    "id": "semilla-animal",
-                    "nombre": "Un pájaro se come las semillas",
-                    "fase": "pajaro",
-                    "aviso": "Algún pájaro se come semillas, pero las del diente de león llevan paracaídas: las reparte el viento."
-                  },
-                  {
-                    "id": "germina",
-                    "nombre": "Germina",
-                    "fase": "germina",
-                    "aviso": "Para germinar, la semilla necesita agua, aire y calor: va justo después de la semilla."
-                  },
-                  {
-                    "id": "polen-abeja",
-                    "nombre": "Una abeja lleva el polen",
-                    "fase": "abeja",
-                    "aviso": "La abeja lleva polen de flor en flor: primero tiene que haber flores."
-                  },
-                  {
-                    "id": "flor",
-                    "nombre": "Flor",
-                    "fase": "flor",
-                    "aviso": "La flor sale cuando la planta ya es adulta: antes tiene que germinar y crecer."
-                  },
-                  {
-                    "id": "semilla",
-                    "nombre": "Semilla",
-                    "fase": "semilla",
-                    "aviso": "La semilla abre la película: de ella nace todo."
-                  },
-                  {
-                    "id": "semilla-viento",
-                    "nombre": "El viento lleva las semillas",
-                    "fase": "viento-semillas",
-                    "aviso": "Las semillas viajan al final, cuando el fruto ya está maduro."
-                  },
-                  {
-                    "id": "fruto",
-                    "nombre": "Fruto",
-                    "fase": "fruto",
-                    "aviso": "El fruto se forma cuando el polen llega al pistilo: antes hace falta la polinización."
-                  },
-                  {
-                    "id": "polen-viento",
-                    "nombre": "El viento lleva el polen",
-                    "fase": "viento-polen",
-                    "aviso": "Su flor amarilla atrae a abejas y mariposas: son ellas las que llevan el polen."
-                  }
-                ]
+                "respuesta": "estolon",
+                "como": "¡Muy bien! Donde la punta del estolón toca la tierra, echa raíces. Cuando la hija ya agarra, se corta el estolón.",
+                "pista": "Mira lo que lleva hojitas al final de un tallo que corre por el suelo.",
+                "bien": "El estolón es un tallo que corre por el suelo y forma plantas hijas. Cada una es igual que su madre."
               },
               {
-                "id": "dificil-avellano",
-                "planta": "avellano",
-                "titulo": "El avellano",
-                "bien": "¡Acción! De la avellana olvidada nace otro avellano y la rueda vuelve a empezar.",
-                "rueda": true,
-                "fotogramas": [
+                "id": "dificil-tulipan",
+                "tipo": "vivero",
+                "planta": "tulipan",
+                "titulo": "El tulipán",
+                "pregunta": "En otoño se saca de la tierra un tulipán que floreció en primavera. ¿Qué parte plantarías para tener otro tulipán?",
+                "trozos": [
                   {
-                    "id": "semilla",
-                    "como": "La semilla del avellano está dentro de la avellana.",
-                    "pista": "Empieza por lo que se mete en la tierra."
+                    "id": "bulbo",
+                    "nombre": "El bulbo"
                   },
                   {
-                    "id": "germina",
-                    "como": "¡Germina! La avellana se abre y echa raíz.",
-                    "pista": "Ahora la semilla se abre y saca la raíz."
+                    "id": "petalo",
+                    "nombre": "Un pétalo",
+                    "aviso": "Un pétalo se seca enseguida: no tiene yemas ni raíces."
                   },
                   {
-                    "id": "flor",
-                    "como": "El avellano crece y le cuelgan flores sin pétalos.",
-                    "pista": "Antes del polen tiene que haber una flor."
-                  },
-                  {
-                    "id": "polen-viento",
-                    "como": "El viento sacude las flores y lleva el polen a otros avellanos.",
-                    "pista": "Mira las flores del avellano: cuelgan sin pétalos y sueltan el polen al aire."
-                  },
-                  {
-                    "id": "fruto",
-                    "como": "Con el polen, la flor se convierte en una avellana.",
-                    "pista": "Cuando el polen llega a la flor, esta se convierte en fruto."
-                  },
-                  {
-                    "id": "semilla-animal",
-                    "como": "La ardilla entierra la avellana para el invierno y se olvida de ella.",
-                    "pista": "La avellana es dura y nutritiva: un animal la guarda bajo tierra."
+                    "id": "hoja",
+                    "nombre": "Una hoja",
+                    "aviso": "La hoja del tulipán se marchita al acabar la primavera: no puede hacer otra planta."
                   }
                 ],
-                "bandeja": [
+                "respuesta": "bulbo",
+                "como": "¡Eso es! El bulbo es como una cebolla: hojas gordas llenas de alimento alrededor de una yema.",
+                "pista": "Busca la parte gorda y redonda que estaba bajo tierra.",
+                "bien": "Con el alimento del bulbo, el tulipán vuelve a brotar en primavera. Además, junto al bulbo salen bulbitos hijos."
+              },
+              {
+                "id": "dificil-geranio",
+                "tipo": "vivero",
+                "planta": "geranio",
+                "titulo": "El geranio",
+                "pregunta": "Te encanta el geranio de tu abuela y quieres uno igual en casa. ¿Qué le cortarías para plantarlo?",
+                "trozos": [
                   {
-                    "id": "polen-abeja",
-                    "nombre": "Una abeja lleva el polen",
-                    "fase": "abeja",
-                    "aviso": "Las flores del avellano no tienen pétalos de colores ni néctar: su polen lo lleva el viento."
+                    "id": "hoja",
+                    "nombre": "Una hoja suelta",
+                    "aviso": "Una hoja de geranio suelta se pudre antes de echar raíces."
                   },
                   {
-                    "id": "fruto",
-                    "nombre": "Fruto",
-                    "fase": "fruto",
-                    "aviso": "El fruto se forma cuando el polen llega al pistilo: antes hace falta la polinización."
-                  },
-                  {
-                    "id": "semilla-viento",
-                    "nombre": "El viento lleva las semillas",
-                    "fase": "viento-semillas",
-                    "aviso": "La avellana es dura y pesada: no vuela, la entierra una ardilla."
-                  },
-                  {
-                    "id": "semilla-animal",
-                    "nombre": "Una ardilla entierra la avellana",
-                    "fase": "ardilla",
-                    "aviso": "Las semillas viajan al final, cuando el fruto ya está maduro."
-                  },
-                  {
-                    "id": "germina",
-                    "nombre": "Germina",
-                    "fase": "germina",
-                    "aviso": "Para germinar, la semilla necesita agua, aire y calor: va justo después de la semilla."
-                  },
-                  {
-                    "id": "polen-viento",
-                    "nombre": "El viento lleva el polen",
-                    "fase": "viento-polen",
-                    "aviso": "El viento lleva el polen de flor en flor: primero tiene que haber flores."
+                    "id": "esqueje",
+                    "nombre": "Un tallo con hojas"
                   },
                   {
                     "id": "flor",
-                    "nombre": "Flor",
-                    "fase": "flor",
-                    "aviso": "La flor sale cuando la planta ya es adulta: antes tiene que germinar y crecer."
-                  },
-                  {
-                    "id": "semilla",
-                    "nombre": "Semilla",
-                    "fase": "semilla",
-                    "aviso": "La semilla abre la película: de ella nace todo."
+                    "nombre": "Una flor con su rabito",
+                    "aviso": "Una flor sola se marchita: no echa raíces."
                   }
-                ]
+                ],
+                "respuesta": "esqueje",
+                "como": "¡Muy bien! Eso es un esqueje: un trozo de tallo que, en agua o en tierra húmeda, echa raíces.",
+                "pista": "Piensa en la parte de la planta que lleva las hojas y las flores.",
+                "bien": "Así se multiplican los geranios, los rosales o el poto. El geranio nuevo es igual que el de tu abuela."
               }
-            ]
+            ],
+            "preguntaFinal": {
+              "enunciado": "Las patatas, las fresas, los tulipanes y los geranios nuevos han salido iguales que su madre. ¿Por qué?",
+              "opciones": [
+                {
+                  "id": "semilla",
+                  "nombre": "Vienen de una semilla muy pequeña"
+                },
+                {
+                  "id": "abeja",
+                  "nombre": "Una abeja ha llevado su polen"
+                },
+                {
+                  "id": "trozo",
+                  "nombre": "Son un trozo que ha crecido"
+                }
+              ],
+              "respuesta": "trozo",
+              "frases": {
+                "trozo": "¡Exacto! Sin flores ni polen, la hija sale de un trozo de su madre y por eso es igual que ella. Con semillas, cada hija mezcla lo de dos plantas y sale un poco distinta.",
+                "semilla": "Aquí no has usado ninguna semilla: piensa en lo que llevaste a cada maceta.",
+                "abeja": "Las abejas llevan polen para que las flores den semillas, y aquí no ha hecho falta ninguna flor."
+              }
+            }
           }
         ]
       }

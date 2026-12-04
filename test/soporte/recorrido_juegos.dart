@@ -353,15 +353,22 @@ Future<void> jugarNivel(
       final nivel = actividad.pelicula!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
+      // Al acabar cada rollo se proyecta la película y se pasa solo al
+      // siguiente.
       for (final rollo in nivel.rollos) {
+        if (rollo.vivero) {
+          expect(find.byType(FinJuego), findsNothing);
+          await tocarClave(tester, 'trozo-${rollo.respuesta}');
+        }
         for (final fotograma in rollo.fotogramas) {
           expect(find.byType(FinJuego), findsNothing);
           await tocarClave(tester, 'carta-${fotograma.id}');
         }
-        if (rollo != nivel.rollos.last) {
-          expect(find.byType(FinJuego), findsNothing);
-          await tocarClave(tester, 'continuar-paso');
-        }
+      }
+      final pregunta = nivel.preguntaFinal;
+      if (pregunta != null) {
+        expect(find.byType(FinJuego), findsNothing);
+        await tocarClave(tester, 'opcion-${pregunta.respuesta}');
       }
     case 'oscuras':
       final nivel = actividad.oscuras!.niveles.firstWhere(

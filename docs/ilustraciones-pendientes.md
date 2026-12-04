@@ -220,6 +220,18 @@ Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela
 | `compas-piel` | Un compás de puntas romas y un niño o una niña de espaldas, sin camiseta, con un brazo estirado hacia un lado y la palma hacia arriba, para tocarle la espalda, el antebrazo, la palma y la yema de un dedo. |
 | `sistema-nervioso` | Un niño de perfil o de frente, con el brazo extendido, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
 
-## 15. Portadas de juegos recientes (4)
+## 15. Plantas sin semillas («La película de la planta», Difícil)
+
+Hoy se dibujan con código en `lib/ui/dibujos_vivero.dart`. Cada planta necesita la madre entera, con la tierra cortada para ver lo que hay debajo, y sus tres trozos sueltos sobre fondo claro. Para la película: el trozo bueno en un vaso transparente con tierra, el mismo con raíces, con un brote y la planta hija ya crecida en el vaso. Para los trozos que no crecen: cada uno seco o podrido en el vaso.
+
+| id | Qué dibujar |
+| --- | --- |
+| `vivero-patata` | Una patatera con flores blancas y, bajo tierra, tres patatas con ojos colgando de sus tallos. Trozos: un trozo de patata con un ojo del que asoma un brote morado, un trozo sin ojos y una hoja compuesta de la patatera. |
+| `vivero-fresa` | Una fresera con fresas rojas, una flor blanca y un estolón que corre por el suelo con una plantita hija enraizando al final. Trozos: el estolón con su plantita, una fresa y una flor blanca. |
+| `vivero-tulipan` | Un tulipán rojo y, bajo tierra, su bulbo con raíces. Trozos: el bulbo (con capas, como una cebolla), un pétalo rojo y una hoja larga. |
+| `vivero-geranio` | Un geranio con ramilletes de flores rojas y tallos con nudos marcados. Trozos: un esqueje (un trozo de tallo con dos hojas redondas), una hoja suelta con su rabito y un ramillete de flores con su rabito. |
+| `cromo-plantas-sin-semillas` | El cromo `de-semilla-a-semilla` ahora se titula «Plantas sin semillas»: hay que cambiar su ilustración (`assets/cromos/de-semilla-a-semilla.webp`, hoy un diente de león soplado) por una fresera con su estolón y una plantita hija. |
+
+## 16. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

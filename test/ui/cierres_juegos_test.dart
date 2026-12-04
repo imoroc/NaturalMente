@@ -838,7 +838,7 @@ void main() {
       );
 
       testWidgets(
-        'adivinanza mantiene la revelación hasta Continuar sin volver a puntuar',
+        'adivinanza pasa sola al animal siguiente sin volver a puntuar',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'quien-soy',
@@ -856,11 +856,10 @@ void main() {
           expect(find.text(nivel.rondas.first.pistas.first), findsOneWidget);
           expect(find.byKey(const Key('continuar-paso')), findsNothing);
           await tester.pumpAndSettle();
+          expect(find.byKey(const Key('continuar-paso')), findsNothing);
+          expect(find.text(nivel.rondas[1].pistas.first), findsOneWidget);
           final semillas = progreso.semillas;
           await tester.pump(const Duration(seconds: 20));
-          expect(find.text(nivel.rondas.first.pistas.first), findsOneWidget);
-          await _tocar(tester, 'continuar-paso');
-          expect(find.text(nivel.rondas[1].pistas.first), findsOneWidget);
           expect(progreso.semillas, semillas);
         },
       );

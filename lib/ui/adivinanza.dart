@@ -95,7 +95,6 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
       acierto: partida.resultado!.acierto,
       estabaCompleta: estabaCompleta,
       alContinuar: partida.siguiente,
-      observar: true,
       conservarTablero: false,
     );
   }

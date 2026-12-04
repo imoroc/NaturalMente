@@ -45,6 +45,7 @@ void main() {
       'taponar',
       'cazar',
       'elegir',
+      'emergencia',
     ]);
     expect(nivel('dificil').retos.map((r) => r.tipo), [
       'predecir',
@@ -73,6 +74,61 @@ void main() {
         }
       }
     }
+  });
+
+  group('emergencia', () {
+    test('proteger, avisar y socorrer van en orden', () {
+      final p = partidaEn('medio', 'emergencia');
+      final r = p.reto;
+      expect(r.pasos.map((o) => o.id), ['proteger', 'avisar', 'socorrer']);
+      expect(p.fase, 'pasos');
+      final socorrer = p.paso('socorrer')!;
+      expect(socorrer.acierto, isFalse);
+      expect(socorrer.frase, r.pasos[2].aviso);
+      expect(p.pasosHechos, isEmpty);
+      expect(p.paso('proteger')!.acierto, isTrue);
+      expect(p.paso('proteger'), isNull, reason: 'Ya está hecho');
+      expect(p.paso('avisar')!.acierto, isTrue);
+      expect(p.retoHecho, isFalse);
+      expect(p.paso('socorrer')!.acierto, isTrue);
+      expect(p.fase, 'telefono');
+      expect(p.retoHecho, isFalse);
+    });
+
+    test('marcar no se evalúa; llamar a otro número da la pista a la '
+        'segunda', () {
+      final p = partidaEn('medio', 'emergencia');
+      final r = p.reto;
+      for (final paso in r.pasos) {
+        p.paso(paso.id);
+      }
+      expect(p.llamar(), isNull, reason: 'Sin número no se llama');
+      p.marcar('0');
+      p.marcar('9');
+      p.borrar();
+      expect(p.marcado, '0');
+      expect(p.resultado, isNull);
+      p.marcar('9');
+      p.marcar('1');
+      final mal = p.llamar()!;
+      expect(mal.acierto, isFalse);
+      expect(mal.frase, r.numeroMal);
+      expect(p.marcado, isEmpty);
+      p.marcar('0');
+      p.marcar('6');
+      p.marcar('1');
+      expect(p.llamar()!.frase, '${r.numeroMal} ${r.numeroPista}');
+      expect(p.elegir('donde'), isNull, reason: 'Aún no hay llamada');
+      '112'.split('').forEach(p.marcar);
+      expect(p.llamar()!.acierto, isTrue);
+      expect(p.fase, 'llamada');
+      expect(p.elegir('prisa')!.acierto, isFalse);
+      final bien = p.elegir('donde')!;
+      expect(bien.acierto, isTrue);
+      expect(bien.frase, contains(r.bien));
+      expect(p.completa, isTrue);
+      expect(bien.frase, endsWith(p.nivel.despedida));
+    });
   });
 
   test('buscar: lo limpio da pista y encontrar todo cierra el reto', () {
@@ -261,6 +317,13 @@ void _resolver(PartidaDefensas p) {
       p.vacunados.addAll(_alrededor(p.nivel.clase!));
       p.simular();
       p.evaluarContagio();
+    case 'emergencia':
+      for (final paso in r.pasos) {
+        p.paso(paso.id);
+      }
+      r.numero.split('').forEach(p.marcar);
+      p.llamar();
+      p.elegir(r.opciones.firstWhere((o) => o.correcta).id);
   }
   expect(p.retoHecho, isTrue, reason: r.id);
 }

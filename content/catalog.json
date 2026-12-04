@@ -3397,7 +3397,7 @@
           "id": "dificil",
           "nombre": "Difícil",
           "curso": "5º-6º",
-          "resumen": "Usa los termómetros y la cámara térmica para descubrir qué animales fabrican su propio calor y cuáles se calientan con el ambiente.",
+          "resumen": "Mide a cada animal a distintas horas del día y compara su gráfica con la del aire o el agua: ¿su temperatura se queda igual o cambia?",
           "preguntaAdaptacion": true,
           "opciones": [
             {
@@ -3411,85 +3411,15 @@
           ],
           "retos": [
             {
-              "id": "oso-pardo",
-              "nombre": "Oso pardo",
-              "pregunta": "Mide la temperatura del oso al amanecer y al mediodía. ¿Su cuerpo cambia con el aire o se queda igual?",
-              "respuesta": "temp-constante",
-              "pista": "Su cuerpo está a unos 37 °C, haga frío o calor.",
-              "curiosidad": "En invierno el oso hiberna: duerme meses en su osera y su cuerpo se enfría solo unos pocos grados.",
-              "frases": {
-                "temp-constante": "¡Muy bien! El oso es un mamífero: fabrica su propio calor y su pelo lo guarda.",
-                "temp-variable": "Mira los termómetros: al amanecer y al mediodía marca lo mismo, unos 37 °C."
-              },
-              "adaptacion": {
-                "enunciado": "¿Por qué un oso necesita comer mucho más que un animal de sangre fría de su mismo tamaño?",
-                "opciones": [
-                  {
-                    "id": "calor",
-                    "nombre": "Porque mantenerse siempre a 37 °C gasta mucha energía"
-                  },
-                  {
-                    "id": "crecer",
-                    "nombre": "Porque los animales de sangre caliente no dejan nunca de crecer"
-                  },
-                  {
-                    "id": "enfriar",
-                    "nombre": "Porque la comida le sirve para enfriarse cuando hace calor"
-                  }
-                ],
-                "respuesta": "calor",
-                "frases": {
-                  "calor": "¡Exacto! Mantener el cuerpo a 37 °C cuesta mucha energía, y esa energía sale de la comida.",
-                  "crecer": "Los osos dejan de crecer de adultos. Comen tanto porque fabricar su calor gasta mucha energía.",
-                  "enfriar": "Al revés: la comida le da energía para fabricar calor y mantenerse a 37 °C."
-                }
-              }
-            },
-            {
-              "id": "buho-nocturno",
-              "nombre": "Búho",
-              "pregunta": "El búho caza de noche, cuando el aire está frío. Mide su temperatura al amanecer y al mediodía. ¿En qué grupo va?",
-              "respuesta": "temp-constante",
-              "pista": "Las aves mantienen el cuerpo a unos 40 °C.",
-              "curiosidad": "El búho tiene plumas tan suaves que vuela sin hacer ruido.",
-              "frases": {
-                "temp-constante": "¡Muy bien! Las aves fabrican su propio calor: el búho está a unos 40 °C día y noche.",
-                "temp-variable": "Compara los termómetros: el aire cambia mucho, pero el búho siempre está a unos 40 °C."
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué hace el búho para no perder calor en una noche helada?",
-                "opciones": [
-                  {
-                    "id": "plumas",
-                    "nombre": "Ahueca las plumas, que lo abrigan como un edredón"
-                  },
-                  {
-                    "id": "sol",
-                    "nombre": "Busca una piedra que haya estado al sol para calentarse"
-                  },
-                  {
-                    "id": "agua",
-                    "nombre": "Se mete en el agua del río, que está más templada"
-                  }
-                ],
-                "respuesta": "plumas",
-                "frases": {
-                  "plumas": "¡Bravo! Las plumas ahuecadas guardan una capa de aire que no deja escapar su calor.",
-                  "sol": "De noche no hay sol, y el búho no lo necesita: fabrica su calor y las plumas lo guardan.",
-                  "agua": "Mojado perdería calor muy deprisa. Lo que hace es ahuecar las plumas para abrigarse."
-                }
-              }
-            },
-            {
               "id": "lagartija-sol",
               "nombre": "Lagartija",
-              "pregunta": "Mide la temperatura de la lagartija al amanecer y al mediodía, después de tomar el sol. ¿Qué le pasa a su cuerpo?",
+              "pregunta": "Al mediodía, al sol, la lagartija está muy caliente. ¿Lo estará siempre? Mídela a distintas horas antes de decidir.",
               "respuesta": "temp-variable",
               "pista": "Su cuerpo se enfría y se calienta con el ambiente.",
               "curiosidad": "En invierno la lagartija se esconde en una grieta y pasa los meses fríos casi sin moverse.",
               "frases": {
-                "temp-variable": "¡Exacto! La lagartija es un reptil de sangre fría: su cuerpo toma el calor de fuera.",
-                "temp-constante": "Compara los termómetros: al amanecer está casi tan fría como el aire, y al sol se calienta."
+                "temp-variable": "¡Exacto! Al mediodía estaba a 34 °C, pero al amanecer, a 8 °C: sube y baja con el aire y el sol. «Sangre fría» no quiere decir que esté fría.",
+                "temp-constante": "Al sol está caliente, pero mira la gráfica: al amanecer estaba tan fría como el aire. Su línea sube y baja."
               },
               "adaptacion": {
                 "enunciado": "¿Por qué la lagartija toma el sol por la mañana antes de salir a cazar?",
@@ -3516,15 +3446,50 @@
               }
             },
             {
+              "id": "oso-pardo",
+              "nombre": "Oso pardo",
+              "pregunta": "Mide al oso a distintas horas y mira su gráfica. ¿Es de sangre caliente o de sangre fría?",
+              "respuesta": "temp-constante",
+              "pista": "Su cuerpo está a unos 37 °C, haga frío o calor.",
+              "curiosidad": "En invierno el oso hiberna: duerme meses en su osera y su cuerpo se enfría solo unos pocos grados.",
+              "frases": {
+                "temp-constante": "¡Muy bien! El oso es un mamífero: fabrica su propio calor y su pelo lo guarda.",
+                "temp-variable": "Mira la gráfica: la línea roja va recta, a 37 °C, aunque el aire se enfríe o se caliente."
+              },
+              "adaptacion": {
+                "enunciado": "¿Por qué un oso necesita comer mucho más que un animal de sangre fría de su mismo tamaño?",
+                "opciones": [
+                  {
+                    "id": "calor",
+                    "nombre": "Porque mantenerse siempre a 37 °C gasta mucha energía"
+                  },
+                  {
+                    "id": "crecer",
+                    "nombre": "Porque los animales de sangre caliente no dejan nunca de crecer"
+                  },
+                  {
+                    "id": "enfriar",
+                    "nombre": "Porque la comida le sirve para enfriarse cuando hace calor"
+                  }
+                ],
+                "respuesta": "calor",
+                "frases": {
+                  "calor": "¡Exacto! Mantener el cuerpo a 37 °C cuesta mucha energía, y esa energía sale de la comida.",
+                  "crecer": "Los osos dejan de crecer de adultos. Comen tanto porque fabricar su calor gasta mucha energía.",
+                  "enfriar": "Al revés: la comida le da energía para fabricar calor y mantenerse a 37 °C."
+                }
+              }
+            },
+            {
               "id": "trucha-arroyo",
               "nombre": "Trucha",
-              "pregunta": "Mete el termómetro en el arroyo y mide a la trucha por la mañana y al mediodía. ¿En qué grupo va?",
+              "pregunta": "Mide a la trucha y el agua del arroyo a distintas horas. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Su cuerpo está a la misma temperatura que el agua.",
               "curiosidad": "Las truchas necesitan agua fría y limpia: en el agua fría cabe más oxígeno para respirar.",
               "frases": {
                 "temp-variable": "¡Muy bien! Los peces son de sangre fría: su cuerpo está como el agua que los rodea.",
-                "temp-constante": "Mira: la trucha siempre marca lo mismo que el agua. Si el agua se enfría, ella también."
+                "temp-constante": "Mira la gráfica: la línea roja va pegada a la azul. Si el agua se enfría, la trucha también."
               },
               "adaptacion": {
                 "enunciado": "En invierno el agua del arroyo está helada. ¿Qué le pasa a la trucha?",
@@ -3551,50 +3516,50 @@
               }
             },
             {
-              "id": "rana-charca",
-              "nombre": "Rana",
-              "pregunta": "Mide a la rana en la charca a primera hora y al mediodía. ¿Su temperatura cambia?",
-              "respuesta": "temp-variable",
-              "pista": "Los anfibios están a la temperatura de su charca.",
-              "curiosidad": "La rana no bebe con la boca: toma el agua a través de su piel.",
+              "id": "buho-nocturno",
+              "nombre": "Búho",
+              "pregunta": "El búho caza de noche, cuando el aire está frío. Mídelo a distintas horas. ¿En qué grupo va?",
+              "respuesta": "temp-constante",
+              "pista": "Las aves mantienen el cuerpo a unos 40 °C.",
+              "curiosidad": "El búho tiene plumas tan suaves que vuela sin hacer ruido.",
               "frases": {
-                "temp-variable": "¡Genial! La rana es un anfibio de sangre fría: se enfría y se calienta con la charca.",
-                "temp-constante": "Fíjate: su temperatura sube y baja con la del agua."
+                "temp-constante": "¡Muy bien! Las aves fabrican su propio calor: el búho está a unos 40 °C día y noche.",
+                "temp-variable": "Compara las dos líneas: la del aire sube y baja, pero la del búho se queda en 40 °C."
               },
               "adaptacion": {
-                "enunciado": "¿Dónde pasa la rana el invierno?",
+                "enunciado": "¿Qué hace el búho para no perder calor en una noche helada?",
                 "opciones": [
                   {
-                    "id": "barro",
-                    "nombre": "Enterrada en el barro o bajo piedras, quieta, hasta que vuelve el calor"
+                    "id": "plumas",
+                    "nombre": "Ahueca las plumas, que lo abrigan como un edredón"
                   },
                   {
-                    "id": "nido",
-                    "nombre": "En un nido de hierba seca que construye en un árbol"
+                    "id": "sol",
+                    "nombre": "Busca una piedra que haya estado al sol para calentarse"
                   },
                   {
-                    "id": "viaje",
-                    "nombre": "Viaja muy lejos, a países donde hace calor"
+                    "id": "agua",
+                    "nombre": "Se mete en el agua del río, que está más templada"
                   }
                 ],
-                "respuesta": "barro",
+                "respuesta": "plumas",
                 "frases": {
-                  "barro": "¡Muy bien! Quieta y fría gasta poquísima energía hasta la primavera.",
-                  "nido": "Las ranas no hacen nidos en los árboles. Se esconden en el barro y pasan el frío casi sin moverse.",
-                  "viaje": "Viajar lejos lo hacen algunas aves. La rana se esconde en el barro hasta que vuelve el calor."
+                  "plumas": "¡Bravo! Las plumas ahuecadas guardan una capa de aire que no deja escapar su calor.",
+                  "sol": "De noche no hay sol, y el búho no lo necesita: fabrica su calor y las plumas lo guardan.",
+                  "agua": "Mojado perdería calor muy deprisa. Lo que hace es ahuecar las plumas para abrigarse."
                 }
               }
             },
             {
               "id": "saltamontes-prado",
               "nombre": "Saltamontes",
-              "pregunta": "Mide al saltamontes al amanecer, con el rocío, y al mediodía, entre la hierba caliente. ¿En qué grupo va?",
+              "pregunta": "Mide al saltamontes a distintas horas, desde el rocío del amanecer hasta la noche. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Los insectos toman el calor del ambiente.",
               "curiosidad": "Con el frío de la mañana el saltamontes apenas salta; cuando se calienta, salta veinte veces su largo.",
               "frases": {
                 "temp-variable": "¡Bravo! Los insectos también son de sangre fría: el sol les da el calor.",
-                "temp-constante": "Compara: al amanecer está frío como la hierba, y al mediodía, caliente."
+                "temp-constante": "Compara las horas: al amanecer está frío como el aire, y al mediodía, al sol, caliente. Su línea sube y baja."
               },
               "adaptacion": {
                 "enunciado": "¿Por qué en invierno casi no se ven saltamontes?",
@@ -3617,6 +3582,41 @@
                   "huevos": "¡Exacto! En primavera, cuando la tierra se calienta, nacen saltamontes nuevos de esos huevos.",
                   "casas": "Los saltamontes no se refugian en las casas. Los adultos mueren con el frío y quedan sus huevos bajo tierra.",
                   "blancos": "No cambian de color. Los adultos mueren con el frío y la siguiente generación espera en huevos bajo tierra."
+                }
+              }
+            },
+            {
+              "id": "rana-charca",
+              "nombre": "Rana",
+              "pregunta": "Mide a la rana y el agua de la charca a distintas horas. ¿En qué grupo va?",
+              "respuesta": "temp-variable",
+              "pista": "Los anfibios están a la temperatura de su charca.",
+              "curiosidad": "La rana no bebe con la boca: toma el agua a través de su piel.",
+              "frases": {
+                "temp-variable": "¡Genial! La rana es un anfibio de sangre fría: se enfría y se calienta con la charca.",
+                "temp-constante": "Fíjate en la gráfica: su línea sube y baja junto a la del agua."
+              },
+              "adaptacion": {
+                "enunciado": "¿Dónde pasa la rana el invierno?",
+                "opciones": [
+                  {
+                    "id": "barro",
+                    "nombre": "Enterrada en el barro o bajo piedras, quieta, hasta que vuelve el calor"
+                  },
+                  {
+                    "id": "nido",
+                    "nombre": "En un nido de hierba seca que construye en un árbol"
+                  },
+                  {
+                    "id": "viaje",
+                    "nombre": "Viaja muy lejos, a países donde hace calor"
+                  }
+                ],
+                "respuesta": "barro",
+                "frases": {
+                  "barro": "¡Muy bien! Quieta y fría gasta poquísima energía hasta la primavera.",
+                  "nido": "Las ranas no hacen nidos en los árboles. Se esconden en el barro y pasan el frío casi sin moverse.",
+                  "viaje": "Viajar lejos lo hacen algunas aves. La rana se esconde en el barro hasta que vuelve el calor."
                 }
               }
             }

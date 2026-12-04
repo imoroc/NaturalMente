@@ -584,6 +584,25 @@ class _Lugar extends StatelessWidget {
               for (final r in retosNivel)
                 if (organosColocados.contains(r.id)) r.id: r.respuesta,
             };
+            // «¿Huesos o caparazón?» Difícil: el diario de temperaturas.
+            if (actividad.id == 'grupos' && nivelActual?.id == 'dificil') {
+              final laboratorio = LaboratorioTemperatura(
+                opciones: opciones,
+                retos: retosNivel,
+                respuestas: respuestasMapa,
+                seleccionado: reto.id,
+                sitioElegido: sitioElegido,
+                lugarAcertado: lugarAcertado,
+                bloqueado: lugarAcertado && !retoCompleto,
+                alSeleccionar: (id) => onSeleccionarReto?.call(id),
+                alAsignar: (retoId, sitioId) {
+                  if (lugarAcertado && !retoCompleto) return;
+                  if (retoId != reto.id) onSeleccionarReto?.call(retoId);
+                  onSoltar(sitioId);
+                },
+              );
+              return laboratorio;
+            }
             final inspector = InspectorInteractivoNuevoJuego(
               actividadId: actividad.id,
               nivel: nivelActual?.id ?? 'facil',

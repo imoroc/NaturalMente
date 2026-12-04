@@ -22,7 +22,7 @@ No se copia una frase de las guías. Lo de Tierra y universo no está aquí a pr
 | Ciclo de vida | 3º-4º | ¿Huevo o barriga? (Medio y Difícil): ciclos de la rana y la mariposa | nacimiento; renacuajo, mariposa |
 | Cómo respiran los animales | 1º-6º | ¿Cómo respira?: pulmones o branquias (Fácil); también tráqueas y piel (Medio); piel y pulmones y todo el cuerpo (Difícil) | respiracion; trucha-arroyo, lombriz-galeria, rana-charca |
 | Invertebrados: artrópodos, moluscos, anélidos… | 5º-6º | ¿Quién soy? (Difícil): la clave dicotómica | quien-soy; vertebrados-invertebrados |
-| Sangre caliente y sangre fría | 5º-6º | ¿Huesos o caparazón? (Difícil): termómetros al amanecer y al mediodía, y cámara térmica | grupos; artropodo |
+| Sangre caliente y sangre fría | 5º-6º | ¿Huesos o caparazón? (Difícil): medir a distintas horas y leer la gráfica de temperaturas | grupos; artropodo |
 | Especies del entorno y cuidado | 5º-6º | Cuida la reserva (Difícil): especies amenazadas y medidas para protegerlas | cuida-reserva; especies-amenazadas |
 
 El juego principal de la zona es «Cada uno a su hogar».

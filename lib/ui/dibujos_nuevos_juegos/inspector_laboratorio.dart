@@ -99,25 +99,6 @@ class _InspectorInteractivoNuevoJuegoState
         ];
 
       case 'grupos':
-        if (widget.nivel == 'dificil') {
-          return const [
-            _HerramientaLab(
-              icono: Icons.nightlight_round,
-              etiqueta: 'Termómetro al amanecer',
-              color: Color(0xFF4F46E5),
-            ),
-            _HerramientaLab(
-              icono: Icons.wb_sunny_rounded,
-              etiqueta: 'Termómetro al mediodía',
-              color: Color(0xFFEA580C),
-            ),
-            _HerramientaLab(
-              icono: Icons.thermostat_rounded,
-              etiqueta: 'Cámara térmica',
-              color: Color(0xFFDC2626),
-            ),
-          ];
-        }
         return const [
           _HerramientaLab(
             icono: Icons.flourescent_rounded,
@@ -365,9 +346,6 @@ class _InspectorInteractivoNuevoJuegoState
     }
 
     if (widget.actividadId == 'grupos') {
-      if (widget.nivel == 'dificil') {
-        return _observacionTermometro(id, _modoHerramienta);
-      }
       if (_modoHerramienta == 0) {
         if (resp == 'grupo-vertebrado' || resp.startsWith('vert-')) {
           return 'Escáner de Rayos X: ¡brilla una espina dorsal de huesos con cráneo y costillas!';
@@ -621,47 +599,6 @@ class _InspectorInteractivoNuevoJuegoState
     return pistaRetoNuevoJuego(id, widget.actividadId);
   }
 
-  /// Lo que miden los termómetros y la cámara térmica en «¿Huesos o
-  /// caparazón?» (Difícil). Las temperaturas son las de
-  /// [temperaturasGrupos].
-  String _observacionTermometro(String id, int modo) {
-    final textos = switch (id) {
-      'oso-pardo' => const [
-        'Amanecer: el aire está a 8 °C y el oso, a 37 °C.',
-        'Mediodía: el aire está a 26 °C y el oso sigue a 37 °C.',
-        'Cámara térmica al amanecer: el oso brilla en naranja sobre el monte frío.',
-      ],
-      'buho-nocturno' => const [
-        'Amanecer: el aire está a 6 °C y el búho, a 40 °C.',
-        'Mediodía: el aire está a 24 °C y el búho sigue a 40 °C.',
-        'Cámara térmica al amanecer: el búho brilla en naranja en la rama fría.',
-      ],
-      'lagartija-sol' => const [
-        'Amanecer: el aire está a 8 °C y la lagartija, a 9 °C.',
-        'Mediodía, al sol: el aire está a 26 °C y la lagartija, a 34 °C.',
-        'Cámara térmica al amanecer: la lagartija casi no se distingue de la piedra fría.',
-      ],
-      'trucha-arroyo' => const [
-        'Amanecer: el agua del arroyo está a 9 °C y la trucha, a 9 °C.',
-        'Mediodía: el agua está a 13 °C y la trucha, a 13 °C.',
-        'Cámara térmica al amanecer: la trucha tiene el mismo color que el agua.',
-      ],
-      'rana-charca' => const [
-        'Amanecer: el agua de la charca está a 10 °C y la rana, a 10 °C.',
-        'Mediodía: el agua está a 21 °C y la rana, a 21 °C.',
-        'Cámara térmica al amanecer: la rana tiene el mismo color que la charca.',
-      ],
-      'saltamontes-prado' => const [
-        'Amanecer: el aire está a 8 °C y el saltamontes, a 9 °C.',
-        'Mediodía, al sol: el aire está a 26 °C y el saltamontes, a 32 °C.',
-        'Cámara térmica al amanecer: el saltamontes casi no se distingue de la hierba fría.',
-      ],
-      _ => null,
-    };
-    if (textos == null) return pistaRetoNuevoJuego(id, widget.actividadId);
-    return textos[modo.clamp(0, 2)];
-  }
-
   String _tituloLaboratorio() {
     switch (widget.actividadId) {
       case 'dieta':
@@ -669,9 +606,7 @@ class _InspectorInteractivoNuevoJuegoState
             ? 'Mesa de rastreo de huellas'
             : 'Laboratorio de picos y dentaduras';
       case 'grupos':
-        return widget.nivel == 'dificil'
-            ? 'Termómetros de la reserva'
-            : 'Escáner anatómico de animales';
+        return 'Escáner anatómico de animales';
       case 'polinizacion':
         return widget.nivel == 'facil'
             ? 'Mesa de disección de la flor'

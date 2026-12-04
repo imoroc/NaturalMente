@@ -85,8 +85,13 @@ class CromoColeccionable extends StatefulWidget {
     this.nueva = false,
     this.barrido,
     this.etiquetaPosicion,
+    this.ilustracion,
     super.key,
   });
+
+  /// Dibujo propio para el centro de la carta. Sin él se usa el de la ficha.
+  /// Sirve para cartas que no son fichas del catálogo (los objetos de Natu).
+  final Widget? ilustracion;
 
   final Ficha ficha;
   final bool conseguida;
@@ -304,6 +309,7 @@ class _CromoColeccionableState extends State<CromoColeccionable>
             luz: _posicion,
             textura: _texturaDe(context, ficha),
             carta: _carta,
+            ilustracion: widget.ilustracion,
           ),
         ),
       ),
@@ -1161,8 +1167,10 @@ class _ContenidoCromo extends StatelessWidget {
     required this.luz,
     required this.textura,
     required this.carta,
+    this.ilustracion,
   });
 
+  final Widget? ilustracion;
   final Ficha ficha;
   final bool conseguida;
   final String? mundo;
@@ -1290,10 +1298,12 @@ class _ContenidoCromo extends StatelessWidget {
                         child: conseguida
                             ? _FiguraPlastico(
                                 luz: luz,
-                                child: IlustracionCromo(
-                                  ficha,
-                                  alto: _altoIlustracion(anchoInterior),
-                                ),
+                                child:
+                                    ilustracion ??
+                                    IlustracionCromo(
+                                      ficha,
+                                      alto: _altoIlustracion(anchoInterior),
+                                    ),
                               )
                             : const Padding(
                                 padding: EdgeInsets.all(52),

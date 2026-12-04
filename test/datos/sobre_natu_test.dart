@@ -31,6 +31,28 @@ void main() {
       expect(porLogro, Progreso.trajesPorLogro);
     });
 
+    test('los disfraces no tocan hasta que estén dibujados', () {
+      expect(disfracesDisponibles, isFalse);
+      expect(
+        objetosNatu
+            .where((o) => o.tipo == TipoObjetoNatu.disfraz)
+            .any((o) => o.enSobre),
+        isFalse,
+      );
+      final azar = Random(9);
+      for (var i = 0; i < 200; i++) {
+        final premios = sortearSobre(
+          config: configSobreNatu,
+          yaTiene: const {},
+          azar: azar,
+        );
+        expect(
+          premios.any((p) => p.objeto.tipo == TipoObjetoNatu.disfraz),
+          isFalse,
+        );
+      }
+    });
+
     test('hay 20 disfraces, todos épicos por ahora', () {
       final disfraces = objetosNatu.where(
         (o) => o.tipo == TipoObjetoNatu.disfraz,
@@ -103,6 +125,14 @@ void main() {
         config: config,
         yaTiene: const {},
         azar: Random(5),
+        catalogo: [
+          for (final id in ['a', 'b', 'c', 'd', 'e'])
+            ObjetoNatu(
+              id: id,
+              tipo: TipoObjetoNatu.disfraz,
+              rareza: RarezaNatu.epico,
+            ),
+        ],
       );
       expect(premios.length, 4);
       expect(premios.every((p) => p.objeto.rareza == RarezaNatu.epico), isTrue);
@@ -189,7 +219,7 @@ void main() {
       final azar = Random(7);
       var devueltas = 0;
       var abiertos = 0;
-      // Hay 32 objetos que pueden tocar y cada sobre trae 2 o más: en 40
+      // Hay pocos objetos que pueden tocar y cada sobre trae 2 o más: en 40
       // sobres sale alguno repetido seguro.
       for (var i = 0; i < 40; i++) {
         final resultado = await progreso.abrirSobre(azar: azar);

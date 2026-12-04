@@ -9,179 +9,10 @@ import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
+import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-
-class InfoTrajeNatu {
-  const InfoTrajeNatu({
-    required this.id,
-    required this.nombre,
-    required this.descripcion,
-    required this.slotEtiqueta,
-    required this.coste,
-    this.logroRequerido,
-  });
-
-  final String id;
-  final String nombre;
-  final String descripcion;
-  final String slotEtiqueta;
-  final int coste;
-  final String? logroRequerido;
-
-  bool get esPorLogro => logroRequerido != null;
-}
-
-const catalogoTrajesNatu = <InfoTrajeNatu>[
-  InfoTrajeNatu(
-    id: 'ninguno',
-    nombre: 'Natu al natural',
-    descripcion: 'Quitar todos los accesorios equipados.',
-    slotEtiqueta: 'Base',
-    coste: 0,
-  ),
-  InfoTrajeNatu(
-    id: 'explorador',
-    nombre: 'Sombrero Explorador',
-    descripcion: 'Salacot clásico con brújula para recorrer ecosistemas.',
-    slotEtiqueta: 'Cabeza',
-    coste: 25,
-  ),
-  InfoTrajeNatu(
-    id: 'botanico',
-    nombre: 'Corona Botánica',
-    descripcion: 'Guirnalda de hojas y flores silvestres del invernadero.',
-    slotEtiqueta: 'Cabeza',
-    coste: 35,
-  ),
-  InfoTrajeNatu(
-    id: 'doctor',
-    nombre: 'Gafas y Estetoscopio',
-    descripcion: 'Lentes de laboratorio y fonendoscopio médico.',
-    slotEtiqueta: 'Ojos y cuello',
-    coste: 45,
-  ),
-  InfoTrajeNatu(
-    id: 'guardian',
-    nombre: 'Insignia Guardián',
-    descripcion: 'Medallón esmeralda y diadema dorada combinable.',
-    slotEtiqueta: 'Emblema',
-    coste: 55,
-  ),
-  InfoTrajeNatu(
-    id: 'marino',
-    nombre: 'Visor Submarino',
-    descripcion: 'Máscara panorámica de buceo y tubo para el océano.',
-    slotEtiqueta: 'Ojos',
-    coste: 65,
-  ),
-  InfoTrajeNatu(
-    id: 'brujula',
-    nombre: 'Brújula de Expedición',
-    descripcion: 'Reloj solar y brújula dorada con rosa de los vientos.',
-    slotEtiqueta: 'Emblema',
-    coste: 75,
-  ),
-  InfoTrajeNatu(
-    id: 'aviador',
-    nombre: 'Gafas de Vuelo',
-    descripcion: 'Gafas aerodinámicas de cuero y ámbar para volar alto.',
-    slotEtiqueta: 'Ojos',
-    coste: 90,
-  ),
-  InfoTrajeNatu(
-    id: 'nocturno',
-    nombre: 'Linterna Nocturna',
-    descripcion: 'Foco frontal para observar fauna de noche.',
-    slotEtiqueta: 'Cabeza',
-    coste: 105,
-  ),
-  InfoTrajeNatu(
-    id: 'apicultor',
-    nombre: 'Sombrero Apicultor',
-    descripcion: 'Sombrero de paja con abejita polinizadora y miel.',
-    slotEtiqueta: 'Cabeza',
-    coste: 120,
-  ),
-  InfoTrajeNatu(
-    id: 'herbarioro',
-    nombre: 'Broche de Roble Dorado',
-    descripcion: 'Insignia botánica con bellota de oro y hojas de encina.',
-    slotEtiqueta: 'Emblema',
-    coste: 135,
-  ),
-  InfoTrajeNatu(
-    id: 'lupas',
-    nombre: 'Monóculo Botánico',
-    descripcion: 'Lente de aumento de latón con cadena para ver detalles.',
-    slotEtiqueta: 'Ojos',
-    coste: 150,
-  ),
-  InfoTrajeNatu(
-    id: 'polar',
-    nombre: 'Gorro Ártico',
-    descripcion: 'Gorro acolchado polar con orejeras para climas helados.',
-    slotEtiqueta: 'Cabeza',
-    coste: 170,
-  ),
-  InfoTrajeNatu(
-    id: 'racha_fuego',
-    nombre: 'Emblema Llama Solar',
-    descripcion: 'Medallón ígneo que premia la constancia y precisión.',
-    slotEtiqueta: 'Logro · Emblema',
-    coste: 0,
-    logroRequerido: 'Consigue una racha de 3 días o un combo x8 sin fallos',
-  ),
-  InfoTrajeNatu(
-    id: 'maestro_reserva',
-    nombre: 'Guardabosques de Élite',
-    descripcion: 'Sombrero de guardabosques con pluma real y escudo de fauna.',
-    slotEtiqueta: 'Logro · Cabeza',
-    coste: 0,
-    logroRequerido: 'Completa todos los juegos y niveles de la Reserva',
-  ),
-  InfoTrajeNatu(
-    id: 'maestro_invernadero',
-    nombre: 'Tiara de Loto Botánico',
-    descripcion: 'Corona dorada con flor de loto imperial y hojas esmeralda.',
-    slotEtiqueta: 'Logro · Cabeza',
-    coste: 0,
-    logroRequerido: 'Completa todos los juegos y niveles del Invernadero',
-  ),
-  InfoTrajeNatu(
-    id: 'maestro_cuerpo',
-    nombre: 'Visor Biomédico',
-    descripcion: 'Lentes científicas holográficas con pulso vital ECG.',
-    slotEtiqueta: 'Logro · Ojos',
-    coste: 0,
-    logroRequerido: 'Completa todos los juegos y niveles de Nuestro Cuerpo',
-  ),
-  InfoTrajeNatu(
-    id: 'leyenda_natu',
-    nombre: 'Manto de Leyenda',
-    descripcion: 'Capa real bordada en oro y gran medallón solar de la naturaleza.',
-    slotEtiqueta: 'Logro · Emblema',
-    coste: 0,
-    logroRequerido: 'Completa el 100 % de los juegos y niveles de NaturalMente',
-  ),
-  InfoTrajeNatu(
-    id: 'birrete_aula',
-    nombre: 'Birrete de la Clase',
-    descripcion: 'Gorro de graduado con borla dorada para quien aprende en el aula.',
-    slotEtiqueta: 'Logro · Cabeza',
-    coste: 0,
-    logroRequerido: 'Completa 3 juegos de Aula',
-  ),
-  InfoTrajeNatu(
-    id: 'medalla_aula',
-    nombre: 'Medalla del Aula',
-    descripcion: 'Medalla dorada con estrella y cinta de colores.',
-    slotEtiqueta: 'Logro · Emblema',
-    coste: 0,
-    logroRequerido: 'Completa 10 juegos de Aula',
-  ),
-];
 
 Future<void> mostrarArmarioNatu(BuildContext context, [Progreso? progreso]) {
   final alcance = Alcance.maybeOf(context);
@@ -216,6 +47,8 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
     ('estudio', 'Lectura'),
     ('pista', '¡Tú puedes!'),
   ];
+
+  int _pestana = 0;
 
   Progreso get progreso => widget.progreso;
   Catalogo? get catalogo => widget.catalogo;
@@ -427,56 +260,25 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  PestanasArmario(
+                    indice: _pestana,
+                    duracion: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    seleccionar: (i) => setState(() => _pestana = i),
+                  ),
+                  const SizedBox(height: 10),
                   Flexible(
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 195,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10,
-                            childAspectRatio: 0.74,
+                    child: _pestana == 0
+                        ? VistaDesbloquearNatu(
+                            key: const Key('vista-desbloquear-natu'),
+                            progreso: progreso,
+                          )
+                        : VistaColeccionNatu(
+                            key: const Key('vista-coleccion-natu'),
+                            progreso: progreso,
+                            catalogo: catalogo,
                           ),
-                      itemCount: catalogoTrajesNatu.length,
-                      itemBuilder: (context, index) {
-                        final info = catalogoTrajesNatu[index];
-                        final logroCumplido = info.esPorLogro &&
-                            catalogo != null &&
-                            progreso.logroTrajeCumplido(
-                              info.id,
-                              catalogo!.actividades,
-                            );
-                        final desbloqueado =
-                            progreso.trajeDesbloqueado(info.id) ||
-                            logroCumplido;
-                        final equipado = progreso.trajeEstaEquipado(info.id);
-                        final puedeComprar =
-                            !info.esPorLogro && progreso.semillas >= info.coste;
-                        return _TarjetaTrajeNatu(
-                          key: Key('traje-natu-${info.id}'),
-                          info: info,
-                          desbloqueado: desbloqueado,
-                          equipado: equipado,
-                          puedeComprar: puedeComprar,
-                          alPulsar: () async {
-                            if (desbloqueado) {
-                              if (!progreso.trajeDesbloqueado(info.id) &&
-                                  catalogo != null) {
-                                await progreso.sincronizarLogrosTrajes(
-                                  catalogo!.actividades,
-                                );
-                              }
-                              await progreso.alternarTraje(info.id);
-                            } else if (puedeComprar) {
-                              await progreso.desbloquearTraje(
-                                info.id,
-                                info.coste,
-                              );
-                            }
-                          },
-                        );
-                      },
-                    ),
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -542,191 +344,6 @@ class _ChipSlotResumen extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w800,
           color: context.coloresNaturales.contenido(Color(0xFF14532D)),
-        ),
-      ),
-    );
-  }
-}
-
-class _TarjetaTrajeNatu extends StatelessWidget {
-  const _TarjetaTrajeNatu({
-    required this.info,
-    required this.desbloqueado,
-    required this.equipado,
-    required this.puedeComprar,
-    required this.alPulsar,
-    super.key,
-  });
-
-  final InfoTrajeNatu info;
-  final bool desbloqueado;
-  final bool equipado;
-  final bool puedeComprar;
-  final VoidCallback alPulsar;
-
-  @override
-  Widget build(BuildContext context) {
-    final esLogro = info.esPorLogro;
-    final colorBorde = equipado
-        ? const Color(0xFF16A34A)
-        : (desbloqueado
-              ? (esLogro ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8))
-              : const Color(0xFFE2E8F0));
-    final colorFondo = equipado
-        ? const Color(0xFFECFDF5)
-        : (desbloqueado
-              ? (esLogro ? const Color(0xFFFFFBEB) : Colors.white)
-              : const Color(0xFFF8FAFC));
-
-    return Material(
-      color: context.coloresNaturales.superficie(colorFondo),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: (desbloqueado || puedeComprar) ? alPulsar : null,
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: context.coloresNaturales.borde(colorBorde),
-              width: equipado ? 3 : 2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: context.coloresNaturales.sombra(
-                  colorBorde.withValues(alpha: 0.25),
-                ),
-                offset: const Offset(0, 3),
-                blurRadius: 0,
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: context.coloresNaturales.superficie(
-                    esLogro ? const Color(0xFFFEF3C7) : const Color(0xFFE2E8F0),
-                  ),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  context.tr(info.slotEtiqueta),
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      esLogro
-                          ? const Color(0xFF92400E)
-                          : const Color(0xFF334155),
-                    ),
-                  ),
-                ),
-              ),
-              IconoAccesorioNatu(id: info.id, tamano: 52),
-              Text(
-                context.tr(info.nombre),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.0,
-                  fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF1E293B)),
-                ),
-              ),
-              Text(
-                context.tr(
-                  !desbloqueado && esLogro
-                      ? info.logroRequerido!
-                      : info.descripcion,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 10.0,
-                  fontWeight: FontWeight.w700,
-                  color: context.coloresNaturales.contenido(
-                    !desbloqueado && esLogro
-                        ? const Color(0xFFB45309)
-                        : const Color(0xFF64748B),
-                  ),
-                  height: 1.15,
-                ),
-              ),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: context.coloresNaturales.superficie(
-                    equipado
-                        ? const Color(0xFF16A34A)
-                        : (desbloqueado
-                              ? const Color(0xFFE2E8F0)
-                              : (esLogro
-                                    ? const Color(0xFFFEF3C7)
-                                    : (puedeComprar
-                                          ? const Color(0xFFFEF3C7)
-                                          : const Color(0xFFF1F5F9)))),
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!desbloqueado && !esLogro) ...[
-                      const IconoSemilla(tamano: 13),
-                      const SizedBox(width: 4),
-                    ],
-                    if (!desbloqueado && esLogro) ...[
-                      Icon(
-                        Icons.emoji_events_rounded,
-                        size: 13,
-                        color: context.coloresNaturales.contenido(
-                          Color(0xFFB45309),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                    Flexible(
-                      child: Text(
-                        equipado
-                            ? context.tr('Puesto (toca para quitar)')
-                            : (desbloqueado
-                                  ? context.tr('Equipar')
-                                  : (esLogro
-                                        ? context.tr('Por logro')
-                                        : '${info.coste}')),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          color: context.coloresNaturales.contenido(
-                            equipado
-                                ? Colors.white
-                                : (desbloqueado
-                                      ? const Color(0xFF334155)
-                                      : (esLogro
-                                            ? const Color(0xFF92400E)
-                                            : (puedeComprar
-                                                  ? const Color(0xFF92400E)
-                                                  : const Color(0xFF94A3B8)))),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

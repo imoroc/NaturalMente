@@ -12,6 +12,7 @@ import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_pelicula.dart';
+import 'package:naturalmente/ui/dibujos_vivero.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -24,7 +25,8 @@ const _cintaClara = Color(0xFF374151);
 
 /// «La película de la planta»: una tira de fotogramas vacía y una bandeja de
 /// cartas. Se llena la tira en orden y, al terminar, se proyecta la vida de
-/// la planta.
+/// la planta. En el vivero (Difícil) se planta un trozo de la madre y la
+/// película enseña cómo crece la hija.
 class PeliculaPage extends StatefulWidget {
   const PeliculaPage({required this.actividad, super.key});
 
@@ -35,8 +37,12 @@ class PeliculaPage extends StatefulWidget {
 }
 
 class _PeliculaPageState extends State<PeliculaPage>
-    with FeedbackAcierto<PeliculaPage> {
+    with FeedbackAcierto<PeliculaPage>, TickerProviderStateMixin {
   PartidaPelicula? _partida;
+
+  /// La proyección de la película al acabar un rollo. Al terminar se pasa
+  /// solo al rollo siguiente.
+  late final AnimationController _proyeccion = AnimationController(vsync: this);
   bool _guardando = false;
   bool _guardado = false;
   int _vuelta = 0;
@@ -52,8 +58,36 @@ class _PeliculaPageState extends State<PeliculaPage>
 
   Pelicula get _pelicula => widget.actividad.pelicula!;
 
+  @override
+  void dispose() {
+    _proyeccion.dispose();
+    super.dispose();
+  }
+
+  /// Los fotogramas que se proyectan del rollo.
+  int _fotogramasProyeccion(RolloPelicula rollo) =>
+      rollo.vivero ? fasesVivero.length + 1 : rollo.fotogramas.length;
+
+  /// Proyecta la película del rollo y, si [alTerminar] no es nulo, lo llama
+  /// al acabar.
+  void _proyectar(RolloPelicula rollo, {VoidCallback? alTerminar}) {
+    final total = _fotogramasProyeccion(rollo);
+    _proyeccion.duration = Duration(
+      milliseconds: MediaQuery.disableAnimationsOf(context)
+          ? 1200
+          : 750 * total + 600,
+    );
+    final partida = _partida;
+    _proyeccion.forward(from: 0).then((_) {
+      if (!mounted || !identical(partida, _partida)) return;
+      alTerminar?.call();
+    });
+  }
+
   void _empezar(NivelPelicula nivel) {
     ocultarAcierto();
+    _proyeccion.stop();
+    _proyeccion.value = 0;
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _vuelta += 1;
@@ -125,21 +159,46 @@ class _PeliculaPageState extends State<PeliculaPage>
     switch (jugada) {
       case JugadaPelicula.acierto:
         _registrarPasoPrecision(true);
+        final rollo = partida.rolloActual!;
         if (partida.completa && !estabaCompleta) {
           mostrarAcierto(finalDeNivel: true);
           _guardarSiCompleta();
+          _proyectar(rollo);
         } else if (partida.proyectando) {
-          // Se deja ver la película antes de pasar al rollo siguiente.
-          confirmarPaso(
-            alContinuar: () {
-              partida.siguiente();
-              _aviso = null;
-            },
-            esperarContinuar: true,
+          // Primero se ve la película y después se pasa solo al rollo
+          // siguiente.
+          _proyectar(
+            rollo,
+            alTerminar: () => confirmarPaso(
+              alContinuar: () {
+                partida.siguiente();
+                _aviso = null;
+              },
+            ),
           );
         } else {
           confirmarPaso(alContinuar: () {}, conservarTablero: true);
         }
+      case JugadaPelicula.fallo:
+        _registrarPasoPrecision(false);
+        terminarIntentoConPista();
+        context.sonidoPista();
+      case JugadaPelicula.nada:
+        terminarIntentoConPista();
+    }
+  }
+
+  void _responder(String opcionId) {
+    final partida = _partida;
+    if (partida == null || !partida.enPregunta || pasoBloqueado) return;
+    if (!iniciarPasoEvaluado()) return;
+    late JugadaPelicula jugada;
+    setState(() => jugada = partida.responder(opcionId));
+    switch (jugada) {
+      case JugadaPelicula.acierto:
+        _registrarPasoPrecision(true);
+        mostrarAcierto(finalDeNivel: true);
+        _guardarSiCompleta();
       case JugadaPelicula.fallo:
         _registrarPasoPrecision(false);
         terminarIntentoConPista();
@@ -418,20 +477,30 @@ class _PeliculaPageState extends State<PeliculaPage>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (final f in [
-                          rollo.fotogramas.first,
-                          rollo.fotogramas.last,
-                        ]) ...[
+                        for (final fase in const ['primero', 'ultimo']) ...[
                           ClipRRect(
                             borderRadius: BorderRadius.circular(3),
-                            child: DibujoPelicula(
-                              planta: rollo.planta,
-                              fase: rollo.carta(f.id)!.fase,
-                              tamano: 40,
-                            ),
+                            child: rollo.vivero
+                                ? DibujoVivero(
+                                    planta: rollo.planta,
+                                    fase: fase == 'primero' ? 'madre' : 'hija',
+                                    trozo: rollo.respuesta,
+                                    tamano: 40,
+                                  )
+                                : DibujoPelicula(
+                                    planta: rollo.planta,
+                                    fase: rollo
+                                        .carta(
+                                          (fase == 'primero'
+                                                  ? rollo.fotogramas.first
+                                                  : rollo.fotogramas.last)
+                                              .id,
+                                        )!
+                                        .fase,
+                                    tamano: 40,
+                                  ),
                           ),
-                          if (f != rollo.fotogramas.last)
-                            const SizedBox(width: 3),
+                          if (fase == 'primero') const SizedBox(width: 3),
                         ],
                       ],
                     ),
@@ -579,16 +648,28 @@ class _PeliculaPageState extends State<PeliculaPage>
         if (rollo != null) ...[
           Center(child: _pantalla(partida, rollo, math.min(ancho, 360))),
           const SizedBox(height: 12),
-          _tira(partida, rollo, ancho),
-          const SizedBox(height: 14),
-          _bandeja(partida, rollo, ancho),
-        ],
+          if (rollo.vivero) ...[
+            _tiraVivero(partida, rollo, ancho),
+            const SizedBox(height: 14),
+            _vivero(partida, rollo),
+          ] else ...[
+            _tira(partida, rollo, ancho),
+            const SizedBox(height: 14),
+            _bandeja(partida, rollo, ancho),
+          ],
+        ] else if (partida.enPregunta)
+          _preguntaFinal(partida, nivel.preguntaFinal!),
         const SizedBox(height: 12),
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
             quien: widget.actividad.quien,
-            frase: _aviso ?? partida.resultado?.frase ?? nivel.intro,
+            frase:
+                _aviso ??
+                partida.resultado?.frase ??
+                (partida.enPregunta
+                    ? nivel.preguntaFinal!.enunciado
+                    : nivel.intro),
             gesto: _aviso != null
                 ? 'pensando'
                 : partida.resultado?.gesto ?? 'hola',
@@ -616,16 +697,12 @@ class _PeliculaPageState extends State<PeliculaPage>
     final hueco = partida.hueco;
     Widget contenido;
     if (partida.proyectando) {
-      final total = rollo.fotogramas.length;
-      final sinMovimiento = MediaQuery.disableAnimationsOf(context);
-      contenido = TweenAnimationBuilder<double>(
-        key: ValueKey('proyeccion-${rollo.id}-$_vuelta'),
-        tween: Tween(begin: sinMovimiento ? total - 1.0 : 0, end: total - 1.0),
-        duration: sinMovimiento
-            ? Duration.zero
-            : Duration(milliseconds: 750 * total),
-        builder: (context, valor, _) {
-          final i = valor.round().clamp(0, total - 1);
+      final total = _fotogramasProyeccion(rollo);
+      contenido = AnimatedBuilder(
+        animation: _proyeccion,
+        builder: (context, _) {
+          final i = _fotogramaProyectado(rollo);
+          if (rollo.vivero) return _imagenVivero(rollo, i, alto);
           return _imagenPantalla(
             rollo,
             rollo.fotogramas[i].id,
@@ -634,6 +711,16 @@ class _PeliculaPageState extends State<PeliculaPage>
           );
         },
       );
+    } else if (rollo.vivero) {
+      contenido = ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: DibujoVivero(
+          planta: rollo.planta,
+          fase: partida.fallada == null ? 'madre' : 'seca',
+          trozo: partida.fallada ?? '',
+          tamano: alto - 20,
+        ),
+      );
     } else if (puestas.isNotEmpty) {
       contenido = _imagenPantalla(rollo, puestas.last, alto);
     } else {
@@ -641,6 +728,12 @@ class _PeliculaPageState extends State<PeliculaPage>
     }
     final leyenda = partida.proyectando
         ? context.traducir('Proyectando la película')
+        : rollo.vivero
+        ? context.traducir(
+            partida.fallada == null
+                ? 'La planta madre'
+                : 'Ese trozo no ha crecido',
+          )
         : hueco == null
         ? ''
         : context
@@ -670,11 +763,13 @@ class _PeliculaPageState extends State<PeliculaPage>
         child: Stack(
           children: [
             Positioned.fill(child: Center(child: contenido)),
-            if (!partida.proyectando && hueco != null)
+            if (!partida.proyectando && (hueco != null || rollo.vivero))
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 8,
+                // En el vivero, abajo está el vaso: el rótulo va arriba.
+                top: rollo.vivero ? 8 : null,
+                bottom: rollo.vivero ? null : 8,
                 child: ExcludeSemantics(
                   child: Center(
                     child: Container(
@@ -698,7 +793,7 @@ class _PeliculaPageState extends State<PeliculaPage>
                   ),
                 ),
               ),
-            if (puestas.isEmpty && !partida.proyectando)
+            if (puestas.isEmpty && !partida.proyectando && !rollo.vivero)
               const Positioned.fill(
                 child: Center(
                   child: Icon(
@@ -799,36 +894,6 @@ class _PeliculaPageState extends State<PeliculaPage>
             ],
           ),
         ),
-        if (rollo.rueda)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.replay_rounded,
-                  size: 18,
-                  color: context.coloresNaturales.contenido(
-                    const Color(0xFF15803D),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Texto(
-                    'Y vuelta a empezar',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                      color: context.coloresNaturales.contenido(
-                        const Color(0xFF15803D),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }
@@ -1091,4 +1156,430 @@ class _PeliculaPageState extends State<PeliculaPage>
       ),
     );
   }
+
+  // --- El vivero (Difícil) ---
+
+  /// El fotograma que se ve ahora en la proyección.
+  int _fotogramaProyectado(RolloPelicula rollo) {
+    final total = _fotogramasProyeccion(rollo);
+    if (MediaQuery.disableAnimationsOf(context)) return total - 1;
+    final ms = _proyeccion.value * (_proyeccion.duration?.inMilliseconds ?? 0);
+    return (ms / 750).floor().clamp(0, total - 1);
+  }
+
+  /// Un fotograma de la película del vivero. El último pone a la madre y a
+  /// la hija juntas.
+  Widget _imagenVivero(RolloPelicula rollo, int indice, double alto) {
+    if (indice < fasesVivero.length) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: DibujoVivero(
+          planta: rollo.planta,
+          fase: fasesVivero[indice],
+          trozo: rollo.respuesta,
+          tamano: alto - 20,
+        ),
+      );
+    }
+    // La pantalla mide alto / .62 de ancho: caben las dos y el «=».
+    final lado = math.min(alto - 60, (alto / .62 - 76) / 2);
+    Widget columna(String rotulo, String fase) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: DibujoVivero(
+            planta: rollo.planta,
+            fase: fase,
+            trozo: rollo.respuesta,
+            tamano: lado,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Texto(
+          rotulo,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 13,
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      label: context.traducir('Igual que su madre'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              columna('Madre', 'madre'),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  '=',
+                  style: TextStyle(
+                    color: Color(0xFFFACC15),
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              columna('Hija', 'hija'),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Texto(
+            'Igual que su madre',
+            style: const TextStyle(
+              color: Color(0xFFFACC15),
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// La tira del vivero: se llena sola mientras se proyecta.
+  Widget _tiraVivero(
+    PartidaPelicula partida,
+    RolloPelicula rollo,
+    double ancho,
+  ) {
+    final total = fasesVivero.length;
+    const separacion = 5.0;
+    final lado = math.min(
+      84.0,
+      (ancho - 20 - separacion * (total - 1)) / total,
+    );
+    return AnimatedBuilder(
+      animation: _proyeccion,
+      builder: (context, _) {
+        final vistos = partida.proyectando
+            ? _fotogramaProyectado(rollo) + 1
+            : 0;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: _cinta,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _perforaciones(total, lado, separacion),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < total; i++) ...[
+                    Container(
+                      key: Key('fotograma-$i'),
+                      width: lado,
+                      height: lado,
+                      decoration: BoxDecoration(
+                        color: i < vistos
+                            ? Colors.white
+                            : const Color(0xFF111827),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: i < vistos
+                              ? EstilosJuego.acierto
+                              : _cintaClara,
+                          width: 1.5,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: i < vistos
+                          ? DibujoVivero(
+                              planta: rollo.planta,
+                              fase: fasesVivero[i],
+                              trozo: rollo.respuesta,
+                              tamano: lado,
+                            )
+                          : Center(
+                              child: Text(
+                                '${i + 1}',
+                                style: TextStyle(
+                                  color: const Color(0xFF6B7280),
+                                  fontSize: lado * .25,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                    ),
+                    if (i < total - 1) const SizedBox(width: separacion),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              _perforaciones(total, lado, separacion),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Los trozos de la madre y la maceta donde se plantan.
+  Widget _vivero(PartidaPelicula partida, RolloPelicula rollo) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFF8F5EC)),
+        borderRadius: BorderRadius.circular(EstilosJuego.radio),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFE2DEC9)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Texto(
+            rollo.pregunta,
+            style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25),
+          ),
+          const SizedBox(height: 8),
+          Texto(
+            'Lleva a la maceta un trozo de la planta, o tócalo.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final trozo in rollo.trozos) ...[
+                Expanded(child: _cartaTrozo(partida, rollo, trozo)),
+                if (trozo != rollo.trozos.last) const SizedBox(width: 8),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Center(child: _maceta(partida, rollo)),
+        ],
+      ),
+    );
+  }
+
+  Widget _maceta(PartidaPelicula partida, RolloPelicula rollo) {
+    final colores = context.coloresNaturales;
+    return Semantics(
+      label: context.traducir('Maceta'),
+      child: DragTarget<String>(
+        onWillAcceptWithDetails: (_) => !_quieta,
+        onAcceptWithDetails: (d) => _poner(d.data),
+        builder: (context, candidatas, _) {
+          final encima = candidatas.isNotEmpty;
+          return AnimatedContainer(
+            key: const Key('maceta'),
+            duration: duracionSeleccionPaso(context),
+            width: 150,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+            decoration: BoxDecoration(
+              color: colores.superficie(
+                encima ? const Color(0xFFFEF08A) : const Color(0xFFFFF7ED),
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: colores.borde(
+                  encima ? const Color(0xFFFACC15) : const Color(0xFFC2410C),
+                ),
+                width: encima ? 3 : 2,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: CustomPaint(
+                    size: const Size(56, 44),
+                    painter: _PintorMaceta(),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Texto(
+                  'Maceta',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: colores.contenido(const Color(0xFF9A3412)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _cartaTrozo(
+    PartidaPelicula partida,
+    RolloPelicula rollo,
+    TrozoVivero trozo,
+  ) {
+    final colores = context.coloresNaturales;
+    final fallada = partida.fallada == trozo.id;
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final lado = restricciones.maxWidth;
+        final cara = Container(
+          width: lado,
+          decoration: BoxDecoration(
+            color: colores.superficie(Colors.white),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colores.borde(
+                fallada ? EstilosJuego.fallo : const Color(0xFFE2DEC9),
+              ),
+              width: fallada ? 3 : 2,
+            ),
+          ),
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: DibujoVivero(
+                  planta: rollo.planta,
+                  fase: 'pieza',
+                  trozo: trozo.id,
+                  tamano: lado - 12,
+                ),
+              ),
+              const SizedBox(height: 3),
+              SizedBox(
+                height: 13 * 3,
+                child: Center(
+                  child: Texto(
+                    trozo.nombre,
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+        return Semantics(
+          button: true,
+          label: context
+              .traducir('Trozo: {0}')
+              .replaceFirst('{0}', context.traducir(trozo.nombre)),
+          excludeSemantics: true,
+          onTap: _quieta ? null : () => _poner(trozo.id),
+          child: Draggable<String>(
+            key: Key('trozo-${trozo.id}'),
+            data: trozo.id,
+            maxSimultaneousDrags: _quieta ? 0 : 1,
+            feedback: Material(
+              color: Colors.transparent,
+              child: Opacity(opacity: .9, child: cara),
+            ),
+            childWhenDragging: Opacity(opacity: .35, child: cara),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _poner(trozo.id),
+              child: cara,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// La pregunta para pensar después del último rollo.
+  Widget _preguntaFinal(PartidaPelicula partida, PreguntaExtra pregunta) {
+    final colores = context.coloresNaturales;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final rollo in partida.nivel.rollos.where((r) => r.vivero))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: DibujoVivero(
+                      planta: rollo.planta,
+                      fase: 'hija',
+                      trozo: rollo.respuesta,
+                      tamano: 68,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        for (final opcion in pregunta.opciones) ...[
+          OutlinedButton(
+            key: Key('opcion-${opcion.id}'),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              side: BorderSide(
+                color: colores.borde(
+                  partida.fallada == opcion.id
+                      ? EstilosJuego.fallo
+                      : const Color(0xFFE2DEC9),
+                ),
+                width: partida.fallada == opcion.id ? 3 : 2,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(EstilosJuego.radio),
+              ),
+            ),
+            onPressed: () => _responder(opcion.id),
+            child: Texto(
+              opcion.nombre,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ],
+    );
+  }
+}
+
+/// Una maceta de barro, para el sitio donde se plantan los trozos.
+class _PintorMaceta extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final maceta = Path()
+      ..moveTo(w * .12, h * .3)
+      ..lineTo(w * .88, h * .3)
+      ..lineTo(w * .76, h)
+      ..lineTo(w * .24, h)
+      ..close();
+    canvas.drawPath(maceta, Paint()..color = const Color(0xFFC2410C));
+    canvas.drawRect(
+      Rect.fromLTWH(0, h * .18, w, h * .2),
+      Paint()..color = const Color(0xFFEA580C),
+    );
+    canvas.drawOval(
+      Rect.fromLTWH(w * .1, h * .1, w * .8, h * .16),
+      Paint()..color = const Color(0xFF6B4423),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorMaceta old) => false;
 }

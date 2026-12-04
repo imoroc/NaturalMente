@@ -1,17 +1,17 @@
+import 'package:naturalmente/modelo/actividad.dart';
+
 // Datos de «La película de la planta». Cada rollo es la vida de una planta
-// contada en fotogramas. Los fotogramas se llenan en orden, de izquierda a
-// derecha, con las cartas de la bandeja. La bandeja no se mueve: cada carta
-// tiene su sitio fijo, y el sitio de la carta que toca cambia en cada rollo.
+// contada en fotogramas.
+//
+// - En los rollos de tira, los fotogramas se llenan en orden, de izquierda a
+//   derecha, con las cartas de la bandeja. La bandeja no se mueve: cada carta
+//   tiene su sitio fijo, y el sitio de la carta que toca cambia en cada rollo.
+// - En los rollos de vivero, la planta madre tiene hijas sin semillas: se
+//   lleva a la maceta el trozo que puede crecer y la película enseña cómo se
+//   hace una planta igual que su madre.
 
 /// Plantas que sabe dibujar `lib/ui/dibujos_pelicula.dart`.
-const plantasPelicula = {
-  'judia',
-  'girasol',
-  'tomatera',
-  'cerezo',
-  'diente-leon',
-  'avellano',
-};
+const plantasPelicula = {'judia', 'girasol', 'tomatera'};
 
 /// Momentos de la vida de la planta que se pueden dibujar.
 const fasesPelicula = {
@@ -21,12 +21,19 @@ const fasesPelicula = {
   'planta',
   'flor',
   'fruto',
-  'abeja',
-  'viento-polen',
-  'viento-semillas',
-  'pajaro',
-  'ardilla',
 };
+
+/// Plantas con hijas sin semillas y los trozos de cada una que sabe dibujar
+/// `lib/ui/dibujos_vivero.dart`.
+const trozosVivero = {
+  'patata': {'trozo-ojo', 'trozo-liso', 'hoja'},
+  'fresa': {'estolon', 'fresa', 'flor'},
+  'tulipan': {'bulbo', 'petalo', 'hoja'},
+  'geranio': {'esqueje', 'flor', 'hoja'},
+};
+
+/// La película de un rollo de vivero: del trozo plantado a la planta hija.
+const fasesVivero = ['trozo', 'raices', 'brote', 'hija'];
 
 /// Una carta de la bandeja.
 class CartaPelicula {
@@ -81,16 +88,72 @@ class FotogramaPelicula {
   }
 }
 
+/// Un trozo de la planta madre que se puede llevar a la maceta.
+class TrozoVivero {
+  const TrozoVivero({
+    required this.id,
+    required this.nombre,
+    required this.aviso,
+  });
+
+  final String id;
+  final String nombre;
+
+  /// Lo que dice Natu cuando ese trozo plantado no crece.
+  final String aviso;
+
+  factory TrozoVivero.desdeMapa(Map<String, dynamic> mapa) => TrozoVivero(
+    id: mapa['id'] as String,
+    nombre: mapa['nombre'] as String? ?? '',
+    aviso: mapa['aviso'] as String? ?? '',
+  );
+}
+
 class RolloPelicula {
   const RolloPelicula({
     required this.id,
     required this.planta,
     required this.titulo,
     required this.bien,
-    required this.rueda,
     required this.fotogramas,
     required this.bandeja,
+    this.tipo = 'tira',
+    this.pregunta = '',
+    this.trozos = const [],
+    this.respuesta = '',
+    this.como = '',
+    this.pista = '',
   });
+
+  /// `tira` (se ordenan los fotogramas) o `vivero` (se planta un trozo).
+  final String tipo;
+
+  /// Lo que se pregunta en un rollo de vivero.
+  final String pregunta;
+
+  /// Los trozos de la madre, en su sitio fijo, en un rollo de vivero.
+  final List<TrozoVivero> trozos;
+
+  /// El trozo que crece, en un rollo de vivero.
+  final String respuesta;
+
+  /// Lo que dice Natu al plantar el trozo bueno, antes de la película.
+  final String como;
+
+  /// Ayuda a partir del segundo intento, en un rollo de vivero.
+  final String pista;
+
+  bool get vivero => tipo == 'vivero';
+
+  /// Cuántos pasos cuenta el rollo para el progreso.
+  int get pasos => vivero ? 1 : fotogramas.length;
+
+  TrozoVivero? trozo(String id) {
+    for (final trozo in trozos) {
+      if (trozo.id == id) return trozo;
+    }
+    return null;
+  }
 
   final String id;
 
@@ -101,9 +164,6 @@ class RolloPelicula {
 
   /// Lo que dice Natu cuando se proyecta la película entera.
   final String bien;
-
-  /// Si la tira se cierra: las semillas del final vuelven al principio.
-  final bool rueda;
 
   final List<FotogramaPelicula> fotogramas;
 
@@ -123,7 +183,15 @@ class RolloPelicula {
       planta: mapa['planta'] as String? ?? '',
       titulo: mapa['titulo'] as String? ?? '',
       bien: mapa['bien'] as String? ?? '',
-      rueda: mapa['rueda'] as bool? ?? false,
+      tipo: mapa['tipo'] as String? ?? 'tira',
+      pregunta: mapa['pregunta'] as String? ?? '',
+      respuesta: mapa['respuesta'] as String? ?? '',
+      como: mapa['como'] as String? ?? '',
+      pista: mapa['pista'] as String? ?? '',
+      trozos: (mapa['trozos'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(TrozoVivero.desdeMapa)
+          .toList(),
       fotogramas: (mapa['fotogramas'] as List? ?? [])
           .cast<Map<String, dynamic>>()
           .map(FotogramaPelicula.desdeMapa)
@@ -146,6 +214,7 @@ class NivelPelicula {
     required this.curiosidad,
     required this.despedida,
     required this.rollos,
+    this.preguntaFinal,
   });
 
   final String id;
@@ -156,6 +225,9 @@ class NivelPelicula {
   final String curiosidad;
   final String despedida;
   final List<RolloPelicula> rollos;
+
+  /// Una pregunta para pensar después del último rollo.
+  final PreguntaExtra? preguntaFinal;
 
   factory NivelPelicula.desdeMapa(Map<String, dynamic> mapa) {
     return NivelPelicula(
@@ -170,6 +242,11 @@ class NivelPelicula {
           .cast<Map<String, dynamic>>()
           .map(RolloPelicula.desdeMapa)
           .toList(),
+      preguntaFinal: mapa['preguntaFinal'] == null
+          ? null
+          : PreguntaExtra.desdeMapa(
+              mapa['preguntaFinal'] as Map<String, dynamic>,
+            ),
     );
   }
 }
@@ -207,6 +284,10 @@ class Pelicula {
         );
       }
       for (final rollo in nivel.rollos) {
+        if (rollo.vivero) {
+          _comprobarVivero(rollo, frase);
+          continue;
+        }
         final cartas = rollo.bandeja.map((c) => c.id).toList();
         final tira = rollo.fotogramas.map((f) => f.id).toList();
         if (!plantasPelicula.contains(rollo.planta) ||
@@ -234,6 +315,33 @@ class Pelicula {
             );
           }
         }
+      }
+    }
+  }
+
+  void _comprobarVivero(RolloPelicula rollo, bool Function(String) frase) {
+    final dibujables = trozosVivero[rollo.planta];
+    final ids = rollo.trozos.map((t) => t.id).toList();
+    if (dibujables == null ||
+        rollo.titulo.isEmpty ||
+        rollo.pregunta.isEmpty ||
+        !frase(rollo.bien) ||
+        !frase(rollo.como) ||
+        !frase(rollo.pista) ||
+        rollo.fotogramas.isNotEmpty ||
+        rollo.bandeja.isNotEmpty ||
+        ids.length < 3 ||
+        ids.toSet().length != ids.length ||
+        !ids.every(dibujables.contains) ||
+        !ids.contains(rollo.respuesta)) {
+      throw ArgumentError('El rollo de vivero ${rollo.id} está incompleto.');
+    }
+    for (final trozo in rollo.trozos) {
+      if (trozo.nombre.isEmpty ||
+          (trozo.id != rollo.respuesta && !frase(trozo.aviso))) {
+        throw ArgumentError(
+          'El trozo ${trozo.id} de ${rollo.id} está incompleto.',
+        );
       }
     }
   }

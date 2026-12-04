@@ -112,6 +112,7 @@ const _cromosConWebp = <String>{
   'ser-vivo',
   'sistema-nervioso',
   'tallo',
+  'transpiracion',
   'trigo',
   'trucha-arroyo',
   'tucan',

@@ -192,6 +192,22 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart` (el niño de
 | `sustancias` | Cuatro iconos: oxígeno (burbujita azul), dióxido de carbono (nube gris), nutrientes (granitos dorados) y desechos (motitas verdes). |
 | `diafragma` | El tronco por dentro de frente: nariz, tráquea, bronquios, pulmones y el diafragma como una cúpula debajo, en dos posiciones (arriba con los pulmones vacíos y abajo con los pulmones llenos). |
 
-## 13. Portadas de juegos recientes (4)
+## 13. El viaje de la savia
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_savia.dart`. El cromo `transpiracion` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
+
+| id | Qué dibujar |
+| --- | --- |
+| `transpiracion` (cromo, `assets/cromos/transpiracion.webp`) | Una hoja grande al sol con unos estomas como boquitas abiertas y volutas de vapor de agua que suben de ellos. |
+| `planta-maceta` | Una planta en maceta en dos versiones: mustia (hojas caídas, tierra seca y clara) y sana (hojas firmes, tierra oscura y húmeda). Debajo de la tierra se ven las raíces, como en un corte de la maceta. |
+| `regadera` | Una regadera infantil de colores, de perfil, derecha e inclinada echando agua. |
+| `claveles` | Un vaso con agua de color y un clavel blanco, en tres resultados: igual de blanco, con los pétalos teñidos del color y marchito. Y el clavel con el tallo partido en dos vasos (azul y rojo) con la flor mitad azul y mitad roja. |
+| `apio-corte` | Un tallo de apio en un vaso de agua roja, un cuchillo infantil sin punta y el corte visto de cerca, con los puntitos rojos de los tubos. |
+| `bolsas-transpiracion` | Tres plantas iguales con una bolsa transparente atada: una al sol (bolsa muy empañada, con gotas), una a la sombra (poco empañada) y una sin hojas (sin empañar). |
+| `vasos-planta` | Una planta con su tallo por dentro, como una ventana: los vasos leñosos (xilema, azules) y los liberianos (floema, dorados), con una gota de agua y un grano de azúcar que viajan por ellos entre la raíz, las hojas, el fruto y un brote. |
+| `rama-anillada` | Una rama a la que se ha quitado un anillo de corteza, en tres resultados: abultada por encima del corte, seca e igual que antes. |
+| `hoja-dia-noche` | Una hoja grande con un estoma abierto, de día (con sol) y de noche (con luna), y los iconos de oxígeno y dióxido de carbono entrando o saliendo. |
+
+## 14. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

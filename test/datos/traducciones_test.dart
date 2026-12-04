@@ -74,6 +74,8 @@ void main() {
       'entran',
       'salen',
       'organo',
+      'carga',
+      'hacia',
     };
 
     final sinTraduccion = <String>{};
@@ -153,7 +155,7 @@ void main() {
     }
   });
 
-  test('las 98 fichas tienen traducción para todos los campos enciclopédicos visibles', () {
+  test('las 99 fichas tienen traducción para todos los campos enciclopédicos visibles', () {
     final traducciones = jsonDecode(
       File('content/en.json').readAsStringSync(),
     ) as Map<String, dynamic>;

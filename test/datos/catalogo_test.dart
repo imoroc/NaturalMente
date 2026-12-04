@@ -34,7 +34,7 @@ void main() {
       for (final acabado in AcabadoCromo.values)
         acabado: catalogo.fichas.where((ficha) => ficha.acabado == acabado).length,
     }, {
-      AcabadoCromo.comun: 49,
+      AcabadoCromo.comun: 50,
       AcabadoCromo.especial: 27,
       AcabadoCromo.epica: 16,
       AcabadoCromo.legendaria: 6,
@@ -184,6 +184,11 @@ void main() {
           actividad.circulacion!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'savia') {
+        expect(
+          actividad.savia!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else if (actividad.tipo == 'dia') {
         expect(
           actividad.dia!.niveles.map((n) => n.id).toList(),
@@ -257,10 +262,10 @@ void main() {
     }
   });
 
-  test('el álbum tiene 98 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
-    expect(catalogo.fichas.length, 98);
+  test('el álbum tiene 99 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
+    expect(catalogo.fichas.length, 99);
     expect(catalogo.fichasDe('reserva').length, 32);
-    expect(catalogo.fichasDe('invernadero').length, 32);
+    expect(catalogo.fichasDe('invernadero').length, 33);
     expect(catalogo.fichasDe('cuerpo').length, 34);
 
     SharedPreferences.setMockInitialValues({});
@@ -450,7 +455,7 @@ void main() {
     const cromos = <String, List<String>>{
       'cuidados': ['fruta-verdura', 'respirar-hondo', 'moverse-cada-dia'],
       'respiracion': ['trucha-arroyo', 'lombriz-galeria', 'rana-charca'],
-      'savia': ['savia-planta', 'fotosintesis-hoja', 'savia-elaborada'],
+      'savia': ['savia-planta', 'transpiracion', 'savia-elaborada'],
       'organos': ['aparato-circulatorio', 'aparato-respiratorio', 'aparato-excretor'],
     };
     for (final entrada in cromos.entries) {

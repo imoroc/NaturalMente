@@ -1,0 +1,1310 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/savia.dart';
+import 'package:naturalmente/reglas/resolver.dart';
+import 'package:naturalmente/reglas/savia.dart';
+import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/componentes_juego.dart';
+import 'package:naturalmente/ui/dibujos_savia.dart';
+import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/feedback_acierto.dart';
+import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/texto.dart';
+
+/// «El viaje de la savia»: experimentos para ver cómo viajan el agua y el
+/// alimento por dentro de la planta.
+class SaviaPage extends StatefulWidget {
+  const SaviaPage({super.key, required this.actividad});
+
+  final Actividad actividad;
+
+  @override
+  State<SaviaPage> createState() => _SaviaPageState();
+}
+
+const _nombresParte = {
+  'hojas': 'Las hojas',
+  'tallo': 'El tallo',
+  'tierra': 'La tierra',
+  'raiz': 'La raíz',
+};
+
+const _nombresColorante = {'azul': 'Azul', 'rojo': 'Rojo', 'morado': 'Morado'};
+
+const _nombresBolsa = {
+  'sol': 'Al sol',
+  'sombra': 'A la sombra',
+  'sin-hojas': 'Sin hojas',
+};
+
+const _nombresVaso = {'xilema': 'Vasos leñosos', 'floema': 'Vasos liberianos'};
+
+const _nombresSitio = {
+  'raiz': 'Raíz',
+  'hojas': 'Hojas',
+  'fruto': 'Fruto',
+  'brote': 'Brote',
+};
+
+const _nombresCarga = {'agua': 'Agua y sales', 'azucar': 'Azúcar'};
+
+/// Cuánto dura lo que se ve al acertar, antes del check.
+const _duraciones = {
+  'regar': Duration(milliseconds: 2600),
+  'camino': Duration(milliseconds: 1400),
+  'prediccion': Duration(milliseconds: 2200),
+  'bolsas': Duration(milliseconds: 2600),
+  'vasos': Duration(milliseconds: 2000),
+  'gases': Duration(milliseconds: 1200),
+};
+
+class _SaviaPageState extends State<SaviaPage>
+    with FeedbackAcierto<SaviaPage>, TickerProviderStateMixin {
+  PartidaSavia? _partida;
+  bool _guardando = false;
+  bool _guardado = false;
+  int _vuelta = 0;
+  int _comboActual = 0;
+  int _mejorComboSesion = 0;
+  int _semillasSesion = 0;
+  bool _pistaEnPaso = false;
+  int _pistasSesion = 0;
+
+  /// Lo que pasa al acertar, de 0 a 1.
+  late final AnimationController _anim = AnimationController(vsync: this);
+
+  /// El tallo de apio separándose al cortarlo.
+  late final AnimationController _corte = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  /// Si se está viendo lo que pasa, antes de evaluar.
+  bool _animando = false;
+
+  /// Lo elegido mientras se anima.
+  String? _eleccion;
+
+  /// El colorante del clavel de Fácil.
+  String _colorante = 'azul';
+
+  /// Por dónde va el dedo al cortar el apio (null si no está cortando).
+  double? _cuchillo;
+  double _inicioCorte = 0;
+
+  final Map<String, List<Opcion>> _orden = {};
+
+  LaboratorioSavia get _savia => widget.actividad.savia!;
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    _corte.dispose();
+    super.dispose();
+  }
+
+  void _empezar(NivelSavia nivel) {
+    ocultarAcierto();
+    final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
+    _anim.value = 0;
+    _corte.value = 0;
+    setState(() {
+      _vuelta++;
+      _partida = PartidaSavia(nivel: nivel);
+      _guardando = false;
+      _guardado = false;
+      _comboActual = comboGlobal;
+      _mejorComboSesion = comboGlobal;
+      _semillasSesion = 0;
+      _pistaEnPaso = false;
+      _pistasSesion = 0;
+      _animando = false;
+      _eleccion = null;
+      _cuchillo = null;
+      _orden.clear();
+    });
+  }
+
+  void _registrarPasoPrecision(bool acierto) {
+    final prog = Alcance.maybeOf(context)?.progreso;
+    final baseCombo = prog?.comboActual ?? _comboActual;
+    if (acierto) {
+      final aLaPrimera = !_pistaEnPaso;
+      final nuevoCombo = aLaPrimera ? baseCombo + 1 : 1;
+      final ganadas = aLaPrimera
+          ? (nuevoCombo >= 3 ? 3 : (nuevoCombo == 2 ? 2 : 1))
+          : 1;
+      setState(() {
+        _comboActual = nuevoCombo;
+        if (nuevoCombo > _mejorComboSesion) _mejorComboSesion = nuevoCombo;
+        _semillasSesion += ganadas;
+        _pistaEnPaso = false;
+      });
+      guardarPrecisionPaso(
+        acierto: true,
+        aLaPrimera: aLaPrimera,
+        comboActual: nuevoCombo,
+      );
+    } else {
+      setState(() {
+        _comboActual = 0;
+        _pistaEnPaso = true;
+        _pistasSesion++;
+      });
+      guardarPrecisionPaso(acierto: false);
+    }
+  }
+
+  /// Con el paso ya adquirido, responde y reacciona al resultado.
+  void _aplicar(PartidaSavia p, String opcion) {
+    Resultado? r;
+    setState(() => r = p.responder(opcion));
+    final resultado = r;
+    if (resultado == null) {
+      terminarIntentoConPista();
+      return;
+    }
+    if (resultado.estado == 'parcial') {
+      // Bien, pero falta otro toque en el mismo paso: todavía no es un paso.
+      context.sonidoSeleccion();
+      terminarIntentoConPista();
+      return;
+    }
+    _registrarPasoPrecision(resultado.acierto);
+    if (!resultado.acierto) {
+      terminarIntentoConPista();
+      context.sonidoPista();
+      return;
+    }
+    if (p.completa) {
+      mostrarAcierto(finalDeNivel: true);
+      _guardar();
+      return;
+    }
+    confirmarPaso(
+      alContinuar: () {
+        p.siguiente();
+        _anim.value = 0;
+        _corte.value = 0;
+        _eleccion = null;
+        _cuchillo = null;
+      },
+    );
+  }
+
+  /// Si la opción completa el paso, primero se ve lo que pasa y después se
+  /// evalúa; si no, Natu lo dice sin enseñar lo que pasaría.
+  Future<void> _elegir(String opcion) async {
+    final p = _partida!;
+    if (p.hecho || _animando) return;
+    final duracion = _duraciones[p.paso.tipo];
+    if (duracion == null || !p.completaria(opcion)) {
+      if (!iniciarPasoEvaluado()) return;
+      _aplicar(p, opcion);
+      return;
+    }
+    if (!iniciarPasoEvaluado()) return;
+    context.sonidoSeleccion();
+    setState(() {
+      _animando = true;
+      _eleccion = opcion;
+    });
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _anim.value = 1;
+    } else {
+      _anim.duration = duracion;
+      await _anim.forward(from: 0).orCancel.catchError((_) {});
+    }
+    if (!mounted || !identical(p, _partida)) return;
+    setState(() => _animando = false);
+    _aplicar(p, opcion);
+  }
+
+  /// Corta el apio: no se evalúa, solo deja ver el tallo por dentro.
+  void _cortar() {
+    final p = _partida!;
+    if (!p.cortar()) return;
+    context.sonidoSeleccion();
+    setState(() => _cuchillo = null);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _corte.value = 1;
+    } else {
+      _corte.forward(from: 0).orCancel.catchError((_) {});
+    }
+  }
+
+  Future<void> _guardar() async {
+    final partida = _partida;
+    if (partida == null || !partida.completa || _guardando || _guardado) return;
+    final progreso = Alcance.of(context).progreso;
+    final actividad = widget.actividad;
+    final nivel = partida.nivel.id;
+    setState(() => _guardando = true);
+    await registrarGuardadoFinal(() async {
+      try {
+        await progreso.marcarNivelJuego(actividad, nivel);
+        if (mounted && identical(partida, _partida)) {
+          setState(() => _guardado = true);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        if (mounted && identical(partida, _partida)) {
+          setState(() => _guardando = false);
+        }
+      }
+    });
+    if (mounted && identical(partida, _partida)) {
+      setState(() => _guardando = false);
+    }
+  }
+
+  void _cambiarNivel() {
+    ocultarAcierto();
+    _anim.stop();
+    setState(() {
+      _partida = null;
+      _animando = false;
+      _eleccion = null;
+    });
+  }
+
+  @override
+  DatosFinJuego? construirFinJuego() {
+    final p = _partida;
+    if (p == null || !p.completa) return null;
+    final nivel = p.nivel;
+    return DatosFinJuego(
+      actividad: widget.actividad.titulo,
+      nivel: nivel.nombre,
+      siguiente: prepararSiguienteNivel(
+        _savia.niveles,
+        nivel,
+        (nivel) => nivel.nombre,
+        _empezar,
+      ),
+      resumen: ResumenPrecisionFinal(
+        semillasGanadas: _semillasSesion,
+        mejorComboSesion: _mejorComboSesion,
+        sinPistas: _pistasSesion == 0,
+      ),
+      onRepetir: () => _empezar(nivel),
+      onCambiarNivel: _cambiarNivel,
+      onVolver: () => Navigator.of(context).pop(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _partida;
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: false,
+        title: Texto(
+          widget.actividad.titulo,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          InsigniaPrecisionAppBar(
+            combo: presentarCombo(_comboActual),
+            discreta: true,
+            semillasSesion: _semillasSesion,
+          ),
+        ],
+      ),
+      body: construirContenidoPaso(
+        SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: p == null
+                      ? _selector()
+                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --- Selector ---
+
+  Widget _selector() {
+    final alcance = Alcance.of(context);
+    final progreso = alcance.progreso;
+    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
+    final colores = context.coloresNaturales;
+    const iconos = {
+      'facil': Icons.water_drop_rounded,
+      'medio': Icons.science_rounded,
+      'dificil': Icons.eco_rounded,
+    };
+    return ListenableBuilder(
+      listenable: progreso,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Burbuja(
+            quien: widget.actividad.quien,
+            frase: widget.actividad.intro,
+            gesto: 'hola',
+          ),
+          const SizedBox(height: 16),
+          for (var i = 0; i < _savia.niveles.length; i++) ...[
+            Builder(
+              builder: (context) {
+                final nivel = _savia.niveles[i];
+                final hecho = progreso.nivelJuegoHecho(
+                  widget.actividad,
+                  nivel.id,
+                );
+                return TarjetaJuego(
+                  claveAccion: Key('nivel-${nivel.id}'),
+                  borde: colores.borde(
+                    hecho ? EstilosJuego.acierto : const Color(0xFF66BB6A),
+                  ),
+                  sombra: colores.sombra(
+                    hecho ? const Color(0xFF239E56) : const Color(0xFF2E7D32),
+                  ),
+                  radio: 20,
+                  onTap: () => _empezar(nivel),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Texto(
+                                nivel.nombre,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                            for (var s = 0; s <= i; s++)
+                              Icon(
+                                Icons.star_rounded,
+                                size: 18,
+                                color: colores.contenido(
+                                  hecho
+                                      ? const Color(0xFFF59E0B)
+                                      : const Color(0xFFCBD5E1),
+                                ),
+                              ),
+                          ],
+                        ),
+                        Texto(
+                          'Pensado para ${nivel.curso}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        EtiquetaRecomendado(nivelId: nivel.id),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Icon(
+                              iconos[nivel.id],
+                              size: 40,
+                              color: colores.contenido(const Color(0xFF2E7D32)),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(child: Texto(nivel.resumen)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final fichaId in Progreso.fichasDeNivel(
+                              widget.actividad.id,
+                              nivel.id,
+                            ))
+                              Texto(
+                                'Cromo: ${fichas[fichaId] ?? fichaId}',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: colores.contenido(
+                                    progreso.fichaDesbloqueada(fichaId)
+                                        ? const Color(0xFF92400E)
+                                        : const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (hecho) ...[
+                          const SizedBox(height: 6),
+                          Texto(
+                            '✓ Nivel superado',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: colores.contenido(const Color(0xFF15803D)),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // --- Partida ---
+
+  Widget _juego(PartidaSavia p, double ancho) {
+    final nivel = p.nivel;
+    final paso = p.paso;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CabeceraNivel(
+          texto:
+              '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
+          claveCambiar: const Key('savia-cambiar-nivel'),
+          onCambiarNivel: _guardando ? null : _cambiarNivel,
+        ),
+        const SizedBox(height: 8),
+        ProgresoPaso(
+          child: LinearProgressIndicator(
+            key: const Key('savia-progreso'),
+            value: p.progreso,
+            minHeight: 10,
+            borderRadius: BorderRadius.circular(10),
+            semanticsLabel: context.traducir('Pasos del experimento'),
+            semanticsValue: '${(p.progreso * 100).round()} %',
+          ),
+        ),
+        const SizedBox(height: 12),
+        AnuncioPaso(
+          anunciar: true,
+          child: Burbuja(
+            quien: widget.actividad.quien,
+            frase: p.resultado?.frase ?? paso.pregunta,
+            gesto: p.resultado?.gesto ?? 'pensando',
+          ),
+        ),
+        const SizedBox(height: 12),
+        KeyedSubtree(
+          key: ValueKey('savia-paso-${paso.id}'),
+          child: switch (paso.tipo) {
+            'regar' => _regar(p, ancho),
+            'camino' => _camino(p, ancho),
+            'prediccion' => _prediccion(p, ancho),
+            'corte' => _cortarApio(p, ancho),
+            'bolsas' => _bolsas(p, ancho),
+            'vasos' => _vasos(p, ancho),
+            'gases' => _gases(p, ancho),
+            _ => _pregunta(p),
+          },
+        ),
+      ],
+    );
+  }
+
+  double get _t => _animando ? _anim.value : 0;
+
+  /// Cuánto se ha visto ya lo que pasa al acertar: 0 antes, 1 después.
+  double _visto(PartidaSavia p) => p.hecho ? 1 : _t;
+
+  Widget _animado(Widget Function() constructor) => AnimatedBuilder(
+    animation: Listenable.merge([_anim, _corte]),
+    builder: (context, _) => constructor(),
+  );
+
+  Color _bordeOpcion(PartidaSavia p, String id, Color normal) {
+    final colores = context.coloresNaturales;
+    if (p.ultimaEleccion == id && p.resultado?.estado == 'mal') {
+      return colores.borde(EstilosJuego.fallo);
+    }
+    final hecha =
+        p.tocadas.contains(id) ||
+        ((p.hecho || _animando) && (_eleccion ?? p.ultimaEleccion) == id);
+    if (hecha) return colores.borde(EstilosJuego.acierto);
+    return colores.borde(normal);
+  }
+
+  Widget _instruccion(String texto) => Padding(
+    padding: const EdgeInsets.only(top: 4, bottom: 8),
+    child: Texto(
+      texto,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+  );
+
+  /// Un rótulo pequeño sobre un dibujo.
+  Widget _rotulo(String texto, {Color? borde}) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white.withValues(alpha: .9)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: colores.borde(borde ?? const Color(0xFFCBD5E1)),
+          width: borde == null ? 1 : 3,
+        ),
+      ),
+      child: Texto(
+        texto,
+        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+      ),
+    );
+  }
+
+  // --- Fácil: regar y seguir al agua ---
+
+  /// Dónde va el rótulo de cada parte, fuera del dibujo para no taparlo.
+  static const _anclasRotulo = {
+    'hojas': Offset(68, 22),
+    'tallo': Offset(57, 69),
+    'tierra': Offset(73, 95),
+    'raiz': Offset(73, 95),
+  };
+
+  /// La planta en su maceta con una zona tocable por cada parte. Los
+  /// rótulos van al lado y también se pueden tocar.
+  Widget _planta(
+    PartidaSavia p,
+    double ancho, {
+    required List<String> partes,
+    required String prefijo,
+    required CustomPainter Function() pintor,
+    Widget? regadera,
+  }) {
+    final lado = math.min(ancho * .74, 320.0);
+    final s = lado / 100;
+    final alto = PintorPlantaMaceta.alto * s;
+    final activa = !p.hecho && !_animando;
+    Color? bordeRotulo(String id) {
+      if (p.tocadas.contains(id)) return EstilosJuego.acierto;
+      if (p.ultimaEleccion == id && p.resultado?.estado == 'mal') {
+        return EstilosJuego.fallo;
+      }
+      return null;
+    }
+
+    // Con la regadera, cada parte (y su rótulo) acepta que se la suelten.
+    Widget objetivo(String id, Widget Function(bool encima) hijo) =>
+        regadera == null
+        ? hijo(false)
+        : DragTarget<String>(
+            onWillAcceptWithDetails: (d) => d.data == 'regadera',
+            onAcceptWithDetails: (_) => _elegir(id),
+            builder: (context, candidatos, _) => hijo(candidatos.isNotEmpty),
+          );
+
+    return Align(
+      alignment: const Alignment(-.6, 0),
+      child: SizedBox(
+        width: lado,
+        height: alto,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: _animado(() => CustomPaint(painter: pintor())),
+            ),
+            // Las hojas, que ocupan más, van debajo para que el tallo se
+            // pueda tocar entre ellas.
+            for (final id in [
+              ...partes.where((id) => id == 'hojas'),
+              ...partes.where((id) => id != 'hojas'),
+            ])
+              Builder(
+                builder: (context) {
+                  final zona = PintorPlantaMaceta.zona(id);
+                  Widget tocable(bool encima) => Semantics(
+                    button: true,
+                    label: context.traducir(_nombresParte[id]!),
+                    child: Material(
+                      color: encima
+                          ? const Color(0xFF60A5FA).withValues(alpha: .25)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        key: Key('$prefijo-$id-zona'),
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: activa ? () => _elegir(id) : null,
+                      ),
+                    ),
+                  );
+                  return Positioned(
+                    left: zona.left * s,
+                    top: zona.top * s,
+                    width: zona.width * s,
+                    height: zona.height * s,
+                    child: objetivo(id, tocable),
+                  );
+                },
+              ),
+            for (final id in partes)
+              Positioned(
+                left: _anclasRotulo[id]!.dx * s,
+                top: _anclasRotulo[id]!.dy * s,
+                // El rótulo queda siempre a la vista, fuera del dibujo: es el
+                // sitio seguro para tocar cada parte.
+                child: ExcludeSemantics(
+                  child: objetivo(
+                    id,
+                    (encima) => GestureDetector(
+                      key: Key('$prefijo-$id'),
+                      onTap: activa ? () => _elegir(id) : null,
+                      child: _rotulo(
+                        _nombresParte[id]!,
+                        borde: encima
+                            ? const Color(0xFF60A5FA)
+                            : bordeRotulo(id),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (regadera != null) Positioned(left: 0, top: 0, child: regadera),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _regar(PartidaSavia p, double ancho) {
+    const regadera = SizedBox.square(
+      dimension: 72,
+      child: CustomPaint(painter: PintorRegadera()),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _instruccion(
+          'Coge la regadera y llévala adonde quieras regar, o toca ese sitio.',
+        ),
+        const SizedBox(height: 8),
+        _planta(
+          p,
+          ancho,
+          partes: zonasRiego,
+          prefijo: 'riego',
+          regadera: !p.hecho && !_animando
+              ? Semantics(
+                  label: context.traducir('Regadera'),
+                  child: Draggable<String>(
+                    key: const ValueKey('regadera'),
+                    data: 'regadera',
+                    dragAnchorStrategy: pointerDragAnchorStrategy,
+                    onDragStarted: context.sonidoSeleccion,
+                    feedback: Transform.translate(
+                      offset: const Offset(-40, -40),
+                      child: const SizedBox.square(
+                        dimension: 80,
+                        child: CustomPaint(
+                          painter: PintorRegadera(inclinada: 1),
+                        ),
+                      ),
+                    ),
+                    childWhenDragging: const Opacity(
+                      opacity: .3,
+                      child: regadera,
+                    ),
+                    child: regadera,
+                  ),
+                )
+              : const SizedBox.shrink(),
+          pintor: () {
+            final t = _visto(p);
+            return PintorPlantaMaceta(
+              mustia: 1 - _tramoUi(t, .65, 1),
+              riego: _animando ? _tramoUi(t, 0, .4) : 0,
+              mojada: _tramoUi(t, .1, .45),
+              agua: _tramoUi(t, .3, .9),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _camino(PartidaSavia p, double ancho) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _instruccion('Toca las partes de la planta en orden.'),
+      _planta(
+        p,
+        ancho,
+        partes: partesPlanta,
+        prefijo: 'parte',
+        pintor: () => PintorPlantaMaceta(
+          mojada: 1,
+          encendidas: {
+            ...p.tocadas,
+            if (_animando && _eleccion != null) _eleccion!,
+          },
+          agua: _visto(p),
+        ),
+      ),
+    ],
+  );
+
+  // --- Predicciones con dibujos ---
+
+  List<Opcion> _barajadas(PasoSavia paso) =>
+      _orden[paso.id] ??= BarajadorOpciones.barajarConRespuesta(
+        clave: 'savia-${paso.id}',
+        opciones: paso.opciones,
+        idDe: (o) => o.id,
+        respuestaCorrecta: paso.respuesta,
+      );
+
+  CustomPainter _pintorPrediccion(
+    String escena,
+    String? resultado,
+    double progreso,
+  ) => switch (escena) {
+    'anillado' => PintorAnillado(resultado: resultado, progreso: progreso),
+    _ => PintorClavel(
+      escena: escena,
+      color: colorantesSavia[_colorante]!,
+      resultado: resultado,
+      progreso: progreso,
+    ),
+  };
+
+  Widget _prediccion(PartidaSavia p, double ancho) {
+    final paso = p.paso;
+    final lado = math.min(ancho * .62, 260.0);
+    final colores = context.coloresNaturales;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (paso.escena == 'clavel') ...[
+          Texto(
+            'Elige el colorante:',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              for (final MapEntry(key: id, value: color)
+                  in colorantesSavia.entries)
+                ChoiceChip(
+                  key: Key('colorante-$id'),
+                  selected: _colorante == id,
+                  avatar: CircleAvatar(backgroundColor: color, radius: 9),
+                  label: Texto(_nombresColorante[id]!),
+                  onSelected: p.hecho || _animando
+                      ? null
+                      : (_) {
+                          context.sonidoSeleccion();
+                          setState(() => _colorante = id);
+                        },
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        Center(
+          child: SizedBox(
+            width: lado,
+            height: lado * 1.12,
+            child: _animado(() {
+              final elegido = _eleccion ?? (p.hecho ? paso.respuesta : null);
+              return CustomPaint(
+                painter: _pintorPrediccion(paso.escena, elegido, _visto(p)),
+              );
+            }),
+          ),
+        ),
+        _instruccion('Toca el dibujo que crees que verás.'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, o) in _barajadas(paso).indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: TarjetaJuego(
+                  claveAccion: Key('prediccion-${o.id}'),
+                  borde: _bordeOpcion(p, o.id, const Color(0xFFA5D6A7)),
+                  onTap: p.hecho ? null : () => _elegir(o.id),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Column(
+                      children: [
+                        AspectRatio(
+                          aspectRatio: 1 / 1.12,
+                          child: CustomPaint(
+                            painter: _pintorPrediccion(paso.escena, o.id, 1),
+                          ),
+                        ),
+                        Texto(
+                          o.nombre,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                            color: colores.contenido(const Color(0xFF1F2937)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  // --- Medio: el apio ---
+
+  Widget _cortarApio(PartidaSavia p, double ancho) {
+    final paso = p.paso;
+    final lado = math.min(ancho, 420.0);
+    final s = lado / 100;
+    final color = colorantesSavia['rojo']!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!p.cortado)
+          _instruccion(
+            'Desliza el dedo de lado a lado por el tallo para cortarlo, o toca las tijeras.',
+          ),
+        Center(
+          child: SizedBox(
+            width: lado,
+            height: lado * .9,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: _animado(
+                    () => CustomPaint(
+                      painter: PintorApio(
+                        color: color,
+                        cortado: p.cortado ? _corte.value : 0,
+                        cuchillo: _cuchillo,
+                      ),
+                    ),
+                  ),
+                ),
+                // Se corta deslizando el dedo por la línea de puntos.
+                Positioned(
+                  left: 8 * s,
+                  top: (PintorApio.yCorte - 12) * s,
+                  width: 44 * s,
+                  height: 24 * s,
+                  child: Semantics(
+                    label: context.traducir('Corte del tallo'),
+                    child: GestureDetector(
+                      key: const ValueKey('apio'),
+                      behavior: HitTestBehavior.opaque,
+                      onHorizontalDragStart: p.cortado
+                          ? null
+                          : (d) {
+                              _inicioCorte = d.localPosition.dx;
+                              setState(() => _cuchillo = 0);
+                            },
+                      onHorizontalDragUpdate: p.cortado
+                          ? null
+                          : (d) {
+                              final k =
+                                  (d.localPosition.dx - _inicioCorte).abs() /
+                                  (24 * s);
+                              setState(() => _cuchillo = k.clamp(0, 1));
+                              if (k >= 1) _cortar();
+                            },
+                      onHorizontalDragEnd: (_) =>
+                          setState(() => _cuchillo = null),
+                      onHorizontalDragCancel: () =>
+                          setState(() => _cuchillo = null),
+                    ),
+                  ),
+                ),
+                if (p.cortado)
+                  Positioned(
+                    left: 50 * s,
+                    top: 4 * s,
+                    width: 46 * s,
+                    child: Center(child: _rotulo('El corte, visto de cerca')),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (!p.cortado)
+          Center(
+            child: FilledButton.tonalIcon(
+              key: const Key('cortar'),
+              onPressed: _cortar,
+              icon: const Icon(Icons.content_cut_rounded),
+              label: const Texto('Cortar'),
+            ),
+          )
+        else ...[
+          const SizedBox(height: 8),
+          for (final o in _barajadas(paso)) _tarjetaTexto(p, o),
+        ],
+      ],
+    );
+  }
+
+  // --- Medio: las bolsas ---
+
+  Widget _bolsas(PartidaSavia p, double ancho) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _instruccion('Toca la planta que elijas.'),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, id) in plantasBolsa.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: TarjetaJuego(
+                claveAccion: Key('bolsa-$id'),
+                borde: _bordeOpcion(p, id, const Color(0xFFA5D6A7)),
+                onTap: p.hecho ? null : () => _elegir(id),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Column(
+                    children: [
+                      AspectRatio(
+                        aspectRatio: 100 / 130,
+                        child: _animado(
+                          () => CustomPaint(
+                            painter: PintorBolsa(planta: id, gotas: _visto(p)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Texto(
+                        _nombresBolsa[id]!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ],
+  );
+
+  // --- Difícil: los vasos ---
+
+  Widget _vasos(PartidaSavia p, double ancho) {
+    final paso = p.paso;
+    final lado = math.min(ancho * .8, 320.0);
+    final s = lado / 100;
+    final quieta = !p.hecho && !_animando;
+    final color = paso.carga == 'agua' ? colorXilema : colorFloema;
+    final (origen, _) = sitiosPlantaSavia[paso.desde]!;
+    const gota = 44.0;
+
+    Widget gotaSavia(double tamano) => Container(
+      width: tamano,
+      height: tamano,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6)],
+      ),
+      child: Icon(
+        paso.carga == 'agua' ? Icons.water_drop_rounded : Icons.grain_rounded,
+        color: Colors.white,
+        size: tamano * .5,
+      ),
+    );
+
+    Widget destinoVaso(String vaso, Widget Function(bool encima) hijo) =>
+        DragTarget<String>(
+          onWillAcceptWithDetails: (d) => d.data == 'savia',
+          onAcceptWithDetails: (_) => _elegir(vaso),
+          builder: (context, candidatos, _) => hijo(candidatos.isNotEmpty),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            children: [
+              gotaSavia(22),
+              _rotulo(_nombresCarga[paso.carga]!),
+              const Icon(Icons.arrow_forward_rounded),
+              _rotulo(_nombresSitio[paso.hacia]!),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: SizedBox(
+            width: lado,
+            height: lado * 1.1,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: _animado(
+                    () => CustomPaint(
+                      painter: PintorVasos(
+                        carga: paso.carga,
+                        desde: paso.desde,
+                        hacia: paso.hacia,
+                        vaso: _eleccion ?? (p.hecho ? paso.respuesta : null),
+                        t: _visto(p),
+                      ),
+                    ),
+                  ),
+                ),
+                // Cada lado del tallo recibe la gota.
+                for (final (vaso, x) in const [
+                  ('xilema', 38.0),
+                  ('floema', 50.0),
+                ])
+                  Positioned(
+                    left: x * s,
+                    top: 14 * s,
+                    width: 12 * s,
+                    height: 82 * s,
+                    child: destinoVaso(
+                      vaso,
+                      (encima) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: encima
+                              ? (vaso == 'xilema' ? colorXilema : colorFloema)
+                                    .withValues(alpha: .3)
+                              : Colors.transparent,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (quieta)
+                  Positioned(
+                    left: origen.dx * s - gota / 2,
+                    top: origen.dy * s - gota / 2,
+                    child: Semantics(
+                      label: context.traducir(_nombresCarga[paso.carga]!),
+                      child: Draggable<String>(
+                        key: const ValueKey('gota-savia'),
+                        data: 'savia',
+                        dragAnchorStrategy: pointerDragAnchorStrategy,
+                        onDragStarted: context.sonidoSeleccion,
+                        feedback: Transform.translate(
+                          offset: const Offset(-gota / 2, -gota / 2),
+                          child: gotaSavia(gota),
+                        ),
+                        childWhenDragging: Opacity(
+                          opacity: .3,
+                          child: gotaSavia(gota),
+                        ),
+                        child: gotaSavia(gota),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        _instruccion('Arrastra la gota hasta unos vasos o tócalos.'),
+        Row(
+          children: [
+            for (final (i, vaso) in vasosPlanta.indexed) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: destinoVaso(
+                  vaso,
+                  (encima) => TarjetaJuego(
+                    claveAccion: Key('vaso-$vaso'),
+                    borde: _bordeOpcion(p, vaso, const Color(0xFFD6CFC0)),
+                    destacada: encima,
+                    onTap: p.hecho ? null : () => _elegir(vaso),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: vaso == 'xilema'
+                                  ? colorXilema
+                                  : colorFloema,
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Texto(
+                              _nombresVaso[vaso]!,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  // --- Difícil: los gases ---
+
+  Widget _gases(PartidaSavia p, double ancho) {
+    final paso = p.paso;
+    final lado = math.min(ancho, 420.0);
+    final dia = paso.momento == 'dia';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: _rotulo(
+            dia ? 'De día' : 'De noche',
+            borde: dia ? const Color(0xFFF59E0B) : const Color(0xFF475569),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: SizedBox(
+            width: lado,
+            height: lado * .7,
+            child: _animado(
+              () => CustomPaint(
+                painter: PintorHojaGases(
+                  momento: paso.momento,
+                  gases: p.tocadas.toSet(),
+                  nuevo: _animando ? _eleccion : null,
+                  t: _t,
+                ),
+              ),
+            ),
+          ),
+        ),
+        _instruccion('Toca los gases que entran o salen de la hoja.'),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 0,
+          crossAxisSpacing: 8,
+          childAspectRatio: 2.4,
+          children: [
+            for (final gas in gasesHoja)
+              TarjetaJuego(
+                claveAccion: Key('gas-$gas'),
+                borde: _bordeOpcion(p, gas, const Color(0xFFD6CFC0)),
+                onTap: p.hecho || p.tocadas.contains(gas)
+                    ? null
+                    : () => _elegir(gas),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: [
+                      Icon(
+                        gas.endsWith('entra')
+                            ? Icons.login_rounded
+                            : Icons.logout_rounded,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Texto(
+                              gas.startsWith('o2')
+                                  ? 'Oxígeno'
+                                  : 'Dióxido de carbono',
+                              maxLines: 2,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 14,
+                                height: 1.1,
+                              ),
+                            ),
+                            Texto(
+                              gas.endsWith('entra') ? 'Entra' : 'Sale',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // --- Preguntas ---
+
+  Widget _tarjetaTexto(PartidaSavia p, Opcion o) => TarjetaJuego(
+    claveAccion: Key('opcion-${o.id}'),
+    borde: _bordeOpcion(p, o.id, const Color(0xFFD6CFC0)),
+    onTap: p.hecho ? null : () => _elegir(o.id),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Texto(
+        o.nombre,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+      ),
+    ),
+  );
+
+  Widget _pregunta(PartidaSavia p) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [for (final o in _barajadas(p.paso)) _tarjetaTexto(p, o)],
+  );
+}
+
+double _tramoUi(double t, double a, double b) =>
+    ((t - a) / (b - a)).clamp(0.0, 1.0);

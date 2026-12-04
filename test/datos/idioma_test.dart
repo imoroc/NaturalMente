@@ -119,6 +119,9 @@ void main() {
       'cargaInicial',
       'entran',
       'salen',
+      'orden',
+      'carga',
+      'hacia',
     };
     void comprobar(Object? valor, [String campo = '']) {
       if (valor is Map) {

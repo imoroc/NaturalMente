@@ -386,8 +386,8 @@ class Progreso extends ChangeNotifier {
       ('respiracion', 'medio') => const ['lombriz-galeria'],
       ('respiracion', 'dificil') => const ['rana-charca'],
       ('savia', 'facil') => const ['savia-planta'],
-      ('savia', 'medio') => const ['fotosintesis-hoja'],
-      ('savia', 'dificil') => const ['savia-elaborada'],
+      ('savia', 'medio') => const ['transpiracion'],
+      ('savia', 'dificil') => const ['savia-elaborada', 'fotosintesis-hoja'],
       ('organos', 'facil') => const ['aparato-circulatorio'],
       ('organos', 'medio') => const ['aparato-respiratorio'],
       ('organos', 'dificil') => const ['aparato-excretor'],
@@ -548,8 +548,10 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «¿Cómo respira?» en el nivel Difícil (5º-6º).',
       'savia-planta' =>
         'Se consigue en «El viaje de la savia» desde el nivel Fácil (1º-2º).',
-      'fotosintesis-hoja' =>
+      'transpiracion' =>
         'Se consigue en «El viaje de la savia» a partir del nivel Medio (3º-4º).',
+      'fotosintesis-hoja' =>
+        'Se consigue en «El viaje de la savia» en el nivel Difícil (5º-6º).',
       'savia-elaborada' =>
         'Se consigue en «El viaje de la savia» en el nivel Difícil (5º-6º).',
       'aparato-circulatorio' =>
@@ -746,6 +748,7 @@ class Progreso extends ChangeNotifier {
     'circulacion' => [
       for (final n in actividad.circulacion?.niveles ?? const []) n.id,
     ],
+    'savia' => [for (final n in actividad.savia?.niveles ?? const []) n.id],
     _ => const [],
   };
 
@@ -811,6 +814,7 @@ class Progreso extends ChangeNotifier {
       'cuidados',
       'dia',
       'circulacion',
+      'savia',
     }.contains(actividad.tipo)) {
       return _nivelesJuego(actividad)
           .where((n) => nivelJuegoHecho(actividad, n))
@@ -849,6 +853,7 @@ class Progreso extends ChangeNotifier {
       'cuidados',
       'dia',
       'circulacion',
+      'savia',
     }.contains(actividad.tipo)) {
       final niveles = _nivelesJuego(actividad);
       return niveles.isEmpty ? 1 : niveles.length;

@@ -488,6 +488,16 @@ void main() {
               for (final clave in ['fin-nivel', 'fin-repetir', 'fin-volver']) {
                 expect(find.byKey(Key(clave)), findsOneWidget);
               }
+              // Fácil y Medio recomiendan el nivel siguiente; Difícil, otro
+              // juego de la zona que aún no está terminado.
+              expect(
+                find.byKey(const Key('fin-siguiente')),
+                nivel == 'dificil' ? findsNothing : findsOneWidget,
+              );
+              expect(
+                find.byKey(const Key('fin-otro-juego')),
+                nivel == 'dificil' ? findsOneWidget : findsNothing,
+              );
               expect(progreso.nivelJuegoHecho(actividad, nivel), isTrue);
               if (nivel == 'dificil') {
                 await _tocar(tester, 'fin-repetir');
@@ -506,6 +516,32 @@ void main() {
           },
         );
       }
+
+      testWidgets(
+        'tras Difícil se abre otro juego de la zona en lugar del actual',
+        (tester) async {
+          final carrera = catalogo.actividades.firstWhere(
+            (a) => a.id == 'carrera',
+          );
+          await abrir(tester, _pagina(carrera), brillo);
+          await _tocar(tester, 'nivel-dificil');
+          await _jugar(tester, carrera, 'dificil');
+          await omitirSobreSiAparece(tester);
+          // La carrera es el último juego de la reserva: se sigue por el
+          // primero que aún no está terminado.
+          final otro = catalogo.actividadesDe('reserva').first;
+          expect(find.text(otro.titulo), findsWidgets);
+          await _tocar(tester, 'fin-otro-juego');
+          expect(find.byType(FinJuego), findsNothing);
+          expect(find.byKey(const Key('nivel-facil')), findsOneWidget);
+          expect(find.text(otro.titulo), findsWidgets);
+          // El juego nuevo ocupa el sitio del anterior: atrás vuelve al mapa.
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          expect(find.text('Mapa de prueba'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
 
       for (final nivelId in ['facil', 'medio']) {
         testWidgets(

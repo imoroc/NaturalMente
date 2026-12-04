@@ -574,8 +574,8 @@ Future<void> jugarNivel(
           }
           continue;
         }
+        // Al acertar se pasa solo al animal siguiente.
         await tocarClave(tester, 'adivina-${ronda.respuesta}');
-        if (ronda != nivel.rondas.last) await tocarClave(tester, 'continuar-paso');
       }
     default:
       fail('Tipo de juego sin recorrido de cierre: ${actividad.tipo}');

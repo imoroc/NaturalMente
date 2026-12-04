@@ -122,6 +122,8 @@ void main() {
       'orden',
       'carga',
       'hacia',
+      'estimulo',
+      'prueba',
     };
     void comprobar(Object? valor, [String campo = '']) {
       if (valor is Map) {

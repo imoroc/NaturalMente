@@ -134,7 +134,7 @@ Los hábitats de «Cada uno a su hogar» y las situaciones de «¿Cómo me sient
 
 Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma palabra o el mismo dibujo. Al escribir o cambiar un juego:
 
-- **Tarjetas de respuesta.** En los juegos de clasificar llevan solo el nombre del grupo, sin subtítulo con la regla ni dibujo de un ejemplo (`opcionSinDibujo` en `lib/ui/opciones_sin_dibujo.dart`). En «Los cinco sentidos», cada sentido se dibuja con lo que percibe, no con su órgano.
+- **Tarjetas de respuesta.** En los juegos de clasificar llevan solo el nombre del grupo, sin subtítulo con la regla ni dibujo de un ejemplo (`opcionSinDibujo` en `lib/ui/opciones_sin_dibujo.dart`).
 - **Descriptor del reto** (la línea bajo el nombre del espécimen). Describe lo que se observa sin nombrar la categoría ni sus palabras: «Bola rojiza que engorda bajo la tierra», no «Raíz redonda y rojiza».
 - **Paneles de laboratorio y de información.** Muestran el resultado de la prueba sin decir la categoría («no tiene flores ni semillas», no «se reproduce por esporas»). Tampoco nombran la parada o el paso siguiente.
 - **Enunciados.** No contienen la respuesta («Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?» → «Toma el aire»). Un enunciado no debe adelantar la respuesta de la pregunta extra que viene después.

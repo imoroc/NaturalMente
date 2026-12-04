@@ -13,6 +13,7 @@ import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/modelo/circulacion.dart';
 import 'package:naturalmente/modelo/savia.dart';
+import 'package:naturalmente/modelo/sentidos.dart';
 import 'package:naturalmente/modelo/pelicula.dart';
 import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
@@ -210,6 +211,7 @@ class Actividad {
     this.dia,
     this.circulacion,
     this.savia,
+    this.sentidos,
   });
 
   final String id;
@@ -248,6 +250,7 @@ class Actividad {
   final DiaNatu? dia;
   final Circulacion? circulacion;
   final LaboratorioSavia? savia;
+  final LaboratorioSentidos? sentidos;
 
 
   bool get tieneFrases {
@@ -269,6 +272,7 @@ class Actividad {
     if (tipo == 'dia') return dia != null;
     if (tipo == 'circulacion') return circulacion != null;
     if (tipo == 'savia') return savia != null;
+    if (tipo == 'sentidos') return sentidos != null;
     if (tipo == 'lugar') {
       return retos.isNotEmpty && retos.every((reto) => reto.frases.isNotEmpty);
     }
@@ -362,6 +366,11 @@ class Actividad {
       savia: mapa['savia'] == null
           ? null
           : LaboratorioSavia.desdeMapa(mapa['savia'] as Map<String, dynamic>),
+      sentidos: mapa['sentidos'] == null
+          ? null
+          : LaboratorioSentidos.desdeMapa(
+              mapa['sentidos'] as Map<String, dynamic>,
+            ),
     );
     actividad._comprobar();
     return actividad;
@@ -394,6 +403,7 @@ class Actividad {
       'dia',
       'circulacion',
       'savia',
+      'sentidos',
     ].contains(tipo)) {
       throw ArgumentError('La actividad $id tiene un tipo desconocido: $tipo.');
     }

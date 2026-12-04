@@ -1,6 +1,6 @@
 # Ilustraciones de los juegos
 
-Las 12 ilustraciones de cromos y las 14 situaciones de «¿Cómo me siento?» de esta lista ya están en la app. También tienen WebP los seis hábitats de «Cada uno a su hogar» y las cuatro portadas que se habían compuesto con dibujos de Flutter. La lista conserva las referencias para futuras ilustraciones.
+Las 11 ilustraciones de cromos de la sección 1 y las 14 situaciones de «¿Cómo me siento?» de esta lista ya están en la app. También tienen WebP los seis hábitats de «Cada uno a su hogar» y las cuatro portadas que se habían compuesto con dibujos de Flutter. La lista conserva las referencias para futuras ilustraciones. Los 13 cromos de la sección 18 todavía se ven con un dibujo provisional.
 
 ## Estilo común
 
@@ -12,7 +12,7 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 **Formato del fichero:** WebP con transparencia, 460 × 460 px, de unos 40 KB como máximo.
 
-## 1. Cromos (12)
+## 1. Cromos (11)
 
 - **Dónde:** `assets/cromos/<id>.webp`.
 - **Para añadir otro cromo:** registrar el id en `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`.
@@ -24,7 +24,6 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 | `partes-de-la-celula` | Explora el cuerpo | Una célula redonda vista al microscopio: borde (membrana) rosado, interior (citoplasma) gelatinoso y un núcleo morado en el centro. |
 | `semilla-brote-planta` | La película de la planta | Tres momentos en fila sobre la tierra: una semilla, la misma semilla con un brote y una plantita con dos hojas. |
 | `ciclo-de-la-planta` | La película de la planta | Ciclo circular con flechas: semilla, planta que crece, flor y fruto con semillas. |
-| `de-semilla-a-semilla` | La película de la planta | Una flor con una abeja llevando polen y, al lado, un fruto abierto del que salen semillas que se lleva el viento. |
 | `planta-y-luz` | El laboratorio de la luz | Dos macetas juntas: una al sol, verde y fuerte; otra en una caja oscura, pálida, amarilla y caída. |
 | `crece-hacia-la-luz` | El laboratorio de la luz | Una maceta junto a una ventana, con el tallo doblado hacia los rayos de sol que entran por un lado. |
 | `hoja-fabrica` | El laboratorio de la luz | Una hoja verde grande y sonriente bajo el sol, con gotas de agua que entran, un azucarillo dentro y burbujitas de oxígeno que salen. |
@@ -124,13 +123,7 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_defensas.dart`. Para cambiarlo
 | `globulo-rojo`, `globulo-blanco`, `plaqueta`, `microbio`, `celula-piel` | Las piezas de la sangre y un microbio simpático, en el mismo estilo, para usar sueltas. |
 | `alumno-sano`, `alumno-enfermo`, `alumno-curado`, `alumno-vacunado` | Un niño en su mesa, de frente, en cuatro versiones. |
 
-Cromos propuestos para sustituir a los actuales (Fruta y verdura, Respirar hondo y Un corazón fuerte, que vienen del juego anterior y encajarían mejor en «Un día con Natu»):
-
-| id | Nivel | Qué dibujar |
-| --- | --- | --- |
-| `microbios-manos` | Fácil | Unas manos con espuma de jabón bajo el grifo y unos microbios verdes escapando. |
-| `globulos-blancos` | Medio | Un glóbulo blanco tragándose un microbio junto a una costra pequeña. |
-| `vacunas` | Difícil | Una clase con niños en sus mesas y un escudo verde sobre varios de ellos. |
+Los cromos de este juego están en la sección 18.
 
 ## 9. Un día con Natu
 
@@ -231,7 +224,8 @@ Hoy se dibujan con código en `lib/ui/dibujos_vivero.dart`. Cada planta necesita
 | `vivero-fresa` | Una fresera con fresas rojas, una flor blanca y un estolón que corre por el suelo con una plantita hija enraizando al final. Trozos: el estolón con su plantita, una fresa y una flor blanca. |
 | `vivero-tulipan` | Un tulipán rojo y, bajo tierra, su bulbo con raíces. Trozos: el bulbo (con capas, como una cebolla), un pétalo rojo y una hoja larga. |
 | `vivero-geranio` | Un geranio con ramilletes de flores rojas y tallos con nudos marcados. Trozos: un esqueje (un trozo de tallo con dos hojas redondas), una hoja suelta con su rabito y un ramillete de flores con su rabito. |
-| `cromo-plantas-sin-semillas` | El cromo `de-semilla-a-semilla` ahora se titula «Plantas sin semillas»: hay que cambiar su ilustración (`assets/cromos/de-semilla-a-semilla.webp`, hoy un diente de león soplado) por una fresera con su estolón y una plantita hija. |
+
+El cromo «Plantas sin semillas» está en la sección 18.
 
 ## 16. El brazo por dentro («Explora el cuerpo», Medio)
 
@@ -247,3 +241,26 @@ Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de r
 ## 17. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
+
+## 18. Cromos que han cambiado o son nuevos (13)
+
+Estos cromos han cambiado de contenido para que encajen con lo que enseña su nivel, o son nuevos. Se ha quitado su ilustración anterior y, mientras tanto, se ven con un dibujo provisional hecho con código (`lib/ui/cromos_provisionales.dart`). Conservan su id para no perder el progreso guardado.
+
+- **Dónde:** `assets/cromos/<id>.webp`, con el estilo común de arriba.
+- **Al tenerla:** quitar el id de `cromosConArtePendiente` y de `cromoProvisional` en `lib/ui/cromos_provisionales.dart`, añadirlo a `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`.
+
+| id | Juego y nivel | Título | Qué dibujar |
+| --- | --- | --- | --- |
+| `fruta-verdura` | Las defensas del cuerpo, Fácil | Los microbios | Unas manos con espuma de jabón bajo el grifo y unos microbios verdes simpáticos escapando con el agua. |
+| `respirar-hondo` | Las defensas del cuerpo, Medio | Proteger, avisar y socorrer | Un niño llamando por teléfono (en la pantalla se lee 112) junto a un compañero sentado en el suelo del parque, al lado de un tobogán. |
+| `moverse-cada-dia` | Las defensas del cuerpo, Difícil | Las vacunas | Una clase vista desde arriba, con niños en sus mesas; varios llevan un escudo verde y un virus rebota contra ellos. |
+| `cuidar-sentidos` | Un día con Natu, Difícil | Una semana con energía | Una cama con la luna en la ventana, unas zapatillas de deporte y una tableta apagada, sobre siete barras de colores que suben. |
+| `huerto` | Laboratorio de germinación, Medio | Lo que necesita una semilla | Una semilla bajo tierra, cortada para verla, con una gota de agua, unas burbujas de aire y un termómetro templado alrededor; arriba, una plantita asomando. |
+| `fotosintesis` | Laboratorio de germinación, Difícil | Raíz abajo, tallo arriba | Una judía en un bote de cristal tumbado: la raíz se curva hacia abajo y el tallo hacia arriba, con los dos cotiledones abiertos. |
+| `vertebrados-invertebrados` | ¿Quién soy?, Difícil | La clave dicotómica | Un cuaderno abierto con un camino de flechas que se divide en dos, y otra vez en dos, hasta llegar al dibujo de un caracol. |
+| `fotosintesis-hoja` | El viaje de la savia, Difícil | La planta también respira | Una hoja grande de noche, con la luna, y dos flechas: una de oxígeno que entra y otra de dióxido de carbono que sale. |
+| `la-flor-por-dentro` | Memoria de las plantas, Difícil | Del pistilo al fruto | Una flor abierta por la mitad con el pistilo en el centro y, al lado, un tomate cortado con sus semillas. |
+| `celula` | Así empieza una vida, Difícil | De una célula a billones | Una célula redonda que se divide en dos, en cuatro y en ocho, en fila de izquierda a derecha. |
+| `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
+| `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
+| `especie-invasora` | Monta el ecosistema, Difícil | Especies invasoras | Un visón americano oscuro en la orilla de un río con un conejo huyendo, y un zorro flaco mirando desde lejos. |

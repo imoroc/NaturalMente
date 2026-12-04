@@ -104,7 +104,7 @@ const lugaresExplorar = <String, List<LugarExplorar>>{
     LugarExplorar.juego('vida', .86, .14, 'Cómo empieza la vida'),
     LugarExplorar.juego('plato', .86, .38, 'Comer bien'),
     LugarExplorar.juego('habitos', .86, .62, 'Buenos hábitos'),
-    LugarExplorar.juego('cuidados', .86, .86, 'Cuidar el cuerpo'),
+    LugarExplorar.juego('cuidados', .86, .86, 'Defensas del cuerpo'),
   ],
 };
 

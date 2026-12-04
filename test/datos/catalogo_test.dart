@@ -8,6 +8,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
+import 'package:naturalmente/ui/cromos_provisionales.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -34,19 +35,25 @@ void main() {
       for (final acabado in AcabadoCromo.values)
         acabado: catalogo.fichas.where((ficha) => ficha.acabado == acabado).length,
     }, {
-      AcabadoCromo.comun: 50,
+      AcabadoCromo.comun: 51,
       AcabadoCromo.especial: 27,
-      AcabadoCromo.epica: 16,
+      AcabadoCromo.epica: 17,
       AcabadoCromo.legendaria: 6,
     });
     final recursos = (await AssetManifest.loadFromAssetBundle(rootBundle))
         .listAssets()
         .toSet();
+    // Los cromos que han cambiado de contenido o son nuevos llevan un dibujo
+    // provisional hasta que llegue su ilustración (docs/ilustraciones-pendientes.md).
     for (final ficha in catalogo.fichas) {
-      expect(ficha.arteCromo, isTrue, reason: ficha.id);
-      expect(hayCromoWebp(ficha.id), isTrue, reason: ficha.id);
+      final pendiente = cromosConArtePendiente.contains(ficha.id);
+      expect(ficha.arteCromo, !pendiente, reason: ficha.id);
+      expect(hayCromoWebp(ficha.id), !pendiente, reason: ficha.id);
       final ruta = 'assets/cromos/${ficha.id}.webp';
-      expect(recursos.contains(ruta), isTrue, reason: ruta);
+      expect(recursos.contains(ruta), !pendiente, reason: ruta);
+      if (pendiente) {
+        expect(cromoProvisional(ficha.id, 60), isNotNull, reason: ficha.id);
+      }
       expect(ficha.resumenCromo, hasLength(inInclusiveRange(1, 2)));
     }
     final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');
@@ -267,9 +274,9 @@ void main() {
     }
   });
 
-  test('el álbum tiene 99 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
-    expect(catalogo.fichas.length, 99);
-    expect(catalogo.fichasDe('reserva').length, 32);
+  test('el álbum tiene 101 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
+    expect(catalogo.fichas.length, 101);
+    expect(catalogo.fichasDe('reserva').length, 34);
     expect(catalogo.fichasDe('invernadero').length, 33);
     expect(catalogo.fichasDe('cuerpo').length, 34);
 
@@ -423,7 +430,11 @@ void main() {
 
     final ecosistemas = catalogo.actividades.firstWhere((a) => a.id == 'ecosistemas');
     await progreso.marcarNivelEcosistema(ecosistemas, 'facil');
+    expect(progreso.fichaDesbloqueada('necesidades-seres-vivos'), isTrue);
+    expect(progreso.fichaDesbloqueada('claro-bosque'), isFalse);
+    await progreso.marcarNivelEcosistema(ecosistemas, 'dificil');
     expect(progreso.fichaDesbloqueada('claro-bosque'), isTrue);
+    expect(progreso.fichaDesbloqueada('especie-invasora'), isTrue);
 
     final plantas = catalogo.actividades.firstWhere(
       (a) => a.id == 'porte-planta' || a.id == 'plantas',
@@ -647,7 +658,7 @@ void main() {
     expect(semilla.frase, contains('no necesita tierra al principio'));
 
     final fotosintesis = catalogo.fichas.firstWhere(
-      (f) => f.id == 'fotosintesis',
+      (f) => f.id == 'hoja-fabrica',
     );
     expect(fotosintesis.frase, contains('dióxido de carbono'));
 

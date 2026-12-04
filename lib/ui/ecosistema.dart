@@ -1718,6 +1718,10 @@ class _DibujoSer extends StatelessWidget {
   }
 }
 
+/// Un ser vivo del claro dibujado suelto (para los cromos provisionales).
+Widget dibujoSerClaro(String dibujo, double tamano) =>
+    _DibujoSer(dibujo: dibujo, tamano: tamano);
+
 /// Un recurso de la bandeja, con el mismo trazo que el claro.
 class _DibujoRecurso extends StatelessWidget {
   const _DibujoRecurso({required this.id, required this.tamano});

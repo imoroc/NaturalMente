@@ -312,11 +312,14 @@ class Progreso extends ChangeNotifier {
     'pelicula': ['facil', 'medio', 'dificil'],
     'oscuras': ['facil', 'medio', 'dificil'],
     'germinacion': ['facil', 'medio', 'dificil'],
+    'ecosistemas': ['facil', 'medio', 'dificil'],
   };
 
   static List<String> fichasDeNivel(String actividadId, String nivelId) {
     return switch ((actividadId, nivelId)) {
-      ('ecosistemas', _) => const ['claro-bosque'],
+      ('ecosistemas', 'facil') => const ['necesidades-seres-vivos'],
+      ('ecosistemas', 'medio') => const ['claro-bosque'],
+      ('ecosistemas', 'dificil') => const ['especie-invasora'],
       ('hogar', 'facil') => const ['camello', 'delfin', 'pinguino', 'oso'],
       ('hogar', 'medio') => const ['rana', 'tucan'],
       ('hogar', 'dificil') => const ['pulpo'],
@@ -421,8 +424,12 @@ class Progreso extends ChangeNotifier {
 
   static String pistaDesbloqueoFicha(String fichaId) {
     return switch (fichaId) {
+      'necesidades-seres-vivos' =>
+        'Se consigue en «Monta el ecosistema» desde el nivel Fácil (1º-2º).',
       'claro-bosque' =>
-        'Se consigue en «Monta el ecosistema» al superar cualquier nivel.',
+        'Se consigue en «Monta el ecosistema» a partir del nivel Medio (3º-4º).',
+      'especie-invasora' =>
+        'Se consigue en «Monta el ecosistema» en el nivel Difícil (5º-6º).',
       'camello' ||
       'delfin' ||
       'pinguino' ||
@@ -709,7 +716,13 @@ class Progreso extends ChangeNotifier {
       throw ArgumentError('Ese nivel no existe en ${actividad.id}.');
     }
     await _marcar('${actividad.id}/$nivel/completo');
-    await desbloquearFicha('claro-bosque');
+    // Cada nivel trae su cromo y los de los niveles anteriores.
+    final niveles = _nivelesConCromo[actividad.id]!;
+    for (final anterior in niveles.take(niveles.indexOf(nivel) + 1)) {
+      for (final fichaId in fichasDeNivel(actividad.id, anterior)) {
+        await desbloquearFicha(fichaId);
+      }
+    }
     await _marcar(actividad.id);
   }
 

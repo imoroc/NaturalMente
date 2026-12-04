@@ -1,0 +1,212 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/dibujos_defensas.dart';
+import 'package:naturalmente/ui/dibujos_germinacion.dart';
+import 'package:naturalmente/ui/dibujos_pelicula.dart';
+import 'package:naturalmente/ui/dibujos_savia.dart';
+import 'package:naturalmente/ui/ecosistema.dart';
+import 'package:naturalmente/ui/escena_ecosistema.dart';
+
+// Dibujos provisionales de los cromos que todavía no tienen su ilustración
+// (ver «Cromos» en docs/ilustraciones-pendientes.md). Reutilizan los dibujos
+// del propio juego para que el cromo enseñe lo mismo que el nivel.
+
+/// Cromos que todavía no tienen su ilustración en `assets/cromos/`.
+const cromosConArtePendiente = {
+  'fruta-verdura',
+  'respirar-hondo',
+  'moverse-cada-dia',
+  'cuidar-sentidos',
+  'huerto',
+  'fotosintesis',
+  'vertebrados-invertebrados',
+  'fotosintesis-hoja',
+  'la-flor-por-dentro',
+  'celula',
+  'necesidades-seres-vivos',
+  'especie-invasora',
+  'de-semilla-a-semilla',
+};
+
+/// Dibujo provisional del cromo [id], o `null` si no tiene.
+Widget? cromoProvisional(String id, double tamano) {
+  Widget pintor(CustomPainter p) =>
+      CustomPaint(size: Size.square(tamano), painter: p);
+  return switch (id) {
+    'fruta-verdura' => DibujoCelulaDefensa(tipo: 'microbio', tamano: tamano),
+    'respirar-hondo' => pintor(const _PintorTelefono112()),
+    'moverse-cada-dia' => pintor(PintorEscenaDefensa(escena: 'vacuna')),
+    'cuidar-sentidos' => pintor(const _PintorSemana()),
+    'huerto' => pintor(
+      const PintorMaceta(problema: 'seca', arregla: true, t: 1),
+    ),
+    'fotosintesis' => pintor(const PintorGerminador(giro: 90, crecido: 1)),
+    'vertebrados-invertebrados' => pintor(const _PintorClave()),
+    'fotosintesis-hoja' => pintor(
+      const PintorHojaGases(
+        momento: 'noche',
+        gases: {'o2-entra', 'co2-sale'},
+        t: 1,
+      ),
+    ),
+    'la-flor-por-dentro' => DibujoNuevoJuego(
+      id: 'flor-estambres',
+      tamano: tamano,
+    ),
+    'celula' => DibujoPasoVida(id: 'division', tamano: tamano, sinFondo: true),
+    'necesidades-seres-vivos' => SizedBox.square(
+      dimension: tamano,
+      child: const DibujoEcosistema(),
+    ),
+    'especie-invasora' => dibujoSerClaro('claro:vison', tamano),
+    'de-semilla-a-semilla' => MiniaturaPelicula(cromo: id, alto: tamano),
+    _ => null,
+  };
+}
+
+Paint _relleno(Color color) => Paint()..color = color;
+
+Paint _trazo(Color color, double ancho) => Paint()
+  ..color = color
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = ancho
+  ..strokeCap = StrokeCap.round
+  ..strokeJoin = StrokeJoin.round;
+
+/// Un teléfono con el 112 en la pantalla y las ondas de la llamada.
+class _PintorTelefono112 extends CustomPainter {
+  const _PintorTelefono112();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final cuerpo = RRect.fromLTRBR(
+      30 * s,
+      14 * s,
+      70 * s,
+      88 * s,
+      Radius.circular(8 * s),
+    );
+    canvas.drawRRect(cuerpo, _relleno(const Color(0xFF334155)));
+    canvas.drawRRect(
+      RRect.fromLTRBR(34 * s, 22 * s, 66 * s, 76 * s, Radius.circular(4 * s)),
+      _relleno(const Color(0xFFE0F2FE)),
+    );
+    final texto = TextPainter(
+      text: TextSpan(
+        text: '112',
+        style: TextStyle(
+          fontSize: 13 * s,
+          fontWeight: FontWeight.w900,
+          color: const Color(0xFFDC2626),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    texto.paint(canvas, Offset(50 * s - texto.width / 2, 40 * s));
+    canvas.drawCircle(
+      Offset(50 * s, 82 * s),
+      3 * s,
+      _relleno(const Color(0xFF94A3B8)),
+    );
+    // Las ondas de la llamada.
+    final onda = _trazo(const Color(0xFF16A34A), 3 * s);
+    for (final r in [8.0, 15.0]) {
+      final rect = Rect.fromCircle(
+        center: Offset(72 * s, 18 * s),
+        radius: r * s,
+      );
+      canvas.drawArc(rect, -math.pi / 2, math.pi / 2, false, onda);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorTelefono112 old) => false;
+}
+
+/// Una semana: la luna y siete barras de energía que no bajan de la línea.
+class _PintorSemana extends CustomPainter {
+  const _PintorSemana();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    canvas.drawCircle(
+      Offset(80 * s, 18 * s),
+      9 * s,
+      _relleno(const Color(0xFFFACC15)),
+    );
+    canvas.drawCircle(
+      Offset(84 * s, 15 * s),
+      8 * s,
+      _relleno(const Color(0xFFF8FAFC)),
+    );
+    const alturas = [44.0, 50.0, 47.0, 54.0, 52.0, 58.0, 56.0];
+    for (var i = 0; i < alturas.length; i++) {
+      final x = 12 + i * 11.0;
+      canvas.drawRRect(
+        RRect.fromLTRBR(
+          x * s,
+          (88 - alturas[i]) * s,
+          (x + 8) * s,
+          88 * s,
+          Radius.circular(2 * s),
+        ),
+        _relleno(const Color(0xFF22C55E)),
+      );
+    }
+    canvas.drawLine(
+      Offset(8 * s, 58 * s),
+      Offset(92 * s, 58 * s),
+      _trazo(const Color(0xFFF97316), 2 * s),
+    );
+    canvas.drawLine(
+      Offset(8 * s, 89 * s),
+      Offset(92 * s, 89 * s),
+      _trazo(const Color(0xFF475569), 2 * s),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorSemana old) => false;
+}
+
+/// Una clave dicotómica: una pregunta que se abre en dos y otra vez en dos.
+class _PintorClave extends CustomPainter {
+  const _PintorClave();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final linea = _trazo(const Color(0xFF475569), 2.6 * s);
+    void caja(double x, double y, Color color) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(x * s, y * s),
+          width: 24 * s,
+          height: 14 * s,
+        ),
+        Radius.circular(4 * s),
+      ),
+      _relleno(color),
+    );
+    for (final (a, b) in const [
+      (Offset(50, 22), Offset(28, 50)),
+      (Offset(50, 22), Offset(72, 50)),
+      (Offset(28, 50), Offset(16, 80)),
+      (Offset(28, 50), Offset(40, 80)),
+    ]) {
+      canvas.drawLine(a * s, b * s, linea);
+    }
+    caja(50, 20, const Color(0xFF0EA5E9));
+    caja(28, 50, const Color(0xFF38BDF8));
+    caja(72, 50, const Color(0xFFA7F3D0));
+    caja(16, 80, const Color(0xFFFDE68A));
+    caja(40, 80, const Color(0xFFFBCFE8));
+  }
+
+  @override
+  bool shouldRepaint(_PintorClave old) => false;
+}

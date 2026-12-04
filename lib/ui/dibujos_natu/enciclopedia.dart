@@ -173,21 +173,21 @@ class DatosEnciclopedicosFicha {
         tipoMovimiento: 'pulso',
       ),
       'huerto' => const DatosEnciclopedicosFicha(
-        clasificacion: 'Cultivo botánico · Germinación',
-        habitatOSistema: 'Tierra fértil aireada con riego y luz solar',
-        locomocionOFuncion: 'Primero brota la radícula hacia abajo y después el talluelo hacia el sol',
+        clasificacion: 'Plantas · Germinación',
+        habitatOSistema: 'Bajo la tierra del huerto, a poca profundidad',
+        locomocionOFuncion: 'Primero brota la raíz hacia abajo y después el tallo hacia arriba',
         alimentacionOProceso: 'Necesita agua justa, aire en la tierra y temperatura templada para germinar',
-        datoCientifico: 'Las lombrices excavan galerías en el huerto que airean la tierra y nutren las raíces.',
+        datoCientifico: 'Las semillas germinan a oscuras: la luz solo les hace falta cuando ya tienen hojas.',
         tipoMovimiento: 'pulso',
       ),
       'fotosintesis' => const DatosEnciclopedicosFicha(
-        clasificacion: 'Proceso vital · Nutrición autótrofa',
-        habitatOSistema: 'Cloroplastos de las hojas verdes bajo el sol',
+        clasificacion: 'Plantas · Crecimiento de la plántula',
+        habitatOSistema: 'Una judía recién germinada en un germinador de cristal',
         locomocionOFuncion:
-            'Usa agua y dióxido de carbono y la energía de la luz para fabricar azúcares; libera oxígeno',
+            'La raíz crece hacia abajo y el tallo hacia arriba, aunque se gire la semilla',
         alimentacionOProceso:
-            'Agua + dióxido de carbono + energía luminosa → azúcares + oxígeno (esquema simplificado)',
-        datoCientifico: 'Las plantas realizan la fotosíntesis: usan la energía de la luz para fabricar azúcares a partir de agua y dióxido de carbono.',
+            'Hasta tener hojas, la plántula se alimenta de los cotiledones de la semilla',
+        datoCientifico: 'La raíz nota hacia dónde tira la gravedad y se curva para crecer hacia abajo.',
         tipoMovimiento: 'pulso',
       ),
       'encina' => const DatosEnciclopedicosFicha(

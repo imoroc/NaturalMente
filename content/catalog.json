@@ -188,32 +188,32 @@
     {
       "id": "huerto",
       "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Suelo fértil" },
-        { "etiqueta": "Función", "valor": "Guardar humedad" }
+        { "etiqueta": "Proceso", "valor": "Germinación" },
+        { "etiqueta": "Ejemplo", "valor": "Agua, aire y calor" }
       ],
       "zona": "invernadero",
       "acabado": "especial",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "3º-4º",
       "juego": "Laboratorio de germinación",
-      "titulo": "Tierra de jardín",
-      "frase": "Guarda la humedad y las sales minerales mucho mejor que la arena o las piedras.",
-      "curiosidad": "Entre piedras sueltas la raíz no encuentra tierra esponjosa ni agua retenida donde agarrarse."
+      "titulo": "Lo que necesita una semilla",
+      "frase": "Para germinar, una semilla necesita agua, aire y una temperatura templada. No necesita luz: bajo la tierra siempre está oscuro.",
+      "curiosidad": "Si se siembra demasiado honda, la plantita gasta toda la comida de la semilla antes de llegar arriba."
     },
     {
       "id": "fotosintesis",
       "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Nutrición" },
-        { "etiqueta": "Lugar", "valor": "Hojas" }
+        { "etiqueta": "Proceso", "valor": "Crecimiento" },
+        { "etiqueta": "Parte", "valor": "Cotiledones" }
       ],
       "zona": "invernadero",
       "acabado": "legendaria",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Laboratorio de germinación",
-      "titulo": "La fotosíntesis",
-      "frase": "Cuando el brote saca sus hojas verdes, usa la luz del sol, el agua y el dióxido de carbono del aire para fabricar su propio alimento.",
-      "curiosidad": "Los primeros días bajo tierra la semilla crece a oscuras usando sus reservas, pero al abrir las hojas necesita luz."
+      "titulo": "Raíz abajo, tallo arriba",
+      "frase": "Pongas como pongas la semilla, la raíz crece hacia abajo y el tallo hacia arriba. Hasta tener hojas, la plantita se alimenta de los cotiledones.",
+      "curiosidad": "La raíz nota hacia dónde tira el peso de la Tierra. Por eso, al sembrar, no hace falta colocar las semillas una a una."
     },
     {
       "id": "raiz",
@@ -548,37 +548,67 @@
     {
       "id": "celula",
       "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Unidad viva" },
-        { "etiqueta": "Ejemplo", "valor": "Célula animal" }
+        { "etiqueta": "Proceso", "valor": "División celular" },
+        { "etiqueta": "Ejemplo", "valor": "Cigoto" }
       ],
       "zona": "cuerpo",
       "acabado": "epica",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Así empieza una vida",
-      "titulo": "Célula",
-      "frase": "Es la unidad viva más pequeña. Nuestro cuerpo está formado por muchísimas células.",
-      "curiosidad": "Es tan diminuta que no se ve a simple vista: hace falta mirar por un microscopio."
+      "titulo": "De una célula a billones",
+      "frase": "Toda persona empieza siendo una sola célula, el cigoto. Se divide en 2, en 4, en 8… hasta formar los billones de células del cuerpo.",
+      "curiosidad": "El cigoto es más pequeño que el punto de esta i: hace falta un microscopio para verlo."
     },
     {
       "id": "claro-bosque",
       "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Ecosistema" },
-        { "etiqueta": "Ejemplo", "valor": "Bosque" }
+        { "etiqueta": "Tipo", "valor": "Red alimentaria" },
+        { "etiqueta": "Ejemplo", "valor": "Descomponedores" }
       ],
       "zona": "reserva",
       "acabado": "especial",
       "arteCromo": true,
-      "curso": "1º-6º",
+      "curso": "3º-4º",
       "juego": "Monta el ecosistema",
       "titulo": "Un bosque conectado",
-      "frase": "Las plantas y los animales del bosque se relacionan entre sí y con el agua, el aire y el suelo.",
+      "frase": "En el bosque, cada ser vivo es alimento de otro. Los hongos descomponen los restos y devuelven al suelo lo que necesitan las plantas.",
       "curiosidad": "Una cadena alimentaria enseña solo un camino. En un bosque real hay muchas cadenas conectadas."
+    },
+    {
+      "id": "necesidades-seres-vivos",
+      "resumenCromo": [
+        { "etiqueta": "Tipo", "valor": "Necesidades" },
+        { "etiqueta": "Ejemplo", "valor": "Agua, alimento y refugio" }
+      ],
+      "zona": "reserva",
+      "acabado": "comun",
+      "arteCromo": false,
+      "curso": "1º-2º",
+      "juego": "Monta el ecosistema",
+      "titulo": "Lo que necesitan los seres vivos",
+      "frase": "Las plantas necesitan luz, agua y aire. Los animales necesitan, además, alimento y un refugio donde esconderse y criar.",
+      "curiosidad": "Una piedra o una bolsa de patatas no le sirven al conejo: todo lo que necesita lo encuentra en la naturaleza."
+    },
+    {
+      "id": "especie-invasora",
+      "resumenCromo": [
+        { "etiqueta": "Tipo", "valor": "Especie invasora" },
+        { "etiqueta": "Ejemplo", "valor": "Visón americano" }
+      ],
+      "zona": "reserva",
+      "acabado": "epica",
+      "arteCromo": false,
+      "curso": "5º-6º",
+      "juego": "Monta el ecosistema",
+      "titulo": "Especies invasoras",
+      "frase": "Una especie que llega de fuera y aquí no tiene quien la cace puede romper el equilibrio: el visón americano caza conejos y deja sin comida al zorro.",
+      "curiosidad": "Los visones americanos llegaron a los ríos de España escapados de granjas. El visón europeo, que vivía aquí, está en peligro de desaparecer."
     },
     {
       "id": "higiene",
       "resumenCromo": [
-        { "etiqueta": "Acción", "valor": "Lavarse las manos" }
+        { "etiqueta": "Acción", "valor": "Asearse cada día" }
       ],
       "zona": "cuerpo",
       "acabado": "comun",
@@ -586,8 +616,8 @@
       "curso": "1º-2º",
       "juego": "Un día con Natu",
       "titulo": "Higiene",
-      "frase": "Lavarse las manos, ducharse y cepillarse los dientes quita los gérmenes y cuida el cuerpo.",
-      "curiosidad": "En las manos hay muchísimos gérmenes que no se ven; el jabón ayuda a que el agua se los lleve."
+      "frase": "Lavarse la cara al levantarse, cepillarse los dientes después de comer y ducharse forman parte de un día que cuida.",
+      "curiosidad": "Los dientes se cepillan unos dos minutos: por delante, por detrás y por donde se mastica."
     },
     {
       "id": "descanso",
@@ -606,16 +636,17 @@
     {
       "id": "cuidar-sentidos",
       "resumenCromo": [
-        { "etiqueta": "Acción", "valor": "Proteger el oído" }
+        { "etiqueta": "Acción", "valor": "Dormir lo suficiente" },
+        { "etiqueta": "Ejemplo", "valor": "Menos pantallas" }
       ],
       "zona": "cuerpo",
       "acabado": "comun",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Un día con Natu",
-      "titulo": "Cuidar los sentidos",
-      "frase": "Proteger el oído y la vista, cuidar la postura y dormir bien ayuda a percibir el mundo y a movernos.",
-      "curiosidad": "Lo que captan los sentidos viaja por los nervios hasta el cerebro en una fracción de segundo."
+      "titulo": "Una semana con energía",
+      "frase": "El sueño que falta se acumula de un día para otro. Acostarse a su hora, moverse cada día y apagar las pantallas a tiempo da energía toda la semana.",
+      "curiosidad": "Entre los 6 y los 12 años se necesitan de 9 a 12 horas de sueño cada noche."
     },
     {
       "id": "merienda",
@@ -934,47 +965,47 @@
     {
       "id": "fruta-verdura",
       "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Alimentación" },
-        { "etiqueta": "Ejemplo", "valor": "Fibra" }
+        { "etiqueta": "Tipo", "valor": "Seres muy pequeños" },
+        { "etiqueta": "Acción", "valor": "Lavarse con jabón" }
       ],
       "zona": "cuerpo",
       "acabado": "comun",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "1º-2º",
       "juego": "Las defensas del cuerpo",
-      "titulo": "Fruta y verdura",
-      "frase": "La fruta y la verdura aportan vitaminas y fibra, y ayudan a que el estómago y los intestinos trabajen bien.",
-      "curiosidad": "Cuantos más colores tenga tu plato, más vitaminas distintas tomas."
+      "titulo": "Los microbios",
+      "frase": "Los microbios son seres vivos tan pequeños que no se ven. Algunos nos ponen enfermos, y el agua con jabón los arrastra de las manos.",
+      "curiosidad": "Casi todos los microbios son inofensivos, y algunos hasta nos ayudan: los del intestino ayudan a digerir la comida."
     },
     {
       "id": "respirar-hondo",
       "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Respiración" },
-        { "etiqueta": "Acción", "valor": "Llenar los pulmones" }
+        { "etiqueta": "Acción", "valor": "Llamar al 112" },
+        { "etiqueta": "Ejemplo", "valor": "Decir dónde estáis" }
       ],
       "zona": "cuerpo",
       "acabado": "comun",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "3º-4º",
       "juego": "Las defensas del cuerpo",
-      "titulo": "Respirar hondo",
-      "frase": "Respirar hondo y despacio llena los pulmones de aire y ayuda a calmar el cuerpo cuando estás nervioso.",
-      "curiosidad": "Los pulmones están protegidos por las costillas, que se mueven al respirar."
+      "titulo": "Proteger, avisar y socorrer",
+      "frase": "Si alguien se hace daño: primero, que nadie más corra peligro; después, avisar al 112; y luego, ayudar al herido mientras llegan.",
+      "curiosidad": "El 112 es gratis, funciona en toda Europa y se puede llamar aunque el móvil no tenga saldo."
     },
     {
       "id": "moverse-cada-dia",
       "resumenCromo": [
-        { "etiqueta": "Acción", "valor": "Moverse" },
-        { "etiqueta": "Ejemplo", "valor": "Correr" }
+        { "etiqueta": "Función", "valor": "Entrenar las defensas" },
+        { "etiqueta": "Ejemplo", "valor": "Vacuna de la gripe" }
       ],
       "zona": "cuerpo",
       "acabado": "comun",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Las defensas del cuerpo",
-      "titulo": "Un corazón fuerte",
-      "frase": "Moverse cada día hace más fuerte el corazón, que es un músculo, y también los huesos y los músculos.",
-      "curiosidad": "Con el ejercicio, el corazón bombea más sangre en cada latido y trabaja con menos esfuerzo."
+      "titulo": "Las vacunas",
+      "frase": "Una vacuna enseña a las defensas a reconocer un microbio antes de que llegue. Si llega de verdad, lo vencen enseguida.",
+      "curiosidad": "Cuando casi todos están vacunados, el virus no encuentra por dónde pasar, y así también se protege a quien no puede vacunarse."
     },
     {
       "id": "trucha-arroyo",
@@ -1039,17 +1070,17 @@
     {
       "id": "fotosintesis-hoja",
       "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Fotosíntesis" },
-        { "etiqueta": "Lugar", "valor": "Hojas" }
+        { "etiqueta": "Proceso", "valor": "Respiración" },
+        { "etiqueta": "Ejemplo", "valor": "De noche" }
       ],
       "zona": "invernadero",
       "acabado": "comun",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "3º-4º",
       "juego": "El viaje de la savia",
-      "titulo": "La hoja fabrica alimento",
-      "frase": "Con la luz del sol, el agua y el dióxido de carbono del aire, las hojas verdes fabrican el alimento de la planta.",
-      "curiosidad": "Al fabricar su alimento, las plantas sueltan oxígeno, el gas que respiramos."
+      "titulo": "La planta también respira",
+      "frase": "De día, la hoja toma dióxido de carbono y suelta oxígeno. De noche, sin luz, solo respira: toma oxígeno y suelta dióxido de carbono.",
+      "curiosidad": "Una planta en el dormitorio respira tan poco que no le quita el aire a nadie."
     },
     {
       "id": "transpiracion",
@@ -1317,17 +1348,17 @@
     {
       "id": "la-flor-por-dentro",
       "resumenCromo": [
-        { "etiqueta": "Parte", "valor": "Estambres" },
-        { "etiqueta": "Función", "valor": "Producir polen" }
+        { "etiqueta": "Parte", "valor": "Pistilo" },
+        { "etiqueta": "Función", "valor": "Formar el fruto" }
       ],
       "zona": "invernadero",
       "acabado": "epica",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Memoria de las plantas",
-      "titulo": "La flor por dentro",
-      "frase": "Los estambres producen el polen y el estigma del pistilo lo recibe. Tras la fecundación, el ovario forma el fruto y los óvulos fecundados se convierten en semillas.",
-      "curiosidad": "Algunas flores tienen colores que nosotros no vemos, pero las abejas sí."
+      "titulo": "Del pistilo al fruto",
+      "frase": "El pistilo recibe el polen. Después, su ovario crece y se convierte en el fruto, con las semillas dentro.",
+      "curiosidad": "Al abrir un tomate o un pimiento se ven las semillas justo donde estaban los óvulos de la flor."
     },
     {
       "id": "semilla-brote-planta",
@@ -1367,7 +1398,7 @@
       ],
       "zona": "invernadero",
       "acabado": "epica",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "La película de la planta",
       "titulo": "Plantas sin semillas",
@@ -1452,16 +1483,16 @@
       "id": "vertebrados-invertebrados",
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Clasificación" },
-        { "etiqueta": "Ejemplo", "valor": "Caracol" }
+        { "etiqueta": "Ejemplo", "valor": "Ir a 3" }
       ],
       "zona": "reserva",
       "acabado": "especial",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "¿Quién soy?",
-      "titulo": "Vertebrados e invertebrados",
-      "frase": "Los vertebrados tienen columna vertebral; los invertebrados, como insectos, arañas o caracoles, no.",
-      "curiosidad": "El pulpo es un invertebrado muy listo: sabe abrir frascos con sus brazos."
+      "titulo": "La clave dicotómica",
+      "frase": "Una clave dicotómica clasifica un ser vivo eligiendo, en cada paso, entre dos frases. La que lo describe te dice adónde ir hasta llegar a su grupo.",
+      "curiosidad": "Los científicos usan claves así para identificar en el campo plantas, insectos o setas."
     },
     {
       "id": "vuela-nada-anda",

@@ -44,7 +44,7 @@ void main() {
     expect(find.byType(FinJuego), findsOneWidget);
     final progreso = Alcance.of(t.element(find.byType(FinJuego))).progreso;
     expect(progreso.nivelEcosistemaHecho(actividad, 'facil'), isTrue);
-    expect(progreso.fichaDesbloqueada('claro-bosque'), isTrue);
+    expect(progreso.fichaDesbloqueada('necesidades-seres-vivos'), isTrue);
   });
 
   testWidgets('Fácil: arrastrar al claro es lo mismo que tocar', (t) async {

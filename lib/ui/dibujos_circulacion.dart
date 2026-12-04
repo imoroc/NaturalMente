@@ -235,7 +235,7 @@ class PintorLatido extends CustomPainter {
 // --- Medio: el circuito ---
 
 /// Dónde está cada sitio del circuito, en un cuadro de 100 × 110.
-const _sitiosCircuito = {
+const sitiosCircuito = {
   'pulmones': Offset(50, 17),
   'corazon': Offset(50, 50),
   'musculo': Offset(50, 92),
@@ -245,8 +245,8 @@ const _sitiosCircuito = {
 /// vuelta. Se dibujan con su color: rojo con oxígeno, azul sin él.
 Path tuboCircuito(String desde, String hasta, double s) {
   Offset p(double x, double y) => Offset(x * s, y * s);
-  final a = _sitiosCircuito[desde]!;
-  final b = _sitiosCircuito[hasta]!;
+  final a = sitiosCircuito[desde]!;
+  final b = sitiosCircuito[hasta]!;
   // Por la izquierda las que salen del corazón y por la derecha las que
   // vuelven a él.
   final lado = desde == 'corazon' ? -1.0 : 1.0;
@@ -282,7 +282,12 @@ class PintorCircuito extends CustomPainter {
     required this.oxigeno,
     this.destino,
     this.t = 0,
+    this.conGlobulo = true,
   });
+
+  /// Si se pinta el glóbulo quieto (la pantalla puede ponerlo encima para
+  /// que se arrastre). Mientras viaja se pinta siempre.
+  final bool conGlobulo;
 
   /// Dónde está el glóbulo rojo.
   final String lugar;
@@ -329,15 +334,17 @@ class PintorCircuito extends CustomPainter {
         _relleno(Colors.white),
       );
     }
-    _pulmones(canvas, _sitiosCircuito['pulmones']! * s, 30 * s);
-    _musculoPierna(canvas, _sitiosCircuito['musculo']! * s, 26 * s);
-    _corazon(canvas, _sitiosCircuito['corazon']! * s, 20 * s);
+    _pulmones(canvas, sitiosCircuito['pulmones']! * s, 30 * s);
+    _musculoPierna(canvas, sitiosCircuito['musculo']! * s, 26 * s);
+    _corazon(canvas, sitiosCircuito['corazon']! * s, 20 * s);
 
-    var donde = _sitiosCircuito[lugar]! * s;
+    var donde = sitiosCircuito[lugar]! * s;
     final d = destino;
     if (d != null && t > 0) {
       final m = tuboCircuito(lugar, d, s).computeMetrics().first;
       donde = m.getTangentForOffset(m.length * t.clamp(0, 1))!.position;
+    } else if (!conGlobulo) {
+      return;
     }
     globuloRojo(
       canvas,
@@ -352,7 +359,8 @@ class PintorCircuito extends CustomPainter {
       old.lugar != lugar ||
       old.destino != destino ||
       old.t != t ||
-      old.oxigeno != oxigeno;
+      old.oxigeno != oxigeno ||
+      old.conGlobulo != conGlobulo;
 }
 
 void _pulmones(Canvas canvas, Offset c, double a, {double llenado = 1}) {

@@ -17,9 +17,9 @@ void main() {
   });
 
   test('la fotosíntesis no se atribuye exclusivamente a las plantas terrestres', () {
-    final fotosintesis = DatosEnciclopedicosFicha.de('fotosintesis');
-    expect(fotosintesis.locomocionOFuncion, contains('dióxido de carbono'));
-    expect(fotosintesis.locomocionOFuncion, contains('azúcares'));
+    final fotosintesis = DatosEnciclopedicosFicha.de('hoja-fabrica');
+    expect(fotosintesis.habitatOSistema, contains('dióxido de carbono'));
+    expect(fotosintesis.alimentacionOProceso, contains('azúcar'));
     expect(fotosintesis.datoCientifico, isNot(contains('únicos seres vivos terrestres')));
   });
 

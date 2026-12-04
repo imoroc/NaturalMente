@@ -12,7 +12,7 @@ Se publica en Google Play y en la App Store en diciembre de 2026. Una sola base 
 
 Antes de cada juego el niño elige nivel: Fácil (pensado para 1º-2º), Medio (3º-4º) o Difícil (5º-6º). Las preguntas y la mecánica cambian con el nivel. No cierra nada: se puede jugar a cualquier nivel.
 
-El catálogo actual contiene 30 actividades y todas ofrecen selector y contenido diferenciado para los tres niveles. Entre ellas están Monta el ecosistema, ¿Vivo o no vivo?, Un plato que cuida, Cuida la reserva, ¿Cómo me siento?, Memoria de las plantas, ¿Quién soy?, Carrera de relevos, Linterna y microscopio, La película de la planta y El laboratorio de la luz.
+El catálogo actual contiene 30 actividades y todas ofrecen selector y contenido diferenciado para los tres niveles. Entre ellas están Monta el ecosistema, ¿Vivo o no vivo?, Un plato que cuida, Cuida la reserva, ¿Cómo me siento?, Memoria de las plantas, ¿Quién soy?, Carrera de relevos, Explora el cuerpo, La película de la planta y El laboratorio de la luz.
 
 ## Cómo llegamos aquí
 

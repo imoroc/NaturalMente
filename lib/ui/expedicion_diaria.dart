@@ -912,7 +912,7 @@ const _bancoMedio = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'm-huerto',
     zonaNombre: 'Invernadero Botánico',
-    fichaIlustracion: 'huerto',
+    fichaIlustracion: 'savia-planta',
     pregunta:
         '¿Por dónde sube el agua con sales minerales desde la raíz hasta las hojas de una planta?',
     opciones: [
@@ -960,7 +960,7 @@ const _bancoDificil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'd-fotosintesis',
     zonaNombre: 'Invernadero Botánico',
-    fichaIlustracion: 'fotosintesis',
+    fichaIlustracion: 'hoja-fabrica',
     pregunta:
         'Durante la fotosíntesis, la hoja combina savia bruta, luz solar y dióxido de carbono. ¿Qué gas libera al aire?',
     opciones: [
@@ -1061,7 +1061,7 @@ const _bancoDificil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'd-celula',
     zonaNombre: 'Nuestro Cuerpo',
-    fichaIlustracion: 'celula',
+    fichaIlustracion: 'partes-de-la-celula',
     pregunta:
         '¿Cómo se agrupan las células del mismo tipo cuando trabajan juntas en nuestro cuerpo (como en un músculo)?',
     opciones: [
@@ -1146,7 +1146,7 @@ const _bancoDificil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'd-cuidar-sentidos',
     zonaNombre: 'Nuestro Cuerpo',
-    fichaIlustracion: 'cuidar-sentidos',
+    fichaIlustracion: 'sentidos',
     pregunta:
         '¿Por qué no debemos escuchar música con auriculares a un volumen muy alto durante mucho tiempo?',
     opciones: [
@@ -1248,7 +1248,7 @@ const _retosFacil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'f-vf-luz',
     zonaNombre: 'Invernadero Botánico',
-    fichaIlustracion: 'huerto',
+    fichaIlustracion: 'planta-y-luz',
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las plantas necesitan agua, luz y aire para vivir.',
     opciones: ['Verdadero', 'Falso'],
@@ -1377,7 +1377,7 @@ const _retosMedio = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'm-vf-hojas',
     zonaNombre: 'Invernadero Botánico',
-    fichaIlustracion: 'fotosintesis',
+    fichaIlustracion: 'hoja-fabrica',
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las hojas fabrican el alimento de la planta con la luz del sol.',
     opciones: ['Verdadero', 'Falso'],
@@ -1503,7 +1503,7 @@ const _retosDificil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'd-vf-fotosintesis',
     zonaNombre: 'Invernadero Botánico',
-    fichaIlustracion: 'fotosintesis',
+    fichaIlustracion: 'hoja-fabrica',
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'En la fotosíntesis la planta toma dióxido de carbono y expulsa oxígeno.',
     opciones: ['Verdadero', 'Falso'],

@@ -108,7 +108,7 @@ void main() {
   testWidgets('un cromo conseguido se ve y lleva a su juego', (tester) async {
     await abrirExplorar(tester, 'reserva', hechos: ['ficha/pico-garra']);
     expect(find.byKey(const Key('explorar-reserva')), findsOneWidget);
-    expect(find.text('1/32 cromos'), findsOneWidget);
+    expect(find.text('1/34 cromos'), findsOneWidget);
 
     await tocar(tester, find.byKey(const Key('habitante-dieta')));
     final detalle = find.byKey(const Key('detalle-habitante'));

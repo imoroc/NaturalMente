@@ -50,8 +50,8 @@ void main() {
         ),
       ),
     );
-    await montar('fotosintesis', 1);
-    const titulo = 'Photosynthesis';
+    await montar('intestinos', 1);
+    const titulo = 'Intestines';
     final parrafo = tester.renderObject<RenderParagraph>(find.text(titulo));
     final cajas = parrafo.getBoxesForSelection(
       TextSelection(baseOffset: 0, extentOffset: titulo.length),

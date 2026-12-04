@@ -318,7 +318,7 @@ La tarjeta de Difícil representa comparar etiquetas, no seguir completando el p
 | Medio | Completa un plato variado. | Build a varied plate. | Plato dividido con verduras/fruta, cereal y proteína. |
 | Difícil | Compara las etiquetas. | Compare food labels. | Dos envases con etiquetas ficticias de azúcar/sal/grasa; sin cifras ilegibles en la miniatura. |
 
-#### ¿Me cuida o no? (`habitos`)
+#### ¿Me cuida o no? (`habitos`, hoy «Un día con Natu»)
 
 | Nivel | Frase ES | Frase EN | Escena prevista |
 | --- | --- | --- | --- |

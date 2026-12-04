@@ -50,9 +50,10 @@ const tiposPasoSangre = {
 /// - `ritmo`: Natu hace [actividad] y se elige cómo late su corazón.
 /// - `ruta`: el glóbulo rojo está en [desde] y se elige adónde va
 ///   ([opciones] son los destinos).
-/// - `parada`: en [lugar], la sangre deja ([accion] `dejar`) o recoge
-///   (`recoger`) todas las [respuestas]. Al terminar, suelta [suelta] y el
-///   órgano le devuelve [devuelve].
+/// - `parada`: en [lugar], la sangre y el órgano están separados por una
+///   pared fina. Al llegar, en el órgano hay [organo] y en la sangre, lo
+///   que lleva. Hay que pasar a la sangre lo que [entran] y sacar de ella lo
+///   que [salen]; lo demás se queda donde está.
 /// - `diafragma`: Natu va a [fase] y se mueve el diafragma.
 /// - `aparato`: a qué aparato pertenece [lugar].
 /// - `pregunta`: una pregunta para razonar.
@@ -65,15 +66,14 @@ class PasoSangre {
     required this.mal,
     required this.pista,
     this.respuesta = '',
-    this.respuestas = const [],
     this.opciones = const [],
     this.frases = const {},
     this.actividad = '',
     this.desde = '',
     this.lugar = '',
-    this.accion = '',
-    this.devuelve = const [],
-    this.suelta = const [],
+    this.organo = const [],
+    this.entran = const [],
+    this.salen = const [],
     this.fase = '',
     this.parcial = '',
   });
@@ -85,9 +85,6 @@ class PasoSangre {
   /// La opción buena (todos los tipos menos `parada`).
   final String respuesta;
 
-  /// Lo que se deja o se recoge en una `parada`.
-  final List<String> respuestas;
-
   final List<Opcion> opciones;
 
   /// Lo que dice Natu de una opción equivocada concreta, si no basta [mal].
@@ -96,15 +93,22 @@ class PasoSangre {
   final String actividad;
   final String desde;
   final String lugar;
-  final String accion;
-  final List<String> devuelve;
 
-  /// Lo que la sangre suelta sola al recoger (el CO₂ en los pulmones).
-  final List<String> suelta;
+  /// Lo que hay en el órgano al llegar la sangre (`parada`).
+  final List<String> organo;
+
+  /// Lo que pasa del órgano a la sangre (`parada`).
+  final List<String> entran;
+
+  /// Lo que pasa de la sangre al órgano (`parada`).
+  final List<String> salen;
   final String fase;
 
-  /// Lo que dice Natu cuando en una `parada` falta todavía algo.
+  /// Lo que dice Natu en una `parada` tras un cruce bueno, si falta otro.
   final String parcial;
+
+  /// Cuántas cosas tienen que cruzar la pared en una `parada`.
+  int get cruces => entran.length + salen.length;
 
   /// Por qué es así, al acertar.
   final String bien;
@@ -129,7 +133,6 @@ class PasoSangre {
     tipo: m['tipo'] as String,
     pregunta: m['pregunta'] as String? ?? '',
     respuesta: m['respuesta'] as String? ?? '',
-    respuestas: (m['respuestas'] as List? ?? []).cast<String>(),
     opciones: (m['opciones'] as List? ?? [])
         .cast<Map<String, dynamic>>()
         .map(Opcion.desdeMapa)
@@ -138,9 +141,9 @@ class PasoSangre {
     actividad: m['actividad'] as String? ?? '',
     desde: m['desde'] as String? ?? '',
     lugar: m['lugar'] as String? ?? '',
-    accion: m['accion'] as String? ?? '',
-    devuelve: (m['devuelve'] as List? ?? []).cast<String>(),
-    suelta: (m['suelta'] as List? ?? []).cast<String>(),
+    organo: (m['organo'] as List? ?? []).cast<String>(),
+    entran: (m['entran'] as List? ?? []).cast<String>(),
+    salen: (m['salen'] as List? ?? []).cast<String>(),
     fase: m['fase'] as String? ?? '',
     parcial: m['parcial'] as String? ?? '',
     bien: m['bien'] as String? ?? '',
@@ -256,38 +259,34 @@ class Circulacion {
         );
         if (p.tipo == 'parada') {
           exigir(lugaresSangre.contains(p.lugar), 'lugar de $donde');
+          exigir(p.cruces > 0, 'en $donde no cruza nada');
           exigir(
-            p.accion == 'dejar' || p.accion == 'recoger',
-            'acción de $donde',
-          );
-          exigir(p.respuestas.isNotEmpty, 'respuestas de $donde');
-          exigir(
-            p.respuestas.length == 1 || p.parcial.isNotEmpty,
+            p.cruces == 1 || p.parcial.isNotEmpty,
             'falta lo que se dice a medias en $donde',
           );
-          for (final s in p.respuestas) {
-            exigir(sustancias.contains(s), '$s no sale en $n ($donde)');
-            exigir(
-              p.accion == 'dejar' ? carga.contains(s) : !carga.contains(s),
-              'en $donde no se puede ${p.accion} $s',
-            );
-          }
-          if (p.accion == 'dejar') {
-            carga.removeAll(p.respuestas);
-          } else {
-            carga.addAll(p.respuestas);
-          }
           exigir(
-            p.suelta.every(carga.contains),
-            'en $donde suelta lo que no lleva',
+            p.organo.every(sustancias.contains),
+            'sustancia del órgano que no sale en $n ($donde)',
           );
-          carga.removeAll(p.suelta);
-          exigir(p.devuelve.every(sustancias.contains), 'devuelve de $donde');
-          carga.addAll(p.devuelve);
+          exigir(
+            p.organo.every((s) => !carga.contains(s)),
+            'en $donde hay algo a la vez en la sangre y en el órgano',
+          );
+          exigir(
+            p.entran.every(p.organo.contains),
+            'en $donde entra algo que no está en el órgano',
+          );
+          exigir(
+            p.salen.every(carga.contains),
+            'en $donde sale algo que la sangre no lleva',
+          );
           exigir(
             p.frases.keys.every(sustancias.contains),
             'frase de una sustancia que no sale en $donde',
           );
+          carga
+            ..removeAll(p.salen)
+            ..addAll(p.entran);
           continue;
         }
         final validas = p.idsOpciones(nivel);

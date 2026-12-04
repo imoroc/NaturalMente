@@ -10745,20 +10745,20 @@
                 "id": "carga-pulmones",
                 "tipo": "parada",
                 "lugar": "pulmones",
-                "accion": "recoger",
-                "pregunta": "Ya está en los pulmones, rodeado de aire. ¿Qué recoge? Arrástralo hasta el glóbulo rojo.",
-                "respuestas": [
+                "pregunta": "Ya está en los pulmones. Al otro lado de una pared muy fina está el aire que acabas de respirar. ¿Qué cruza la pared?",
+                "mal": "Eso se queda donde está.",
+                "pista": "Lo que necesita el cuerpo entra y lo que sobra sale.",
+                "bien": "¡Muy bien! El oxígeno del aire pasa a la sangre y el dióxido de carbono sale al aire, que echaremos al respirar. Mira: ahora es rojo vivo.",
+                "organo": [
                   "o2"
                 ],
-                "suelta": [
+                "entran": [
+                  "o2"
+                ],
+                "salen": [
                   "co2"
                 ],
-                "frases": {
-                  "co2": "Ese gas ya lo lleva de sobra: es justo lo que viene a soltar aquí."
-                },
-                "mal": "Eso no es lo que recoge aquí.",
-                "pista": "Es lo que necesitan todas las partes del cuerpo para tener energía.",
-                "bien": "¡Muy bien! Recoge oxígeno y suelta el dióxido de carbono, que sale fuera al echar el aire. Mira: ahora es rojo vivo."
+                "parcial": "¡Eso es! Todavía falta otra cosa por cruzar."
               },
               {
                 "id": "vuelta-corazon",
@@ -10804,20 +10804,20 @@
                 "id": "carga-musculo",
                 "tipo": "parada",
                 "lugar": "musculo",
-                "accion": "recoger",
-                "pregunta": "La pierna de Natu está trabajando. ¿Qué recoge aquí el glóbulo rojo?",
-                "respuestas": [
+                "pregunta": "La pierna de Natu está trabajando y gasta mucha energía. ¿Qué cruza aquí la pared?",
+                "mal": "Eso se queda donde está.",
+                "pista": "El músculo se queda lo que necesita y da lo que le sobra.",
+                "bien": "¡Muy bien! El oxígeno pasa al músculo, que lo gasta al moverse, y el dióxido de carbono que sobra pasa a la sangre. Mira: se ha vuelto oscuro.",
+                "organo": [
                   "co2"
                 ],
-                "suelta": [
+                "entran": [
+                  "co2"
+                ],
+                "salen": [
                   "o2"
                 ],
-                "frases": {
-                  "o2": "Ese gas lo trae para dejárselo al músculo, que lo gasta al moverse."
-                },
-                "mal": "Eso no es lo que recoge aquí.",
-                "pista": "Es lo que sobra cuando el músculo gasta energía, y luego sale al respirar.",
-                "bien": "¡Muy bien! Deja el oxígeno y se lleva el dióxido de carbono. Mira: se ha vuelto oscuro."
+                "parcial": "¡Eso es! Todavía falta otra cosa por cruzar."
               },
               {
                 "id": "por-las-venas",
@@ -10913,22 +10913,23 @@
                 "id": "parada-pulmones",
                 "tipo": "parada",
                 "lugar": "pulmones",
-                "accion": "recoger",
-                "pregunta": "Primera parada: los pulmones. ¿Qué recoge aquí la sangre?",
-                "respuestas": [
+                "pregunta": "Primera parada: los pulmones. Al otro lado de la pared está el aire. ¿Qué cruza la pared?",
+                "mal": "Eso se queda donde está.",
+                "pista": "En los pulmones solo se cambian gases.",
+                "bien": "¡Eso es! Entra el oxígeno y sale el dióxido de carbono, que echamos al respirar.",
+                "organo": [
                   "o2"
                 ],
-                "suelta": [
+                "entran": [
+                  "o2"
+                ],
+                "salen": [
                   "co2"
                 ],
+                "parcial": "¡Bien! Todavía falta algo por cruzar.",
                 "frases": {
-                  "co2": "Ese gas lo trae del cuerpo para soltarlo aquí y echarlo fuera al respirar.",
-                  "desechos": "Esos restos ya los lleva, y no salen por aquí.",
-                  "nutrientes": "A los pulmones solo llega aire: la comida va por otro camino."
-                },
-                "mal": "Eso no es lo que recoge aquí.",
-                "pista": "Lo necesitan todas las células para sacar energía.",
-                "bien": "¡Eso es! Recoge oxígeno y deja el dióxido de carbono, que sale al echar el aire."
+                  "desechos": "Esos restos no salen por los pulmones: aquí solo se cambian gases."
+                }
               },
               {
                 "id": "aparato-pulmones",
@@ -10944,19 +10945,21 @@
                 "id": "parada-intestino",
                 "tipo": "parada",
                 "lugar": "intestino",
-                "accion": "recoger",
-                "pregunta": "Segunda parada: el intestino delgado, lleno de comida ya digerida. ¿Qué recoge aquí la sangre?",
-                "respuestas": [
+                "pregunta": "Segunda parada: el intestino delgado, lleno de comida ya digerida. ¿Qué cruza la pared?",
+                "mal": "Eso se queda donde está.",
+                "pista": "Busca lo que el cuerpo saca de la comida.",
+                "bien": "¡Muy bien! Los nutrientes de la comida pasan a la sangre a través de la pared del intestino.",
+                "organo": [
                   "nutrientes"
                 ],
+                "entran": [
+                  "nutrientes"
+                ],
+                "salen": [],
                 "frases": {
-                  "o2": "Ya va cargada de ese gas desde los pulmones.",
-                  "desechos": "Ya lleva esos restos, y no es aquí donde se quedan.",
-                  "co2": "Ese gas se quedó en los pulmones; aquí la sangre busca otra cosa."
-                },
-                "mal": "Eso no es lo que recoge aquí.",
-                "pista": "Es lo que el cuerpo saca de los alimentos para crecer y tener energía.",
-                "bien": "¡Muy bien! Los nutrientes de la comida pasan a la sangre a través de la pared del intestino."
+                  "o2": "La sangre lleva ese gas a todas las partes del cuerpo; aquí no lo suelta.",
+                  "desechos": "Esos restos no se quedan aquí: otro órgano se encarga de limpiar la sangre."
+                }
               },
               {
                 "id": "aparato-intestino",
@@ -10972,18 +10975,19 @@
                 "id": "parada-rinon",
                 "tipo": "parada",
                 "lugar": "rinon",
-                "accion": "dejar",
-                "pregunta": "Tercera parada: los riñones, que filtran la sangre. ¿Qué deja aquí? Arrástralo hasta el riñón.",
-                "respuestas": [
+                "pregunta": "Tercera parada: los riñones, que filtran la sangre. ¿Qué cruza la pared?",
+                "mal": "Eso se queda donde está.",
+                "pista": "Es lo que sobra y el cuerpo no puede aprovechar.",
+                "bien": "¡Eso es! El riñón filtra los desechos y los mezcla con agua: así se forma la orina, que baja hasta la vejiga.",
+                "organo": [],
+                "entran": [],
+                "salen": [
                   "desechos"
                 ],
                 "frases": {
-                  "o2": "Si la sangre lo dejara aquí, no se lo podría llevar a los músculos.",
+                  "o2": "Si la sangre lo soltara aquí, no se lo podría llevar a los músculos.",
                   "nutrientes": "Si los riñones se quedaran con eso, el cuerpo perdería la comida que necesita."
-                },
-                "mal": "Eso no es lo que deja aquí.",
-                "pista": "Es lo que sobra y el cuerpo no puede aprovechar.",
-                "bien": "¡Eso es! El riñón filtra los desechos y los mezcla con agua: así se forma la orina, que baja hasta la vejiga."
+                }
               },
               {
                 "id": "aparato-rinon",
@@ -10999,24 +11003,23 @@
                 "id": "parada-musculo",
                 "tipo": "parada",
                 "lugar": "musculo",
-                "accion": "recoger",
-                "pregunta": "Última parada: los músculos de Natu, que no paran de moverse. ¿Qué recoge aquí la sangre? Son dos cosas.",
-                "respuestas": [
+                "pregunta": "Última parada: los músculos de Natu, que no paran de moverse. ¿Qué cruza la pared?",
+                "mal": "Eso se queda donde está.",
+                "pista": "El músculo se queda lo que necesita y da lo que le sobra.",
+                "bien": "¡Perfecto! El músculo se queda con el oxígeno y los nutrientes, y la sangre se lleva el dióxido de carbono y los desechos. ¡Y el viaje vuelve a empezar!",
+                "organo": [
                   "co2",
                   "desechos"
                 ],
-                "suelta": [
+                "entran": [
+                  "co2",
+                  "desechos"
+                ],
+                "salen": [
                   "o2",
                   "nutrientes"
                 ],
-                "parcial": "¡Bien! Todavía falta otra cosa.",
-                "frases": {
-                  "o2": "Ese gas lo trae para dárselo al músculo.",
-                  "nutrientes": "Los trae para dárselos al músculo, que los gasta al moverse."
-                },
-                "mal": "Eso no es lo que recoge aquí.",
-                "pista": "Busca lo que sobra cuando el músculo gasta energía.",
-                "bien": "¡Perfecto! El músculo se queda con el oxígeno y los nutrientes, y la sangre se lleva el dióxido de carbono y los desechos. ¡Y el viaje vuelve a empezar!"
+                "parcial": "¡Bien! ¿Qué más cruza?"
               },
               {
                 "id": "sin-rinones",

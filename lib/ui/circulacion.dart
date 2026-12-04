@@ -68,6 +68,15 @@ const _nombresZona = {
   'piernas': 'Piernas',
 };
 
+/// Lo que hay al otro lado de la pared en cada parada.
+const _ladoOrgano = {
+  'pulmones': 'Aire de los pulmones',
+  'intestino': 'Comida digerida',
+  'rinon': 'Riñón',
+  'musculo': 'Músculo',
+  'corazon': 'Corazón',
+};
+
 const _nombresLugar = {
   'corazon': 'Corazón',
   'pulmones': 'Pulmones',
@@ -77,7 +86,7 @@ const _nombresLugar = {
 };
 
 class _CirculacionPageState extends State<CirculacionPage>
-    with FeedbackAcierto<CirculacionPage>, SingleTickerProviderStateMixin {
+    with FeedbackAcierto<CirculacionPage>, TickerProviderStateMixin {
   PartidaSangre? _partida;
   bool _guardando = false;
   bool _guardado = false;
@@ -97,6 +106,18 @@ class _CirculacionPageState extends State<CirculacionPage>
   /// Lo elegido mientras se anima.
   String? _eleccion;
 
+  /// Lo que se ha desplazado con el dedo cada burbuja de una parada.
+  final Map<String, double> _arrastres = {};
+
+  /// Lo que se ha desplazado el diafragma con el dedo.
+  double _dyDiafragma = 0;
+
+  /// Los corazones laten unos segundos al aparecer, para oír su ritmo.
+  late final AnimationController _pulso = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  );
+
   final Map<String, List<Opcion>> _orden = {};
 
   Circulacion get _circulacion => widget.actividad.circulacion!;
@@ -104,6 +125,7 @@ class _CirculacionPageState extends State<CirculacionPage>
   @override
   void dispose() {
     _anim.dispose();
+    _pulso.dispose();
     super.dispose();
   }
 
@@ -188,8 +210,18 @@ class _CirculacionPageState extends State<CirculacionPage>
         p.siguiente();
         _anim.value = 0;
         _eleccion = null;
+        _arrastres.clear();
+        _dyDiafragma = 0;
+        _escucharLatidos(p);
       },
     );
+  }
+
+  /// En los pasos de ritmo, los tres corazones laten unos segundos.
+  void _escucharLatidos(PartidaSangre p) {
+    if (p.paso.tipo != 'ritmo') return;
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _pulso.forward(from: 0).orCancel.catchError((_) {});
   }
 
   /// Evalúa sin animación (un fallo o un paso que no se anima).
@@ -218,16 +250,15 @@ class _CirculacionPageState extends State<CirculacionPage>
     await _animarYAplicar(p, opcion, duracion, (p) => p.responder(opcion));
   }
 
-  /// Mueve una sustancia en una parada. Si con ella se completa, se ve el
-  /// intercambio antes de evaluar.
+  /// Pasa una sustancia al otro lado de la pared. Si con ella se completa
+  /// la parada, se ve el intercambio antes de evaluar.
   Future<void> _mover(String sustancia) async {
     final p = _partida!;
     if (p.hecho || _animando) return;
-    final paso = p.paso;
     final completa =
-        paso.respuestas.contains(sustancia) &&
+        p.cruza(sustancia) &&
         !p.movidas.contains(sustancia) &&
-        p.movidas.length == paso.respuestas.length - 1;
+        p.movidas.length == p.paso.cruces - 1;
     if (!completa) {
       _evaluar((p) => p.mover(sustancia));
       return;
@@ -547,8 +578,10 @@ class _CirculacionPageState extends State<CirculacionPage>
 
   double get _t => _animando ? _anim.value : 0;
 
-  Widget _animado(Widget Function() constructor) =>
-      AnimatedBuilder(animation: _anim, builder: (context, _) => constructor());
+  Widget _animado(Widget Function() constructor) => AnimatedBuilder(
+    animation: Listenable.merge([_anim, _pulso]),
+    builder: (context, _) => constructor(),
+  );
 
   Color _bordeOpcion(PartidaSangre p, String id, Color normal) {
     final colores = context.coloresNaturales;
@@ -666,6 +699,19 @@ class _CirculacionPageState extends State<CirculacionPage>
         ),
         const SizedBox(height: 10),
         _instruccion('¿Cuál es su latido? Toca uno.'),
+        Center(
+          child: TextButton.icon(
+            key: const Key('latidos-escuchar'),
+            onPressed: p.hecho || _animando
+                ? null
+                : () {
+                    context.sonidoSeleccion();
+                    _pulso.forward(from: 0).orCancel.catchError((_) {});
+                  },
+            icon: const Icon(Icons.hearing_rounded),
+            label: const Texto('Escuchar otra vez'),
+          ),
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -690,7 +736,9 @@ class _CirculacionPageState extends State<CirculacionPage>
                               () => CustomPaint(
                                 painter: PintorLatido(
                                   golpes: golpesLatido[id]!,
-                                  fase: _eleccion == id ? _t : 0,
+                                  fase: _eleccion == id
+                                      ? _t
+                                      : (_animando ? 0 : _pulso.value),
                                 ),
                               ),
                             ),
@@ -718,24 +766,25 @@ class _CirculacionPageState extends State<CirculacionPage>
 
   // Medio: el circuito.
 
-  /// Cuánto oxígeno lleva el glóbulo rojo para pintarlo (0 o 1, o en medio
-  /// mientras cambia de carga).
+  /// Cuánto oxígeno lleva el glóbulo rojo (0 o 1). Mientras cruza el
+  /// oxígeno, ya se pinta como quedará.
   double _oxigeno(PartidaSangre p) {
-    final ahora = p.conOxigeno ? 1.0 : 0.0;
-    if (!_animando || p.paso.tipo != 'parada') return ahora;
-    final paso = p.paso;
-    final tras = {...p.carga};
-    if (paso.accion == 'dejar') {
-      tras.removeAll(paso.respuestas);
-    } else {
-      tras.addAll(paso.respuestas);
-    }
-    tras
-      ..removeAll(paso.suelta)
-      ..addAll(paso.devuelve);
-    final despues = tras.contains('o2') ? 1.0 : 0.0;
-    return ahora + (despues - ahora) * _anim.value;
+    final lleva = p.conOxigeno;
+    if (_animando && _eleccion == 'o2') return lleva ? 0 : 1;
+    return lleva ? 1 : 0;
   }
+
+  /// El glóbulo rojo cambia de color poco a poco.
+  Widget _colorSangre(
+    PartidaSangre p,
+    Widget Function(double oxigeno) constructor,
+  ) => TweenAnimationBuilder<double>(
+    tween: Tween(end: _oxigeno(p)),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 900),
+    builder: (context, oxigeno, _) => constructor(oxigeno),
+  );
 
   Widget _ruta(PartidaSangre p, double ancho) {
     final paso = p.paso;
@@ -827,254 +876,208 @@ class _CirculacionPageState extends State<CirculacionPage>
     );
   }
 
-  // Paradas.
+  // Paradas: el intercambio a través de la pared.
+
+  /// Si una sustancia se ve en la sangre (mientras cruza, ya en su destino).
+  bool _enSangre(PartidaSangre p, String id) {
+    final ahora = p.carga.contains(id);
+    return _animando && _eleccion == id ? !ahora : ahora;
+  }
 
   Widget _parada(PartidaSangre p, double ancho) {
     final paso = p.paso;
-    final dejar = paso.accion == 'dejar';
-    final colores = context.coloresNaturales;
-    final ancha = ancho >= 520;
-    final organo = DragTarget<String>(
-      onWillAcceptWithDetails: (_) => dejar,
-      onAcceptWithDetails: (d) => _mover(d.data),
-      builder: (context, candidatos, _) => _panel(
-        clave: 'organo-${paso.lugar}',
-        titulo: _nombresLugar[paso.lugar]!,
-        color: const Color(0xFFF472B6),
-        destacado: candidatos.isNotEmpty,
-        child: AspectRatio(
-          aspectRatio: ancha ? 1.15 : 1.8,
-          child: _animado(
-            () => CustomPaint(
-              painter: PintorParada(
-                lugar: paso.lugar,
-                t: _t,
-                vejiga: paso.lugar == 'rinon'
-                    ? (p.hecho ? 1 : (_animando ? _anim.value : .15))
-                    : 0,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    final sangre = DragTarget<String>(
-      onWillAcceptWithDetails: (_) => !dejar,
-      onAcceptWithDetails: (d) => _mover(d.data),
-      builder: (context, candidatos, _) => _panel(
-        clave: 'sangre-vaso',
-        titulo: 'La sangre lleva',
-        color: rojoVivo,
-        destacado: candidatos.isNotEmpty,
-        child: Column(
-          children: [
-            AspectRatio(
-              aspectRatio: 2.6,
-              child: _animado(
-                () => CustomPaint(
-                  painter: PintorVaso(oxigeno: _oxigeno(p), t: _t),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final s in p.nivel.sustancias)
-                  if (p.carga.contains(s.id) && (!dejar || p.hecho))
-                    _sustancia(s, pequena: true),
-                if (p.carga.isEmpty || (dejar && !p.hecho))
-                  const SizedBox(height: 30),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    // Las fichas que se arrastran: lo que lleva la sangre si se deja, o todo
-    // lo que hay alrededor si se recoge.
-    final fichas = [
+    final alto = math.min(ancho * .95, 380.0);
+    const tam = 84.0;
+    final visibles = [
       for (final s in p.nivel.sustancias)
-        if (dejar ? p.carga.contains(s.id) : !p.movidas.contains(s.id)) s,
+        if (p.carga.contains(s.id) || p.enOrgano.contains(s.id)) s,
     ];
+    final arriba = [
+      for (final s in visibles)
+        if (!_enSangre(p, s.id)) s.id,
+    ];
+    final abajo = [
+      for (final s in visibles)
+        if (_enSangre(p, s.id)) s.id,
+    ];
+    Offset sitio(String id) {
+      final fila = abajo.contains(id) ? abajo : arriba;
+      final x = (fila.indexOf(id) + .5) / fila.length * ancho - tam / 2;
+      final y = abajo.contains(id) ? alto * .56 : alto * .1;
+      return Offset(x, y);
+    }
+
+    final colores = context.coloresNaturales;
+    Widget rotulo(String texto, Color color) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white.withValues(alpha: .85)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Texto(
+        texto,
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          fontSize: 13,
+          color: colores.contenido(color),
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (ancha)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox(
+            key: const ValueKey('pared-intercambio'),
+            width: ancho,
+            height: alto,
+            child: Stack(
               children: [
-                Expanded(child: organo),
-                const SizedBox(width: 10),
-                Expanded(child: sangre),
-              ],
-            ),
-          )
-        else ...[
-          organo,
-          const SizedBox(height: 8),
-          sangre,
-        ],
-        const SizedBox(height: 8),
-        _instruccion(
-          dejar
-              ? 'Arrastra al órgano lo que deja la sangre, o tócalo.'
-              : 'Arrastra a la sangre lo que recoge, o tócalo.',
-        ),
-        if (!p.hecho)
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colores.superficie(const Color(0xFFF8FAFC)),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: colores.borde(const Color(0xFFCBD5E1)),
-                width: 2,
-              ),
-            ),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final s in fichas)
-                  _fichaSustancia(p, s, oculta: _animando && _eleccion == s.id),
+                Positioned.fill(
+                  child: _colorSangre(
+                    p,
+                    (oxigeno) => _animado(
+                      () => CustomPaint(
+                        painter: PintorIntercambio(
+                          lugar: paso.lugar,
+                          oxigeno: oxigeno,
+                          t: _t,
+                          vejiga: paso.lugar == 'rinon'
+                              ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
+                              : 0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 10,
+                  top: 8,
+                  child: rotulo(
+                    _ladoOrgano[paso.lugar]!,
+                    const Color(0xFF9D174D),
+                  ),
+                ),
+                Positioned(
+                  left: 10,
+                  bottom: 8,
+                  child: rotulo('Sangre', const Color(0xFFBE123C)),
+                ),
+                for (final s in visibles)
+                  AnimatedPositioned(
+                    key: ValueKey('burbuja-${s.id}'),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 500),
+                    curve: Curves.easeInOutCubic,
+                    left: sitio(s.id).dx,
+                    top: sitio(s.id).dy,
+                    width: tam,
+                    child: _burbuja(p, s, enSangre: _enSangre(p, s.id)),
+                  ),
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 4),
+        _instruccion('Toca lo que cruza la pared, o deslízalo al otro lado.'),
       ],
     );
   }
 
-  Widget _panel({
-    required String clave,
-    required String titulo,
-    required Color color,
-    required bool destacado,
-    required Widget child,
-  }) {
-    final colores = context.coloresNaturales;
-    return AnimatedContainer(
-      key: ValueKey(clave),
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colores.superficie(
-          color.withValues(alpha: destacado ? .22 : .07),
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: colores.borde(color),
-          width: destacado ? 4 : 2,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Texto(
-            titulo,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 15,
-              color: colores.contenido(color),
-            ),
-          ),
-          const SizedBox(height: 4),
-          child,
-        ],
-      ),
-    );
-  }
-
-  Widget _sustancia(Opcion s, {bool pequena = false}) {
+  /// Una sustancia: se toca o se desliza hacia el otro lado de la pared.
+  Widget _burbuja(PartidaSangre p, Opcion s, {required bool enSangre}) {
     final (simbolo, color, icono) = _simbolos[s.id]!;
     final colores = context.coloresNaturales;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: pequena ? 8 : 12,
-        vertical: pequena ? 4 : 8,
-      ),
-      decoration: BoxDecoration(
-        color: colores.superficie(color.withValues(alpha: .14)),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: colores.borde(color), width: 2),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icono, size: pequena ? 16 : 22, color: colores.contenido(color)),
-          if (simbolo.isNotEmpty) ...[
-            const SizedBox(width: 4),
-            Text(
-              simbolo,
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: pequena ? 12 : 15,
-                color: colores.contenido(color),
-              ),
-            ),
-          ],
-          const SizedBox(width: 6),
-          Flexible(
-            child: Texto(
-              s.nombre,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: pequena ? 12 : 15,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fichaSustancia(PartidaSangre p, Opcion s, {bool oculta = false}) {
     final fallo = p.ultimaEleccion == s.id && p.resultado?.estado == 'mal';
-    final ficha = Material(
-      color: Colors.transparent,
-      child: InkWell(
+    final cruzada =
+        p.movidas.contains(s.id) || (_animando && _eleccion == s.id);
+    final libre = !p.hecho && !_animando && !cruzada;
+    final dy = _arrastres[s.id] ?? 0;
+    return Semantics(
+      button: libre,
+      label: context.traducir(s.nombre),
+      excludeSemantics: true,
+      child: GestureDetector(
         key: Key('carga-${s.id}'),
-        borderRadius: BorderRadius.circular(30),
-        onTap: p.hecho ? null : () => _mover(s.id),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            border: fallo
-                ? Border.all(
-                    color: context.coloresNaturales.borde(EstilosJuego.fallo),
-                    width: 3,
-                  )
-                : null,
+        behavior: HitTestBehavior.opaque,
+        onTap: libre ? () => _mover(s.id) : null,
+        onVerticalDragUpdate: libre
+            ? (d) => setState(
+                () => _arrastres[s.id] = (dy + d.delta.dy).clamp(-90.0, 90.0),
+              )
+            : null,
+        onVerticalDragEnd: libre
+            ? (_) {
+                final hacia = _arrastres[s.id] ?? 0;
+                setState(() => _arrastres.remove(s.id));
+                // Hacia abajo entra en la sangre; hacia arriba sale de ella.
+                if (enSangre ? hacia < -36 : hacia > 36) _mover(s.id);
+              }
+            : null,
+        onVerticalDragCancel: () => setState(() => _arrastres.remove(s.id)),
+        child: Transform.translate(
+          offset: Offset(0, dy),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colores.superficie(
+                    Color.lerp(Colors.white, color, .22)!,
+                  ),
+                  border: Border.all(
+                    color: colores.borde(
+                      fallo
+                          ? EstilosJuego.fallo
+                          : cruzada
+                          ? EstilosJuego.acierto
+                          : color,
+                    ),
+                    width: fallo || cruzada ? 4 : 3,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colores.sombra(color.withValues(alpha: .35)),
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icono, size: 22, color: colores.contenido(color)),
+                    if (simbolo.isNotEmpty)
+                      Text(
+                        simbolo,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          height: 1,
+                          color: colores.contenido(color),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 2),
+              Texto(
+                s.nombre,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11.5,
+                  height: 1.1,
+                ),
+              ),
+            ],
           ),
-          child: _sustancia(s),
-        ),
-      ),
-    );
-    return Opacity(
-      opacity: oculta ? 0 : 1,
-      child: Semantics(
-        button: true,
-        label: context.traducir(s.nombre),
-        excludeSemantics: true,
-        child: Draggable<String>(
-          data: s.id,
-          maxSimultaneousDrags: p.hecho || _animando ? 0 : 1,
-          dragAnchorStrategy: pointerDragAnchorStrategy,
-          onDragStarted: context.sonidoSeleccion,
-          feedback: Material(
-            color: Colors.transparent,
-            child: Transform.translate(
-              offset: const Offset(-30, -20),
-              child: _sustancia(s),
-            ),
-          ),
-          childWhenDragging: Opacity(opacity: .35, child: _sustancia(s)),
-          child: ficha,
         ),
       ),
     );
@@ -1100,11 +1103,25 @@ class _CirculacionPageState extends State<CirculacionPage>
         Center(
           child: GestureDetector(
             key: const ValueKey('pecho-natu'),
-            onVerticalDragEnd: (d) {
-              final v = d.primaryVelocity ?? 0;
-              if (v.abs() < 50) return;
-              _elegir(v > 0 ? 'abajo' : 'arriba');
-            },
+            // El diafragma sigue al dedo; al soltarlo, se evalúa hacia dónde.
+            onVerticalDragUpdate: p.hecho || _animando
+                ? null
+                : (d) => setState(
+                    () => _dyDiafragma = (_dyDiafragma + d.delta.dy).clamp(
+                      -lado * .12,
+                      lado * .12,
+                    ),
+                  ),
+            onVerticalDragEnd: p.hecho || _animando
+                ? null
+                : (_) {
+                    final dy = _dyDiafragma;
+                    setState(() => _dyDiafragma = 0);
+                    if (dy.abs() >= lado * .05) {
+                      _elegir(dy > 0 ? 'abajo' : 'arriba');
+                    }
+                  },
+            onVerticalDragCancel: () => setState(() => _dyDiafragma = 0),
             child: SizedBox(
               width: lado,
               height: lado * 1.05,
@@ -1113,6 +1130,8 @@ class _CirculacionPageState extends State<CirculacionPage>
                   painter: PintorDiafragma(
                     llenado: llenado(),
                     aire: _animando ? (inspirar ? 1 : -1) : 0,
+                    desplazamiento: _dyDiafragma / lado,
+                    asa: !p.hecho && !_animando,
                   ),
                 ),
               ),

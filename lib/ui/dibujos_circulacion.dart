@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -553,35 +552,134 @@ class PintorParada extends CustomPainter {
       old.lugar != lugar || old.t != t || old.vejiga != vejiga;
 }
 
-/// El vaso sanguíneo de una parada, con el glóbulo rojo que cambia de color.
-class PintorVaso extends CustomPainter {
-  const PintorVaso({required this.oxigeno, this.t = 0});
+/// Una parada vista de cerca: arriba, el órgano; en medio, la pared fina
+/// con poros; abajo, el vaso sanguíneo con glóbulos rojos que van pasando.
+/// Las sustancias se ponen encima, como widgets.
+class PintorIntercambio extends CustomPainter {
+  const PintorIntercambio({
+    required this.lugar,
+    required this.oxigeno,
+    this.t = 0,
+    this.vejiga = 0,
+  });
 
-  /// De 0 a 1.
+  final String lugar;
+
+  /// De 0 a 1, el color de los glóbulos rojos.
   final double oxigeno;
 
-  /// De 0 a 1 mientras el glóbulo rojo pasa por el vaso.
+  /// De 0 a 1 mientras se termina el intercambio.
   final double t;
+
+  /// En el riñón, lo llena que está la vejiga.
+  final double vejiga;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 100;
-    final alto = size.height / s;
-    final vaso = RRect.fromLTRBR(
-      4 * s,
-      alto * .5 * s - 14 * s,
-      96 * s,
-      alto * .5 * s + 14 * s,
-      Radius.circular(14 * s),
-    );
-    canvas.drawRRect(vaso, _relleno(const Color(0xFFFFE4E6)));
-    canvas.drawRRect(vaso, _trazo(const Color(0xFFFDA4AF), 2 * s));
-    final x = lerpDouble(30, 70, t)! * s;
-    globuloRojo(canvas, Offset(x, alto * .5 * s), 11 * s, colorSangre(oxigeno));
+    final w = size.width;
+    final h = size.height;
+    final pared = h * .47;
+    // El órgano, arriba.
+    final arriba = Rect.fromLTRB(0, 0, w, pared);
+    switch (lugar) {
+      case 'pulmones':
+        canvas.drawRect(arriba, _relleno(const Color(0xFFE0F2FE)));
+        // El alvéolo: una bolsita de aire.
+        for (final (x, y, r) in [
+          (.18, .2, .1),
+          (.5, .14, .13),
+          (.84, .22, .09),
+        ]) {
+          canvas.drawCircle(
+            Offset(w * x, h * y),
+            w * r,
+            _trazo(const Color(0xFF7DD3FC), w * .012),
+          );
+        }
+      case 'intestino':
+        canvas.drawRect(arriba, _relleno(const Color(0xFFFCE7F3)));
+        // Comida digerida: una papilla con grumos.
+        for (var i = 0; i < 14; i++) {
+          final x = (i * 37 % 100) / 100;
+          final y = .06 + (i * 53 % 30) / 100;
+          canvas.drawCircle(
+            Offset(w * x, h * y),
+            w * .018,
+            _relleno(const Color(0xFFFBCFE8)),
+          );
+        }
+      case 'rinon':
+        canvas.drawRect(arriba, _relleno(const Color(0xFFFFEDD5)));
+        // El tubito donde se forma la orina, que baja a la vejiga.
+        final tubo = Path()
+          ..moveTo(w * .05, pared * .55)
+          ..cubicTo(
+            w * .4,
+            pared * .2,
+            w * .6,
+            pared * .9,
+            w * .86,
+            pared * .5,
+          );
+        canvas.drawPath(tubo, _trazo(const Color(0xFFFDE68A), w * .05));
+        canvas.drawPath(tubo, _trazo(const Color(0xFFCA8A04), w * .008));
+        final bolsa = Rect.fromCenter(
+          center: Offset(w * .9, pared * .28),
+          width: w * .14,
+          height: w * .11,
+        );
+        canvas.drawOval(bolsa, _relleno(const Color(0xFFFEF3C7)));
+        canvas.save();
+        canvas.clipPath(Path()..addOval(bolsa));
+        canvas.drawRect(
+          Rect.fromLTRB(
+            bolsa.left,
+            bolsa.bottom - bolsa.height * vejiga.clamp(0, 1),
+            bolsa.right,
+            bolsa.bottom,
+          ),
+          _relleno(const Color(0xFFFACC15)),
+        );
+        canvas.restore();
+        canvas.drawOval(bolsa, _trazo(const Color(0xFFCA8A04), w * .008));
+      default:
+        canvas.drawRect(arriba, _relleno(const Color(0xFFF3D3C4)));
+        // Fibras del músculo, largas y rayadas.
+        final fibra = _trazo(const Color(0xFFD98C78), w * .02);
+        for (var y = pared * .12; y < pared; y += pared * .16) {
+          canvas.drawLine(Offset(0, y), Offset(w, y), fibra);
+        }
+    }
+    // La sangre, abajo.
+    final abajo = Rect.fromLTRB(0, pared, w, h);
+    canvas.drawRect(abajo, _relleno(const Color(0xFFFFE4E6)));
+    // La pared: una membrana ondulada con poros por los que se pasa.
+    final membrana = Path()..moveTo(0, pared);
+    for (var x = 0.0; x <= w; x += w / 24) {
+      membrana.lineTo(x, pared + math.sin(x / w * math.pi * 8) * h * .008);
+    }
+    canvas.drawPath(membrana, _trazo(const Color(0xFFDB2777), h * .018));
+    for (var i = 1; i < 8; i++) {
+      canvas.drawCircle(
+        Offset(w * i / 8, pared),
+        h * .012,
+        _relleno(Colors.white),
+      );
+    }
+    // Glóbulos rojos que pasan por el fondo del vaso.
+    final r = math.min(w * .05, h * .045);
+    for (var i = 0; i < 4; i++) {
+      final x = (w + 4 * r) * ((i / 4 + t * .5) % 1) - 2 * r;
+      globuloRojo(canvas, Offset(x, h - r * 1.6), r, colorSangre(oxigeno));
+    }
   }
 
   @override
-  bool shouldRepaint(PintorVaso old) => old.oxigeno != oxigeno || old.t != t;
+  bool shouldRepaint(PintorIntercambio old) =>
+      old.lugar != lugar ||
+      old.oxigeno != oxigeno ||
+      old.t != t ||
+      old.vejiga != vejiga;
 }
 
 // --- Respira con Natu ---
@@ -589,9 +687,20 @@ class PintorVaso extends CustomPainter {
 /// El pecho por dentro: tráquea, pulmones y diafragma. Con [llenado] a 1
 /// los pulmones están llenos y el diafragma abajo.
 class PintorDiafragma extends CustomPainter {
-  const PintorDiafragma({required this.llenado, this.aire = 0});
+  const PintorDiafragma({
+    required this.llenado,
+    this.aire = 0,
+    this.desplazamiento = 0,
+    this.asa = false,
+  });
 
   final double llenado;
+
+  /// Lo que se ha movido el diafragma con el dedo, en fracción del ancho.
+  final double desplazamiento;
+
+  /// Si se dibuja el asa con flechas que invita a moverlo.
+  final bool asa;
 
   /// Si el aire entra (1), sale (-1) o está quieto (0), para las flechas.
   final int aire;
@@ -624,12 +733,24 @@ class PintorDiafragma extends CustomPainter {
       llenado: l,
     );
     // El diafragma: una cúpula bajo los pulmones que baja al coger aire.
-    final y = (78 + 10 * l) * s;
+    final y = (78 + 10 * l + desplazamiento * 100) * s;
     final cupula = Path()
       ..moveTo(16 * s, y + 6 * s)
       ..quadraticBezierTo(50 * s, y - (14 - 8 * l) * s, 84 * s, y + 6 * s);
     canvas.drawPath(cupula, _trazo(_musculo, 4.5 * s));
     canvas.drawPath(cupula, _trazo(const Color(0xFFB91C1C), 1 * s));
+    if (asa) {
+      // Un asa en lo alto de la cúpula con flechas arriba y abajo.
+      final c = Offset(50 * s, y - (4 - 4 * l) * s);
+      canvas.drawCircle(c, 5 * s, _relleno(Colors.white));
+      canvas.drawCircle(c, 5 * s, _trazo(const Color(0xFFB91C1C), 1.2 * s));
+      final f = _trazo(const Color(0xFFB91C1C), 1.4 * s);
+      for (final dir in [-1.0, 1.0]) {
+        final punta = c + Offset(0, dir * 3.2 * s);
+        canvas.drawLine(punta, punta + Offset(-2 * s, -dir * 1.8 * s), f);
+        canvas.drawLine(punta, punta + Offset(2 * s, -dir * 1.8 * s), f);
+      }
+    }
     if (aire != 0) {
       final flecha = _trazo(
         aire > 0 ? const Color(0xFF0EA5E9) : const Color(0xFF64748B),
@@ -648,7 +769,10 @@ class PintorDiafragma extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorDiafragma old) =>
-      old.llenado != llenado || old.aire != aire;
+      old.llenado != llenado ||
+      old.aire != aire ||
+      old.desplazamiento != desplazamiento ||
+      old.asa != asa;
 }
 
 /// Un dibujo pequeño de un sitio del cuerpo, para los botones.

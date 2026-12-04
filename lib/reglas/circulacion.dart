@@ -7,7 +7,9 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// el glóbulo rojo, hacia dónde va el diafragma, a qué aparato pertenece un
 /// órgano o una pregunta) o al soltar una sustancia en una parada.
 class PartidaSangre {
-  PartidaSangre({required this.nivel}) : _carga = {...nivel.cargaInicial};
+  PartidaSangre({required this.nivel}) : _carga = {...nivel.cargaInicial} {
+    _prepararParada();
+  }
 
   final NivelSangre nivel;
 
@@ -38,7 +40,7 @@ class PartidaSangre {
   /// Si la sangre va cargada de oxígeno (rojo vivo) o no (rojo oscuro).
   bool get conOxigeno => _carga.contains('o2');
 
-  /// Lo que ya se ha dejado o recogido bien en la parada actual.
+  /// Lo que ya ha cruzado bien la pared en la parada actual.
   Set<String> get movidas => Set.unmodifiable(_movidas);
 
   /// Dónde está el glóbulo rojo: al acertar una ruta, ya ha llegado.
@@ -60,29 +62,38 @@ class PartidaSangre {
     return _acertar();
   }
 
-  /// Suelta una sustancia en una `parada`: en el órgano si se deja o en la
-  /// sangre si se recoge.
+  /// Lo que hay ahora en el órgano de una `parada`.
+  Set<String> get enOrgano => Set.unmodifiable(_enOrgano);
+  final Set<String> _enOrgano = {};
+
+  /// Si una sustancia de la parada tiene que cruzar la pared.
+  bool cruza(String sustancia) =>
+      paso.entran.contains(sustancia) || paso.salen.contains(sustancia);
+
+  /// Pasa una sustancia al otro lado de la pared en una `parada`: del órgano
+  /// a la sangre o de la sangre al órgano.
   ///
-  /// Devuelve null si no se puede mover (dejar lo que no lleva o repetir lo
-  /// que ya está hecho). Recoger lo que ya lleva es un fallo: en los
-  /// pulmones, la sangre no recoge el dióxido de carbono que trae.
+  /// Devuelve null si no está en ninguno de los dos lados o si ya ha cruzado.
   Resultado? mover(String sustancia) {
     final p = paso;
     if (_hecho || p.tipo != 'parada') return null;
-    if (!nivel.sustancias.any((s) => s.id == sustancia)) return null;
     if (_movidas.contains(sustancia)) return null;
-    if (p.accion == 'dejar' && !_carga.contains(sustancia)) return null;
+    final enSangre = _carga.contains(sustancia);
+    if (!enSangre && !_enOrgano.contains(sustancia)) return null;
     ultimaEleccion = sustancia;
-    if (!p.respuestas.contains(sustancia)) {
-      return _fallo(p.frases[sustancia] ?? p.mal);
-    }
+    final bien = enSangre
+        ? p.salen.contains(sustancia)
+        : p.entran.contains(sustancia);
+    if (!bien) return _fallo(p.frases[sustancia] ?? p.mal);
     _movidas.add(sustancia);
-    if (p.accion == 'dejar') {
+    if (enSangre) {
       _carga.remove(sustancia);
+      _enOrgano.add(sustancia);
     } else {
+      _enOrgano.remove(sustancia);
       _carga.add(sustancia);
     }
-    if (_movidas.length < p.respuestas.length) {
+    if (_movidas.length < p.cruces) {
       return resultado = Resultado(
         acierto: false,
         frase: p.parcial,
@@ -90,9 +101,6 @@ class PartidaSangre {
         gesto: 'feliz',
       );
     }
-    _carga
-      ..removeAll(p.suelta)
-      ..addAll(p.devuelve);
     return _acertar();
   }
 
@@ -130,5 +138,13 @@ class PartidaSangre {
     _movidas.clear();
     ultimaEleccion = null;
     resultado = null;
+    _prepararParada();
+  }
+
+  /// Al llegar a una parada, el órgano tiene lo suyo.
+  void _prepararParada() {
+    _enOrgano
+      ..clear()
+      ..addAll(paso.tipo == 'parada' ? paso.organo : const <String>[]);
   }
 }

@@ -7508,6 +7508,13 @@
             "dibujo": "claro:setas",
             "papel": "descomponedor",
             "come": "Los hongos se alimentan de restos de seres vivos, como las hojas caídas."
+          },
+          {
+            "id": "vison",
+            "nombre": "Visón americano",
+            "dibujo": "claro:vison",
+            "papel": "secundario",
+            "come": "El visón americano caza conejos, ratones, peces y aves."
           }
         ],
         "niveles": [
@@ -7735,7 +7742,7 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Predice qué le pasa a cada especie cuando algo cambia, y compruébalo.",
+            "resumen": "Predice qué le pasa a cada especie cuando algo cambia, incluso si llega una especie invasora, y compruébalo.",
             "intro": "Algo cambia en el claro. Predice si cada especie sube, se queda igual o baja, y mira qué pasa en dos años en un modelo sencillo del claro.",
             "despedida": "¡Ya sabes leer un ecosistema! Cuando cambia un eslabón, cambian todos.",
             "sucesos": [
@@ -7820,6 +7827,33 @@
                     "respuesta": "baja",
                     "bien": "¡Muy bien! Tantos conejos se comen la hierba más deprisa de lo que crece.",
                     "mal": "Con muchos más conejos, ¿cuánta hierba queda?"
+                  }
+                ]
+              },
+              {
+                "id": "invasora",
+                "invasores": 4,
+                "nombre": "Llega una especie invasora",
+                "descripcion": "Unos visones americanos se escapan de una granja y llegan al claro. Cazan conejos, y aquí nadie los caza a ellos.",
+                "conclusion": "Mira la gráfica: el visón crece y los zorros bajan aunque nadie los caza. Una especie invasora no tiene enemigos aquí y les quita la comida a las de aquí. Por eso nunca se sueltan animales en el campo.",
+                "predicciones": [
+                  {
+                    "ser": "conejo",
+                    "respuesta": "baja",
+                    "bien": "¡Eso es! Ahora hay dos cazadores de conejos.",
+                    "mal": "Los visones también cazan conejos. ¿Qué les pasa a los conejos?"
+                  },
+                  {
+                    "ser": "zorro",
+                    "respuesta": "baja",
+                    "bien": "¡Muy bien pensado! Nadie caza a los zorros, pero los visones se comen los conejos que ellos necesitan.",
+                    "mal": "Nadie caza a los zorros, pero ¿qué comen ellos? ¿Queda tanto como antes?"
+                  },
+                  {
+                    "ser": "hierba",
+                    "respuesta": "sube",
+                    "bien": "¡Exacto! Con menos conejos comiéndosela, la hierba crece más.",
+                    "mal": "Si hay menos conejos, ¿qué pasa con la hierba que se comían?"
                   }
                 ]
               }

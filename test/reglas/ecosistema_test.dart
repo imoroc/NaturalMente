@@ -104,7 +104,10 @@ void main() {
       final papel = {for (final s in ecosistema.seres) s.id: s.papel};
       // Los descomponedores son hongos (y bacterias), no la lombriz.
       expect(papel['setas'], 'descomponedor');
-      expect(medio.relaciones.any((r) => r.de == 'hojas' && r.a == 'setas'), isTrue);
+      expect(
+        medio.relaciones.any((r) => r.de == 'hojas' && r.a == 'setas'),
+        isTrue,
+      );
       // Cada flecha necesaria sube un eslabón: de productor a consumidor
       // primario, de primario a secundario, o de restos a descomponedor.
       const sube = {
@@ -113,10 +116,16 @@ void main() {
         ('restos', 'descomponedor'),
       };
       for (final r in medio.relaciones.where((r) => r.necesaria)) {
-        expect(sube, contains((papel[r.de], papel[r.a])), reason: '${r.de}→${r.a}');
+        expect(
+          sube,
+          contains((papel[r.de], papel[r.a])),
+          reason: '${r.de}→${r.a}',
+        );
       }
       // Todo ser vivo acaba descompuesto: sus flechas a los hongos se aceptan.
-      for (final n in medio.nodos.where((n) => papel[n.ser] != 'restos' && n.ser != 'setas')) {
+      for (final n in medio.nodos.where(
+        (n) => papel[n.ser] != 'restos' && n.ser != 'setas',
+      )) {
         expect(
           medio.relaciones.any((r) => r.de == n.ser && r.a == 'setas'),
           isTrue,
@@ -153,6 +162,29 @@ void main() {
             reason: '${suceso.id}: ${p.ser}',
           );
         }
+      }
+    });
+
+    test('una especie invasora sin enemigos crece y deja sin comida a los '
+        'zorros', () {
+      final suceso = nivel('dificil').sucesos.firstWhere((s) => s.conInvasora);
+      expect(suceso.afecta, 'vison');
+      expect(ecosistema.ser('vison').nombre, isNotEmpty);
+      final serie = SimulacionClaro.simular(suceso);
+      expect(serie.first.visones, suceso.invasores);
+      expect(serie.last.visones, greaterThan(suceso.invasores));
+      expect(SimulacionClaro.tendencia(suceso, 'vison'), 'sube');
+      // Nadie caza a los zorros, pero bajan: les quitan la comida.
+      expect(SimulacionClaro.tendencia(suceso, 'zorro'), 'baja');
+      expect(SimulacionClaro.tendencia(suceso, 'conejo'), 'baja');
+      // Sin visones, los demás sucesos no cambian.
+      for (final otro in nivel(
+        'dificil',
+      ).sucesos.where((s) => !s.conInvasora)) {
+        expect(
+          SimulacionClaro.simular(otro).every((p) => p.visones == 0),
+          isTrue,
+        );
       }
     });
 

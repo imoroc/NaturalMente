@@ -7117,7 +7117,6 @@
   "¡Eso es! El zorro también caza ratones.": "That's it! The fox hunts mice too.",
   "¡Bien! De noche, el búho caza ratones.": "Good! At night, the owl hunts mice.",
   "¡Muy bien! La lombriz se come las hojas caídas y las convierte en tierra buena: es descomponedora.": "Great! The earthworm eats fallen leaves and turns them into good soil: it is a decomposer.",
-  "Predice qué le pasa a cada especie cuando algo cambia, y compruébalo.": "Predict what happens to each species when something changes, and check it.",
   "Algo cambia en el claro. Predice si cada especie sube, se queda igual o baja, y mira qué pasa en dos años.": "Something changes in the clearing. Predict whether each species goes up, stays the same or goes down, and watch what happens over two years.",
   "¡Ya sabes leer un ecosistema! Cuando cambia un eslabón, cambian todos.": "Now you can read an ecosystem! When one link changes, they all change.",
   "Un año de sequía": "A year of drought",
@@ -9050,5 +9049,16 @@
   "¡Muy bien! Así saben adónde ir y qué llevar. No cuelgues hasta que te lo digan: te explicarán qué hacer mientras llegan.": "Well done! That way they know where to go and what to bring. Don't hang up until they tell you: they will explain what to do while they come.",
   "Toca en orden lo que hay que hacer": "Tap what you must do, in order",
   "Primero marca el número en el teclado.": "First dial the number on the keypad.",
-  "Llamar": "Call"
+  "Llamar": "Call",
+  "Visón americano": "American mink",
+  "El visón americano caza conejos, ratones, peces y aves.": "The American mink hunts rabbits, mice, fish and birds.",
+  "Predice qué le pasa a cada especie cuando algo cambia, incluso si llega una especie invasora, y compruébalo.": "Predict what happens to each species when something changes, even when an invasive species arrives, and check it.",
+  "Llega una especie invasora": "An invasive species arrives",
+  "Unos visones americanos se escapan de una granja y llegan al claro. Cazan conejos, y aquí nadie los caza a ellos.": "Some American mink escape from a farm and reach the clearing. They hunt rabbits, and nothing here hunts them.",
+  "Mira la gráfica: el visón crece y los zorros bajan aunque nadie los caza. Una especie invasora no tiene enemigos aquí y les quita la comida a las de aquí. Por eso nunca se sueltan animales en el campo.": "Look at the graph: the mink grows and the foxes go down even though nothing hunts them. An invasive species has no enemies here and takes the food of the local ones. That is why animals must never be released into the wild.",
+  "¡Eso es! Ahora hay dos cazadores de conejos.": "That's it! Now there are two rabbit hunters.",
+  "Los visones también cazan conejos. ¿Qué les pasa a los conejos?": "Mink also hunt rabbits. What happens to the rabbits?",
+  "¡Muy bien pensado! Nadie caza a los zorros, pero los visones se comen los conejos que ellos necesitan.": "Well thought! Nothing hunts the foxes, but the mink eat the rabbits they need.",
+  "Nadie caza a los zorros, pero ¿qué comen ellos? ¿Queda tanto como antes?": "Nothing hunts the foxes, but what do they eat? Is there as much as before?",
+  "¡Exacto! Con menos conejos comiéndosela, la hierba crece más.": "Exactly! With fewer rabbits eating it, the grass grows more."
 }

@@ -50,8 +50,8 @@ void main() {
     );
   });
 
-  group('Fácil: el corazón de Natu', () {
-    test('el corazón se oye en el pecho y late según lo que hace Natu', () {
+  group('Fácil: escucha tu corazón', () {
+    test('el corazón se oye en el pecho y late según lo que se hace', () {
       final p = PartidaSangre(nivel: nivel('facil'));
       expect(p.paso.tipo, 'buscar');
       expect(p.responder('tobillo'), isNull, reason: 'No es una zona');
@@ -69,7 +69,7 @@ void main() {
       while (p.paso.tipo == 'ritmo') {
         expect(
           p.paso.respuesta,
-          actividadesNatu[p.paso.actividad],
+          actividadesCorazon[p.paso.actividad],
           reason: 'Dormido late despacio y corriendo, muy deprisa',
         );
         acertar(p);

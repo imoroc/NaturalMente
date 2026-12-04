@@ -155,7 +155,7 @@ void main() {
     for (final paso in medio.pasos.where((p) => p.tipo != 'diafragma')) {
       await resolver(tester, paso);
     }
-    final pecho = find.byKey(const ValueKey('pecho-natu'));
+    final pecho = find.byKey(const ValueKey('pecho-diafragma'));
     await tester.ensureVisible(pecho);
     await tester.pumpAndSettle();
     await tester.drag(pecho, const Offset(0, 40));

@@ -10585,24 +10585,24 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Sigue a la sangre por el cuerpo de Natu: escucha el corazón, recorre el circuito y descubre cómo trabajan juntos los aparatos.",
+      "intro": "Sigue a la sangre por el cuerpo: escucha el corazón, recorre el circuito y descubre cómo trabajan juntos los aparatos.",
       "circulacion": {
         "niveles": [
           {
             "id": "facil",
-            "nombre": "El corazón de Natu",
+            "nombre": "Escucha tu corazón",
             "curso": "1º-2º",
             "resumen": "Busca el corazón con el fonendo y descubre cómo late al dormir, andar o correr.",
-            "intro": "Natu tiene un fonendo para escuchar su cuerpo. Busca su corazón y escucha cómo late.",
+            "intro": "Juegas a médicos con un fonendo. Busca dónde se oye el corazón y escucha cómo late.",
             "despedida": "¡Ya sabes dónde está el corazón y por qué cambia de ritmo! Pon la mano en el pecho después de saltar y lo notarás.",
             "pasos": [
               {
                 "id": "fonendo",
                 "tipo": "buscar",
-                "pregunta": "Pon el fonendo en el cuerpo de Natu: ¿dónde se oye el pum-pum del corazón?",
+                "pregunta": "Pon el fonendo en el cuerpo: ¿dónde se oye el pum-pum del corazón?",
                 "respuesta": "pecho",
                 "frases": {
-                  "cabeza": "Aquí solo se oye a Natu pensar. El pum-pum no suena aquí.",
+                  "cabeza": "Aquí solo se oyen los pensamientos. El pum-pum no suena aquí.",
                   "barriga": "Aquí suenan las tripas: gruuu. Prueba en otro sitio.",
                   "piernas": "Por las piernas pasa sangre, pero el pum-pum no suena aquí."
                 },
@@ -10614,13 +10614,13 @@
                 "id": "dormido",
                 "tipo": "ritmo",
                 "actividad": "dormir",
-                "pregunta": "Natu se ha quedado dormido. ¿Cómo late ahora su corazón?",
+                "pregunta": "Cuando duermes, ¿cómo late tu corazón?",
                 "respuesta": "lento",
                 "frases": {
                   "rapido": "Mientras duerme, el cuerpo descansa. ¿Necesita mucha sangre?",
                   "normal": "Casi. Dormido, el cuerpo gasta todavía menos que despierto."
                 },
-                "mal": "Mira cómo respira Natu: está muy tranquilo.",
+                "mal": "Piensa en cómo descansa el cuerpo mientras duermes.",
                 "pista": "Durmiendo, ¿gasta mucha energía o poca?",
                 "bien": "¡Eso es! Dormido, el cuerpo descansa y el corazón late despacio."
               },
@@ -10628,13 +10628,13 @@
                 "id": "corriendo",
                 "tipo": "ritmo",
                 "actividad": "correr",
-                "pregunta": "¡Natu sale a correr! ¿Cómo late su corazón?",
+                "pregunta": "¡Sales a correr! ¿Cómo late tu corazón?",
                 "respuesta": "rapido",
                 "frases": {
                   "lento": "Corriendo, las piernas trabajan muchísimo. ¿Les basta con poca sangre?",
                   "normal": "Corriendo gasta más que andando."
                 },
-                "mal": "Fíjate en lo que están haciendo las piernas de Natu.",
+                "mal": "Fíjate en lo que hacen las piernas al correr.",
                 "pista": "Cuanto más trabaja el cuerpo, más sangre necesita.",
                 "bien": "¡Muy bien! Al correr, el corazón late muy deprisa: pum-pum-pum-pum."
               },
@@ -10642,7 +10642,7 @@
                 "id": "andando",
                 "tipo": "ritmo",
                 "actividad": "andar",
-                "pregunta": "Ahora Natu va andando al cole. ¿Cómo late su corazón?",
+                "pregunta": "Ahora vas andando al cole. ¿Cómo late tu corazón?",
                 "respuesta": "normal",
                 "frases": {
                   "lento": "Andando gasta más que durmiendo.",
@@ -10655,7 +10655,7 @@
               {
                 "id": "por-que-deprisa",
                 "tipo": "pregunta",
-                "pregunta": "¿Por qué late más deprisa el corazón de Natu cuando corre?",
+                "pregunta": "¿Por qué late más deprisa el corazón cuando corres?",
                 "opciones": [
                   {
                     "id": "cansado",
@@ -10671,7 +10671,7 @@
                   }
                 ],
                 "respuesta": "musculos",
-                "mal": "Piensa en lo que hacen las piernas de Natu mientras corre.",
+                "mal": "Piensa en lo que hacen las piernas mientras corres.",
                 "pista": "La sangre lleva a las piernas lo que necesitan para moverse.",
                 "bien": "¡Eso es! Los músculos necesitan más oxígeno y alimento, y el corazón late más deprisa para llevárselos con la sangre."
               },
@@ -10706,7 +10706,7 @@
             "curso": "3º-4º",
             "resumen": "Lleva un glóbulo rojo por el circuito, cambia su carga y respira con el diafragma.",
             "intro": "Eres un glóbulo rojo. Elige el camino en cada cruce y cambia tu carga en los pulmones y en el músculo.",
-            "despedida": "Has dado la vuelta entera al circuito y has respirado con Natu. ¡La sangre lo repite sin parar, día y noche!",
+            "despedida": "Has dado la vuelta entera al circuito y has movido el diafragma para respirar. ¡La sangre lo repite sin parar, día y noche!",
             "sustancias": [
               {
                 "id": "o2",
@@ -10797,14 +10797,14 @@
                 ],
                 "respuesta": "musculo",
                 "mal": "Ya ha estado allí y va bien cargado. ¿Quién está esperando lo que lleva?",
-                "pista": "Piensa en la parte del cuerpo que trabaja cuando Natu corre o salta.",
+                "pista": "Piensa en la parte del cuerpo que trabaja cuando corres o saltas.",
                 "bien": "¡Eso es! Por las arterias llega a los músculos de las piernas."
               },
               {
                 "id": "carga-musculo",
                 "tipo": "parada",
                 "lugar": "musculo",
-                "pregunta": "La pierna de Natu está trabajando y gasta mucha energía. ¿Qué cruza aquí la pared?",
+                "pregunta": "La pierna está trabajando y gasta mucha energía. ¿Qué cruza aquí la pared?",
                 "mal": "Eso se queda donde está.",
                 "pista": "El músculo se queda lo que necesita y da lo que le sobra.",
                 "bien": "¡Muy bien! El oxígeno pasa al músculo, que lo gasta al moverse, y el dióxido de carbono que sobra pasa a la sangre. Mira: se ha vuelto oscuro.",
@@ -10843,7 +10843,7 @@
                 "id": "coger-aire",
                 "tipo": "diafragma",
                 "fase": "inspirar",
-                "pregunta": "Ahora, respira con Natu. Va a coger aire: ¿qué hace el diafragma, el músculo que está bajo los pulmones?",
+                "pregunta": "Ahora respiras tú. Vas a coger aire: ¿qué hace el diafragma, el músculo que está bajo los pulmones?",
                 "respuesta": "abajo",
                 "mal": "Si sube, aprieta los pulmones y el aire no cabe. Fíjate en cuánto sitio les queda.",
                 "pista": "Para llenarse, los pulmones necesitan más sitio.",
@@ -10853,7 +10853,7 @@
                 "id": "echar-aire",
                 "tipo": "diafragma",
                 "fase": "espirar",
-                "pregunta": "Y ahora va a echar el aire. ¿Qué hace el diafragma?",
+                "pregunta": "Y ahora vas a echar el aire. ¿Qué hace el diafragma?",
                 "respuesta": "arriba",
                 "mal": "Así los pulmones tendrían todavía más sitio y el aire se quedaría dentro.",
                 "pista": "Para vaciar los pulmones hay que apretarlos.",
@@ -11003,7 +11003,7 @@
                 "id": "parada-musculo",
                 "tipo": "parada",
                 "lugar": "musculo",
-                "pregunta": "Última parada: los músculos de Natu, que no paran de moverse. ¿Qué cruza la pared?",
+                "pregunta": "Última parada: los músculos, que no paran de moverse. ¿Qué cruza la pared?",
                 "mal": "Eso se queda donde está.",
                 "pista": "El músculo se queda lo que necesita y da lo que le sobra.",
                 "bien": "¡Perfecto! El músculo se queda con el oxígeno y los nutrientes, y la sangre se lleva el dióxido de carbono y los desechos. ¡Y el viaje vuelve a empezar!",
@@ -11047,7 +11047,7 @@
               {
                 "id": "sudor",
                 "tipo": "pregunta",
-                "pregunta": "Cuando Natu corre mucho, suda. ¿Qué sale del cuerpo con el sudor?",
+                "pregunta": "Cuando corres mucho, sudas. ¿Qué sale del cuerpo con el sudor?",
                 "opciones": [
                   {
                     "id": "sangre",

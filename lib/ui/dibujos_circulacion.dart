@@ -145,7 +145,7 @@ class PintorFonendo extends CustomPainter {
     if (z != null) {
       final punto =
           centros[z]! + (z == 'pecho' ? const Offset(8, 14) : Offset.zero);
-      // El tubo del fonendo, que sube hasta las orejas de Natu (fuera).
+      // El tubo del fonendo, que sube hasta las orejas del médico (fuera).
       final tubo = Path()
         ..moveTo(punto.dx, punto.dy)
         ..cubicTo(
@@ -690,7 +690,7 @@ class PintorIntercambio extends CustomPainter {
       old.vejiga != vejiga;
 }
 
-// --- Respira con Natu ---
+// --- Respirar con el diafragma ---
 
 /// El pecho por dentro: tráquea, pulmones y diafragma. Con [llenado] a 1
 /// los pulmones están llenos y el diafragma abajo.

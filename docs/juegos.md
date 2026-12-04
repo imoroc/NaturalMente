@@ -275,10 +275,12 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 - **Niveles**: Fácil, alegría, tristeza, enfado y miedo (1º, «Cuido mi cuerpo»). Medio, también vergüenza y nervios (4º, «El bienestar»). Difícil, cómo se siente un compañero y, después, qué le ayudaría (6º, «Nos relacionamos»).
 - **Si no acierta**: Natu explica cuándo aparece la emoción elegida y, a la segunda, añade la pista. Las situaciones se han elegido para que solo tengan una respuesta clara.
 
-### Corazón en marcha
-- **Prioridad**: Extra.
-- **Mecánica**: elegir qué hace el personaje (dormir, andar, correr) y ver cómo cambian el latido y la respiración. Se puede seguir el ritmo tocando la pantalla.
-- **Niveles**: Medio y Difícil.
+### El viaje de la sangre
+- **Estado**: implementado en Dentro de mí (`organos`, tipo `circulacion`). Sustituye a «Cada órgano, su trabajo», que repetía las funciones de «Cada pieza en su sitio»; conserva el id, el progreso guardado y los cromos Aparato circulatorio y Aparato respiratorio. El cromo Sistema nervioso pasa a «Cada pieza en su sitio» (Difícil) y el Difícil da el nuevo cromo Aparato excretor. Modelo en `lib/modelo/circulacion.dart`, reglas sin widgets en `lib/reglas/circulacion.dart`, pantalla en `lib/ui/circulacion.dart` y dibujos provisionales en `lib/ui/dibujos_circulacion.dart`.
+- **Fácil (1º-2º) «El corazón de Natu»**: se toca el cuerpo para poner el fonendo y buscar dónde se oye el corazón; al encontrarlo, aparece latiendo en el pecho. Después, Natu duerme, corre y anda, y se elige su latido entre tres corazones con su tira (despacio, normal, muy deprisa). Cierran dos preguntas: por qué late más deprisa al correr y qué trabajo hace el corazón.
+- **Medio (3º-4º) «El circuito de la sangre»**: un glóbulo rojo oscuro sale del corazón. Se arrastra (o se toca) adónde va en cada cruce: pulmones, corazón, músculo y vuelta al corazón por las venas. En los pulmones recoge el oxígeno y suelta el dióxido de carbono (se pone rojo vivo); en el músculo, al revés. Las tuberías se pintan rojas o azules según lleven oxígeno. Al final, «Respira con Natu»: se predice hacia dónde va el diafragma al coger aire y al echarlo, deslizándolo o con una flecha, y se ve cómo se llenan y vacían los pulmones.
+- **Difícil (5º-6º) «Todos en equipo»**: la sangre para en los pulmones, el intestino delgado, el riñón y el músculo. En cada parada se arrastra lo que recoge o lo que deja (oxígeno, dióxido de carbono, nutrientes, desechos) y se dice a qué aparato pertenece el órgano (respiratorio, digestivo, excretor). En el riñón, la orina baja a la vejiga; en el músculo hay que recoger dos cosas. Cierran dos preguntas: qué pasa si fallan los riñones (diálisis) y qué sale con el sudor.
+- **Evaluación**: se evalúa cada elección y cada sustancia soltada. Al acertar, primero se ve lo que pasa (el viaje, el latido, el aire, la orina) y después llega el check; al fallar, Natu lo dice sin enseñar lo que pasaría y a la segunda añade la pista. En una parada con dos sustancias, la primera buena todavía no es un acierto. Lo que la sangre no lleva no se puede dejar.
 
 ### Zoom: de la célula al cuerpo
 - **Prioridad**: Extra.

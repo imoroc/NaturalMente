@@ -28,6 +28,7 @@ import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
+import 'package:naturalmente/ui/circulacion.dart';
 import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -54,6 +55,7 @@ void abrirActividad(BuildContext context, Actividad actividad) {
         'respiracion' => RespiracionPage(actividad: actividad),
         'cuidados' => CuidadosPage(actividad: actividad),
         'dia' => DiaNatuPage(actividad: actividad),
+        'circulacion' => CirculacionPage(actividad: actividad),
         _ => JuegoPage(actividad: actividad),
       },
     ),

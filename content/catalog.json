@@ -1076,7 +1076,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "Cada órgano, su trabajo",
+      "juego": "El viaje de la sangre",
       "titulo": "Aparato circulatorio",
       "frase": "El corazón empuja la sangre por tubitos llamados vasos para llevar el oxígeno y los nutrientes a todo el cuerpo.",
       "curiosidad": "Si pudieras estirar todos los vasos sanguíneos de un adulto, darían más de una vuelta al mundo."
@@ -1091,7 +1091,7 @@
       "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "Cada órgano, su trabajo",
+      "juego": "El viaje de la sangre",
       "titulo": "Aparato respiratorio",
       "frase": "Al respirar, el aire puede entrar por la nariz o la boca, baja por la tráquea y llega a los pulmones, donde el oxígeno pasa a la sangre.",
       "curiosidad": "Respiramos muchas veces por minuto sin darnos cuenta: ¡nuestro cuerpo lo hace solo!"
@@ -1106,10 +1106,31 @@
       "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
-      "juego": "Cada órgano, su trabajo",
+      "juego": "Cada pieza en su sitio",
       "titulo": "Sistema nervioso",
       "frase": "El cerebro, la médula y los nervios mandan y reciben mensajes para que el cuerpo se mueva y sienta.",
       "curiosidad": "Los mensajes de los nervios viajan tan rápido que notas un pinchazo casi al instante."
+    },
+    {
+      "id": "aparato-excretor",
+      "resumenCromo": [
+        {
+          "etiqueta": "Ejemplo",
+          "valor": "Riñones"
+        },
+        {
+          "etiqueta": "Función",
+          "valor": "Limpiar la sangre"
+        }
+      ],
+      "zona": "cuerpo",
+      "acabado": "epica",
+      "arteCromo": true,
+      "curso": "5º-6º",
+      "juego": "El viaje de la sangre",
+      "titulo": "Aparato excretor",
+      "frase": "Los riñones filtran la sangre y forman la orina, que se guarda en la vejiga hasta que vamos al baño. El sudor también expulsa algunos desechos.",
+      "curiosidad": "Por los riñones pasa toda la sangre del cuerpo muchas veces al día, pero solo sale más o menos un litro y medio de orina."
     },
     {
       "id": "menos-plasticos",
@@ -10559,338 +10580,494 @@
     {
       "id": "organos",
       "zona": "cuerpo",
-      "tipo": "lugar",
-      "titulo": "Cada órgano, su trabajo",
+      "tipo": "circulacion",
+      "titulo": "El viaje de la sangre",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada órgano al trabajo que hace o toca su tarjeta.",
-      "opciones": [
-        {
-          "id": "trabajo-sangre",
-          "nombre": "Mueve la sangre"
-        },
-        {
-          "id": "trabajo-aire",
-          "nombre": "Toma el aire"
-        },
-        {
-          "id": "trabajo-comida",
-          "nombre": "Aprovecha la comida"
-        }
-      ],
-      "retos": [
-        {
-          "id": "corazon",
-          "nombre": "Corazón",
-          "pregunta": "El corazón late sin parar. ¿Cuál es su trabajo?",
-          "respuesta": "trabajo-sangre",
-          "pista": "Late dentro del pecho y empuja un líquido rojo por todo el cuerpo.",
-          "curiosidad": "Tu corazón tiene más o menos el tamaño de tu puño.",
-          "frases": {
-            "trabajo-sangre": "¡Eso es! El corazón empuja la sangre por todo el cuerpo.",
-            "trabajo-aire": "Los pulmones son los que toman el aire. El corazón empuja la sangre.",
-            "trabajo-comida": "La comida pasa por el estómago y el intestino. El corazón empuja la sangre."
+      "intro": "Sigue a la sangre por el cuerpo de Natu: escucha el corazón, recorre el circuito y descubre cómo trabajan juntos los aparatos.",
+      "circulacion": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "El corazón de Natu",
+            "curso": "1º-2º",
+            "resumen": "Busca el corazón con el fonendo y descubre cómo late al dormir, andar o correr.",
+            "intro": "Natu tiene un fonendo para escuchar su cuerpo. Busca su corazón y escucha cómo late.",
+            "despedida": "¡Ya sabes dónde está el corazón y por qué cambia de ritmo! Pon la mano en el pecho después de saltar y lo notarás.",
+            "pasos": [
+              {
+                "id": "fonendo",
+                "tipo": "buscar",
+                "pregunta": "Pon el fonendo en el cuerpo de Natu: ¿dónde se oye el pum-pum del corazón?",
+                "respuesta": "pecho",
+                "frases": {
+                  "cabeza": "Aquí solo se oye a Natu pensar. El pum-pum no suena aquí.",
+                  "barriga": "Aquí suenan las tripas: gruuu. Prueba en otro sitio.",
+                  "piernas": "Por las piernas pasa sangre, pero el pum-pum no suena aquí."
+                },
+                "mal": "Aquí no se oye el pum-pum. Prueba en otro sitio.",
+                "pista": "Pon la mano en tu cuerpo y busca dónde notas los latidos.",
+                "bien": "¡Ahí está! El corazón está en el pecho, entre los dos pulmones. Es más o menos del tamaño de tu puño."
+              },
+              {
+                "id": "dormido",
+                "tipo": "ritmo",
+                "actividad": "dormir",
+                "pregunta": "Natu se ha quedado dormido. ¿Cómo late ahora su corazón?",
+                "respuesta": "lento",
+                "frases": {
+                  "rapido": "Mientras duerme, el cuerpo descansa. ¿Necesita mucha sangre?",
+                  "normal": "Casi. Dormido, el cuerpo gasta todavía menos que despierto."
+                },
+                "mal": "Mira cómo respira Natu: está muy tranquilo.",
+                "pista": "Durmiendo, ¿gasta mucha energía o poca?",
+                "bien": "¡Eso es! Dormido, el cuerpo descansa y el corazón late despacio."
+              },
+              {
+                "id": "corriendo",
+                "tipo": "ritmo",
+                "actividad": "correr",
+                "pregunta": "¡Natu sale a correr! ¿Cómo late su corazón?",
+                "respuesta": "rapido",
+                "frases": {
+                  "lento": "Corriendo, las piernas trabajan muchísimo. ¿Les basta con poca sangre?",
+                  "normal": "Corriendo gasta más que andando."
+                },
+                "mal": "Fíjate en lo que están haciendo las piernas de Natu.",
+                "pista": "Cuanto más trabaja el cuerpo, más sangre necesita.",
+                "bien": "¡Muy bien! Al correr, el corazón late muy deprisa: pum-pum-pum-pum."
+              },
+              {
+                "id": "andando",
+                "tipo": "ritmo",
+                "actividad": "andar",
+                "pregunta": "Ahora Natu va andando al cole. ¿Cómo late su corazón?",
+                "respuesta": "normal",
+                "frases": {
+                  "lento": "Andando gasta más que durmiendo.",
+                  "rapido": "Andando gasta menos que corriendo."
+                },
+                "mal": "Compara: ¿andar cansa más o menos que correr?",
+                "pista": "Andar está entre dormir y correr.",
+                "bien": "¡Eso es! Andando, late más que dormido y menos que corriendo."
+              },
+              {
+                "id": "por-que-deprisa",
+                "tipo": "pregunta",
+                "pregunta": "¿Por qué late más deprisa el corazón de Natu cuando corre?",
+                "opciones": [
+                  {
+                    "id": "cansado",
+                    "nombre": "Se le cansa el corazón y le cuesta más latir"
+                  },
+                  {
+                    "id": "musculos",
+                    "nombre": "Sus piernas trabajan más y necesitan más oxígeno"
+                  },
+                  {
+                    "id": "frio",
+                    "nombre": "Al correr entra aire frío y el corazón tiembla"
+                  }
+                ],
+                "respuesta": "musculos",
+                "mal": "Piensa en lo que hacen las piernas de Natu mientras corre.",
+                "pista": "La sangre lleva a las piernas lo que necesitan para moverse.",
+                "bien": "¡Eso es! Los músculos necesitan más oxígeno y alimento, y el corazón late más deprisa para llevárselos con la sangre."
+              },
+              {
+                "id": "trabajo-corazon",
+                "tipo": "pregunta",
+                "pregunta": "¿Qué trabajo hace el corazón?",
+                "opciones": [
+                  {
+                    "id": "guardar",
+                    "nombre": "Guarda la sangre dentro hasta que el cuerpo la necesita"
+                  },
+                  {
+                    "id": "aire",
+                    "nombre": "Fabrica el aire que llevamos dentro del pecho"
+                  },
+                  {
+                    "id": "bombear",
+                    "nombre": "Empuja la sangre por unos tubos que llegan a todo el cuerpo"
+                  }
+                ],
+                "respuesta": "bombear",
+                "mal": "Ese no es su trabajo. Acuérdate de lo que oíste con el fonendo.",
+                "pista": "Con cada latido, la sangre se pone en marcha.",
+                "bien": "¡Muy bien! El corazón es un músculo que bombea la sangre por los vasos sanguíneos, unos tubos que llegan a todo el cuerpo."
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "El circuito de la sangre",
+            "curso": "3º-4º",
+            "resumen": "Lleva un glóbulo rojo por el circuito, cambia su carga y respira con el diafragma.",
+            "intro": "Eres un glóbulo rojo. Elige el camino en cada cruce y cambia tu carga en los pulmones y en el músculo.",
+            "despedida": "Has dado la vuelta entera al circuito y has respirado con Natu. ¡La sangre lo repite sin parar, día y noche!",
+            "sustancias": [
+              {
+                "id": "o2",
+                "nombre": "Oxígeno"
+              },
+              {
+                "id": "co2",
+                "nombre": "Dióxido de carbono"
+              }
+            ],
+            "cargaInicial": [
+              "co2"
+            ],
+            "pasos": [
+              {
+                "id": "a-pulmones",
+                "tipo": "ruta",
+                "desde": "corazon",
+                "pregunta": "Este glóbulo rojo está oscuro: va cargado de dióxido de carbono y casi sin oxígeno. ¿Adónde lo manda el corazón?",
+                "opciones": [
+                  {
+                    "id": "musculo",
+                    "nombre": "Músculo"
+                  },
+                  {
+                    "id": "pulmones",
+                    "nombre": "Pulmones"
+                  }
+                ],
+                "respuesta": "pulmones",
+                "mal": "El músculo está esperando oxígeno, y este glóbulo rojo casi no lleva. Primero tiene que cargarlo.",
+                "pista": "Busca el sitio del cuerpo donde entra el aire.",
+                "bien": "¡Eso es! Del corazón, la sangre va a los pulmones para cambiar de carga."
+              },
+              {
+                "id": "carga-pulmones",
+                "tipo": "parada",
+                "lugar": "pulmones",
+                "accion": "recoger",
+                "pregunta": "Ya está en los pulmones, rodeado de aire. ¿Qué recoge? Arrástralo hasta el glóbulo rojo.",
+                "respuestas": [
+                  "o2"
+                ],
+                "suelta": [
+                  "co2"
+                ],
+                "frases": {
+                  "co2": "Ese gas ya lo lleva de sobra: es justo lo que viene a soltar aquí."
+                },
+                "mal": "Eso no es lo que recoge aquí.",
+                "pista": "Es lo que necesitan todas las partes del cuerpo para tener energía.",
+                "bien": "¡Muy bien! Recoge oxígeno y suelta el dióxido de carbono, que sale fuera al echar el aire. Mira: ahora es rojo vivo."
+              },
+              {
+                "id": "vuelta-corazon",
+                "tipo": "ruta",
+                "desde": "pulmones",
+                "pregunta": "Ya va cargado. ¿Por dónde sigue desde los pulmones?",
+                "opciones": [
+                  {
+                    "id": "musculo",
+                    "nombre": "Músculo"
+                  },
+                  {
+                    "id": "corazon",
+                    "nombre": "Corazón"
+                  }
+                ],
+                "respuesta": "corazon",
+                "mal": "Desde los pulmones no hay un tubo directo hasta el músculo. Fíjate en el dibujo.",
+                "pista": "Busca lo que empuja la sangre con cada latido.",
+                "bien": "Sí: vuelve al corazón, que le da un empujón para recorrer todo el cuerpo."
+              },
+              {
+                "id": "a-musculo",
+                "tipo": "ruta",
+                "desde": "corazon",
+                "pregunta": "El corazón lo empuja por una arteria. ¿Adónde lleva ahora su carga?",
+                "opciones": [
+                  {
+                    "id": "pulmones",
+                    "nombre": "Pulmones"
+                  },
+                  {
+                    "id": "musculo",
+                    "nombre": "Músculo"
+                  }
+                ],
+                "respuesta": "musculo",
+                "mal": "Ya ha estado allí y va bien cargado. ¿Quién está esperando lo que lleva?",
+                "pista": "Piensa en la parte del cuerpo que trabaja cuando Natu corre o salta.",
+                "bien": "¡Eso es! Por las arterias llega a los músculos de las piernas."
+              },
+              {
+                "id": "carga-musculo",
+                "tipo": "parada",
+                "lugar": "musculo",
+                "accion": "recoger",
+                "pregunta": "La pierna de Natu está trabajando. ¿Qué recoge aquí el glóbulo rojo?",
+                "respuestas": [
+                  "co2"
+                ],
+                "suelta": [
+                  "o2"
+                ],
+                "frases": {
+                  "o2": "Ese gas lo trae para dejárselo al músculo, que lo gasta al moverse."
+                },
+                "mal": "Eso no es lo que recoge aquí.",
+                "pista": "Es lo que sobra cuando el músculo gasta energía, y luego sale al respirar.",
+                "bien": "¡Muy bien! Deja el oxígeno y se lleva el dióxido de carbono. Mira: se ha vuelto oscuro."
+              },
+              {
+                "id": "por-las-venas",
+                "tipo": "ruta",
+                "desde": "musculo",
+                "pregunta": "Va oscuro otra vez. ¿Adónde vuelve por las venas?",
+                "opciones": [
+                  {
+                    "id": "pulmones",
+                    "nombre": "Pulmones"
+                  },
+                  {
+                    "id": "corazon",
+                    "nombre": "Corazón"
+                  }
+                ],
+                "respuesta": "corazon",
+                "mal": "Las venas no llevan la sangre directa a ningún sitio con aire. Sigue los tubos azules.",
+                "pista": "Todas las venas llegan al mismo sitio.",
+                "bien": "¡Vuelta completa! Las venas lo devuelven al corazón y el viaje empieza otra vez."
+              },
+              {
+                "id": "coger-aire",
+                "tipo": "diafragma",
+                "fase": "inspirar",
+                "pregunta": "Ahora, respira con Natu. Va a coger aire: ¿qué hace el diafragma, el músculo que está bajo los pulmones?",
+                "respuesta": "abajo",
+                "mal": "Si sube, aprieta los pulmones y el aire no cabe. Fíjate en cuánto sitio les queda.",
+                "pista": "Para llenarse, los pulmones necesitan más sitio.",
+                "bien": "¡Eso es! El diafragma baja, el pecho se agranda y el aire entra por la nariz, baja por la tráquea y llena los pulmones."
+              },
+              {
+                "id": "echar-aire",
+                "tipo": "diafragma",
+                "fase": "espirar",
+                "pregunta": "Y ahora va a echar el aire. ¿Qué hace el diafragma?",
+                "respuesta": "arriba",
+                "mal": "Así los pulmones tendrían todavía más sitio y el aire se quedaría dentro.",
+                "pista": "Para vaciar los pulmones hay que apretarlos.",
+                "bien": "¡Muy bien! El diafragma sube, aprieta los pulmones y el aire sale con el dióxido de carbono."
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Todos en equipo",
+            "curso": "5º-6º",
+            "resumen": "Sigue a la sangre por los pulmones, el intestino, el riñón y el músculo, y descubre qué aparato trabaja en cada parada.",
+            "intro": "Para la nutrición, los aparatos del cuerpo trabajan en equipo. Sigue a la sangre: en cada parada, arrastra lo que recoge o lo que deja.",
+            "despedida": "Respiratorio, digestivo, circulatorio y excretor: ¡un equipo que trabaja sin descanso para la nutrición!",
+            "sustancias": [
+              {
+                "id": "o2",
+                "nombre": "Oxígeno"
+              },
+              {
+                "id": "co2",
+                "nombre": "Dióxido de carbono"
+              },
+              {
+                "id": "nutrientes",
+                "nombre": "Nutrientes"
+              },
+              {
+                "id": "desechos",
+                "nombre": "Desechos"
+              }
+            ],
+            "aparatos": [
+              {
+                "id": "digestivo",
+                "nombre": "Digestivo"
+              },
+              {
+                "id": "respiratorio",
+                "nombre": "Respiratorio"
+              },
+              {
+                "id": "circulatorio",
+                "nombre": "Circulatorio"
+              },
+              {
+                "id": "excretor",
+                "nombre": "Excretor"
+              }
+            ],
+            "cargaInicial": [
+              "co2",
+              "desechos"
+            ],
+            "pasos": [
+              {
+                "id": "parada-pulmones",
+                "tipo": "parada",
+                "lugar": "pulmones",
+                "accion": "recoger",
+                "pregunta": "Primera parada: los pulmones. ¿Qué recoge aquí la sangre?",
+                "respuestas": [
+                  "o2"
+                ],
+                "suelta": [
+                  "co2"
+                ],
+                "frases": {
+                  "co2": "Ese gas lo trae del cuerpo para soltarlo aquí y echarlo fuera al respirar.",
+                  "desechos": "Esos restos ya los lleva, y no salen por aquí.",
+                  "nutrientes": "A los pulmones solo llega aire: la comida va por otro camino."
+                },
+                "mal": "Eso no es lo que recoge aquí.",
+                "pista": "Lo necesitan todas las células para sacar energía.",
+                "bien": "¡Eso es! Recoge oxígeno y deja el dióxido de carbono, que sale al echar el aire."
+              },
+              {
+                "id": "aparato-pulmones",
+                "tipo": "aparato",
+                "lugar": "pulmones",
+                "pregunta": "¿De qué aparato forman parte los pulmones?",
+                "respuesta": "respiratorio",
+                "mal": "Ese aparato hace otro trabajo. ¿Qué pasa en los pulmones cada vez que coges aire?",
+                "pista": "Piensa en la nariz, la tráquea y los bronquios.",
+                "bien": "Sí: del aparato respiratorio, que toma el oxígeno del aire y expulsa el dióxido de carbono."
+              },
+              {
+                "id": "parada-intestino",
+                "tipo": "parada",
+                "lugar": "intestino",
+                "accion": "recoger",
+                "pregunta": "Segunda parada: el intestino delgado, lleno de comida ya digerida. ¿Qué recoge aquí la sangre?",
+                "respuestas": [
+                  "nutrientes"
+                ],
+                "frases": {
+                  "o2": "Ya va cargada de ese gas desde los pulmones.",
+                  "desechos": "Ya lleva esos restos, y no es aquí donde se quedan.",
+                  "co2": "Ese gas se quedó en los pulmones; aquí la sangre busca otra cosa."
+                },
+                "mal": "Eso no es lo que recoge aquí.",
+                "pista": "Es lo que el cuerpo saca de los alimentos para crecer y tener energía.",
+                "bien": "¡Muy bien! Los nutrientes de la comida pasan a la sangre a través de la pared del intestino."
+              },
+              {
+                "id": "aparato-intestino",
+                "tipo": "aparato",
+                "lugar": "intestino",
+                "pregunta": "¿Y el intestino, de qué aparato es?",
+                "respuesta": "digestivo",
+                "mal": "No es ese. ¿Qué le pasa a la comida dentro del intestino?",
+                "pista": "Es el mismo aparato que la boca y el estómago.",
+                "bien": "Del aparato digestivo, que convierte la comida en nutrientes."
+              },
+              {
+                "id": "parada-rinon",
+                "tipo": "parada",
+                "lugar": "rinon",
+                "accion": "dejar",
+                "pregunta": "Tercera parada: los riñones, que filtran la sangre. ¿Qué deja aquí? Arrástralo hasta el riñón.",
+                "respuestas": [
+                  "desechos"
+                ],
+                "frases": {
+                  "o2": "Si la sangre lo dejara aquí, no se lo podría llevar a los músculos.",
+                  "nutrientes": "Si los riñones se quedaran con eso, el cuerpo perdería la comida que necesita."
+                },
+                "mal": "Eso no es lo que deja aquí.",
+                "pista": "Es lo que sobra y el cuerpo no puede aprovechar.",
+                "bien": "¡Eso es! El riñón filtra los desechos y los mezcla con agua: así se forma la orina, que baja hasta la vejiga."
+              },
+              {
+                "id": "aparato-rinon",
+                "tipo": "aparato",
+                "lugar": "rinon",
+                "pregunta": "¿De qué aparato son los riñones y la vejiga?",
+                "respuesta": "excretor",
+                "mal": "No es ese. Piensa en lo que hacen: limpian la sangre y sacan la orina del cuerpo.",
+                "pista": "Es el aparato que expulsa lo que sobra.",
+                "bien": "Del aparato excretor: los riñones filtran la sangre y la vejiga guarda la orina hasta que vamos al baño."
+              },
+              {
+                "id": "parada-musculo",
+                "tipo": "parada",
+                "lugar": "musculo",
+                "accion": "recoger",
+                "pregunta": "Última parada: los músculos de Natu, que no paran de moverse. ¿Qué recoge aquí la sangre? Son dos cosas.",
+                "respuestas": [
+                  "co2",
+                  "desechos"
+                ],
+                "suelta": [
+                  "o2",
+                  "nutrientes"
+                ],
+                "parcial": "¡Bien! Todavía falta otra cosa.",
+                "frases": {
+                  "o2": "Ese gas lo trae para dárselo al músculo.",
+                  "nutrientes": "Los trae para dárselos al músculo, que los gasta al moverse."
+                },
+                "mal": "Eso no es lo que recoge aquí.",
+                "pista": "Busca lo que sobra cuando el músculo gasta energía.",
+                "bien": "¡Perfecto! El músculo se queda con el oxígeno y los nutrientes, y la sangre se lleva el dióxido de carbono y los desechos. ¡Y el viaje vuelve a empezar!"
+              },
+              {
+                "id": "sin-rinones",
+                "tipo": "pregunta",
+                "pregunta": "Si los riñones dejaran de funcionar, ¿qué le pasaría a la sangre?",
+                "opciones": [
+                  {
+                    "id": "oxigeno",
+                    "nombre": "Ya no llevaría oxígeno a los músculos del cuerpo"
+                  },
+                  {
+                    "id": "acumula",
+                    "nombre": "Se iría llenando de desechos que no podría expulsar"
+                  },
+                  {
+                    "id": "nutrientes",
+                    "nombre": "Perdería todos los nutrientes por la orina"
+                  }
+                ],
+                "respuesta": "acumula",
+                "mal": "Piensa en el trabajo que hacían los riñones en la tercera parada.",
+                "pista": "Si nadie filtra la sangre, lo que sobra se queda dentro.",
+                "bien": "Sí: los desechos se acumularían. Por eso, cuando los riñones fallan, una máquina de diálisis limpia la sangre."
+              },
+              {
+                "id": "sudor",
+                "tipo": "pregunta",
+                "pregunta": "Cuando Natu corre mucho, suda. ¿Qué sale del cuerpo con el sudor?",
+                "opciones": [
+                  {
+                    "id": "sangre",
+                    "nombre": "Un poco de sangre que sobra después del ejercicio"
+                  },
+                  {
+                    "id": "sales",
+                    "nombre": "Agua con sales y algunos desechos, que además refresca"
+                  },
+                  {
+                    "id": "oxigeno",
+                    "nombre": "El oxígeno que no han gastado los músculos"
+                  }
+                ],
+                "respuesta": "sales",
+                "mal": "Fíjate en las gotas que salen por la piel. ¿A qué saben?",
+                "pista": "Las gotas de sudor saben saladas.",
+                "bien": "¡Eso es! Las glándulas del sudor de la piel también expulsan desechos y nos refrescan. ¡La piel también es del equipo!"
+              }
+            ]
           }
-        },
-        {
-          "id": "pulmones",
-          "nombre": "Pulmones",
-          "pregunta": "Los pulmones están en el pecho, a los lados del corazón. ¿Cuál es su trabajo?",
-          "respuesta": "trabajo-aire",
-          "pista": "Se llenan y se vacían cada vez que respiras.",
-          "curiosidad": "Los pulmones se hinchan como globos cada vez que tomas aire.",
-          "frases": {
-            "trabajo-aire": "¡Muy bien! Los pulmones toman el aire que respiras.",
-            "trabajo-sangre": "El corazón es quien empuja la sangre. Los pulmones toman el aire.",
-            "trabajo-comida": "Los pulmones no digieren: toman el aire que respiras."
-          }
-        },
-        {
-          "id": "estomago",
-          "nombre": "Estómago",
-          "pregunta": "El estómago está en la barriga, debajo de las costillas. ¿Cuál es su trabajo?",
-          "respuesta": "trabajo-comida",
-          "pista": "Trabaja con la comida: la mezcla y la deshace.",
-          "curiosidad": "El estómago es como una bolsa muy elástica que se estira al comer.",
-          "frases": {
-            "trabajo-comida": "¡Eso es! En el estómago la comida se mezcla y empieza a deshacerse.",
-            "trabajo-sangre": "El estómago no mueve la sangre: trabaja con la comida.",
-            "trabajo-aire": "El aire va a los pulmones. El estómago trabaja con la comida."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Cada órgano tiene su trabajo: mover la sangre, tomar el aire o trabajar con la comida.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "trabajo-sangre",
-              "nombre": "Mueve la sangre"
-            },
-            {
-              "id": "trabajo-aire",
-              "nombre": "Toma el aire"
-            },
-            {
-              "id": "trabajo-comida",
-              "nombre": "Aprovecha la comida"
-            }
-          ],
-          "retos": [
-            {
-              "id": "corazon",
-              "nombre": "Corazón",
-              "pregunta": "El corazón late sin parar. ¿Cuál es su trabajo?",
-              "respuesta": "trabajo-sangre",
-              "pista": "Late dentro del pecho y empuja un líquido rojo por todo el cuerpo.",
-              "curiosidad": "Tu corazón tiene más o menos el tamaño de tu puño.",
-              "frases": {
-                "trabajo-sangre": "¡Eso es! El corazón empuja la sangre por todo el cuerpo.",
-                "trabajo-aire": "Los pulmones son los que toman el aire. El corazón empuja la sangre.",
-                "trabajo-comida": "La comida pasa por el estómago y el intestino. El corazón empuja la sangre."
-              }
-            },
-            {
-              "id": "pulmones",
-              "nombre": "Pulmones",
-              "pregunta": "Los pulmones están en el pecho, a los lados del corazón. ¿Cuál es su trabajo?",
-              "respuesta": "trabajo-aire",
-              "pista": "Se llenan y se vacían cada vez que respiras.",
-              "curiosidad": "Los pulmones se hinchan como globos cada vez que tomas aire.",
-              "frases": {
-                "trabajo-aire": "¡Muy bien! Los pulmones toman el aire que respiras.",
-                "trabajo-sangre": "El corazón es quien empuja la sangre. Los pulmones toman el aire.",
-                "trabajo-comida": "Los pulmones no digieren: toman el aire que respiras."
-              }
-            },
-            {
-              "id": "estomago",
-              "nombre": "Estómago",
-              "pregunta": "El estómago está en la barriga, debajo de las costillas. ¿Cuál es su trabajo?",
-              "respuesta": "trabajo-comida",
-              "pista": "Trabaja con la comida: la mezcla y la deshace.",
-              "curiosidad": "El estómago es como una bolsa muy elástica que se estira al comer.",
-              "frases": {
-                "trabajo-comida": "¡Eso es! En el estómago la comida se mezcla y empieza a deshacerse.",
-                "trabajo-sangre": "El estómago no mueve la sangre: trabaja con la comida.",
-                "trabajo-aire": "El aire va a los pulmones. El estómago trabaja con la comida."
-              }
-            },
-            {
-              "id": "intestinos",
-              "nombre": "Intestinos",
-              "pregunta": "Los intestinos son un tubo muy largo y enrollado en la barriga. ¿Cuál es su trabajo?",
-              "respuesta": "trabajo-comida",
-              "pista": "En ese tubo se aprovecha lo bueno de lo que comes.",
-              "curiosidad": "Los intestinos van enrollados dentro de la barriga porque son muy largos.",
-              "frases": {
-                "trabajo-comida": "¡Muy bien! Los intestinos aprovechan lo bueno de la comida.",
-                "trabajo-sangre": "La sangre la empuja el corazón. Los intestinos aprovechan la comida.",
-                "trabajo-aire": "El aire va a los pulmones. Los intestinos aprovechan la comida."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Ahora también hay órganos que mandan órdenes y que aprovechan lo que comes.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "trabajo-sangre",
-              "nombre": "Mueve la sangre"
-            },
-            {
-              "id": "trabajo-aire",
-              "nombre": "Toma el aire"
-            },
-            {
-              "id": "trabajo-comida",
-              "nombre": "Aprovecha la comida"
-            },
-            {
-              "id": "trabajo-ordenes",
-              "nombre": "Manda las órdenes"
-            }
-          ],
-          "retos": [
-            {
-              "id": "corazon",
-              "nombre": "Corazón",
-              "pregunta": "Cuando corres, este órgano late más deprisa. ¿Qué trabajo hace?",
-              "respuesta": "trabajo-sangre",
-              "pista": "Tus músculos piden más oxígeno y alguien tiene que llevárselo con la sangre.",
-              "curiosidad": "El corazón no descansa ni cuando duermes.",
-              "frases": {
-                "trabajo-sangre": "¡Muy bien! Al correr, el corazón manda más sangre a los músculos.",
-                "trabajo-aire": "Al correr respiras más deprisa, pero quien empuja la sangre es el corazón.",
-                "trabajo-comida": "Correr no cambia la digestión de golpe. Lo que se acelera es el corazón, que empuja la sangre.",
-                "trabajo-ordenes": "Las órdenes las manda el cerebro; el corazón empuja la sangre."
-              }
-            },
-            {
-              "id": "cerebro",
-              "nombre": "Cerebro",
-              "pregunta": "Decides levantar la mano y la mano se mueve. ¿Qué trabajo hace el cerebro?",
-              "respuesta": "trabajo-ordenes",
-              "pista": "Está dentro de la cabeza y piensa, recuerda y decide.",
-              "curiosidad": "El cerebro manda mensajes al cuerpo a través de los nervios.",
-              "frases": {
-                "trabajo-ordenes": "¡Eso es! El cerebro manda las órdenes que mueven tu cuerpo.",
-                "trabajo-sangre": "La sangre la mueve el corazón. Las órdenes las manda el cerebro.",
-                "trabajo-aire": "Los pulmones toman el aire. Las órdenes las manda el cerebro.",
-                "trabajo-comida": "El estómago y el intestino trabajan con la comida. Las órdenes las manda el cerebro."
-              }
-            },
-            {
-              "id": "intestinos",
-              "nombre": "Intestinos",
-              "pregunta": "Los intestinos siguen al estómago y forman un tubo largo y enrollado. ¿Qué trabajo hacen?",
-              "respuesta": "trabajo-comida",
-              "pista": "Allí los nutrientes de lo que comes pasan a la sangre.",
-              "curiosidad": "El intestino delgado de un adulto mide varios metros.",
-              "frases": {
-                "trabajo-comida": "¡Muy bien! En los intestinos se aprovechan los nutrientes de la comida.",
-                "trabajo-sangre": "Los nutrientes pasan a la sangre, pero quien la empuja es el corazón.",
-                "trabajo-aire": "El aire no llega a los intestinos: va a los pulmones.",
-                "trabajo-ordenes": "Las órdenes las manda el cerebro; los intestinos aprovechan la comida."
-              }
-            },
-            {
-              "id": "pulmones",
-              "nombre": "Pulmones",
-              "pregunta": "Antes de zambullirte en la piscina, respiras hondo. ¿Qué trabajo hacen los pulmones?",
-              "respuesta": "trabajo-aire",
-              "pista": "Está en el pecho, a los dos lados del corazón.",
-              "curiosidad": "El oxígeno pasa de los pulmones a la sangre para llegar a todo el cuerpo.",
-              "frases": {
-                "trabajo-aire": "¡Eso es! Los pulmones se llenan de aire y pasan el oxígeno a la sangre.",
-                "trabajo-sangre": "El corazón mueve la sangre, pero el aire entra en los pulmones.",
-                "trabajo-comida": "El aire no va al estómago: va a los pulmones.",
-                "trabajo-ordenes": "El cerebro manda las órdenes, pero el aire entra en los pulmones."
-              }
-            },
-            {
-              "id": "estomago",
-              "nombre": "Estómago",
-              "pregunta": "El estómago aprieta y amasa lo que llega a él. ¿Qué trabajo hace?",
-              "respuesta": "trabajo-comida",
-              "pista": "Sus jugos y sus músculos convierten la comida en una papilla.",
-              "curiosidad": "El estómago se estira como un globo cuando comes mucho.",
-              "frases": {
-                "trabajo-comida": "¡Eso es! El estómago amasa la comida y la deshace con sus jugos.",
-                "trabajo-sangre": "La sangre la empuja el corazón. El estómago trabaja con la comida.",
-                "trabajo-aire": "El aire va a los pulmones. El estómago trabaja con la comida.",
-                "trabajo-ordenes": "Las órdenes las manda el cerebro. El estómago trabaja con la comida."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Los órganos trabajan en equipo: cada uno hace su parte para que todo funcione.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "trabajo-sangre",
-              "nombre": "Mueve la sangre"
-            },
-            {
-              "id": "trabajo-aire",
-              "nombre": "Toma el aire"
-            },
-            {
-              "id": "trabajo-comida",
-              "nombre": "Aprovecha la comida"
-            },
-            {
-              "id": "trabajo-ordenes",
-              "nombre": "Manda las órdenes"
-            }
-          ],
-          "retos": [
-            {
-              "id": "corazon",
-              "nombre": "Corazón",
-              "pregunta": "Si el corazón dejara de latir, ¿qué se pararía por todo el cuerpo?",
-              "respuesta": "trabajo-sangre",
-              "pista": "Piensa en lo que reparte oxígeno y nutrientes a todas partes.",
-              "curiosidad": "La sangre lleva oxígeno desde los pulmones y nutrientes desde los intestinos a todo el cuerpo.",
-              "frases": {
-                "trabajo-sangre": "¡Muy bien! Sin el corazón, la sangre dejaría de circular y no llegaría oxígeno a las células.",
-                "trabajo-aire": "El aire seguiría entrando en los pulmones, pero sin sangre no llegaría a las células.",
-                "trabajo-comida": "La comida podría digerirse, pero sin sangre los nutrientes no llegarían a las células.",
-                "trabajo-ordenes": "El cerebro necesita que la sangre le lleve oxígeno para dar órdenes."
-              }
-            },
-            {
-              "id": "estomago",
-              "nombre": "Estómago",
-              "pregunta": "Los jugos del estómago son muy ácidos. ¿Para qué trabaja este órgano?",
-              "respuesta": "trabajo-comida",
-              "pista": "Es una bolsa con músculos que amasa la comida con jugos.",
-              "curiosidad": "Los músculos del estómago amasan la comida hasta convertirla en una papilla.",
-              "frases": {
-                "trabajo-comida": "¡Eso es! El estómago amasa y deshace la comida con sus jugos.",
-                "trabajo-sangre": "La sangre la empuja el corazón. El estómago amasa la comida.",
-                "trabajo-aire": "El aire va a los pulmones; el estómago amasa la comida.",
-                "trabajo-ordenes": "Las órdenes las manda el cerebro; el estómago trabaja con la comida."
-              }
-            },
-            {
-              "id": "cerebro",
-              "nombre": "Cerebro",
-              "pregunta": "Ves un balón que viene hacia ti y te apartas. ¿Qué trabajo hace el cerebro?",
-              "respuesta": "trabajo-ordenes",
-              "pista": "Recibe los avisos de los ojos y de los oídos y manda mover los músculos.",
-              "curiosidad": "El cerebro gasta mucha energía: necesita oxígeno y azúcar de la sangre todo el tiempo.",
-              "frases": {
-                "trabajo-ordenes": "¡Muy bien! El cerebro recibe los avisos y decide qué hacer.",
-                "trabajo-sangre": "El corazón mueve la sangre, pero quien decide es el cerebro.",
-                "trabajo-aire": "Los pulmones toman aire; quien decide qué hacer es el cerebro.",
-                "trabajo-comida": "El estómago trabaja con la comida; quien decide es el cerebro."
-              }
-            },
-            {
-              "id": "pulmones",
-              "nombre": "Pulmones",
-              "pregunta": "Corres una carrera y respiras más rápido. ¿Qué trabajo hacen los pulmones?",
-              "respuesta": "trabajo-aire",
-              "pista": "Cuando te mueves necesitas más oxígeno y este órgano lo toma del aire.",
-              "curiosidad": "Al respirar sueltas dióxido de carbono, un gas que el cuerpo no necesita.",
-              "frases": {
-                "trabajo-aire": "¡Eso es! Los pulmones toman más oxígeno para que tus músculos trabajen.",
-                "trabajo-sangre": "El corazón late más deprisa, pero el aire lo toman los pulmones.",
-                "trabajo-comida": "Para el aire no hacen falta el estómago ni los intestinos: lo toman los pulmones.",
-                "trabajo-ordenes": "El cerebro manda respirar más rápido, pero el aire lo toman los pulmones."
-              }
-            },
-            {
-              "id": "intestinos",
-              "nombre": "Intestinos",
-              "pregunta": "Los intestinos tienen las paredes llenas de pliegues diminutos. ¿Qué trabajo hacen?",
-              "respuesta": "trabajo-comida",
-              "pista": "Es un tubo muy largo y enrollado dentro de la barriga.",
-              "curiosidad": "Las paredes del intestino delgado tienen pliegues para absorber mejor los nutrientes.",
-              "frases": {
-                "trabajo-comida": "¡Muy bien! Los intestinos absorben los nutrientes de la comida.",
-                "trabajo-sangre": "La sangre recoge los nutrientes, pero quien los absorbe es el intestino.",
-                "trabajo-aire": "El aire no llega a los intestinos.",
-                "trabajo-ordenes": "El cerebro manda órdenes, pero los nutrientes los absorbe el intestino."
-              }
-            }
-          ]
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "cuida-reserva",

@@ -224,7 +224,8 @@ class Progreso extends ChangeNotifier {
     if (fichaId == 'pulpo' && hecho('hogar/dificil/completo')) {
       return true;
     }
-    if (fichaId == 'intestinos' && hecho('piezas/dificil/completo')) {
+    if ((fichaId == 'intestinos' || fichaId == 'sistema-nervioso') &&
+        hecho('piezas/dificil/completo')) {
       return true;
     }
     if (fichaId == 'semilla' &&
@@ -332,7 +333,7 @@ class Progreso extends ChangeNotifier {
         'pulmones',
       ],
       ('piezas', 'medio') => const ['esqueleto'],
-      ('piezas', 'dificil') => const ['intestinos'],
+      ('piezas', 'dificil') => const ['intestinos', 'sistema-nervioso'],
       ('vida', 'facil') => const ['una-vida'],
       ('vida', 'medio') => const ['etapas-vida'],
       ('vida', 'dificil') => const ['celula'],
@@ -389,7 +390,7 @@ class Progreso extends ChangeNotifier {
       ('savia', 'dificil') => const ['savia-elaborada'],
       ('organos', 'facil') => const ['aparato-circulatorio'],
       ('organos', 'medio') => const ['aparato-respiratorio'],
-      ('organos', 'dificil') => const ['sistema-nervioso'],
+      ('organos', 'dificil') => const ['aparato-excretor'],
       ('cuida-reserva', 'facil') => const ['menos-plasticos'],
       ('cuida-reserva', 'medio') => const ['separar-residuos'],
       ('cuida-reserva', 'dificil') => const ['especies-amenazadas'],
@@ -552,11 +553,13 @@ class Progreso extends ChangeNotifier {
       'savia-elaborada' =>
         'Se consigue en «El viaje de la savia» en el nivel Difícil (5º-6º).',
       'aparato-circulatorio' =>
-        'Se consigue en «Cada órgano, su trabajo» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «El viaje de la sangre» desde el nivel Fácil (1º-2º).',
       'aparato-respiratorio' =>
-        'Se consigue en «Cada órgano, su trabajo» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «El viaje de la sangre» a partir del nivel Medio (3º-4º).',
+      'aparato-excretor' =>
+        'Se consigue en «El viaje de la sangre» en el nivel Difícil (5º-6º).',
       'sistema-nervioso' =>
-        'Se consigue en «Cada órgano, su trabajo» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Cada pieza en su sitio» en el nivel Difícil (5º-6º).',
       'menos-plasticos' =>
         'Se consigue en «Cuida la reserva» desde el nivel Fácil (1º-2º).',
       'separar-residuos' =>
@@ -740,6 +743,9 @@ class Progreso extends ChangeNotifier {
       for (final n in actividad.cuidados?.niveles ?? const []) n.id,
     ],
     'dia' => [for (final n in actividad.dia?.niveles ?? const []) n.id],
+    'circulacion' => [
+      for (final n in actividad.circulacion?.niveles ?? const []) n.id,
+    ],
     _ => const [],
   };
 
@@ -804,6 +810,7 @@ class Progreso extends ChangeNotifier {
       'respiracion',
       'cuidados',
       'dia',
+      'circulacion',
     }.contains(actividad.tipo)) {
       return _nivelesJuego(actividad)
           .where((n) => nivelJuegoHecho(actividad, n))
@@ -841,6 +848,7 @@ class Progreso extends ChangeNotifier {
       'respiracion',
       'cuidados',
       'dia',
+      'circulacion',
     }.contains(actividad.tipo)) {
       final niveles = _nivelesJuego(actividad);
       return niveles.isEmpty ? 1 : niveles.length;

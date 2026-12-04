@@ -4438,7 +4438,7 @@ class IlustracionFicha extends StatelessWidget {
         child: FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),
       );
     }
-    // Cromos de «Cada órgano, su trabajo»: el órgano que los representa.
+    // Cromos de los aparatos: el órgano que los representa.
     if (id == 'aparato-circulatorio') {
       return IconoOrgano(id: 'corazon', size: alto);
     }

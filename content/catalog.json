@@ -1052,6 +1052,27 @@
       "curiosidad": "Al fabricar su alimento, las plantas sueltan oxígeno, el gas que respiramos."
     },
     {
+      "id": "transpiracion",
+      "resumenCromo": [
+        {
+          "etiqueta": "Proceso",
+          "valor": "Transpiración"
+        },
+        {
+          "etiqueta": "Lugar",
+          "valor": "Estomas de las hojas"
+        }
+      ],
+      "zona": "invernadero",
+      "acabado": "comun",
+      "arteCromo": true,
+      "curso": "3º-4º",
+      "juego": "El viaje de la savia",
+      "titulo": "Las hojas transpiran",
+      "frase": "Las hojas sueltan vapor de agua por unos poros diminutos, los estomas. Al salir, tira del agua de la raíz, que sube por los tubos del tallo.",
+      "curiosidad": "Un árbol grande puede soltar cientos de litros de agua en un día de verano."
+    },
+    {
       "id": "savia-elaborada",
       "resumenCromo": [
         { "etiqueta": "Lugar", "valor": "Floema" },
@@ -10236,346 +10257,471 @@
     {
       "id": "savia",
       "zona": "invernadero",
-      "tipo": "lugar",
+      "tipo": "savia",
       "titulo": "El viaje de la savia",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada pista de la planta al trabajo que hace o toca su tarjeta.",
-      "opciones": [
-        {
-          "id": "proceso-savia-bruta",
-          "nombre": "Sube agua y sales"
-        },
-        {
-          "id": "proceso-fotosintesis",
-          "nombre": "Fabrica alimento"
-        },
-        {
-          "id": "proceso-savia-elaborada",
-          "nombre": "Reparte el alimento"
-        }
-      ],
-      "retos": [
-        {
-          "id": "absorcion-raiz",
-          "nombre": "La raíz",
-          "pregunta": "La raíz está bajo tierra. ¿Qué trabajo hace?",
-          "respuesta": "proceso-savia-bruta",
-          "pista": "Piensa en lo que entra por la raíz desde la tierra: agua y sales.",
-          "curiosidad": "Las raíces tienen pelitos muy finos que absorben el agua del suelo.",
-          "frases": {
-            "proceso-savia-bruta": "¡Eso es! La raíz toma agua y sales del suelo y las manda hacia arriba.",
-            "proceso-fotosintesis": "La fotosíntesis ocurre en las hojas verdes, no en la raíz.",
-            "proceso-savia-elaborada": "Las raíces absorben agua y sales minerales del suelo; las hojas fabrican azúcares mediante la fotosíntesis."
+      "intro": "Haz experimentos para descubrir cómo viaja el agua y el alimento por dentro de la planta.",
+      "savia": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "La planta tiene sed",
+            "curso": "1º-2º",
+            "resumen": "Riega una planta mustia, sigue al agua por dentro y prueba con un clavel y colorante.",
+            "intro": "Esta planta lleva días sin agua y se ha quedado mustia. ¡Vamos a ayudarla y a descubrir por dónde viaja el agua!",
+            "despedida": "Ya sabes que la planta bebe por la raíz y que el agua sube por el tallo hasta las hojas. ¡Ese líquido que viaja por dentro es la savia!",
+            "pasos": [
+              {
+                "id": "regar",
+                "tipo": "regar",
+                "respuesta": "tierra",
+                "pregunta": "Esta planta está mustia. Coge la regadera: ¿dónde la riegas para que beba?",
+                "frases": {
+                  "hojas": "El agua resbala por las hojas y cae al suelo. La planta sigue mustia: por ahí no bebe.",
+                  "tallo": "El agua moja el tallo por fuera y cae. La planta sigue mustia: por ahí no bebe."
+                },
+                "mal": "Por ahí la planta no bebe. Prueba en otro sitio.",
+                "pista": "Piensa en qué parte de la planta está escondida bajo tierra.",
+                "bien": "¡Eso es! La raíz bebe el agua de la tierra. Mira cómo sube y las hojas se levantan."
+              },
+              {
+                "id": "camino-agua",
+                "tipo": "camino",
+                "orden": [
+                  "raiz",
+                  "tallo",
+                  "hojas"
+                ],
+                "pregunta": "Sigue al agua por dentro de la planta: toca, en orden, por dónde va pasando.",
+                "frases": {
+                  "tallo": "El agua todavía no ha llegado al tallo: antes tiene que entrar en la planta.",
+                  "hojas": "Las hojas están arriba del todo: el agua tarda en llegar hasta allí."
+                },
+                "mal": "Por ahí no pasa todavía. ¿Por dónde entra el agua?",
+                "pista": "El agua viaja de abajo arriba.",
+                "parcial": "¡Bien! ¿Y adónde va después?",
+                "bien": "¡Muy bien! El agua entra por la raíz, sube por el tallo y llega hasta las hojas."
+              },
+              {
+                "id": "clavel",
+                "tipo": "prediccion",
+                "escena": "clavel",
+                "respuesta": "tenido",
+                "pregunta": "Elige un colorante. Metemos un clavel en un vaso con agua y ese colorante, y esperamos hasta mañana. ¿Cómo estará?",
+                "opciones": [
+                  {
+                    "id": "sin-cambios",
+                    "nombre": "Sin cambios"
+                  },
+                  {
+                    "id": "tenido",
+                    "nombre": "Pétalos teñidos"
+                  },
+                  {
+                    "id": "marchito",
+                    "nombre": "Marchito"
+                  }
+                ],
+                "frases": {
+                  "sin-cambios": "El clavel no tiene raíz, pero sigue bebiendo agua del vaso por el tallo. ¿Adónde irá esa agua?",
+                  "marchito": "Tiene agua para beber, así que no se marchita en un día."
+                },
+                "mal": "Piensa en adónde va el agua que bebe el clavel.",
+                "pista": "El colorante viaja con el agua.",
+                "bien": "¡Eso es! El agua con colorante sube por el tallo y tiñe los pétalos. Así se ve el camino del agua."
+              },
+              {
+                "id": "solo-hojas",
+                "tipo": "pregunta",
+                "respuesta": "seca",
+                "pregunta": "Si solo mojaras las hojas de una planta y nunca su tierra, ¿qué le pasaría?",
+                "opciones": [
+                  {
+                    "id": "seca",
+                    "nombre": "Se secaría"
+                  },
+                  {
+                    "id": "crece",
+                    "nombre": "Crecería más deprisa"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Estaría igual de bien"
+                  }
+                ],
+                "frases": {
+                  "crece": "El agua de las hojas resbala y cae: la planta no la puede beber por ahí.",
+                  "igual": "Sin agua en la tierra, la raíz no tiene nada que beber."
+                },
+                "mal": "Piensa en por dónde bebe la planta.",
+                "pista": "Acuérdate de la planta mustia del principio.",
+                "bien": "¡Muy bien! La raíz se quedaría sin agua y la planta se secaría."
+              },
+              {
+                "id": "para-que",
+                "tipo": "pregunta",
+                "respuesta": "alimento",
+                "pregunta": "¿Para qué necesita la planta que el agua llegue hasta las hojas?",
+                "opciones": [
+                  {
+                    "id": "alimento",
+                    "nombre": "Para fabricar su comida"
+                  },
+                  {
+                    "id": "pesar",
+                    "nombre": "Para que pesen más"
+                  },
+                  {
+                    "id": "lavar",
+                    "nombre": "Para lavarse el polvo"
+                  }
+                ],
+                "frases": {
+                  "pesar": "A la planta no le sirve tener hojas pesadas: el agua tiene un trabajo más importante.",
+                  "lavar": "El polvo se lo quita la lluvia por fuera; el agua de dentro tiene otro trabajo."
+                },
+                "mal": "Piensa en lo que hacen las hojas verdes con la luz.",
+                "pista": "Las plantas no comen como nosotros: se fabrican su propia comida.",
+                "bien": "¡Eso es! Con el agua, el aire y la luz del sol, las hojas fabrican la comida de la planta."
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Detectives del agua",
+            "curso": "3º-4º",
+            "resumen": "Corta un apio teñido, parte un clavel en dos colores y descubre por qué las hojas sudan.",
+            "intro": "Por dentro del tallo hay algo que no se ve a simple vista. Con tres experimentos vas a descubrir cómo sube el agua.",
+            "despedida": "El agua sube por unos tubos finísimos y las hojas la sueltan por sus poros: eso tira del agua hacia arriba, como al sorber con una pajita.",
+            "pasos": [
+              {
+                "id": "apio",
+                "tipo": "corte",
+                "respuesta": "tubos",
+                "pregunta": "Este apio ha pasado la noche en agua con colorante. Córtalo y mira el corte. ¿Por qué sale el color así?",
+                "opciones": [
+                  {
+                    "id": "tubos",
+                    "nombre": "Sube por unos tubos muy finos"
+                  },
+                  {
+                    "id": "gastado",
+                    "nombre": "El colorante se ha gastado por el camino"
+                  },
+                  {
+                    "id": "sucio",
+                    "nombre": "El apio tenía manchas de tierra"
+                  }
+                ],
+                "frases": {
+                  "gastado": "Si se hubiera gastado, no habría nada de color. Fíjate en dónde está.",
+                  "sucio": "La tierra no forma puntitos ordenados en fila. Fíjate en dónde está el color."
+                },
+                "mal": "Fíjate bien: el color no está por todo el tallo.",
+                "pista": "Cada puntito es la boca de algo que recorre el tallo de arriba abajo.",
+                "bien": "¡Eso es! Cada puntito es un tubo finísimo por el que sube el agua desde abajo. Los tallos están llenos de ellos."
+              },
+              {
+                "id": "clavel-partido",
+                "tipo": "prediccion",
+                "escena": "partido",
+                "respuesta": "separados",
+                "pregunta": "Partimos el tallo de un clavel en dos: una mitad va a un vaso de agua azul y la otra, a uno de agua roja. ¿Cómo será la flor mañana?",
+                "opciones": [
+                  {
+                    "id": "separados",
+                    "nombre": "Cada color en su lado"
+                  },
+                  {
+                    "id": "mezclado",
+                    "nombre": "Un color mezclado"
+                  },
+                  {
+                    "id": "uno",
+                    "nombre": "Un solo color"
+                  }
+                ],
+                "frases": {
+                  "mezclado": "El agua de cada vaso va por sus propios tubos. ¿Se juntan por el camino?",
+                  "uno": "Las dos mitades del tallo beben a la vez. ¿Por qué iba a ganar un color?"
+                },
+                "mal": "Piensa en por dónde sube el agua de cada vaso.",
+                "pista": "Cada mitad del tallo tiene sus propios tubos.",
+                "bien": "¡Muy bien! Cada tubo lleva el agua a su parte de la flor y no se mezclan por el camino."
+              },
+              {
+                "id": "bolsas",
+                "tipo": "bolsas",
+                "respuesta": "sol",
+                "pregunta": "Ponemos una bolsa transparente en cada planta y esperamos hasta la tarde. ¿En cuál se empañará más la bolsa?",
+                "frases": {
+                  "sombra": "A la sombra la planta suelta poca agua. ¿Dónde hace más calor?",
+                  "sin-hojas": "Sin hojas, casi no tiene por dónde soltar el agua."
+                },
+                "mal": "Piensa en cuál de las tres pierde más agua.",
+                "pista": "Tú también sudas más cuando hace calor.",
+                "bien": "¡Eso es! Las hojas sueltan vapor de agua, sobre todo con el calor del sol. Se llama transpiración."
+              },
+              {
+                "id": "por-donde-sale",
+                "tipo": "pregunta",
+                "respuesta": "poros",
+                "pregunta": "¿Por dónde sale el agua que empaña la bolsa?",
+                "opciones": [
+                  {
+                    "id": "poros",
+                    "nombre": "Por las hojas"
+                  },
+                  {
+                    "id": "raiz",
+                    "nombre": "Por la raíz"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Por las flores"
+                  }
+                ],
+                "frases": {
+                  "raiz": "La raíz está en la tierra, fuera de la bolsa. Y además, la raíz bebe, no suelta.",
+                  "flores": "Esas plantas no tenían flores, y la bolsa se empañó igual."
+                },
+                "mal": "Piensa en qué parte de la planta quedaba dentro de la bolsa.",
+                "pista": "La planta sin hojas casi no empañó su bolsa.",
+                "bien": "¡Muy bien! Las hojas tienen poros diminutos, los estomas. Por ellos sale el vapor de agua y entra el aire."
+              },
+              {
+                "id": "pajita",
+                "tipo": "pregunta",
+                "respuesta": "sube",
+                "pregunta": "Arriba, las hojas sueltan agua sin parar. ¿Qué le pasa entonces al agua que hay abajo, en la raíz?",
+                "opciones": [
+                  {
+                    "id": "sube",
+                    "nombre": "Sube como al sorber con pajita"
+                  },
+                  {
+                    "id": "quieta",
+                    "nombre": "Se queda quieta en la raíz"
+                  },
+                  {
+                    "id": "baja",
+                    "nombre": "Baja más hondo en la tierra"
+                  }
+                ],
+                "frases": {
+                  "quieta": "Si se quedara quieta, las hojas acabarían secas. Algo la mueve.",
+                  "baja": "Las hojas están arriba. ¿Hacia dónde tirarán del agua?"
+                },
+                "mal": "Piensa en qué pasa con el zumo cuando sorbes por una pajita.",
+                "pista": "Lo que sale arriba deja un hueco que hay que llenar.",
+                "bien": "¡Eso es! Lo que sale por las hojas tira del agua de abajo, que sube por los tubos del tallo."
+              },
+              {
+                "id": "calor",
+                "tipo": "pregunta",
+                "respuesta": "cerrar",
+                "pregunta": "Hace muchísimo calor y casi no queda agua en la tierra. ¿Qué hace la planta para no secarse?",
+                "opciones": [
+                  {
+                    "id": "cerrar",
+                    "nombre": "Cierra los poros de sus hojas"
+                  },
+                  {
+                    "id": "abrir",
+                    "nombre": "Abre más sus poros"
+                  },
+                  {
+                    "id": "raiz",
+                    "nombre": "Saca la raíz de la tierra"
+                  }
+                ],
+                "frases": {
+                  "abrir": "Si los abriera más, perdería aún más agua.",
+                  "raiz": "Fuera de la tierra la raíz no podría beber nada."
+                },
+                "mal": "Piensa en por dónde pierde agua la planta.",
+                "pista": "Si se escapa el agua por una puerta, se puede cerrar.",
+                "bien": "¡Muy bien! Cierra los estomas para guardar el agua, aunque así entra menos aire y fabrica menos alimento."
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Dos savias, dos caminos",
+            "curso": "5º-6º",
+            "resumen": "Lleva cada savia por sus vasos, predice qué pasa al anillar una rama y descubre qué respira la hoja de día y de noche.",
+            "intro": "La planta tiene dos redes de vasos: una lleva agua y sales, y otra, el alimento que fabrican las hojas. ¡Vamos a seguirlas!",
+            "despedida": "La savia bruta sube por los vasos leñosos, la elaborada se reparte por los liberianos y la planta respira siempre, de día y de noche.",
+            "pasos": [
+              {
+                "id": "agua-sube",
+                "tipo": "vasos",
+                "carga": "agua",
+                "desde": "raiz",
+                "hacia": "hojas",
+                "respuesta": "xilema",
+                "pregunta": "El agua y las sales minerales acaban de entrar por la raíz. Llévalas hasta las hojas: ¿por qué vasos viajan?",
+                "frases": {
+                  "floema": "Esos vasos llevan el alimento que fabrican las hojas, no el agua que entra por la raíz."
+                },
+                "mal": "Por esos vasos no viaja el agua.",
+                "pista": "El agua con sales forma la savia bruta.",
+                "bien": "¡Eso es! La savia bruta, agua con sales, sube por los vasos leñosos desde la raíz hasta las hojas."
+              },
+              {
+                "id": "azucar-fruto",
+                "tipo": "vasos",
+                "carga": "azucar",
+                "desde": "hojas",
+                "hacia": "fruto",
+                "respuesta": "floema",
+                "pregunta": "Con la luz, las hojas han fabricado azúcar. Llévalo hasta el fruto: ¿por qué vasos viaja?",
+                "frases": {
+                  "xilema": "Esos vasos solo suben agua desde la raíz. El azúcar sale de las hojas."
+                },
+                "mal": "Por esos vasos no viaja el azúcar.",
+                "pista": "El agua y el azúcar no comparten camino.",
+                "bien": "¡Muy bien! El azúcar disuelto forma la savia elaborada, que viaja por los vasos liberianos hasta el fruto."
+              },
+              {
+                "id": "azucar-raiz",
+                "tipo": "vasos",
+                "carga": "azucar",
+                "desde": "hojas",
+                "hacia": "raiz",
+                "respuesta": "floema",
+                "pregunta": "La raíz vive a oscuras y no puede fabricar alimento. ¿Por qué vasos le llega el azúcar desde las hojas?",
+                "frases": {
+                  "xilema": "Esos vasos van siempre hacia arriba, de la raíz a las hojas. Aquí hay que bajar."
+                },
+                "mal": "Por esos vasos no baja el alimento.",
+                "pista": "Uno de los dos caminos solo sube.",
+                "bien": "¡Eso es! La savia elaborada baja por los vasos liberianos y alimenta también a la raíz."
+              },
+              {
+                "id": "nombre-savia",
+                "tipo": "pregunta",
+                "respuesta": "elaborada",
+                "pregunta": "¿Cómo se llama la savia que lleva el azúcar desde las hojas a toda la planta?",
+                "opciones": [
+                  {
+                    "id": "elaborada",
+                    "nombre": "Savia elaborada"
+                  },
+                  {
+                    "id": "bruta",
+                    "nombre": "Savia bruta"
+                  },
+                  {
+                    "id": "clorofila",
+                    "nombre": "Clorofila"
+                  }
+                ],
+                "frases": {
+                  "bruta": "La savia bruta es el agua con sales que sube desde la raíz.",
+                  "clorofila": "La clorofila es el pigmento verde que capta la luz; no viaja por los vasos."
+                },
+                "mal": "Ese no es su nombre.",
+                "pista": "Se llama así porque las hojas la han preparado.",
+                "bien": "¡Muy bien! Es la savia elaborada: las hojas la preparan con el azúcar que fabrican."
+              },
+              {
+                "id": "anillado",
+                "tipo": "prediccion",
+                "escena": "anillado",
+                "respuesta": "abultada",
+                "pregunta": "Un jardinero quita un anillo de corteza alrededor de una rama, sin tocar la madera de dentro. ¿Cómo estará la rama dentro de unas semanas?",
+                "opciones": [
+                  {
+                    "id": "abultada",
+                    "nombre": "Hinchada por encima"
+                  },
+                  {
+                    "id": "seca",
+                    "nombre": "Con las hojas secas"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Sin cambios"
+                  }
+                ],
+                "frases": {
+                  "seca": "El agua sube por los vasos leñosos, que están dentro de la madera, y esos no se han tocado.",
+                  "igual": "Algo sí se ha cortado: la corteza. ¿Qué vasos van justo debajo?"
+                },
+                "mal": "Piensa en qué vasos van por la corteza.",
+                "pista": "El azúcar baja desde las hojas y se encuentra el corte.",
+                "bien": "¡Eso es! Los vasos liberianos van por la corteza: el azúcar que baja se atasca y la rama se hincha encima. Las hojas siguen verdes porque el agua sube por dentro."
+              },
+              {
+                "id": "gases-dia",
+                "tipo": "gases",
+                "momento": "dia",
+                "orden": [
+                  "co2-entra",
+                  "o2-sale"
+                ],
+                "pregunta": "Es de día y el sol ilumina la hoja. Toca los dos gases que pasan por sus estomas.",
+                "frases": {
+                  "o2-entra": "Con luz, la hoja fabrica tanto oxígeno que le sobra: no necesita que le entre más.",
+                  "co2-sale": "Con luz, la hoja usa el dióxido de carbono para fabricar azúcar: lo toma, no lo echa."
+                },
+                "mal": "Con luz, ese gas no va en ese sentido.",
+                "pista": "Con luz, la hoja fabrica azúcar a partir del aire y del agua.",
+                "parcial": "¡Bien! Falta otro gas.",
+                "bien": "¡Muy bien! Con luz, la hoja toma dióxido de carbono y suelta oxígeno: hace la fotosíntesis. También respira, pero fabrica más oxígeno del que gasta."
+              },
+              {
+                "id": "gases-noche",
+                "tipo": "gases",
+                "momento": "noche",
+                "orden": [
+                  "o2-entra",
+                  "co2-sale"
+                ],
+                "pregunta": "Ahora es de noche y no hay luz. ¿Qué dos gases pasan ahora por los estomas?",
+                "frases": {
+                  "co2-entra": "A oscuras no puede fabricar azúcar, así que el dióxido de carbono no le sirve.",
+                  "o2-sale": "A oscuras no fabrica oxígeno: no le sobra nada que soltar."
+                },
+                "mal": "A oscuras, ese gas no va en ese sentido.",
+                "pista": "Aunque no haya luz, la planta sigue viva y necesita energía, como tú.",
+                "parcial": "¡Bien! Falta otro gas.",
+                "bien": "¡Eso es! De noche solo respira: toma oxígeno y echa dióxido de carbono, como tú. Las plantas respiran siempre."
+              },
+              {
+                "id": "dormir-planta",
+                "tipo": "pregunta",
+                "respuesta": "poco",
+                "pregunta": "Hay quien dice que es peligroso dormir con una planta en la habitación. ¿Qué piensas?",
+                "opciones": [
+                  {
+                    "id": "poco",
+                    "nombre": "Gasta mucho menos oxígeno que tú"
+                  },
+                  {
+                    "id": "fabrica",
+                    "nombre": "De noche fabrica oxígeno"
+                  },
+                  {
+                    "id": "respira",
+                    "nombre": "Las plantas no respiran"
+                  }
+                ],
+                "frases": {
+                  "fabrica": "De noche no hay luz, así que no fabrica oxígeno.",
+                  "respira": "Sí respiran, de día y de noche: lo acabas de ver."
+                },
+                "mal": "Acuérdate de lo que hace la hoja de noche.",
+                "pista": "De noche respira, pero ¿cuánto?",
+                "bien": "¡Muy bien! No es peligroso: de noche respira, pero muy poco. Una persona dormida gasta mucho más oxígeno que una planta."
+              }
+            ]
           }
-        },
-        {
-          "id": "captura-luz-sol",
-          "nombre": "La hoja verde",
-          "pregunta": "La hoja verde capta la luz del sol. ¿Qué trabajo hace?",
-          "respuesta": "proceso-fotosintesis",
-          "pista": "La luz del sol sirve para fabricar el alimento de la planta.",
-          "curiosidad": "El color verde de las hojas viene de la clorofila.",
-          "frases": {
-            "proceso-fotosintesis": "¡Muy bien! Con la luz del sol, la hoja fabrica alimento.",
-            "proceso-savia-bruta": "La luz no sube desde el suelo. La hoja la usa para fabricar alimento.",
-            "proceso-savia-elaborada": "Antes de repartir el alimento hay que fabricarlo, y eso lo hace la hoja con la luz."
-          }
-        },
-        {
-          "id": "reparto-planta",
-          "nombre": "El alimento",
-          "pregunta": "Por dentro del tallo baja una savia espesa y dulce. ¿Qué trabajo hace?",
-          "respuesta": "proceso-savia-elaborada",
-          "pista": "Las gotas doradas del dibujo llevan el alimento a cada parte de la planta.",
-          "curiosidad": "Gracias a este reparto, hasta la raíz y los frutos reciben alimento.",
-          "frases": {
-            "proceso-savia-elaborada": "¡Eso es! La planta reparte el alimento para que crezca entera.",
-            "proceso-savia-bruta": "El agua sube de la raíz a las hojas, pero esto es otro viaje: el del alimento.",
-            "proceso-fotosintesis": "Fabricar el alimento ocurre en las hojas. Aquí el alimento ya se está repartiendo."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "La planta bebe agua, fabrica alimento y lo reparte.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "proceso-savia-bruta",
-              "nombre": "Sube agua y sales"
-            },
-            {
-              "id": "proceso-fotosintesis",
-              "nombre": "Fabrica alimento"
-            },
-            {
-              "id": "proceso-savia-elaborada",
-              "nombre": "Reparte el alimento"
-            }
-          ],
-          "retos": [
-            {
-              "id": "absorcion-raiz",
-              "nombre": "La raíz",
-              "pregunta": "La raíz está bajo tierra. ¿Qué trabajo hace?",
-              "respuesta": "proceso-savia-bruta",
-              "pista": "Piensa en lo que entra por la raíz desde la tierra: agua y sales.",
-              "curiosidad": "Las raíces tienen pelitos muy finos que absorben el agua del suelo.",
-              "frases": {
-                "proceso-savia-bruta": "¡Eso es! La raíz toma agua y sales del suelo y las manda hacia arriba.",
-                "proceso-fotosintesis": "La fotosíntesis ocurre en las hojas verdes, no en la raíz.",
-                "proceso-savia-elaborada": "Las raíces absorben agua y sales minerales del suelo; las hojas fabrican azúcares mediante la fotosíntesis."
-              }
-            },
-            {
-              "id": "captura-luz-sol",
-              "nombre": "La hoja verde",
-              "pregunta": "La hoja verde capta la luz del sol. ¿Qué trabajo hace?",
-              "respuesta": "proceso-fotosintesis",
-              "pista": "La luz del sol sirve para fabricar el alimento de la planta.",
-              "curiosidad": "El color verde de las hojas viene de la clorofila.",
-              "frases": {
-                "proceso-fotosintesis": "¡Muy bien! Con la luz del sol, la hoja fabrica alimento.",
-                "proceso-savia-bruta": "La luz no sube desde el suelo. La hoja la usa para fabricar alimento.",
-                "proceso-savia-elaborada": "Antes de repartir el alimento hay que fabricarlo, y eso lo hace la hoja con la luz."
-              }
-            },
-            {
-              "id": "reparto-planta",
-              "nombre": "El alimento",
-              "pregunta": "Por dentro del tallo baja una savia espesa y dulce. ¿Qué trabajo hace?",
-              "respuesta": "proceso-savia-elaborada",
-              "pista": "Las gotas doradas del dibujo llevan el alimento a cada parte de la planta.",
-              "curiosidad": "Gracias a este reparto, hasta la raíz y los frutos reciben alimento.",
-              "frases": {
-                "proceso-savia-elaborada": "¡Eso es! La planta reparte el alimento para que crezca entera.",
-                "proceso-savia-bruta": "El agua sube de la raíz a las hojas, pero esto es otro viaje: el del alimento.",
-                "proceso-fotosintesis": "Fabricar el alimento ocurre en las hojas. Aquí el alimento ya se está repartiendo."
-              }
-            },
-            {
-              "id": "ascenso-tallo",
-              "nombre": "El tallo",
-              "pregunta": "El tallo une la raíz con las hojas. ¿Qué trabajo hace?",
-              "respuesta": "proceso-savia-bruta",
-              "pista": "Piensa en lo que viaja hacia arriba: el agua y las sales de la tierra.",
-              "curiosidad": "Si pones una flor blanca en agua con colorante, sus pétalos se tiñen porque el tallo sube el agua.",
-              "frases": {
-                "proceso-savia-bruta": "¡Eso es! El tallo sube el agua y las sales hasta las hojas.",
-                "proceso-fotosintesis": "El alimento se fabrica en las hojas verdes. El tallo sube el agua.",
-                "proceso-savia-elaborada": "Aquí el agua viaja hacia arriba, desde la raíz: el tallo sube el agua y las sales."
-              }
-            },
-            {
-              "id": "clorofila-sol",
-              "nombre": "Hojas verdes",
-              "pregunta": "Las hojas verdes usan la luz del sol, el agua y el aire. ¿Qué trabajo hacen?",
-              "respuesta": "proceso-fotosintesis",
-              "pista": "Con la luz del sol, la planta prepara su propia comida.",
-              "curiosidad": "Las hojas son verdes por la clorofila, que atrapa la luz del sol.",
-              "frases": {
-                "proceso-fotosintesis": "¡Muy bien! Las hojas fabrican el alimento de la planta con la luz del sol.",
-                "proceso-savia-bruta": "El agua y las sales suben por la raíz y el tallo. Las hojas fabrican el alimento.",
-                "proceso-savia-elaborada": "El alimento se reparte después, pero antes las hojas tienen que fabricarlo."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Ahora hay que descubrir en qué parte de la planta ocurre cada cosa.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "parte-raiz",
-              "nombre": "La raíz"
-            },
-            {
-              "id": "parte-tallo",
-              "nombre": "El tallo"
-            },
-            {
-              "id": "parte-hoja",
-              "nombre": "Las hojas"
-            }
-          ],
-          "retos": [
-            {
-              "id": "absorcion-raiz",
-              "nombre": "Agua del suelo",
-              "pregunta": "La planta bebe el agua que hay en la tierra. ¿Con qué parte la bebe?",
-              "respuesta": "parte-raiz",
-              "pista": "Está bajo tierra y tiene pelitos muy finos.",
-              "curiosidad": "Las raíces también sujetan la planta para que el viento no se la lleve.",
-              "frases": {
-                "parte-raiz": "¡Eso es! La raíz bebe agua y sales del suelo.",
-                "parte-tallo": "El tallo lleva el agua hacia arriba, pero la bebe la raíz.",
-                "parte-hoja": "Las hojas pierden agua, no la beben del suelo: la bebe la raíz."
-              }
-            },
-            {
-              "id": "entrada-co2-hoja",
-              "nombre": "Aire que entra",
-              "pregunta": "La planta toma aire por unos poros diminutos. ¿En qué parte de la planta están?",
-              "respuesta": "parte-hoja",
-              "pista": "Son agujeritos tan pequeños que casi no se ven, y están en la parte verde y plana.",
-              "curiosidad": "Los poros de la hoja se llaman estomas y se abren y se cierran.",
-              "frases": {
-                "parte-hoja": "¡Muy bien! Los poros que toman el aire están en las hojas.",
-                "parte-raiz": "La raíz toma agua del suelo, no aire: los poros están en las hojas.",
-                "parte-tallo": "El tallo lleva el agua hacia arriba: los poros para el aire están sobre todo en las hojas."
-              }
-            },
-            {
-              "id": "subida-xilema",
-              "nombre": "Agua que sube",
-              "pregunta": "El agua con sales sube por unos tubos muy finos. ¿Por qué parte de la planta sube?",
-              "respuesta": "parte-tallo",
-              "pista": "Los tubos van desde el suelo hasta las hojas, por el centro de la planta.",
-              "curiosidad": "Los tubos del tallo son tan finos que el agua sube por ellos incluso en los árboles más altos.",
-              "frases": {
-                "parte-tallo": "¡Eso es! El agua sube por el tallo hasta las hojas.",
-                "parte-raiz": "La raíz absorbe el agua, pero luego esta sube por el tallo.",
-                "parte-hoja": "El agua llega a las hojas, pero sube por el tallo."
-              }
-            },
-            {
-              "id": "clorofila-sol",
-              "nombre": "Luz del sol",
-              "pregunta": "La planta capta la luz del sol con un pigmento verde. ¿En qué parte lo tiene?",
-              "respuesta": "parte-hoja",
-              "pista": "Es la parte más verde y más plana de la planta.",
-              "curiosidad": "Por la clorofila, casi todas las hojas son verdes.",
-              "frases": {
-                "parte-hoja": "¡Eso es! La clorofila está sobre todo en las hojas.",
-                "parte-raiz": "A la raíz no llega la luz del sol: está bajo tierra.",
-                "parte-tallo": "El tallo joven también es verde, pero la mayor parte de la clorofila está en las hojas."
-              }
-            },
-            {
-              "id": "reparto-floema",
-              "nombre": "Alimento que baja",
-              "pregunta": "Los azúcares viajan desde las hojas hacia abajo por unos tubitos. ¿Por qué parte de la planta pasan?",
-              "respuesta": "parte-tallo",
-              "pista": "Para llegar de las hojas a la raíz tienen que pasar por el medio de la planta.",
-              "curiosidad": "Esos tubitos llevan alimento a las raíces, a las flores y a los frutos.",
-              "frases": {
-                "parte-tallo": "¡Muy bien! El alimento baja por el tallo hasta la raíz.",
-                "parte-raiz": "El alimento llega a la raíz, pero baja por el tallo.",
-                "parte-hoja": "El alimento se fabrica en las hojas y sale de ellas por el tallo."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Ponemos nombre a lo que has aprendido: xilema, floema y estomas.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "tubo-xilema",
-              "nombre": "Xilema"
-            },
-            {
-              "id": "tubo-floema",
-              "nombre": "Floema"
-            },
-            {
-              "id": "poro-estomas",
-              "nombre": "Estomas"
-            }
-          ],
-          "retos": [
-            {
-              "id": "ascenso-tallo",
-              "nombre": "La savia bruta",
-              "pregunta": "La savia bruta sube desde la raíz hasta las hojas. ¿Por qué tubos viaja?",
-              "respuesta": "tubo-xilema",
-              "pista": "Estos tubos llevan agua con sales minerales y van de abajo hacia arriba.",
-              "curiosidad": "El xilema es la parte leñosa del tallo: en un tronco, es la madera.",
-              "frases": {
-                "tubo-xilema": "¡Muy bien! La savia bruta viaja por el xilema.",
-                "tubo-floema": "El floema lleva el alimento. La savia bruta, con agua y sales, sube por el xilema.",
-                "poro-estomas": "Los estomas son poros de la hoja, no tubos. La savia bruta sube por el xilema."
-              }
-            },
-            {
-              "id": "estomas-aire",
-              "nombre": "Los poros de la hoja",
-              "pregunta": "Los poros de la hoja dejan entrar el aire y salir el oxígeno. ¿Cómo se llaman?",
-              "respuesta": "poro-estomas",
-              "pista": "Se abren y se cierran como pequeñas bocas.",
-              "curiosidad": "Cuando hace mucho calor, los estomas se cierran para que la planta no pierda demasiada agua.",
-              "frases": {
-                "poro-estomas": "¡Muy bien! Se llaman estomas.",
-                "tubo-xilema": "El xilema es un tubo del tallo. Los poros de la hoja son los estomas.",
-                "tubo-floema": "El floema es un tubo del tallo. Los poros de la hoja son los estomas."
-              }
-            },
-            {
-              "id": "reparto-planta",
-              "nombre": "La savia elaborada",
-              "pregunta": "La savia elaborada reparte el alimento por toda la planta. ¿Por qué tubos viaja?",
-              "respuesta": "tubo-floema",
-              "pista": "Estos tubitos llevan los azúcares que fabrican las hojas.",
-              "curiosidad": "El floema puede llevar el alimento hacia arriba y hacia abajo, según lo que necesite cada parte.",
-              "frases": {
-                "tubo-floema": "¡Eso es! El alimento viaja por el floema.",
-                "tubo-xilema": "El xilema lleva agua con sales hacia arriba. El alimento viaja por el floema.",
-                "poro-estomas": "Los estomas son poros de las hojas, no tubos. El alimento viaja por el floema."
-              }
-            },
-            {
-              "id": "subida-xilema",
-              "nombre": "Los vasos leñosos",
-              "pregunta": "Los vasos leñosos del tallo suben el agua hasta las hojas. ¿Cómo se llaman estos vasos?",
-              "respuesta": "tubo-xilema",
-              "pista": "Son leñosos porque forman la madera del tallo.",
-              "curiosidad": "Los anillos de un tronco son capas de xilema que la planta ha ido formando cada año.",
-              "frases": {
-                "tubo-xilema": "¡Eso es! Los vasos leñosos son el xilema.",
-                "tubo-floema": "El floema no es leñoso: lleva el alimento. Los vasos leñosos son el xilema.",
-                "poro-estomas": "Los estomas son poros de las hojas. Los vasos leñosos son el xilema."
-              }
-            },
-            {
-              "id": "entrada-co2-hoja",
-              "nombre": "La entrada de aire",
-              "pregunta": "Por unos poros de la hoja entra el dióxido de carbono. ¿Cómo se llaman?",
-              "respuesta": "poro-estomas",
-              "pista": "Se encuentran sobre todo en la parte de abajo de la hoja.",
-              "curiosidad": "Una hoja puede tener miles de estomas.",
-              "frases": {
-                "poro-estomas": "¡Eso es! Por los estomas entra el dióxido de carbono.",
-                "tubo-xilema": "El xilema es un tubo del tallo. El aire entra por los estomas.",
-                "tubo-floema": "El floema es un tubo del tallo. El aire entra por los estomas."
-              }
-            },
-            {
-              "id": "reparto-floema",
-              "nombre": "Los tubitos de azúcar",
-              "pregunta": "Por estos tubitos viajan los azúcares desde las hojas hasta la raíz. ¿Cómo se llaman?",
-              "respuesta": "tubo-floema",
-              "pista": "No son leñosos y llevan el alimento que fabrica la planta.",
-              "curiosidad": "Algunos insectos, como los pulgones, se alimentan del azúcar que viaja por el floema.",
-              "frases": {
-                "tubo-floema": "¡Muy bien! Se llaman floema.",
-                "tubo-xilema": "El xilema sube agua con sales. Los tubitos de azúcar son el floema.",
-                "poro-estomas": "Los estomas son poros de la hoja. Los tubitos de azúcar son el floema."
-              }
-            }
-          ]
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "organos",

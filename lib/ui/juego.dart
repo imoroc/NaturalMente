@@ -11,7 +11,6 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
-import 'package:naturalmente/ui/dibujo_savia.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_emociones.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -787,7 +786,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
               'plato',
               'cuidados',
               'respiracion',
-              'savia',
             }.contains(actividad.id)) {
           await progreso.desbloquearFicha(reto.id);
         }
@@ -852,7 +850,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           'plato',
           'cuidados',
           'respiracion',
-          'savia',
         }.contains(actividad.id)) {
           await progreso.desbloquearFicha(reto.id);
         }

@@ -20,7 +20,7 @@
 
 **NaturalMente** es una aplicación educativa de Ciencias de la Naturaleza para niños y niñas de Educación Primaria (**6 a 12 años**), desarrollada en **Flutter** con una única base de código para **Android**, **iOS** y el **navegador** (https://naturalmente.pages.dev, pensada también para el proyector y la pizarra digital). Todos los minijuegos funcionan **sin conexión** y sin cuentas, sin anuncios y sin recoger datos personales de los niños. La sección opcional **Aula** se conecta a Supabase (alojado en la UE) para mostrar los juegos que crea el profesor y un ranking por curso. Los niños aparecen solo con un mote generado y su Natu, y varios pueden compartir un dispositivo con su propio perfil. El profesor crea esos juegos desde un panel web (https://naturalmente-profe.pages.dev). Ver [`docs/aula.md`](docs/aula.md).
 
-Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividades interactivas**, cada una con **3 niveles de dificultad adaptados por ciclo** (`Fácil · 1.º-2.º`, `Medio · 3.º-4.º` y `Difícil · 5.º-6.º`), que suman **90 combinaciones de actividad y nivel**, y coleccionan **98 cromos** con curiosidades científicas en su álbum personal. En la pestaña **Explorar** de cada mundo, cada juego despierta un habitante de un paisaje vivo.
+Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividades interactivas**, cada una con **3 niveles de dificultad adaptados por ciclo** (`Fácil · 1.º-2.º`, `Medio · 3.º-4.º` y `Difícil · 5.º-6.º`), que suman **90 combinaciones de actividad y nivel**, y coleccionan **99 cromos** con curiosidades científicas en su álbum personal. En la pestaña **Explorar** de cada mundo, cada juego despierta un habitante de un paisaje vivo.
 
 ### Principios de diseño pedagógico y técnico
 
@@ -55,7 +55,7 @@ Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividad
 | **El invernadero**<br>*(Plantas)* | **Polen y semillas viajeras** (`polinizacion`) | Lupa floral, túnel de viento y agua y vuelo de la abeja | Partes de la flor (*cáliz y corola, estambres, pistilo*) | Cómo viaja cada semilla (*viento, agua, animales*) | Con fruto, con piñas o con esporas + pregunta extra | 3 |
 | **El invernadero**<br>*(Plantas)* | **Los árboles y las estaciones** (`estaciones`) | Rueda de estaciones, lupa de hojas y climograma | Hoja caduca o perenne (6 árboles) | Forma y textura de la hoja (ancha, dura con cera, aguja) | A qué bosque pertenece cada árbol según el clima + pregunta extra | 3 |
 | **El invernadero**<br>*(Plantas)* | **Del huerto a la mesa** (`huerta`) | Corte de la huerta para ver qué parte de la planta comemos | Raíz, hoja o fruto (6 alimentos) | Raíz o tallo, hoja o flor, fruto o semilla | Reservas, cereales, fibras y aceites + pregunta extra | 3 |
-| **El invernadero**<br>*(Plantas)* | **El viaje de la savia** (`savia`) | Relacionar las partes de la planta con el transporte de agua y alimento | 5 retos: cómo la planta toma agua, la sube, fabrica alimento y lo reparte | Identificar qué parte realiza cada función | Distinguir xilema, floema y estomas | 3 |
+| **El invernadero**<br>*(Plantas)* | **El viaje de la savia** (`savia`) | Experimentos sobre cómo viajan el agua y el alimento por dentro de la planta | Regar la planta mustia, seguir al agua y predecir el clavel teñido | Cortar el apio, el clavel partido y la bolsa que se empaña | Llevar agua y azúcar por xilema y floema, el anillado y los gases de día y de noche | 3 |
 | **El invernadero**<br>*(Plantas)* | **Memoria de las plantas** (`memoria-plantas`) | Juego de memoria que empareja dibujos con funciones de la planta | 6 cartas sobre partes de la planta y sus funciones | 10 cartas sobre polinización, savia y hojas | 12 cartas sobre nutrición y reproducción vegetal | 3 |
 | **El invernadero**<br>*(Plantas)* | **La película de la planta** (`pelicula`) | Poner cada fotograma de la vida de la planta en su sitio | Tres fotogramas: semilla, brote y planta | Cinco fotogramas: germina, crece, florece y da fruto | Una rueda de seis fotogramas: quién lleva el polen y cómo viajan las semillas | 3 |
 | **El invernadero**<br>*(Plantas)* | **El laboratorio de la luz** (`oscuras`) | Montar un experimento, observar a la planta y explicar qué ha pasado | Montar un experimento justo con dos macetas, regarlas con una regadera de verdad, observar y explicar por qué la más alta no es la más sana | La caja laberinto: dibujar con el dedo por dónde sube el tallo hacia la luz | La elodea: mover la lámpara y ver cómo cambian sus burbujas, explicar por qué, aplicarlo a un lago y montar la fábrica de la hoja | 3 |
@@ -96,7 +96,7 @@ flowchart LR
   end
 
   subgraph Interfaz["4. Interfaz Gráfica (Flutter UI)"]
-    MAPA["lib/ui/mapa.dart\n(Mundos, Aula, reto y álbum de 98 cromos)"]
+    MAPA["lib/ui/mapa.dart\n(Mundos, Aula, reto y álbum de 99 cromos)"]
     ZONA["lib/ui/zona.dart y lib/ui/explorar/\n(Jugar y Explorar en cada mundo)"]
     JUEGO["lib/ui/juego.dart y módulos específicos\n(30 actividades · 90 combinaciones de actividad y nivel)"]
     DIB["lib/ui/dibujos.dart y módulos de ilustración\n(CustomPainters e ilustraciones)"]
@@ -120,7 +120,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A["Mapa principal (MapaPage)\nProgreso por nivel · Álbum (98 cromos) · Aula"] --> B["Pantalla de Mundo (ZonaPage)\nLa reserva · El invernadero · El cuerpo"]
+  A["Mapa principal (MapaPage)\nProgreso por nivel · Álbum (99 cromos) · Aula"] --> B["Pantalla de Mundo (ZonaPage)\nLa reserva · El invernadero · El cuerpo"]
   A --> C["Álbum de Cromos\nFiltro por mundo · Estado bloqueado/desbloqueado · Curiosidades"]
   B --> D["Selector de dificultad\nFácil (1.º-2.º) · Medio (3.º-4.º) · Difícil (5.º-6.º)"]
   D --> E["Actividad interactiva\nArrastrar / Tocar / Experimentar / Ordenar"]

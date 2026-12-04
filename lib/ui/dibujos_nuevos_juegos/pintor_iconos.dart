@@ -139,19 +139,6 @@ class _PintorNuevoJuego extends CustomPainter {
     c.drawCircle(centro, r, _fill(const Color(0xFFFACC15)));
   }
 
-  void _lunita(Canvas c, Offset centro, double r) {
-    final luna = Path()
-      ..addOval(Rect.fromCircle(center: centro, radius: r))
-      ..addOval(
-        Rect.fromCircle(center: centro + Offset(r * .55, -r * .35), radius: r),
-      )
-      ..fillType = PathFillType.evenOdd;
-    c.save();
-    c.clipPath(Path()..addOval(Rect.fromCircle(center: centro, radius: r)));
-    c.drawPath(luna, _fill(const Color(0xFF6366F1)));
-    c.restore();
-  }
-
   void _flecha(Canvas c, Offset desde, Offset hasta, Color color) {
     c.drawLine(desde, hasta, _stroke(color, 3.0));
     final d = (hasta - desde) / (hasta - desde).distance;

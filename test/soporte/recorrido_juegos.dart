@@ -85,6 +85,14 @@ Future<void> jugarNivel(
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
       for (final reto in nivel.retos) {
+        // «¿Huesos o caparazón?» Difícil: hay que medir a dos horas bien
+        // distintas antes de poder decidir.
+        if (actividad.id == 'grupos' && nivelId == 'dificil') {
+          await tocarClave(tester, 'hora-6');
+          await tocarClave(tester, 'medir-temperatura');
+          await tocarClave(tester, 'hora-14');
+          await tocarClave(tester, 'medir-temperatura');
+        }
         await tocarClave(tester, 'sitio-${reto.respuesta}');
         if (nivel.preguntaAdaptacion && reto.adaptacion != null) {
           expect(find.byType(FinJuego), findsNothing);

@@ -7,7 +7,8 @@
 //   (`lavar`) y decidir qué hacer al estornudar (`elegir`).
 // - Medio: una herida en la rodilla. Limpiarla (`elegir`), cerrarla con
 //   plaquetas (`taponar`), cazar los microbios que han entrado (`cazar`) y
-//   qué hacer con la costra (`elegir`).
+//   qué hacer con la costra (`elegir`). Y una emergencia (`emergencia`):
+//   proteger, avisar y socorrer en orden, marcar el 112 y qué decir.
 // - Difícil: una gripe en clase. Predecir cuántos enferman (`predecir`),
 //   elegir medidas (`medidas`), poner vacunas (`vacunas`) y qué hace una
 //   vacuna (`elegir`).
@@ -56,6 +57,7 @@ class OpcionDefensa {
     required this.correcta,
     required this.frase,
     this.quita = 0,
+    this.aviso = '',
   });
 
   final String id;
@@ -64,6 +66,10 @@ class OpcionDefensa {
 
   /// Lo que pasa al elegirla.
   final String frase;
+
+  /// En una emergencia: lo que dice Natu si se toca este paso antes de
+  /// tiempo.
+  final String aviso;
 
   /// Al lavarse, qué parte de los microbios llega a quitar (de 0 a 1).
   final double quita;
@@ -74,6 +80,7 @@ class OpcionDefensa {
     correcta: m['correcta'] as bool? ?? false,
     frase: m['frase'] as String? ?? '',
     quita: (m['quita'] as num? ?? 0).toDouble(),
+    aviso: m['aviso'] as String? ?? '',
   );
 }
 
@@ -173,6 +180,11 @@ class RetoDefensa {
     this.maxMedidas = 3,
     this.vacunas = 0,
     this.meta = 0,
+    this.pasos = const [],
+    this.numero = '',
+    this.numeroMal = '',
+    this.numeroPista = '',
+    this.pregunta = '',
   });
 
   final String id;
@@ -210,6 +222,19 @@ class RetoDefensa {
   /// En el contagio: cuántos enfermos como mucho.
   final int meta;
 
+  /// En una emergencia: lo que hay que hacer, en orden.
+  final List<OpcionDefensa> pasos;
+
+  /// El teléfono al que se llama.
+  final String numero;
+
+  /// Lo que dice Natu al marcar otro número, y la pista a la segunda.
+  final String numeroMal;
+  final String numeroPista;
+
+  /// Lo que se pregunta durante la llamada (las respuestas son [opciones]).
+  final String pregunta;
+
   static const tipos = {
     'buscar',
     'lavar',
@@ -219,6 +244,7 @@ class RetoDefensa {
     'predecir',
     'medidas',
     'vacunas',
+    'emergencia',
   };
 
   bool get esContagio =>
@@ -248,6 +274,14 @@ class RetoDefensa {
     maxMedidas: m['maxMedidas'] as int? ?? 3,
     vacunas: m['vacunas'] as int? ?? 0,
     meta: m['meta'] as int? ?? 0,
+    pasos: (m['pasos'] as List? ?? [])
+        .cast<Map<String, dynamic>>()
+        .map(OpcionDefensa.desdeMapa)
+        .toList(),
+    numero: m['numero'] as String? ?? '',
+    numeroMal: m['numeroMal'] as String? ?? '',
+    numeroPista: m['numeroPista'] as String? ?? '',
+    pregunta: m['pregunta'] as String? ?? '',
   );
 }
 
@@ -345,6 +379,27 @@ class CuidadosCuerpo {
                   r.opciones.any((o) => o.quita < 1) &&
                   r.frotes > 0,
               'herramientas de $donde',
+            );
+          case 'emergencia':
+            exigir(
+              r.pasos.length >= 2 &&
+                  r.pasos.every(
+                    (o) => o.frase.isNotEmpty && o.aviso.isNotEmpty,
+                  ),
+              'pasos de $donde',
+            );
+            exigir(
+              RegExp(r'^[0-9]{3,}$').hasMatch(r.numero) &&
+                  r.numeroMal.isNotEmpty &&
+                  r.numeroPista.isNotEmpty,
+              'teléfono de $donde',
+            );
+            exigir(
+              r.pregunta.isNotEmpty &&
+                  r.opciones.where((o) => o.correcta).length == 1 &&
+                  r.opciones.length >= 2 &&
+                  r.opciones.every((o) => o.frase.isNotEmpty),
+              'llamada de $donde',
             );
           case 'elegir' || 'predecir':
             exigir(

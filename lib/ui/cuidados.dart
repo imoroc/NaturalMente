@@ -244,6 +244,45 @@ class _CuidadosPageState extends State<CuidadosPage>
     _responder(p, r);
   }
 
+  void _paso(String id) {
+    final p = _partida!;
+    if (p.retoHecho || p.fase != 'pasos' || !iniciarPasoEvaluado()) return;
+    Resultado? r;
+    setState(() {
+      _aviso = null;
+      r = p.paso(id);
+    });
+    _responder(p, r);
+  }
+
+  /// Marcar una cifra o borrar no se evalúa.
+  void _marcar(String? cifra) {
+    final p = _partida!;
+    if (p.retoHecho || p.fase != 'telefono' || pasoBloqueado) return;
+    context.sonidoToque();
+    setState(() {
+      _aviso = null;
+      cifra == null ? p.borrar() : p.marcar(cifra);
+    });
+  }
+
+  void _llamar() {
+    final p = _partida!;
+    if (p.retoHecho || p.fase != 'telefono' || pasoBloqueado) return;
+    if (p.marcado.isEmpty) {
+      context.sonidoToque();
+      setState(() => _aviso = 'Primero marca el número en el teclado.');
+      return;
+    }
+    if (!iniciarPasoEvaluado()) return;
+    Resultado? r;
+    setState(() {
+      _aviso = null;
+      r = p.llamar();
+    });
+    _responder(p, r);
+  }
+
   void _alternarMedida(String id) {
     final p = _partida!;
     if (p.retoHecho || pasoBloqueado || _animando != null) return;
@@ -582,6 +621,7 @@ class _CuidadosPageState extends State<CuidadosPage>
             'taponar' => _taponar(p, math.min(ancho, 460)),
             'cazar' => _cazar(p, math.min(ancho, 520)),
             'elegir' || 'predecir' => _pregunta(p, ancho),
+            'emergencia' => _emergencia(p, math.min(ancho, 520)),
             _ => _contagio(p, ancho),
           },
         ),
@@ -1014,6 +1054,246 @@ class _CuidadosPageState extends State<CuidadosPage>
             ),
           ),
       ],
+    );
+  }
+
+  // Una emergencia: proteger, avisar y socorrer, y llamar al 112.
+
+  static const _iconosPaso = [
+    Icons.health_and_safety_rounded,
+    Icons.campaign_rounded,
+    Icons.volunteer_activism_rounded,
+  ];
+
+  Widget _emergencia(PartidaDefensas p, double ancho) {
+    final reto = p.reto;
+    final colores = context.coloresNaturales;
+    // Las tarjetas no salen en el orden en que se hacen.
+    final visibles = [...reto.pasos.skip(1), reto.pasos.first];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Texto(
+          'Toca en orden lo que hay que hacer',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+        ),
+        const SizedBox(height: 8),
+        for (final o in visibles)
+          () {
+            final numero = p.pasosHechos.indexOf(o.id) + 1;
+            final hecho = numero > 0;
+            final fallado =
+                !hecho && p.resultado?.acierto == false && p.fase == 'pasos';
+            return TarjetaJuego(
+              claveAccion: Key('pas-${o.id}'),
+              destacada: hecho,
+              borde: hecho ? EstilosJuego.acierto : const Color(0xFFD6CFC0),
+              onTap: hecho ? null : () => _paso(o.id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: hecho
+                          ? EstilosJuego.acierto
+                          : colores.superficie(const Color(0xFFF1F5F9)),
+                      child: hecho
+                          ? Texto(
+                              '$numero',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            )
+                          : Icon(
+                              _iconosPaso[reto.pasos.indexOf(o) %
+                                  _iconosPaso.length],
+                              size: 19,
+                              color: colores.contenido(
+                                fallado
+                                    ? const Color(0xFF64748B)
+                                    : const Color(0xFF334155),
+                              ),
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Texto(
+                        o.nombre,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          color: colores.contenido(const Color(0xFF1F2937)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }(),
+        if (p.fase != 'pasos') ...[
+          const SizedBox(height: 6),
+          Center(child: _telefono(p, math.min(ancho, 300))),
+        ],
+        if (p.fase == 'llamada') ...[
+          const SizedBox(height: 14),
+          Texto(
+            reto.pregunta,
+            key: const Key('llamada-pregunta'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+          ),
+          const SizedBox(height: 10),
+          for (final o in reto.opciones)
+            TarjetaJuego(
+              claveAccion: Key('opcion-${o.id}'),
+              destacada: p.elegida == o.id,
+              borde: p.elegida == o.id
+                  ? (p.resultado?.acierto == true
+                        ? EstilosJuego.acierto
+                        : const Color(0xFFF59E0B))
+                  : const Color(0xFFD6CFC0),
+              onTap: () => _elegir(o.id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Texto(
+                  o.nombre,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: colores.contenido(const Color(0xFF1F2937)),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// Un teléfono con su pantalla y su teclado.
+  Widget _telefono(PartidaDefensas p, double ancho) {
+    final llamando = p.fase == 'llamada';
+    Widget tecla(
+      String texto, {
+      IconData? icono,
+      Key? clave,
+      VoidCallback? alTocar,
+      Color? color,
+    }) => Padding(
+      padding: const EdgeInsets.all(4),
+      child: SizedBox(
+        width: 64,
+        height: 52,
+        child: FilledButton(
+          key: clave,
+          style: FilledButton.styleFrom(
+            padding: EdgeInsets.zero,
+            backgroundColor: color ?? const Color(0xFF334155),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          onPressed: llamando ? null : alTocar,
+          child: icono != null
+              ? Icon(icono, size: 26, semanticLabel: context.traducir(texto))
+              : Texto(
+                  texto,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+        ),
+      ),
+    );
+    Widget cifra(String c) =>
+        tecla(c, clave: Key('tecla-$c'), alTocar: () => _marcar(c));
+    return Container(
+      width: ancho,
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F172A),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: const Color(0xFF475569), width: 3),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            key: const Key('telefono-pantalla'),
+            height: 58,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: llamando
+                  ? const Color(0xFF14532D)
+                  : const Color(0xFF1E293B),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (llamando) ...[
+                  const Icon(Icons.phone_in_talk_rounded, color: Colors.white),
+                  const SizedBox(width: 8),
+                ],
+                Texto(
+                  p.marcado.isEmpty ? '· · ·' : p.marcado,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Durante la llamada ya no hace falta el teclado.
+          if (!llamando) ...[
+            const SizedBox(height: 10),
+            for (final fila in const [
+              ['1', '2', '3'],
+              ['4', '5', '6'],
+              ['7', '8', '9'],
+            ])
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [for (final c in fila) cifra(c)],
+              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                tecla(
+                  'Borrar',
+                  icono: Icons.backspace_rounded,
+                  clave: const Key('tecla-borrar'),
+                  alTocar: () => _marcar(null),
+                  color: const Color(0xFF64748B),
+                ),
+                cifra('0'),
+                tecla(
+                  'Llamar',
+                  icono: Icons.call_rounded,
+                  clave: const Key('tecla-llamar'),
+                  alTocar: _llamar,
+                  color: const Color(0xFF16A34A),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 

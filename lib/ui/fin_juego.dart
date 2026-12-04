@@ -9,9 +9,20 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/datos/catalogo.dart';
+import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/ui/cromos_zona.dart';
 
-enum AccionFinJuego { repetir, siguiente, nivel, volver, explorar, extra }
+enum AccionFinJuego {
+  repetir,
+  siguiente,
+  otroJuego,
+  nivel,
+  volver,
+  explorar,
+  extra,
+}
 
 typedef SiguienteNivel = ({String nombre, VoidCallback empezar});
 
@@ -28,6 +39,30 @@ SiguienteNivel? prepararSiguienteNivel<T>(
   return (nombre: nombre(siguiente), empezar: () => empezar(siguiente));
 }
 
+/// Otro juego de la misma zona que todavía no tiene todos sus niveles
+/// superados, para recomendarlo al acabar el último nivel. Se busca a partir
+/// del juego actual, en el orden del catálogo, para no recomendar siempre el
+/// primero.
+Actividad? otroJuegoDeLaZona(
+  Catalogo catalogo,
+  Progreso progreso,
+  String tituloActual,
+) {
+  final actual = catalogo.actividades
+      .where((a) => a.titulo == tituloActual)
+      .firstOrNull;
+  if (actual == null) return null;
+  final zona = catalogo.actividadesDe(actual.zona);
+  final desde = zona.indexOf(actual);
+  for (var i = 1; i < zona.length; i++) {
+    final otra = zona[(desde + i) % zona.length];
+    if (progreso.nivelesSuperadosDe(otra) < progreso.maxNivelesDe(otra)) {
+      return otra;
+    }
+  }
+  return null;
+}
+
 class DatosFinJuego {
   const DatosFinJuego({
     required this.actividad,
@@ -41,6 +76,7 @@ class DatosFinJuego {
     this.onExtra,
     this.textoExtra,
     this.textoVolver = 'Volver al mundo',
+    this.recomendarOtroJuego = true,
   });
 
   final String actividad;
@@ -54,6 +90,10 @@ class DatosFinJuego {
   final VoidCallback? onExtra;
   final String? textoExtra;
   final String textoVolver;
+
+  /// Si, al acabar el último nivel, se recomienda otro juego de la zona. El
+  /// aula no lo hace: sus juegos los prepara el profesor.
+  final bool recomendarOtroJuego;
 }
 
 /// Resultado compartido de los niveles y del reto diario.
@@ -63,6 +103,7 @@ class FinJuego extends StatefulWidget {
     required this.guardado,
     required this.onGuardarDeNuevo,
     this.cromosDelSobre,
+    this.otroJuego,
     super.key,
   });
 
@@ -70,6 +111,9 @@ class FinJuego extends StatefulWidget {
   final Future<bool> guardado;
   final Future<bool> Function() onGuardarDeNuevo;
   final List<CromoDelSobre> Function()? cromosDelSobre;
+
+  /// El juego de la zona que se recomienda si no hay nivel siguiente.
+  final Actividad? otroJuego;
 
   @override
   State<FinJuego> createState() => _FinJuegoState();
@@ -118,6 +162,9 @@ class _FinJuegoState extends State<FinJuego> {
     final color = Theme.of(context).colorScheme.primary;
     final esPartida = datos.onRepetir != null;
     final siguiente = datos.siguiente;
+    final otroJuego = siguiente == null && datos.recomendarOtroJuego
+        ? widget.otroJuego
+        : null;
     final nuevos = _nuevos;
     final habilitado = _guardado && !_guardando;
     return PopScope(
@@ -266,6 +313,19 @@ class _FinJuegoState extends State<FinJuego> {
                                       : null,
                                 ),
                                 const SizedBox(height: 9),
+                              ] else if (otroJuego != null) ...[
+                                AccionNatu(
+                                  key: const Key('fin-otro-juego'),
+                                  arte: 'siguiente',
+                                  titulo: 'Prueba otro juego',
+                                  detalle: otroJuego.titulo,
+                                  fondo: const Color(0xFFE5F5D8),
+                                  borde: const Color(0xFF24A85D),
+                                  onTap: habilitado
+                                      ? () => _elegir(AccionFinJuego.otroJuego)
+                                      : null,
+                                ),
+                                const SizedBox(height: 9),
                               ] else if (datos.onCambiarNivel != null) ...[
                                 AccionNatu(
                                   key: const Key('fin-nivel'),
@@ -300,7 +360,7 @@ class _FinJuegoState extends State<FinJuego> {
                                     ? () => _elegir(AccionFinJuego.volver)
                                     : null,
                               ),
-                              if (siguiente != null &&
+                              if ((siguiente != null || otroJuego != null) &&
                                   datos.onCambiarNivel != null)
                                 TextButton(
                                   key: const Key('fin-nivel'),

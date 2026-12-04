@@ -265,6 +265,7 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
         semillasGanadas: _semillasSesion,
       ),
       onRepetir: _empezarDeNuevo,
+      recomendarOtroJuego: false,
       textoVolver: widget.vistaPrevia ? 'Volver al editor' : 'Volver a Aula',
       onVolver: () => Navigator.of(context).pop(),
     );

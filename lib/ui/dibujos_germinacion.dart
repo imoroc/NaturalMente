@@ -418,11 +418,28 @@ class PintorBote extends CustomPainter {
     final luz = f['luz']!;
     final frio = !f['calor']!;
     final fondo = frio
-        ? const Color(0xFF1E3A5F)
+        ? (luz ? const Color(0xFFDCEEFB) : const Color(0xFF1E3A5F))
         : luz
         ? const Color(0xFFFFF7D6)
         : const Color(0xFF3F3A36);
     canvas.drawRect(Offset.zero & size, _relleno(fondo));
+    if (frio && luz) {
+      // La barandilla del balcón y la nieve en el suelo.
+      final barra = _trazo(const Color(0xFF64748B), 1.6 * s);
+      canvas.drawLine(Offset(0, 70 * s), Offset(100 * s, 70 * s), barra);
+      for (var x = 6.0; x < 100; x += 12) {
+        canvas.drawLine(Offset(x * s, 70 * s), Offset(x * s, 118 * s), barra);
+      }
+      canvas.drawRect(
+        Rect.fromLTWH(0, 116 * s, size.width, size.height - 116 * s),
+        _relleno(Colors.white),
+      );
+    } else if (!frio && !luz) {
+      // Las puertas del armario, abiertas para verlo.
+      final puerta = _relleno(const Color(0xFF6B4F3A));
+      canvas.drawRect(Rect.fromLTWH(0, 0, 10 * s, size.height), puerta);
+      canvas.drawRect(Rect.fromLTWH(90 * s, 0, 10 * s, size.height), puerta);
+    }
     if (luz) {
       canvas.drawCircle(
         Offset(84 * s, 14 * s),
@@ -432,7 +449,7 @@ class PintorBote extends CustomPainter {
     }
     if (frio) {
       final hielo = _trazo(const Color(0xFF93C5FD), 1.6 * s);
-      for (final c in [Offset(16 * s, 14 * s), Offset(84 * s, 22 * s)]) {
+      for (final c in [Offset(16 * s, 14 * s), Offset(62 * s, 24 * s)]) {
         for (var i = 0; i < 3; i++) {
           final a = i * math.pi / 3;
           final d = Offset(math.cos(a), math.sin(a)) * 5 * s;
@@ -545,8 +562,113 @@ const aspectoBote = 1.25;
 Color colorSemilla(String semilla) => switch (semilla) {
   'girasol' => const Color(0xFF334155),
   'rabano' => const Color(0xFF92400E),
+  'guisante' => const Color(0xFF65A30D),
+  'calabaza' => const Color(0xFFF1E2B3),
+  'lechuga' => const Color(0xFF57534E),
   _ => _pielHinchada,
 };
+
+/// Una semilla de [semilla] de [w] de ancho, centrada en [c].
+void pintarSemillaDe(
+  Canvas canvas,
+  Offset c,
+  double w,
+  String semilla,
+  Color color,
+  double trazo,
+) {
+  final h =
+      w *
+      switch (semilla) {
+        'girasol' => .5,
+        'rabano' || 'guisante' => .9,
+        'calabaza' => .55,
+        'lechuga' => .32,
+        _ => .65,
+      };
+  final forma = semilla == 'judia'
+      ? rinon(c, w, h)
+      : (Path()..addOval(Rect.fromCenter(center: c, width: w, height: h)));
+  canvas.drawPath(forma, _relleno(color));
+  canvas.drawPath(forma, _trazo(const Color(0xFF1C1917), trazo));
+  if (semilla == 'girasol') {
+    final raya = _trazo(Colors.white.withValues(alpha: .7), trazo * .75);
+    for (final dy in [-.15, .15]) {
+      canvas.drawLine(
+        c + Offset(-w * .35, h * dy),
+        c + Offset(w * .35, h * dy),
+        raya,
+      );
+    }
+  }
+  if (semilla == 'calabaza') {
+    // El reborde de la pipa.
+    canvas.drawOval(
+      Rect.fromCenter(center: c, width: w * .8, height: h * .65),
+      _trazo(const Color(0xFFC9B27E), trazo * .8),
+    );
+  }
+}
+
+/// La semilla de la ficha a su tamaño real, encima de una regla de 2 cm.
+class PintorFichaSemilla extends CustomPainter {
+  const PintorFichaSemilla({required this.semilla, required this.tamano});
+
+  final String semilla;
+  final double tamano;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cm = (size.width - 12) / 2;
+    final base = size.height - 18;
+    final regla = Rect.fromLTWH(6, base, cm * 2, 14);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(regla, const Radius.circular(2)),
+      _relleno(const Color(0xFFFDE68A)),
+    );
+    final raya = _trazo(const Color(0xFF78350F), 1);
+    for (var mm = 0; mm <= 20; mm++) {
+      final x = 6 + cm * mm / 10;
+      final largo = mm % 10 == 0 ? 8.0 : (mm % 5 == 0 ? 6.0 : 3.5);
+      canvas.drawLine(Offset(x, base), Offset(x, base + largo), raya);
+    }
+    for (final n in [0, 1, 2]) {
+      final texto = TextPainter(
+        text: TextSpan(
+          text: '$n',
+          style: const TextStyle(
+            fontSize: 8,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF78350F),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      texto.paint(
+        canvas,
+        Offset(
+          6 + cm * n - texto.width / 2 + (n == 0 ? 3 : (n == 2 ? -3 : 0)),
+          base + 7,
+        ),
+      );
+    }
+    // La semilla, apoyada en la regla desde el cero.
+    final w = tamano * cm;
+    final h = w * (semilla == 'judia' ? .65 : .6);
+    pintarSemillaDe(
+      canvas,
+      Offset(6 + w / 2, base - math.max(h, 4) / 2 - 2),
+      w,
+      semilla,
+      colorSemilla(semilla),
+      1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(PintorFichaSemilla old) =>
+      old.semilla != semilla || old.tamano != tamano;
+}
 
 /// Píxeles del lienzo (de 100 de ancho) por centímetro de tierra.
 const cmEnSiembra = 6.5;
@@ -567,6 +689,7 @@ class PintorSiembra extends CustomPainter {
     this.subido = 0,
     this.salio = false,
     this.seca = false,
+    this.helada = false,
     this.reserva,
     this.hojas = 0,
     this.regla = true,
@@ -578,6 +701,9 @@ class PintorSiembra extends CustomPainter {
   final double subido;
   final bool salio;
   final bool seca;
+
+  /// Si la tierra está helada (no era su temperatura).
+  final bool helada;
 
   /// La barra de comida; si es null, no se dibuja.
   final double? reserva;
@@ -618,6 +744,13 @@ class PintorSiembra extends CustomPainter {
         ),
         (.6 + azar.nextDouble()) * s,
         grumo,
+      );
+    }
+    if (helada) {
+      // Escarcha sobre la tierra.
+      canvas.drawRect(
+        Rect.fromLTWH(0, suelo - 1.2 * s, size.width, 2.4 * s),
+        _relleno(Colors.white.withValues(alpha: .85)),
       );
     }
     if (regla) _pintarRegla(canvas, s, alto);
@@ -687,8 +820,6 @@ class PintorSiembra extends CustomPainter {
 
   void _pintarSemilla(Canvas canvas, Offset c, double s) {
     final w = tamano * cmEnSiembra * s;
-    final h =
-        w * (semilla == 'girasol' ? .5 : (semilla == 'rabano' ? .85 : .65));
     // Gasta su comida: cuanto menos le queda, más arrugada.
     final gastada = (reserva == null ? 0.0 : 1 - reserva!).clamp(0.0, 1.0);
     final color = seca
@@ -699,28 +830,20 @@ class PintorSiembra extends CustomPainter {
             gastada * .6,
           )!;
     final escala = seca ? .85 : 1 - gastada * .25;
-    final forma = semilla == 'judia'
-        ? rinon(c, w * escala, h * escala)
-        : (Path()..addOval(
-            Rect.fromCenter(center: c, width: w * escala, height: h * escala),
-          ));
-    canvas.drawPath(forma, _relleno(color));
-    canvas.drawPath(forma, _trazo(const Color(0xFF1C1917), .8 * s));
-    if (semilla == 'girasol') {
-      final raya = _trazo(Colors.white.withValues(alpha: .7), .6 * s);
-      for (final dy in [-.15, .15]) {
-        canvas.drawLine(
-          c + Offset(-w * .35, h * dy),
-          c + Offset(w * .35, h * dy),
-          raya,
-        );
-      }
-    }
+    // Las semillas diminutas se agrandan un poco para que se vean.
+    pintarSemillaDe(
+      canvas,
+      c,
+      math.max(w * escala, 3 * s),
+      semilla,
+      color,
+      .8 * s,
+    );
     if (seca) {
       final grieta = _trazo(const Color(0xFF44403C), .8 * s);
       canvas.drawLine(
-        c + Offset(-w * .2, -h * .2),
-        c + Offset(w * .1, h * .1),
+        c + Offset(-w * .2, -w * .12),
+        c + Offset(w * .1, w * .06),
         grieta,
       );
     }
@@ -799,6 +922,7 @@ class PintorSiembra extends CustomPainter {
       old.seca != seca ||
       old.reserva != reserva ||
       old.hojas != hojas ||
+      old.helada != helada ||
       old.semilla != semilla;
 }
 

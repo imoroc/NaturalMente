@@ -1,12 +1,13 @@
 import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 
-/// Cómo fue la última siembra de Difícil.
+/// Cómo fue una siembra de Difícil.
 class SiembraSemilla {
   const SiembraSemilla({
     required this.profundidad,
     required this.subida,
-    required this.salio,
+    required this.motivo,
+    this.mes,
   });
 
   /// A qué profundidad estaba la semilla, en cm.
@@ -15,15 +16,25 @@ class SiembraSemilla {
   /// Cuánto llegó a subir el brote antes de quedarse sin comida (o de salir).
   final double subida;
 
+  /// `bien` (salió), `somera` (se secó arriba), `honda` (no llegó a la luz),
+  /// `frio` o `caliente` (la tierra no estaba a su temperatura).
+  final String motivo;
+
+  /// En qué mes se sembró (de 1 a 12), si se eligió.
+  final int? mes;
+
   /// Si el brote llegó a la luz.
-  final bool salio;
+  bool get salio => motivo == 'bien';
+
+  /// Si la semilla ni siquiera despertó.
+  bool get dormida => subida == 0;
 }
 
 /// Estado de una partida del «Laboratorio de germinación», sin widgets.
 ///
-/// Pelar, abrir, pasar los días, elegir el primer bote y mover la semilla no
-/// se evalúa. Se evalúa dónde se remoja la judía, qué parte se toca al
-/// buscar la plantita, cada pareja de botes, cada siembra y cada respuesta.
+/// Pelar, abrir, preparar el bote, elegir el mes y mover la semilla no se
+/// evalúa. Se evalúa dónde se remoja la judía, qué parte se toca al buscar la
+/// plantita, que cada experimento sea justo, cada siembra y cada respuesta.
 class PartidaSemilla {
   PartidaSemilla({required this.nivel});
 
@@ -45,12 +56,19 @@ class PartidaSemilla {
   double abierto = 0;
 
   // Medio
-  bool diasPasados = false;
-  final List<String> elegidos = [];
+  String contenido = 'mojado';
+  String sitio = 'ventana';
+
+  /// Lo descubierto en cada experimento: si la judía necesita cada cosa.
+  final Map<String, bool> conclusiones = {};
 
   // Difícil
   double profundidad = 0;
+  int? mes;
   SiembraSemilla? siembra;
+
+  /// Las pruebas de la judía de Difícil, en orden.
+  final List<SiembraSemilla> cuaderno = [];
 
   int get indice => _indice;
   int get total => nivel.retos.length;
@@ -140,62 +158,124 @@ class PartidaSemilla {
 
   // --- Medio ---
 
-  BoteSemilla bote(String id) => nivel.botes.firstWhere((b) => b.id == id);
+  /// El bote que se está preparando.
+  BoteSemilla get tuBote => BoteSemilla.preparado(contenido, sitio);
 
-  void pasarDias() {
-    if (!_es('esperar')) return;
-    diasPasados = true;
-    _seguirSinEvaluar();
+  /// En qué se diferencia el bote preparado del testigo.
+  Set<String> get cambios => BoteSemilla.testigo.diferencias(tuBote);
+
+  void elegirContenido(String c) {
+    if (!_es('experimento') || !contenidosBote.contains(c)) return;
+    contenido = c;
+    resultado = null;
   }
 
-  /// Toca un bote: el primero solo se elige; con el segundo se comprueba la
-  /// pareja.
-  Resultado? tocarBote(String id) {
-    if (!_es('pareja')) return null;
-    if (elegidos.contains(id)) {
-      elegidos.remove(id);
-      resultado = null;
-      return null;
-    }
-    elegidos.add(id);
-    if (elegidos.length < 2) {
-      resultado = null;
-      return null;
-    }
-    final diferencias = bote(elegidos[0]).diferencias(bote(elegidos[1]));
-    if (diferencias.length == 1 && diferencias.single == reto.factor) {
-      return _acierto(reto.bien);
-    }
-    elegidos.clear();
-    return _fallo(reto.mal);
+  void elegirSitio(String s) {
+    if (!_es('experimento') || !sitiosBote.contains(s)) return;
+    sitio = s;
+    resultado = null;
+  }
+
+  /// Si el experimento preparado es justo: solo cambia lo que se investiga.
+  bool get experimentoJusto =>
+      cambios.length == 1 && cambios.single == reto.factor;
+
+  /// Pasan los días con el bote preparado, después de predecir si [germinara].
+  /// Si el experimento no es justo, no se hace.
+  Resultado? probar({required bool germinara}) {
+    if (!_es('experimento')) return null;
+    final c = cambios;
+    if (c.isEmpty) return _fallo(reto.igual);
+    if (c.length > 1) return _fallo(reto.varias);
+    if (c.single != reto.factor) return _fallo(reto.mal);
+    final germino = tuBote.germina;
+    conclusiones[reto.factor] = !germino;
+    final prediccion = germinara == germino
+        ? nivel.prediccionBien
+        : nivel.prediccionMal;
+    return _acierto('${reto.bien} $prediccion');
   }
 
   // --- Difícil ---
 
   /// Pone la semilla a [cm] de profundidad, de medio en medio centímetro.
   void enterrar(double cm) {
-    if (!_es('sembrar')) return;
+    if (_hecho || !reto.siembra) return;
     profundidad = ((cm * 2).round() / 2).clamp(0.0, profundidadMaxima);
     siembra = null;
     resultado = null;
   }
 
-  /// Lo que pasaría al sembrar la semilla de [reto] a [d] cm: demasiado
-  /// arriba no germina; demasiado hondo, el brote sube hasta gastar la
-  /// comida y se queda bajo tierra.
-  static SiembraSemilla simular(RetoSemilla reto, double d) => SiembraSemilla(
-    profundidad: d,
-    subida: d < reto.minimo ? 0 : (d < reto.maximo ? d : reto.maximo),
-    salio: d >= reto.minimo && d <= reto.maximo,
-  );
+  /// Elige el mes de la siembra (de 1 a 12).
+  void elegirMes(int m) {
+    if (!_es('planificar') || m < 1 || m > 12) return;
+    mes = m;
+    siembra = null;
+    resultado = null;
+  }
+
+  /// La temperatura de la tierra en el mes [m].
+  int temperaturaEn(int m) => nivel.temperaturas[m - 1];
+
+  /// Lo que pasaría al sembrar la semilla de [reto] a [d] cm con la tierra a
+  /// [temperatura] °C (si es null, no importa): fuera de su temperatura no
+  /// germina; demasiado arriba se seca; demasiado hondo, el brote sube hasta
+  /// gastar la comida y se queda bajo tierra (o, si necesita luz, ni despierta).
+  static SiembraSemilla simular(
+    RetoSemilla reto,
+    double d, {
+    int? temperatura,
+    int? mes,
+  }) {
+    String motivo;
+    if (temperatura != null && temperatura < reto.temperaturaMinima) {
+      motivo = 'frio';
+    } else if (temperatura != null && temperatura > reto.temperaturaMaxima) {
+      motivo = 'caliente';
+    } else if (d < reto.minimo) {
+      motivo = 'somera';
+    } else if (d > reto.maximo) {
+      motivo = 'honda';
+    } else {
+      motivo = 'bien';
+    }
+    return SiembraSemilla(
+      profundidad: d,
+      subida: switch (motivo) {
+        'bien' => d,
+        'honda' when !reto.luz => reto.maximo,
+        _ => 0,
+      },
+      motivo: motivo,
+      mes: mes,
+    );
+  }
+
+  /// Lo que pasaría con lo elegido ahora, sin evaluarlo.
+  SiembraSemilla? get prevision {
+    if (!reto.siembra) return null;
+    if (reto.tipo == 'planificar') {
+      final m = mes;
+      if (m == null) return null;
+      return simular(reto, profundidad, temperatura: temperaturaEn(m), mes: m);
+    }
+    return simular(reto, profundidad);
+  }
 
   /// Pasan los días: el brote sube gastando la comida de la semilla.
   Resultado? sembrar() {
-    if (!_es('sembrar')) return null;
-    final d = profundidad;
-    final s = siembra = simular(reto, d);
-    if (s.salio) return _acierto(reto.bien);
-    return _fallo(d < reto.minimo ? reto.somera : reto.mal);
+    if (_hecho || !reto.siembra) return null;
+    final s = prevision;
+    if (s == null) return null;
+    siembra = s;
+    if (reto.tipo == 'sembrar') cuaderno.add(s);
+    return switch (s.motivo) {
+      'bien' => _acierto(reto.bien),
+      'frio' => _fallo(reto.frio),
+      'caliente' => _fallo(reto.caliente),
+      'somera' => _fallo(reto.somera),
+      _ => _fallo(reto.mal),
+    };
   }
 
   // --- Preguntas ---
@@ -215,8 +295,10 @@ class PartidaSemilla {
     _hecho = false;
     resultado = null;
     aviso = null;
-    elegidos.clear();
+    contenido = 'mojado';
+    sitio = 'ventana';
     profundidad = 0;
+    mes = null;
     siembra = null;
   }
 }

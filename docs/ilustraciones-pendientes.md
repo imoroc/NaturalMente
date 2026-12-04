@@ -167,8 +167,9 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_germinacion.dart`. Para cambia
 | `judia-pelada` | La misma judía sin piel, color crema, con la raya donde se separan las dos mitades. Mejor en capas: la piel por trozos para quitarla poco a poco. |
 | `judia-abierta` | Las dos mitades (cotiledones) vistas por dentro, separadas en un plato. La plantita (embrión) pegada al borde de una mitad, pequeña pero reconocible: raicita y dos hojitas. La piel quitada a un lado. |
 | `sitios-remojo` | Tres viñetas cuadradas: un vaso de agua, una ventana con sol y alféizar, y el interior de una nevera con baldas. Sin la judía, que se pinta encima. |
-| `botes` | Un bote de cristal en cinco versiones: algodón seco, algodón mojado, lleno de agua con la judía en el fondo, dentro de una nevera (frío) y dentro de un armario oscuro. Con y sin brote: verde con sol y pálido y largo a oscuras. |
-| `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, sin semilla ni regla. Además, por separado, una judía, una pipa de girasol y una semilla de rábano a la misma escala, y un brote con gancho. |
+| `botes` | Un bote de cristal con algodón mojado, con algodón seco o lleno de agua (la judía en el fondo), en tres sitios: junto a una ventana con sol, dentro de un armario oscuro y en un balcón helado con nieve. Con y sin brote: verde con sol y pálido y largo a oscuras. |
+| `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, sin semilla ni regla. Además, por separado y a la misma escala: judía, guisante, pipa de calabaza y semilla de lechuga, y un brote con gancho. |
+| `ficha-semilla` | Una tarjeta de ficha técnica con hueco para la semilla sobre una regla de 2 cm. |
 
 ## 12. Portadas de juegos recientes (4)
 

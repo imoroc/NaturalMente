@@ -8,7 +8,7 @@ import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
 import 'package:naturalmente/ui/armario_natu/sobre_natu_escena.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
-import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -217,8 +217,7 @@ class InsigniaRareza extends StatelessWidget {
   }
 }
 
-/// Dibujo de un objeto de Natu. Los disfraces todavía no tienen dibujo
-/// propio: se muestra un icono hasta que estén hechos.
+/// Dibujo de un objeto de Natu: un accesorio suelto o Natu con el disfraz.
 class DibujoObjetoNatu extends StatelessWidget {
   const DibujoObjetoNatu(this.objeto, {this.tamano = 52, super.key});
 
@@ -230,15 +229,7 @@ class DibujoObjetoNatu extends StatelessWidget {
     if (objeto.tipo == TipoObjetoNatu.accesorio) {
       return IconoAccesorioNatu(id: objeto.id, tamano: tamano);
     }
-    return SizedBox(
-      width: tamano,
-      height: tamano,
-      child: Icon(
-        Icons.checkroom_rounded,
-        size: tamano * .8,
-        color: colorRarezaNatu(objeto.rareza),
-      ),
-    );
+    return DibujoMascota(tamano: tamano, traje: trajeIdDeDisfraz(objeto.id));
   }
 }
 
@@ -638,7 +629,10 @@ class VistaColeccionNatu extends StatelessWidget {
   }
 
   Future<void> _alPulsar(ObjetoNatu objeto) async {
-    if (objeto.tipo != TipoObjetoNatu.accesorio) return;
+    if (objeto.tipo == TipoObjetoNatu.disfraz) {
+      await progreso.alternarTraje(trajeIdDeDisfraz(objeto.id));
+      return;
+    }
     if (!progreso.trajeDesbloqueado(objeto.id) && catalogo != null) {
       await progreso.sincronizarLogrosTrajes(catalogo!.actividades);
     }
@@ -681,6 +675,12 @@ class VistaColeccionNatu extends StatelessWidget {
             ),
           ],
         ),
+        // TEMPORAL-DISFRACES: botón de pruebas, quitar antes de subir.
+        TextButton(
+          key: const Key('temporal-desbloquear-disfraces'),
+          onPressed: progreso.desbloquearTodosLosDisfracesTemporal,
+          child: const Text('[PRUEBA] Desbloquear todos los disfraces'),
+        ),
         const SizedBox(height: 10),
         GridView.builder(
           shrinkWrap: true,
@@ -696,7 +696,9 @@ class VistaColeccionNatu extends StatelessWidget {
             final objeto = todos[i];
             final lo = _loTiene(objeto);
             final esAccesorio = objeto.tipo == TipoObjetoNatu.accesorio;
-            final equipado = esAccesorio && progreso.trajeEstaEquipado(objeto.id);
+            final equipado = progreso.trajeEstaEquipado(
+              esAccesorio ? objeto.id : trajeIdDeDisfraz(objeto.id),
+            );
             return _TarjetaObjeto(
               key: Key('coleccion-natu-${objeto.clave.replaceAll('/', '-')}'),
               objeto: objeto,
@@ -707,7 +709,7 @@ class VistaColeccionNatu extends StatelessWidget {
                               ? _EstadoObjeto.bloqueado
                               : _EstadoObjeto.proximamente))
                   : (equipado ? _EstadoObjeto.puesto : _EstadoObjeto.tengo),
-              alPulsar: lo && esAccesorio ? () => _alPulsar(objeto) : null,
+              alPulsar: lo ? () => _alPulsar(objeto) : null,
             );
           },
         ),

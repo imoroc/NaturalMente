@@ -434,6 +434,17 @@ class PintorAccesorioNatu extends CustomPainter {
       _pintarEstrellaDestello(canvas, Offset(w * 0.86, h * 0.20), w * 0.065);
     }
 
+    // Un disfraz entero sustituye a los accesorios: no se combinan.
+    for (final activo in activos) {
+      if (esTrajeDisfraz(activo)) {
+        PintorDisfrazNatu(
+          id: idDeDisfraz(activo),
+          gesto: gesto,
+        ).paint(canvas, size);
+        return;
+      }
+    }
+
     final tieneSombreroCabeza = activos.any(
       (id) =>
           id == 'explorador' ||

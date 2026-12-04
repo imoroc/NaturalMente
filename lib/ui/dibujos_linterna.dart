@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/linterna.dart';
+import 'package:naturalmente/ui/dibujos_brazo.dart';
 
 // Dibujos de «Explora el cuerpo»: las escenas y la forma de cada parte que
 // se busca. Todas las escenas se dibujan sobre
@@ -17,6 +18,7 @@ const dibujosLinterna = {
   'celula-animal',
   'celula-vegetal',
   'organizacion',
+  'brazo',
 };
 
 const _ancho = 300.0;
@@ -73,6 +75,8 @@ class EscenaLinternaPintor extends CustomPainter {
       case 'organizacion':
         _portaobjetos(canvas);
         _organizacion(canvas);
+      case 'brazo':
+        const PintorBrazo(codo: 0).paint(canvas, const Size(_ancho, _alto));
     }
     canvas.restore();
   }
@@ -712,8 +716,14 @@ class MiniaturaLinterna extends StatelessWidget {
 
 /// Forma de cada parte que se busca, con las mismas medidas que su dibujo
 /// (300 × 400 puntos). Se toca la parte de verdad, no un círculo aproximado.
-/// Devuelve `null` si esa parte no tiene forma propia.
-Path? formaObjetivoLinterna(String dibujo, String objetivo) {
+/// Devuelve `null` si esa parte no tiene forma propia. En el brazo, la forma
+/// depende de cuánto esté doblado el [codo].
+Path? formaObjetivoLinterna(
+  String dibujo,
+  String objetivo, {
+  double codo = 0,
+}) {
+  if (dibujo == 'brazo') return formaParteBrazo(objetivo, codo);
   Path circulo(double x, double y, double r) =>
       Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
   Path ovalo(double x, double y, double ancho, double alto) => Path()
@@ -930,6 +940,7 @@ Path? formaObjetivoLinterna(String dibujo, String objetivo) {
 /// dentro o encima de otras (la mano antes que el brazo, el núcleo antes que
 /// el citoplasma, el corazón antes que el pulmón).
 const prioridadObjetivosLinterna = [
+  'tendon',
   'manos',
   'pies',
   'cuello',

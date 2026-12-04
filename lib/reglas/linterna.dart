@@ -14,6 +14,9 @@ enum ToqueLinterna {
 
   /// Era otra cosa de la lista: cuenta como intento.
   otro,
+
+  /// El brazo no está todavía como hay que ponerlo: no se evalúa.
+  postura,
 }
 
 /// Estado de una partida de «Explora el cuerpo», sin widgets.
@@ -22,6 +25,10 @@ enum ToqueLinterna {
 /// si es lo que se busca ahora, se queda encendido; si es otra cosa de la
 /// lista, Natu dice qué es y, a la segunda, da una pista. Tocar donde no hay
 /// nada no cuenta.
+///
+/// En la escena del brazo, algunas partes se buscan con el brazo doblado o
+/// estirado: moverlo no se evalúa, pero hasta que no está así no se puede
+/// señalar. Si la escena tiene pregunta, llega al encontrarlo todo.
 class PartidaLinterna {
   PartidaLinterna({required this.nivel});
 
@@ -29,6 +36,8 @@ class PartidaLinterna {
 
   var _escena = 0;
   bool _avancePendiente = false;
+  bool _enPregunta = false;
+  double _codo = 0;
   final Set<String> _encontrados = {};
   final Map<String, int> _intentos = {};
   int _hechos = 0;
@@ -43,8 +52,10 @@ class PartidaLinterna {
 
   int get escenasHechas => _escena + (_avancePendiente ? 1 : 0);
 
-  int get totalObjetivos =>
-      nivel.escenas.fold(0, (total, e) => total + e.objetivos.length);
+  int get totalObjetivos => nivel.escenas.fold(
+    0,
+    (total, e) => total + e.objetivos.length + (e.pregunta == null ? 0 : 1),
+  );
 
   int get encontradosNivel => _hechos;
 
@@ -57,10 +68,32 @@ class PartidaLinterna {
 
   bool encontrado(String objetivoId) => _encontrados.contains(objetivoId);
 
+  /// Ya se ha encontrado todo y falta contestar la pregunta de la escena.
+  bool get enPregunta => _enPregunta;
+
+  /// Cuánto está doblado el codo, de 0 (estirado) a 1 (doblado).
+  double get codo => _codo;
+
+  /// `doblado`, `estirado` o vacío si el brazo está a medias.
+  String get postura => _codo >= .9
+      ? 'doblado'
+      : _codo <= .1
+      ? 'estirado'
+      : '';
+
+  /// Mueve el brazo. No se evalúa.
+  void moverCodo(double valor) => _codo = valor.clamp(0.0, 1.0);
+
+  /// Si el brazo está como pide la parte que se busca.
+  bool get posturaLista {
+    final pide = buscado?.postura ?? '';
+    return pide.isEmpty || pide == postura;
+  }
+
   /// El primero de la lista que falta por encontrar.
   ObjetivoLinterna? get buscado {
     final escena = escenaActual;
-    if (escena == null || _avancePendiente) return null;
+    if (escena == null || _avancePendiente || _enPregunta) return null;
     for (final objetivo in escena.objetivos) {
       if (!_encontrados.contains(objetivo.id)) return objetivo;
     }
@@ -102,6 +135,10 @@ class PartidaLinterna {
       tocado = null;
       return ToqueLinterna.repetido;
     }
+    if (!posturaLista) {
+      tocado = null;
+      return ToqueLinterna.postura;
+    }
     if (debajo.id != objetivo.id) {
       final intento = (_intentos[objetivo.id] ?? 0) + 1;
       _intentos[objetivo.id] = intento;
@@ -120,7 +157,18 @@ class PartidaLinterna {
     _encontrados.add(objetivo.id);
     _hechos++;
     final escena = escenaActual!;
-    final fin = escena.objetivos.every((o) => _encontrados.contains(o.id));
+    final todo = escena.objetivos.every((o) => _encontrados.contains(o.id));
+    if (todo && escena.pregunta != null) {
+      _enPregunta = true;
+      resultado = Resultado(
+        acierto: true,
+        frase: objetivo.como,
+        estado: 'pregunta',
+        gesto: 'feliz',
+      );
+      return ToqueLinterna.acierto;
+    }
+    final fin = todo;
     if (fin) _avancePendiente = true;
     resultado = Resultado(
       acierto: true,
@@ -135,11 +183,51 @@ class PartidaLinterna {
     return ToqueLinterna.acierto;
   }
 
+  /// Si contestar [opcionId] terminaría el nivel.
+  bool completaria(String opcionId) =>
+      _enPregunta &&
+      opcionId == escenaActual!.pregunta!.respuesta &&
+      _escena == nivel.escenas.length - 1;
+
+  /// Contesta la pregunta de la escena.
+  ToqueLinterna responder(String opcionId) {
+    final escena = escenaActual;
+    final pregunta = escena?.pregunta;
+    if (!_enPregunta || pregunta == null) return ToqueLinterna.nada;
+    final frase = pregunta.frases[opcionId];
+    if (frase == null) return ToqueLinterna.nada;
+    if (opcionId != pregunta.respuesta) {
+      tocado = opcionId;
+      resultado = Resultado(
+        acierto: false,
+        frase: frase,
+        estado: 'otro',
+        gesto: 'pensando',
+      );
+      return ToqueLinterna.otro;
+    }
+    tocado = null;
+    _enPregunta = false;
+    _avancePendiente = true;
+    _hechos++;
+    resultado = Resultado(
+      acierto: true,
+      frase: completa
+          ? '$frase ${escena!.bien} ${nivel.despedida}'
+          : '$frase ${escena!.bien}',
+      estado: 'luz',
+      gesto: 'feliz',
+    );
+    return ToqueLinterna.acierto;
+  }
+
   /// Pasa a la escena siguiente después de encender la luz.
   void siguiente() {
     if (!_avancePendiente || completa) return;
     _escena++;
     _avancePendiente = false;
+    _enPregunta = false;
+    _codo = 0;
     _encontrados.clear();
     tocado = null;
     resultado = null;

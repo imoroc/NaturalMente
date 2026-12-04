@@ -40,6 +40,8 @@ huerta dificil adaptacion-patata-tuberculo-yemas eco ojos,tallo
 huerta dificil adaptacion-remolacha-raiz-reserva eco azuca,plant,reser
 huerta dificil sitio-recurso-fibra-aceite eco aceit
 huerta dificil sitio-recurso-tuberculo-raiz eco reser
+linterna medio brazo-doblado eco dobla
+linterna medio brazo-estirado eco estir
 nacimiento dificil paso-huevo-mariposa eco huevo
 nacimiento dificil paso-huevos-rana eco huevo
 nacimiento dificil paso-oruga eco larva

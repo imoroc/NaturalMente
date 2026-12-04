@@ -33,7 +33,8 @@ void main() {
       'microscopio',
     ]);
     for (final n in linterna.niveles) {
-      expect(n.escenas, hasLength(3));
+      // Medio tiene además el brazo que se dobla.
+      expect(n.escenas, hasLength(n.id == 'medio' ? 4 : 3));
       for (final escena in n.escenas) {
         expect(dibujosLinterna, contains(escena.dibujo));
       }
@@ -52,10 +53,13 @@ void main() {
       'aparato',
       'organismo',
     ]);
-    // Cada escena tiene al menos cuatro partes.
+    // Cada escena tiene al menos cuatro pasos (las partes y, en el brazo, la
+    // pregunta del final).
     for (final n in linterna.niveles) {
       for (final escena in n.escenas) {
-        expect(escena.objetivos.length, greaterThanOrEqualTo(4));
+        final pasos =
+            escena.objetivos.length + (escena.pregunta == null ? 0 : 1);
+        expect(pasos, greaterThanOrEqualTo(4));
       }
     }
   });
@@ -135,8 +139,13 @@ void main() {
       expect(partida.escenaActual, same(escena));
       for (final objetivo in escena.objetivos) {
         expect(partida.iluminada, isFalse);
+        if (objetivo.postura.isNotEmpty) {
+          partida.moverCodo(objetivo.postura == 'doblado' ? 1 : 0);
+        }
         tocarZona(partida, objetivo);
       }
+      final pregunta = escena.pregunta;
+      if (pregunta != null) partida.responder(pregunta.respuesta);
       expect(partida.iluminada, isTrue);
       expect(partida.buscado, isNull);
       expect(partida.resultado!.frase, contains(escena.bien));
@@ -147,5 +156,67 @@ void main() {
     expect(partida.completa, isTrue);
     expect(partida.progreso, 1);
     expect(partida.resultado!.frase, endsWith(partida.nivel.despedida));
+  });
+
+  group('Medio: el brazo que se dobla', () {
+    PartidaLinterna enBrazo() {
+      final partida = PartidaLinterna(nivel: nivel('medio'));
+      while (!partida.escenaActual!.brazo) {
+        for (final objetivo in partida.escenaActual!.objetivos) {
+          tocarZona(partida, objetivo);
+        }
+        partida.siguiente();
+      }
+      return partida;
+    }
+
+    test('el bíceps se señala con el brazo doblado, y moverlo no cuenta', () {
+      final partida = enBrazo();
+      final [biceps, triceps, tendon] = partida.escenaActual!.objetivos;
+      expect(biceps.postura, 'doblado');
+      expect(triceps.postura, 'estirado');
+      expect(tendon.postura, isEmpty);
+      expect(partida.postura, 'estirado', reason: 'Empieza estirado');
+      expect(partida.posturaLista, isFalse);
+      final hechos = partida.encontradosNivel;
+      tocarZona(partida, biceps);
+      expect(partida.encontrado(biceps.id), isFalse);
+      expect(partida.resultado, isNull, reason: 'No se evalúa');
+      partida.moverCodo(.5);
+      expect(partida.postura, isEmpty);
+      partida.moverCodo(1);
+      expect(partida.encontradosNivel, hechos, reason: 'Mover no es acertar');
+      tocarZona(partida, triceps);
+      expect(partida.resultado!.acierto, isFalse);
+      expect(partida.resultado!.frase, triceps.aviso);
+      tocarZona(partida, biceps);
+      expect(partida.resultado!.acierto, isTrue);
+
+      // Para el tríceps hay que volver a estirarlo.
+      expect(partida.posturaLista, isFalse);
+      partida.moverCodo(0);
+      tocarZona(partida, triceps);
+      expect(partida.encontrado(triceps.id), isTrue);
+    });
+
+    test('al final, una pregunta: los músculos solo tiran', () {
+      final partida = enBrazo();
+      final escena = partida.escenaActual!;
+      for (final objetivo in escena.objetivos) {
+        partida.moverCodo(objetivo.postura == 'doblado' ? 1 : 0);
+        tocarZona(partida, objetivo);
+      }
+      expect(partida.enPregunta, isTrue);
+      expect(partida.iluminada, isFalse);
+      expect(partida.buscado, isNull);
+      final pregunta = escena.pregunta!;
+      expect(partida.responder('fuerza'), ToqueLinterna.otro);
+      expect(partida.resultado!.frase, pregunta.frases['fuerza']);
+      expect(partida.responder('tirar'), ToqueLinterna.acierto);
+      expect(partida.iluminada, isTrue);
+      expect(partida.resultado!.frase, contains(escena.bien));
+      partida.siguiente();
+      expect(partida.codo, 0, reason: 'La escena siguiente empieza de cero');
+    });
   });
 }

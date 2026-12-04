@@ -11,6 +11,7 @@ import 'package:naturalmente/reglas/linterna.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/dibujos_brazo.dart';
 import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
@@ -31,10 +32,20 @@ class LinternaPage extends StatefulWidget {
   State<LinternaPage> createState() => _LinternaPageState();
 }
 
-
 class _LinternaPageState extends State<LinternaPage>
-    with FeedbackAcierto<LinternaPage> {
+    with FeedbackAcierto<LinternaPage>, TickerProviderStateMixin {
   PartidaLinterna? _partida;
+
+  /// El músculo que se encogió en el último movimiento del brazo.
+  String _tenso = '';
+
+  /// Mueve el brazo al pulsar «Doblar» o «Estirar».
+  late final AnimationController _brazo = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  )..addListener(_alMoverBrazo);
+  double _codoDesde = 0;
+  double _codoHasta = 0;
   bool _guardando = false;
   bool _guardado = false;
   int _vuelta = 0;
@@ -62,6 +73,8 @@ class _LinternaPageState extends State<LinternaPage>
     setState(() {
       _vuelta += 1;
       _partida = PartidaLinterna(nivel: nivel);
+      _brazo.stop();
+      _tenso = '';
       _aviso = null;
       _visor = const Offset(.5, .5);
       _guardando = false;
@@ -112,10 +125,98 @@ class _LinternaPageState extends State<LinternaPage>
         pasoBloqueado;
   }
 
-  /// Mover el visor no se evalúa.
+  @override
+  void dispose() {
+    _brazo.dispose();
+    super.dispose();
+  }
+
+  /// Mover el visor no se evalúa. En el brazo, arrastrar lo dobla o lo
+  /// estira, y tampoco se evalúa.
   void _moverVisor(Offset local, Size size) {
     if (_quieta) return;
+    final partida = _partida!;
+    if (partida.escenaActual?.brazo ?? false) {
+      _brazo.stop();
+      final punto = Offset(
+        local.dx / size.width * 300,
+        local.dy / size.height * 400,
+      );
+      _ponerCodo(partida, codoHacia(punto));
+      return;
+    }
     setState(() => _visor = _normalizar(local, size));
+  }
+
+  void _ponerCodo(PartidaLinterna partida, double codo) {
+    final antes = partida.codo;
+    final postura = partida.postura;
+    setState(() {
+      if (codo > antes + .001) _tenso = 'biceps';
+      if (codo < antes - .001) _tenso = 'triceps';
+      partida.moverCodo(codo);
+      _aviso = null;
+    });
+    // Al llegar a la postura, un sonido suave: no es un acierto.
+    if (partida.postura != postura && partida.postura.isNotEmpty) {
+      context.sonidoSeleccion();
+    }
+  }
+
+  void _alMoverBrazo() {
+    final partida = _partida;
+    if (partida == null) return;
+    final t = Curves.easeInOut.transform(_brazo.value);
+    _ponerCodo(partida, _codoDesde + (_codoHasta - _codoDesde) * t);
+  }
+
+  /// Dobla (1) o estira (0) el brazo con un botón.
+  void _moverBrazo(double hasta) {
+    final partida = _partida;
+    if (partida == null || _quieta) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ponerCodo(partida, hasta);
+      return;
+    }
+    _codoDesde = partida.codo;
+    _codoHasta = hasta;
+    _brazo.forward(from: 0);
+  }
+
+  void _responder(String opcionId) {
+    final partida = _partida;
+    if (partida == null || !partida.enPregunta || _quieta) return;
+    if (!iniciarPasoEvaluado()) return;
+    final estabaCompleta = partida.completa;
+    late ToqueLinterna toque;
+    setState(() {
+      _aviso = null;
+      toque = partida.responder(opcionId);
+    });
+    switch (toque) {
+      case ToqueLinterna.acierto:
+        _registrarPasoPrecision(true);
+        if (partida.completa && !estabaCompleta) {
+          mostrarAcierto(finalDeNivel: true);
+          _guardarSiCompleta();
+        } else {
+          confirmarPaso(alContinuar: _pasarEscena);
+        }
+      case ToqueLinterna.otro:
+        _registrarPasoPrecision(false);
+        terminarIntentoConPista();
+        context.sonidoPista();
+      default:
+        terminarIntentoConPista();
+    }
+  }
+
+  void _pasarEscena() {
+    _partida?.siguiente();
+    _brazo.stop();
+    _tenso = '';
+    _aviso = null;
+    _visor = const Offset(.5, .5);
   }
 
   /// La parte del dibujo que hay debajo del punto, por su forma real. Las
@@ -133,8 +234,13 @@ class _LinternaPageState extends State<LinternaPage>
     final ordenados = [...escena.objetivos]
       ..sort((a, b) => prioridad(a).compareTo(prioridad(b)));
     final relativo = _normalizar(local, size);
+    final codo = _partida?.codo ?? 0;
     for (final objetivo in ordenados) {
-      final forma = formaObjetivoLinterna(escena.dibujo, objetivo.id);
+      final forma = formaObjetivoLinterna(
+        escena.dibujo,
+        objetivo.id,
+        codo: codo,
+      );
       final dentro = forma != null
           ? forma.contains(punto)
           : objetivo.zonas.any(
@@ -154,9 +260,20 @@ class _LinternaPageState extends State<LinternaPage>
     final partida = _partida;
     if (partida == null || _quieta) return;
     final escena = partida.escenaActual;
-    if (escena == null) return;
-    setState(() => _visor = _normalizar(local, size));
+    if (escena == null || partida.enPregunta) return;
+    if (!escena.brazo) setState(() => _visor = _normalizar(local, size));
     final debajo = _queHay(escena, local, size);
+    if (debajo != null &&
+        !partida.encontrado(debajo.id) &&
+        !partida.posturaLista) {
+      // Aún no se ha movido el brazo: se dice qué hacer, sin evaluar.
+      context.sonidoToque();
+      setState(() {
+        partida.tocado = null;
+        _aviso = _instruccionPostura(partida.buscado!.postura);
+      });
+      return;
+    }
     if (debajo == null || partida.encontrado(debajo.id)) {
       context.sonidoToque();
       setState(() {
@@ -181,13 +298,7 @@ class _LinternaPageState extends State<LinternaPage>
         _guardarSiCompleta();
       } else if (partida.iluminada) {
         // Escena terminada: se pasa sola a la siguiente.
-        confirmarPaso(
-          alContinuar: () {
-            partida.siguiente();
-            _aviso = null;
-            _visor = const Offset(.5, .5);
-          },
-        );
+        confirmarPaso(alContinuar: _pasarEscena);
       } else {
         confirmarPaso(alContinuar: () {}, conservarTablero: true);
       }
@@ -600,29 +711,36 @@ class _LinternaPageState extends State<LinternaPage>
             _mision(partida, buscado),
             const SizedBox(height: 10),
           ],
+          if (partida.enPregunta) ...[
+            _preguntaEscena(partida, escena.pregunta!),
+            const SizedBox(height: 10),
+          ],
           Center(child: _escena(partida, escena, math.min(ancho, 400))),
           const SizedBox(height: 10),
-          Center(
-            child: FilledButton.icon(
-              key: const Key('linterna-senalar'),
-              style: EstilosJuego.accion,
-              onPressed: _quieta
-                  ? null
-                  : () {
-                      final lado = math.min(ancho, 400.0);
-                      final size = Size(lado, lado * aspectoEscenaLinterna);
-                      _tocar(
-                        Offset(
-                          _visor.dx * size.width,
-                          _visor.dy * size.height,
-                        ),
-                        size,
-                      );
-                    },
-              icon: const Icon(Icons.my_location_rounded),
-              label: const Texto('Señalar aquí'),
+          if (escena.brazo)
+            _botonesBrazo(partida)
+          else
+            Center(
+              child: FilledButton.icon(
+                key: const Key('linterna-senalar'),
+                style: EstilosJuego.accion,
+                onPressed: _quieta
+                    ? null
+                    : () {
+                        final lado = math.min(ancho, 400.0);
+                        final size = Size(lado, lado * aspectoEscenaLinterna);
+                        _tocar(
+                          Offset(
+                            _visor.dx * size.width,
+                            _visor.dy * size.height,
+                          ),
+                          size,
+                        );
+                      },
+                icon: const Icon(Icons.my_location_rounded),
+                label: const Texto('Señalar aquí'),
+              ),
             ),
-          ),
         ],
         const SizedBox(height: 12),
         AnuncioPaso(
@@ -649,16 +767,97 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 
-  /// La tarjeta con lo que hay que señalar ahora.
+  String _instruccionPostura(String postura) => postura == 'doblado'
+      ? 'Primero dobla el brazo: arrastra la mano hacia el hombro.'
+      : 'Primero estira el brazo: arrastra la mano hacia abajo.';
+
+  /// Los botones para doblar y estirar el brazo sin arrastrar.
+  Widget _botonesBrazo(PartidaLinterna partida) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 10,
+      runSpacing: 8,
+      children: [
+        FilledButton.icon(
+          key: const Key('brazo-doblado'),
+          style: EstilosJuego.accion,
+          onPressed: _quieta || partida.postura == 'doblado'
+              ? null
+              : () => _moverBrazo(1),
+          icon: const Icon(Icons.fitness_center_rounded),
+          label: const Texto('Doblar el brazo'),
+        ),
+        FilledButton.icon(
+          key: const Key('brazo-estirado'),
+          style: EstilosJuego.accion,
+          onPressed: _quieta || partida.postura == 'estirado'
+              ? null
+              : () => _moverBrazo(0),
+          icon: const Icon(Icons.south_rounded),
+          label: const Texto('Estirar el brazo'),
+        ),
+      ],
+    );
+  }
+
+  /// La pregunta que cierra la escena del brazo.
+  Widget _preguntaEscena(PartidaLinterna partida, PreguntaExtra pregunta) {
+    final colores = context.coloresNaturales;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Texto(
+          pregunta.enunciado,
+          key: const Key('linterna-pregunta'),
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+        ),
+        const SizedBox(height: 10),
+        for (final opcion in pregunta.opciones) ...[
+          OutlinedButton(
+            key: Key('opcion-${opcion.id}'),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              side: BorderSide(
+                color: colores.borde(
+                  partida.tocado == opcion.id
+                      ? EstilosJuego.fallo
+                      : const Color(0xFFE2DEC9),
+                ),
+                width: partida.tocado == opcion.id ? 3 : 2,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(EstilosJuego.radio),
+              ),
+            ),
+            onPressed: () => _responder(opcion.id),
+            child: Texto(
+              opcion.nombre,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ],
+    );
+  }
+
+  /// La tarjeta con lo que hay que señalar ahora. Si la parte tiene
+  /// pregunta, se pregunta; y si pide mover el brazo, primero se dice cómo.
   Widget _mision(PartidaLinterna partida, ObjetivoLinterna buscado) {
     final colores = context.coloresNaturales;
-    final texto = context
-        .traducir('Busca: {0}')
-        .replaceFirst('{0}', context.traducir(buscado.nombre));
+    final mover = !partida.posturaLista;
+    final texto = mover
+        ? context.traducir(_instruccionPostura(buscado.postura))
+        : buscado.pregunta.isNotEmpty
+        ? context.traducir(buscado.pregunta)
+        : context
+              .traducir('Busca: {0}')
+              .replaceFirst('{0}', context.traducir(buscado.nombre));
     return AnimatedSwitcher(
       duration: duracionSeleccionPaso(context),
       child: Container(
-        key: ValueKey('mision-${buscado.id}'),
+        key: ValueKey('mision-${buscado.id}-$mover'),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: colores.superficie(const Color(0xFFFEF9C3)),
@@ -671,7 +870,7 @@ class _LinternaPageState extends State<LinternaPage>
         child: Row(
           children: [
             Icon(
-              Icons.my_location_rounded,
+              mover ? Icons.pan_tool_alt_rounded : Icons.my_location_rounded,
               color: colores.contenido(const Color(0xFFB45309)),
             ),
             const SizedBox(width: 10),
@@ -865,10 +1064,12 @@ class _LinternaPageState extends State<LinternaPage>
             children: [
               Positioned.fill(
                 child: CustomPaint(
-                  painter: EscenaLinternaPintor(escena.dibujo),
+                  painter: escena.brazo
+                      ? PintorBrazo(codo: partida.codo, tenso: _tenso)
+                      : EscenaLinternaPintor(escena.dibujo),
                 ),
               ),
-              _lupa(escena, size),
+              if (!escena.brazo) _lupa(escena, size),
               // Lo encontrado se rotula: el dibujo se va convirtiendo en un
               // esquema.
               for (final objetivo in escena.objetivos)
@@ -929,8 +1130,12 @@ class _LinternaPageState extends State<LinternaPage>
 
   /// El rótulo de una parte encontrada, sobre el punto que la representa.
   Widget _marca(EscenaLinterna escena, ObjetivoLinterna objetivo, Size size) {
-    final zona = objetivo.zonas.first;
-    final centro = Offset(zona.x * size.width, zona.y * size.height);
+    final rotulo = escena.brazo
+        ? rotuloParteBrazo(objetivo.id, _partida?.codo ?? 0)
+        : null;
+    final centro = rotulo != null
+        ? Offset(rotulo.dx / 300 * size.width, rotulo.dy / 400 * size.height)
+        : _centroZona(escena, objetivo, objetivo.zonas.first, size);
     return Positioned(
       left: centro.dx,
       top: centro.dy,
@@ -971,6 +1176,25 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 
+  /// El centro de una zona. En el brazo, las partes se mueven con el codo.
+  Offset _centroZona(
+    EscenaLinterna escena,
+    ObjetivoLinterna objetivo,
+    ZonaLinterna zona,
+    Size size,
+  ) {
+    final enBrazo = escena.brazo
+        ? centroParteBrazo(objetivo.id, _partida?.codo ?? 0)
+        : null;
+    if (enBrazo != null) {
+      return Offset(
+        enBrazo.dx / 300 * size.width,
+        enBrazo.dy / 400 * size.height,
+      );
+    }
+    return Offset(zona.x * size.width, zona.y * size.height);
+  }
+
   Widget _zonaAccesible(
     PartidaLinterna partida,
     (ObjetivoLinterna, int, ZonaLinterna) entrada,
@@ -979,7 +1203,7 @@ class _LinternaPageState extends State<LinternaPage>
   ) {
     final (objetivo, indice, zona) = entrada;
     final lado = zona.r * size.width * 2;
-    final centro = Offset(zona.x * size.width, zona.y * size.height);
+    final centro = _centroZona(partida.escenaActual!, objetivo, zona, size);
     final hecho = partida.encontrado(objetivo.id);
     return Positioned(
       left: centro.dx - lado / 2,
@@ -1007,7 +1231,6 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 }
-
 
 /// Lo que se ve dentro del visor: la escena ampliada alrededor del punto,
 /// con una cruz en el centro.

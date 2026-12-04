@@ -13686,10 +13686,10 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una radiografía: busca huesos, articulaciones y órganos por lo que hacen.",
+            "resumen": "Una radiografía: busca huesos, articulaciones y órganos, y mueve un brazo para ver sus músculos.",
             "intro": "Mueve el visor de rayos X y toca lo que te pido.",
             "curiosidad": "El hueso más largo del cuerpo es el fémur, el del muslo.",
-            "despedida": "¡Radiografía terminada! Huesos y articulaciones trabajan juntos para movernos.",
+            "despedida": "¡Radiografía terminada! Huesos, articulaciones y músculos trabajan juntos para movernos.",
             "herramienta": "rayos",
             "luz": 0.18,
             "escenas": [
@@ -13924,6 +13924,83 @@
                     ]
                   }
                 ]
+              },
+              {
+                "id": "medio-musculos",
+                "dibujo": "brazo",
+                "bien": "¡Radiografía completa! Los músculos tiran de los huesos con los tendones, y las articulaciones dejan que se doblen.",
+                "objetivos": [
+                  {
+                    "id": "biceps",
+                    "nombre": "El bíceps",
+                    "postura": "doblado",
+                    "pregunta": "¿Qué músculo se ha encogido para doblar el brazo?",
+                    "como": "¡El bíceps! Al encogerse se hace más corto y gordo, y tira del antebrazo hacia arriba.",
+                    "aviso": "Eso es el bíceps.",
+                    "pista": "Mira qué músculo ha cambiado de forma al doblar el brazo: está delante.",
+                    "zonas": [
+                      {
+                        "x": 0.4333,
+                        "y": 0.35,
+                        "r": 0.04
+                      }
+                    ]
+                  },
+                  {
+                    "id": "triceps",
+                    "nombre": "El tríceps",
+                    "postura": "estirado",
+                    "pregunta": "¿Qué músculo se ha encogido ahora para estirar el brazo?",
+                    "como": "¡El tríceps! Está detrás del brazo y, al encogerse, lo estira. Mientras, el bíceps se relaja.",
+                    "aviso": "Eso es el tríceps.",
+                    "pista": "Esta vez ha cambiado el músculo de detrás del brazo.",
+                    "zonas": [
+                      {
+                        "x": 0.2667,
+                        "y": 0.3675,
+                        "r": 0.04
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tendon",
+                    "nombre": "Un tendón",
+                    "pregunta": "¿Qué ata cada músculo al hueso?",
+                    "como": "¡Un tendón! Es un cordón blanco y muy fuerte. Cuando el músculo se encoge, el tendón tira del hueso.",
+                    "aviso": "Eso es un tendón.",
+                    "pista": "Busca los cordones blancos en las puntas de los músculos.",
+                    "zonas": [
+                      {
+                        "x": 0.3883,
+                        "y": 0.57,
+                        "r": 0.03
+                      }
+                    ]
+                  }
+                ],
+                "pregunta": {
+                  "enunciado": "El bíceps dobla el brazo. ¿Por qué hace falta otro músculo para estirarlo?",
+                  "opciones": [
+                    {
+                      "id": "descanso",
+                      "nombre": "Para que un músculo descanse cuando el brazo está quieto"
+                    },
+                    {
+                      "id": "tirar",
+                      "nombre": "Porque un músculo puede tirar del hueso, pero no empujarlo"
+                    },
+                    {
+                      "id": "fuerza",
+                      "nombre": "Porque el bíceps no tiene fuerza para mover el hueso solo"
+                    }
+                  ],
+                  "respuesta": "tirar",
+                  "frases": {
+                    "tirar": "¡Eso es! Un músculo solo trabaja al encogerse, tirando. Por eso van en pareja: uno dobla y el otro estira.",
+                    "descanso": "Con el brazo quieto, los dos descansan. Piensa en qué hace un músculo cuando trabaja.",
+                    "fuerza": "El bíceps tiene fuerza de sobra para doblar el brazo. Piensa en qué hace un músculo cuando trabaja."
+                  }
+                }
               },
               {
                 "id": "medio-3",

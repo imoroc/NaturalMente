@@ -71,6 +71,7 @@ void main() {
         jsonDecode(File('content/en.json').readAsStringSync()) as Map;
     const camposTecnicos = {
       'id',
+      'postura',
       'zona',
       'tipo',
       'respuesta',

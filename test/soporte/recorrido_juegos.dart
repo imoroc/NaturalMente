@@ -132,7 +132,10 @@ Future<void> jugarNivel(
       if (nivel.animales.isNotEmpty) {
         for (final animal in nivel.animales) {
           await tocarClave(tester, 'animal-$animal');
-          await tocarClave(tester, 'nido-${nacimiento.animal(animal).respuesta}');
+          await tocarClave(
+            tester,
+            'nido-${nacimiento.animal(animal).respuesta}',
+          );
         }
       } else {
         for (final ciclo in nivel.ciclos) {
@@ -345,7 +348,21 @@ Future<void> jugarNivel(
       for (final escena in nivel.escenas) {
         for (final objetivo in escena.objetivos) {
           expect(find.byType(FinJuego), findsNothing);
+          // En el brazo, algunas partes se buscan con el brazo doblado o
+          // estirado: moverlo no se evalúa.
+          final postura = objetivo.postura;
+          if (postura.isNotEmpty &&
+              tester
+                      .widget<FilledButton>(find.byKey(Key('brazo-$postura')))
+                      .onPressed !=
+                  null) {
+            await tocarClave(tester, 'brazo-$postura');
+          }
           await tocarClave(tester, 'zona-${objetivo.id}-0');
+        }
+        final pregunta = escena.pregunta;
+        if (pregunta != null) {
+          await tocarClave(tester, 'opcion-${pregunta.respuesta}');
         }
         // Al terminar una escena se pasa sola a la siguiente.
       }

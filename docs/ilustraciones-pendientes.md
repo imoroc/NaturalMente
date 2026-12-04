@@ -208,6 +208,18 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_savia.dart`. El cromo `transpi
 | `rama-anillada` | Una rama a la que se ha quitado un anillo de corteza, en tres resultados: abultada por encima del corte, seca e igual que antes. |
 | `hoja-dia-noche` | Una hoja grande con un estoma abierto, de día (con sol) y de noche (con luna), y los iconos de oxígeno y dióxido de carbono entrando o saliendo. |
 
-## 14. Portadas de juegos recientes (4)
+## 14. Los cinco sentidos
+
+Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela, semáforo) y las tarjetas de los órganos usan las ilustraciones de `assets/ilustraciones/sentidos/`. El resto se dibuja hoy con código en `lib/ui/dibujos_laboratorio_sentidos.dart`.
+
+| id | Qué dibujar |
+| --- | --- |
+| `cabeza-sentidos` | Un niño o una niña de frente, de los hombros para arriba, con una mano levantada y la palma hacia delante, en tres versiones: normal, con un antifaz de juego y con antifaz y una pinza de tender en la nariz. |
+| `trozos-iguales` | Dos dados iguales de fruta pelada de color crema (manzana y patata cruda), uno entero y otro con un mordisco. |
+| `regla-dedos` | Una regla amarilla de 30 cm colgando entre el pulgar y el índice abiertos de una mano, y la misma mano con los dedos cerrados sobre la regla. |
+| `compas-piel` | Un compás de puntas romas y cuatro zonas de piel con un punto: la yema de un dedo, la palma de la mano, el antebrazo y la espalda. |
+| `sistema-nervioso` | Un niño de perfil o de frente, con el brazo extendido, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
+
+## 15. Portadas de juegos recientes (4)
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.

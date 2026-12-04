@@ -6127,561 +6127,411 @@
     {
       "id": "sentidos",
       "zona": "cuerpo",
-      "tipo": "lugar",
+      "tipo": "sentidos",
       "titulo": "Los cinco sentidos",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Lleva cada tarjeta a su sentido o toca directamente el sentido.",
-      "opciones": [
-        {
-          "id": "vista",
-          "nombre": "Vista"
-        },
-        {
-          "id": "oido",
-          "nombre": "Oído"
-        },
-        {
-          "id": "olfato",
-          "nombre": "Olfato"
-        },
-        {
-          "id": "gusto",
-          "nombre": "Gusto"
-        },
-        {
-          "id": "tacto",
-          "nombre": "Tacto"
-        }
-      ],
-      "retos": [
-        {
-          "id": "ojos",
-          "nombre": "Los ojos",
-          "pregunta": "¿A qué sentido ayudan los ojos?",
-          "respuesta": "vista",
-          "pista": "Ciérralos un momento: ¿qué dejas de hacer?",
-          "curiosidad": "Parpadeamos unas 15 veces por minuto para limpiar y mojar los ojos.",
-          "frases": {
-            "vista": "¡Eso es! Con los ojos vemos formas, colores y movimientos.",
-            "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirven los ojos?",
-            "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirven los ojos?",
-            "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirven los ojos?",
-            "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirven los ojos?"
-          }
-        },
-        {
-          "id": "orejas",
-          "nombre": "Las orejas",
-          "pregunta": "¿A qué sentido ayudan las orejas?",
-          "respuesta": "oido",
-          "pista": "Tápatelas con las manos: ¿qué notas que cambia?",
-          "curiosidad": "Dentro del oído están los huesos más pequeños de todo el cuerpo.",
-          "frases": {
-            "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirven las orejas?",
-            "oido": "¡Muy bien! Las orejas recogen los sonidos y el oído nos deja escucharlos.",
-            "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirven las orejas?",
-            "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirven las orejas?",
-            "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirven las orejas?"
-          }
-        },
-        {
-          "id": "nariz",
-          "nombre": "La nariz",
-          "pregunta": "¿A qué sentido ayuda la nariz?",
-          "respuesta": "olfato",
-          "pista": "Piensa en lo que haces cuando algo huele muy bien.",
-          "curiosidad": "Cuando estás resfriado la comida sabe menos porque el olfato ayuda mucho al gusto.",
-          "frases": {
-            "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirve la nariz?",
-            "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirve la nariz?",
-            "olfato": "¡Genial! Con la nariz olemos el pan recién hecho o las flores.",
-            "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirve la nariz?",
-            "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirve la nariz?"
-          }
-        },
-        {
-          "id": "lengua",
-          "nombre": "La lengua",
-          "pregunta": "¿A qué sentido ayuda la lengua?",
-          "respuesta": "gusto",
-          "pista": "Piensa en lo que notas cuando comes un caramelo.",
-          "curiosidad": "La lengua está cubierta de bultitos con miles de papilas gustativas.",
-          "frases": {
-            "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirve la lengua?",
-            "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirve la lengua?",
-            "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirve la lengua?",
-            "gusto": "¡Así es! La lengua nota si algo es dulce, salado, ácido o amargo.",
-            "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirve la lengua?"
-          }
-        },
-        {
-          "id": "piel",
-          "nombre": "La piel",
-          "pregunta": "¿A qué sentido ayuda la piel?",
-          "respuesta": "tacto",
-          "pista": "Toca algo suave y algo áspero: ¿con qué parte lo notas?",
-          "curiosidad": "La piel es el órgano más grande del cuerpo: nos cubre por completo.",
-          "frases": {
-            "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirve la piel?",
-            "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirve la piel?",
-            "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirve la piel?",
-            "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirve la piel?",
-            "tacto": "¡Correcto! Con la piel notamos el frío, el calor, lo suave y lo que pincha."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Une cada órgano con su sentido: ojos, orejas, nariz, lengua y piel.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "vista",
-              "nombre": "Vista"
-            },
-            {
-              "id": "oido",
-              "nombre": "Oído"
-            },
-            {
-              "id": "olfato",
-              "nombre": "Olfato"
-            },
-            {
-              "id": "gusto",
-              "nombre": "Gusto"
-            },
-            {
-              "id": "tacto",
-              "nombre": "Tacto"
-            }
-          ],
-          "retos": [
-            {
-              "id": "ojos",
-              "nombre": "Los ojos",
-              "pregunta": "¿A qué sentido ayudan los ojos?",
-              "respuesta": "vista",
-              "pista": "Ciérralos un momento: ¿qué dejas de hacer?",
-              "curiosidad": "Parpadeamos unas 15 veces por minuto para limpiar y mojar los ojos.",
-              "frases": {
-                "vista": "¡Eso es! Con los ojos vemos formas, colores y movimientos.",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirven los ojos?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirven los ojos?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirven los ojos?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirven los ojos?"
-              }
-            },
-            {
-              "id": "orejas",
-              "nombre": "Las orejas",
-              "pregunta": "¿A qué sentido ayudan las orejas?",
-              "respuesta": "oido",
-              "pista": "Tápatelas con las manos: ¿qué notas que cambia?",
-              "curiosidad": "Dentro del oído están los huesos más pequeños de todo el cuerpo.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirven las orejas?",
-                "oido": "¡Muy bien! Las orejas recogen los sonidos y el oído nos deja escucharlos.",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirven las orejas?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirven las orejas?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirven las orejas?"
-              }
-            },
-            {
-              "id": "nariz",
-              "nombre": "La nariz",
-              "pregunta": "¿A qué sentido ayuda la nariz?",
-              "respuesta": "olfato",
-              "pista": "Piensa en lo que haces cuando algo huele muy bien.",
-              "curiosidad": "Cuando estás resfriado la comida sabe menos porque el olfato ayuda mucho al gusto.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirve la nariz?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirve la nariz?",
-                "olfato": "¡Genial! Con la nariz olemos el pan recién hecho o las flores.",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirve la nariz?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirve la nariz?"
-              }
-            },
-            {
-              "id": "lengua",
-              "nombre": "La lengua",
-              "pregunta": "¿A qué sentido ayuda la lengua?",
-              "respuesta": "gusto",
-              "pista": "Piensa en lo que notas cuando comes un caramelo.",
-              "curiosidad": "La lengua está cubierta de bultitos con miles de papilas gustativas.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirve la lengua?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirve la lengua?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirve la lengua?",
-                "gusto": "¡Así es! La lengua nota si algo es dulce, salado, ácido o amargo.",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Para qué sirve la lengua?"
-              }
-            },
-            {
-              "id": "piel",
-              "nombre": "La piel",
-              "pregunta": "¿A qué sentido ayuda la piel?",
-              "respuesta": "tacto",
-              "pista": "Toca algo suave y algo áspero: ¿con qué parte lo notas?",
-              "curiosidad": "La piel es el órgano más grande del cuerpo: nos cubre por completo.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Para qué sirve la piel?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Para qué sirve la piel?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Para qué sirve la piel?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Para qué sirve la piel?",
-                "tacto": "¡Correcto! Con la piel notamos el frío, el calor, lo suave y lo que pincha."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Seis situaciones del día a día: ¿qué sentido te avisa?",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "vista",
-              "nombre": "Vista"
-            },
-            {
-              "id": "oido",
-              "nombre": "Oído"
-            },
-            {
-              "id": "olfato",
-              "nombre": "Olfato"
-            },
-            {
-              "id": "gusto",
-              "nombre": "Gusto"
-            },
-            {
-              "id": "tacto",
-              "nombre": "Tacto"
-            }
-          ],
-          "retos": [
-            {
-              "id": "humo",
-              "nombre": "Huele a quemado",
-              "pregunta": "¿Qué sentido te avisa? Huele a quemado.",
-              "respuesta": "olfato",
-              "pista": "El aviso entra por la nariz.",
-              "curiosidad": "Por eso hay detectores de humo en casas y colegios: hacen el trabajo de nuestro olfato mientras dormimos.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "¡Bien pensado! El olfato nos avisa del humo antes incluso de ver el fuego.",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
-              }
-            },
-            {
-              "id": "piscina",
-              "nombre": "El agua de la piscina está fría",
-              "pregunta": "¿Qué sentido te avisa? El agua de la piscina está fría.",
-              "respuesta": "tacto",
-              "pista": "Lo notarías aunque tuvieras los ojos cerrados: lo siente tu piel.",
-              "curiosidad": "La piel tiene sensores distintos para el frío, el calor, el dolor y la presión.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "¡Eso es! La piel nota la temperatura gracias al tacto."
-              }
-            },
-            {
-              "id": "timbre",
-              "nombre": "Suena el timbre del recreo",
-              "pregunta": "¿Qué sentido te avisa? Suena el timbre del recreo.",
-              "respuesta": "oido",
-              "pista": "Es un sonido: entra por las orejas.",
-              "curiosidad": "El sonido viaja por el aire en forma de ondas hasta nuestras orejas.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "¡Muy bien! El oído capta el sonido del timbre.",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
-              }
-            },
-            {
-              "id": "limon",
-              "nombre": "El limón sabe muy ácido",
-              "pregunta": "¿Qué sentido te avisa? El limón sabe muy ácido.",
-              "respuesta": "gusto",
-              "pista": "Lo notas cuando lo tienes en la boca.",
-              "curiosidad": "El sabor ácido del limón hace que la boca fabrique más saliva.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "¡Así es! El gusto nota si algo es ácido, dulce, salado o amargo.",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
-              }
-            },
-            {
-              "id": "semaforo",
-              "nombre": "El semáforo se pone en rojo",
-              "pregunta": "¿Qué sentido te avisa? El semáforo se pone en rojo.",
-              "respuesta": "vista",
-              "pista": "Es un color: lo captan los ojos.",
-              "curiosidad": "En los semáforos verticales, la luz roja suele estar arriba; en los horizontales, suele estar a la izquierda.",
-              "frases": {
-                "vista": "¡Genial! La vista nos deja ver el color del semáforo para cruzar seguros.",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
-              }
-            },
-            {
-              "id": "arena",
-              "nombre": "La arena de la playa quema los pies",
-              "pregunta": "¿Qué sentido te avisa? La arena de la playa quema los pies.",
-              "respuesta": "tacto",
-              "pista": "Lo notan los pies, que están cubiertos de piel.",
-              "curiosidad": "La planta del pie tiene la piel más gruesa del cuerpo, pero también es muy sensible.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "¡Correcto! La piel de los pies nota el calor gracias al tacto."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Cinco avisos y, en cada uno, cómo llega el mensaje al cerebro, qué son los receptores y qué es un acto reflejo.",
-          "preguntaAdaptacion": true,
-          "opciones": [
-            {
-              "id": "vista",
-              "nombre": "Vista"
-            },
-            {
-              "id": "oido",
-              "nombre": "Oído"
-            },
-            {
-              "id": "olfato",
-              "nombre": "Olfato"
-            },
-            {
-              "id": "gusto",
-              "nombre": "Gusto"
-            },
-            {
-              "id": "tacto",
-              "nombre": "Tacto"
-            }
-          ],
-          "retos": [
-            {
-              "id": "incendio",
-              "nombre": "Hueles el humo de un incendio",
-              "pregunta": "¿Qué sentido te avisa? Hueles el humo de un incendio.",
-              "respuesta": "olfato",
-              "pista": "Las sustancias del humo entran por la nariz al respirar.",
-              "curiosidad": "En lo alto de la nariz hay millones de células que reconocen los olores.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "¡Exacto! El olfato detecta en el aire las partículas del humo.",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
+      "intro": "Pon a prueba tus sentidos con experimentos de verdad, como en un laboratorio.",
+      "sentidos": {
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Detective con antifaz",
+            "curso": "1º-2º",
+            "resumen": "Con los ojos tapados, descubre lo que pasa a tu alrededor con el resto del cuerpo.",
+            "intro": "Te ponemos un antifaz y no ves nada. ¡Vamos a descubrir cosas sin mirar!",
+            "despedida": "Aunque no veas, tus orejas, tu nariz, tu boca y tu piel te cuentan muchas cosas: son tus sentidos.",
+            "pasos": [
+              {
+                "id": "tambor",
+                "tipo": "organo",
+                "estimulo": "tambor",
+                "antifaz": true,
+                "respuesta": "orejas",
+                "pregunta": "Alguien toca algo cerca de ti: ¡pom, pom, pom! ¿Con qué parte de tu cuerpo lo descubres? Lleva el dibujo hasta allí.",
+                "frases": {
+                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "nariz": "El tambor no huele a nada especial. Piensa en lo que hace.",
+                  "boca": "No te lo vas a comer: piensa en lo que hace el tambor.",
+                  "mano": "No lo estás tocando, y aun así sabes que está ahí. ¿Cómo?"
+                },
+                "mal": "Con esa parte no lo descubres. Piensa en lo que hace el tambor.",
+                "pista": "El tambor hace «pom»: eso se escucha.",
+                "bien": "¡Eso es! El sonido entra por las orejas y así sabes que suena un tambor."
               },
-              "adaptacion": {
-                "enunciado": "¿Qué lleva el aviso del olor hasta el cerebro?",
+              {
+                "id": "jazmin",
+                "tipo": "organo",
+                "estimulo": "jazmin",
+                "antifaz": true,
+                "respuesta": "nariz",
+                "pregunta": "Te acercan unas flores, sin tocarte. ¿Con qué parte de tu cuerpo sabes que están ahí?",
+                "frases": {
+                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "orejas": "Las flores no hacen ningún ruido. ¿Cómo las notas?",
+                  "boca": "Las flores no se comen. ¿Cómo las notas?",
+                  "mano": "No te tocan, y aun así las notas. ¿Cómo?"
+                },
+                "mal": "Con esa parte no las notas. Piensa en qué tienen de especial las flores.",
+                "pista": "Las flores tienen un olor muy fuerte.",
+                "bien": "¡Muy bien! El olor de las flores entra por la nariz. Tu nariz lo nota aunque no las veas."
+              },
+              {
+                "id": "peluche",
+                "tipo": "organo",
+                "estimulo": "peluche",
+                "antifaz": true,
+                "respuesta": "mano",
+                "pregunta": "Te dan algo blandito y con mucho pelo. ¿Con qué parte de tu cuerpo notas que es suave?",
+                "frases": {
+                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "orejas": "El peluche no hace ningún ruido.",
+                  "nariz": "Que algo sea suave no se huele.",
+                  "boca": "¡No te lo comas! Hay otra forma de notar que es suave."
+                },
+                "mal": "Con esa parte no notas si algo es suave.",
+                "pista": "Lo suave y lo áspero se notan al tocar.",
+                "bien": "¡Eso es! La piel de tu mano nota si algo es suave, áspero, frío o caliente."
+              },
+              {
+                "id": "fresa",
+                "tipo": "organo",
+                "estimulo": "fresa",
+                "antifaz": true,
+                "respuesta": "boca",
+                "pregunta": "Te dan a probar un trozo de fruta. ¡Qué dulce! ¿Con qué parte de tu cuerpo notas lo dulce?",
+                "frases": {
+                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "orejas": "Lo dulce no hace ruido.",
+                  "nariz": "La nariz huele la fresa, pero lo dulce se nota en otro sitio.",
+                  "mano": "Con la mano notas que es blandita, pero no que es dulce."
+                },
+                "mal": "Con esa parte no notas lo dulce.",
+                "pista": "Piensa dónde se pone la comida.",
+                "bien": "¡Así es! La lengua, dentro de la boca, nota si algo es dulce, salado, ácido o amargo."
+              },
+              {
+                "id": "arcoiris",
+                "tipo": "organo",
+                "estimulo": "arcoiris",
+                "respuesta": "ojos",
+                "pregunta": "¡Fuera antifaz! Por la ventana ha salido un arcoíris. ¿Con qué parte de tu cuerpo sabes de qué colores es?",
+                "frases": {
+                  "orejas": "El arcoíris no hace ningún ruido.",
+                  "nariz": "Los colores no huelen.",
+                  "boca": "El arcoíris está muy lejos: no se puede probar.",
+                  "mano": "El arcoíris está muy lejos: no se puede tocar."
+                },
+                "mal": "Con esa parte no sabes de qué color es algo.",
+                "pista": "Ya no llevas el antifaz.",
+                "bien": "¡Muy bien! Los ojos ven las formas, los colores y lo que se mueve."
+              },
+              {
+                "id": "sin-ver",
+                "tipo": "pregunta",
+                "respuesta": "resto",
+                "pregunta": "Con el antifaz no veías nada. ¿Cómo has descubierto el tambor, las flores, el peluche y la fresa?",
                 "opciones": [
                   {
-                    "id": "nervios",
-                    "nombre": "Los nervios, que mandan el mensaje de la nariz al cerebro como si fueran cables"
+                    "id": "resto",
+                    "nombre": "Escuchando, oliendo, tocando y probando"
                   },
                   {
-                    "id": "sangre",
-                    "nombre": "La sangre, que recoge el olor en la nariz y lo sube al cerebro"
+                    "id": "azar",
+                    "nombre": "Adivinando sin pensar, por suerte"
                   },
                   {
-                    "id": "aire",
-                    "nombre": "El aire que respiramos, que sube por la nariz hasta el cerebro"
+                    "id": "rendija",
+                    "nombre": "Mirando por un agujerito del antifaz"
                   }
                 ],
-                "respuesta": "nervios",
                 "frases": {
-                  "nervios": "¡Muy bien! Los nervios llevan el mensaje y el cerebro lo interpreta: ¡peligro, humo!",
-                  "sangre": "La sangre lleva oxígeno y nutrientes, no mensajes. El aviso viaja por los nervios.",
-                  "aire": "El aire no llega al cerebro: la nariz capta el olor y los nervios llevan el aviso."
-                }
+                  "azar": "No ha sido suerte: cada vez has notado algo con una parte del cuerpo.",
+                  "rendija": "El antifaz no dejaba ver nada de nada."
+                },
+                "mal": "Piensa qué parte del cuerpo usaste cada vez.",
+                "pista": "El tambor, con las orejas; las flores, con la nariz…",
+                "bien": "¡Eso es! Tienes cinco sentidos: vista, oído, olfato, gusto y tacto. Si uno no puede, los demás te ayudan."
               }
-            },
-            {
-              "id": "cazuela",
-              "nombre": "Tocas una cazuela muy caliente",
-              "pregunta": "¿Qué sentido te avisa? Tocas una cazuela muy caliente.",
-              "respuesta": "tacto",
-              "pista": "Lo nota la piel de la mano.",
-              "curiosidad": "Las yemas de los dedos son de las zonas de la piel con más receptores.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "¡Eso es! Los receptores de la piel notan el calor y el dolor."
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Los sentidos nos avisan",
+            "curso": "3º-4º",
+            "resumen": "Descubre qué sentido te avisa de cada peligro y haz la prueba de la nariz tapada y la del compás.",
+            "intro": "Los sentidos te cuentan cómo es el mundo y te avisan de los peligros. Hoy vas a ponerlos a prueba como en un laboratorio.",
+            "despedida": "Los sentidos son tus vigilantes: te avisan del humo, de lo que quema o de un coche. Y trabajan en equipo, como la nariz y la lengua.",
+            "pasos": [
+              {
+                "id": "humo",
+                "tipo": "organo",
+                "estimulo": "humo",
+                "respuesta": "nariz",
+                "pregunta": "Estás en tu cuarto y en la cocina se está quemando la comida. Sin ir a mirar, ¿qué te avisa primero?",
+                "frases": {
+                  "ojos": "Desde tu cuarto no ves la cocina.",
+                  "orejas": "La comida se quema sin hacer apenas ruido.",
+                  "boca": "No hace falta probar nada para saberlo.",
+                  "mano": "No estás tocando nada de la cocina."
+                },
+                "mal": "Eso no te avisaría desde tu cuarto.",
+                "pista": "El humo llega a todas partes de la casa.",
+                "bien": "¡Eso es! El olor a quemado llega hasta tu cuarto y la nariz te avisa aunque no veas el humo."
               },
-              "adaptacion": {
-                "enunciado": "¿Por qué apartas la mano antes de pensarlo?",
+              {
+                "id": "cazuela",
+                "tipo": "organo",
+                "estimulo": "cazuela",
+                "respuesta": "mano",
+                "pregunta": "Vas a coger una cazuela que acaba de salir del fuego. ¿Qué te avisa de que el asa quema?",
+                "frases": {
+                  "ojos": "Un asa caliente parece igual que una fría.",
+                  "orejas": "El asa no hace ruido al estar caliente.",
+                  "nariz": "El calor del asa no huele.",
+                  "boca": "¡No se te ocurra probarla!"
+                },
+                "mal": "Eso no te avisa de que el asa quema.",
+                "pista": "Lo que quema se nota al acercarse o al tocar.",
+                "bien": "¡Muy bien! La piel nota el calor y el dolor, y así apartas la mano antes de quemarte."
+              },
+              {
+                "id": "semaforo",
+                "tipo": "organo",
+                "estimulo": "semaforo",
+                "respuesta": "ojos",
+                "pregunta": "Vas a cruzar la calle por un paso de peatones con semáforo. ¿Qué te dice si puedes pasar?",
+                "frases": {
+                  "orejas": "Algunos semáforos pitan, pero este no hace ruido.",
+                  "nariz": "Los semáforos no huelen.",
+                  "boca": "Eso no te sirve para cruzar.",
+                  "mano": "El semáforo está lejos: no se toca."
+                },
+                "mal": "Con eso no sabes si puedes cruzar.",
+                "pista": "El semáforo cambia de color.",
+                "bien": "¡Así es! Los ojos ven el color del semáforo. Y antes de cruzar, mira a los dos lados."
+              },
+              {
+                "id": "nariz-tapada",
+                "tipo": "experimento",
+                "prueba": "nariz-tapada",
+                "respuesta": "olfato",
+                "pregunta": "La prueba de la nariz tapada: con el antifaz puesto, muerde los dos trozos con la nariz libre y con la pinza. ¿Por qué cambia?",
                 "opciones": [
                   {
-                    "id": "reflejo",
-                    "nombre": "Es un acto reflejo: la médula espinal ordena retirarla sin esperar al cerebro"
+                    "id": "olfato",
+                    "nombre": "Buena parte del sabor llega por el olfato"
                   },
                   {
-                    "id": "cerebro",
-                    "nombre": "Porque el cerebro decide muy deprisa que hay que apartarla"
+                    "id": "lengua",
+                    "nombre": "La pinza deja la lengua dormida un rato"
+                  },
+                  {
+                    "id": "iguales",
+                    "nombre": "La manzana y la patata saben siempre igual"
+                  }
+                ],
+                "frases": {
+                  "lengua": "La pinza está en la nariz, no toca la lengua. La lengua sigue notando lo dulce y lo salado.",
+                  "iguales": "Sin la pinza las distinguías muy bien."
+                },
+                "mal": "Fíjate en qué cambia al poner la pinza.",
+                "pista": "Piensa en lo que pasa con la comida cuando estás resfriado.",
+                "bien": "¡Eso es! El olor de la comida sube por dentro hasta la nariz. Sin él, una manzana y una patata se parecen mucho. Por eso con un resfriado la comida sabe a poco."
+              },
+              {
+                "id": "dos-puntos",
+                "tipo": "experimento",
+                "prueba": "dos-puntos",
+                "respuesta": "sensores",
+                "pregunta": "La prueba del compás: elige lo separadas que están sus dos puntas y toca la piel en varios sitios. ¿Notas una o dos? ¿Por qué cambia?",
+                "opciones": [
+                  {
+                    "id": "sensores",
+                    "nombre": "Hay zonas con muchos más sensores juntos"
+                  },
+                  {
+                    "id": "gruesa",
+                    "nombre": "En unas zonas la piel es más gruesa"
+                  },
+                  {
+                    "id": "fuerza",
+                    "nombre": "En unas zonas el compás aprieta más fuerte"
+                  }
+                ],
+                "frases": {
+                  "gruesa": "La piel de la yema del dedo es de las más gruesas, y es donde mejor notas.",
+                  "fuerza": "El compás aprieta igual en todos los sitios."
+                },
+                "mal": "Fíjate en dónde notas las dos puntas aunque estén muy juntas.",
+                "pista": "Lo que nota el tacto son unos detectores diminutos que hay bajo la piel.",
+                "bien": "¡Muy bien! Bajo la piel hay sensores del tacto. En la yema de los dedos están tan juntos que notas dos puntas casi pegadas; en la espalda, muy separados."
+              },
+              {
+                "id": "dolor",
+                "tipo": "pregunta",
+                "respuesta": "dano",
+                "pregunta": "Si un día no notaras el dolor, ¿por qué sería peligroso?",
+                "opciones": [
+                  {
+                    "id": "dano",
+                    "nombre": "No sabrías cuándo te estás haciendo daño"
+                  },
+                  {
+                    "id": "cansancio",
+                    "nombre": "Te cansarías mucho antes al correr"
+                  },
+                  {
+                    "id": "vista",
+                    "nombre": "Te costaría mucho más ver de lejos"
+                  }
+                ],
+                "frases": {
+                  "cansancio": "El dolor no tiene que ver con cansarse.",
+                  "vista": "Ver es cosa de los ojos, no del dolor."
+                },
+                "mal": "Piensa para qué sirve notar el dolor.",
+                "pista": "El dolor es un aviso.",
+                "bien": "¡Eso es! El dolor es una alarma: te avisa para que apartes la mano, dejes de pisar algo o pidas ayuda."
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Rápido como un reflejo",
+            "curso": "5º-6º",
+            "resumen": "Mide tu tiempo de reacción con una regla, sigue el aviso por los nervios y busca tu punto ciego.",
+            "intro": "Notar, decidir y moverse lleva tiempo. Vas a medir el tuyo y a descubrir el atajo que usa el cuerpo cuando hay prisa.",
+            "despedida": "Los sentidos recogen los avisos, los nervios los llevan y el cerebro decide. Cuando hay peligro, la médula espinal da la orden sola: es un acto reflejo.",
+            "pasos": [
+              {
+                "id": "regla",
+                "tipo": "experimento",
+                "prueba": "regla",
+                "respuesta": "camino",
+                "pregunta": "La prueba de la regla: la regla cae sin avisar. ¡Atrápala en cuanto la veas moverse! ¿Por qué siempre cae un poco antes de atraparla?",
+                "opciones": [
+                  {
+                    "id": "camino",
+                    "nombre": "El aviso tarda en ir del ojo al cerebro y a los dedos"
+                  },
+                  {
+                    "id": "pesa",
+                    "nombre": "Los dedos tardan en cerrarse porque pesan mucho"
+                  },
+                  {
+                    "id": "quieta",
+                    "nombre": "Los ojos solo ven la regla cuando ya está quieta"
+                  }
+                ],
+                "frases": {
+                  "pesa": "Los dedos pesan muy poco y se cierran muy deprisa en cuanto reciben la orden.",
+                  "quieta": "Ves la regla mientras cae: si no, no sabrías cuándo cerrar los dedos."
+                },
+                "mal": "Piensa en todo lo que pasa entre ver la regla y cerrar los dedos.",
+                "pista": "Los ojos ven, pero quien manda cerrar los dedos es otro.",
+                "bien": "¡Eso es! Ese tiempo es tu tiempo de reacción: unas dos décimas de segundo para ver, decidir y mover los dedos."
+              },
+              {
+                "id": "camino-regla",
+                "tipo": "camino",
+                "estimulo": "regla",
+                "orden": [
+                  "ojo",
+                  "cerebro",
+                  "medula",
+                  "musculo"
+                ],
+                "pregunta": "Sigue el aviso de la regla: toca, en orden, por dónde pasa desde que la ves caer hasta que se cierran los dedos.",
+                "frases": {
+                  "piel": "La regla no te toca hasta que la atrapas: el aviso no empieza en la piel.",
+                  "musculo": "Los músculos se mueven al final, cuando ya les ha llegado la orden."
+                },
+                "mal": "Por ahí no pasa ahora el aviso.",
+                "pista": "Primero se nota, luego se decide y al final se mueve.",
+                "parcial": "¡Bien! ¿Y adónde va después?",
+                "bien": "¡Muy bien! El ojo ve la regla, el aviso va por un nervio al cerebro, que decide; la orden baja por la médula y los nervios hasta los músculos de la mano."
+              },
+              {
+                "id": "camino-reflejo",
+                "tipo": "camino",
+                "estimulo": "cazuela",
+                "reflejo": true,
+                "orden": [
+                  "piel",
+                  "medula",
+                  "musculo"
+                ],
+                "pregunta": "Sin mirar, tocas una cazuela que quema y apartas la mano sin pensar. Sigue ese aviso, en orden.",
+                "frases": {
+                  "ojo": "No estabas mirando la cazuela: el aviso no viene de los ojos.",
+                  "cerebro": "Esta vez la orden de apartar la mano no espera al cerebro."
+                },
+                "mal": "Por ahí no pasa ahora el aviso.",
+                "pista": "Este aviso toma un atajo: no sube hasta la cabeza.",
+                "parcial": "¡Bien! ¿Y adónde va después?",
+                "bien": "¡Eso es! La piel avisa a la médula espinal y la médula manda la orden directamente al músculo. Es un acto reflejo."
+              },
+              {
+                "id": "atajo",
+                "tipo": "pregunta",
+                "respuesta": "medula",
+                "pregunta": "Apartas la mano de la cazuela antes incluso de notar que quema. ¿Por qué es tan rápido?",
+                "opciones": [
+                  {
+                    "id": "medula",
+                    "nombre": "La médula da la orden sin esperar al cerebro"
                   },
                   {
                     "id": "mano",
-                    "nombre": "Porque la piel de la mano mueve los músculos ella sola"
+                    "nombre": "La mano es más rápida que el resto del cuerpo"
+                  },
+                  {
+                    "id": "calor",
+                    "nombre": "El calor de la cazuela empuja la mano hacia atrás"
                   }
                 ],
-                "respuesta": "reflejo",
                 "frases": {
-                  "reflejo": "¡Sobresaliente! Los actos reflejos son muy rápidos y nos protegen del peligro.",
-                  "cerebro": "Es más rápido que eso: la médula espinal da la orden sin esperar a que el cerebro decida.",
-                  "mano": "La piel solo nota el calor. La orden de apartar la mano sale de la médula espinal."
-                }
-              }
-            },
-            {
-              "id": "nombre",
-              "nombre": "Oyes tu nombre en el patio",
-              "pregunta": "¿Qué sentido te avisa? Oyes tu nombre en el patio.",
-              "respuesta": "oido",
-              "pista": "Es un sonido que llega a tus orejas.",
-              "curiosidad": "Somos capaces de oír nuestro nombre aunque haya mucho ruido alrededor.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "¡Muy bien! El oído capta el sonido de tu nombre.",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
+                  "mano": "La mano se mueve con músculos como los demás; lo que cambia es quién da la orden.",
+                  "calor": "El calor no empuja: lo que mueve la mano son sus músculos."
+                },
+                "mal": "Piensa en el camino que acabas de seguir.",
+                "pista": "Ese camino era más corto que el de la regla.",
+                "bien": "¡Muy bien! El aviso no tiene que subir al cerebro y volver: la orden sale de la médula. Después, el aviso llega al cerebro y notas el dolor."
               },
-              "adaptacion": {
-                "enunciado": "¿Dónde se entiende que ese sonido es tu nombre?",
+              {
+                "id": "punto-ciego",
+                "tipo": "experimento",
+                "prueba": "punto-ciego",
+                "respuesta": "nervio",
+                "pregunta": "La prueba del punto ciego: tápate el ojo izquierdo, mira fijamente la cruz con el derecho y acerca y aleja despacio la pantalla. ¿Por qué desaparece el punto?",
                 "opciones": [
                   {
-                    "id": "cerebro",
-                    "nombre": "En el cerebro, que interpreta los mensajes que le llegan del oído"
+                    "id": "nervio",
+                    "nombre": "Su luz cae justo donde sale el nervio del ojo"
                   },
                   {
-                    "id": "oreja",
-                    "nombre": "En la oreja, que es la que entiende las palabras"
+                    "id": "cansa",
+                    "nombre": "El ojo se cansa de mirarlo y deja de verlo"
                   },
                   {
-                    "id": "garganta",
-                    "nombre": "En el oído interno, que reconoce cada palabra que escucha"
+                    "id": "brillo",
+                    "nombre": "La pantalla brilla tanto que el punto se esconde"
                   }
                 ],
-                "respuesta": "cerebro",
                 "frases": {
-                  "cerebro": "¡Exacto! El oído capta el sonido, pero es el cerebro quien lo reconoce.",
-                  "oreja": "La oreja solo recoge el sonido; entender las palabras es trabajo del cerebro.",
-                  "garganta": "El oído capta el sonido y lo manda por los nervios; quien entiende que es tu nombre es el cerebro."
-                }
+                  "cansa": "Si mueves la pantalla un poco, el punto vuelve en seguida: no es cansancio.",
+                  "brillo": "La pantalla brilla igual todo el rato, y el punto solo desaparece a cierta distancia."
+                },
+                "mal": "Fíjate en que el punto solo desaparece a una distancia concreta.",
+                "pista": "Al fondo del ojo hay un sitio por donde salen los avisos hacia el cerebro.",
+                "bien": "¡Eso es! Por ese sitio sale el nervio óptico y no hay células que noten la luz: es el punto ciego. El cerebro rellena el hueco y por eso no lo notas."
               }
-            },
-            {
-              "id": "verde",
-              "nombre": "Ves que el semáforo se pone verde",
-              "pregunta": "¿Qué sentido te avisa? Ves que el semáforo se pone verde.",
-              "respuesta": "vista",
-              "pista": "Es un color: entra por los ojos.",
-              "curiosidad": "La parte de color del ojo se llama iris y el círculo negro del centro, pupila.",
-              "frases": {
-                "vista": "¡Genial! La vista capta la luz y el color del semáforo.",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "El gusto usa la lengua para notar los sabores. ¿Qué parte de ti lo nota?",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
-              },
-              "adaptacion": {
-                "enunciado": "¿Cómo vemos el color verde del semáforo?",
-                "opciones": [
-                  {
-                    "id": "receptores",
-                    "nombre": "Los receptores del ojo reciben la luz y el cerebro forma la imagen"
-                  },
-                  {
-                    "id": "solos",
-                    "nombre": "Los ojos ven solos, sin ayuda del cerebro"
-                  },
-                  {
-                    "id": "luz",
-                    "nombre": "Los ojos lanzan una luz que rebota en el semáforo y vuelve"
-                  }
-                ],
-                "respuesta": "receptores",
-                "frases": {
-                  "receptores": "¡Muy bien! Los ojos reciben la luz y el cerebro construye lo que vemos.",
-                  "solos": "Sin el cerebro no veríamos: es él quien interpreta los mensajes de los ojos.",
-                  "luz": "Los ojos no lanzan luz: la reciben. La luz del semáforo entra en el ojo y el cerebro forma la imagen."
-                }
-              }
-            },
-            {
-              "id": "leche",
-              "nombre": "Notas que la leche está agria",
-              "pregunta": "¿Qué sentido te avisa? Notas que la leche está agria.",
-              "respuesta": "gusto",
-              "pista": "Lo notas al tenerla en la boca.",
-              "curiosidad": "El gusto y el olfato trabajan juntos: por eso también notamos el mal olor de la leche agria.",
-              "frases": {
-                "vista": "La vista usa los ojos para ver formas y colores. ¿Qué parte de ti lo nota?",
-                "oido": "El oído usa las orejas para escuchar los sonidos. ¿Qué parte de ti lo nota?",
-                "olfato": "El olfato usa la nariz para notar los olores. ¿Qué parte de ti lo nota?",
-                "gusto": "¡Eso es! El gusto, junto al olfato, nos avisa de que un alimento está estropeado.",
-                "tacto": "El tacto usa la piel para notar si algo está frío, caliente, suave o áspero. ¿Qué parte de ti lo nota?"
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué parte de la lengua detecta los sabores?",
-                "opciones": [
-                  {
-                    "id": "papilas",
-                    "nombre": "Las papilas gustativas"
-                  },
-                  {
-                    "id": "dientes",
-                    "nombre": "Los dientes"
-                  },
-                  {
-                    "id": "saliva",
-                    "nombre": "La saliva"
-                  }
-                ],
-                "respuesta": "papilas",
-                "frases": {
-                  "papilas": "¡Exacto! Las papilas gustativas tienen receptores que envían el sabor al cerebro.",
-                  "dientes": "Los dientes trituran la comida, pero no notan los sabores.",
-                  "saliva": "La saliva ablanda la comida y ayuda a que las papilas noten el sabor, pero no lo detecta."
-                }
-              }
-            }
-          ]
-        }
-      ]
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "vida",

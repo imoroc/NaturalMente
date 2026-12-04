@@ -76,6 +76,8 @@ void main() {
       'organo',
       'carga',
       'hacia',
+      'estimulo',
+      'prueba',
     };
 
     final sinTraduccion = <String>{};

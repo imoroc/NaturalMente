@@ -27,6 +27,7 @@ import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
 import 'package:naturalmente/ui/circulacion.dart';
 import 'package:naturalmente/ui/savia.dart';
+import 'package:naturalmente/ui/sentidos.dart';
 import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -54,6 +55,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'dia' => DiaNatuPage(actividad: actividad),
   'circulacion' => CirculacionPage(actividad: actividad),
   'savia' => SaviaPage(actividad: actividad),
+  'sentidos' => SentidosPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -443,6 +445,40 @@ Future<void> jugarNivel(
             await tocarClave(tester, 'germinador-dias');
           default:
             await tocarClave(tester, 'opcion-${reto.respuesta}');
+        }
+      }
+    case 'sentidos':
+      final nivel = actividad.sentidos!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (final paso in nivel.pasos) {
+        expect(find.byType(FinJuego), findsNothing);
+        switch (paso.tipo) {
+          case 'organo':
+            await tocarClave(tester, 'organo-${paso.respuesta}');
+          case 'camino':
+            for (final nodo in paso.orden) {
+              await tocarClave(tester, 'nodo-$nodo');
+            }
+          case 'experimento':
+            // Hacer la prueba no se evalúa: solo deja contestar.
+            switch (paso.prueba) {
+              case 'nariz-tapada':
+                await tocarClave(tester, 'trozo-1');
+                await tocarClave(tester, 'pinza');
+                await tocarClave(tester, 'trozo-2');
+              case 'dos-puntos':
+                await tocarClave(tester, 'zona-yema');
+                await tocarClave(tester, 'zona-espalda');
+              case 'regla':
+                // Sin atraparla, la regla cae entera: también es un intento.
+                await tocarClave(tester, 'regla-soltar');
+              default:
+                await tocarClave(tester, 'punto-ciego-hecho');
+            }
+            await tocarClave(tester, 'opcion-${paso.respuesta}');
+          default:
+            await tocarClave(tester, 'opcion-${paso.respuesta}');
         }
       }
     case 'circulacion':

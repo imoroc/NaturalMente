@@ -179,6 +179,11 @@ void main() {
           actividad.cuidados!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'sentidos') {
+        expect(
+          actividad.sentidos!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else if (actividad.tipo == 'circulacion') {
         expect(
           actividad.circulacion!.niveles.map((n) => n.id).toList(),

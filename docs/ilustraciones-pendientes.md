@@ -214,10 +214,10 @@ Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela
 
 | id | Qué dibujar |
 | --- | --- |
-| `cabeza-sentidos` | Un niño o una niña de frente, de los hombros para arriba, con una mano levantada y la palma hacia delante, en tres versiones: normal, con un antifaz de juego y con antifaz y una pinza de tender en la nariz. |
+| `cabeza-sentidos` | Un niño o una niña de frente, de los hombros para arriba, con una mano levantada y la palma hacia delante, en tres versiones: normal, con un antifaz de juego y con antifaz y una pinza de tender en la nariz. Las tarjetas de los cinco sentidos reutilizan los dibujos de ojos, oreja, nariz, boca y mano de `assets/ilustraciones/sentidos/`. |
 | `trozos-iguales` | Dos dados iguales de fruta pelada de color crema (manzana y patata cruda), uno entero y otro con un mordisco. |
-| `regla-dedos` | Una regla amarilla de 30 cm colgando entre el pulgar y el índice abiertos de una mano, y la misma mano con los dedos cerrados sobre la regla. |
-| `compas-piel` | Un compás de puntas romas y cuatro zonas de piel con un punto: la yema de un dedo, la palma de la mano, el antebrazo y la espalda. |
+| `regla-dedos` | Una regla amarilla de 30 cm, vertical, sujeta por arriba entre el pulgar y el índice de la mano de otra persona; abajo, junto al cero, el pulgar y el índice abiertos de tu mano, de lado. Aparte, tu mano con los dedos cerrados sobre la regla. |
+| `compas-piel` | Un compás de puntas romas y un niño o una niña de espaldas, sin camiseta, con un brazo estirado hacia un lado y la palma hacia arriba, para tocarle la espalda, el antebrazo, la palma y la yema de un dedo. |
 | `sistema-nervioso` | Un niño de perfil o de frente, con el brazo extendido, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
 
 ## 15. Portadas de juegos recientes (4)

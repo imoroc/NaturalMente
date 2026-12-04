@@ -6148,84 +6148,84 @@
                 "tipo": "organo",
                 "estimulo": "tambor",
                 "antifaz": true,
-                "respuesta": "orejas",
-                "pregunta": "Alguien toca algo cerca de ti: ¡pom, pom, pom! ¿Con qué parte de tu cuerpo lo descubres? Lleva el dibujo hasta allí.",
+                "respuesta": "oido",
+                "pregunta": "Alguien toca algo cerca de ti: ¡pom, pom, pom! ¿Qué sentido te lo cuenta? Lleva el dibujo a su parte del cuerpo.",
                 "frases": {
-                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
-                  "nariz": "El tambor no huele a nada especial. Piensa en lo que hace.",
-                  "boca": "No te lo vas a comer: piensa en lo que hace el tambor.",
-                  "mano": "No lo estás tocando, y aun así sabes que está ahí. ¿Cómo?"
+                  "vista": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "olfato": "El tambor no huele a nada especial. Piensa en lo que hace.",
+                  "gusto": "No te lo vas a comer: piensa en lo que hace el tambor.",
+                  "tacto": "No lo estás tocando, y aun así sabes que está ahí. ¿Cómo?"
                 },
-                "mal": "Con esa parte no lo descubres. Piensa en lo que hace el tambor.",
+                "mal": "Ese sentido no te lo cuenta. Piensa en lo que hace el tambor.",
                 "pista": "El tambor hace «pom»: eso se escucha.",
-                "bien": "¡Eso es! El sonido entra por las orejas y así sabes que suena un tambor."
+                "bien": "¡Eso es! Es el oído: el sonido entra por las orejas y así sabes que suena un tambor."
               },
               {
                 "id": "jazmin",
                 "tipo": "organo",
                 "estimulo": "jazmin",
                 "antifaz": true,
-                "respuesta": "nariz",
-                "pregunta": "Te acercan unas flores, sin tocarte. ¿Con qué parte de tu cuerpo sabes que están ahí?",
+                "respuesta": "olfato",
+                "pregunta": "Te acercan unas flores, sin tocarte. ¿Qué sentido te avisa de que están ahí?",
                 "frases": {
-                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
-                  "orejas": "Las flores no hacen ningún ruido. ¿Cómo las notas?",
-                  "boca": "Las flores no se comen. ¿Cómo las notas?",
-                  "mano": "No te tocan, y aun así las notas. ¿Cómo?"
+                  "vista": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "oido": "Las flores no hacen ningún ruido. ¿Cómo las notas?",
+                  "gusto": "Las flores no se comen. ¿Cómo las notas?",
+                  "tacto": "No te tocan, y aun así las notas. ¿Cómo?"
                 },
-                "mal": "Con esa parte no las notas. Piensa en qué tienen de especial las flores.",
+                "mal": "Ese sentido no las nota. Piensa en qué tienen de especial las flores.",
                 "pista": "Las flores tienen un olor muy fuerte.",
-                "bien": "¡Muy bien! El olor de las flores entra por la nariz. Tu nariz lo nota aunque no las veas."
+                "bien": "¡Muy bien! Es el olfato: el olor de las flores entra por la nariz, aunque no las veas."
               },
               {
                 "id": "peluche",
                 "tipo": "organo",
                 "estimulo": "peluche",
                 "antifaz": true,
-                "respuesta": "mano",
-                "pregunta": "Te dan algo blandito y con mucho pelo. ¿Con qué parte de tu cuerpo notas que es suave?",
+                "respuesta": "tacto",
+                "pregunta": "Te dan algo blandito y con mucho pelo. ¿Qué sentido te dice que es suave?",
                 "frases": {
-                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
-                  "orejas": "El peluche no hace ningún ruido.",
-                  "nariz": "Que algo sea suave no se huele.",
-                  "boca": "¡No te lo comas! Hay otra forma de notar que es suave."
+                  "vista": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "oido": "El peluche no hace ningún ruido.",
+                  "olfato": "Que algo sea suave no se huele.",
+                  "gusto": "¡No te lo comas! Hay otra forma de notar que es suave."
                 },
-                "mal": "Con esa parte no notas si algo es suave.",
+                "mal": "Ese sentido no nota si algo es suave.",
                 "pista": "Lo suave y lo áspero se notan al tocar.",
-                "bien": "¡Eso es! La piel de tu mano nota si algo es suave, áspero, frío o caliente."
+                "bien": "¡Eso es! Es el tacto: la piel de tu mano nota si algo es suave, áspero, frío o caliente."
               },
               {
                 "id": "fresa",
                 "tipo": "organo",
                 "estimulo": "fresa",
                 "antifaz": true,
-                "respuesta": "boca",
-                "pregunta": "Te dan a probar un trozo de fruta. ¡Qué dulce! ¿Con qué parte de tu cuerpo notas lo dulce?",
+                "respuesta": "gusto",
+                "pregunta": "Te dan a probar un trozo de fruta. ¡Qué rico! ¿Qué sentido te dice que es dulce?",
                 "frases": {
-                  "ojos": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
-                  "orejas": "Lo dulce no hace ruido.",
-                  "nariz": "La nariz huele la fresa, pero lo dulce se nota en otro sitio.",
-                  "mano": "Con la mano notas que es blandita, pero no que es dulce."
+                  "vista": "Llevas el antifaz puesto: tus ojos no pueden ver nada.",
+                  "oido": "Lo dulce no hace ruido.",
+                  "olfato": "La nariz huele la fresa, pero lo dulce se nota en otro sitio.",
+                  "tacto": "Con la mano notas que es blandita, pero no que es dulce."
                 },
-                "mal": "Con esa parte no notas lo dulce.",
+                "mal": "Ese sentido no nota lo dulce.",
                 "pista": "Piensa dónde se pone la comida.",
-                "bien": "¡Así es! La lengua, dentro de la boca, nota si algo es dulce, salado, ácido o amargo."
+                "bien": "¡Así es! Es el gusto: la lengua, dentro de la boca, nota si algo es dulce, salado, ácido o amargo."
               },
               {
                 "id": "arcoiris",
                 "tipo": "organo",
                 "estimulo": "arcoiris",
-                "respuesta": "ojos",
-                "pregunta": "¡Fuera antifaz! Por la ventana ha salido un arcoíris. ¿Con qué parte de tu cuerpo sabes de qué colores es?",
+                "respuesta": "vista",
+                "pregunta": "¡Fuera antifaz! Por la ventana ha salido un arcoíris. ¿Qué sentido te dice de qué colores es?",
                 "frases": {
-                  "orejas": "El arcoíris no hace ningún ruido.",
-                  "nariz": "Los colores no huelen.",
-                  "boca": "El arcoíris está muy lejos: no se puede probar.",
-                  "mano": "El arcoíris está muy lejos: no se puede tocar."
+                  "oido": "El arcoíris no hace ningún ruido.",
+                  "olfato": "Los colores no huelen.",
+                  "gusto": "El arcoíris está muy lejos: no se puede probar.",
+                  "tacto": "El arcoíris está muy lejos: no se puede tocar."
                 },
-                "mal": "Con esa parte no sabes de qué color es algo.",
+                "mal": "Ese sentido no te dice de qué color es algo.",
                 "pista": "Ya no llevas el antifaz.",
-                "bien": "¡Muy bien! Los ojos ven las formas, los colores y lo que se mueve."
+                "bien": "¡Muy bien! Es la vista: los ojos ven las formas, los colores y lo que se mueve."
               },
               {
                 "id": "sin-ver",
@@ -6268,49 +6268,49 @@
                 "id": "humo",
                 "tipo": "organo",
                 "estimulo": "humo",
-                "respuesta": "nariz",
-                "pregunta": "Estás en tu cuarto y en la cocina se está quemando la comida. Sin ir a mirar, ¿qué te avisa primero?",
+                "respuesta": "olfato",
+                "pregunta": "Estás en tu cuarto y en la cocina se está quemando la comida. Sin ir a mirar, ¿qué sentido te avisa primero?",
                 "frases": {
-                  "ojos": "Desde tu cuarto no ves la cocina.",
-                  "orejas": "La comida se quema sin hacer apenas ruido.",
-                  "boca": "No hace falta probar nada para saberlo.",
-                  "mano": "No estás tocando nada de la cocina."
+                  "vista": "Desde tu cuarto no ves la cocina.",
+                  "oido": "La comida se quema sin hacer apenas ruido.",
+                  "gusto": "No hace falta probar nada para saberlo.",
+                  "tacto": "No estás tocando nada de la cocina."
                 },
                 "mal": "Eso no te avisaría desde tu cuarto.",
                 "pista": "El humo llega a todas partes de la casa.",
-                "bien": "¡Eso es! El olor a quemado llega hasta tu cuarto y la nariz te avisa aunque no veas el humo."
+                "bien": "¡Eso es! El olfato: el olor a quemado llega hasta tu cuarto y la nariz te avisa aunque no veas el humo."
               },
               {
                 "id": "cazuela",
                 "tipo": "organo",
                 "estimulo": "cazuela",
-                "respuesta": "mano",
-                "pregunta": "Vas a coger una cazuela que acaba de salir del fuego. ¿Qué te avisa de que el asa quema?",
+                "respuesta": "tacto",
+                "pregunta": "Vas a coger una cazuela que acaba de salir del fuego. ¿Qué sentido te avisa de que el asa quema?",
                 "frases": {
-                  "ojos": "Un asa caliente parece igual que una fría.",
-                  "orejas": "El asa no hace ruido al estar caliente.",
-                  "nariz": "El calor del asa no huele.",
-                  "boca": "¡No se te ocurra probarla!"
+                  "vista": "Un asa caliente parece igual que una fría.",
+                  "oido": "El asa no hace ruido al estar caliente.",
+                  "olfato": "El calor del asa no huele.",
+                  "gusto": "¡No se te ocurra probarla!"
                 },
                 "mal": "Eso no te avisa de que el asa quema.",
                 "pista": "Lo que quema se nota al acercarse o al tocar.",
-                "bien": "¡Muy bien! La piel nota el calor y el dolor, y así apartas la mano antes de quemarte."
+                "bien": "¡Muy bien! El tacto: la piel nota el calor y el dolor, y así apartas la mano antes de quemarte."
               },
               {
                 "id": "semaforo",
                 "tipo": "organo",
                 "estimulo": "semaforo",
-                "respuesta": "ojos",
-                "pregunta": "Vas a cruzar la calle por un paso de peatones con semáforo. ¿Qué te dice si puedes pasar?",
+                "respuesta": "vista",
+                "pregunta": "Vas a cruzar la calle por un paso de peatones con semáforo. ¿Qué sentido te dice si puedes pasar?",
                 "frases": {
-                  "orejas": "Algunos semáforos pitan, pero este no hace ruido.",
-                  "nariz": "Los semáforos no huelen.",
-                  "boca": "Eso no te sirve para cruzar.",
-                  "mano": "El semáforo está lejos: no se toca."
+                  "oido": "Algunos semáforos pitan, pero este no hace ruido.",
+                  "olfato": "Los semáforos no huelen.",
+                  "gusto": "Eso no te sirve para cruzar.",
+                  "tacto": "El semáforo está lejos: no se toca."
                 },
                 "mal": "Con eso no sabes si puedes cruzar.",
                 "pista": "El semáforo cambia de color.",
-                "bien": "¡Así es! Los ojos ven el color del semáforo. Y antes de cruzar, mira a los dos lados."
+                "bien": "¡Así es! La vista: los ojos ven el color del semáforo. Y antes de cruzar, mira a los dos lados."
               },
               {
                 "id": "nariz-tapada",
@@ -6345,7 +6345,7 @@
                 "tipo": "experimento",
                 "prueba": "dos-puntos",
                 "respuesta": "sensores",
-                "pregunta": "La prueba del compás: elige lo separadas que están sus dos puntas y toca la piel en varios sitios. ¿Notas una o dos? ¿Por qué cambia?",
+                "pregunta": "La prueba del compás: con los ojos cerrados, te tocan con sus dos puntas, separadas 1 cm. Llévalo a varios sitios de tu cuerpo. ¿Por qué unas veces notas dos puntas y otras solo una?",
                 "opciones": [
                   {
                     "id": "sensores",
@@ -6410,7 +6410,7 @@
                 "tipo": "experimento",
                 "prueba": "regla",
                 "respuesta": "camino",
-                "pregunta": "La prueba de la regla: la regla cae sin avisar. ¡Atrápala en cuanto la veas moverse! ¿Por qué siempre cae un poco antes de atraparla?",
+                "pregunta": "La prueba de la regla: alguien sujeta la regla por arriba y tus dedos esperan abajo, abiertos. La suelta sin avisar: ¡atrápala en cuanto la veas caer! ¿Por qué siempre cae un poco antes de atraparla?",
                 "opciones": [
                   {
                     "id": "camino",

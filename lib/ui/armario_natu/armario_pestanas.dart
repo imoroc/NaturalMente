@@ -675,12 +675,6 @@ class VistaColeccionNatu extends StatelessWidget {
             ),
           ],
         ),
-        // TEMPORAL-DISFRACES: botón de pruebas, quitar antes de subir.
-        TextButton(
-          key: const Key('temporal-desbloquear-disfraces'),
-          onPressed: progreso.desbloquearTodosLosDisfracesTemporal,
-          child: const Text('[PRUEBA] Desbloquear todos los disfraces'),
-        ),
         const SizedBox(height: 10),
         GridView.builder(
           shrinkWrap: true,

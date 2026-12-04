@@ -1116,16 +1116,6 @@ class Progreso extends ChangeNotifier {
     TipoObjetoNatu.disfraz => hecho(objeto.clave),
   };
 
-  /// TEMPORAL, solo para probar los dibujos: da todos los disfraces.
-  /// Quitar antes de subir (TEMPORAL-DISFRACES).
-  Future<void> desbloquearTodosLosDisfracesTemporal() async {
-    await _marcarVarios([
-      for (final objeto in objetosNatu)
-        if (objeto.tipo == TipoObjetoNatu.disfraz) objeto.clave,
-    ]);
-    notifyListeners();
-  }
-
   /// Las [ObjetoNatu.clave] de todo lo que el jugador tiene de Natu.
   Set<String> get clavesObjetosNatu => {
     for (final objeto in objetosNatu)

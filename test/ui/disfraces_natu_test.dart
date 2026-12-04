@@ -45,6 +45,7 @@ void main() {
           PintorDisfrazNatu(
             id: id,
             gesto: pose,
+            enCapaNatu: pose == 'estudio',
           ).paint(lienzo, const ui.Size(200, 200));
           grabador.endRecording().dispose();
         }

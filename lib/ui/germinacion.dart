@@ -100,6 +100,7 @@ class _GerminacionPageState extends State<GerminacionPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
       _reiniciarPaso();
       _frotado = 0;
       _orden.clear();
@@ -250,6 +251,8 @@ class _GerminacionPageState extends State<GerminacionPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

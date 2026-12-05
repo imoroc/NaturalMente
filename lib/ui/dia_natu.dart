@@ -77,6 +77,7 @@ class _DiaNatuPageState extends State<DiaNatuPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
       _aviso = null;
       _elegida = null;
       _orden.clear();
@@ -209,6 +210,8 @@ class _DiaNatuPageState extends State<DiaNatuPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

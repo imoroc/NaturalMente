@@ -36,6 +36,8 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
   int _comboMostrado = 0;
   int _sesionGuardado = 0;
   int _numeroPaso = 0;
+  int _pasosPrecision = 0;
+  int _aLaPrimeraPrecision = 0;
   Future<void> _colaGuardados = Future.value();
   Map<String, Future<bool>> _guardadosPaso = {};
   Map<String, Future<bool> Function()> _fallosPaso = {};
@@ -57,6 +59,19 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     );
   }
 
+  /// Pasos acertados en la partida en curso (cada paso cuenta una sola vez).
+  int get pasosSesion => _pasosPrecision;
+
+  /// De esos pasos, los que se acertaron sin fallar ni pedir pista antes.
+  /// Con esto se calcula el porcentaje de precisión del resumen final.
+  int get aciertosALaPrimeraSesion => _aLaPrimeraPrecision;
+
+  /// Vuelve a contar desde cero al empezar una partida o repetir el nivel.
+  void reiniciarPrecisionSesion() {
+    _pasosPrecision = 0;
+    _aLaPrimeraPrecision = 0;
+  }
+
   /// Se aplica una vez fuera de los callbacks de persistencia.
   int guardarPrecisionPaso({
     required bool acierto,
@@ -64,6 +79,10 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     int? comboActual,
     Progreso? progreso,
   }) {
+    if (acierto) {
+      _pasosPrecision++;
+      if (aLaPrimera) _aLaPrimeraPrecision++;
+    }
     progreso ??= Alcance.maybeOf(context)?.progreso;
     if (progreso == null) return 0;
     final ganadas = acierto

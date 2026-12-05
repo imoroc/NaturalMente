@@ -135,6 +135,7 @@ class _CirculacionPageState extends State<CirculacionPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
       _animando = false;
       _eleccion = null;
       _orden.clear();
@@ -340,6 +341,8 @@ class _CirculacionPageState extends State<CirculacionPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

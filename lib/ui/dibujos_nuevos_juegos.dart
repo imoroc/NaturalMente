@@ -162,7 +162,7 @@ const Set<String> idsNuevosJuegos = {
   'musgo-capsula',
   'musgo-roca',
 
-  // Opciones estaciones y huerta
+  // Opciones estaciones
   'arbol-caduco',
   'arbol-caduca',
   'arbol-perenne',
@@ -172,15 +172,6 @@ const Set<String> idsNuevosJuegos = {
   'bosque-atlantico',
   'bosque-mediterraneo',
   'bosque-montana',
-  'huerta-raiz',
-  'huerta-hoja',
-  'huerta-fruto',
-  'huerto-raiz-tallo',
-  'huerto-hoja-flor',
-  'huerto-fruto-semilla',
-  'recurso-tuberculo-raiz',
-  'recurso-bulbo-cereal',
-  'recurso-fibra-aceite',
   'proceso-savia-bruta',
   'savia-bruta',
   'proceso-fotosintesis',
@@ -188,7 +179,7 @@ const Set<String> idsNuevosJuegos = {
   'proceso-savia-elaborada',
   'savia-elaborada',
 
-  // Retos estaciones y huerta
+  // Retos estaciones
   'haya-otono',
   'haya-bosque',
   'roble-bosque',
@@ -210,22 +201,6 @@ const Set<String> idsNuevosJuegos = {
   'alcornocal-corcho',
   'pinar-cumbre',
   'abetal-nieve',
-  'zanahoria-raiz',
-  'rabano-raiz',
-  'esparrago-tallo',
-  'lechuga-hoja',
-  'espinaca-hoja',
-  'alcachofa-flor',
-  'tomate-fruto',
-  'fresa-fruto',
-  'guisante-vaina',
-  'guisante-semilla',
-  'patata-tuberculo',
-  'remolacha-raiz',
-  'cebolla-bulbo',
-  'trigo-harina',
-  'algodon-fibra',
-  'aceituna-aceite',
   'absorcion-raiz',
   'subida-xilema',
   'ascenso-tallo',
@@ -312,21 +287,6 @@ String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'alcornocal-corcho' => 'Veranos calurosos y sin lluvia: corteza gruesa de corcho y hojas todo el año',
   'pinar-cumbre' => 'Inviernos de heladas: agujas con resina y copa en forma de cono',
   'abetal-nieve' => 'Mucha nieve en invierno: forma de pirámide para que resbale',
-  'zanahoria-raiz' => 'Crece bajo tierra con pelitos absorbentes y guarda reservas',
-  'rabano-raiz' => 'Bola rojiza que engorda bajo la tierra del huerto',
-  'esparrago-tallo' => 'Brote tierno que sube recto desde el suelo con yema en la punta',
-  'lechuga-hoja' => 'Láminas verdes y frescas abiertas al sol en roseta',
-  'espinaca-hoja' => 'Láminas verdes y tiernas con nervios que hacen la fotosíntesis',
-  'alcachofa-flor' => 'Capullo en lo alto del tallo formado por brácteas antes de abrirse',
-  'tomate-fruto' => 'Nace de la flor fecundada y guarda pepitas en su pulpa',
-  'fresa-fruto' => 'Nace de la flor blanca y madura roja y dulce con aquenios',
-  'guisante-vaina' || 'guisante-semilla' => 'Bolitas verdes dentro de la vaina que germinan',
-  'patata-tuberculo' => 'Crece bajo tierra, tiene «ojos» y guarda mucho almidón',
-  'remolacha-raiz' => 'Pieza gruesa y morada que crece bajo tierra, muy dulce',
-  'cebolla-bulbo' => 'Crece bajo tierra y está hecha de capas jugosas',
-  'trigo-harina' => 'Espiga dorada cuyas semillas secas se muelen en el molino',
-  'algodon-fibra' => 'Bolas blancas y esponjosas que salen de unas cápsulas',
-  'aceituna-aceite' => 'Pequeña, verde o negra, y se lleva a la almazara',
   'absorcion-raiz' => 'Pelitos finísimos que crecen bajo tierra',
   'subida-xilema' || 'ascenso-tallo' => 'Tubitos finísimos, como pajitas',
   'captura-luz-sol' || 'clorofila-sol' => 'Pigmento verde que capta la energía del Sol',
@@ -374,15 +334,6 @@ String subtituloSitioNuevoJuego(String id) => switch (id) {
   'bosque-atlantico' => 'Lluvia abundante · Hoja caduca',
   'bosque-mediterraneo' => 'Verano seco · Hoja dura perenne',
   'bosque-montana' => 'Frío y nieve · Copa cónica',
-  'huerta-raiz' => 'Crece bajo la tierra',
-  'huerta-hoja' => 'Láminas verdes al sol',
-  'huerta-fruto' => 'Nace de la flor · Con semillas',
-  'huerto-raiz-tallo' => 'Crece bajo tierra o sostiene',
-  'huerto-hoja-flor' => 'Láminas verdes o capullos',
-  'huerto-fruto-semilla' => 'Nace de la flor o germina',
-  'recurso-tuberculo-raiz' => 'Almidón o azúcar bajo tierra',
-  'recurso-bulbo-cereal' => 'Capas subterráneas o grano',
-  'recurso-fibra-aceite' => 'Tejido vegetal o aceite',
   'proceso-savia-bruta' || 'savia-bruta' => 'Agua y sales · Raíz → Hojas',
   'proceso-fotosintesis' || 'fotosintesis-hoja' => 'Sol + CO₂ → Alimento + O₂',
   'proceso-savia-elaborada' || 'savia-elaborada' => 'Alimento · Hojas → Planta',
@@ -398,18 +349,12 @@ Color colorSitioNuevoJuego(String id) => switch (id) {
   'arbol-perenne' ||
   'hoja-entera-dura' ||
   'bosque-atlantico' ||
-  'huerta-hoja' ||
-  'huerto-hoja-flor' ||
-  'recurso-fibra-aceite' ||
   'proceso-fotosintesis' ||
   'fotosintesis-hoja' => const Color(0xFFDCFCE7),
   'dieta-carnivoro' ||
   'adaptacion-desgarrar' ||
   'huella-garra' ||
-  'planta-angiosperma' ||
-  'huerta-fruto' ||
-  'huerto-fruto-semilla' ||
-  'recurso-tuberculo-raiz' => const Color(0xFFFFE4E6),
+  'planta-angiosperma' => const Color(0xFFFFE4E6),
   'dieta-omnivoro' ||
   'huella-pezuna' ||
   'vert-mamifero-ave' ||
@@ -420,9 +365,6 @@ Color colorSitioNuevoJuego(String id) => switch (id) {
   'arbol-caduca' ||
   'hoja-lobulada-aserrada' ||
   'bosque-mediterraneo' ||
-  'huerta-raiz' ||
-  'huerto-raiz-tallo' ||
-  'recurso-bulbo-cereal' ||
   'proceso-savia-elaborada' ||
   'savia-elaborada' => const Color(0xFFFEF3C7),
   'adaptacion-filtrar-pescar' ||
@@ -448,18 +390,12 @@ Color bordeSitioNuevoJuego(String id) => switch (id) {
   'arbol-perenne' ||
   'hoja-entera-dura' ||
   'bosque-atlantico' ||
-  'huerta-hoja' ||
-  'huerto-hoja-flor' ||
-  'recurso-fibra-aceite' ||
   'proceso-fotosintesis' ||
   'fotosintesis-hoja' => const Color(0xFF16A34A),
   'dieta-carnivoro' ||
   'adaptacion-desgarrar' ||
   'huella-garra' ||
-  'planta-angiosperma' ||
-  'huerta-fruto' ||
-  'huerto-fruto-semilla' ||
-  'recurso-tuberculo-raiz' => const Color(0xFFE11D48),
+  'planta-angiosperma' => const Color(0xFFE11D48),
   'dieta-omnivoro' ||
   'huella-pezuna' ||
   'vert-mamifero-ave' ||
@@ -470,9 +406,6 @@ Color bordeSitioNuevoJuego(String id) => switch (id) {
   'arbol-caduca' ||
   'hoja-lobulada-aserrada' ||
   'bosque-mediterraneo' ||
-  'huerta-raiz' ||
-  'huerto-raiz-tallo' ||
-  'recurso-bulbo-cereal' ||
   'proceso-savia-elaborada' ||
   'savia-elaborada' => const Color(0xFFD97706),
   'adaptacion-filtrar-pescar' ||

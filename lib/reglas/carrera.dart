@@ -38,9 +38,13 @@ class ParcialCarrera {
 /// carrera y la ronda es un acierto. Si no, Natu explica el primer atasco y
 /// los que se atascaron vuelven al banquillo; los demás se quedan.
 class PartidaCarrera {
-  PartidaCarrera({required this.nivel});
+  PartidaCarrera({required this.nivel, List<RondaCarrera>? rondas})
+    : rondas = rondas ?? nivel.rondas;
 
   final NivelCarrera nivel;
+
+  /// Las carreras en el orden de esta partida (por defecto, el del catálogo).
+  final List<RondaCarrera> rondas;
 
   var _ronda = 0;
   bool _avancePendiente = false;
@@ -65,16 +69,16 @@ class PartidaCarrera {
   int salidas = 0;
 
   RondaCarrera? get rondaActual =>
-      _ronda < nivel.rondas.length ? nivel.rondas[_ronda] : null;
+      _ronda < rondas.length ? rondas[_ronda] : null;
 
   int get rondasHechas => _ronda + (_avancePendiente ? 1 : 0);
 
   /// En Difícil, los nombres se descubren cuando el relevo llega a la meta.
   bool get descubierto => _avancePendiente;
 
-  bool get completa => rondasHechas == nivel.rondas.length;
+  bool get completa => rondasHechas == rondas.length;
 
-  double get progreso => rondasHechas / nivel.rondas.length;
+  double get progreso => rondasHechas / rondas.length;
 
   String? tramoDe(String corredorId) => _colocados[corredorId];
 

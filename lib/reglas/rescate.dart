@@ -7,9 +7,20 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// en su contenedor, una amenaza encontrada en el mapa o una medida llevada a
 /// su amenaza. Los fallos no se cuentan como aciertos y Natu explica qué pasa.
 class PartidaRescate {
-  PartidaRescate({required this.nivel});
+  PartidaRescate({
+    required this.nivel,
+    List<Residuo>? residuos,
+    List<Especie>? especies,
+  }) : residuos = residuos ?? nivel.residuos,
+       especies = especies ?? nivel.especies;
 
   final NivelRescate nivel;
+
+  /// Los residuos en el orden de esta partida (por defecto, el del catálogo).
+  final List<Residuo> residuos;
+
+  /// Las especies en el orden de esta partida (por defecto, el del catálogo).
+  final List<Especie> especies;
 
   final Set<String> _recogidos = {};
   var _residuo = 0;
@@ -86,7 +97,7 @@ class PartidaRescate {
   // --- Medio: cada residuo a su contenedor ---
 
   Residuo? get residuoActual =>
-      _residuo < nivel.residuos.length ? nivel.residuos[_residuo] : null;
+      _residuo < residuos.length ? residuos[_residuo] : null;
   int get residuosColocados => _residuo + (_avancePendiente ? 1 : 0);
 
   void tirar(String contenedorId) {
@@ -116,10 +127,10 @@ class PartidaRescate {
   // --- Difícil: guardas de la reserva ---
 
   Especie? get especieActual =>
-      _especie < nivel.especies.length ? nivel.especies[_especie] : null;
+      _especie < especies.length ? especies[_especie] : null;
 
   int get especiesAyudadas =>
-      _especie + (especieTerminada && _especie < nivel.especies.length ? 1 : 0);
+      _especie + (especieTerminada && _especie < especies.length ? 1 : 0);
 
   /// True cuando ya se han encontrado todas las amenazas y toca resolverlas.
   bool get actuando => _actuando;
@@ -229,23 +240,23 @@ class PartidaRescate {
   bool get completa {
     if (nivel.esEscena) return basuraRecogida == basuraTotal;
     if (nivel.esContenedores) {
-      return _residuo + (_avancePendiente ? 1 : 0) == nivel.residuos.length;
+      return _residuo + (_avancePendiente ? 1 : 0) == residuos.length;
     }
-    return _especie == nivel.especies.length ||
-        (_especie == nivel.especies.length - 1 && especieTerminada);
+    return _especie == especies.length ||
+        (_especie == especies.length - 1 && especieTerminada);
   }
 
   double get progreso {
     if (nivel.esEscena) return basuraRecogida / basuraTotal;
     if (nivel.esContenedores) {
-      return (_residuo + (_avancePendiente ? 1 : 0)) / nivel.residuos.length;
+      return (_residuo + (_avancePendiente ? 1 : 0)) / residuos.length;
     }
-    final total = nivel.especies.fold<int>(
+    final total = especies.fold<int>(
       0,
       (suma, e) => suma + e.amenazas.length * 2,
     );
     final hechas =
-        nivel.especies
+        especies
             .take(_especie)
             .fold<int>(0, (suma, e) => suma + e.amenazas.length * 2) +
         _detectadas.length +

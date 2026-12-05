@@ -131,10 +131,14 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           ? _nivelActual!.opciones
           : widget.actividad.opciones;
 
+  /// Las piezas del nivel en el orden de esta partida (ver `_empezarNivel`).
+  List<Reto>? _ordenRetos;
+
   List<Reto> get _retosLugar =>
-      _nivelActual?.retos.isNotEmpty == true
+      _ordenRetos ??
+      (_nivelActual?.retos.isNotEmpty == true
           ? _nivelActual!.retos
-          : widget.actividad.retos;
+          : widget.actividad.retos);
 
   List<Opcion> get _pasosActuales =>
       _nivelActual?.pasos.isNotEmpty == true
@@ -192,17 +196,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     );
   }
 
-  // «Picos, dientes y huellas», «Grupos de animales» y «Polen y semillas
-  // viajeras» barajan sus respuestas en cada pieza, para que no se aprendan
-  // por la posición.
-  static const _sitiosFijos = {
-    'piezas',
-    'estaciones',
-    'huerta',
-    'plato',
-    'emociones',
-  };
-
   void _prepararBarajadoReto() {
     _adaptacionVisible = false;
     final retos = _retosLugar;
@@ -213,15 +206,9 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     }
     final retoActual = retos[_reto];
     // En los juegos de clasificar, los grupos no se mueven entre retos:
-    // salen siempre en el orden del catálogo.
-    _sitiosBarajados = _sitiosFijos.contains(widget.actividad.id)
-        ? _opcionesLugar
-        : BarajadorOpciones.barajarConRespuesta<Opcion>(
-            clave: 'sitios-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}-${retoActual.id}',
-            opciones: _opcionesLugar,
-            idDe: (o) => o.id,
-            respuestaCorrecta: retoActual.respuesta,
-          );
+    // salen siempre en el orden del catálogo, para no despistar. Lo que
+    // cambia en cada partida es el orden de las piezas.
+    _sitiosBarajados = _opcionesLugar;
     final adaptacion = retoActual.adaptacion;
     _adaptacionOpcionesBarajadas = adaptacion == null
         ? const []
@@ -633,6 +620,15 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     if (idx < 0 || idx >= widget.actividad.nivelesLugar.length) return;
     setState(() {
       _nivelIdx = idx;
+      final nivel = widget.actividad.nivelesLugar[idx];
+      _ordenRetos = widget.actividad.tipo == 'lugar'
+          ? BarajadorOpciones.ordenPreguntas(
+              clave: '${widget.actividad.id}-${nivel.id}',
+              preguntas: nivel.retos.isNotEmpty
+                  ? nivel.retos
+                  : widget.actividad.retos,
+            )
+          : null;
       _reto = 0;
       _intento = 1;
       _resultado = null;
@@ -662,6 +658,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     context.sonidoToque();
     setState(() {
       _nivelIdx = null;
+      _ordenRetos = null;
       _reto = 0;
       _intento = 1;
       _resultado = null;

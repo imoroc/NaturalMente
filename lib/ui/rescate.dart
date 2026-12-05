@@ -66,7 +66,17 @@ class _RescatePageState extends State<RescatePage>
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _vuelta += 1;
-      _partida = PartidaRescate(nivel: nivel);
+      _partida = PartidaRescate(
+        nivel: nivel,
+        residuos: BarajadorOpciones.ordenPreguntas(
+          clave: 'residuos-${nivel.id}',
+          preguntas: nivel.residuos,
+        ),
+        especies: BarajadorOpciones.ordenPreguntas(
+          clave: 'especies-${nivel.id}',
+          preguntas: nivel.especies,
+        ),
+      );
       _medidas
         ..clear()
         ..addAll(medidas);

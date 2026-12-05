@@ -26,10 +26,17 @@ enum JugadaClave {
 /// describe al animal. Una frase que no lo describe se explica y no avanza;
 /// al llegar a su grupo, la ronda está resuelta.
 class PartidaAdivinanza {
-  PartidaAdivinanza({required this.adivinanza, required this.nivel});
+  PartidaAdivinanza({
+    required this.adivinanza,
+    required this.nivel,
+    List<RondaAdivinanza>? rondas,
+  }) : rondas = rondas ?? nivel.rondas;
 
   final Adivinanza adivinanza;
   final NivelAdivinanza nivel;
+
+  /// Los animales en el orden de esta partida (por defecto, el del catálogo).
+  final List<RondaAdivinanza> rondas;
 
   var _ronda = 0;
   var _pistasVistas = 1;
@@ -67,7 +74,7 @@ class PartidaAdivinanza {
     final pareja = parejaActual;
     if (actual == null || pareja == null) return false;
     return pareja.rama(lado).grupo == actual.grupo &&
-        _ronda == nivel.rondas.length - 1;
+        _ronda == rondas.length - 1;
   }
 
   /// Elige la frase [lado] («a» o «b») de la pareja actual.
@@ -105,8 +112,7 @@ class PartidaAdivinanza {
     return JugadaClave.grupo;
   }
 
-  RondaAdivinanza? get ronda =>
-      _ronda < nivel.rondas.length ? nivel.rondas[_ronda] : null;
+  RondaAdivinanza? get ronda => _ronda < rondas.length ? rondas[_ronda] : null;
   int get indiceRonda => _ronda;
   int get pistasVistas => _pistasVistas;
   bool descartado(String animalId) => _descartados.contains(animalId);
@@ -116,9 +122,9 @@ class PartidaAdivinanza {
     return !resuelta && actual != null && _pistasVistas < actual.pistas.length;
   }
 
-  bool get completa => resuelta && _ronda == nivel.rondas.length - 1;
+  bool get completa => resuelta && _ronda == rondas.length - 1;
 
-  double get progreso => (_ronda + (resuelta ? 1 : 0)) / nivel.rondas.length;
+  double get progreso => (_ronda + (resuelta ? 1 : 0)) / rondas.length;
 
   void siguiente() {
     if (!resuelta || completa) return;

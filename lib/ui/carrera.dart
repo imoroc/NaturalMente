@@ -85,7 +85,13 @@ class _CarreraPageState extends State<CarreraPage>
     _relevo.value = 0;
     setState(() {
       _vuelta += 1;
-      _partida = PartidaCarrera(nivel: nivel);
+      _partida = PartidaCarrera(
+        nivel: nivel,
+        rondas: BarajadorOpciones.ordenPreguntas(
+          clave: 'carrera-${nivel.id}',
+          preguntas: nivel.rondas,
+        ),
+      );
       _orden
         ..clear()
         ..addAll(orden);

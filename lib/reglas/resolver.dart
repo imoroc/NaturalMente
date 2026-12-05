@@ -21,6 +21,30 @@ class BarajadorOpciones {
     reiniciarMemoria();
   }
 
+  /// Si es falso, las preguntas salen en el orden del catálogo. Solo lo
+  /// apagan las pruebas (`test/flutter_test_config.dart`), que juegan los
+  /// niveles en ese orden.
+  static bool barajarPreguntas = true;
+
+  /// Las preguntas de un nivel en un orden distinto en cada partida, para que
+  /// no se respondan de memoria («1, 2, 3, 1, 2, 3»). Las respuestas no se
+  /// mueven: solo cambia qué pregunta sale antes. Solo para niveles de
+  /// preguntas sueltas; los que cuentan una historia o siguen un camino
+  /// mantienen su orden.
+  static List<T> ordenPreguntas<T>({
+    required String clave,
+    required List<T> preguntas,
+  }) {
+    if (!barajarPreguntas || preguntas.length <= 1) {
+      return List<T>.from(preguntas);
+    }
+    final orden = barajarIds(
+      clave: 'preguntas-$clave',
+      ids: [for (var i = 0; i < preguntas.length; i++) '$i'],
+    );
+    return [for (final i in orden) preguntas[int.parse(i)]];
+  }
+
   static List<T> barajarConRespuesta<T>({
     required String clave,
     required List<T> opciones,

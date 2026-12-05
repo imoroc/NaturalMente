@@ -126,14 +126,31 @@ Hoy se dibujan con código en `lib/ui/escenas_vivo.dart`:
 
 ## 7. ¿Cómo respira?
 
-Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`lib/ui/dibujos_respiracion.dart`):
+Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`PintorAnimalMarino` en `lib/ui/lupa_respiracion.dart`):
 
 | id | Qué dibujar |
 | --- | --- |
 | `ballena` | Una ballena azul de perfil nadando, con el vientre claro con surcos, la aleta y un chorro saliendo de los dos agujeros de la cabeza. |
-| `tortuga-marina` | Una tortuga marina verde vista desde arriba, nadando, con el caparazón de placas y las aletas delanteras largas. |
+| `tortuga-marina` | Una tortuga marina de perfil, nadando, con el caparazón marrón de placas, la cabeza verde y las aletas delanteras largas. |
 
-Las vistas de la lupa (pulmones en el pecho, agujero del delfín, hocico de la tortuga, branquias del pez y del cangrejo, agujeritos del insecto, piel de la lombriz y de la rana, cuerpo de la medusa y agujero del caracol) se dibujan con código porque se animan una vez al abrirse.
+Las vistas de la lupa se dibujan con código (`PintorLupaRespira`) porque se mueven una vez al aparecer; si llegan como ilustración, conviene que sean redondas, una por animal, con las flechas del aire o del agua en azul:
+
+- **Delfín y ballena:** el lomo asomando del agua con el agujero de la cabeza (dos en la ballena) y el chorro (en V en la ballena).
+- **Tortuga marina:** la cabeza con escamas asomando del agua y el aire entrando por los dos agujeritos de la nariz.
+- **Pingüino:** la cabeza y el pico con su agujerito, con vaho saliendo en el aire frío.
+- **Murciélago:** la cara con las orejas grandes y la nariz, y el pecho peludo que sube y baja.
+- **Peces (sardina, salmón, trucha, atún):** la cabeza bajo el agua, con la tapa de las branquias abierta y las láminas rojas; el agua entra por la boca y sale por detrás de la tapa.
+- **Caballito de mar:** la cabeza con el hocico en tubo, la abertura detrás de la cabeza y el agua que entra y sale.
+- **Pulpo:** el cuerpo blando con una ventana a la branquia en forma de pluma y el chorro que sale por el sifón.
+- **Renacuajo:** la cabeza con los penachos de branquias a los lados.
+- **Cangrejo:** el borde del caparazón levantado y los penachos mojados junto a las patas.
+- **Saltamontes, abeja y mariposa:** el costado del abdomen con un agujerito en cada anillo y el aire entrando.
+- **Lombriz:** el cuerpo de anillos, rosa, brillante y con gotitas, en la tierra, con el oxígeno entrando por la piel.
+- **Rana y tritón:** la cabeza con la piel mojada, la nariz por la que entra el aire y la garganta hinchada.
+- **Medusa y coral:** el cuerpo finísimo y transparente (los pólipos del coral, con sus tentáculos) y el oxígeno del agua entrando por todos lados.
+- **Caracol:** el borde de la concha con el agujero redondo abierto.
+
+Las cajas (`PintorFormaRespira`) dibujan cada forma de respirar: pulmones con la tráquea, arcos de branquias con su peine rojo y el agua que pasa, un agujerito con tubos con anillos (tráqueas), piel fina con un vaso de sangre debajo, piel y pulmones, y una medusa con el oxígeno entrando por todos lados.
 
 ## 8. Las defensas del cuerpo
 

@@ -355,7 +355,11 @@ Future<void> jugarNivel(
       final nivel = actividad.respiracion!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      for (final animal in nivel.animales) {
+      // Los animales salen barajados: se responde al que está en la mesa.
+      for (var i = 0; i < nivel.animales.length; i++) {
+        final animal = nivel.animales.firstWhere(
+          (a) => find.byKey(ValueKey('mesa-${a.id}')).evaluate().isNotEmpty,
+        );
         await tocarClave(tester, 'forma-${animal.forma}');
       }
     case 'rescate':

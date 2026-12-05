@@ -10309,7 +10309,7 @@
             "nombre": "Fácil",
             "curso": "1º-2º",
             "resumen": "Unos animales del agua respiran con branquias y otros suben a tomar aire.",
-            "intro": "Lleva cada animal a su forma de respirar. Usa la lupa para observarlo de cerca.",
+            "intro": "Lleva cada animal a su forma de respirar. Fíjate bien en lo que enseña la lupa.",
             "despedida": "¡Todos en su sitio! Unos animales del agua respiran con branquias y otros suben a tomar aire con pulmones.",
             "formas": [
               {
@@ -10350,13 +10350,13 @@
                 "mal": "La ballena vive en el mar, pero es un mamífero, como el perro o como tú."
               },
               {
-                "id": "salmon-rio",
-                "nombre": "Salmón",
+                "id": "pulpo-roca",
+                "nombre": "Pulpo",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Abre y cierra la boca sin parar y, a la vez, se mueven unas tapas detrás de su cabeza.",
-                "bien": "¡Eso es! El salmón respira con branquias el oxígeno que va disuelto en el agua.",
-                "mal": "El salmón es un pez. Piensa dónde pasa toda su vida."
+                "lupa": "No tiene escamas ni espinas. Vive siempre bajo el mar y, por un tubo que tiene a un lado, le sale un chorro sin parar.",
+                "bien": "¡Eso es! El pulpo no es un pez, pero respira con branquias: dentro de su cuerpo tiene unas como plumas que toman el oxígeno del agua.",
+                "mal": "El pulpo no es un pez, pero nunca sube a tomar aire. Fíjate por dónde le entra y le sale el agua."
               },
               {
                 "id": "pinguino",
@@ -10427,7 +10427,7 @@
                 "nombre": "Lombriz de tierra",
                 "forma": "piel",
                 "organo": "piel",
-                "lupa": "Su cuerpo está hecho de anillos. La piel es fina y brilla porque siempre está mojada.",
+                "lupa": "Está hecha de anillos, no tiene nariz y brilla porque siempre está mojada.",
                 "bien": "¡Eso es! El oxígeno atraviesa su piel húmeda y pasa a la sangre. Si la piel se seca, no puede respirar.",
                 "mal": "Piensa por qué la lombriz vive en la tierra húmeda y se esconde del sol."
               },
@@ -10553,7 +10553,7 @@
                 "nombre": "Lombriz de tierra",
                 "forma": "piel",
                 "organo": "piel",
-                "lupa": "Su cuerpo está hecho de anillos. La piel es fina y brilla porque siempre está mojada.",
+                "lupa": "Está hecha de anillos, no tiene nariz y brilla porque siempre está mojada.",
                 "bien": "¡Eso es! La lombriz solo respira por la piel: el oxígeno pasa a su sangre, que lo lleva por todo el cuerpo.",
                 "mal": "La lombriz tiene sangre roja, como tú. Piensa por qué vive siempre en la tierra húmeda."
               },
@@ -10562,7 +10562,7 @@
                 "nombre": "Medusa",
                 "forma": "todo-cuerpo",
                 "organo": "todo-cuerpo",
-                "lupa": "Es transparente y su cuerpo es casi todo agua, con una capa muy fina. No se le ve sangre.",
+                "lupa": "Es transparente, casi toda de agua, con una capa finísima. No se le ve sangre.",
                 "bien": "¡Así es! El oxígeno del agua entra directamente en las células de todo su cuerpo, porque es muy fino.",
                 "mal": "Compárala con la lombriz: la medusa no tiene sangre que reparta nada por el cuerpo."
               },
@@ -10571,7 +10571,7 @@
                 "nombre": "Coral",
                 "forma": "todo-cuerpo",
                 "organo": "todo-cuerpo",
-                "lupa": "Cada rama está cubierta de animalitos diminutos con tentáculos, de cuerpo muy fino y sin sangre.",
+                "lupa": "Cada rama está cubierta de animalitos diminutos con tentáculos, finísimos y sin sangre.",
                 "bien": "¡Eso es! El coral es un animal: el oxígeno del agua pasa directamente a sus células.",
                 "mal": "Aunque parezca una roca o una planta, el coral es un animal parecido a la medusa."
               },

@@ -1,23 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_huerto.dart';
 import 'package:naturalmente/ui/tema.dart';
 
-// «Del huerto a la mesa»: la planta entera, de la raíz a las semillas, y se
-// toca la parte de verdad. Cada nivel se juega de una forma:
+// «Del huerto a la mesa»: la planta entera, de la raíz a las semillas.
 //
-// - Fácil, «La cosecha»: se toca en la planta lo que cosechamos y va a la
-//   cesta.
-// - Medio, «El puesto del mercado»: el alimento, tal como se vende, se
-//   arrastra hasta la parte de la planta de la que sale. Muchos sorprenden:
-//   el pimiento es un fruto, la patata un tallo y la cebolla, hojas.
+// - Fácil, «La cosecha»: lo que se cosecha brilla en amarillo y hay que
+//   ponerle nombre: raíz, tallo, hoja, flor o fruto. Si se elige mal, se
+//   ilumina en naranja dónde está de verdad esa parte, para comparar.
+// - Medio, «El puesto del mercado»: igual, pero antes hay que abrir el
+//   alimento y mirarlo por dentro: las semillas del pimiento, los ojos que
+//   brotan de la patata, las capas de la cebolla… Esa es la pista.
 // - Difícil, «De la planta al producto»: primero se busca de qué planta
-//   sale el producto (pan, aceite, una camiseta…), después la parte y, al
-//   final, la pregunta de cómo se fabrica.
+//   sale el producto (pan, aceite, una camiseta…), después se toca la parte
+//   y, al final, la pregunta de cómo se fabrica.
 //
-// Se puede tocar en cualquier punto de la parte, también en el Medio, para
-// quien no pueda arrastrar.
+// Los nombres se pueden arrastrar hasta la planta o tocar.
 
 /// Los productos del nivel Difícil, que de momento se ven con un icono.
 const _iconosProducto = <String, IconData>{
@@ -37,6 +37,27 @@ const _nombresPlanta = <String, String>{
   'roble': 'Roble',
   'algodonero': 'Algodonero',
   'menta': 'Menta',
+};
+
+/// Lo que se ve al abrir cada alimento del Medio.
+const _porDentro = <String, String>{
+  'pimiento': 'Por dentro está hueco y lleno de semillas pequeñas.',
+  'patata': 'Tiene ojos, y de uno ya sale un brote con hojitas.',
+  'cebolla':
+      'Está hecha de capas que, por arriba, siguen como las partes verdes.',
+  'alcachofa': 'Por fuera, escamas; dentro, un corazón tierno y unos pelillos morados que acabarían abriéndose.',
+  'guisante': 'Cada bolita va pegada a la vaina por un rabito, en fila.',
+  'boniato': 'Por dentro es naranja y no tiene ojos; por las puntas le salen pelillos finos.',
+};
+
+/// Dónde está cada parte, cuando se ha elegido otra.
+String _dondeEsta(ParteHuerto p) => switch (p) {
+  ParteHuerto.raiz => 'La raíz es lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?',
+  ParteHuerto.tallo => 'El tallo es lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?',
+  ParteHuerto.hoja => 'Las hojas son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?',
+  ParteHuerto.flor => 'Las flores son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?',
+  ParteHuerto.fruto => 'Los frutos son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?',
+  ParteHuerto.semilla => 'Las semillas son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?',
 };
 
 /// Las tres plantas entre las que se elige en el Difícil: la buena y las
@@ -86,6 +107,10 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
   final _plantasHalladas = <String>{};
   String? _plantaFallida;
 
+  /// Los alimentos ya abiertos en el Medio.
+  final _abiertos = <String>{};
+  bool _avisoAbrir = false;
+
   Reto get _reto => widget.retos.firstWhere(
     (r) => r.id == widget.seleccionado,
     orElse: () => widget.retos.first,
@@ -99,15 +124,35 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
       _plantasHalladas.contains(_reto.id) ||
       widget.respuestas.containsKey(_reto.id);
 
+  bool get _abierto =>
+      !_medio ||
+      _abiertos.contains(_reto.id) ||
+      widget.respuestas.containsKey(_reto.id);
+
   @override
   void didUpdateWidget(covariant HuertoPlantas oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.respuestas.isEmpty && oldWidget.respuestas.isNotEmpty) {
       _plantasHalladas.clear();
+      _abiertos.clear();
     }
-    if (widget.seleccionado != oldWidget.seleccionado) _plantaFallida = null;
+    if (widget.seleccionado != oldWidget.seleccionado) {
+      _plantaFallida = null;
+      _avisoAbrir = false;
+    }
   }
 
+  /// Fácil y Medio: se elige el nombre de la parte que brilla.
+  void _nombrar(String sitioId) {
+    if (widget.bloqueado) return;
+    if (!_abierto) {
+      setState(() => _avisoAbrir = true);
+      return;
+    }
+    widget.alAsignar(_reto.id, sitioId);
+  }
+
+  /// Difícil: se toca la parte en la planta.
   void _elegirParte(ParteHuerto parte) {
     if (widget.bloqueado || !_plantaALaVista) return;
     final id = idParteHuerto(parte);
@@ -127,7 +172,7 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
     });
   }
 
-  /// Toca o suelta en [local], en las medidas del widget de [tamano].
+  /// Toca en [local], en las medidas del widget de [tamano].
   void _tocarEn(Offset local, Size tamano) {
     final punto = Offset(
       local.dx * anchoHuerto / tamano.width,
@@ -137,27 +182,41 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
     if (parte != null) _elegirParte(parte);
   }
 
+  ParteHuerto? get _elegida => widget.sitioElegido == null
+      ? null
+      : parteHuertoDeId(widget.sitioElegido!);
+
+  bool get _hayAviso =>
+      _plantaFallida != null ||
+      _avisoAbrir ||
+      (_elegida != null && !widget.lugarAcertado);
+
   String _nota(BuildContext context) {
     String t(String s) => context.traducir(s);
-    if (_dificil && !_plantaALaVista) {
-      if (_plantaFallida != null) {
-        return t('Con esa planta no se hace. Piensa en otra.');
+    if (_dificil) {
+      if (!_plantaALaVista) {
+        return _plantaFallida != null
+            ? t('Con esa planta no se hace. Piensa en otra.')
+            : t('Primero, ¿de qué planta sale?');
       }
-      return t('Primero, ¿de qué planta sale?');
+      if (_elegida != null && !widget.lugarAcertado) {
+        return t('Prueba con otra parte de la planta.');
+      }
+      return t('Ahora toca la parte de la planta que se usa.');
     }
-    final parte = widget.sitioElegido == null
-        ? null
-        : parteHuertoDeId(widget.sitioElegido!);
-    if (parte != null && !widget.lugarAcertado) {
-      return t('Prueba con otra parte de la planta.');
+    if (_avisoAbrir && !_abierto) {
+      return t('Primero ábrelo y mira cómo es por dentro.');
     }
-    if (_medio) {
-      return t(
-        'Arrastra el alimento hasta la parte de la planta de la que sale, o tócala.',
-      );
+    final elegida = _elegida;
+    if (elegida != null && !widget.lugarAcertado) {
+      return formasPlantaHuerto(_reto.id).containsKey(elegida)
+          ? t(_dondeEsta(elegida))
+          : t('Esa parte no se ve en esta planta. Prueba con otra.');
     }
-    if (_dificil) return t('Ahora toca la parte de la planta que se usa.');
-    return t('Toca en la planta lo que cosechamos.');
+    if (!_abierto) return t('Ábrelo para ver cómo es por dentro.');
+    return t(
+      'Lo que brilla en amarillo es lo que cosechamos. ¿Qué parte de la planta es? Arrastra su nombre o tócalo.',
+    );
   }
 
   @override
@@ -194,26 +253,30 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
         const SizedBox(height: 8),
         if (_dificil) ...[_Producto(reto: reto), const SizedBox(height: 8)],
         if (_medio) ...[
-          Center(
-            child: _Alimento(reto: reto, bloqueado: widget.bloqueado),
+          _PorDentro(
+            reto: reto,
+            abierto: _abierto,
+            alAbrir: () => setState(() {
+              _abiertos.add(reto.id);
+              _avisoAbrir = false;
+            }),
           ),
           const SizedBox(height: 8),
         ],
         if (_plantaALaVista)
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 300),
+              constraints: BoxConstraints(maxHeight: _dificil ? 300 : 260),
               child: AspectRatio(
                 aspectRatio: anchoHuerto / altoHuerto,
                 child: _Planta(
                   planta: reto.id,
-                  resaltada: widget.sitioElegido == null
-                      ? null
-                      : parteHuertoDeId(widget.sitioElegido!),
+                  resaltada: _elegida,
                   buena: widget.lugarAcertado,
-                  medio: _medio,
+                  nombrar: !_dificil,
                   alTocar: _tocarEn,
                   alElegir: _elegirParte,
+                  alNombrar: _nombrar,
                 ),
               ),
             ),
@@ -221,9 +284,11 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
         else
           Row(
             children: [
-              for (final p in plantasParaElegir(widget.retos, reto.id)) ...[
-                if (p != plantasParaElegir(widget.retos, reto.id).first)
-                  const SizedBox(width: 8),
+              for (final (i, p) in plantasParaElegir(
+                widget.retos,
+                reto.id,
+              ).indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: _TarjetaPlanta(
                     planta: p,
@@ -239,10 +304,7 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: colores.superficie(
-              _plantaFallida != null ||
-                      (widget.sitioElegido != null && !widget.lugarAcertado)
-                  ? const Color(0xFFFEF3C7)
-                  : const Color(0xFFF1F5F9),
+              _hayAviso ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
             ),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -257,6 +319,25 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
             ),
           ),
         ),
+        if (!_dificil) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final o in widget.opciones)
+                _Etiqueta(
+                  opcion: o,
+                  elegida: widget.sitioElegido == o.id,
+                  acertada: widget.sitioElegido == o.id && widget.lugarAcertado,
+                  cerrada: !_abierto,
+                  bloqueada: widget.bloqueado,
+                  alTocar: () => _nombrar(o.id),
+                ),
+            ],
+          ),
+        ],
         if (widget.nivel == 'facil' && widget.respuestas.isNotEmpty) ...[
           const SizedBox(height: 8),
           _Cesta(
@@ -277,23 +358,26 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
   }
 }
 
-/// La planta, que se toca (o recibe el alimento) en cualquiera de sus partes.
+/// La planta. En el Fácil y el Medio recibe el nombre que se arrastra; en el
+/// Difícil se toca la parte.
 class _Planta extends StatelessWidget {
   const _Planta({
     required this.planta,
     required this.resaltada,
     required this.buena,
-    required this.medio,
+    required this.nombrar,
     required this.alTocar,
     required this.alElegir,
+    required this.alNombrar,
   });
 
   final String planta;
   final ParteHuerto? resaltada;
   final bool buena;
-  final bool medio;
+  final bool nombrar;
   final void Function(Offset local, Size tamano) alTocar;
   final ValueChanged<ParteHuerto> alElegir;
+  final ValueChanged<String> alNombrar;
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +385,7 @@ class _Planta extends StatelessWidget {
       builder: (context, c) {
         final tamano = Size(c.maxWidth, c.maxHeight);
         final escala = tamano.width / anchoHuerto;
-        Widget dibujo = ClipRRect(
+        final dibujo = ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: CustomPaint(
             key: Key('planta-huerto-$planta'),
@@ -310,17 +394,34 @@ class _Planta extends StatelessWidget {
               planta: planta,
               resaltada: resaltada,
               buena: buena,
+              cosecha: nombrar,
             ),
           ),
         );
-        dibujo = GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) => alTocar(d.localPosition, tamano),
-          child: dibujo,
-        );
-        final lienzo = Stack(
+        if (nombrar) {
+          return DragTarget<String>(
+            onAcceptWithDetails: (d) => alNombrar(d.data),
+            builder: (context, candidatos, _) => DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: candidatos.isEmpty
+                    ? null
+                    : Border.all(color: const Color(0xFF16A34A), width: 3),
+              ),
+              child: dibujo,
+            ),
+          );
+        }
+        return Stack(
           children: [
-            Positioned.fill(child: dibujo),
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (d) => alTocar(d.localPosition, tamano),
+                child: dibujo,
+              ),
+            ),
             // Un punto dentro de cada parte, para quien recorre la pantalla
             // con el lector o con las pruebas.
             for (final MapEntry(key: parte, value: punto) in anclasPlantaHuerto(
@@ -343,28 +444,6 @@ class _Planta extends StatelessWidget {
               ),
           ],
         );
-        if (!medio) return lienzo;
-        // El alimento se suelta en cualquier sitio de la planta, también
-        // encima de los puntos de cada parte.
-        return DragTarget<String>(
-          onAcceptWithDetails: (d) {
-            final caja = context.findRenderObject() as RenderBox?;
-            if (caja == null) return;
-            // Cuenta la punta del dedo: el centro de lo arrastrado.
-            final local = caja.globalToLocal(d.offset + const Offset(80, 22));
-            alTocar(local, tamano);
-          },
-          builder: (context, candidatos, _) => DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: candidatos.isEmpty
-                  ? null
-                  : Border.all(color: const Color(0xFF16A34A), width: 3),
-            ),
-            child: lienzo,
-          ),
-        );
       },
     );
   }
@@ -379,67 +458,169 @@ String _nombreParte(ParteHuerto p) => switch (p) {
   ParteHuerto.semilla => 'Semilla',
 };
 
-/// El alimento del mercado, que se arrastra a la planta.
-class _Alimento extends StatelessWidget {
-  const _Alimento({required this.reto, required this.bloqueado});
+/// El nombre de una parte, que se arrastra hasta la planta o se toca.
+class _Etiqueta extends StatelessWidget {
+  const _Etiqueta({
+    required this.opcion,
+    required this.elegida,
+    required this.acertada,
+    required this.cerrada,
+    required this.bloqueada,
+    required this.alTocar,
+  });
 
-  final Reto reto;
-  final bool bloqueado;
+  final Opcion opcion;
+  final bool elegida;
+  final bool acertada;
+  final bool cerrada;
+  final bool bloqueada;
+  final VoidCallback alTocar;
 
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    Widget tarjeta({bool flotando = false}) => Material(
-      color: colores.superficie(const Color(0xFFFFF7ED)),
-      elevation: flotando ? 6 : 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: colores.borde(const Color(0xFFFB923C)),
-          width: 2,
-        ),
-      ),
-      child: SizedBox(
-        width: 160,
-        height: 44,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.storefront_rounded,
-              size: 20,
-              color: colores.contenido(const Color(0xFFC2410C)),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                context.traducir(reto.nombre),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: colores.contenido(const Color(0xFF7C2D12)),
+    Widget tarjeta({bool flotando = false}) => SizedBox(
+      width: 98,
+      height: 58,
+      child: TarjetaJuego(
+        claveAccion: flotando ? null : Key('sitio-${opcion.id}'),
+        onTap: bloqueada ? null : alTocar,
+        radio: 14,
+        destacada: elegida || flotando,
+        fondo: acertada
+            ? const Color(0xFFDCFCE7)
+            : elegida
+            ? const Color(0xFFFFEDD5)
+            : cerrada
+            ? const Color(0xFFF1F5F9)
+            : Colors.white,
+        borde: acertada
+            ? const Color(0xFF16A34A)
+            : elegida
+            ? const Color(0xFFEA580C)
+            : const Color(0xFF94A3B8),
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (cerrada) ...[
+                Icon(
+                  Icons.lock_outline_rounded,
+                  size: 15,
+                  color: colores.contenido(const Color(0xFF64748B)),
+                ),
+                const SizedBox(width: 3),
+              ],
+              Flexible(
+                child: Text(
+                  context.traducir(opcion.nombre),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: colores.contenido(
+                      cerrada
+                          ? const Color(0xFF64748B)
+                          : const Color(0xFF0F172A),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
-    if (bloqueado) return tarjeta();
+    if (bloqueada || cerrada) return tarjeta();
     return Draggable<String>(
-      key: const ValueKey('alimento'),
-      data: reto.id,
-      feedback: SizedBox(
-        width: 160,
-        height: 44,
+      data: opcion.id,
+      feedback: Material(
+        type: MaterialType.transparency,
         child: tarjeta(flotando: true),
       ),
-      // Se agarra por el centro, para que caiga donde apunta el dedo.
-      dragAnchorStrategy: (d, c, p) => const Offset(80, 22),
       childWhenDragging: Opacity(opacity: .35, child: tarjeta()),
       child: tarjeta(),
+    );
+  }
+}
+
+/// El alimento del Medio: cerrado, con su nombre, o abierto por la mitad.
+class _PorDentro extends StatelessWidget {
+  const _PorDentro({
+    required this.reto,
+    required this.abierto,
+    required this.alAbrir,
+  });
+
+  final Reto reto;
+  final bool abierto;
+  final VoidCallback alAbrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFFF7ED)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFFB923C)),
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 112,
+            height: 70,
+            child: abierto && alimentosPorDentro.contains(reto.id)
+                ? CustomPaint(painter: PintorPorDentroHuerto(reto.id))
+                : Icon(
+                    Icons.storefront_rounded,
+                    size: 40,
+                    color: colores.contenido(const Color(0xFFC2410C)),
+                  ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.traducir(reto.nombre),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: colores.contenido(const Color(0xFF7C2D12)),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (abierto)
+                  Text(
+                    context.traducir(_porDentro[reto.id] ?? ''),
+                    key: const Key('por-dentro'),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      color: colores.contenido(const Color(0xFF431407)),
+                    ),
+                  )
+                else
+                  FilledButton.icon(
+                    key: const Key('abrir-alimento'),
+                    onPressed: alAbrir,
+                    icon: const Icon(Icons.content_cut_rounded, size: 18),
+                    label: Text(context.traducir('Ábrelo')),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

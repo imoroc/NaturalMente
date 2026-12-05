@@ -4922,44 +4922,44 @@
         {
           "id": "zanahoria",
           "nombre": "Zanahoria",
-          "pregunta": "Vamos a cosechar zanahorias. ¿Qué parte de la planta nos comemos? Tócala.",
+          "pregunta": "Vamos a cosechar zanahorias. ¿Qué parte de la planta es la zanahoria?",
           "respuesta": "huerta-raiz",
           "pista": "Mira bajo tierra: es naranja y termina en punta.",
           "curiosidad": "Si no se cosecha, al año siguiente la zanahoria saca un tallo largo con flores blancas en forma de paraguas.",
           "frases": {
             "huerta-raiz": "¡Eso es! La zanahoria es la raíz: crece bajo tierra y guarda alimento para la planta.",
-            "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+            "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
             "huerta-hoja": "Esas son sus hojas, que asoman por arriba. La zanahoria naranja está bajo tierra.",
-            "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
-            "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte."
+            "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
+            "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto."
           }
         },
         {
           "id": "lechuga",
           "nombre": "Lechuga",
-          "pregunta": "Toca lo que cogemos de la lechuga para la ensalada.",
+          "pregunta": "Para la ensalada cogemos la lechuga. ¿Qué parte de la planta cogemos?",
           "respuesta": "huerta-hoja",
           "pista": "Es verde, tierna y crece en corro, muy pegada al suelo.",
           "curiosidad": "Si la lechuga se queda en el huerto, crece un tallo alto con florecitas amarillas y se vuelve amarga.",
           "frases": {
-            "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-            "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+            "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+            "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
             "huerta-hoja": "¡Muy bien! De la lechuga comemos las hojas, tiernas y llenas de agua.",
             "huerta-flor": "Esas florecitas salen si la lechuga se queda mucho tiempo en el huerto. Lo que comemos crece abajo, en corro.",
-            "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte."
+            "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto."
           }
         },
         {
           "id": "tomatera",
           "nombre": "Tomate",
-          "pregunta": "¿Dónde está el tomate en la tomatera? Tócalo.",
+          "pregunta": "Mira el tomate en la tomatera. ¿Qué parte de la planta es?",
           "respuesta": "huerta-fruto",
           "pista": "Nace donde antes había una flor amarilla y tiene semillas dentro.",
           "curiosidad": "Los tomates empiezan verdes y se van poniendo naranjas y rojos al madurar.",
           "frases": {
-            "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-            "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
-            "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
+            "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+            "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
+            "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
             "huerta-flor": "Esa flor amarilla todavía no se come: de ella saldrá un tomate.",
             "huerta-fruto": "¡Eso es! El tomate es el fruto: nace de la flor y lleva las semillas dentro."
           }
@@ -4967,45 +4967,45 @@
         {
           "id": "brocoli",
           "nombre": "Brócoli",
-          "pregunta": "El brócoli tiene muchas bolitas verdes apretadas. ¿Qué parte de la planta son? Tócala.",
+          "pregunta": "El brócoli tiene muchas bolitas verdes apretadas. ¿Qué parte de la planta son?",
           "respuesta": "huerta-flor",
           "pista": "Si no lo cosechas, esas bolitas se abren y se vuelven amarillas.",
           "curiosidad": "Cada bolita del brócoli es un capullo que todavía no se ha abierto.",
           "frases": {
-            "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
+            "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
             "huerta-tallo": "El tronco grueso también se puede comer, pero lo que más comemos son las bolitas de arriba.",
             "huerta-hoja": "Esas hojas grandes no se suelen comer. Mira lo de arriba: si se abriera, tendría pétalos amarillos.",
             "huerta-flor": "¡Sorpresa! El brócoli son flores: muchos capullos apretados que aún no se han abierto.",
-            "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte."
+            "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto."
           }
         },
         {
           "id": "esparrago",
           "nombre": "Espárrago",
-          "pregunta": "Los espárragos brotan de la tierra en primavera. ¿Qué parte de la planta son? Toca uno.",
+          "pregunta": "Los espárragos brotan de la tierra en primavera. ¿Qué parte de la planta son?",
           "respuesta": "huerta-tallo",
           "pista": "Son brotes gruesos y derechos; si se dejan crecer, se llenan de ramitas.",
           "curiosidad": "Si no se cortan, los espárragos crecen como un plumero alto, con bolitas rojas.",
           "frases": {
             "huerta-raiz": "Esas son las raíces, bajo tierra. El espárrago es lo que asoma hacia arriba.",
             "huerta-tallo": "¡Muy bien! El espárrago es un tallo joven: un brote que acaba de salir de la tierra.",
-            "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-            "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+            "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+            "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
             "huerta-fruto": "Esas bolitas rojas no se comen: salen cuando la planta ya ha crecido como un plumero."
           }
         },
         {
           "id": "fresera",
           "nombre": "Fresa",
-          "pregunta": "¿Dónde está la fresa en la planta? Tócala.",
+          "pregunta": "Mira la fresa en la planta. ¿Qué parte de la planta es?",
           "respuesta": "huerta-fruto",
           "pista": "Es roja, nace de una flor blanca y lleva puntitos por fuera.",
           "curiosidad": "La fresera echa tallos largos que corren por el suelo; de ellos nacen freseras nuevas.",
           "frases": {
-            "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
+            "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
             "huerta-tallo": "Ese tallo largo que corre por el suelo es un estolón: de él saldrá una fresera nueva.",
-            "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-            "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+            "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+            "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
             "huerta-fruto": "¡Rica! La fresa es el fruto de la fresera: nace de la flor blanca."
           }
         }
@@ -5015,7 +5015,7 @@
           "id": "facil",
           "nombre": "Fácil",
           "curso": "1º-2º",
-          "resumen": "La cosecha: toca en la planta entera lo que comemos de cada una y llévalo a la cesta.",
+          "resumen": "La cosecha: lo que cosechamos brilla en la planta; ponle su nombre: raíz, tallo, hoja, flor o fruto.",
           "preguntaAdaptacion": false,
           "opciones": [
             {
@@ -5043,44 +5043,44 @@
             {
               "id": "zanahoria",
               "nombre": "Zanahoria",
-              "pregunta": "Vamos a cosechar zanahorias. ¿Qué parte de la planta nos comemos? Tócala.",
+              "pregunta": "Vamos a cosechar zanahorias. ¿Qué parte de la planta es la zanahoria?",
               "respuesta": "huerta-raiz",
               "pista": "Mira bajo tierra: es naranja y termina en punta.",
               "curiosidad": "Si no se cosecha, al año siguiente la zanahoria saca un tallo largo con flores blancas en forma de paraguas.",
               "frases": {
                 "huerta-raiz": "¡Eso es! La zanahoria es la raíz: crece bajo tierra y guarda alimento para la planta.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
                 "huerta-hoja": "Esas son sus hojas, que asoman por arriba. La zanahoria naranja está bajo tierra.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte."
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto."
               }
             },
             {
               "id": "lechuga",
               "nombre": "Lechuga",
-              "pregunta": "Toca lo que cogemos de la lechuga para la ensalada.",
+              "pregunta": "Para la ensalada cogemos la lechuga. ¿Qué parte de la planta cogemos?",
               "respuesta": "huerta-hoja",
               "pista": "Es verde, tierna y crece en corro, muy pegada al suelo.",
               "curiosidad": "Si la lechuga se queda en el huerto, crece un tallo alto con florecitas amarillas y se vuelve amarga.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
                 "huerta-hoja": "¡Muy bien! De la lechuga comemos las hojas, tiernas y llenas de agua.",
                 "huerta-flor": "Esas florecitas salen si la lechuga se queda mucho tiempo en el huerto. Lo que comemos crece abajo, en corro.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte."
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto."
               }
             },
             {
               "id": "tomatera",
               "nombre": "Tomate",
-              "pregunta": "¿Dónde está el tomate en la tomatera? Tócalo.",
+              "pregunta": "Mira el tomate en la tomatera. ¿Qué parte de la planta es?",
               "respuesta": "huerta-fruto",
               "pista": "Nace donde antes había una flor amarilla y tiene semillas dentro.",
               "curiosidad": "Los tomates empiezan verdes y se van poniendo naranjas y rojos al madurar.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
                 "huerta-flor": "Esa flor amarilla todavía no se come: de ella saldrá un tomate.",
                 "huerta-fruto": "¡Eso es! El tomate es el fruto: nace de la flor y lleva las semillas dentro."
               }
@@ -5088,45 +5088,45 @@
             {
               "id": "brocoli",
               "nombre": "Brócoli",
-              "pregunta": "El brócoli tiene muchas bolitas verdes apretadas. ¿Qué parte de la planta son? Tócala.",
+              "pregunta": "El brócoli tiene muchas bolitas verdes apretadas. ¿Qué parte de la planta son?",
               "respuesta": "huerta-flor",
               "pista": "Si no lo cosechas, esas bolitas se abren y se vuelven amarillas.",
               "curiosidad": "Cada bolita del brócoli es un capullo que todavía no se ha abierto.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
                 "huerta-tallo": "El tronco grueso también se puede comer, pero lo que más comemos son las bolitas de arriba.",
                 "huerta-hoja": "Esas hojas grandes no se suelen comer. Mira lo de arriba: si se abriera, tendría pétalos amarillos.",
                 "huerta-flor": "¡Sorpresa! El brócoli son flores: muchos capullos apretados que aún no se han abierto.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte."
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto."
               }
             },
             {
               "id": "esparrago",
               "nombre": "Espárrago",
-              "pregunta": "Los espárragos brotan de la tierra en primavera. ¿Qué parte de la planta son? Toca uno.",
+              "pregunta": "Los espárragos brotan de la tierra en primavera. ¿Qué parte de la planta son?",
               "respuesta": "huerta-tallo",
               "pista": "Son brotes gruesos y derechos; si se dejan crecer, se llenan de ramitas.",
               "curiosidad": "Si no se cortan, los espárragos crecen como un plumero alto, con bolitas rojas.",
               "frases": {
                 "huerta-raiz": "Esas son las raíces, bajo tierra. El espárrago es lo que asoma hacia arriba.",
                 "huerta-tallo": "¡Muy bien! El espárrago es un tallo joven: un brote que acaba de salir de la tierra.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
                 "huerta-fruto": "Esas bolitas rojas no se comen: salen cuando la planta ya ha crecido como un plumero."
               }
             },
             {
               "id": "fresera",
               "nombre": "Fresa",
-              "pregunta": "¿Dónde está la fresa en la planta? Tócala.",
+              "pregunta": "Mira la fresa en la planta. ¿Qué parte de la planta es?",
               "respuesta": "huerta-fruto",
               "pista": "Es roja, nace de una flor blanca y lleva puntitos por fuera.",
               "curiosidad": "La fresera echa tallos largos que corren por el suelo; de ellos nacen freseras nuevas.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
                 "huerta-tallo": "Ese tallo largo que corre por el suelo es un estolón: de él saldrá una fresera nueva.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
                 "huerta-fruto": "¡Rica! La fresa es el fruto de la fresera: nace de la flor blanca."
               }
             }
@@ -5136,7 +5136,7 @@
           "id": "medio",
           "nombre": "Medio",
           "curso": "3º-4º",
-          "resumen": "El puesto del mercado: arrastra cada alimento a la parte de la planta de la que sale. Algunos sorprenden.",
+          "resumen": "El puesto del mercado: abre cada alimento, mira cómo es por dentro y descubre qué parte de la planta es. Algunos sorprenden.",
           "preguntaAdaptacion": false,
           "opciones": [
             {
@@ -5173,12 +5173,12 @@
               "pista": "Ábrelo en casa: por dentro está lleno de semillas pequeñas.",
               "curiosidad": "El pimiento empieza verde y, si se deja madurar en la planta, se pone rojo o amarillo.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
                 "huerta-flor": "De esa flor blanca sale lo que buscamos, pero todavía no está.",
                 "huerta-fruto": "¡Eso es! El pimiento es un fruto: nace de la flor y guarda semillas dentro, aunque lo llamemos verdura.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               }
             },
             {
@@ -5191,10 +5191,10 @@
               "frases": {
                 "huerta-raiz": "Las raíces son los pelillos finos. La patata tiene ojos que brotan, y eso solo pasa en los tallos.",
                 "huerta-tallo": "¡Muy bien! La patata es un tallo bajo tierra, lleno de reservas. Sus ojos son yemas: de ellos brotan tallos nuevos.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
                 "huerta-fruto": "¡Cuidado! Esas bolitas verdes son los frutos de la patatera y no se comen. La patata está bajo tierra.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               }
             },
             {
@@ -5208,9 +5208,9 @@
                 "huerta-raiz": "Esas son las raíces, los pelillos de abajo. Lo que comemos está encima.",
                 "huerta-tallo": "El tallo de la cebolla es el disco cortito de abajo y la vara de las flores. Las capas son otra cosa.",
                 "huerta-hoja": "¡Sorpresa! Las capas de la cebolla son hojas gruesas que guardan alimento. Juntas forman un bulbo.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto.",
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               }
             },
             {
@@ -5221,12 +5221,12 @@
               "pista": "Si no la cortas, se abre y le sale un penacho morado.",
               "curiosidad": "La alcachofa es un capullo cerrado: sus escamas protegen cientos de florecitas que todavía no se han abierto.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
                 "huerta-hoja": "Esas hojas grandes y plateadas no se comen. Mira lo que hay en lo alto de los tallos.",
                 "huerta-flor": "¡Sorpresa! La alcachofa es una flor sin abrir. Si se deja en la planta, se abre morada.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto.",
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               }
             },
             {
@@ -5237,10 +5237,10 @@
               "pista": "Van guardados en una vaina; si se secan y se siembran, nace una planta nueva.",
               "curiosidad": "Las lentejas, los garbanzos y las alubias también crecen en vainas y se comen igual.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
                 "huerta-fruto": "Esa es la vaina, el fruto. Los guisantes son lo que va dentro.",
                 "huerta-semilla": "¡Eso es! Cada guisante es una semilla. La vaina que los guarda es el fruto."
               }
@@ -5255,10 +5255,10 @@
               "frases": {
                 "huerta-raiz": "¡Muy bien! El boniato es una raíz engordada que guarda alimento, como la zanahoria.",
                 "huerta-tallo": "Esos tallos largos se arrastran por el suelo. El boniato crece bajo tierra.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto.",
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               }
             }
           ]
@@ -5304,11 +5304,11 @@
               "pista": "Se hace con harina, y la harina con los granos de la espiga.",
               "curiosidad": "Cada grano de trigo es una semilla: si se siembra, nace una planta nueva.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
                 "huerta-tallo": "Con los tallos secos del trigo se hace paja, no pan.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto.",
                 "huerta-semilla": "¡Eso es! El pan sale de los granos del trigo, que son sus semillas."
               },
               "adaptacion": {
@@ -5343,12 +5343,12 @@
               "pista": "Se saca de unas bolitas negras o verdes que nacen de las flores de un árbol.",
               "curiosidad": "Un olivo puede vivir cientos de años y seguir dando aceitunas.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
                 "huerta-hoja": "Las hojas del olivo son estrechas y plateadas, pero no tienen aceite.",
                 "huerta-flor": "De esas flores blancas saldrá lo que buscamos, pero todavía no está.",
                 "huerta-fruto": "¡Eso es! El aceite de oliva sale de las aceitunas, los frutos del olivo.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               },
               "adaptacion": {
                 "enunciado": "¿Cómo se saca el aceite de las aceitunas?",
@@ -5383,11 +5383,11 @@
               "curiosidad": "En España casi todo el azúcar sale de la remolacha; en países cálidos, de la caña de azúcar.",
               "frases": {
                 "huerta-raiz": "¡Muy bien! La remolacha azucarera guarda el azúcar en su raíz, gorda y blanca.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
                 "huerta-hoja": "Las hojas fabrican el azúcar con la luz, pero lo mandan a guardar a otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto.",
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               },
               "adaptacion": {
                 "enunciado": "¿Cómo se saca el azúcar de la remolacha?",
@@ -5423,10 +5423,10 @@
               "frases": {
                 "huerta-raiz": "Las raíces sujetan el árbol bajo tierra, pero la madera de los muebles sale de arriba.",
                 "huerta-tallo": "¡Eso es! La madera sale del tronco, que es el tallo del árbol.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
-                "huerta-flor": "Esa es una flor: de ella saldrán el fruto y las semillas. Lo que buscamos está en otra parte.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
+                "huerta-flor": "De la flor saldrán el fruto y las semillas. Lo que buscamos no es una flor.",
                 "huerta-fruto": "Esas son las bellotas, los frutos del roble. La madera sale de otra parte.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               },
               "adaptacion": {
                 "enunciado": "Para hacer muebles se cortan árboles. ¿Cómo se cuida el bosque?",
@@ -5460,9 +5460,9 @@
               "pista": "Son pelos blancos y suaves, pegados a lo que la planta guarda dentro de su cápsula.",
               "curiosidad": "Los pelos del algodón ayudan a las semillas a viajar con el viento.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
-                "huerta-hoja": "Esa es una hoja: fabrica alimento con la luz del sol. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
+                "huerta-hoja": "Las hojas son verdes y fabrican alimento con la luz del sol. Lo que buscamos no es una hoja.",
                 "huerta-flor": "De esa flor rosa saldrá la cápsula. El algodón aparece después.",
                 "huerta-fruto": "Esa es la cápsula, el fruto que se abre. El algodón son los pelos de lo que va dentro.",
                 "huerta-semilla": "¡Muy bien! El algodón son pelos que crecen pegados a las semillas, dentro de la cápsula."
@@ -5499,12 +5499,12 @@
               "pista": "Se usan las partes verdes que crecen por parejas a lo largo del tallo.",
               "curiosidad": "La menta se extiende con tallos que corren bajo tierra; por eso en un huerto lo llena todo.",
               "frases": {
-                "huerta-raiz": "Esa es la raíz: sujeta la planta y bebe agua de la tierra. Lo que buscamos está en otra parte.",
-                "huerta-tallo": "Ese es el tallo: sostiene la planta y lleva la savia. Lo que buscamos está en otra parte.",
+                "huerta-raiz": "La raíz está bajo tierra, sujeta la planta y bebe agua. Lo que buscamos no es la raíz.",
+                "huerta-tallo": "El tallo sostiene la planta y lleva la savia de la raíz a las hojas. Lo que buscamos no es el tallo.",
                 "huerta-hoja": "¡Eso es! La infusión se hace con las hojas de la menta, que huelen muy fuerte.",
                 "huerta-flor": "Sus flores moradas también huelen, pero la infusión se hace con otra parte.",
-                "huerta-fruto": "Ese es un fruto: nace de la flor y guarda las semillas. Lo que buscamos está en otra parte.",
-                "huerta-semilla": "Esa es una semilla: de ella nacería una planta nueva. Lo que buscamos está en otra parte."
+                "huerta-fruto": "El fruto nace de la flor y guarda las semillas dentro. Lo que buscamos no es un fruto.",
+                "huerta-semilla": "De la semilla nacería una planta nueva. Lo que buscamos no es una semilla."
               },
               "adaptacion": {
                 "enunciado": "¿Por qué el agua caliente acaba sabiendo a menta?",

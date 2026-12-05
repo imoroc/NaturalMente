@@ -278,6 +278,6 @@ Hoy las plantas se dibujan con código en `lib/ui/dibujos_huerto.dart`. Cada par
 
 Además:
 
-- **Alimentos del mercado (Medio):** seis fichas pequeñas (pimiento, patata, cebolla, alcachofa, guisantes en su vaina, boniato) tal como se ven en un puesto. Hoy son una tarjeta con su nombre.
+- **Alimentos por dentro (Medio):** el pimiento cortado de través con sus semillas, la patata con un ojo que brota, la cebolla cortada con sus capas, la alcachofa abierta con el corazón y los pelillos morados, la vaina abierta con los guisantes y el boniato cortado, naranja y sin ojos. Hoy se dibujan con código (`PintorPorDentroHuerto`).
 - **Productos (Difícil):** una barra de pan, una botella de aceite, un azucarero, una mesa de madera, una camiseta y una taza de infusión. Hoy se ven con un icono.
 - **Cromo `recursos-plantas`:** ahora es «De la planta al producto». Su ilustración (trigo, cebolla, patata y algodón) sigue valiendo a medias; conviene rehacerla con el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.

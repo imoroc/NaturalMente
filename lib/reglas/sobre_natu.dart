@@ -3,15 +3,19 @@ import 'dart:math';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 
 /// Reglas del sobre de Natu: cuánto cuesta, qué rareza toca y cuántos objetos
-/// trae. Los números son PROVISIONALES: se cierran al final, cuando se sepa
-/// cuántos objetos hay y cuántas semillas da el juego (precio, probabilidades,
-/// garantía de legendario).
+/// trae.
+///
+/// Los números están pensados para que con el 75 % de las semillas del juego
+/// completo (sin retos diarios) se pueda conseguir todo el armario. Un sobre
+/// de objetos repetidos devuelve menos semillas de las que cuesta, para que
+/// abrir sobres nunca sea una forma de ganarlas.
 class ConfigSobre {
   const ConfigSobre({
     required this.precio,
     required this.pesoRareza,
     required this.pesoCantidad,
     required this.devolucionRepetido,
+    this.garantiaLegendario = 0,
   });
 
   /// Semillas que cuesta un sobre.
@@ -20,11 +24,22 @@ class ConfigSobre {
   /// Peso relativo de cada rareza al sortear un objeto.
   final Map<RarezaNatu, int> pesoRareza;
 
-  /// Peso relativo de cada cantidad de objetos por sobre (2, 3 o 4).
+  /// Peso relativo de cada cantidad de objetos por sobre (de 2 a 5).
   final Map<int, int> pesoCantidad;
 
   /// Semillas que se devuelven por un objeto que ya se tenía.
   final Map<RarezaNatu, int> devolucionRepetido;
+
+  /// Cada cuántos sobres toca un legendario seguro: si los anteriores no han
+  /// traído ninguno, el siguiente trae uno. `0` desactiva la garantía.
+  final int garantiaLegendario;
+
+  /// Sobres que faltan para el legendario asegurado, contando el que se va a
+  /// abrir: `1` significa que el próximo ya lo trae. `null` sin garantía.
+  int? sobresHastaGarantia(int sobresSinLegendario) {
+    if (garantiaLegendario <= 0) return null;
+    return max(1, garantiaLegendario - max(0, sobresSinLegendario));
+  }
 
   /// Porcentaje con el que sale cada rareza, para el aviso del sobre. Sale de
   /// los mismos pesos que usa el sorteo, así nunca pueden diferir.
@@ -48,20 +63,22 @@ class ConfigSobre {
 }
 
 const configSobreNatu = ConfigSobre(
-  precio: 100,
+  precio: 20,
   pesoRareza: {
-    RarezaNatu.comun: 60,
-    RarezaNatu.especial: 28,
-    RarezaNatu.epico: 10,
-    RarezaNatu.legendario: 2,
+    RarezaNatu.comun: 45,
+    RarezaNatu.especial: 30,
+    RarezaNatu.epico: 21,
+    RarezaNatu.legendario: 4,
   },
-  pesoCantidad: {2: 50, 3: 35, 4: 15},
+  // De 2 a 5 objetos, 3 de media.
+  pesoCantidad: {2: 35, 3: 40, 4: 15, 5: 10},
   devolucionRepetido: {
-    RarezaNatu.comun: 5,
-    RarezaNatu.especial: 15,
-    RarezaNatu.epico: 45,
-    RarezaNatu.legendario: 120,
+    RarezaNatu.comun: 4,
+    RarezaNatu.especial: 6,
+    RarezaNatu.epico: 10,
+    RarezaNatu.legendario: 20,
   },
+  garantiaLegendario: 12,
 );
 
 /// Un objeto que ha tocado en el sobre.
@@ -88,6 +105,10 @@ class ResultadoSobre {
 
   Iterable<PremioSobre> get nuevos => premios.where((p) => !p.repetido);
 
+  /// Ha tocado algún objeto legendario, nuevo o repetido.
+  bool get traeLegendario =>
+      premios.any((p) => p.objeto.rareza == RarezaNatu.legendario);
+
   int get semillasDevueltas =>
       premios.fold(0, (total, premio) => total + premio.semillasDevueltas);
 }
@@ -98,10 +119,15 @@ class ResultadoSobre {
 /// Un mismo objeto no sale dos veces en el mismo sobre. Si una rareza no tiene
 /// objetos disponibles (por ejemplo, todavía no hay legendarios), no puede
 /// tocar y las demás se reparten su probabilidad.
+///
+/// [sobresSinLegendario] son los sobres seguidos que se han abierto sin
+/// legendario. Al llegar a la garantía, el último objeto del sobre es un
+/// legendario si todavía no ha salido otro.
 List<PremioSobre> sortearSobre({
   required ConfigSobre config,
   required Set<String> yaTiene,
   required Random azar,
+  int sobresSinLegendario = 0,
   Iterable<ObjetoNatu> catalogo = objetosNatu,
 }) {
   final disponibles = [
@@ -122,7 +148,14 @@ List<PremioSobre> sortearSobre({
       for (final entrada in config.pesoRareza.entries)
         if (porRareza[entrada.key]!.isNotEmpty) entrada.key: entrada.value,
     };
-    final rareza = _elegirPeso<RarezaNatu>(pesos, azar);
+    final garantizado =
+        config.sobresHastaGarantia(sobresSinLegendario) == 1 &&
+        i == cantidad - 1 &&
+        porRareza[RarezaNatu.legendario]!.isNotEmpty &&
+        !premios.any((p) => p.objeto.rareza == RarezaNatu.legendario);
+    final rareza = garantizado
+        ? RarezaNatu.legendario
+        : _elegirPeso<RarezaNatu>(pesos, azar);
     // Sin pesos válidos se elige entre todo lo que queda.
     final grupo = rareza == null ? disponibles : porRareza[rareza]!;
     final objeto = grupo[azar.nextInt(grupo.length)];

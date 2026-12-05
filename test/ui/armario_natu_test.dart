@@ -5,6 +5,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/modelo/objeto_natu.dart';
+import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -124,7 +126,7 @@ void main() {
     expect(find.byKey(const Key('abrir-paquete-natu')), findsOneWidget);
     await _tocar(tester, 'abrir-paquete-natu');
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 5; i++) {
       if (find.byKey(const Key('terminar-sobre-natu')).evaluate().isNotEmpty) {
         break;
       }
@@ -151,5 +153,76 @@ void main() {
     await _tocar(tester, 'confirmar-compra');
     expect(progreso.trajeDesbloqueado('explorador'), isTrue);
     expect(progreso.semillas, lessThan(500));
+  });
+
+  Future<void> abrirAviso(
+    WidgetTester tester, {
+    required int sinLegendario,
+    required List<ObjetoNatu> catalogo,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('es')],
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: AvisoSobreNatu(
+              config: configSobreNatu,
+              sobresSinLegendario: sinLegendario,
+              catalogo: catalogo,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  const legendario = ObjetoNatu(
+    id: 'prueba',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.legendario,
+  );
+  const comun = ObjetoNatu(
+    id: 'otro',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.comun,
+  );
+
+  testWidgets('el aviso del sobre cuenta los sobres de la garantía', (
+    tester,
+  ) async {
+    await abrirAviso(
+      tester,
+      sinLegendario: 4,
+      catalogo: const [legendario, comun],
+    );
+    final contador = find.byKey(const Key('contador-garantia-sobre'));
+    expect(tester.widget<Text>(contador).data, 'Sobre 5 de 12');
+    expect(find.textContaining('el sobre 12 lo trae seguro'), findsOneWidget);
+  });
+
+  testWidgets('el aviso anuncia el legendario seguro en el último sobre', (
+    tester,
+  ) async {
+    await abrirAviso(
+      tester,
+      sinLegendario: 11,
+      catalogo: const [legendario, comun],
+    );
+    final contador = find.byKey(const Key('contador-garantia-sobre'));
+    expect(tester.widget<Text>(contador).data, 'Sobre 12 de 12');
+    expect(find.text('Este sobre trae un legendario seguro.'), findsOneWidget);
+  });
+
+  testWidgets('el aviso no habla de la garantía si no hay legendarios', (
+    tester,
+  ) async {
+    await abrirAviso(tester, sinLegendario: 6, catalogo: const [comun]);
+    expect(find.byKey(const Key('contador-garantia-sobre')), findsNothing);
   });
 }

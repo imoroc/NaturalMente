@@ -7,9 +7,22 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// Mirar con la lupa no se evalúa: solo ayuda a pensar. Se evalúa la caja en
 /// la que se suelta cada animal.
 class PartidaRespira {
-  PartidaRespira({required this.nivel});
+  /// [orden] baraja los animales para que las respuestas no sigan siempre
+  /// el mismo patrón; sin él, salen como en el catálogo.
+  PartidaRespira({required this.nivel, List<String>? orden})
+    : animales = orden == null
+          ? nivel.animales
+          : [
+              for (final id in orden)
+                nivel.animales.firstWhere((a) => a.id == id),
+            ] {
+    assert(animales.length == nivel.animales.length);
+  }
 
   final NivelRespira nivel;
+
+  /// Los animales en el orden en que salen.
+  final List<AnimalRespira> animales;
 
   final Map<String, int> _intentos = {};
   final Map<String, List<String>> _colocados = {};
@@ -21,10 +34,9 @@ class PartidaRespira {
   String? ultimaEleccion;
 
   int get indice => _indice;
-  int get total => nivel.animales.length;
+  int get total => animales.length;
 
-  AnimalRespira? get animalActual =>
-      _indice < total ? nivel.animales[_indice] : null;
+  AnimalRespira? get animalActual => _indice < total ? animales[_indice] : null;
 
   /// Tras acertar, el animal sigue a la vista con su explicación.
   bool get resuelto => _avancePendiente;

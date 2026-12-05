@@ -8,15 +8,14 @@ import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 
-// «¿Huesos o caparazón?» (Difícil): el diario de temperaturas.
+// «Grupos de animales» (Difícil): un día con dos termómetros.
 //
-// Se elige una hora del día, se pone el termómetro sobre el animal (o se
-// pulsa «Medir») y cada medida queda en una gráfica: en azul, el aire o el
-// agua; en rojo, el animal. Con una sola medida no se puede decidir: al
-// mediodía la lagartija está casi tan caliente como el oso. Hace falta medir
-// a dos horas bien distintas y mirar si la línea roja va recta o sigue a la
-// azul. La cámara térmica enseña lo caliente que está cada cosa a esa hora,
-// así que tampoco basta con mirarla una vez.
+// Al elegir un animal pasa un día entero: el sol cruza el cielo y dos
+// termómetros grandes enseñan, a cada hora, los grados del aire (o del agua)
+// y los del animal. Cada hora queda apuntada en la gráfica, en azul el aire o
+// el agua y en rojo el animal. No hay que medir a mano: basta con mirar si la
+// línea roja va recta o sube y baja con la azul. Las horas se pueden volver a
+// mirar una a una, y la cámara térmica pinta lo caliente que está cada cosa.
 
 const _rojo = Color(0xFFDC2626);
 const _azul = Color(0xFF0284C7);
@@ -49,12 +48,23 @@ class LaboratorioTemperatura extends StatefulWidget {
   State<LaboratorioTemperatura> createState() => _LaboratorioTemperaturaState();
 }
 
-class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
-  /// Lo medido de cada animal, por hora.
+class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
+    with SingleTickerProviderStateMixin {
+  /// Lo apuntado de cada animal, por hora.
   final _medidas = <String, Map<int, ({int medio, int cuerpo})>>{};
   int _hora = horasTemperatura.first;
   bool _termica = false;
-  bool _avisoDecidir = false;
+
+  /// El día que pasa solo al elegir un animal.
+  late final AnimationController _dia =
+      AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 3200),
+        )
+        ..addListener(_avanzarDia)
+        ..addStatusListener((_) {
+          if (mounted) setState(() {});
+        });
 
   Reto get _reto => widget.retos.firstWhere(
     (r) => r.id == widget.seleccionado,
@@ -64,7 +74,15 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
   Map<int, ({int medio, int cuerpo})> get _deEste =>
       _medidas[_reto.id] ?? const {};
 
-  bool get _suficientes => datosSuficientesTemperatura(_deEste.keys);
+  bool get _diaCompleto => _deEste.length == horasTemperatura.length;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _verDia();
+    });
+  }
 
   @override
   void didUpdateWidget(covariant LaboratorioTemperatura oldWidget) {
@@ -72,29 +90,65 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
     // Al repetir el nivel se empieza el diario de cero.
     if (widget.respuestas.isEmpty && oldWidget.respuestas.isNotEmpty) {
       _medidas.clear();
-      _hora = horasTemperatura.first;
       _termica = false;
+      _verDia();
+    } else if (widget.seleccionado != oldWidget.seleccionado && !_diaCompleto) {
+      _verDia();
     }
-    if (widget.seleccionado != oldWidget.seleccionado) _avisoDecidir = false;
   }
 
-  void _medir() {
+  @override
+  void dispose() {
+    _dia.dispose();
+    super.dispose();
+  }
+
+  void _apuntar(int hora) {
     if (!animalesTemperatura.containsKey(_reto.id)) return;
+    _medidas.putIfAbsent(_reto.id, () => {})[hora] = medirTemperatura(
+      _reto.id,
+      hora,
+    );
+  }
+
+  /// Pasa el día: una hora detrás de otra, apuntando cada una.
+  void _verDia() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      setState(() {
+        for (final h in horasTemperatura) {
+          _apuntar(h);
+        }
+        _hora = 14;
+      });
+      return;
+    }
     setState(() {
-      _medidas.putIfAbsent(_reto.id, () => {})[_hora] = medirTemperatura(
-        _reto.id,
-        _hora,
-      );
-      _avisoDecidir = false;
+      _hora = horasTemperatura.first;
+      _apuntar(_hora);
+    });
+    _dia.forward(from: 0);
+  }
+
+  void _avanzarDia() {
+    final i = (_dia.value * (horasTemperatura.length - 1)).round();
+    final hora = horasTemperatura[i];
+    if (hora == _hora && _deEste.containsKey(hora)) return;
+    setState(() {
+      _hora = hora;
+      _apuntar(hora);
+    });
+  }
+
+  void _elegirHora(int hora) {
+    _dia.stop();
+    setState(() {
+      _hora = hora;
+      _apuntar(hora);
     });
   }
 
   void _decidir(String sitio) {
     if (widget.bloqueado) return;
-    if (!_suficientes) {
-      setState(() => _avisoDecidir = true);
-      return;
-    }
     widget.alAsignar(_reto.id, sitio);
   }
 
@@ -107,21 +161,16 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
 
   String _nota(BuildContext context) {
     String t(String s) => context.traducir(s);
-    if (_deEste.isEmpty) {
-      return t(
-        'Elige una hora y lleva el termómetro hasta el animal, o pulsa «Medir».',
-      );
-    }
-    final ultima = _deEste[_hora];
-    final lectura = ultima == null
+    final ahora = _deEste[_hora];
+    final lectura = ahora == null
         ? ''
-        : '${_horaTexto(_hora)} · ${_nombreMedio(context)}: ${ultima.medio} °C · '
-              '${t(_reto.nombre)}: ${ultima.cuerpo} °C. ';
-    if (_avisoDecidir) {
-      return '$lectura${t('Todavía no se puede saber: mide también a otra hora muy distinta, por ejemplo al amanecer y al mediodía.')}';
+        : '${_horaTexto(_hora)} · ${_nombreMedio(context)}: ${ahora.medio} °C · '
+              '${t(_reto.nombre)}: ${ahora.cuerpo} °C. ';
+    if (_dia.isAnimating) {
+      return '$lectura${t('Mira cómo cambian los dos termómetros a lo largo del día.')}';
     }
-    if (!_suficientes) {
-      return '$lectura${t('¿Marcará lo mismo a otra hora? Mide también por la mañana temprano, al mediodía o por la noche.')}';
+    if (!_diaCompleto) {
+      return '$lectura${t('Toca otras horas del día para ver si cambia.')}';
     }
     return '$lectura${t('Mira la gráfica: ¿la línea roja va recta o sube y baja con la azul?')}';
   }
@@ -165,65 +214,22 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
         ),
         const SizedBox(height: 8),
 
-        // 2. La escena y la gráfica.
+        // 2. La escena con los dos termómetros.
         SizedBox(
-          height: 190,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _Escena(
-                  reto: reto,
-                  hora: _hora,
-                  termica: _termica,
-                  medio: medida.medio,
-                  cuerpo: medida.cuerpo,
-                  reducido: reducido,
-                  alMedir: _medir,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(4, 6, 6, 4),
-                  decoration: BoxDecoration(
-                    color: colores.superficie(Colors.white),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: colores.borde(const Color(0xFFCBD5E1)),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: CustomPaint(
-                          key: const Key('grafica-temperatura'),
-                          painter: PintorGraficaTemperatura(
-                            medidas: _deEste,
-                            hora: _hora,
-                            texto: colores.contenido(const Color(0xFF475569)),
-                            rejilla: colores.borde(const Color(0xFFE2E8F0)),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      _Leyenda(color: _azul, texto: _nombreMedio(context)),
-                      _Leyenda(
-                        color: _rojo,
-                        texto: context.traducir(reto.nombre),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          height: 210,
+          child: _Escena(
+            reto: reto,
+            hora: _hora,
+            termica: _termica,
+            medio: medida.medio,
+            cuerpo: medida.cuerpo,
+            nombreMedio: _nombreMedio(context),
+            reducido: reducido,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
 
-        // 3. La hora del día.
+        // 3. La hora del día: se puede volver a mirar cualquiera.
         Row(
           children: [
             for (final h in horasTemperatura) ...[
@@ -234,23 +240,69 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
                   icono: _iconoHora(h),
                   texto: '$h h',
                   elegida: h == _hora,
-                  alTocar: () => setState(() => _hora = h),
+                  alTocar: () => _elegirHora(h),
                 ),
               ),
             ],
           ],
         ),
+        const SizedBox(height: 8),
+
+        // 4. La gráfica del día.
+        Container(
+          height: 150,
+          padding: const EdgeInsets.fromLTRB(4, 6, 8, 4),
+          decoration: BoxDecoration(
+            color: colores.superficie(Colors.white),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: colores.borde(const Color(0xFFCBD5E1)),
+              width: 1.5,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: CustomPaint(
+                  key: const Key('grafica-temperatura'),
+                  painter: PintorGraficaTemperatura(
+                    medidas: _deEste,
+                    hora: _hora,
+                    texto: colores.contenido(const Color(0xFF475569)),
+                    rejilla: colores.borde(const Color(0xFFE2E8F0)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 14,
+                children: [
+                  _Leyenda(color: _azul, texto: _nombreMedio(context)),
+                  _Leyenda(color: _rojo, texto: context.traducir(reto.nombre)),
+                ],
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 6),
 
-        // 4. Medir y la cámara térmica.
+        // 5. Volver a ver el día y la cámara térmica.
         Row(
           children: [
             Expanded(
               child: FilledButton.icon(
-                key: const Key('medir-temperatura'),
-                onPressed: widget.bloqueado ? null : _medir,
-                icon: const Icon(Icons.thermostat_rounded, size: 18),
-                label: Text(context.traducir('Medir')),
+                key: const Key('ver-dia'),
+                onPressed: widget.bloqueado || _dia.isAnimating
+                    ? null
+                    : _verDia,
+                icon: const Icon(Icons.replay_rounded, size: 18),
+                label: Text(
+                  context.traducir('Ver el día'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -280,13 +332,11 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
         ),
         const SizedBox(height: 6),
 
-        // 5. La nota del diario.
+        // 6. La nota del diario.
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: colores.superficie(
-              _avisoDecidir ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-            ),
+            color: colores.superficie(const Color(0xFFF1F5F9)),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -302,7 +352,7 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
         ),
         const SizedBox(height: 8),
 
-        // 6. La decisión.
+        // 7. La decisión.
         SizedBox(
           height: 68,
           child: Row(
@@ -329,7 +379,6 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
   Widget _tarjeta(BuildContext context, Opcion opcion) {
     final elegido = widget.sitioElegido == opcion.id;
     final acertado = elegido && widget.lugarAcertado;
-    final listo = _suficientes;
     return TarjetaJuego(
       claveAccion: Key('sitio-${opcion.id}'),
       onTap: widget.bloqueado ? null : () => _decidir(opcion.id),
@@ -339,43 +388,22 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura> {
           ? const Color(0xFFDCFCE7)
           : elegido
           ? const Color(0xFFFEF3C7)
-          : listo
-          ? Colors.white
-          : const Color(0xFFF1F5F9),
+          : Colors.white,
       borde: acertado
           ? const Color(0xFF16A34A)
           : elegido
           ? const Color(0xFFD97706)
           : const Color(0xFF94A3B8),
       child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!listo) ...[
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 16,
-                color: context.coloresNaturales.contenido(
-                  const Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                context.traducir(opcion.nombre),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(
-                    listo ? const Color(0xFF0F172A) : const Color(0xFF64748B),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          context.traducir(opcion.nombre),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w900,
+            color: context.coloresNaturales.contenido(const Color(0xFF0F172A)),
+          ),
         ),
       ),
     );
@@ -489,8 +517,8 @@ class _Leyenda extends StatelessWidget {
   );
 }
 
-/// El animal en su sitio, a la hora elegida, con el termómetro para
-/// llevarlo hasta él.
+/// El animal en su sitio, a la hora elegida, entre dos termómetros: el del
+/// aire (o el agua), a la izquierda, y el del animal, a la derecha.
 class _Escena extends StatelessWidget {
   const _Escena({
     required this.reto,
@@ -498,8 +526,8 @@ class _Escena extends StatelessWidget {
     required this.termica,
     required this.medio,
     required this.cuerpo,
+    required this.nombreMedio,
     required this.reducido,
-    required this.alMedir,
   });
 
   final Reto reto;
@@ -507,18 +535,18 @@ class _Escena extends StatelessWidget {
   final bool termica;
   final int medio;
   final int cuerpo;
+  final String nombreMedio;
   final bool reducido;
-  final VoidCallback alMedir;
 
   @override
   Widget build(BuildContext context) {
     final habitat =
         animalesTemperatura[reto.id]?.medio ?? MedioTemperatura.aire;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: LayoutBuilder(
         builder: (context, c) {
-          final lado = math.min(c.maxWidth, c.maxHeight) * .62;
+          final lado = math.min(c.maxHeight * .58, c.maxWidth * .4);
           Widget animal = DibujoNuevoJuego(id: reto.id, tamano: lado);
           if (termica) {
             animal = ColorFiltered(
@@ -546,58 +574,31 @@ class _Escena extends StatelessWidget {
                   ),
                 ),
               ),
-              Align(
-                alignment: const Alignment(0, .55),
-                child: DragTarget<String>(
-                  onWillAcceptWithDetails: (d) => d.data == 'termometro',
-                  onAcceptWithDetails: (_) => alMedir(),
-                  builder: (context, candidatos, _) => AnimatedContainer(
-                    duration: Duration(milliseconds: reducido ? 0 : 160),
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: candidatos.isEmpty
-                            ? Colors.transparent
-                            : Colors.white,
-                        width: 3,
-                      ),
-                    ),
-                    child: animal,
-                  ),
+              Align(alignment: const Alignment(0, .5), child: animal),
+              Positioned(
+                left: 6,
+                top: 6,
+                bottom: 6,
+                width: 66,
+                child: _Termometro(
+                  clave: const Key('termometro-medio'),
+                  grados: medio,
+                  color: _azul,
+                  etiqueta: nombreMedio,
+                  reducido: reducido,
                 ),
               ),
               Positioned(
-                top: 6,
                 right: 6,
-                child: Draggable<String>(
-                  key: const Key('termometro'),
-                  data: 'termometro',
-                  feedback: const Material(
-                    color: Colors.transparent,
-                    child: Icon(
-                      Icons.thermostat_rounded,
-                      size: 44,
-                      color: _rojo,
-                    ),
-                  ),
-                  childWhenDragging: const Icon(
-                    Icons.thermostat_rounded,
-                    size: 34,
-                    color: Colors.white54,
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .85),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.thermostat_rounded,
-                      size: 34,
-                      color: _rojo,
-                    ),
-                  ),
+                top: 6,
+                bottom: 6,
+                width: 66,
+                child: _Termometro(
+                  clave: const Key('termometro-animal'),
+                  grados: cuerpo,
+                  color: _rojo,
+                  etiqueta: context.traducir(reto.nombre),
+                  reducido: reducido,
                 ),
               ),
             ],
@@ -606,6 +607,123 @@ class _Escena extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Un termómetro grande con su nombre arriba y los grados abajo.
+class _Termometro extends StatelessWidget {
+  const _Termometro({
+    required this.clave,
+    required this.grados,
+    required this.color,
+    required this.etiqueta,
+    required this.reducido,
+  });
+
+  final Key clave;
+  final int grados;
+  final Color color;
+  final String etiqueta;
+  final bool reducido;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      key: clave,
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white.withValues(alpha: .88)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            etiqueta,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              height: 1.05,
+              fontWeight: FontWeight.w900,
+              color: colores.contenido(color),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Expanded(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: grados.toDouble()),
+              duration: Duration(milliseconds: reducido ? 0 : 450),
+              builder: (context, valor, _) => CustomPaint(
+                size: Size.infinite,
+                painter: _PintorTermometro(valor, color),
+              ),
+            ),
+          ),
+          Text(
+            '$grados °C',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              color: colores.contenido(color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PintorTermometro extends CustomPainter {
+  const _PintorTermometro(this.grados, this.color);
+
+  final double grados;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ancho = math.min(size.width * .32, 16.0);
+    final radio = ancho * .95;
+    final cx = size.width / 2;
+    final abajo = size.height - radio;
+    final arriba = ancho / 2 + 2;
+    final tubo = RRect.fromRectAndRadius(
+      Rect.fromLTRB(cx - ancho / 2, arriba - ancho / 2, cx + ancho / 2, abajo),
+      Radius.circular(ancho / 2),
+    );
+    final cristal = Paint()..color = const Color(0xFFF8FAFC);
+    final borde = Paint()
+      ..color = const Color(0xFF94A3B8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    canvas.drawRRect(tubo, cristal);
+    canvas.drawCircle(Offset(cx, abajo), radio, cristal);
+    // Rayitas cada 10 grados.
+    final alto = abajo - arriba;
+    for (var g = 0; g <= 40; g += 10) {
+      final y = abajo - alto * g / 45;
+      canvas.drawLine(
+        Offset(cx + ancho / 2, y),
+        Offset(cx + ancho / 2 + 5, y),
+        borde,
+      );
+    }
+    final nivel = abajo - alto * (grados.clamp(0, 45) / 45);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(cx - ancho * .28, nivel, cx + ancho * .28, abajo),
+        Radius.circular(ancho * .28),
+      ),
+      Paint()..color = color,
+    );
+    canvas.drawCircle(Offset(cx, abajo), radio * .72, Paint()..color = color);
+    canvas.drawRRect(tubo, borde);
+    canvas.drawCircle(Offset(cx, abajo), radio, borde);
+  }
+
+  @override
+  bool shouldRepaint(_PintorTermometro old) =>
+      old.grados != grados || old.color != color;
 }
 
 /// Color de la cámara térmica para [grados]: azul lo frío, verde y amarillo
@@ -695,10 +813,63 @@ class PintorEscenaTemperatura extends CustomPainter {
       canvas.drawCircle(c, h * .07, Paint()..color = const Color(0xFFFACC15));
     }
     final noche = hora == 22;
-    final hierba = noche ? const Color(0xFF14532D) : const Color(0xFF65A30D);
+    Color tono(Color dia) =>
+        noche ? Color.lerp(dia, const Color(0xFF0F172A), .55)! : dia;
+    if (noche) {
+      final estrella = Paint()..color = const Color(0xCCFFFFFF);
+      for (final (x, y) in const [
+        (.4, .1),
+        (.55, .18),
+        (.68, .08),
+        (.82, .2),
+        (.32, .26),
+        (.9, .12),
+      ]) {
+        canvas.drawCircle(Offset(w * x, h * y), 1.4, estrella);
+      }
+    } else {
+      final nube = Paint()..color = Colors.white.withValues(alpha: .85);
+      for (final (x, y) in const [(.36, .16), (.7, .1)]) {
+        for (final (dx, dy, r) in const [
+          (-.05, .01, .04),
+          (0, -.01, .055),
+          (.05, .01, .04),
+        ]) {
+          canvas.drawCircle(Offset(w * (x + dx), h * (y + dy)), h * r, nube);
+        }
+      }
+    }
+    // Montes lejanos y una ladera más cerca.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, suelo - h * .14)
+        ..quadraticBezierTo(w * .25, suelo - h * .3, w * .5, suelo - h * .16)
+        ..quadraticBezierTo(w * .78, suelo - h * .32, w, suelo - h * .12)
+        ..lineTo(w, suelo)
+        ..lineTo(0, suelo)
+        ..close(),
+      Paint()..color = tono(const Color(0xFF93C5A0)),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, suelo - h * .04)
+        ..quadraticBezierTo(w * .5, suelo - h * .12, w, suelo - h * .03)
+        ..lineTo(w, suelo)
+        ..lineTo(0, suelo)
+        ..close(),
+      Paint()..color = tono(const Color(0xFF6FAE4F)),
+    );
     canvas.drawRect(
       Rect.fromLTWH(0, suelo, w, h - suelo),
-      Paint()..color = hierba,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            tono(const Color(0xFF7CB342)),
+            tono(const Color(0xFF558B2F)),
+          ],
+        ).createShader(Rect.fromLTWH(0, suelo, w, h - suelo)),
     );
     if (habitat != MedioTemperatura.aire) {
       final agua = noche ? const Color(0xFF1E40AF) : const Color(0xFF38BDF8);
@@ -717,6 +888,50 @@ class PintorEscenaTemperatura extends CustomPainter {
               ),
             ));
       canvas.drawPath(forma, Paint()..color = agua);
+      final ola = Paint()
+        ..color = Colors.white.withValues(alpha: .5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5;
+      for (final x in const [.3, .55, .74]) {
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(w * x, h * .9),
+            width: w * .08,
+            height: h * .04,
+          ),
+          math.pi,
+          math.pi,
+          false,
+          ola,
+        );
+      }
+    } else {
+      // Una piedra plana donde el animal toma el sol.
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(w / 2, suelo + h * .1),
+          width: w * .42,
+          height: h * .14,
+        ),
+        Paint()..color = tono(const Color(0xFFB0A28F)),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(w * .46, suelo + h * .07),
+          width: w * .2,
+          height: h * .04,
+        ),
+        Paint()..color = Colors.white.withValues(alpha: .25),
+      );
+    }
+    final hierba = Paint()
+      ..color = tono(const Color(0xFF33691E))
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    for (final x in const [.2, .26, .74, .8, .86]) {
+      final base = Offset(w * x, h * .97);
+      canvas.drawLine(base, base + Offset(-3, -h * .07), hierba);
+      canvas.drawLine(base, base + Offset(3, -h * .08), hierba);
     }
   }
 

@@ -14,15 +14,15 @@ No se copia una frase de las guías. Lo de Tierra y universo no está aquí a pr
 | Cómo nacen y qué comen, muy simple | 1º-2º | ¿Huevo o barriga? (Fácil): cómo nacen. Picos, dientes y huellas (Fácil): qué comen | nacimiento; huevo. dieta; herbivoro |
 | Cuidar a los animales, plásticos | 1º-2º | Cuida la reserva (Fácil y Medio): recoger basura y separar residuos | cuida-reserva; menos-plasticos, separar-residuos |
 | Pelo, plumas o escamas | 1º-2º | ¿Quién soy? (Fácil) | quien-soy; pelo-plumas-escamas |
-| Vertebrados e invertebrados | 1º-2º | ¿Huesos o caparazón? (Fácil): con los rayos X | grupos; vertebrado |
-| Mamíferos, aves, peces, reptiles y anfibios | 3º-4º | ¿Huesos o caparazón? (Medio): con la lupa de piel | grupos; anfibio |
+| Vertebrados e invertebrados | 1º-2º | Grupos de animales (Fácil): con los rayos X | grupos; vertebrado |
+| Mamíferos, aves, peces, reptiles y anfibios | 3º-4º | Grupos de animales (Medio): con la lupa de piel | grupos; anfibio |
 | Cómo viven: comen, se mueven y nacen | 3º-4º | ¿Quién soy? (Medio) | quien-soy; como-viven-animales |
 | Hábitat: desierto, mar, polo, bosque | 1º-2º | Cada uno a su hogar | hogar; camello, delfin, pinguino, oso |
 | Adaptaciones (frío, agua, comida) | 3º-4º | Cada uno a su hogar (Medio y Difícil); Picos, dientes y huellas (Medio); Carrera de relevos (Difícil): la parte del cuerpo y su movimiento | hogar; rana, tucan, pulpo. dieta; pico-garra. carrera; cuerpo-movimiento |
 | Ciclo de vida | 3º-4º | ¿Huevo o barriga? (Medio y Difícil): ciclos de la rana y la mariposa | nacimiento; renacuajo, mariposa |
 | Cómo respiran los animales | 1º-6º | ¿Cómo respira?: pulmones o branquias (Fácil); también tráqueas y piel (Medio); piel y pulmones y todo el cuerpo (Difícil) | respiracion; trucha-arroyo, lombriz-galeria, rana-charca |
 | Invertebrados: artrópodos, moluscos, anélidos… | 5º-6º | ¿Quién soy? (Difícil): la clave dicotómica | quien-soy; vertebrados-invertebrados |
-| Sangre caliente y sangre fría | 5º-6º | ¿Huesos o caparazón? (Difícil): medir a distintas horas y leer la gráfica de temperaturas | grupos; artropodo |
+| Sangre caliente y sangre fría | 5º-6º | Grupos de animales (Difícil): medir a distintas horas y leer la gráfica de temperaturas | grupos; artropodo |
 | Especies del entorno y cuidado | 5º-6º | Cuida la reserva (Difícil): especies amenazadas y medidas para protegerlas | cuida-reserva; especies-amenazadas |
 
 El juego principal de la zona es «Cada uno a su hogar».

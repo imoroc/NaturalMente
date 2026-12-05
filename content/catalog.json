@@ -747,7 +747,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "¿Huesos o caparazón?",
+      "juego": "Grupos de animales",
       "titulo": "Vertebrados e invertebrados",
       "frase": "Los vertebrados tienen columna vertebral; los invertebrados no tienen columna vertebral.",
       "curiosidad": "El pulpo no tiene ni un solo hueso dentro del cuerpo, por eso puede colarse por huecos diminutos entre las rocas."
@@ -762,7 +762,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "¿Huesos o caparazón?",
+      "juego": "Grupos de animales",
       "titulo": "Los cinco grupos de vertebrados",
       "frase": "Los vertebrados se clasifican en mamíferos, aves, reptiles, anfibios y peces según su piel, respiración y reproducción.",
       "curiosidad": "El murciélago vuela por la noche, pero no es un ave: tiene pelo, orejas y alimenta a sus crías con leche."
@@ -777,7 +777,7 @@
       "acabado": "especial",
       "arteCromo": false,
       "curso": "5º-6º",
-      "juego": "¿Huesos o caparazón?",
+      "juego": "Grupos de animales",
       "titulo": "Sangre caliente y sangre fría",
       "frase": "Los mamíferos y las aves fabrican su propio calor y tienen el cuerpo siempre caliente. Los demás animales se enfrían o se calientan con el ambiente.",
       "curiosidad": "Por eso la lagartija toma el sol por la mañana: hasta que no se calienta, se mueve muy despacio."
@@ -3248,7 +3248,7 @@
       "id": "grupos",
       "zona": "reserva",
       "tipo": "lugar",
-      "titulo": "¿Huesos o caparazón?",
+      "titulo": "Grupos de animales",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
@@ -3513,7 +3513,7 @@
           "id": "dificil",
           "nombre": "Difícil",
           "curso": "5º-6º",
-          "resumen": "Mide a cada animal a distintas horas del día y compara su gráfica con la del aire o el agua: ¿su temperatura se queda igual o cambia?",
+          "resumen": "Mira un día entero con dos termómetros, el del animal y el del aire o el agua: ¿su temperatura se queda igual o cambia?",
           "preguntaAdaptacion": true,
           "opciones": [
             {
@@ -3529,7 +3529,7 @@
             {
               "id": "lagartija-sol",
               "nombre": "Lagartija",
-              "pregunta": "Al mediodía, al sol, la lagartija está muy caliente. ¿Lo estará siempre? Mídela a distintas horas antes de decidir.",
+              "pregunta": "Al mediodía, al sol, la lagartija está muy caliente. ¿Lo estará todo el día? Mira cómo cambia de la mañana a la noche.",
               "respuesta": "temp-variable",
               "pista": "Su cuerpo se enfría y se calienta con el ambiente.",
               "curiosidad": "En invierno la lagartija se esconde en una grieta y pasa los meses fríos casi sin moverse.",
@@ -3564,7 +3564,7 @@
             {
               "id": "oso-pardo",
               "nombre": "Oso pardo",
-              "pregunta": "Mide al oso a distintas horas y mira su gráfica. ¿Es de sangre caliente o de sangre fría?",
+              "pregunta": "Mira la gráfica del oso a lo largo del día. ¿Es de sangre caliente o de sangre fría?",
               "respuesta": "temp-constante",
               "pista": "Su cuerpo está a unos 37 °C, haga frío o calor.",
               "curiosidad": "En invierno el oso hiberna: duerme meses en su osera y su cuerpo se enfría solo unos pocos grados.",
@@ -3599,7 +3599,7 @@
             {
               "id": "trucha-arroyo",
               "nombre": "Trucha",
-              "pregunta": "Mide a la trucha y el agua del arroyo a distintas horas. ¿En qué grupo va?",
+              "pregunta": "Compara a la trucha con el agua del arroyo a lo largo del día. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Su cuerpo está a la misma temperatura que el agua.",
               "curiosidad": "Las truchas necesitan agua fría y limpia: en el agua fría cabe más oxígeno para respirar.",
@@ -3634,7 +3634,7 @@
             {
               "id": "buho-nocturno",
               "nombre": "Búho",
-              "pregunta": "El búho caza de noche, cuando el aire está frío. Mídelo a distintas horas. ¿En qué grupo va?",
+              "pregunta": "El búho caza de noche, cuando el aire está frío. Mira sus dos termómetros. ¿En qué grupo va?",
               "respuesta": "temp-constante",
               "pista": "Las aves mantienen el cuerpo a unos 40 °C.",
               "curiosidad": "El búho tiene plumas tan suaves que vuela sin hacer ruido.",
@@ -3669,7 +3669,7 @@
             {
               "id": "saltamontes-prado",
               "nombre": "Saltamontes",
-              "pregunta": "Mide al saltamontes a distintas horas, desde el rocío del amanecer hasta la noche. ¿En qué grupo va?",
+              "pregunta": "Mira al saltamontes desde el rocío del amanecer hasta la noche. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Los insectos toman el calor del ambiente.",
               "curiosidad": "Con el frío de la mañana el saltamontes apenas salta; cuando se calienta, salta veinte veces su largo.",
@@ -3704,7 +3704,7 @@
             {
               "id": "rana-charca",
               "nombre": "Rana",
-              "pregunta": "Mide a la rana y el agua de la charca a distintas horas. ¿En qué grupo va?",
+              "pregunta": "Compara a la rana con el agua de la charca a lo largo del día. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Los anfibios están a la temperatura de su charca.",
               "curiosidad": "La rana no bebe con la boca: toma el agua a través de su piel.",
@@ -8303,8 +8303,8 @@
                 "id": "vivo-nube",
                 "nombre": "La nube",
                 "vivo": false,
-                "x": 0.32,
-                "y": 0.06,
+                "x": 0.45,
+                "y": 0.02,
                 "cambio": "viento",
                 "mal": "La nube se mueve y cambia de forma, pero porque la empuja el viento. No está viva."
               },
@@ -8312,7 +8312,7 @@
                 "id": "vivo-arbol",
                 "nombre": "El árbol",
                 "vivo": true,
-                "x": 0.1,
+                "x": 0.03,
                 "y": 0.22,
                 "cambio": "crece",
                 "bien": "¡Sí! El árbol crece y echa flores: está vivo."
@@ -8321,8 +8321,8 @@
                 "id": "vivo-robot",
                 "nombre": "El robot de juguete",
                 "vivo": false,
-                "x": 0.46,
-                "y": 0.44,
+                "x": 0.74,
+                "y": 0.42,
                 "cambio": "nada",
                 "mal": "El robot se mueve con pilas, pero no come, no crece y no tiene crías. No está vivo."
               },
@@ -8330,8 +8330,8 @@
                 "id": "vivo-gato",
                 "nombre": "El gato",
                 "vivo": true,
-                "x": 0.76,
-                "y": 0.44,
+                "x": 0.94,
+                "y": 0.7,
                 "cambio": "crias",
                 "bien": "¡Eso es! La gata ha tenido gatitos: los seres vivos tienen crías."
               },
@@ -8339,8 +8339,8 @@
                 "id": "vivo-semilla",
                 "nombre": "La semilla",
                 "vivo": true,
-                "x": 0.26,
-                "y": 0.72,
+                "x": 0.08,
+                "y": 0.8,
                 "cambio": "brota",
                 "bien": "¡Bien visto! La semilla ha brotado: dentro había una planta viva."
               },
@@ -8349,7 +8349,7 @@
                 "nombre": "El charco",
                 "vivo": false,
                 "x": 0.5,
-                "y": 0.78,
+                "y": 0.76,
                 "cambio": "evapora",
                 "mal": "El charco se hace pequeño, pero porque el sol evapora el agua. No está vivo."
               },
@@ -8357,8 +8357,8 @@
                 "id": "vivo-mariquita",
                 "nombre": "La mariquita",
                 "vivo": true,
-                "x": 0.86,
-                "y": 0.74,
+                "x": 0.9,
+                "y": 0.92,
                 "cambio": "huevos",
                 "bien": "¡Muy bien! La mariquita ha puesto huevos: está viva."
               },
@@ -8366,8 +8366,8 @@
                 "id": "vivo-seta",
                 "nombre": "La seta",
                 "vivo": true,
-                "x": 0.06,
-                "y": 0.8,
+                "x": 0.28,
+                "y": 0.4,
                 "cambio": "mas",
                 "bien": "¡Sí! Han salido más setas: es un hongo y está vivo."
               },
@@ -8375,8 +8375,8 @@
                 "id": "vivo-piedra",
                 "nombre": "La piedra",
                 "vivo": false,
-                "x": 0.7,
-                "y": 0.86,
+                "x": 0.3,
+                "y": 0.92,
                 "cambio": "nada",
                 "mal": "La piedra sigue igual pase el tiempo que pase: no come, no crece y no tiene crías."
               }
@@ -10309,7 +10309,7 @@
             "nombre": "Fácil",
             "curso": "1º-2º",
             "resumen": "Unos animales del agua respiran con branquias y otros suben a tomar aire.",
-            "intro": "Lleva cada animal a su forma de respirar. Usa la lupa para observarlo de cerca.",
+            "intro": "Lleva cada animal a su forma de respirar. Fíjate bien en lo que enseña la lupa.",
             "despedida": "¡Todos en su sitio! Unos animales del agua respiran con branquias y otros suben a tomar aire con pulmones.",
             "formas": [
               {
@@ -10350,13 +10350,13 @@
                 "mal": "La ballena vive en el mar, pero es un mamífero, como el perro o como tú."
               },
               {
-                "id": "salmon-rio",
-                "nombre": "Salmón",
+                "id": "pulpo-roca",
+                "nombre": "Pulpo",
                 "forma": "branquias",
                 "organo": "branquias",
-                "lupa": "Abre y cierra la boca sin parar y, a la vez, se mueven unas tapas detrás de su cabeza.",
-                "bien": "¡Eso es! El salmón respira con branquias el oxígeno que va disuelto en el agua.",
-                "mal": "El salmón es un pez. Piensa dónde pasa toda su vida."
+                "lupa": "No tiene escamas ni espinas. Vive siempre bajo el mar y, por un tubo que tiene a un lado, le sale un chorro sin parar.",
+                "bien": "¡Eso es! El pulpo no es un pez, pero respira con branquias: dentro de su cuerpo tiene unas como plumas que toman el oxígeno del agua.",
+                "mal": "El pulpo no es un pez, pero nunca sube a tomar aire. Fíjate por dónde le entra y le sale el agua."
               },
               {
                 "id": "pinguino",
@@ -10427,7 +10427,7 @@
                 "nombre": "Lombriz de tierra",
                 "forma": "piel",
                 "organo": "piel",
-                "lupa": "Su cuerpo está hecho de anillos. La piel es fina y brilla porque siempre está mojada.",
+                "lupa": "Está hecha de anillos, no tiene nariz y brilla porque siempre está mojada.",
                 "bien": "¡Eso es! El oxígeno atraviesa su piel húmeda y pasa a la sangre. Si la piel se seca, no puede respirar.",
                 "mal": "Piensa por qué la lombriz vive en la tierra húmeda y se esconde del sol."
               },
@@ -10553,7 +10553,7 @@
                 "nombre": "Lombriz de tierra",
                 "forma": "piel",
                 "organo": "piel",
-                "lupa": "Su cuerpo está hecho de anillos. La piel es fina y brilla porque siempre está mojada.",
+                "lupa": "Está hecha de anillos, no tiene nariz y brilla porque siempre está mojada.",
                 "bien": "¡Eso es! La lombriz solo respira por la piel: el oxígeno pasa a su sangre, que lo lleva por todo el cuerpo.",
                 "mal": "La lombriz tiene sangre roja, como tú. Piensa por qué vive siempre en la tierra húmeda."
               },
@@ -10562,7 +10562,7 @@
                 "nombre": "Medusa",
                 "forma": "todo-cuerpo",
                 "organo": "todo-cuerpo",
-                "lupa": "Es transparente y su cuerpo es casi todo agua, con una capa muy fina. No se le ve sangre.",
+                "lupa": "Es transparente, casi toda de agua, con una capa finísima. No se le ve sangre.",
                 "bien": "¡Así es! El oxígeno del agua entra directamente en las células de todo su cuerpo, porque es muy fino.",
                 "mal": "Compárala con la lombriz: la medusa no tiene sangre que reparta nada por el cuerpo."
               },
@@ -10571,7 +10571,7 @@
                 "nombre": "Coral",
                 "forma": "todo-cuerpo",
                 "organo": "todo-cuerpo",
-                "lupa": "Cada rama está cubierta de animalitos diminutos con tentáculos, de cuerpo muy fino y sin sangre.",
+                "lupa": "Cada rama está cubierta de animalitos diminutos con tentáculos, finísimos y sin sangre.",
                 "bien": "¡Eso es! El coral es un animal: el oxígeno del agua pasa directamente a sus células.",
                 "mal": "Aunque parezca una roca o una planta, el coral es un animal parecido a la medusa."
               },
@@ -11745,10 +11745,10 @@
               },
               {
                 "id": "caja",
-                "nombre": "Caja de mudanza",
+                "nombre": "Caja de mudanzas",
                 "contenedor": "azul",
                 "bien": "¡Bien! El cartón va al azul. Mejor plegado para que ocupe menos.",
-                "mal": "La caja de mudanza es de cartón. Va al contenedor azul, con el papel."
+                "mal": "La caja de mudanzas es de cartón. Va al contenedor azul, con el papel."
               },
               {
                 "id": "manzana-mordida",
@@ -11865,8 +11865,8 @@
                     "id": "basura",
                     "nombre": "Bolsas de basura abiertas",
                     "amenaza": true,
-                    "x": 0.22,
-                    "y": 0.68,
+                    "x": 0.06,
+                    "y": 0.72,
                     "medida": "contenedor",
                     "frase": "¡Eso es! Si el oso se acostumbra a comer restos de las personas, se acerca a los pueblos y corre peligro.",
                     "resuelto": "¡Muy bien! Sin restos a su alcance, el oso sigue buscando su alimento en el bosque."
@@ -11875,8 +11875,8 @@
                     "id": "arandanos",
                     "nombre": "Arándanos",
                     "amenaza": false,
-                    "x": 0.5,
-                    "y": 0.74,
+                    "x": 0.52,
+                    "y": 0.8,
                     "frase": "Los arándanos y las bellotas son su comida en otoño. Son buenos para él."
                   },
                   {
@@ -11917,8 +11917,8 @@
                     "id": "veneno",
                     "nombre": "Cebo envenenado",
                     "amenaza": true,
-                    "x": 0.3,
-                    "y": 0.7,
+                    "x": 0.08,
+                    "y": 0.78,
                     "medida": "guardas",
                     "frase": "¡Bien visto! Algunas personas dejan cebos con veneno y el águila muere al comerlos.",
                     "resuelto": "¡Hecho! Los perros encuentran el veneno y los guardas lo retiran antes de que haga daño."
@@ -11937,8 +11937,8 @@
                     "id": "conejos-dehesa",
                     "nombre": "Conejos",
                     "amenaza": false,
-                    "x": 0.56,
-                    "y": 0.72,
+                    "x": 0.6,
+                    "y": 0.8,
                     "frase": "Los conejos son su comida principal: que haya conejos es bueno para ella."
                   },
                   {
@@ -11999,16 +11999,16 @@
                     "id": "piedras",
                     "nombre": "Piedras del fondo",
                     "amenaza": false,
-                    "x": 0.22,
-                    "y": 0.76,
+                    "x": 0.12,
+                    "y": 0.82,
                     "frase": "Entre las piedras del fondo la trucha pone sus huevos y se esconde."
                   },
                   {
                     "id": "ribera",
                     "nombre": "Árboles de la orilla",
                     "amenaza": false,
-                    "x": 0.16,
-                    "y": 0.24,
+                    "x": 0.04,
+                    "y": 0.14,
                     "frase": "Los árboles de la orilla dan sombra y mantienen el agua fresca."
                   }
                 ],

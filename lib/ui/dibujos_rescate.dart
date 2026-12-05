@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/dibujos_guardas.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 /// Fondo de «Cuida la reserva»: cielo, montes, árboles y un río.
@@ -9,103 +10,7 @@ class EscenaReserva extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const CustomPaint(painter: _PintorEscena(), size: Size.infinite);
-}
-
-class _PintorEscena extends CustomPainter {
-  const _PintorEscena();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFBFE6FF), Color(0xFFE8F7FF)],
-        ).createShader(rect),
-    );
-    canvas.drawCircle(
-      Offset(w * .86, h * .14),
-      h * .07,
-      Paint()..color = const Color(0xFFFFE082),
-    );
-    final montes = Path()
-      ..moveTo(0, h * .42)
-      ..quadraticBezierTo(w * .2, h * .2, w * .42, h * .38)
-      ..quadraticBezierTo(w * .62, h * .18, w, h * .36)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(montes, Paint()..color = const Color(0xFFA5D6A7));
-    final prado = Path()
-      ..moveTo(0, h * .5)
-      ..quadraticBezierTo(w * .5, h * .42, w, h * .5)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(prado, Paint()..color = const Color(0xFF8BC34A));
-    // Árboles del fondo.
-    for (final (x, y, r) in const [
-      (.08, .44, .07),
-      (.2, .4, .06),
-      (.7, .41, .065),
-      (.92, .45, .07),
-    ]) {
-      canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset(w * x, h * (y + r * 1.1)),
-          width: w * .02,
-          height: h * r * 1.4,
-        ),
-        Paint()..color = const Color(0xFF795548),
-      );
-      canvas.drawCircle(
-        Offset(w * x, h * y),
-        h * r,
-        Paint()..color = const Color(0xFF388E3C),
-      );
-    }
-    // El río cruza la parte de abajo.
-    final rio = Path()
-      ..moveTo(0, h * .7)
-      ..cubicTo(w * .3, h * .62, w * .55, h * .82, w, h * .72)
-      ..lineTo(w, h * .9)
-      ..cubicTo(w * .6, h * .98, w * .3, h * .8, 0, h * .88)
-      ..close();
-    canvas.drawPath(
-      rio,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFF4FC3F7), Color(0xFF0288D1)],
-        ).createShader(rect),
-    );
-    final ola = Paint()
-      ..color = const Color(0x88FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (final (x, y) in const [(.15, .78), (.45, .8), (.75, .82)]) {
-      canvas.drawArc(
-        Rect.fromCenter(
-          center: Offset(w * x, h * y),
-          width: w * .08,
-          height: h * .03,
-        ),
-        math.pi,
-        math.pi,
-        false,
-        ola,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PintorEscena oldDelegate) => false;
+      const CustomPaint(painter: PintorBosqueRio(), size: Size.infinite);
 }
 
 /// Contenedor de reciclaje con su color.
@@ -564,116 +469,8 @@ class MapaHabitatReserva extends StatelessWidget {
     grupo: 'reserva',
     id: 'mapa-$habitat',
     respaldo: CustomPaint(
-      painter: _PintorMapaHabitat(habitat),
+      painter: PintorPaisajeGuardas(habitat),
       size: Size.infinite,
     ),
   );
-}
-
-class _PintorMapaHabitat extends CustomPainter {
-  const _PintorMapaHabitat(this.habitat);
-
-  final String habitat;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
-    final (suelo, lejano, copa) = switch (habitat) {
-      'monte' => (
-        const Color(0xFFE8C887),
-        const Color(0xFFB98B4E),
-        const Color(0xFF6B8E3D),
-      ),
-      'bosque' => (
-        const Color(0xFF8BC34A),
-        const Color(0xFF4C7A34),
-        const Color(0xFF2E6B2E),
-      ),
-      'dehesa' => (
-        const Color(0xFFF2DC8A),
-        const Color(0xFFC9B26A),
-        const Color(0xFF4E7D32),
-      ),
-      _ => (
-        const Color(0xFF9CCC65),
-        const Color(0xFF6E9E44),
-        const Color(0xFF3F7F3A),
-      ),
-    };
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFBFE6FF), Color(0xFFEAF6FF)],
-        ).createShader(rect),
-    );
-    // Montes del fondo y el suelo.
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, h * .38)
-        ..quadraticBezierTo(w * .25, h * .18, w * .5, h * .34)
-        ..quadraticBezierTo(w * .75, h * .16, w, h * .32)
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close(),
-      Paint()..color = lejano,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, h * .48)
-        ..quadraticBezierTo(w * .5, h * .38, w, h * .5)
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close(),
-      Paint()..color = suelo,
-    );
-    if (habitat == 'rio') {
-      // El río baja de los montes y cruza el mapa.
-      canvas.drawPath(
-        Path()
-          ..moveTo(w * .42, h * .36)
-          ..cubicTo(w * .7, h * .5, w * .2, h * .7, w * .5, h)
-          ..lineTo(w * .78, h)
-          ..cubicTo(w * .45, h * .72, w * .9, h * .52, w * .5, h * .36)
-          ..close(),
-        Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xFF4FC3F7), Color(0xFF0288D1)],
-          ).createShader(rect),
-      );
-    }
-    // Arbolado o matorral según el hábitat, siempre lejos de los puntos
-    // donde se colocan los elementos del mapa.
-    final manchas = switch (habitat) {
-      'bosque' => const [
-        (.08, .56, .07), (.2, .5, .06), (.62, .52, .07), (.9, .56, .06),
-        (.06, .86, .06), (.94, .86, .07),
-      ],
-      'dehesa' => const [(.4, .52, .06), (.9, .6, .05), (.08, .9, .05)],
-      'monte' => const [
-        (.3, .54, .04), (.66, .5, .04), (.94, .62, .04), (.06, .9, .04),
-        (.7, .92, .035),
-      ],
-      _ => const [(.08, .56, .05), (.92, .5, .05), (.95, .9, .05)],
-    };
-    for (final (x, y, r) in manchas) {
-      canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset(w * x, h * (y + r * 1.2)),
-          width: w * .015,
-          height: h * r * 1.4,
-        ),
-        Paint()..color = const Color(0xFF795548),
-      );
-      canvas.drawCircle(Offset(w * x, h * y), h * r, Paint()..color = copa);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PintorMapaHabitat oldDelegate) =>
-      oldDelegate.habitat != habitat;
 }

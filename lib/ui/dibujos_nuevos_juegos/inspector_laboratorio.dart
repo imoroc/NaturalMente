@@ -80,6 +80,25 @@ class _InspectorInteractivoNuevoJuegoState
             ),
           ];
         }
+        if (widget.nivel == 'medio') {
+          return const [
+            _HerramientaLab(
+              icono: Icons.search_rounded,
+              etiqueta: 'Pico o dientes',
+              color: Color(0xFF0284C7),
+            ),
+            _HerramientaLab(
+              icono: Icons.pets_rounded,
+              etiqueta: 'Patas',
+              color: Color(0xFFD97706),
+            ),
+            _HerramientaLab(
+              icono: Icons.restaurant_rounded,
+              etiqueta: 'Qué come',
+              color: Color(0xFF16A34A),
+            ),
+          ];
+        }
         return const [
           _HerramientaLab(
             icono: Icons.visibility_rounded,
@@ -92,8 +111,8 @@ class _InspectorInteractivoNuevoJuegoState
             color: Color(0xFF16A34A),
           ),
           _HerramientaLab(
-            icono: Icons.architecture_rounded,
-            etiqueta: 'Forma del pico/boca',
+            icono: Icons.swap_horiz_rounded,
+            etiqueta: 'Cómo mastica',
             color: Color(0xFFD97706),
           ),
         ];
@@ -271,92 +290,108 @@ class _InspectorInteractivoNuevoJuegoState
             : 'Funciona como un remo natural para impulsarse dentro del agua.';
       }
 
-      // facil & medio de dieta
+      if (widget.nivel == 'medio') {
+        return switch ((_modoHerramienta, id)) {
+          (0, 'aguila-real') =>
+            'Pico corto y curvado en gancho, con la punta muy afilada.',
+          (0, 'buho-nocturno') =>
+            'Pico pequeño y curvo, escondido entre las plumas de la cara.',
+          (0, 'garza-charca') =>
+            'Pico largo, recto y puntiagudo, como una lanza.',
+          (0, 'pato-cuchara') =>
+            'Pico ancho y aplanado, con un peine de laminillas en el borde.',
+          (0, 'ardilla-pinar') =>
+            'Dos dientes delanteros largos y naranjas que no paran de crecer.',
+          (0, _) =>
+            'Dientes delanteros enormes y naranjas, fuertes como un cincel.',
+          (1, 'aguila-real') =>
+            'Dedos con uñas largas y curvas que aprietan con mucha fuerza.',
+          (1, 'buho-nocturno') =>
+            'Patas con plumas hasta los dedos y uñas curvas y afiladas.',
+          (1, 'garza-charca') =>
+            'Patas muy largas y finas para andar por el agua sin mojarse el cuerpo.',
+          (1, 'pato-cuchara') =>
+            'Dedos unidos por una membrana, como unas aletas.',
+          (1, 'ardilla-pinar') =>
+            'Manos con dedos ágiles que sujetan las piñas mientras come.',
+          (1, _) =>
+            'Manos que sujetan las ramas y patas de atrás palmeadas para nadar.',
+          (_, 'aguila-real') =>
+            'Conejos, perdices y otros animales que caza desde el aire.',
+          (_, 'buho-nocturno') =>
+            'Ratones y otros animales pequeños que caza de noche.',
+          (_, 'garza-charca') =>
+            'Peces y ranas que atrapa de un golpe rápido.',
+          (_, 'pato-cuchara') =>
+            'Bichitos y semillas diminutas que cuela del agua.',
+          (_, 'ardilla-pinar') => 'Piñones, nueces, bellotas y setas.',
+          (_, _) => 'Cortezas, ramas tiernas y plantas de la orilla.',
+        };
+      }
       if (_modoHerramienta == 0) {
-        if (resp == 'dieta-herbivoro' ||
-            resp == 'boca-herbivoro' ||
-            resp == 'adaptacion-triturar-roer') {
-          return 'Rayos X: incisivos delanteros como cinceles o tijeras y muelas anchas y planas para moler.';
-        }
-        if (resp == 'dieta-carnivoro' ||
-            resp == 'boca-carnivoro' ||
-            resp == 'adaptacion-desgarrar') {
-          return 'Rayos X: grandes colmillos puntiagudos o un pico ganchudo y muy afilado.';
-        }
-        if (resp == 'adaptacion-filtrar-pescar') {
-          return 'Rayos X: pico largo como una pinza o ancho con laminillas como un peine.';
-        }
-        return 'Rayos X: dentadura mixta o pico versátil que combina corte y trituración.';
+        return resp == 'dieta-herbivoro'
+            ? 'Dientes delanteros pequeños, un hueco y muchas muelas anchas y planas.'
+            : resp == 'dieta-carnivoro'
+            ? 'Colmillos largos y muelas con picos que cortan como tijeras.'
+            : 'Colmillos y, detrás, muelas con bultos redondeados.';
       }
       if (_modoHerramienta == 1) {
-        if (resp == 'dieta-herbivoro' ||
-            resp == 'boca-herbivoro' ||
-            resp == 'adaptacion-triturar-roer') {
-          return 'Menú en el plato: hojas tiernas, hierba, cortezas, piñones, semillas y frutos del campo.';
-        }
-        if (resp == 'dieta-carnivoro' ||
-            resp == 'boca-carnivoro' ||
-            resp == 'adaptacion-desgarrar') {
-          return 'Menú en el plato: se alimenta de otros animales, como roedores, peces o insectos.';
-        }
-        if (resp == 'adaptacion-filtrar-pescar') {
-          return 'Menú en el plato: peces escurridizos, ranas o diminutos crustáceos y algas del agua.';
-        }
-        return 'Menú en el plato: aprovecha tanto semillas, raíces y bellotas como insectos o lombrices.';
+        return resp == 'dieta-herbivoro'
+            ? 'En el plato: hierba, hojas y bellotas.'
+            : resp == 'dieta-carnivoro'
+            ? 'En el plato: carne de otros animales que caza.'
+            : 'En el plato: bayas, bellotas, setas y también peces o carne.';
       }
-      return pistaRetoNuevoJuego(id, widget.actividadId);
+      return resp == 'dieta-herbivoro'
+          ? 'Mueve la mandíbula de lado a lado para moler, como una piedra de molino.'
+          : resp == 'dieta-carnivoro'
+          ? 'Cierra la boca de arriba abajo y corta como unas tijeras.'
+          : 'A veces corta de arriba abajo y a veces muele de lado a lado.';
     }
 
     if (widget.actividadId == 'grupos') {
       if (_modoHerramienta == 0) {
-        if (resp == 'grupo-vertebrado' || resp.startsWith('vert-')) {
-          return 'Escáner de Rayos X: ¡brilla una espina dorsal de huesos con cráneo y costillas!';
-        }
-        return 'Escáner de Rayos X: no aparece ningún hueso dentro de su cuerpo.';
+        return switch (id) {
+          'escarabajo-corteza' || 'cangrejo-rio' =>
+            'Dentro no hay ni un hueso: lo que brilla es su armadura de fuera.',
+          'pulpo-roca' =>
+            'El escáner no encuentra ningún hueso: todo su cuerpo es blando.',
+          'caballito-mar' =>
+            'Brilla una columna de huesos que se enrolla hasta la cola.',
+          _ =>
+            'Brilla una columna de huesos que va de la cabeza a la cola, con costillas.',
+        };
       }
       if (_modoHerramienta == 1) {
-        if (resp == 'vert-mamifero' || resp == 'vert-mamifero-ave') {
-          return 'Lupa de piel: cuerpo cubierto de pelo o de plumas ligeras que mantienen su calor.';
-        }
-        if (resp == 'vert-ave') {
-          return 'Lupa de piel: cuerpo cubierto de plumas ligeras y pico córneo sin dientes.';
-        }
-        if (resp == 'vert-reptil' || resp == 'vert-reptil-anfibio') {
-          return 'Lupa de piel: escamas duras e impermeables, o piel desnuda y húmeda.';
-        }
-        if (resp == 'vert-anfibio') {
-          return 'Lupa de piel: piel desnuda, fina y siempre húmeda; sufre metamorfosis.';
-        }
-        if (resp == 'vert-pez') {
-          return 'Lupa de piel: escamas brillantes para nadar y branquias para respirar en el agua.';
-        }
-        if (resp == 'inv-artropodo') {
-          return 'Lupa de cubierta: exoesqueleto rígido como una armadura articulada con bisagras.';
-        }
-        if (resp == 'inv-molusco') {
-          return 'Lupa de cubierta: cuerpo blando musculoso (con concha calcárea o tentáculos).';
-        }
-        if (resp == 'inv-anelido-cnidario') {
-          return 'Lupa de cubierta: cuerpo blando y húmedo (dividido en anillos o gelatinoso).';
-        }
-        return pistaRetoNuevoJuego(id, widget.actividadId);
+        return switch (id) {
+          'caballo-prado' => 'Pelo corto por todo el cuerpo.',
+          'murcielago-cueva' =>
+            'Pelo suave en el cuerpo. Sus alas son de piel fina, sin plumas.',
+          'gorrion-rama' || 'ciguena-nido' =>
+            'Plumas por todo el cuerpo y un pico duro sin dientes.',
+          'lagartija-sol' => 'Escamas secas y duras, pegadas unas a otras.',
+          'triton-charca' ||
+          'salamandra-musgo' => 'Piel desnuda, fina y siempre húmeda.',
+          'atun-oceano' => 'Escamas lisas y brillantes, mojadas por el agua.',
+          'caballito-mar' =>
+            'Placas duras en anillos, y aletas pequeñas para nadar.',
+          'escarabajo-corteza' =>
+            'Una armadura dura y brillante, con piezas unidas.',
+          'cangrejo-rio' => 'Un caparazón duro que cubre todo el cuerpo.',
+          'pulpo-roca' => 'Piel blanda y húmeda, con ventosas en los brazos.',
+          _ => pistaRetoNuevoJuego(id, widget.actividadId),
+        };
       }
-      // Modo 2: Contar patas y alas
-      if (id == 'arana-tela') {
-        return 'Contador: 8 patas articuladas y ninguna antena.';
-      }
-      if (id == 'cangrejo-playa' || id == 'cangrejo-rio') {
-        return 'Contador: 10 patas articuladas; las 2 primeras son pinzas.';
-      }
-      if (id == 'abeja-colmena' ||
-          id == 'mariposa-flor' ||
-          id == 'escarabajo-corteza') {
-        return 'Contador: 6 patas articuladas y 2 antenas; muchas especies adultas también tienen alas.';
-      }
-      if (id == 'murcielago-noche' || id == 'murcielago-cueva') {
-        return 'Contador: sus alas son dedos largos de hueso unidos por piel; tiene pelo y orejas.';
-      }
-      return pistaRetoNuevoJuego(id, widget.actividadId);
+      return switch (id) {
+        'caballo-prado' => '4 patas.',
+        'escarabajo-corteza' => '6 patas articuladas y 2 alas bajo una tapa dura.',
+        'gorrion-rama' || 'ciguena-nido' => '2 patas y 2 alas con plumas.',
+        'murcielago-cueva' => '2 patas y 2 alas de piel sobre dedos muy largos.',
+        'pulpo-roca' => '8 brazos con ventosas y ninguna pata.',
+        'cangrejo-rio' => '10 patas articuladas; las 2 primeras son pinzas.',
+        'atun-oceano' || 'caballito-mar' => 'Ninguna pata: tiene aletas para nadar.',
+        _ => '4 patas cortas a los lados del cuerpo.',
+      };
     }
 
     if (widget.actividadId == 'polinizacion') {
@@ -689,16 +724,48 @@ class _InspectorInteractivoNuevoJuegoState
                           Positioned.fill(
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(10, 26, 10, 24),
-                              child: CustomPaint(
-                                painter: _PintorLaboratorioInteractivo(
-                                  colores: context.coloresNaturales,
-                                  actividadId: widget.actividadId,
-                                  nivel: widget.nivel,
-                                  retoId: retoActual.id,
-                                  respuestaId: retoActual.respuesta,
-                                  modo: modoSeguro,
-                                ),
-                              ),
+                              child:
+                                  LupaLaboratorio.tiene(
+                                    widget.actividadId,
+                                    widget.nivel,
+                                  )
+                                  ? Column(
+                                      children: [
+                                        Expanded(
+                                          flex: 4,
+                                          child: FittedBox(
+                                            child: DibujoNuevoJuego(
+                                              id: retoActual.id,
+                                              tamano: 120,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Expanded(
+                                          flex: 5,
+                                          child: LupaLaboratorio(
+                                            key: Key(
+                                              'lupa-${retoActual.id}-$modoSeguro',
+                                            ),
+                                            actividadId: widget.actividadId,
+                                            nivel: widget.nivel,
+                                            retoId: retoActual.id,
+                                            modo: modoSeguro,
+                                            color: herramientaActiva.color,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : CustomPaint(
+                                      painter: _PintorLaboratorioInteractivo(
+                                        colores: context.coloresNaturales,
+                                        actividadId: widget.actividadId,
+                                        nivel: widget.nivel,
+                                        retoId: retoActual.id,
+                                        respuestaId: retoActual.respuesta,
+                                        modo: modoSeguro,
+                                      ),
+                                    ),
                             ),
                           ),
                           Positioned(

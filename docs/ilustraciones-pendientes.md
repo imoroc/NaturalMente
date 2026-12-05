@@ -76,7 +76,7 @@ Los demás animales nuevos (`caballito-mar`, `ciervo-bellota`, `castor-ribera`, 
 
 ## 4. Guardas de la reserva (4 mapas y 28 fichas)
 
-Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las fichas.
+Mientras no estén, el juego pinta con código (`lib/ui/dibujos_guardas.dart`) un paisaje para cada hábitat y un dibujo para cada ficha: cómo está la amenaza y cómo queda con su medida (la carretera con el túnel del paso de fauna, las madrigueras con conejos, la presa con su escala…).
 
 - **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima. Al añadir la carpeta hay que declararla en `pubspec.yaml`.
 
@@ -87,12 +87,14 @@ Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las ficha
 | `mapa-dehesa` | Dehesa: pradera amarilla con encinas sueltas de copa redonda. |
 | `mapa-rio` | Río de montaña de agua clara que baja entre orillas verdes. |
 
-- **Fichas del mapa** (hoy son iconos; dibujar cada una sola, centrada, para un círculo de 120 × 120 px). Las amenazas y lo sano deben tener el mismo estilo: el niño tiene que reconocerlas por lo que son, no por el color.
+- **Fichas del mapa** (hoy son dibujos hechos con código; cada una sola, apaisada, para una ficha de 160 × 120 px, y una segunda versión con la medida ya puesta). Las amenazas y lo sano deben tener el mismo estilo: el niño tiene que reconocerlas por lo que son, no por el color.
   - Lince: carretera, madrigueras vacías, matorral, encina.
   - Oso: incendio, bolsas de basura abiertas, arándanos, hayedo.
   - Águila: cebo envenenado (un trozo de carne con un frasco), poste de la luz, conejos, árbol alto con nido.
   - Trucha: presa, tubería de aguas sucias, piedras del fondo, árboles de la orilla.
 - **Medidas** (mismo formato): paso de fauna bajo una carretera, conejos sanos, zoo, vigilancia y cortafuegos, contenedor cerrado, comida en el monte, guarda con perro detector, fundas aislantes en un poste, árbol talado, escala para peces, depuradora, truchas de criadero.
+
+- **Fondo de «Cuida la reserva», Fácil** (`assets/ilustraciones/reserva/bosque-rio.webp`, 1200 × 860 px), hoy con código (`PintorBosqueRio`): un bosque con montañas al fondo, una encina grande a la izquierda, un pino a la derecha, un arbusto en el centro derecha y un río con orillas de arena y juncos que cruza la parte de abajo. Sin basura ni animales, que se colocan encima.
 
 ## 5. Monta el ecosistema
 
@@ -114,18 +116,41 @@ Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, sal
 | --- | --- |
 | `vivo-alga` | Un alga verde de una sola célula, ovalada, con un núcleo y dos flagelos para nadar, en una gota de agua. |
 
-Las vistas al microscopio se dibujan con código a partir de lo que se observa (células, núcleo, cloroplastos), así que no necesitan ilustración.
+Hoy se dibujan con código en `lib/ui/escenas_vivo.dart`:
+
+- **El parque del Fácil** (`PintorParqueVivo`, 4 : 3,7, sin las cosas que se tocan): cielo con sol, colinas con árboles lejanos, césped con matas de hierba y un camino de tierra que se aleja por el centro. Con su sitio para cada cosa: un banco de madera a la derecha del camino (el robot), un arriate de tierra abajo a la izquierda (la semilla), una flor grande blanca abajo a la derecha (la mariquita) y musgo al pie del árbol (la seta). El charco (`PintorCharco`) va sobre el camino; conviene dibujarlo en tres tamaños, del charco lleno a casi seco con vapor.
+- **Lo que cambia con el tiempo**: la plantita que sale de la semilla en tres fases (`PintorBrote`), las flores rosas del árbol (`PintorFloresArbol`) y los huevos amarillos de la mariquita.
+- **Las vistas al microscopio** (`PintorMicroscopioVivo`, redondas, a ×10 y a ×100): tejido de helecho con células como ladrillos, cloroplastos verdes y núcleo morado; hilos de champiñón (hifas) con tabiques y un núcleo en cada trozo; levaduras ovaladas con una yema; bacterias en bastón con un ovillo dentro y sin núcleo; un paramecio con forma de zapatilla, cilios, surco de la boca, núcleo y bolitas de comida; un alga ovalada con dos flagelos, un cloroplasto en copa, núcleo y mancha roja; tejido de mariquita con células redondeadas sin pared; y cubos de sal transparentes.
+- **Los emblemas de los reinos** (`EmblemaReino`, redondos, 120 × 120 px): una boca que se come una hoja (animales), una hoja al sol (plantas), una seta soltando esporas (hongos), una célula con núcleo en una gota de agua (protoctistas), una célula en bastón con flagelo y sin núcleo (bacterias) y un cristal (no es un ser vivo).
+- **Cómo se alimenta** (`PintorAlimentoVivo`, 80 × 80 px): el sol que da en una hoja, una boca que come, y gotitas de alimento que entran en un hilo.
 
 ## 7. ¿Cómo respira?
 
-Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`lib/ui/dibujos_respiracion.dart`):
+Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`PintorAnimalMarino` en `lib/ui/lupa_respiracion.dart`):
 
 | id | Qué dibujar |
 | --- | --- |
 | `ballena` | Una ballena azul de perfil nadando, con el vientre claro con surcos, la aleta y un chorro saliendo de los dos agujeros de la cabeza. |
-| `tortuga-marina` | Una tortuga marina verde vista desde arriba, nadando, con el caparazón de placas y las aletas delanteras largas. |
+| `tortuga-marina` | Una tortuga marina de perfil, nadando, con el caparazón marrón de placas, la cabeza verde y las aletas delanteras largas. |
 
-Las vistas de la lupa (pulmones en el pecho, agujero del delfín, hocico de la tortuga, branquias del pez y del cangrejo, agujeritos del insecto, piel de la lombriz y de la rana, cuerpo de la medusa y agujero del caracol) se dibujan con código porque se animan una vez al abrirse.
+Las vistas de la lupa se dibujan con código (`PintorLupaRespira`) porque se mueven una vez al aparecer; si llegan como ilustración, conviene que sean redondas, una por animal, con las flechas del aire o del agua en azul:
+
+- **Delfín y ballena:** el lomo asomando del agua con el agujero de la cabeza (dos en la ballena) y el chorro (en V en la ballena).
+- **Tortuga marina:** la cabeza con escamas asomando del agua y el aire entrando por los dos agujeritos de la nariz.
+- **Pingüino:** la cabeza y el pico con su agujerito, con vaho saliendo en el aire frío.
+- **Murciélago:** la cara con las orejas grandes y la nariz, y el pecho peludo que sube y baja.
+- **Peces (sardina, salmón, trucha, atún):** la cabeza bajo el agua, con la tapa de las branquias abierta y las láminas rojas; el agua entra por la boca y sale por detrás de la tapa.
+- **Caballito de mar:** la cabeza con el hocico en tubo, la abertura detrás de la cabeza y el agua que entra y sale.
+- **Pulpo:** el cuerpo blando con una ventana a la branquia en forma de pluma y el chorro que sale por el sifón.
+- **Renacuajo:** la cabeza con los penachos de branquias a los lados.
+- **Cangrejo:** el borde del caparazón levantado y los penachos mojados junto a las patas.
+- **Saltamontes, abeja y mariposa:** el costado del abdomen con un agujerito en cada anillo y el aire entrando.
+- **Lombriz:** el cuerpo de anillos, rosa, brillante y con gotitas, en la tierra, con el oxígeno entrando por la piel.
+- **Rana y tritón:** la cabeza con la piel mojada, la nariz por la que entra el aire y la garganta hinchada.
+- **Medusa y coral:** el cuerpo finísimo y transparente (los pólipos del coral, con sus tentáculos) y el oxígeno del agua entrando por todos lados.
+- **Caracol:** el borde de la concha con el agujero redondo abierto.
+
+Las cajas (`PintorFormaRespira`) dibujan cada forma de respirar: pulmones con la tráquea, arcos de branquias con su peine rojo y el agua que pasa, un agujerito con tubos con anillos (tráqueas), piel fina con un vaso de sangre debajo, piel y pulmones, y una medusa con el oxígeno entrando por todos lados.
 
 ## 8. Las defensas del cuerpo
 
@@ -275,7 +300,7 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `cuidar-sentidos` | Un día con Natu, Difícil | Una semana con energía | Una cama con la luna en la ventana, unas zapatillas de deporte y una tableta apagada, sobre siete barras de colores que suben. |
 | `huerto` | Laboratorio de germinación, Medio | Lo que necesita una semilla | Una semilla bajo tierra, cortada para verla, con una gota de agua, unas burbujas de aire y un termómetro templado alrededor; arriba, una plantita asomando. |
 | `fotosintesis` | Laboratorio de germinación, Difícil | Raíz abajo, tallo arriba | Una judía en un bote de cristal tumbado: la raíz se curva hacia abajo y el tallo hacia arriba, con los dos cotiledones abiertos. |
-| `artropodo` | ¿Huesos o caparazón?, Difícil | Sangre caliente y sangre fría | Una mañana fría en el campo: un zorro (o un oso) con el aliento echando vaho y, a su lado, una lagartija sobre una piedra tomando el primer sol. Encima de cada uno, un termómetro: el del zorro, alto y rojo; el de la lagartija, bajo y azul. |
+| `artropodo` | Grupos de animales, Difícil | Sangre caliente y sangre fría | Una mañana fría en el campo: un zorro (o un oso) con el aliento echando vaho y, a su lado, una lagartija sobre una piedra tomando el primer sol. Encima de cada uno, un termómetro: el del zorro, alto y rojo; el de la lagartija, bajo y azul. |
 | `vertebrados-invertebrados` | ¿Quién soy?, Difícil | La clave dicotómica | Un cuaderno abierto con un camino de flechas que se divide en dos, y otra vez en dos, hasta llegar al dibujo de un caracol. |
 | `fotosintesis-hoja` | El viaje de la savia, Difícil | La planta también respira | Una hoja grande de noche, con la luna, y dos flechas: una de oxígeno que entra y otra de dióxido de carbono que sale. |
 | `la-flor-por-dentro` | Memoria de las plantas, Difícil | Del pistilo al fruto | Una flor abierta por la mitad con el pistilo en el centro y, al lado, un tomate cortado con sus semillas. |
@@ -316,3 +341,14 @@ Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo mar
 | `saltamontes` | El saltamontes adulto, con las alas largas plegadas sobre el cuerpo. |
 | `tiburon` | Un tiburón blanco de perfil, gris por arriba y blanco por abajo, con la aleta dorsal. |
 | `ovoviviparo` | El icono del grupo: el vientre de la madre visto por dentro con un huevo que se está abriendo y la cría dentro, sin cordón. |
+
+## 21. Picos, dientes y huellas y Grupos de animales
+
+Cada herramienta del laboratorio abre un primer plano dentro de una lupa redonda. Hoy se dibujan con código (`lib/ui/lupa_laboratorio.dart`, `_PintorLupa`); la ilustración iría en `assets/ilustraciones/lupa/<juego>-<animal>-<herramienta>.webp`, cuadrada, con el fondo claro de la lupa.
+
+- **Picos, dientes y huellas, Fácil** (herbívoros, lobo, lince, jabalí y oso): la dentadura en rayos X (blanca sobre azul oscuro, con los colmillos, los incisivos y las muelas de cada uno), el plato con lo que come y la mandíbula con flechas que enseñan si corta de arriba abajo o muele de lado a lado.
+- **Picos, dientes y huellas, Medio** (águila, búho, garza, pato cuchara, ardilla y castor): el pico o los dientes de cerca, la pata (garras, plumas hasta los dedos, patas largas de zancuda, membrana entre los dedos, manos que sujetan) y el plato con lo que come.
+- **Picos, dientes y huellas, Difícil**: la huella en el barro, la pata que la deja y el suelo por el que se mueve (la cabra montés por la roca, el caballo al galope, la nutria en el agua…).
+- **Grupos de animales, Fácil y Medio**: el esqueleto en rayos X (o la armadura de fuera, o nada en los de cuerpo blando), la piel de cerca (pelo, plumas, escamas secas, piel húmeda, escamas mojadas, placas, caparazón, ventosas) y el cuerpo con las patas, alas, brazos o aletas contados.
+- **Grupos de animales, Difícil** (`PintorEscenaTemperatura` en `lib/ui/laboratorio_temperatura.dart`): el sitio de cada animal de día y de noche, con estrellas o nubes, colinas, una roca al sol para la lagartija, el río para la trucha y la charca para la rana. Los termómetros y la gráfica se quedan con código.
+- **Portada de Grupos de animales** (`assets/mundos/grupos.webp`): es provisional, compuesta con dibujos que ya había (gorrión, lagartija y caballito de mar en la página izquierda; escarabajo, pulpo y cangrejo en la derecha). Conviene rehacerla con el mismo libro abierto que las demás: a la izquierda, vertebrados con su esqueleto asomando; a la derecha, invertebrados.

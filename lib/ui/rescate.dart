@@ -14,6 +14,7 @@ import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/dibujos_guardas.dart';
 import 'package:naturalmente/ui/dibujos_rescate.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
@@ -810,9 +811,9 @@ class _RescatePageState extends State<RescatePage>
               Positioned.fill(child: MapaHabitatReserva(habitat: especie.habitat)),
               for (final elemento in especie.elementos)
                 Positioned(
-                  left: elemento.x * (ancho - tamano * 1.6),
-                  top: elemento.y * (alto - tamano * 1.5),
-                  width: tamano * 1.6,
+                  left: elemento.x * (ancho - tamano * 1.85),
+                  top: elemento.y * (alto - tamano * 1.75),
+                  width: tamano * 1.85,
                   child: _elementoMapa(partida, especie, elemento, tamano),
                 ),
             ],
@@ -976,44 +977,32 @@ class _RescatePageState extends State<RescatePage>
                     children: [
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 250),
-                        width: tamano,
-                        height: tamano,
+                        width: tamano * 1.75,
+                        height: tamano * 1.35,
+                        padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: context.coloresNaturales.superficie(
-                            resuelta
-                                ? const Color(0xFFDCFCE7)
-                                : detectada
-                                ? const Color(0xFFFFEDD5)
-                                : Colors.white,
-                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          color: resuelta
+                              ? const Color(0x66DCFCE7)
+                              : detectada
+                              ? const Color(0x66FFEDD5)
+                              : const Color(0x40FFFFFF),
                           border: Border.all(
-                            color: context.coloresNaturales.borde(
-                              fallo ? EstilosJuego.fallo : color,
-                            ),
+                            color: fallo
+                                ? EstilosJuego.fallo
+                                : detectada || resuelta
+                                ? color
+                                : const Color(0xCCFFFFFF),
                             width: encima || (destino && elegida != null)
-                                ? 4.5
-                                : 3,
+                                ? 4
+                                : 2.5,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: context.coloresNaturales.sombra(
-                                const Color(0x55000000),
-                              ),
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
                         ),
-                        child: Icon(
-                          resuelta
-                              ? _iconosMedida[elemento.medida] ??
-                                    Icons.check_rounded
-                              : _iconosMapa[elemento.id] ??
-                                    Icons.help_outline_rounded,
-                          size: tamano * .52,
-                          color: context.coloresNaturales.contenido(
-                            const Color(0xFF4A2E1A),
-                          ),
+                        child: DibujoGuardas(
+                          id: elemento.id,
+                          remedio: resuelta ? elemento.medida : null,
+                          ancho: tamano * 1.75 - 11,
+                          alto: tamano * 1.35 - 11,
                         ),
                       ),
                       if (detectada || resuelta)
@@ -1093,11 +1082,7 @@ class _RescatePageState extends State<RescatePage>
       ),
       child: Row(
         children: [
-          Icon(
-            _iconosMedida[medida.id] ?? Icons.build_rounded,
-            size: 26,
-            color: context.coloresNaturales.contenido(const Color(0xFF0369A1)),
-          ),
+          DibujoGuardas(id: medida.id, ancho: 40, alto: 34),
           const SizedBox(width: 6),
           Expanded(
             child: Texto(
@@ -1124,11 +1109,7 @@ class _RescatePageState extends State<RescatePage>
           color: Colors.transparent,
           child: Transform.translate(
             offset: const Offset(-24, -24),
-            child: Icon(
-              _iconosMedida[medida.id] ?? Icons.build_rounded,
-              size: 48,
-              color: const Color(0xFF0369A1),
-            ),
+            child: DibujoGuardas(id: medida.id, ancho: 64, alto: 54),
           ),
         ),
         childWhenDragging: Opacity(opacity: .4, child: tarjeta),
@@ -1146,40 +1127,3 @@ class _RescatePageState extends State<RescatePage>
     );
   }
 }
-
-/// Iconos provisionales del mapa hasta que lleguen sus ilustraciones. Las
-/// amenazas y lo sano del hábitat se dibujan igual: hay que descubrir cuál es
-/// cuál por lo que es, no por el aspecto de la ficha.
-const _iconosMapa = <String, IconData>{
-  'carretera': Icons.add_road_rounded,
-  'madrigueras': Icons.landslide_rounded,
-  'matorral': Icons.grass_rounded,
-  'encina': Icons.park_rounded,
-  'incendio': Icons.local_fire_department_rounded,
-  'basura': Icons.delete_outline_rounded,
-  'arandanos': Icons.eco_rounded,
-  'hayedo': Icons.forest_rounded,
-  'veneno': Icons.science_rounded,
-  'tendido': Icons.electrical_services_rounded,
-  'conejos-dehesa': Icons.cruelty_free_rounded,
-  'arbol-nido': Icons.nature_rounded,
-  'presa': Icons.fence_rounded,
-  'vertido': Icons.plumbing_rounded,
-  'piedras': Icons.terrain_rounded,
-  'ribera': Icons.nature_people_rounded,
-};
-
-const _iconosMedida = <String, IconData>{
-  'paso-fauna': Icons.alt_route_rounded,
-  'conejos': Icons.cruelty_free_rounded,
-  'zoo': Icons.home_work_rounded,
-  'cortafuegos': Icons.fire_truck_rounded,
-  'contenedor': Icons.lock_rounded,
-  'comida': Icons.lunch_dining_rounded,
-  'guardas': Icons.pets_rounded,
-  'fundas': Icons.power_off_rounded,
-  'talar': Icons.carpenter_rounded,
-  'escala': Icons.stairs_rounded,
-  'depuradora': Icons.water_drop_rounded,
-  'piscifactoria': Icons.set_meal_rounded,
-};

@@ -47,44 +47,31 @@ void main() {
   String nota(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('nota-temperatura'))).data!;
 
-  testWidgets('Difícil: con una medida no se puede decidir; con dos horas '
-      'bien distintas, sí', (tester) async {
+  testWidgets('Difícil: el día pasa solo y deja la gráfica completa', (
+    tester,
+  ) async {
     await abrir(tester);
     expect(find.byType(LaboratorioTemperatura), findsOneWidget);
-
-    // La lagartija al mediodía está caliente: una sola medida despista.
-    await tocarClave(tester, 'hora-14');
-    await tocarClave(tester, 'medir-temperatura');
-    expect(nota(tester), contains('34 °C'));
-    await tocarClave(tester, 'sitio-temp-constante');
-    expect(nota(tester), contains('Todavía no se puede saber'));
-    expect(find.text('¡Exacto!'), findsNothing);
-
-    // Al amanecer está fría como el aire: ya se puede decidir.
-    await tocarClave(tester, 'hora-6');
-    await tocarClave(tester, 'medir-temperatura');
+    // No hay que medir a mano: al elegir el animal pasa el día entero.
+    expect(find.byKey(const Key('medir-temperatura')), findsNothing);
     expect(nota(tester), contains('Mira la gráfica'));
+    expect(find.byKey(const Key('termometro-medio')), findsOneWidget);
+    expect(find.byKey(const Key('termometro-animal')), findsOneWidget);
+
+    // Cualquier hora se puede volver a mirar: al mediodía la lagartija está
+    // muy caliente, pero al amanecer está fría como el aire.
+    await tocarClave(tester, 'hora-14');
+    expect(nota(tester), contains('34 °C'));
+    await tocarClave(tester, 'hora-6');
+    expect(nota(tester), contains('8 °C'));
     await tocarClave(tester, 'sitio-temp-variable');
     expect(find.textContaining('«Sangre fría» no quiere decir'), findsWidgets);
   });
 
-  testWidgets('el termómetro se puede llevar arrastrando hasta el animal', (
-    tester,
-  ) async {
+  testWidgets('«Ver el día» vuelve a pasar el día entero', (tester) async {
     await abrir(tester);
-    await tester.ensureVisible(find.byKey(const Key('termometro')));
-    await tester.pumpAndSettle();
-    final gesto = await tester.startGesture(
-      tester.getCenter(find.byKey(const Key('termometro'))),
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    await gesto.moveBy(const Offset(-10, 10));
-    await tester.pump();
-    final escena = tester.getRect(find.byType(DragTarget<String>).first);
-    await gesto.moveTo(escena.center);
-    await tester.pump();
-    await gesto.up();
-    await tester.pumpAndSettle();
-    expect(nota(tester), contains('6 h'));
+    expect(nota(tester), contains('Mira la gráfica'));
+    await tocarClave(tester, 'ver-dia');
+    expect(nota(tester), contains('Mira la gráfica'));
   });
 }

@@ -7,10 +7,26 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// respuestas: solo ayudan a pensar. Se evalúa tocar un ser vivo en el
 /// parque, la decisión de cada cosa y el reino elegido.
 class PartidaVivo {
-  PartidaVivo({required this.vivo, required this.nivel});
+  /// [ordenCasos] baraja los casos de Medio para que no salgan siempre en
+  /// el mismo orden; sin él, van como en el catálogo.
+  PartidaVivo({
+    required this.vivo,
+    required this.nivel,
+    List<String>? ordenCasos,
+  }) : casos = ordenCasos == null
+           ? nivel.casos
+           : [
+               for (final id in ordenCasos)
+                 nivel.casos.firstWhere((c) => c.id == id),
+             ] {
+    assert(casos.length == nivel.casos.length);
+  }
 
   final Vivo vivo;
   final NivelVivo nivel;
+
+  /// Los casos de Medio en el orden en que se juegan.
+  final List<CasoVivo> casos;
 
   final Map<String, int> _intentos = {};
   bool _avancePendiente = false;
@@ -47,7 +63,7 @@ class PartidaVivo {
   var _caso = 0;
 
   CasoVivo? get casoActual =>
-      nivel.esFicha && _caso < nivel.casos.length ? nivel.casos[_caso] : null;
+      nivel.esFicha && _caso < casos.length ? casos[_caso] : null;
 
   /// Tras acertar, la cosa sigue a la vista con su explicación.
   bool get casoResuelto => _avancePendiente && nivel.esFicha;
@@ -61,14 +77,15 @@ class PartidaVivo {
       return;
     }
     _avancePendiente = true;
-    resultado = _bien(caso.bien, ultimo: _caso == nivel.casos.length - 1);
+    resultado = _bien(caso.bien, ultimo: _caso == casos.length - 1);
   }
 
   // --- Difícil: el microscopio ---
 
   var _muestra = 0;
 
-  MuestraVivo? get muestraActual => nivel.esReinos && _muestra < nivel.muestras.length
+  MuestraVivo? get muestraActual =>
+      nivel.esReinos && _muestra < nivel.muestras.length
       ? nivel.muestras[_muestra]
       : null;
 
@@ -78,7 +95,10 @@ class PartidaVivo {
     ultimaEleccion = reinoId;
     if (reinoId == muestra.reino) {
       _avancePendiente = true;
-      resultado = _bien(muestra.bien, ultimo: _muestra == nivel.muestras.length - 1);
+      resultado = _bien(
+        muestra.bien,
+        ultimo: _muestra == nivel.muestras.length - 1,
+      );
       return;
     }
     resultado = _mal(muestra.id, muestra.mal);
@@ -87,7 +107,7 @@ class PartidaVivo {
   // --- Común ---
 
   int get indice => nivel.esFicha ? _caso : _muestra;
-  int get total => nivel.esFicha ? nivel.casos.length : nivel.muestras.length;
+  int get total => nivel.esFicha ? casos.length : nivel.muestras.length;
 
   /// Tras un acierto, prepara el siguiente caso o muestra. En el parque no
   /// hay nada que preparar: la explicación se queda a la vista.

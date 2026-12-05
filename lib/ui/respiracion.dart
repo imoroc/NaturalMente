@@ -7,6 +7,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/respiracion.dart';
+import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/respiracion.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
@@ -18,8 +19,8 @@ import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-/// «¿Cómo respira?»: sale un animal cada vez, se mira con la lupa y se
-/// lleva a su forma de respirar.
+/// «¿Cómo respira?»: sale un animal cada vez, con la lupa siempre a la
+/// vista, y se lleva a su forma de respirar.
 class RespiracionPage extends StatefulWidget {
   const RespiracionPage({required this.actividad, super.key});
 
@@ -41,9 +42,6 @@ class _RespiracionPageState extends State<RespiracionPage>
   bool _pistaEnPaso = false;
   int _pistasSesion = 0;
 
-  /// La lupa se queda abierta para los siguientes animales si se abrió.
-  bool _lupa = false;
-
   Respiracion get _respiracion => widget.actividad.respiracion!;
 
   void _empezar(NivelRespira nivel) {
@@ -51,8 +49,13 @@ class _RespiracionPageState extends State<RespiracionPage>
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _vuelta++;
-      _partida = PartidaRespira(nivel: nivel);
-      _lupa = false;
+      _partida = PartidaRespira(
+        nivel: nivel,
+        orden: BarajadorOpciones.barajarIds(
+          clave: 'respira-${nivel.id}',
+          ids: [for (final a in nivel.animales) a.id],
+        ),
+      );
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -349,7 +352,6 @@ class _RespiracionPageState extends State<RespiracionPage>
   Widget _juego(PartidaRespira p, double ancho) {
     final nivel = p.nivel;
     final animal = p.animalActual!;
-    final ancha = ancho >= 520;
     final tarjeta = _tarjetaAnimal(p, animal, ancho);
     final lupa = _panelLupa(animal, ancho);
     return Column(
@@ -382,22 +384,18 @@ class _RespiracionPageState extends State<RespiracionPage>
           ),
         ),
         const SizedBox(height: 12),
-        if (ancha)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tarjeta),
-                const SizedBox(width: 12),
-                Expanded(child: lupa),
-              ],
-            ),
-          )
-        else ...[
-          tarjeta,
-          const SizedBox(height: 10),
-          lupa,
-        ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: tarjeta),
+              const SizedBox(width: 10),
+              Expanded(child: lupa),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _observacion(animal),
         const SizedBox(height: 14),
         Texto(
           '¿Cómo respira? Arrastra el animal a su caja o toca la caja.',
@@ -412,7 +410,7 @@ class _RespiracionPageState extends State<RespiracionPage>
 
   Widget _tarjetaAnimal(PartidaRespira p, AnimalRespira animal, double ancho) {
     final resuelto = p.resuelto;
-    final tamano = math.min(ancho * .36, 150.0);
+    final tamano = math.min(ancho * .34, 160.0);
     final tarjeta = AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.all(12),
@@ -471,52 +469,13 @@ class _RespiracionPageState extends State<RespiracionPage>
     );
   }
 
+  /// La lupa, siempre a la vista: enseña por dónde respira el animal.
   Widget _panelLupa(AnimalRespira animal, double ancho) {
     final colores = context.coloresNaturales;
-    if (!_lupa) {
-      return TarjetaJuego(
-        claveAccion: const Key('respira-lupa'),
-        onTap: () {
-          context.sonidoSeleccion();
-          setState(() => _lupa = true);
-        },
-        radio: 24,
-        borde: colores.borde(const Color(0xFFF59E0B)),
-        fondo: colores.superficie(const Color(0xFFFFFBEB)),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.search_rounded,
-                size: 44,
-                color: colores.contenido(const Color(0xFFB45309)),
-              ),
-              const SizedBox(height: 4),
-              Texto(
-                'Mirar con la lupa',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  color: colores.contenido(const Color(0xFF92400E)),
-                ),
-              ),
-              Texto(
-                'Obsérvalo de cerca.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    final tamano = math.min(ancho * .4, 170.0);
+    final tamano = math.min(ancho * .4, 190.0);
     return Container(
       key: const Key('respira-lupa-abierta'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: colores.superficie(const Color(0xFFFFFBEB)),
         borderRadius: BorderRadius.circular(24),
@@ -525,20 +484,40 @@ class _RespiracionPageState extends State<RespiracionPage>
           width: 3,
         ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Center(
+        child: LupaRespira(
+          key: ValueKey('lupa-${animal.id}'),
+          organo: animal.organo,
+          animal: animal.id,
+          tamano: tamano,
+        ),
+      ),
+    );
+  }
+
+  /// Lo que se ve con la lupa, contado.
+  Widget _observacion(AnimalRespira animal) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFFFBEB)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
         children: [
-          LupaRespira(
-            key: ValueKey('lupa-${animal.id}'),
-            organo: animal.organo,
-            tamano: tamano,
+          Icon(
+            Icons.search_rounded,
+            size: 26,
+            color: colores.contenido(const Color(0xFFB45309)),
           ),
-          const SizedBox(height: 8),
-          Texto(
-            animal.lupa,
-            key: const Key('respira-observacion'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Texto(
+              animal.lupa,
+              key: const Key('respira-observacion'),
+              style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25),
+            ),
           ),
         ],
       ),

@@ -597,7 +597,7 @@ class _Lugar extends StatelessWidget {
               for (final r in retosNivel)
                 if (organosColocados.contains(r.id)) r.id: r.respuesta,
             };
-            // «¿Huesos o caparazón?» Difícil: el diario de temperaturas.
+            // «Grupos de animales» Difícil: el diario de temperaturas.
             if (actividad.id == 'grupos' && nivelActual?.id == 'dificil') {
               final laboratorio = LaboratorioTemperatura(
                 opciones: opciones,

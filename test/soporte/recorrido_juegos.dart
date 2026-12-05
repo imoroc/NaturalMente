@@ -85,14 +85,6 @@ Future<void> jugarNivel(
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
       for (final reto in nivel.retos) {
-        // «¿Huesos o caparazón?» Difícil: hay que medir a dos horas bien
-        // distintas antes de poder decidir.
-        if (actividad.id == 'grupos' && nivelId == 'dificil') {
-          await tocarClave(tester, 'hora-6');
-          await tocarClave(tester, 'medir-temperatura');
-          await tocarClave(tester, 'hora-14');
-          await tocarClave(tester, 'medir-temperatura');
-        }
         // «Del huerto a la mesa»: en el Medio se abre el alimento antes de
         // nombrarlo; en el Difícil, antes de la parte, se busca la planta.
         if (actividad.id == 'huerta' && nivelId == 'medio') {
@@ -229,7 +221,11 @@ Future<void> jugarNivel(
       for (final e in nivel.elementos.where((e) => e.vivo)) {
         await tocarClave(tester, 'parque-${e.id}');
       }
-      for (final caso in nivel.casos) {
+      // Los casos de Medio salen barajados: se responde al que está en la mesa.
+      for (var i = 0; i < nivel.casos.length; i++) {
+        final caso = nivel.casos.firstWhere(
+          (c) => find.byKey(ValueKey('mesa-${c.id}')).evaluate().isNotEmpty,
+        );
         await tocarClave(
           tester,
           caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo',
@@ -359,7 +355,11 @@ Future<void> jugarNivel(
       final nivel = actividad.respiracion!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      for (final animal in nivel.animales) {
+      // Los animales salen barajados: se responde al que está en la mesa.
+      for (var i = 0; i < nivel.animales.length; i++) {
+        final animal = nivel.animales.firstWhere(
+          (a) => find.byKey(ValueKey('mesa-${a.id}')).evaluate().isNotEmpty,
+        );
         await tocarClave(tester, 'forma-${animal.forma}');
       }
     case 'rescate':

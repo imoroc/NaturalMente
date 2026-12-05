@@ -265,3 +265,19 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
 | `especie-invasora` | Monta el ecosistema, Difícil | Especies invasoras | Un visón americano oscuro en la orilla de un río con un conejo huyendo, y un zorro flaco mirando desde lejos. |
+
+## 19. Del huerto a la mesa
+
+Hoy las plantas se dibujan con código en `lib/ui/dibujos_huerto.dart`. Cada parte (raíz, tallo, hoja, flor, fruto y semilla) es una forma propia, porque se toca justo esa parte: la ilustración tiene que ir **por piezas sueltas, una por parte**, sobre fondo transparente y en un lienzo de 300 × 320 con la tierra a partir de y = 200, cortada para ver lo de abajo.
+
+| Nivel | Plantas | Qué dibujar |
+| --- | --- | --- |
+| Fácil | zanahoria, lechuga, tomatera, brócoli, espárrago, fresera | La planta entera con raíces, hojas y, si las tiene, flores y frutos. La zanahoria con su umbela blanca; la lechuga espigada con florecitas amarillas; la tomatera con flores amarillas y tomates verdes, naranjas y rojos; el brócoli con sus hojas grandes; tres espárragos brotando y una mata crecida como un plumero con bolitas rojas; la fresera con su estolón. |
+| Medio | pimiento, patatera, cebolla, alcachofa, guisante, boniato | La patatera con las patatas (con ojos) colgando de tallos bajo tierra y unos frutos verdes arriba; la cebolla cortada para ver las capas, con su vara de flores; la alcachofa con dos capullos y uno abierto, morado; el guisante con una vaina cerrada y otra abierta con los guisantes; el boniato con sus raíces gordas y tallos rastreros. |
+| Difícil | trigo, olivo, remolacha azucarera, roble, algodonero, menta | El trigo con espigas de granos; el olivo con aceitunas y florecitas; la remolacha con su raíz blanca y gorda; el roble con bellotas y amentos; el algodonero con hojas de tres lóbulos, su flor crema y una cápsula abierta con el algodón; la menta con hojas por parejas y espigas moradas. |
+
+Además:
+
+- **Alimentos por dentro (Medio):** el pimiento cortado de través con sus semillas, la patata con un ojo que brota, la cebolla cortada con sus capas, la alcachofa abierta con el corazón y los pelillos morados, la vaina abierta con los guisantes y el boniato cortado, naranja y sin ojos. Hoy se dibujan con código (`PintorPorDentroHuerto`).
+- **Lo que va a la mesa (los tres niveles):** junto a cada pregunta se ve, en pequeño (100 × 100), el alimento o el producto: zanahoria, lechuga, tomate, brócoli, manojo de espárragos, fresa, pimiento, patata, cebolla, alcachofa, vaina de guisantes, boniato y, en el Difícil, una hogaza de pan, una botella de aceite, un cuenco de azúcar con terrones, una mesa de madera, una camiseta y una taza de infusión. Hoy se dibujan con código (`PintorAlimentoHuerto`); los productos se ven también en el cartel del Difícil.
+- **Cromo `recursos-plantas`:** ahora es «De la planta al producto». Su ilustración (trigo, cebolla, patata y algodón) sigue valiendo a medias; conviene rehacerla con el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.

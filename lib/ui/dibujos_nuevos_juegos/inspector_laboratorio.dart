@@ -231,44 +231,6 @@ class _InspectorInteractivoNuevoJuegoState
           ),
         ];
 
-      case 'huerta':
-        if (widget.nivel == 'dificil') {
-          return const [
-            _HerramientaLab(
-              icono: Icons.agriculture_rounded,
-              etiqueta: 'Planta en campo',
-              color: Color(0xFF16A34A),
-            ),
-            _HerramientaLab(
-              icono: Icons.zoom_in_rounded,
-              etiqueta: 'Interior y reserva',
-              color: Color(0xFFD97706),
-            ),
-            _HerramientaLab(
-              icono: Icons.inventory_2_rounded,
-              etiqueta: 'Recurso obtenido',
-              color: Color(0xFF0284C7),
-            ),
-          ];
-        }
-        return const [
-          _HerramientaLab(
-            icono: Icons.layers_rounded,
-            etiqueta: 'Surco del huerto',
-            color: Color(0xFF92400E),
-          ),
-          _HerramientaLab(
-            icono: Icons.content_cut_rounded,
-            etiqueta: 'Cuchillo de corte',
-            color: Color(0xFFE11D48),
-          ),
-          _HerramientaLab(
-            icono: Icons.wb_sunny_rounded,
-            etiqueta: 'Función en la planta',
-            color: Color(0xFF16A34A),
-          ),
-        ];
-
       default:
         return const [
           _HerramientaLab(
@@ -532,70 +494,6 @@ class _InspectorInteractivoNuevoJuegoState
           : 'Estación crítica (nevadas): sus ramas elásticas en cono se inclinan para dejar resbalar la nieve.';
     }
 
-    if (widget.actividadId == 'huerta') {
-      if (widget.nivel == 'dificil') {
-        if (_modoHerramienta == 0) {
-          return resp == 'recurso-tuberculo-raiz'
-              ? 'En el campo: el órgano engrosado crece enterrado bajo el suelo acumulando nutrientes.'
-              : id == 'cebolla-bulbo'
-              ? 'En el campo: una bola redonda se forma bajo tierra en la base de las hojas verdes.'
-              : id == 'trigo-harina'
-              ? 'En el campo: planta herbácea de tallo fino rematada en una espiga dorada al sol.'
-              : id == 'algodon-fibra'
-              ? 'En el campo: arbusto cuyas cápsulas maduras se abren mostrando copos blancos.'
-              : 'En el campo: fruto del olivo que madura en las ramas durante el otoño.';
-        }
-        if (_modoHerramienta == 1) {
-          return id == 'patata-tuberculo'
-              ? 'Lupa interior: tiene yemas («ojos») de las que brotan tallos, y está llena de almidón.'
-              : id == 'remolacha-raiz'
-              ? 'Lupa interior: carne morada y jugosa, muy rica en sacarosa (azúcar).'
-              : id == 'cebolla-bulbo'
-              ? 'Lupa interior: formado por capas (túnicas) carnosas superpuestas que guardan reservas.'
-              : id == 'trigo-harina'
-              ? 'Lupa interior: semillas secas muy ricas en hidratos de carbono.'
-              : id == 'algodon-fibra'
-              ? 'Lupa interior: largas hebras blancas de celulosa vegetal que envuelven las semillas.'
-              : 'Lupa interior: pulpa carnosa llena de gotitas grasas y un hueso en el centro.';
-        }
-        return resp == 'recurso-tuberculo-raiz'
-            ? 'Recurso: la comemos cocinada o se saca de ella almidón o azúcar.'
-            : resp == 'recurso-bulbo-cereal'
-            ? 'Recurso: se usa en la cocina o se muele para hacer harina y pan.'
-            : 'Recurso: se hila para fabricar ropa o se prensa para sacar un líquido dorado.';
-      }
-      // facil y medio de huerta
-      if (_modoHerramienta == 0) {
-        if (resp == 'huerta-raiz' || id == 'zanahoria-raiz' || id == 'rabano-raiz') {
-          return 'Surco del huerto: crece bajo tierra con pelitos absorbentes y asoma el penacho de hojas.';
-        }
-        if (id == 'esparrago-tallo') {
-          return 'Surco del huerto: es un brote tierno que sube recto desde la tierra.';
-        }
-        if (resp == 'huerta-hoja' || id == 'lechuga-hoja' || id == 'espinaca-hoja') {
-          return 'Surco del huerto: son las láminas verdes abiertas a la luz del sol sobre el suelo.';
-        }
-        if (id == 'alcachofa-flor') {
-          return 'Surco del huerto: crece en lo alto del tallo como un capullo antes de abrirse.';
-        }
-        return 'Surco del huerto: cuelga de las ramas aéreas tras transformarse la flor fecundada.';
-      }
-      if (_modoHerramienta == 1) {
-        if (resp == 'huerta-fruto' || resp == 'huerto-fruto-semilla') {
-          return id == 'guisante-vaina'
-              ? 'Al abrir la vaina encontramos una fila de bolitas verdes listas para germinar.'
-              : 'Al cortarlo por la mitad vemos la pulpa jugosa que protege las semillas (pepitas).';
-        }
-        if (resp == 'huerta-hoja' || resp == 'huerto-hoja-flor') {
-          return id == 'alcachofa-flor'
-              ? 'Al cortarla vemos las hojitas tiernas (brácteas) del capullo, sin semillas.'
-              : 'Al cortarla vemos láminas verdes con nervios y sin semillas en su interior.';
-        }
-        return 'Al cortarlo vemos una carne maciza y crujiente, sin semillas dentro.';
-      }
-      return pistaRetoNuevoJuego(id, widget.actividadId);
-    }
-
     return pistaRetoNuevoJuego(id, widget.actividadId);
   }
 
@@ -619,10 +517,6 @@ class _InspectorInteractivoNuevoJuegoState
             : widget.nivel == 'medio'
             ? 'Herbario interactivo de hojas'
             : 'Estación meteorológica del bosque';
-      case 'huerta':
-        return widget.nivel == 'dificil'
-            ? 'Laboratorio de cultivos y recursos'
-            : 'Mesa de corte y surco del huerto';
       default:
         return 'Laboratorio interactivo';
     }

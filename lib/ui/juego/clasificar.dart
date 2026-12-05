@@ -226,11 +226,18 @@ class _Lugar extends StatelessWidget {
                       color: context.coloresNaturales.superficie(
                         Colors.transparent,
                       ),
-                      child: _Miniatura(id: reto.id),
+                      child: _Miniatura(
+                        id: reto.id,
+                        huerto: actividad.id == 'huerta',
+                      ),
                     ),
                     childWhenDragging: Opacity(
                       opacity: 0.35,
-                      child: _Miniatura(id: reto.id, tamano: 48),
+                      child: _Miniatura(
+                        id: reto.id,
+                        tamano: 48,
+                        huerto: actividad.id == 'huerta',
+                      ),
                     ),
                     child: Container(
                       padding: const EdgeInsets.all(4),
@@ -249,7 +256,11 @@ class _Lugar extends StatelessWidget {
                           ),
                         ),
                       ),
-                      child: _Miniatura(id: reto.id, tamano: 48),
+                      child: _Miniatura(
+                        id: reto.id,
+                        tamano: 48,
+                        huerto: actividad.id == 'huerta',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -602,6 +613,25 @@ class _Lugar extends StatelessWidget {
                 },
               );
               return laboratorio;
+            }
+            // «Del huerto a la mesa»: la planta entera, y se toca la parte.
+            if (actividad.id == 'huerta') {
+              return HuertoPlantas(
+                nivel: nivelActual?.id ?? 'facil',
+                opciones: opciones,
+                retos: retosNivel,
+                respuestas: respuestasMapa,
+                seleccionado: reto.id,
+                sitioElegido: sitioElegido,
+                lugarAcertado: lugarAcertado,
+                bloqueado: lugarAcertado && !retoCompleto,
+                alSeleccionar: (id) => onSeleccionarReto?.call(id),
+                alAsignar: (retoId, sitioId) {
+                  if (lugarAcertado && !retoCompleto) return;
+                  if (retoId != reto.id) onSeleccionarReto?.call(retoId);
+                  onSoltar(sitioId);
+                },
+              );
             }
             final inspector = InspectorInteractivoNuevoJuego(
               actividadId: actividad.id,

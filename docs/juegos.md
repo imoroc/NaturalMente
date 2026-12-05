@@ -142,7 +142,7 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Mi huerto
 - **Prioridad**: Extra.
-- **Estado**: no está hecho tal cual. «Del huerto a la mesa» (`huerta`, tipo `lugar`, en El invernadero) trata el huerto desde otro lado: qué parte de la planta comemos (Fácil, raíz, hoja o fruto; Medio, seis órganos; Difícil, reservas, fibras y aceites, con pregunta extra). Cromos: Raíces, hojas y frutos, Las partes que comemos y Reservas y recursos vegetales.
+- **Estado**: no está hecho tal cual. «Del huerto a la mesa» (`huerta`, tipo `lugar`, en El invernadero) trata el huerto desde otro lado: la planta entera, de la raíz a las semillas, y se toca la parte de verdad. Fácil, «La cosecha»: lo que se cosecha brilla en la planta y hay que ponerle nombre (raíz, tallo, hoja, flor o fruto), arrastrándolo o tocándolo; si se elige mal, se ilumina dónde está de verdad esa parte para comparar. Medio, «El puesto del mercado»: igual, pero antes se abre el alimento y se mira por dentro (semillas, ojos que brotan, capas…); casi todos sorprenden (pimiento, fruto; patata, tallo; cebolla, hojas; alcachofa, flor; guisantes, semillas; boniato, raíz). Difícil, «De la planta al producto»: elegir de qué planta sale el producto, tocar la parte y responder cómo se fabrica o cómo se cuida el bosque. Cromos: La cosecha del huerto, Las partes que comemos y De la planta al producto.
 - **Mecánica**: plantar semillas, regar y esperar varias rondas. Cada planta dice qué necesita. Al final se cosecha.
 - **Niveles**: Fácil, una planta y riego. Medio, varias plantas con necesidades distintas. Difícil, elegir qué plantar según la estación.
 - **Por qué**: une el huerto de 2º y 3º con la germinación y reutiliza su regla.

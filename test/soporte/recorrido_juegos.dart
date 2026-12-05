@@ -93,6 +93,14 @@ Future<void> jugarNivel(
           await tocarClave(tester, 'hora-14');
           await tocarClave(tester, 'medir-temperatura');
         }
+        // «Del huerto a la mesa»: en el Medio se abre el alimento antes de
+        // nombrarlo; en el Difícil, antes de la parte, se busca la planta.
+        if (actividad.id == 'huerta' && nivelId == 'medio') {
+          await tocarClave(tester, 'abrir-alimento');
+        }
+        if (actividad.id == 'huerta' && nivelId == 'dificil') {
+          await tocarClave(tester, 'planta-${reto.id}');
+        }
         await tocarClave(tester, 'sitio-${reto.respuesta}');
         if (nivel.preguntaAdaptacion && reto.adaptacion != null) {
           expect(find.byType(FinJuego), findsNothing);

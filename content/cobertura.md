@@ -36,7 +36,7 @@ El juego principal de la zona es «Cada uno a su hogar».
 | Cómo crece la plántula | 5º-6º | Laboratorio de germinación (Difícil): la raíz hacia abajo y los cotiledones | germinacion; fotosintesis |
 | Árbol, arbusto y hierba | 1º-2º | Árbol, arbusto o hierba | plantas; encina, romero |
 | Cultivadas y silvestres | 3º-4º | Árbol, arbusto o hierba (Difícil) | plantas; trigo |
-| Huerto | 3º-4º | Del huerto a la mesa | huerta; huerta-organos, partes-comestibles, recursos-plantas |
+| Huerto | 1º-6º | Del huerto a la mesa: la cosecha (Fácil), el puesto del mercado (Medio) y de la planta al producto (Difícil) | huerta; huerta-organos, partes-comestibles, recursos-plantas |
 | La luz y el alimento de la planta | 3º-4º | El laboratorio de la luz: dos macetas con luz y sin luz (Fácil), la caja laberinto (Medio), las burbujas de la elodea y lo que entra y sale de la hoja (Difícil) | oscuras; planta-y-luz, crece-hacia-la-luz, hoja-fabrica |
 | Cómo viajan el agua y el alimento | 1º-6º | El viaje de la savia: la planta tiene sed (Fácil), el apio y la bolsa (Medio), xilema, floema y los gases de día y de noche (Difícil) | savia; savia-planta, transpiracion, savia-elaborada, fotosintesis-hoja |
 | Hojas distintas | 3º-4º | Los árboles y las estaciones | estaciones; hoja-caduca, formas-hoja, bosque-clima |

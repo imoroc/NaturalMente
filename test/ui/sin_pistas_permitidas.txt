@@ -34,12 +34,6 @@ grupos dificil adaptacion-caracol-huerta-blando eco bland,muscu
 grupos dificil adaptacion-lombriz-humeda-anillos eco anill,divid
 hogar dificil adaptacion-oso-omnivoro eco alime
 hogar dificil adaptacion-tucan-semillas eco fruto
-huerta dificil adaptacion-algodon-fibra-viento eco capsu
-huerta dificil adaptacion-cebolla-bulbo-capas eco nutri,subte
-huerta dificil adaptacion-patata-tuberculo-yemas eco ojos,tallo
-huerta dificil adaptacion-remolacha-raiz-reserva eco azuca,plant,reser
-huerta dificil sitio-recurso-fibra-aceite eco aceit
-huerta dificil sitio-recurso-tuberculo-raiz eco reser
 linterna medio brazo-doblado eco dobla
 linterna medio brazo-estirado eco estir
 nacimiento dificil paso-huevo-mariposa eco huevo

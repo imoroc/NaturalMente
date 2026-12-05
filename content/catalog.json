@@ -8303,8 +8303,8 @@
                 "id": "vivo-nube",
                 "nombre": "La nube",
                 "vivo": false,
-                "x": 0.32,
-                "y": 0.06,
+                "x": 0.45,
+                "y": 0.02,
                 "cambio": "viento",
                 "mal": "La nube se mueve y cambia de forma, pero porque la empuja el viento. No está viva."
               },
@@ -8312,7 +8312,7 @@
                 "id": "vivo-arbol",
                 "nombre": "El árbol",
                 "vivo": true,
-                "x": 0.1,
+                "x": 0.03,
                 "y": 0.22,
                 "cambio": "crece",
                 "bien": "¡Sí! El árbol crece y echa flores: está vivo."
@@ -8321,8 +8321,8 @@
                 "id": "vivo-robot",
                 "nombre": "El robot de juguete",
                 "vivo": false,
-                "x": 0.46,
-                "y": 0.44,
+                "x": 0.74,
+                "y": 0.42,
                 "cambio": "nada",
                 "mal": "El robot se mueve con pilas, pero no come, no crece y no tiene crías. No está vivo."
               },
@@ -8330,8 +8330,8 @@
                 "id": "vivo-gato",
                 "nombre": "El gato",
                 "vivo": true,
-                "x": 0.76,
-                "y": 0.44,
+                "x": 0.94,
+                "y": 0.7,
                 "cambio": "crias",
                 "bien": "¡Eso es! La gata ha tenido gatitos: los seres vivos tienen crías."
               },
@@ -8339,8 +8339,8 @@
                 "id": "vivo-semilla",
                 "nombre": "La semilla",
                 "vivo": true,
-                "x": 0.26,
-                "y": 0.72,
+                "x": 0.08,
+                "y": 0.8,
                 "cambio": "brota",
                 "bien": "¡Bien visto! La semilla ha brotado: dentro había una planta viva."
               },
@@ -8349,7 +8349,7 @@
                 "nombre": "El charco",
                 "vivo": false,
                 "x": 0.5,
-                "y": 0.78,
+                "y": 0.76,
                 "cambio": "evapora",
                 "mal": "El charco se hace pequeño, pero porque el sol evapora el agua. No está vivo."
               },
@@ -8357,8 +8357,8 @@
                 "id": "vivo-mariquita",
                 "nombre": "La mariquita",
                 "vivo": true,
-                "x": 0.86,
-                "y": 0.74,
+                "x": 0.9,
+                "y": 0.92,
                 "cambio": "huevos",
                 "bien": "¡Muy bien! La mariquita ha puesto huevos: está viva."
               },
@@ -8366,8 +8366,8 @@
                 "id": "vivo-seta",
                 "nombre": "La seta",
                 "vivo": true,
-                "x": 0.06,
-                "y": 0.8,
+                "x": 0.28,
+                "y": 0.4,
                 "cambio": "mas",
                 "bien": "¡Sí! Han salido más setas: es un hongo y está vivo."
               },
@@ -8375,8 +8375,8 @@
                 "id": "vivo-piedra",
                 "nombre": "La piedra",
                 "vivo": false,
-                "x": 0.7,
-                "y": 0.86,
+                "x": 0.3,
+                "y": 0.92,
                 "cambio": "nada",
                 "mal": "La piedra sigue igual pase el tiempo que pase: no come, no crece y no tiene crías."
               }

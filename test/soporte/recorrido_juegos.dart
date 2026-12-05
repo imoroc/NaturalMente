@@ -221,7 +221,11 @@ Future<void> jugarNivel(
       for (final e in nivel.elementos.where((e) => e.vivo)) {
         await tocarClave(tester, 'parque-${e.id}');
       }
-      for (final caso in nivel.casos) {
+      // Los casos de Medio salen barajados: se responde al que está en la mesa.
+      for (var i = 0; i < nivel.casos.length; i++) {
+        final caso = nivel.casos.firstWhere(
+          (c) => find.byKey(ValueKey('mesa-${c.id}')).evaluate().isNotEmpty,
+        );
         await tocarClave(
           tester,
           caso.vivo ? 'veredicto-vivo' : 'veredicto-no-vivo',

@@ -116,7 +116,13 @@ Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, sal
 | --- | --- |
 | `vivo-alga` | Un alga verde de una sola célula, ovalada, con un núcleo y dos flagelos para nadar, en una gota de agua. |
 
-Las vistas al microscopio se dibujan con código a partir de lo que se observa (células, núcleo, cloroplastos), así que no necesitan ilustración.
+Hoy se dibujan con código en `lib/ui/escenas_vivo.dart`:
+
+- **El parque del Fácil** (`PintorParqueVivo`, 4 : 3,7, sin las cosas que se tocan): cielo con sol, colinas con árboles lejanos, césped con matas de hierba y un camino de tierra que se aleja por el centro. Con su sitio para cada cosa: un banco de madera a la derecha del camino (el robot), un arriate de tierra abajo a la izquierda (la semilla), una flor grande blanca abajo a la derecha (la mariquita) y musgo al pie del árbol (la seta). El charco (`PintorCharco`) va sobre el camino; conviene dibujarlo en tres tamaños, del charco lleno a casi seco con vapor.
+- **Lo que cambia con el tiempo**: la plantita que sale de la semilla en tres fases (`PintorBrote`), las flores rosas del árbol (`PintorFloresArbol`) y los huevos amarillos de la mariquita.
+- **Las vistas al microscopio** (`PintorMicroscopioVivo`, redondas, a ×10 y a ×100): tejido de helecho con células como ladrillos, cloroplastos verdes y núcleo morado; hilos de champiñón (hifas) con tabiques y un núcleo en cada trozo; levaduras ovaladas con una yema; bacterias en bastón con un ovillo dentro y sin núcleo; un paramecio con forma de zapatilla, cilios, surco de la boca, núcleo y bolitas de comida; un alga ovalada con dos flagelos, un cloroplasto en copa, núcleo y mancha roja; tejido de mariquita con células redondeadas sin pared; y cubos de sal transparentes.
+- **Los emblemas de los reinos** (`EmblemaReino`, redondos, 120 × 120 px): una boca que se come una hoja (animales), una hoja al sol (plantas), una seta soltando esporas (hongos), una célula con núcleo en una gota de agua (protoctistas), una célula en bastón con flagelo y sin núcleo (bacterias) y un cristal (no es un ser vivo).
+- **Cómo se alimenta** (`PintorAlimentoVivo`, 80 × 80 px): el sol que da en una hoja, una boca que come, y gotitas de alimento que entran en un hilo.
 
 ## 7. ¿Cómo respira?
 

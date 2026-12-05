@@ -8,10 +8,12 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/vivo.dart';
+import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/vivo.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_vivo.dart';
+import 'package:naturalmente/ui/escenas_vivo.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -50,6 +52,10 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
   bool _aumento100 = false;
   bool _alimentoVisto = false;
 
+  /// Medio: en cada caso, si «Está vivo» va a la izquierda. La mitad de
+  /// las veces a cada lado, para que la posición no dé la respuesta.
+  List<bool> _vivoIzquierda = const [];
+
   Vivo get _vivo => widget.actividad.vivo!;
 
   void _empezar(NivelVivo nivel) {
@@ -57,7 +63,19 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     setState(() {
       _vuelta++;
-      _partida = PartidaVivo(vivo: _vivo, nivel: nivel);
+      _partida = PartidaVivo(
+        vivo: _vivo,
+        nivel: nivel,
+        ordenCasos: nivel.esFicha
+            ? BarajadorOpciones.barajarIds(
+                clave: 'vivo-casos',
+                ids: [for (final c in nivel.casos) c.id],
+              )
+            : null,
+      );
+      _vivoIzquierda = [
+        for (var i = 0; i < nivel.casos.length; i++) i.isEven,
+      ]..shuffle();
       _tiempo = 0;
       _reiniciarMicroscopio();
       _guardando = false;
@@ -406,9 +424,34 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
 
   // --- Fácil: el parque a lo largo del tiempo ---
 
+  /// Lo grande que se ve cada cosa en el parque, respecto a las demás.
+  static double _escalaParque(String id) => switch (id) {
+    'vivo-arbol' => 1.75,
+    'vivo-nube' => 1.3,
+    'vivo-agua' => 1.25,
+    'vivo-mariquita' || 'vivo-semilla' => .74,
+    'vivo-piedra' => .85,
+    _ => 1.0,
+  };
+
+  /// El sitio de cada cosa en el parque, antes de que pase el tiempo.
+  static Rect _sitioParque(
+    ElementoParque e,
+    double ancho,
+    double alto,
+    double tamano,
+  ) {
+    final t = tamano * _escalaParque(e.id);
+    return Rect.fromLTWH(e.x * (ancho - t), e.y * (alto - t), t, t);
+  }
+
   List<Widget> _parque(PartidaVivo p, double ancho) {
-    final alto = math.min(ancho * .78, 440.0);
+    final alto = math.min(ancho * .92, 520.0);
     final tamano = math.max(50.0, math.min(78.0, ancho / 6));
+    final sitios = {
+      for (final e in p.nivel.elementos)
+        e.id: _sitioParque(e, ancho, alto, tamano),
+    };
     return [
       Texto(
         'Seres vivos encontrados: ${p.vivosEncontrados} de ${p.vivosEnParque}',
@@ -421,12 +464,15 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
         child: SizedBox(
           height: alto,
           child: Stack(
+            clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: CustomPaint(painter: _PintorParque(_tiempo)),
+                child: CustomPaint(
+                  painter: PintorParqueVivo(tiempo: _tiempo, sitios: sitios),
+                ),
               ),
               for (final e in p.nivel.elementos)
-                _elementoParque(p, e, ancho, alto, tamano),
+                _elementoParque(p, e, sitios[e.id]!, ancho),
             ],
           ),
         ),
@@ -479,30 +525,33 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
   Widget _elementoParque(
     PartidaVivo p,
     ElementoParque e,
+    Rect sitio,
     double ancho,
-    double alto,
-    double tamano,
   ) {
     final encontrado = p.encontrado(e.id);
     final fallo = p.resultado?.acierto == false && p.ultimaEleccion == e.id;
     final t = _tiempo;
+    final tamano = sitio.width;
+    double aparece(double desde) => ((t - desde) * 4).clamp(0, 1).toDouble();
     // Lo que el tiempo le hace a cada cosa.
     final escala = switch (e.cambio) {
-      'crece' => .8 + t * .4,
-      'evapora' => 1 - t * .6,
-      'mas' || 'brota' => .9 + t * .2,
+      'crece' => .85 + t * .25,
+      'mas' => .9 + t * .2,
       _ => 1.0,
     };
     final desplazamiento = switch (e.cambio) {
-      'viento' => Offset(t * ancho * .4, 0),
-      'huevos' => Offset(-t * tamano * .6, -t * tamano * .2),
+      'viento' => Offset(t * ancho * .3, 0),
       _ => Offset.zero,
     };
-    return Positioned(
-      left: e.x * (ancho - tamano) + desplazamiento.dx,
-      top: e.y * (alto - tamano) + desplazamiento.dy,
-      width: tamano,
-      height: tamano,
+    final dibujo = e.id == 'vivo-agua'
+        // El charco se dibuja como un charco de verdad en el camino.
+        ? CustomPaint(
+            size: Size.square(tamano),
+            painter: PintorCharco(t),
+          )
+        : DibujoVivo(id: e.id, tamano: tamano * .92);
+    return Positioned.fromRect(
+      rect: sitio.shift(desplazamiento),
       child: Semantics(
         button: true,
         label: context.traducir(e.nombre),
@@ -531,23 +580,45 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                     ),
                   ),
                 ),
+              // La semilla brota: la plantita sale por encima.
+              if (e.cambio == 'brota')
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: tamano * .45,
+                  height: tamano * 1.2,
+                  child: CustomPaint(
+                    painter: PintorBrote(((t - .2) / .8).clamp(0, 1)),
+                  ),
+                ),
               Center(
                 child: Transform.scale(
                   scale: escala,
-                  child: Opacity(
-                    opacity: e.cambio == 'evapora' ? 1 - t * .5 : 1,
-                    child: DibujoVivo(id: e.id, tamano: tamano * .9),
-                  ),
+                  alignment: Alignment.bottomCenter,
+                  child: dibujo,
                 ),
               ),
+              // El árbol se llena de flores.
+              if (e.cambio == 'crece')
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Transform.scale(
+                      scale: escala,
+                      alignment: Alignment.bottomCenter,
+                      child: CustomPaint(
+                        painter: PintorFloresArbol(((t - .3) / .7).clamp(0, 1)),
+                      ),
+                    ),
+                  ),
+                ),
               // Lo que aparece con el tiempo junto a lo vivo.
               if (t > .5 && e.cambio == 'crias')
-                for (final (dx, dy) in const [(-.45, .45), (.5, .5)])
+                for (final (dx, dy) in const [(-.4, .55), (.55, .58)])
                   Positioned(
                     left: tamano * (.3 + dx),
                     top: tamano * (.3 + dy),
                     child: Opacity(
-                      opacity: ((t - .5) * 4).clamp(0, 1),
+                      opacity: aparece(.5),
                       child: DibujoVivo(id: e.id, tamano: tamano * .45),
                     ),
                   ),
@@ -556,31 +627,19 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                   left: tamano * .62,
                   top: tamano * .4,
                   child: Opacity(
-                    opacity: ((t - .5) * 4).clamp(0, 1),
+                    opacity: aparece(.5),
                     child: DibujoVivo(id: e.id, tamano: tamano * .55),
                   ),
                 ),
               if (t > .4 && e.cambio == 'huevos')
                 Positioned(
-                  left: tamano * .75,
-                  top: tamano * .75,
+                  left: -tamano * .45,
+                  top: tamano * .85,
                   child: Opacity(
-                    opacity: ((t - .4) * 4).clamp(0, 1),
+                    opacity: aparece(.4),
                     child: CustomPaint(
-                      size: Size(tamano * .4, tamano * .2),
+                      size: Size(tamano * .6, tamano * .3),
                       painter: const _PintorHuevos(),
-                    ),
-                  ),
-                ),
-              if (t > .3 && e.cambio == 'brota')
-                Positioned(
-                  left: tamano * .2,
-                  top: -tamano * (.2 + t * .5),
-                  child: Opacity(
-                    opacity: ((t - .3) * 3).clamp(0, 1),
-                    child: DibujoVivo(
-                      id: 'vivo-helecho',
-                      tamano: tamano * (.4 + t * .4),
                     ),
                   ),
                 ),
@@ -676,12 +735,19 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
       const SizedBox(height: 8),
-      Row(
-        children: [
-          Expanded(child: _zonaVeredicto(p, true)),
-          const SizedBox(width: 10),
-          Expanded(child: _zonaVeredicto(p, false)),
-        ],
+      Builder(
+        builder: (context) {
+          final izquierda =
+              _vivoIzquierda.isEmpty ||
+              _vivoIzquierda[p.indice % _vivoIzquierda.length];
+          return Row(
+            children: [
+              Expanded(child: _zonaVeredicto(p, izquierda)),
+              const SizedBox(width: 10),
+              Expanded(child: _zonaVeredicto(p, !izquierda)),
+            ],
+          );
+        },
       ),
     ];
   }
@@ -743,8 +809,10 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
   // --- Difícil: el microscopio ---
 
   List<Widget> _muestra(PartidaVivo p, MuestraVivo muestra, double ancho) {
-    final nitida = (_enfoque - muestra.enfoque).abs() < .06;
-    final tamanoVisor = math.min(ancho * .7, 280.0);
+    final distancia = (_enfoque - muestra.enfoque).abs();
+    final nitida = distancia < .08;
+    final tamanoVisor = math.min(ancho * .7, 260.0);
+    final azul = context.coloresNaturales.contenido(const Color(0xFF0369A1));
     return [
       Container(
         key: ValueKey('mesa-${muestra.id}'),
@@ -783,25 +851,60 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
       Center(
         child: SizedBox.square(
           dimension: tamanoVisor,
-          child: ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: nitida ? 0 : (_enfoque - muestra.enfoque).abs() * 24,
-              sigmaY: nitida ? 0 : (_enfoque - muestra.enfoque).abs() * 24,
-            ),
-            child: CustomPaint(
-              key: const Key('vivo-microscopio'),
-              painter: _PintorMicroscopio(muestra, cerca: _aumento100),
-            ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: nitida ? 0 : distancia * 20,
+                    sigmaY: nitida ? 0 : distancia * 20,
+                  ),
+                  child: CustomPaint(
+                    key: const Key('vivo-microscopio'),
+                    painter: PintorMicroscopioVivo(
+                      muestra.id,
+                      cerca: _aumento100,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                bottom: 4,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: nitida ? 1 : 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.coloresNaturales.superficie(
+                        const Color(0xFFDCFCE7),
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Texto(
+                      '¡Nítido!',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        color: context.coloresNaturales.contenido(
+                          const Color(0xFF15803D),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
       const SizedBox(height: 8),
       Row(
         children: [
-          Icon(
-            Icons.center_focus_strong_rounded,
-            color: context.coloresNaturales.contenido(const Color(0xFF0369A1)),
-          ),
+          Icon(Icons.center_focus_strong_rounded, color: azul),
           const SizedBox(width: 4),
           Texto('Enfoque', style: const TextStyle(fontWeight: FontWeight.w900)),
           Expanded(
@@ -824,33 +927,14 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           onSelectionChanged: (s) => setState(() => _aumento100 = s.first),
         ),
       ),
-      const SizedBox(height: 8),
-      // Lo que se apunta en el cuaderno solo cuando la muestra está nítida;
-      // el núcleo y los cloroplastos, solo a ×100.
-      Wrap(
-        key: const Key('vivo-observaciones'),
-        spacing: 6,
-        runSpacing: 6,
-        alignment: WrapAlignment.center,
-        children: nitida
-            ? [
-                _dato('Células', switch (muestra.celulas) {
-                  'una' => 'Una',
-                  'muchas' => 'Muchas',
-                  _ => 'Ninguna',
-                }),
-                if (muestra.celulas != 'ninguna' && _aumento100) ...[
-                  _dato('Núcleo', muestra.nucleo ? 'Sí' : 'No'),
-                  _dato('Cloroplastos', muestra.cloroplastos ? 'Sí' : 'No'),
-                ],
-              ]
-            : [
-                Texto(
-                  'Mueve el enfoque hasta que se vea nítido.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-      ),
+      if (!nitida) ...[
+        const SizedBox(height: 6),
+        Texto(
+          'Mueve el enfoque hasta que se vea nítido.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
       const SizedBox(height: 10),
       TarjetaJuego(
         claveAccion: const Key('observar-alimento'),
@@ -866,13 +950,15 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              Icon(
-                Icons.visibility_rounded,
-                size: 26,
-                color: context.coloresNaturales.contenido(
-                  const Color(0xFF0369A1),
-                ),
-              ),
+              if (_alimentoVisto)
+                SizedBox.square(
+                  dimension: 40,
+                  child: CustomPaint(
+                    painter: PintorAlimentoVivo(muestra.alimento),
+                  ),
+                )
+              else
+                Icon(Icons.visibility_rounded, size: 26, color: azul),
               const SizedBox(width: 8),
               Expanded(
                 child: Texto(
@@ -893,6 +979,8 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
         ),
       ),
       const SizedBox(height: 12),
+      _clave(muestra, nitida),
+      const SizedBox(height: 12),
       Texto(
         '¿De qué reino es?',
         style: Theme.of(context).textTheme.titleSmall,
@@ -910,25 +998,197 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
     ];
   }
 
-  Widget _dato(String nombre, String valor) => Chip(
-    // Cada parte se traduce por separado: «Núcleo: Sí».
-    label: Text(
-      '${context.traducir(nombre)}: ${context.traducir(valor)}',
-      style: const TextStyle(fontWeight: FontWeight.w800),
-    ),
-  );
+  /// La clave del detective: las mismas preguntas para todas las muestras.
+  /// Cada respuesta se rellena al observar; se lee de arriba abajo y la
+  /// primera respuesta que sale hacia un emblema da el reino.
+  Widget _clave(MuestraVivo m, bool nitida) {
+    final conCelulas = m.celulas != 'ninguna';
+    String? siNo(bool visto, bool valor) => visto ? (valor ? 'Sí' : 'No') : null;
+    final filas = [
+      (
+        'celulas',
+        '¿Se ven células?',
+        'Enfoca el microscopio.',
+        siNo(nitida, conCelulas),
+        const [('No', 'no-vivo')],
+      ),
+      (
+        'nucleo',
+        '¿Tienen núcleo?',
+        'Enfoca y pon el aumento ×100.',
+        siNo(nitida && _aumento100, m.nucleo),
+        const [('No', 'bacterias')],
+      ),
+      (
+        'absorbe',
+        '¿Absorbe su alimento?',
+        'Mira cómo se alimenta.',
+        siNo(_alimentoVisto, m.alimento == 'absorbe'),
+        const [('Sí', 'hongos')],
+      ),
+      (
+        'una',
+        '¿Es una sola célula?',
+        'Enfoca el microscopio.',
+        siNo(nitida, m.celulas == 'una'),
+        const [('Sí', 'protoctistas')],
+      ),
+      (
+        'cloroplastos',
+        '¿Tiene cloroplastos?',
+        'Enfoca y pon el aumento ×100.',
+        siNo(nitida && _aumento100, m.cloroplastos),
+        const [('Sí', 'plantas'), ('No', 'animales')],
+      ),
+    ];
+    final colores = context.coloresNaturales;
+    return Container(
+      key: const Key('vivo-clave'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFF8FAFC)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFCBD5E1)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.account_tree_rounded,
+                color: colores.contenido(const Color(0xFF0369A1)),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Texto(
+                  'Clave del detective',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ],
+          ),
+          Texto(
+            'Lee de arriba abajo: la primera respuesta con flecha te lleva a su reino.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 6),
+          for (final (i, (id, pregunta, ayuda, respuesta, salidas))
+              in filas.indexed) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundColor: colores.superficie(
+                      const Color(0xFFE0F2FE),
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        color: colores.contenido(const Color(0xFF0369A1)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Texto(
+                          pregunta,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        if (respuesta == null)
+                          Texto(
+                            ayuda,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  _respuestaClave(id, respuesta),
+                  const SizedBox(width: 6),
+                  for (final (rama, reino) in salidas) ...[
+                    _salidaClave(rama, reino, respuesta),
+                    const SizedBox(width: 2),
+                  ],
+                ],
+              ),
+            ),
+            if (i < filas.length - 1)
+              Divider(height: 1, color: colores.borde(const Color(0xFFE2E8F0))),
+          ],
+        ],
+      ),
+    );
+  }
 
-  static (IconData, Color) _emblemaReino(String reino) => switch (reino) {
-    'animales' => (Icons.pets_rounded, const Color(0xFFDC2626)),
-    'plantas' => (Icons.wb_sunny_rounded, const Color(0xFF16A34A)),
-    'hongos' => (Icons.recycling_rounded, const Color(0xFF92400E)),
-    'protoctistas' => (Icons.water_drop_rounded, const Color(0xFF0284C7)),
-    'bacterias' => (Icons.blur_on_rounded, const Color(0xFF7C3AED)),
-    _ => (Icons.diamond_rounded, const Color(0xFF57534E)),
-  };
+  Widget _respuestaClave(String id, String? respuesta) {
+    final colores = context.coloresNaturales;
+    final color = switch (respuesta) {
+      'Sí' => const Color(0xFF15803D),
+      'No' => const Color(0xFF57534E),
+      _ => const Color(0xFF94A3B8),
+    };
+    return Container(
+      constraints: const BoxConstraints(minWidth: 38),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: colores.superficie(color.withValues(alpha: .12)),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colores.borde(color), width: 1.5),
+      ),
+      child: Texto(
+        respuesta ?? '?',
+        key: Key('clave-$id'),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          color: colores.contenido(color),
+        ),
+      ),
+    );
+  }
+
+  /// Una rama de la clave: «Sí» o «No», una flecha y el emblema del reino al
+  /// que lleva. Se resalta si la respuesta observada va por ella.
+  Widget _salidaClave(String rama, String reino, String? respuesta) {
+    final activa = respuesta == rama;
+    final color = EmblemaReino.color(reino);
+    return Opacity(
+      opacity: respuesta == null || activa ? 1 : .35,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            context.traducir(rama),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: context.coloresNaturales.contenido(color),
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_rounded,
+            size: 14,
+            color: context.coloresNaturales.contenido(color),
+          ),
+          EmblemaReino(id: reino, tamano: 30),
+        ],
+      ),
+    );
+  }
 
   Widget _reino(PartidaVivo p, Opcion reino) {
-    final (icono, color) = _emblemaReino(reino.id);
+    final color = EmblemaReino.color(reino.id);
     final fallo = p.resultado?.acierto == false && p.ultimaEleccion == reino.id;
     return Semantics(
       button: true,
@@ -944,16 +1204,7 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: context.coloresNaturales.superficie(
-                  color.withValues(alpha: .15),
-                ),
-                child: Icon(
-                  icono,
-                  color: context.coloresNaturales.contenido(color),
-                ),
-              ),
+              EmblemaReino(id: reino.id, tamano: 42),
               const SizedBox(width: 8),
               Expanded(
                 child: Texto(
@@ -971,53 +1222,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
       ),
     );
   }
-}
-
-/// El parque: cielo que se oscurece un poco con los días, césped y un
-/// camino.
-class _PintorParque extends CustomPainter {
-  const _PintorParque(this.tiempo);
-
-  final double tiempo;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.lerp(const Color(0xFF9ED8FF), const Color(0xFFBFDBFE), tiempo)!,
-            const Color(0xFFE6F6FF),
-          ],
-        ).createShader(rect),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, h * .34, w, h * .66),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFB5DC8E), Color(0xFF9CCB72)],
-        ).createShader(Rect.fromLTWH(0, h * .34, w, h * .66)),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * .36, h)
-        ..quadraticBezierTo(w * .5, h * .6, w * .44, h * .34)
-        ..lineTo(w * .54, h * .34)
-        ..quadraticBezierTo(w * .62, h * .62, w * .58, h)
-        ..close(),
-      Paint()..color = const Color(0xFFE8D5B0),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PintorParque old) => old.tiempo != tiempo;
 }
 
 class _PintorHuevos extends CustomPainter {
@@ -1043,139 +1247,4 @@ class _PintorHuevos extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorHuevos old) => false;
-}
-
-/// Lo que se ve al microscopio: ninguna célula (cristales), una sola o
-/// muchas. A ×10 se ven las células; a ×100, también el núcleo y los
-/// cloroplastos.
-class _PintorMicroscopio extends CustomPainter {
-  const _PintorMicroscopio(this.muestra, {required this.cerca});
-
-  final MuestraVivo muestra;
-  final bool cerca;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final centro = Offset(w / 2, size.height / 2);
-    final radio = w / 2 - 3;
-    final campo = Path()..addOval(Rect.fromCircle(center: centro, radius: radio));
-    canvas.drawPath(campo, Paint()..color = const Color(0xFFFEFCE8));
-    canvas.save();
-    canvas.clipPath(campo);
-    final trazo = Paint()
-      ..color = const Color(0xFF334155)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6;
-    final nucleo = Paint()..color = const Color(0xFF6D28D9);
-    final verde = Paint()..color = const Color(0xFF22C55E);
-    // A ×100 todo se ve más grande: menos células, con su interior.
-    final zoom = cerca ? 1.8 : 1.0;
-    switch (muestra.celulas) {
-      case 'ninguna':
-        for (final (x, y, l) in const [
-          (.3, .35, .2),
-          (.6, .55, .24),
-          (.35, .68, .14),
-          (.68, .28, .12),
-        ]) {
-          final r = Rect.fromCenter(
-            center: centro + (Offset(w * x, w * y) - centro) * zoom,
-            width: w * l * zoom,
-            height: w * l * zoom,
-          );
-          canvas.drawRect(r, Paint()..color = const Color(0xFFE0F2FE));
-          canvas.drawRect(r, trazo);
-        }
-      case 'una':
-        if (!muestra.nucleo) {
-          for (final (x, y, giro) in const [
-            (.5, .5, .3),
-            (.3, .32, -.5),
-            (.7, .7, .9),
-          ]) {
-            canvas.save();
-            canvas.translate(
-              centro.dx + (w * x - centro.dx) * zoom,
-              centro.dy + (w * y - centro.dy) * zoom,
-            );
-            canvas.rotate(giro);
-            final r = RRect.fromRectAndRadius(
-              Rect.fromCenter(
-                center: Offset.zero,
-                width: w * .3 * zoom,
-                height: w * .1 * zoom,
-              ),
-              Radius.circular(w * .05 * zoom),
-            );
-            canvas.drawRRect(r, Paint()..color = const Color(0xFFDDD6FE));
-            canvas.drawRRect(r, trazo);
-            canvas.restore();
-          }
-        } else {
-          final celula = Rect.fromCenter(
-            center: centro,
-            width: w * .5 * zoom,
-            height: w * .36 * zoom,
-          );
-          canvas.drawOval(celula, Paint()..color = const Color(0xFFE0F2FE));
-          canvas.drawOval(celula, trazo);
-          if (cerca) {
-            if (muestra.cloroplastos) {
-              canvas.drawOval(
-                Rect.fromCenter(
-                  center: centro + Offset(w * .1, w * .05),
-                  width: w * .3,
-                  height: w * .18,
-                ),
-                verde,
-              );
-            }
-            canvas.drawCircle(centro - Offset(w * .14, 0), w * .08, nucleo);
-          }
-        }
-      default:
-        final lado = w * .26 * zoom;
-        for (var fila = -3; fila <= 3; fila++) {
-          for (var col = -3; col <= 3; col++) {
-            final c =
-                centro +
-                Offset(
-                  col * lado + (fila.isOdd ? lado / 2 : 0),
-                  fila * lado * .9,
-                );
-            final r = Rect.fromCenter(center: c, width: lado, height: lado * .9);
-            canvas.drawRect(
-              r,
-              Paint()
-                ..color = muestra.cloroplastos
-                    ? const Color(0xFFECFCCB)
-                    : const Color(0xFFFFE4E6),
-            );
-            canvas.drawRect(r, trazo);
-            if (cerca) {
-              if (muestra.cloroplastos) {
-                for (final d in const [Offset(.25, .3), Offset(-.25, .25)]) {
-                  canvas.drawCircle(c + d * lado, lado * .09, verde);
-                }
-              }
-              canvas.drawCircle(c - Offset(0, lado * .1), lado * .12, nucleo);
-            }
-          }
-        }
-    }
-    canvas.restore();
-    canvas.drawCircle(
-      centro,
-      radio,
-      Paint()
-        ..color = const Color(0xFF1E293B)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PintorMicroscopio old) =>
-      old.muestra.id != muestra.id || old.cerca != cerca;
 }

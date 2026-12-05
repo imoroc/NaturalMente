@@ -133,7 +133,7 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 **Los juegos se manipulan, no solo se eligen.** Siempre que se pueda, el niño prueba algo, ve qué pasa y lo explica: herramientas de laboratorio con un primer plano en la lupa, simulaciones y experimentos. Cada arrastre tiene una alternativa por toques.
 
-**Las respuestas cambian de sitio.** En los juegos de clasificar, las tarjetas se barajan en cada reto para que no se aprendan por la posición. Solo se quedan fijas las que forman un dibujo o un orden (ver [organizacion.md](organizacion.md#preguntas-sin-pistas)).
+**Las preguntas cambian de orden, las respuestas no.** Mover las tarjetas de respuesta entre pregunta y pregunta despista, así que se quedan siempre en su sitio. Lo que cambia en cada partida es el orden de las preguntas, para que no se respondan de memoria («1, 2, 3, 1, 2, 3»). Se aplica a todos los niveles de preguntas sueltas, sean de clasificar, de tipo test o de elegir. Los niveles que cuentan una historia, siguen un camino o tienen fases (el día de Natu, los viajes de la sangre, la comida y la savia, la película, los experimentos…) mantienen su orden.
 
 **Un cromo por nivel, de Fácil a Difícil.** Cada juego da un cromo al completar cada nivel y sus cromos se muestran en ese orden, también en Explorar. El cromo trata lo que se ve en su nivel.
 

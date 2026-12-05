@@ -154,7 +154,7 @@ Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma pal
 - **larga:** la respuesta correcta mide más de vez y media que la más larga del resto;
 - **posición:** la respuesta correcta cae siempre en el mismo sitio.
 
-Para evitar la pista de posición, la pantalla compartida (`lib/ui/juego.dart`) baraja las tarjetas de respuesta en cada reto con `BarajadorOpciones`. Solo se quedan fijas las actividades de `_sitiosFijos`, cuyas tarjetas forman un dibujo o un orden que no conviene mover (por ejemplo, el cuerpo de «Cada pieza en su sitio»).
+Las tarjetas de respuesta de los juegos de clasificar no se mueven entre preguntas, para no despistar. Lo que cambia en cada partida es el orden de las preguntas: `BarajadorOpciones.ordenPreguntas` (`lib/reglas/resolver.dart`) lo usan los juegos de clasificar (`lib/ui/juego.dart`), «¿Quién soy?», la carrera y «Cuida la reserva»; «¿Vivo o no vivo?» y «¿Cómo respira?» ya barajaban sus casos. Los niveles con historia, camino o fases mantienen su orden. Las pruebas juegan en el orden del catálogo (`test/flutter_test_config.dart` apaga el barajado) y `test/ui/orden_preguntas_test.dart` comprueba el barajado. Al añadir un juego de preguntas sueltas, crea su partida con `ordenPreguntas`.
 
 Hay casos legítimos («¿Cultivada o silvestre?» nombra las dos opciones, o en ordenar se ven los pasos ya colocados). Esos están revisados uno a uno en `test/ui/sin_pistas_permitidas.txt`; cualquier otro hace fallar el CI. Si la prueba falla, corrige el texto. Si de verdad es legítimo, mira el detalle y regenera la lista:
 

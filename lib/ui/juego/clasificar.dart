@@ -289,6 +289,7 @@ class _Lugar extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Texto(
+                                key: Key('reto-actual-${reto.id}'),
                                 retoCompleto
                                     ? '✓ ¡Muy bien! · ${reto.nombre}'
                                     : '$etiquetaTipo ${indice + 1} de $total · ${reto.nombre}',

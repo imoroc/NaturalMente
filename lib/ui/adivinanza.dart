@@ -64,7 +64,14 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
   @override
   void iniciarPartida(String nivelId) {
     final nivel = _adivinanza.niveles.firstWhere((n) => n.id == nivelId);
-    _partida = PartidaAdivinanza(adivinanza: _adivinanza, nivel: nivel);
+    _partida = PartidaAdivinanza(
+      adivinanza: _adivinanza,
+      nivel: nivel,
+      rondas: BarajadorOpciones.ordenPreguntas(
+        clave: 'adivina-${nivel.id}',
+        preguntas: nivel.rondas,
+      ),
+    );
     _opciones
       ..clear()
       ..addAll({

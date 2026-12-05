@@ -84,6 +84,7 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
     });
   }
 
@@ -195,6 +196,8 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
           ResumenPrecisionFinal(
             semillasGanadas: _semillasSesion,
             mejorComboSesion: _mejorComboSesion,
+            aciertosALaPrimera: aciertosALaPrimeraSesion,
+            totalPasos: pasosSesion,
             sinPistas: _pistasSesion == 0,
           ),
           if (explicacionFinal != null) ...[

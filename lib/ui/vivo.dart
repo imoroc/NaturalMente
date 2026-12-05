@@ -85,6 +85,7 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
     });
   }
 
@@ -205,6 +206,8 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

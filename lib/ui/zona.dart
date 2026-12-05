@@ -459,6 +459,8 @@ class _ContenidoMundo extends StatelessWidget {
                           ? medidas.maxWidth
                           : (medidas.maxWidth - hueco) / 2;
                       final arte = (ancho * .49).clamp(74.0, 130.0);
+                      // Nombre y dibujo no cambian de alto: las estrellas van debajo.
+                      final alto = arte + escala * 2.65 + 15 + _altoEstrellas;
                       return Wrap(
                         spacing: hueco,
                         runSpacing: 11,
@@ -466,11 +468,14 @@ class _ContenidoMundo extends StatelessWidget {
                           for (var i = 0; i < actividades.length; i++)
                             SizedBox(
                               width: ancho,
-                              height: arte + escala * 2.65 + 15,
+                              height: alto,
                               child: _TarjetaJuegoMundo(
                                 actividad: actividades[i],
                                 orden: i,
                                 altoArte: arte,
+                                nivelesHechos: progreso.nivelesHechosDe(
+                                  actividades[i],
+                                ),
                                 onTap: () => abrirJuego(actividades[i]),
                               ),
                             ),
@@ -496,12 +501,16 @@ class _TarjetaJuegoMundo extends StatefulWidget {
     required this.actividad,
     required this.orden,
     required this.altoArte,
+    required this.nivelesHechos,
     required this.onTap,
   });
 
   final Actividad actividad;
   final int orden;
   final double altoArte;
+
+  /// Un valor por nivel (Fácil, Medio, Difícil): true si ya está superado.
+  final List<bool> nivelesHechos;
   final VoidCallback onTap;
 
   @override
@@ -610,6 +619,10 @@ class _TarjetaJuegoMundoState extends State<_TarjetaJuegoMundo> {
                             ),
                           ),
                         ),
+                        _EstrellasNiveles(
+                          key: Key('estrellas-${widget.actividad.id}'),
+                          hechos: widget.nivelesHechos,
+                        ),
                       ],
                     ),
                   ),
@@ -644,6 +657,44 @@ class _ArteMundo extends StatelessWidget {
     fit: fit,
     excludeFromSemantics: true,
   );
+}
+
+/// Alto que ocupa la fila de estrellas bajo el nombre del juego.
+const _altoEstrellas = 24.0;
+
+/// Una estrella por nivel (Fácil, Medio, Difícil) justo debajo del nombre de
+/// cada juego: amarilla si el nivel está superado y gris si no.
+class _EstrellasNiveles extends StatelessWidget {
+  const _EstrellasNiveles({required this.hechos, super.key});
+
+  final List<bool> hechos;
+
+  @override
+  Widget build(BuildContext context) {
+    final superados = hechos.where((hecho) => hecho).length;
+    return Semantics(
+      label:
+          '${context.traducir('Niveles superados')}: $superados/${hechos.length}',
+      excludeSemantics: true,
+      child: SizedBox(
+        height: _altoEstrellas,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final hecho in hechos)
+              Icon(
+                Icons.star_rounded,
+                size: 20,
+                // Colores fijos: el tema oscuro aclararía el gris y el dorado.
+                color: hecho
+                    ? const Color(0xFFD9A21B)
+                    : const Color(0xFF898989),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 void mostrarDetalleFicha(

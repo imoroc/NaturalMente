@@ -126,6 +126,7 @@ class _SaviaPageState extends State<SaviaPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
       _animando = false;
       _eleccion = null;
       _cuchillo = null;
@@ -295,6 +296,8 @@ class _SaviaPageState extends State<SaviaPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

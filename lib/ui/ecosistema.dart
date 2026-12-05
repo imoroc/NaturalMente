@@ -94,6 +94,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
     });
     // Una preferencia fallida no impide jugar ni altera las estrellas.
     Alcance.of(context).progreso.recordarNivelEcosistema(nivel.id);
@@ -255,6 +256,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

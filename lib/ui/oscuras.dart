@@ -120,6 +120,7 @@ class _OscurasPageState extends State<OscurasPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
       _crecidas = 0;
       _humedad.clear();
       _orden.clear();
@@ -255,6 +256,8 @@ class _OscurasPageState extends State<OscurasPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

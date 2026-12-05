@@ -804,6 +804,61 @@ class Progreso extends ChangeNotifier {
     await marcarActividad(actividad);
   }
 
+  /// Tipos de juego cuyos niveles se guardan con [nivelJuegoHecho].
+  static const _tiposConNivelesDeJuego = {
+    'nacimiento',
+    'viaje',
+    'rescate',
+    'carrera',
+    'linterna',
+    'pelicula',
+    'oscuras',
+    'germinacion',
+    'memoria',
+    'adivinanza',
+    'vivo',
+    'respiracion',
+    'cuidados',
+    'dia',
+    'circulacion',
+    'savia',
+    'sentidos',
+  };
+
+  /// Qué niveles de [actividad] están superados, en orden (Fácil, Medio,
+  /// Difícil). Su longitud es [maxNivelesDe]. Sirve para pintar las estrellas
+  /// de la portada de cada juego.
+  List<bool> nivelesHechosDe(Actividad actividad) {
+    if (actividad.ecosistema != null) {
+      return [
+        for (final n in actividad.ecosistema!.niveles)
+          nivelEcosistemaHecho(actividad, n.id),
+      ];
+    }
+    if (actividad.tipo == 'herbario') {
+      final niveles = actividad.herbario?.niveles ?? const [];
+      if (niveles.isEmpty) return [actividadHecha(actividad)];
+      return [for (final n in niveles) nivelHerbarioHecho(actividad, n.id)];
+    }
+    if (_tiposConNivelesDeJuego.contains(actividad.tipo)) {
+      final niveles = _nivelesJuego(actividad);
+      if (niveles.isEmpty) return [actividadHecha(actividad)];
+      return [for (final n in niveles) nivelJuegoHecho(actividad, n)];
+    }
+    if (actividad.nivelesLugar.isNotEmpty) {
+      final hechos = [
+        for (final n in actividad.nivelesLugar) nivelLugarHecho(actividad, n.id),
+      ];
+      // Una actividad antigua completada sin niveles guardados cuenta como
+      // el primer nivel, igual que en [nivelesSuperadosDe].
+      if (!hechos.contains(true) && actividadHecha(actividad)) {
+        hechos[0] = true;
+      }
+      return hechos;
+    }
+    return [actividadHecha(actividad)];
+  }
+
   int nivelesSuperadosDe(Actividad actividad) {
     if (actividad.ecosistema != null) {
       return actividad.ecosistema!.niveles
@@ -814,25 +869,7 @@ class Progreso extends ChangeNotifier {
       final niveles = actividad.herbario?.niveles ?? const [];
       return niveles.where((n) => nivelHerbarioHecho(actividad, n.id)).length;
     }
-    if (const {
-      'nacimiento',
-      'viaje',
-      'rescate',
-      'carrera',
-      'linterna',
-      'pelicula',
-      'oscuras',
-      'germinacion',
-      'memoria',
-      'adivinanza',
-      'vivo',
-      'respiracion',
-      'cuidados',
-      'dia',
-      'circulacion',
-      'savia',
-      'sentidos',
-    }.contains(actividad.tipo)) {
+    if (_tiposConNivelesDeJuego.contains(actividad.tipo)) {
       return _nivelesJuego(actividad)
           .where((n) => nivelJuegoHecho(actividad, n))
           .length;
@@ -854,25 +891,7 @@ class Progreso extends ChangeNotifier {
     if (actividad.tipo == 'herbario') {
       return actividad.herbario?.niveles.length ?? 1;
     }
-    if (const {
-      'nacimiento',
-      'viaje',
-      'rescate',
-      'carrera',
-      'linterna',
-      'pelicula',
-      'oscuras',
-      'germinacion',
-      'memoria',
-      'adivinanza',
-      'vivo',
-      'respiracion',
-      'cuidados',
-      'dia',
-      'circulacion',
-      'savia',
-      'sentidos',
-    }.contains(actividad.tipo)) {
+    if (_tiposConNivelesDeJuego.contains(actividad.tipo)) {
       final niveles = _nivelesJuego(actividad);
       return niveles.isEmpty ? 1 : niveles.length;
     }

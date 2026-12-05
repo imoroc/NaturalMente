@@ -58,6 +58,22 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 Las tarjetas cargan el desierto, el mar, el polo, el bosque, la selva y el río desde `assets/ilustraciones/habitats/`. Los paisajes llenan el recuadro y representan el entorno sin dibujar a los animales que hay que colocar.
 
+**Animales nuevos (7).** Cada nivel tiene ahora sus propios animales. Estos se ven con un dibujo provisional hecho con código (`lib/ui/dibujos_nuevos_juegos/pintor_hogar.dart`); la ilustración va en `assets/ilustraciones/retos/<id>.webp`, de 100 × 100 y sin el hábitat detrás (salvo lo que se indica), para no dar la respuesta:
+
+| Id | Nivel | Qué dibujar |
+| --- | --- | --- |
+| `fenec-desierto` | Fácil | Un fénec de perfil, pequeño y color arena, con las orejas enormes, el hocico fino y la cola espesa con la punta oscura. |
+| `oso-polar` | Fácil | Un oso polar de perfil caminando, blanco crema, con la cabeza alargada, las orejas pequeñas y la nariz negra. |
+| `escorpion-desierto` | Medio | Un escorpión amarillo pálido visto de lado y un poco desde arriba, con las pinzas delante, ocho patas y la cola curvada con el aguijón. |
+| `foca-hielo` | Medio | Una foca gris con manchas, tumbada, con las aletas y los bigotes. Puede llevar debajo un borde de hielo, sin paisaje. |
+| `perezoso-selva` | Difícil | Un perezoso de tres dedos colgado boca abajo de una rama, con el antifaz oscuro, las garras en gancho y el pelo con un toque verdoso de algas. |
+| `morsa-hielo` | Difícil | Una morsa sentada, marrón rosada, con los colmillos largos, el bigote espeso y las aletas delanteras. |
+| `escarabajo-niebla` | Difícil | El escarabajo del Namib, negro y de patas largas, con el lomo levantado hacia la niebla y unas gotas de agua resbalando hacia la boca. Puede llevar un borde de duna y un poco de niebla. |
+
+Los demás animales nuevos (`caballito-mar`, `ciervo-bellota`, `castor-ribera`, `salamandra-musgo`, `garza-charca` y `medusa-mar`) ya tienen ilustración.
+
+**Portada (`assets/mundos/hogar.webp`).** La actual muestra un cervatillo con una flecha hacia una madriguera, pero los ciervos no viven en madrigueras y en el juego no hay un ciervo que vaya a una. Conviene rehacerla con el mismo formato de libro abierto: por ejemplo, un zorro entrando en su madriguera al pie de una ladera del bosque y, en la otra página, un pingüino junto al hielo y un camello en las dunas, con flechas suaves de cada animal a su hogar.
+
 ## 4. Guardas de la reserva (4 mapas y 28 fichas)
 
 Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las fichas.
@@ -83,9 +99,11 @@ Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las ficha
 Hoy el claro y los recursos se pintan con código y con iconos.
 
 - **Fondo del claro** (`assets/ilustraciones/claro/fondo.webp`, 1200 × 750 px): pradera con unos árboles al fondo, sin animales, sin sol ni charca (se añaden encima cuando el niño los da).
+- **Escena de la red (Medio)**, hoy con código (`_PintorEscenaRed`): el claro en vertical (4 : 5) con un hábitat para cada ser, sin los animales: ladera arriba a la izquierda que baja suave hasta la pradera, con la madriguera del zorro excavada en ella, una encina grande a la derecha con una rama para el búho, la madriguera del conejo en la pradera, el agujero del ratón entre las raíces de la encina, matas de hierba alta, hojarasca sobre el suelo, un tocón junto a las setas y, abajo, el suelo cortado con tierra, piedras, una lombriz y los hilos blancos y finos del micelio que salen de las setas y se ramifican hacia la hojarasca.
+- **Escena del equilibrio (Difícil)**, hoy con código (`_PintorEscenaEquilibrio`): el claro en horizontal con la ladera y la madriguera de los zorros a la izquierda y un río a la derecha, en cuatro estaciones y en versión de sequía (cielo anaranjado, tierra agrietada y hierba seca). La hierba conviene por matas sueltas, para poder poner más o menos.
 - **Recursos** (cuadrados, 240 × 240 px): sol, nube de lluvia, charca, mata de hierba, conejo, madriguera, piedra, bolsa de patatas fritas.
 - **Seres de la red**: hierba verde y hierba pálida, encina con bellotas, hojas caídas y setas sobre la hojarasca. Los animales ya existen; el búho debe ser un búho real (orejas de plumas, ojos naranjas).
-- **Sucesos** (para la tarjeta de cada uno): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro, y una jaula de granja abierta con visones saliendo (especie invasora).
+- **Sucesos** (para la tarjeta de cada uno; hoy se componen con los dibujos de los animales y una insignia, y la sequía con código): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro, y una jaula de granja abierta con visones saliendo (especie invasora).
 - **Visón americano** (`claro:vison`, hoy dibujado con código en `lib/ui/ecosistema.dart`): de perfil, cuerpo alargado marrón muy oscuro, patas cortas, cola larga y una mancha blanca en la barbilla. Mejor como animal detallado (`animal:vison`), con el mismo estilo que el conejo y el zorro.
 
 ## 6. ¿Vivo o no vivo?
@@ -281,3 +299,20 @@ Además:
 - **Alimentos por dentro (Medio):** el pimiento cortado de través con sus semillas, la patata con un ojo que brota, la cebolla cortada con sus capas, la alcachofa abierta con el corazón y los pelillos morados, la vaina abierta con los guisantes y el boniato cortado, naranja y sin ojos. Hoy se dibujan con código (`PintorPorDentroHuerto`).
 - **Lo que va a la mesa (los tres niveles):** junto a cada pregunta se ve, en pequeño (100 × 100), el alimento o el producto: zanahoria, lechuga, tomate, brócoli, manojo de espárragos, fresa, pimiento, patata, cebolla, alcachofa, vaina de guisantes, boniato y, en el Difícil, una hogaza de pan, una botella de aceite, un cuenco de azúcar con terrones, una mesa de madera, una camiseta y una taza de infusión. Hoy se dibujan con código (`PintorAlimentoHuerto`); los productos se ven también en el cartel del Difícil.
 - **Cromo `recursos-plantas`:** ahora es «De la planta al producto». Su ilustración (trigo, cebolla, patata y algodón) sigue valiendo a medias; conviene rehacerla con el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.
+
+## 20. ¿Huevo o barriga? (Medio y Difícil)
+
+Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo marco redondeado que los demás pasos; la ilustración va en `assets/ilustraciones/nacimiento/<id>.webp`, cuadrada y sin fondo.
+
+| Id | Qué dibujar |
+| --- | --- |
+| `pollito` | Un pollito amarillo de pie, con el plumón, el pico naranja y las patitas. |
+| `gallina` | Una gallina de perfil, marrón, con la cresta y la barbilla rojas. |
+| `cachorro` | Un cachorro de perro de perfil, con la cabeza grande para su cuerpo y las orejas caídas. |
+| `perro` | El mismo perro ya adulto, de perfil, con el mismo pelo que el cachorro para que se vea que es el mismo animal. |
+| `huevo-gallina` | Un huevo de gallina entero sobre un poco de paja. |
+| `huevos-saltamontes` | La tierra cortada con la puesta del saltamontes enterrada: una cápsula con los huevos alargados dentro. |
+| `ninfa` | Un saltamontes joven, pequeño y sin alas (solo unos muñones), con las patas traseras grandes. |
+| `saltamontes` | El saltamontes adulto, con las alas largas plegadas sobre el cuerpo. |
+| `tiburon` | Un tiburón blanco de perfil, gris por arriba y blanco por abajo, con la aleta dorsal. |
+| `ovoviviparo` | El icono del grupo: el vientre de la madre visto por dentro con un huevo que se está abriendo y la cría dentro, sin cordón. |

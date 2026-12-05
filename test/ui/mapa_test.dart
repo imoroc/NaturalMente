@@ -313,16 +313,22 @@ void main() {
 
     await _tocar(tester, const Key('sitio-desierto'));
     expect(
-      find.byKey(const Key('pregunta-adaptacion-camello'), skipOffstage: false),
+      find.byKey(
+        const Key('pregunta-adaptacion-escorpion-desierto'),
+        skipOffstage: false,
+      ),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('curiosidad-camello'), skipOffstage: false), findsOneWidget);
-    await _tocar(tester, const Key('curiosidad-camello'));
+    expect(
+      find.byKey(const Key('curiosidad-escorpion-desierto'), skipOffstage: false),
+      findsOneWidget,
+    );
+    await _tocar(tester, const Key('curiosidad-escorpion-desierto'));
     expect(find.text('CUADERNO DE NATU'), findsOneWidget);
-    expect(find.textContaining('grasa'), findsOneWidget);
+    expect(find.textContaining('ultravioleta'), findsOneWidget);
     await _tocar(tester, const Key('cerrar-curiosidad'));
 
-    await _tocar(tester, const Key('adaptacion-camello-joroba'));
+    await _tocar(tester, const Key('adaptacion-escorpion-desierto-caparazon'));
     expect(find.text('Siguiente', skipOffstage: false), findsNothing);
     expect(find.textContaining('Reto 2 de '), findsOneWidget);
   });

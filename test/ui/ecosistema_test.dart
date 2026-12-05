@@ -89,6 +89,22 @@ void main() {
     expect(find.text('Flechas: 1 de 7'), findsOneWidget);
   });
 
+  testWidgets('Medio: una flecha cierta pero no necesaria también se cuenta', (
+    t,
+  ) async {
+    await abrir(t, actividad, alto: 1100);
+    await tocar(t, 'nivel-medio');
+    final extra = ecosistema.niveles[1].relaciones.firstWhere(
+      (r) => !r.necesaria,
+    );
+    expect(find.byKey(const Key('eco-extras')), findsNothing);
+    await tocar(t, 'nodo-${extra.de}');
+    await tocar(t, 'nodo-${extra.a}');
+    expect(find.text(extra.bien), findsOneWidget);
+    expect(find.text('Flechas: 0 de 7'), findsOneWidget);
+    expect(find.text('+1 extra'), findsOneWidget);
+  });
+
   testWidgets('Difícil: tras predecir se ve la gráfica y luego se sigue', (
     t,
   ) async {
@@ -102,6 +118,14 @@ void main() {
     }
     expect(find.byKey(const Key('eco-grafica')), findsOneWidget);
     expect(find.text(suceso.conclusion), findsOneWidget);
+    // El claro se ve como está y el tiempo se puede mover a mano.
+    expect(find.byKey(const Key('eco-escena')), findsOneWidget);
+    await t.drag(find.byKey(const Key('eco-tiempo')), const Offset(-2000, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Año 1 · Primavera'), findsOneWidget);
+    await t.drag(find.byKey(const Key('eco-tiempo')), const Offset(2000, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Año 2 · Invierno'), findsOneWidget);
     await tocar(t, 'eco-siguiente-suceso');
     expect(find.text(ecosistema.niveles[2].sucesos[1].nombre), findsOneWidget);
     expect(find.byKey(const Key('eco-grafica')), findsNothing);

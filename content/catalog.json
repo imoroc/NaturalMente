@@ -1709,17 +1709,17 @@
               }
             },
             {
-              "id": "ardilla-pinar",
-              "nombre": "La ardilla",
-              "pregunta": "¿En qué paisaje vive la ardilla?",
-              "respuesta": "bosque",
-              "pista": "Salta de rama en rama y guarda piñas y bellotas para el invierno.",
-              "curiosidad": "La ardilla entierra semillas para comérselas después; las que olvida pueden convertirse en árboles nuevos.",
+              "id": "fenec-desierto",
+              "nombre": "El fénec",
+              "pregunta": "¿En qué lugar puede vivir el fénec?",
+              "respuesta": "desierto",
+              "pista": "Es un zorro pequeñito de color arena. Busca un lugar seco y caluroso.",
+              "curiosidad": "Sus orejas enormes le sirven para soltar calor y para oír a los insectos que se mueven bajo la arena.",
               "frases": {
-                "bosque": "¡Así es! La ardilla vive en los árboles del bosque y come piñones y bellotas.",
-                "desierto": "En el desierto casi no hay árboles. La ardilla necesita ramas para trepar.",
-                "mar": "La ardilla no sabe vivir en el agua: trepa por los árboles del bosque.",
-                "polo": "En el hielo no hay árboles ni piñas. La ardilla vive en el bosque."
+                "desierto": "¡Eso es! El fénec vive en el desierto: de día se esconde en su madriguera bajo la arena y sale de noche, cuando hace fresco.",
+                "mar": "El fénec no nada en el mar: es un zorro que corre por la arena seca.",
+                "polo": "En el polo vive el zorro ártico, de pelo blanco. El fénec, de color arena, vive donde hace calor.",
+                "bosque": "El fénec no vive entre árboles: su color arena le ayuda a esconderse en las dunas."
               }
             },
             {
@@ -1734,6 +1734,34 @@
                 "desierto": "Sin agua, un pez no puede vivir. La sardina nada en el mar.",
                 "bosque": "En el bosque hay arroyos, pero la sardina es un pez de agua salada: vive en el mar.",
                 "polo": "En el polo el agua está muy fría. La sardina vive en mares más templados."
+              }
+            },
+            {
+              "id": "oso-polar",
+              "nombre": "El oso polar",
+              "pregunta": "¿Dónde vive el oso polar?",
+              "respuesta": "polo",
+              "pista": "Tiene el pelo blanco y una capa gruesa de grasa para no pasar frío.",
+              "curiosidad": "Debajo de su pelo blanco, la piel del oso polar es negra, y así atrapa mejor el calor del sol.",
+              "frases": {
+                "polo": "¡Genial! El oso polar vive en el hielo del Ártico y caza focas en el borde del mar helado.",
+                "desierto": "Con su pelo tan espeso se asaría de calor. El oso polar vive donde todo está helado.",
+                "mar": "Nada muy bien en el agua helada, pero descansa y caza sobre el hielo del polo.",
+                "bosque": "En el bosque vive su primo, el oso pardo. El oso polar, blanco como la nieve, vive en el polo."
+              }
+            },
+            {
+              "id": "ardilla-pinar",
+              "nombre": "La ardilla",
+              "pregunta": "¿En qué paisaje vive la ardilla?",
+              "respuesta": "bosque",
+              "pista": "Salta de rama en rama y guarda piñas y bellotas para el invierno.",
+              "curiosidad": "La ardilla entierra semillas para comérselas después; las que olvida pueden convertirse en árboles nuevos.",
+              "frases": {
+                "bosque": "¡Así es! La ardilla vive en los árboles del bosque y come piñones y bellotas.",
+                "desierto": "En el desierto casi no hay árboles. La ardilla necesita ramas para trepar.",
+                "mar": "La ardilla no sabe vivir en el agua: trepa por los árboles del bosque.",
+                "polo": "En el hielo no hay árboles ni piñas. La ardilla vive en el bosque."
               }
             }
           ]
@@ -1772,158 +1800,158 @@
           ],
           "retos": [
             {
-              "id": "camello",
-              "nombre": "El camello",
-              "pregunta": "¿En cuál de estos seis hábitats vive el camello?",
+              "id": "escorpion-desierto",
+              "nombre": "El escorpión amarillo",
+              "pregunta": "¿En cuál de estos seis hábitats vive el escorpión amarillo?",
               "respuesta": "desierto",
-              "pista": "Piensa en un sitio seco, con mucho sol y poca agua.",
-              "curiosidad": "Sus largas pestañas dobles y sus fosas nasales que se cierran impiden que le entre arena cuando sopla el viento.",
+              "pista": "Busca un lugar seco y arenoso, con días muy calurosos y noches frías.",
+              "curiosidad": "Los escorpiones brillan con un color verde azulado bajo la luz ultravioleta, y todavía no se sabe del todo por qué.",
               "frases": {
-                "desierto": "¡Muy bien! El desierto es su hábitat. Ahora descubre cómo se adapta a él.",
-                "mar": "El agua salada del mar no es para el camello; camina sobre la arena seca.",
-                "polo": "¡En el polo hace demasiado frío para el camello! Necesita un clima cálido y árido.",
-                "bosque": "El bosque tiene demasiada vegetación y humedad para el camello.",
-                "selva": "La selva es muy húmeda y cerrada; el camello vive en espacios áridos y despejados.",
-                "rio": "Aunque bebe agua cuando encuentra un oasis, no vive dentro del río."
+                "desierto": "¡Muy bien! El escorpión amarillo vive en el desierto: pasa las horas de más calor escondido bajo las piedras.",
+                "mar": "No vive en el agua: es un arácnido de tierra seca y arenosa.",
+                "polo": "Con tanto frío no podría moverse. Vive donde hace mucho calor.",
+                "bosque": "En la humedad del bosque viven otros bichos. Este escorpión prefiere la arena seca.",
+                "selva": "La selva es demasiado húmeda para él: vive en lugares secos.",
+                "rio": "No vive junto al agua dulce: aguanta en sitios donde casi nunca llueve."
               },
               "adaptacion": {
-                "enunciado": "¿Cómo ayuda su cuerpo al camello a vivir en el desierto?",
+                "enunciado": "¿Qué le ayuda al escorpión amarillo a vivir en un lugar tan caluroso y seco?",
                 "opciones": [
                   {
-                    "id": "joroba",
-                    "nombre": "Guarda grasa en la joroba y sus patas anchas no se hunden en la arena"
+                    "id": "caparazon",
+                    "nombre": "Una cubierta dura que no deja escapar el agua, y caza de noche"
                   },
                   {
-                    "id": "branquias",
-                    "nombre": "Guarda agua en la joroba y así puede pasar semanas sin beber"
+                    "id": "pelaje",
+                    "nombre": "Un pelaje espeso que lo protege del sol y lo mantiene fresco"
                   },
                   {
-                    "id": "hielo",
-                    "nombre": "Tiene el pelo muy corto y fino para no pasar calor durante el día"
+                    "id": "charcos",
+                    "nombre": "Bebe mucha agua cada día en los charcos que hay entre las dunas"
                   }
                 ],
-                "respuesta": "joroba",
+                "respuesta": "caparazon",
                 "frases": {
-                  "joroba": "¡Exacto! La grasa de su joroba le da energía cuando escasea la comida y sus patas anchas pisan firme sobre la arena.",
-                  "branquias": "Mucha gente lo cree, pero la joroba no guarda agua, sino grasa, que le da energía cuando no encuentra comida.",
-                  "hielo": "Su pelo es espeso: le protege del sol del día y del frío de la noche, que en el desierto es muy fuerte."
+                  "caparazon": "¡Exacto! Su cubierta dura guarda el agua de su cuerpo y, al cazar de noche, evita el calor del día.",
+                  "pelaje": "Los escorpiones no tienen pelaje: son arácnidos y tienen una cubierta dura por fuera.",
+                  "charcos": "En el desierto casi no hay charcos. Saca casi toda el agua de los insectos que come."
                 }
               }
             },
             {
-              "id": "delfin",
-              "nombre": "El delfín",
-              "pregunta": "¿Cuál de estos hábitats es el hogar del delfín?",
+              "id": "caballito-mar",
+              "nombre": "El caballito de mar",
+              "pregunta": "¿Cuál de estos hábitats es el hogar del caballito de mar?",
               "respuesta": "mar",
-              "pista": "Es un mamífero acuático de aguas saladas abiertas.",
-              "curiosidad": "Para orientarse y encontrar bancos de peces en aguas oscuras, emite chasquidos y escucha el eco que rebota.",
+              "pista": "Es un pez pequeño que vive en agua salada, en praderas marinas.",
+              "curiosidad": "En los caballitos de mar es el padre quien lleva los huevos en una bolsa de la tripa hasta que nacen las crías.",
               "frases": {
-                "mar": "¡Genial! El delfín vive en el mar. Veamos cómo está adaptado al agua.",
-                "desierto": "En el desierto no hay agua para nadar.",
-                "polo": "Sobre las placas de hielo no puede moverse; necesita aguas abiertas.",
-                "bosque": "Entre los árboles del bosque no puede nadar.",
-                "selva": "Entre las ramas de la selva no puede vivir un animal marino.",
-                "rio": "Este delfín oceánico necesita la amplitud del mar salado, no una charca pequeña."
+                "mar": "¡Eso es! Vive en el mar, en praderas marinas de agua salada y templada.",
+                "desierto": "Sin agua un pez no puede respirar. El caballito de mar vive en agua salada.",
+                "polo": "El agua del polo es demasiado fría para él: vive en mares más templados.",
+                "bosque": "En el bosque no hay agua salada ni algas. El caballito de mar vive en el mar.",
+                "selva": "Aunque en la selva llueve mucho, el caballito de mar necesita agua salada: vive en el mar.",
+                "rio": "El agua del río es dulce. El caballito de mar es un pez de agua salada."
               },
               "adaptacion": {
-                "enunciado": "¿Qué adaptación tiene el delfín para vivir en el mar siendo un mamífero?",
+                "enunciado": "¿Cómo consigue el caballito de mar que no se lo lleve la corriente?",
                 "opciones": [
                   {
-                    "id": "escamas",
-                    "nombre": "Tiene branquias detrás de la cabeza para respirar sin salir del agua"
+                    "id": "cola",
+                    "nombre": "Se agarra a las algas enroscando su cola, como si fuera una mano"
                   },
                   {
-                    "id": "espiraculo",
-                    "nombre": "Tiene aletas para nadar y un orificio arriba para salir a respirar aire"
+                    "id": "ventosas",
+                    "nombre": "Se pega a las rocas con las ventosas que tiene en la tripa"
                   },
                   {
-                    "id": "patas",
-                    "nombre": "Tiene una capa de escamas duras que lo protege del agua fría"
+                    "id": "aletas",
+                    "nombre": "Nada sin parar con unas aletas muy grandes y muy fuertes"
                   }
                 ],
-                "respuesta": "espiraculo",
+                "respuesta": "cola",
                 "frases": {
-                  "espiraculo": "¡Muy bien! Como es un mamífero marino, tiene pulmones y sube a tomar aire por su espiráculo.",
-                  "escamas": "El delfín no tiene branquias: es un mamífero y sube a la superficie a respirar aire.",
-                  "patas": "Su piel es lisa y sin escamas; lo que le protege del frío es una gruesa capa de grasa."
+                  "cola": "¡Muy bien! Nada muy despacio, así que enrosca la cola en las algas para quedarse quieto.",
+                  "ventosas": "Las ventosas son del pulpo. El caballito de mar se agarra enroscando la cola.",
+                  "aletas": "Sus aletas son pequeñas y nada muy despacio; por eso se sujeta con la cola."
                 }
               }
             },
             {
-              "id": "pinguino",
-              "nombre": "El pingüino emperador",
-              "pregunta": "¿Dónde vive y cría el pingüino emperador?",
+              "id": "foca-hielo",
+              "nombre": "La foca",
+              "pregunta": "¿En qué hábitat vive esta foca?",
               "respuesta": "polo",
-              "pista": "Es un ave que no vuela y habita en las costas heladas más frías.",
-              "curiosidad": "Sus alas se han transformado en aletas rígidas y planas que funcionan como remos bajo el agua helada.",
+              "pista": "Tiene una capa gruesa de grasa y sus crías nacen sobre el hielo.",
+              "curiosidad": "Las crías de esta foca nacen con un pelo blanco y esponjoso que las abriga y las esconde sobre la nieve.",
               "frases": {
-                "polo": "¡Así se hace! Vive en el hielo polar. Ahora mira cómo soporta tanto frío.",
-                "desierto": "El calor del desierto sería insoportable para su grueso abrigo natural.",
-                "mar": "Entra al mar a buscar alimento, pero su colonia y su hogar están sobre el hielo del polo.",
-                "bosque": "El pingüino emperador no vive entre árboles ni montañas boscosas.",
-                "selva": "El clima cálido y húmedo de la selva no encaja con su abrigo polar.",
-                "rio": "No habita en charcas ni ríos de agua dulce; vive en las costas heladas del polo."
+                "polo": "¡Genial! Esta foca vive en el polo: nada bajo el hielo y sale a descansar sobre él.",
+                "desierto": "En el desierto no hay agua ni hielo. La foca necesita el mar helado.",
+                "mar": "Pesca en el mar, pero esta foca descansa y tiene a sus crías sobre el hielo del polo.",
+                "bosque": "Entre los árboles no puede nadar ni pescar. La foca vive en el hielo del polo.",
+                "selva": "La selva es demasiado calurosa para su capa de grasa. Vive donde hace mucho frío.",
+                "rio": "Alguna foca entra en los ríos, pero esta descansa y cría sobre el hielo del polo."
               },
               "adaptacion": {
-                "enunciado": "¿Cómo consigue el pingüino emperador no congelarse en el polo?",
+                "enunciado": "¿Qué le ayuda a la foca a no pasar frío en el agua helada?",
                 "opciones": [
                   {
-                    "id": "arena",
-                    "nombre": "Se mete bajo la nieve, donde no llega el viento helado"
-                  },
-                  {
-                    "id": "hojas",
-                    "nombre": "Pasa el invierno nadando en el mar, que está menos frío que el hielo"
+                    "id": "grasa",
+                    "nombre": "Una capa gruesa de grasa bajo la piel que guarda el calor"
                   },
                   {
                     "id": "plumas",
-                    "nombre": "Tiene plumas muy juntas, una capa de grasa bajo la piel y se agrupa con otros"
+                    "nombre": "Unas plumas muy apretadas que no dejan pasar el agua"
+                  },
+                  {
+                    "id": "madriguera",
+                    "nombre": "Pasa el día en una madriguera caliente bajo la nieve"
                   }
                 ],
-                "respuesta": "plumas",
+                "respuesta": "grasa",
                 "frases": {
-                  "plumas": "¡Eso es! Sus plumas impermeables, su grasa corporal y el calor del grupo lo protegen del frío extremo.",
-                  "arena": "El pingüino emperador no se mete bajo la nieve: aguanta el frío con sus plumas, su grasa y apretándose contra los demás.",
-                  "hojas": "Precisamente en invierno se queda en el hielo para criar: allí resiste gracias a sus plumas, su grasa y el grupo."
+                  "grasa": "¡Exacto! Esa capa de grasa funciona como un abrigo y además la ayuda a flotar.",
+                  "plumas": "Las plumas son de las aves, como el pingüino. La foca es un mamífero con grasa y pelo corto.",
+                  "madriguera": "La foca pasa mucho tiempo en el agua helada; lo que la abriga es su capa de grasa."
                 }
               }
             },
             {
-              "id": "oso",
-              "nombre": "El oso pardo",
-              "pregunta": "¿En qué hábitat encuentra alimento y refugio el oso pardo?",
+              "id": "ciervo-bellota",
+              "nombre": "El ciervo",
+              "pregunta": "¿En qué hábitat encuentra el ciervo alimento y refugio?",
               "respuesta": "bosque",
-              "pista": "Camina entre robles, hayas y arroyos de montaña.",
-              "curiosidad": "Aunque es muy grande, tiene un olfato extraordinario que le permite oler frutos o miel a gran distancia.",
+              "pista": "Come hierba, hojas y bellotas, y se esconde entre los árboles.",
+              "curiosidad": "Al ciervo macho se le caen las cuernas cada año, al final del invierno, y le vuelven a crecer más grandes.",
               "frases": {
-                "bosque": "¡Muy bien! El bosque templado es su hogar. Veamos cómo pasa allí las estaciones.",
-                "desierto": "En el desierto no encontraría las bayas, bellotas ni arroyos que necesita.",
-                "mar": "El oso pardo es terrestre; no vive nadando en el mar abierto.",
-                "polo": "En el hielo polar vive el oso polar; el oso pardo habita en los bosques.",
-                "selva": "El oso pardo vive en bosques templados de montaña, no en la selva tropical.",
-                "rio": "Se acerca a los ríos a pescar, pero su hogar y su refugio están en el bosque."
+                "bosque": "¡Así es! El ciervo vive en el bosque y en sus claros: come hierba, hojas y bellotas y se esconde entre los árboles.",
+                "desierto": "En el desierto casi no hay hierba ni sombra. El ciervo vive en el bosque.",
+                "mar": "El ciervo no nada en el mar: camina entre los árboles del bosque.",
+                "polo": "En el frío del norte vive el reno, su pariente. El ciervo vive en nuestros bosques.",
+                "selva": "La selva tropical es demasiado húmeda y calurosa para él. El ciervo vive en el bosque.",
+                "rio": "Baja al río a beber, pero vive y se refugia en el bosque."
               },
               "adaptacion": {
-                "enunciado": "¿Qué hace el oso pardo cuando llega el invierno al bosque y escasea la comida?",
+                "enunciado": "¿Cómo se protege el ciervo del lobo y de otros cazadores?",
                 "opciones": [
                   {
-                    "id": "vuela",
-                    "nombre": "Viaja hacia el sur, a lugares más cálidos, como hacen muchas aves"
+                    "id": "huye",
+                    "nombre": "Oye y huele muy bien, y huye corriendo y saltando muy deprisa"
                   },
                   {
-                    "id": "osera",
-                    "nombre": "Descansa protegido en su osera gastando las reservas que acumuló en otoño"
+                    "id": "madriguera",
+                    "nombre": "Se mete en una madriguera bajo tierra hasta que pasa el peligro"
                   },
                   {
-                    "id": "agua",
-                    "nombre": "Sigue buscando comida durante todo el invierno, aunque haya nieve"
+                    "id": "color",
+                    "nombre": "Se queda muy quieto y cambia el color de su pelo para camuflarse"
                   }
                 ],
-                "respuesta": "osera",
+                "respuesta": "huye",
                 "frases": {
-                  "osera": "¡Exacto! Su pelaje espeso lo abriga y en invierno permanece resguardado en su cueva u osera.",
-                  "vuela": "Algunas aves migran, pero el oso pardo se queda en su bosque y descansa en la osera.",
-                  "agua": "Con nieve casi no hay comida, así que pasa el invierno en la osera gastando la grasa que guardó en otoño."
+                  "huye": "¡Muy bien! Sus orejas grandes y su olfato le avisan pronto, y sus patas largas lo llevan lejos.",
+                  "madriguera": "El ciervo es demasiado grande para una madriguera: se salva oyendo el peligro y corriendo.",
+                  "color": "Su pelo pardo le ayuda a pasar desapercibido, pero no cambia de color: se salva corriendo."
                 }
               }
             },
@@ -2004,6 +2032,45 @@
                   "bucear": "Su pico es ligero y hueco por dentro: no sirve para picar madera. Le sirve para alcanzar frutas."
                 }
               }
+            },
+            {
+              "id": "castor-ribera",
+              "nombre": "El castor",
+              "pregunta": "¿En qué hábitat construye su casa el castor?",
+              "respuesta": "rio",
+              "pista": "Corta árboles con los dientes y construye diques con ramas y barro.",
+              "curiosidad": "Los diques del castor frenan el agua y forman pequeñas charcas donde viven ranas, peces y patos.",
+              "frases": {
+                "rio": "¡Eso es! El castor vive en ríos y arroyos: levanta diques con ramas y barro y entra a su casa buceando.",
+                "desierto": "Sin agua ni árboles, el castor no podría construir su casa. Vive en el río.",
+                "mar": "El agua del mar es salada. El castor vive en ríos de agua dulce con árboles en la orilla.",
+                "polo": "En el polo no hay árboles que cortar. El castor vive en ríos rodeados de bosque.",
+                "bosque": "Corta árboles del bosque, pero vive en el agua del río, donde construye su casa.",
+                "selva": "No vive en la selva tropical: vive en los ríos de zonas frescas."
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué tiene el castor para vivir entre el agua y la orilla?",
+                "opciones": [
+                  {
+                    "id": "cola",
+                    "nombre": "Patas traseras palmeadas y una cola plana que usa como timón"
+                  },
+                  {
+                    "id": "branquias",
+                    "nombre": "Branquias para respirar bajo el agua mientras construye"
+                  },
+                  {
+                    "id": "escamas",
+                    "nombre": "Escamas duras por todo el cuerpo para que no le entre el agua"
+                  }
+                ],
+                "respuesta": "cola",
+                "frases": {
+                  "cola": "¡Exacto! Con las patas palmeadas nada muy bien y su cola plana le sirve de timón y para avisar a golpes.",
+                  "branquias": "El castor es un mamífero: respira aire con pulmones y aguanta un rato bajo el agua.",
+                  "escamas": "Su cola parece tener escamas, pero el resto del cuerpo lo cubre un pelo espeso que no deja pasar el agua."
+                }
+              }
             }
           ]
         },
@@ -2041,236 +2108,236 @@
           ],
           "retos": [
             {
-              "id": "camello",
-              "nombre": "El camello",
-              "pregunta": "Tiene pestañas dobles, orificios nasales que se cierran y patas anchas. ¿Cuál es su ecosistema?",
+              "id": "escarabajo-niebla",
+              "nombre": "El escarabajo de la niebla",
+              "pregunta": "Bebe las gotas de niebla que se juntan en su espalda, porque donde vive casi nunca llueve. ¿Cuál es su ecosistema?",
               "respuesta": "desierto",
-              "pista": "Piensa en un sitio seco, con mucho sol y poca agua.",
-              "curiosidad": "Puede perder mucha más proporción de agua corporal que otros mamíferos sin ponerse enfermo y recuperarla bebiendo en pocos minutos.",
+              "pista": "Vive en uno de los lugares más secos del planeta, junto a un mar frío que trae niebla.",
+              "curiosidad": "Los ingenieros han copiado la espalda de este escarabajo para fabricar redes que sacan agua de la niebla.",
               "frases": {
-                "desierto": "¡Bien visto! Habita en ecosistemas áridos como el desierto. Responde ahora la cuestión científica.",
-                "mar": "Es un mamífero terrestre adaptado a la aridez, no al medio marino.",
-                "polo": "¡En el polo hace demasiado frío! Sus adaptaciones responden a la escasez de agua en climas áridos.",
-                "bosque": "En el bosque templado abundan la humedad y el arbolado; este mamífero es propio de zonas áridas.",
-                "selva": "La selva tiene precipitaciones constantes, justo lo contrario del medio árido al que está adaptado.",
-                "rio": "No es un vertebrado ripario; está adaptado a recorrer grandes extensiones secas."
+                "desierto": "¡Brillante! Vive en el desierto del Namib, en África: casi nunca llueve, pero por la mañana llega niebla del mar.",
+                "mar": "La niebla viene del mar, pero él vive en tierra, sobre las dunas secas del desierto.",
+                "polo": "En el polo también llueve poco, pero el agua está helada. Este escarabajo vive en un desierto caluroso.",
+                "bosque": "En el bosque hay agua de sobra. Él tiene que cazar la niebla porque vive en el desierto.",
+                "selva": "En la selva llueve casi todos los días: no le haría falta beber niebla. Vive en el desierto.",
+                "rio": "Si viviera junto a un río, bebería de él. Vive en el desierto, donde casi nunca llueve."
               },
               "adaptacion": {
-                "enunciado": "Desde el punto de vista de la nutrición y el medio, ¿qué afirmación sobre el camello es cierta?",
+                "enunciado": "¿A qué grupo de animales pertenece el escarabajo de la niebla?",
                 "opciones": [
                   {
-                    "id": "herbivoro",
-                    "nombre": "Es un mamífero herbívoro que saca energía de la grasa de su joroba"
+                    "id": "insecto",
+                    "nombre": "A los insectos: seis patas articuladas y el esqueleto por fuera"
                   },
                   {
-                    "id": "invertebrado",
-                    "nombre": "Es un mamífero herbívoro que guarda agua de reserva en su joroba"
+                    "id": "reptil",
+                    "nombre": "A los reptiles: piel con escamas duras y huevos en la arena"
                   },
                   {
-                    "id": "oviparo",
-                    "nombre": "Es un mamífero omnívoro que caza pequeños animales del desierto"
+                    "id": "molusco",
+                    "nombre": "A los moluscos: cuerpo blando protegido por una concha dura"
                   }
                 ],
-                "respuesta": "herbivoro",
+                "respuesta": "insecto",
                 "frases": {
-                  "herbivoro": "¡Excelente! Como mamífero vertebrado y herbívoro, se alimenta de plantas resistentes a la sequía y almacena grasa en su joroba.",
-                  "invertebrado": "Es herbívoro, pero la joroba guarda grasa, no agua: de esa grasa saca energía.",
-                  "oviparo": "El camello no caza: come hierbas, hojas y ramas espinosas. Es herbívoro."
+                  "insecto": "¡Exacto! Es un insecto: tiene seis patas articuladas y un esqueleto duro por fuera, el exoesqueleto, que además le ayuda a no perder agua.",
+                  "reptil": "Los reptiles son vertebrados. El escarabajo no tiene huesos dentro: es un insecto con el esqueleto por fuera.",
+                  "molusco": "Su cuerpo no es blando: lo cubre un exoesqueleto duro y tiene seis patas articuladas. Es un insecto."
                 }
               }
             },
             {
-              "id": "delfin",
-              "nombre": "El delfín",
-              "pregunta": "Tiene la piel lisa, aletas y se orienta con ecos de sus propios sonidos. ¿Cuál es su ecosistema?",
-              "respuesta": "mar",
-              "pista": "Aunque tiene forma hidrodinámica parecida a un pez, es un mamífero marino.",
-              "curiosidad": "Sus crías nacen del vientre materno dentro del agua y se alimentan de leche materna durante sus primeros meses.",
+              "id": "morsa-hielo",
+              "nombre": "La morsa",
+              "pregunta": "Tiene una capa de grasa muy gruesa, bigotes muy sensibles y dos colmillos largos con los que se impulsa para salir del agua. ¿Cuál es su ecosistema?",
+              "respuesta": "polo",
+              "pista": "Vive en el Ártico, en aguas heladas y sobre grandes placas flotantes.",
+              "curiosidad": "La morsa busca almejas en el fondo con sus bigotes y las sorbe con tanta fuerza que las saca de la concha.",
               "frases": {
-                "mar": "¡Exacto! Su ecosistema es el medio marino. Ahora demuestra por qué no lo confundimos con un pez.",
-                "desierto": "Un cetáceo con aletas necesita el medio acuático marino para vivir.",
-                "polo": "No vive sobre el hielo continental; se desplaza nadando por el mar abierto.",
-                "bosque": "Es un mamífero estrictamente acuático, no forestal.",
-                "selva": "No habita en el dosel arbóreo de la selva.",
-                "rio": "El delfín mular habita mares y océanos de agua salada."
+                "polo": "¡Excelente! La morsa vive en el Ártico: bucea en el agua helada y descansa en grupo sobre el hielo.",
+                "desierto": "Con su grasa tan gruesa se asaría en el desierto. Vive donde el mar se congela.",
+                "mar": "Busca su comida en el mar, pero solo en el mar helado del Ártico, donde descansa sobre el hielo.",
+                "bosque": "No puede caminar entre árboles: se arrastra por el hielo y nada en el agua helada.",
+                "selva": "La selva es cálida todo el año. La morsa necesita el frío del polo.",
+                "rio": "No vive en agua dulce: vive en el mar helado del Ártico."
               },
               "adaptacion": {
-                "enunciado": "¿En qué se diferencia científicamente el delfín de los peces con los que comparte el mar?",
+                "enunciado": "¿Por qué la morsa es un mamífero, aunque viva en el mar helado?",
                 "opciones": [
                   {
                     "id": "mamifero",
-                    "nombre": "Es un mamífero: respira aire con pulmones, es vivíparo y amamanta a sus crías"
+                    "nombre": "Porque respira aire con pulmones, tiene pelo y amamanta a su cría"
                   },
                   {
-                    "id": "branquias",
-                    "nombre": "Es un pez grande: respira con branquias y pone huevos en el agua"
+                    "id": "colmillos",
+                    "nombre": "Porque tiene colmillos largos, y todos los animales con colmillos lo son"
                   },
                   {
-                    "id": "anfibio",
-                    "nombre": "Es un mamífero, pero pone huevos y respira con branquias al nacer"
+                    "id": "grasa",
+                    "nombre": "Porque tiene una capa de grasa, y ni los peces ni las aves la tienen"
                   }
                 ],
                 "respuesta": "mamifero",
                 "frases": {
-                  "mamifero": "¡Brillante! Aunque vive en el mar y tiene aletas, pertenece al grupo de los mamíferos por sus pulmones y su reproducción vivípara.",
-                  "branquias": "Aunque viva en el mar como los peces, el delfín no tiene branquias ni pone huevos: es un mamífero.",
-                  "anfibio": "Las crías del delfín nacen vivas, toman leche y respiran aire desde el primer momento."
+                  "mamifero": "¡Muy bien! Respirar con pulmones, tener pelo y dar leche a las crías son rasgos de los mamíferos, vivan donde vivan.",
+                  "colmillos": "Hay animales con colmillos que no son mamíferos, como algunas serpientes. Lo que cuenta es que tiene pelo y da leche.",
+                  "grasa": "El pingüino y muchos peces también tienen grasa. La morsa es un mamífero porque tiene pelo y amamanta."
                 }
               }
             },
             {
-              "id": "pinguino",
-              "nombre": "El pingüino emperador",
-              "pregunta": "No vuela, nada muy bien y tiene una densa capa de grasa bajo la piel. ¿Dónde forma sus colonias?",
-              "respuesta": "polo",
-              "pista": "Sus alas actúan como aletas para bucear bajo aguas heladas y cría sobre el hielo antártico.",
-              "curiosidad": "El padre incuba el único huevo sobre sus patas, tapándolo con un pliegue de piel emplumada durante el invierno polar.",
+              "id": "perezoso-selva",
+              "nombre": "El perezoso",
+              "pregunta": "Pasa casi toda su vida colgado boca abajo de las ramas, y en su pelo crecen algas verdes. ¿Cuál es su ecosistema?",
+              "respuesta": "selva",
+              "pista": "Necesita árboles altos con hojas todo el año, calor y mucha humedad.",
+              "curiosidad": "Es tan lento que en su pelo crecen algas y viven pequeñas polillas; el verde de las algas le ayuda a camuflarse entre las hojas.",
               "frases": {
-                "polo": "¡Muy bien! Cría en las plataformas de hielo polar. Vamos con su pregunta de clasificación.",
-                "desierto": "Su espeso aislamiento térmico le impediría regular su temperatura en un desierto cálido.",
-                "mar": "Aunque se alimenta en el océano, necesita la superficie helada del polo para incubar sus huevos y mudar el plumaje.",
-                "bosque": "No anida en árboles ni habita ecosistemas forestales.",
-                "selva": "Sus adaptaciones térmicas están hechas para el frío polar, no para el trópico.",
-                "rio": "Es un ave marina polar, no de riberas ni charcas dulces."
+                "selva": "¡Fenomenal! El perezoso vive en la selva tropical, donde siempre hay hojas y la humedad deja crecer algas en su pelo.",
+                "desierto": "En el desierto no hay árboles de los que colgarse ni hojas que comer. Vive en la selva.",
+                "mar": "Aunque parezca increíble, sabe nadar, pero vive colgado de los árboles de la selva.",
+                "polo": "Con lo despacio que va y lo poco que le abriga su pelo, se congelaría. Vive en la selva cálida.",
+                "bosque": "En nuestros bosques muchos árboles pierden las hojas en invierno y hace frío. El perezoso vive en la selva tropical.",
+                "rio": "Baja muy poco de los árboles. Vive en las copas de la selva tropical."
               },
               "adaptacion": {
-                "enunciado": "¿A qué grupo de vertebrados pertenece el pingüino emperador aunque no vuele y nade tan bien?",
+                "enunciado": "El perezoso come casi solo hojas, que dan muy poca energía. ¿Cómo le basta con eso?",
                 "opciones": [
                   {
-                    "id": "ave",
-                    "nombre": "A las aves: tiene pico y plumas y pone huevos"
+                    "id": "lento",
+                    "nombre": "Se mueve muy despacio y gasta poquísima energía cada día"
                   },
                   {
-                    "id": "pez",
-                    "nombre": "A los peces, porque nada muy bien y pasa mucho tiempo en el agua"
+                    "id": "hiberna",
+                    "nombre": "Duerme todo el invierno en una cueva para no gastar nada"
                   },
                   {
-                    "id": "mamifero",
-                    "nombre": "A los mamíferos, porque tiene una capa de grasa y cuida de su cría"
+                    "id": "caza",
+                    "nombre": "Caza insectos por la noche para tener más energía"
                   }
                 ],
-                "respuesta": "ave",
+                "respuesta": "lento",
                 "frases": {
-                  "ave": "¡Exacto! Tener plumas, pico córneo y ser ovíparo lo sitúa en el grupo de las aves, con alas adaptadas al buceo.",
-                  "pez": "Nadar bien no lo convierte en pez: tiene plumas, pico y pulmones y pone huevos, como las aves.",
-                  "mamifero": "Muchos animales tienen grasa y cuidan de sus crías. El pingüino tiene plumas y pone huevos: es un ave."
+                  "lento": "¡Exacto! Su cuerpo funciona muy despacio: se mueve poco, digiere lento y así le basta con las hojas.",
+                  "hiberna": "En la selva no hay invierno frío y siempre hay hojas. Su truco es moverse muy despacio y gastar poco.",
+                  "caza": "Es herbívoro: come hojas. Su truco es moverse muy despacio para gastar poquísima energía."
                 }
               }
             },
             {
-              "id": "oso",
-              "nombre": "El oso pardo",
-              "pregunta": "Pelaje castaño, apoya toda la planta del pie y pasa el invierno en una osera. ¿Cuál es su ecosistema?",
+              "id": "salamandra-musgo",
+              "nombre": "La salamandra común",
+              "pregunta": "Tiene la piel húmeda, negra con manchas amarillas, y sale en las noches de lluvia entre el musgo y las hojas caídas. ¿Cuál es su ecosistema?",
               "respuesta": "bosque",
-              "pista": "No lo confundas con el oso polar: este vive entre árboles caducifolios y coníferas de montaña.",
-              "curiosidad": "Al comer frutos carnosos y caminar kilómetros por el bosque, dispersa las semillas y ayuda a que nazcan nuevos árboles.",
+              "pista": "Busca un lugar fresco y sombrío, con musgo, hojarasca y troncos donde esconderse.",
+              "curiosidad": "Sus manchas amarillas avisan a los depredadores de que su piel tiene sustancias que saben fatal.",
               "frases": {
-                "bosque": "¡Estupendo! Habita en los bosques templados y de montaña. Resuelve ahora su reto ecológico.",
-                "desierto": "Necesita abundante vegetación, frutos forestales y agua fresca.",
-                "mar": "Es un mamífero terrestre de interior y montaña.",
-                "polo": "El del hielo ártico es el oso polar, que es carnívoro; el oso pardo habita los bosques.",
-                "selva": "El oso pardo está adaptado a bosques con estaciones marcadas e inviernos fríos, no a la selva ecuatorial.",
-                "rio": "Acude a los ríos a pescar, pero su ecosistema completo es el bosque de montaña."
+                "bosque": "¡Excelente! La salamandra vive en el suelo húmedo del bosque, bajo troncos, piedras y hojas caídas.",
+                "desierto": "Su piel desnuda se secaría enseguida. Necesita la humedad y la sombra del bosque.",
+                "mar": "El agua salada daña la piel de los anfibios. Vive en el bosque húmedo.",
+                "polo": "Con tanto frío no podría moverse: su cuerpo no produce calor. Vive en el bosque.",
+                "selva": "Hay anfibios en la selva, pero esta salamandra vive en bosques frescos de Europa, como los nuestros.",
+                "rio": "Deja sus larvas en los arroyos, pero de adulta vive en el suelo húmedo del bosque."
               },
               "adaptacion": {
-                "enunciado": "El oso pardo come bayas, bellotas, raíces, miel, insectos y peces. ¿Cómo clasificamos su alimentación?",
+                "enunciado": "¿Por qué la salamandra necesita vivir en un lugar húmedo y sombrío?",
                 "opciones": [
                   {
-                    "id": "omnivoro",
-                    "nombre": "Es omnívoro, porque se alimenta tanto de plantas y frutos como de otros animales"
+                    "id": "piel",
+                    "nombre": "Porque respira en parte a través de la piel, y si se seca no puede"
                   },
                   {
-                    "id": "herbivoro",
-                    "nombre": "Es herbívoro, porque la mayor parte de lo que come son plantas"
+                    "id": "escamas",
+                    "nombre": "Porque su piel tiene escamas que se agrietan cuando hace sol"
+                  },
+                  {
+                    "id": "musgo",
+                    "nombre": "Porque solo come musgo, y el musgo solo crece a la sombra"
+                  }
+                ],
+                "respuesta": "piel",
+                "frases": {
+                  "piel": "¡Muy bien! Como los demás anfibios, respira en parte por la piel, que tiene que estar húmeda para que pase el oxígeno.",
+                  "escamas": "La salamandra no tiene escamas: eso es de los reptiles. Su piel es desnuda y húmeda.",
+                  "musgo": "No come musgo: caza lombrices, babosas e insectos. Necesita humedad por su piel."
+                }
+              }
+            },
+            {
+              "id": "garza-charca",
+              "nombre": "La garza real",
+              "pregunta": "Tiene las patas muy largas, el cuello en forma de S y un pico como un arpón, y espera inmóvil en el agua poco profunda. ¿Cuál es su ecosistema?",
+              "respuesta": "rio",
+              "pista": "Busca agua dulce poco profunda, con peces, ranas y juncos en la orilla.",
+              "curiosidad": "Puede quedarse quieta como una estatua mucho rato y atrapar un pez de un picotazo rapidísimo.",
+              "frases": {
+                "rio": "¡Genial! La garza real vive en ríos, lagunas y charcas: camina por el agua poco profunda y pesca con su pico.",
+                "desierto": "Sin agua no habría peces ni ranas que pescar. La garza vive junto al río.",
+                "mar": "Alguna vez pesca en la costa, pero vive sobre todo en ríos, lagunas y charcas de agua dulce.",
+                "polo": "El agua helada no la deja pescar. La garza vive junto a ríos y lagunas.",
+                "bosque": "A veces hace el nido en lo alto de los árboles, pero pesca y vive en ríos y lagunas.",
+                "selva": "Hay garzas en muchos sitios, pero la garza real vive en nuestros ríos y lagunas."
+              },
+              "adaptacion": {
+                "enunciado": "En la charca, los renacuajos comen algas y la garza se come los renacuajos. ¿Qué es la garza en esta cadena?",
+                "opciones": [
+                  {
+                    "id": "secundario",
+                    "nombre": "Un consumidor secundario, porque come animales herbívoros"
+                  },
+                  {
+                    "id": "productor",
+                    "nombre": "Un productor, porque está al principio de la cadena"
                   },
                   {
                     "id": "descomponedor",
-                    "nombre": "Es carnívoro, porque pesca peces y tiene grandes colmillos"
+                    "nombre": "Un descomponedor, porque se come lo que hay en el agua"
                   }
                 ],
-                "respuesta": "omnivoro",
+                "respuesta": "secundario",
                 "frases": {
-                  "omnivoro": "¡Muy bien! Su dieta variada de origen vegetal y animal es propia de un mamífero omnívoro y le permite aprovechar cada estación del bosque.",
-                  "herbivoro": "Come muchas plantas, pero también insectos y peces. Quien come de los dos tipos es omnívoro.",
-                  "descomponedor": "Pesca peces, pero también come bayas, raíces y miel. Por eso es omnívoro."
+                  "secundario": "¡Excelente! Las algas son productoras, los renacuajos consumidores primarios y la garza, que se los come, consumidora secundaria.",
+                  "productor": "Los productores son las plantas y las algas, que fabrican su alimento con la luz. La garza come otros animales.",
+                  "descomponedor": "Los descomponedores, como los hongos, se alimentan de restos. La garza caza animales vivos: es consumidora secundaria."
                 }
               }
             },
             {
-              "id": "rana",
-              "nombre": "La rana",
-              "pregunta": "Tiene la piel desnuda y húmeda, y unas patas traseras largas para saltar. ¿Dónde vive?",
-              "respuesta": "rio",
-              "pista": "Su ciclo vital empieza en el agua dulce como renacuajo y de adulta vive entre el agua y la orilla.",
-              "curiosidad": "Al alimentarse de mosquitos y otros pequeños invertebrados, las ranas ayudan a mantener el equilibrio del ecosistema de la charca.",
+              "id": "medusa-mar",
+              "nombre": "La medusa",
+              "pregunta": "Su cuerpo es casi todo agua, transparente y en forma de sombrilla, con tentáculos que pican. ¿Cuál es su ecosistema?",
+              "respuesta": "mar",
+              "pista": "Flota a la deriva en agua salada; las corrientes la llevan de un lado a otro.",
+              "curiosidad": "Las medusas no tienen cerebro, ni corazón, ni huesos, y llevan en los océanos muchísimo más tiempo que los dinosaurios.",
               "frases": {
-                "rio": "¡Eso es! Vive en ríos de corriente suave y charcas de agua dulce. Vamos con su pregunta científica.",
-                "desierto": "Necesita agua dulce para poner sus huevos gelatinosos sin cáscara y mantener húmeda su piel.",
-                "mar": "El agua salada deshidrataría su piel permeable y sus puestas de huevos.",
-                "polo": "No puede regular por sí sola su temperatura en el hielo polar.",
-                "bosque": "Depende directamente del medio acuático dulce para reproducirse y completar su desarrollo.",
-                "selva": "Esta rana común habita las riberas de ríos y charcas con plantas acuáticas."
+                "mar": "¡Brillante! La medusa vive en el mar: va a la deriva con las corrientes, de un lado a otro.",
+                "desierto": "Su cuerpo es casi todo agua: fuera del mar se secaría en un momento.",
+                "polo": "Hay medusas en mares fríos, pero esta flota en mares templados como los nuestros.",
+                "bosque": "En el bosque no hay agua salada para flotar. La medusa vive en el mar.",
+                "selva": "Necesita agua salada para flotar, no la lluvia de la selva. Vive en el mar.",
+                "rio": "El agua del río es dulce y corre deprisa. La medusa flota en el agua salada del mar."
               },
               "adaptacion": {
-                "enunciado": "¿Cómo se llama el proceso de cambio por el que el renacuajo pierde la cola, desarrolla patas y pasa a respirar con pulmones y por la piel?",
+                "enunciado": "¿Cómo atrapa su comida la medusa, si no puede perseguir a sus presas?",
                 "opciones": [
                   {
-                    "id": "metamorfosis",
-                    "nombre": "Metamorfosis, característica del grupo de los anfibios"
+                    "id": "tentaculos",
+                    "nombre": "Espera quieta a que un animalito roce sus brazos y lo paraliza con veneno"
                   },
                   {
-                    "id": "fotosintesis",
-                    "nombre": "Muda, como cuando la serpiente cambia de piel al crecer"
+                    "id": "cuela",
+                    "nombre": "Traga agua y cuela las algas pequeñas, como hace el mejillón"
                   },
                   {
-                    "id": "polinizacion",
-                    "nombre": "Crecimiento, igual que el de un gatito hasta hacerse adulto"
+                    "id": "dientes",
+                    "nombre": "Nada muy deprisa con su sombrilla y muerde con sus dientes"
                   }
                 ],
-                "respuesta": "metamorfosis",
+                "respuesta": "tentaculos",
                 "frases": {
-                  "metamorfosis": "¡Excelente! Los anfibios como la rana experimentan la metamorfosis para pasar de la vida acuática del renacuajo a la vida adulta.",
-                  "fotosintesis": "Al mudar, la serpiente solo cambia de piel. El renacuajo cambia de forma por completo: es la metamorfosis.",
-                  "polinizacion": "Un gatito crece sin cambiar de forma. La rana cambia tanto que tiene un nombre propio: metamorfosis."
-                }
-              }
-            },
-            {
-              "id": "tucan",
-              "nombre": "El tucán",
-              "pregunta": "Tiene dos dedos hacia delante y dos hacia atrás para agarrarse a las ramas. ¿Cuál es su ecosistema?",
-              "respuesta": "selva",
-              "pista": "Habita en el ecosistema terrestre con mayor biodiversidad, lluvias abundantes y temperaturas cálidas todo el año.",
-              "curiosidad": "Cuando come frutos de la selva y vuela a otros árboles, devuelve las semillas intactas al suelo y ayuda a regenerar la selva.",
-              "frases": {
-                "selva": "¡Magnífico! Su ecosistema es la selva húmeda tropical. Responde la última pregunta científica.",
-                "desierto": "En un ecosistema árido no dispondría de árboles altos ni de frutos carnosos todo el año.",
-                "mar": "Sus patas están adaptadas para agarrarse a las ramas, no para nadar en el océano.",
-                "polo": "Es un ave propia de climas cálidos tropicales, no de regiones polares.",
-                "bosque": "Habita en la selva tropical húmeda, donde hay frutos durante todo el año.",
-                "rio": "Vive en las copas altas de los árboles de la selva, no dentro del agua."
-              },
-              "adaptacion": {
-                "enunciado": "¿Qué relación beneficiosa establece el tucán con los árboles de la selva al alimentarse de sus frutos?",
-                "opciones": [
-                  {
-                    "id": "semillas",
-                    "nombre": "Come sus frutos y, al volar a otros árboles, esparce sus semillas"
-                  },
-                  {
-                    "id": "raices",
-                    "nombre": "Poliniza sus flores al meter el pico para beber el néctar"
-                  },
-                  {
-                    "id": "hibernacion",
-                    "nombre": "Protege a los árboles comiéndose los insectos que dañan sus hojas"
-                  }
-                ],
-                "respuesta": "semillas",
-                "frases": {
-                  "semillas": "¡Fenomenal! En los ecosistemas los seres vivos se relacionan: el tucán se alimenta del fruto y ayuda a la planta a llevar sus semillas lejos.",
-                  "raices": "Eso lo hacen los colibríes. El tucán come frutos y ayuda a los árboles esparciendo sus semillas.",
-                  "hibernacion": "Algún insecto come, pero su gran ayuda está en los frutos: esparce sus semillas por la selva."
+                  "tentaculos": "¡Exacto! Sus tentáculos tienen unas células que pican y paralizan a los animalitos que los rozan; luego los lleva a la boca.",
+                  "cuela": "La medusa no cuela el agua: atrapa animalitos con sus tentáculos, que pican.",
+                  "dientes": "Nada despacio y no tiene dientes: espera a que su presa toque los tentáculos, que pican."
                 }
               }
             },
@@ -2431,8 +2498,8 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Ordena el ciclo de vida de la rana y de la mariposa y responde una pregunta de cada uno.",
-            "intro": "Ordena cómo cambia cada animal desde que sale del huevo hasta que es adulto.",
+            "resumen": "Empareja cada cría con su adulto, descubre quién cambia de forma al crecer y ordena la metamorfosis de la rana.",
+            "intro": "Une cada cría con el adulto en que se convertirá.",
             "ciclos": [
               {
                 "id": "rana",
@@ -2494,67 +2561,52 @@
                     "tierra": "Al salir del huevo se mueve mucho: nada por la charca con su cola."
                   }
                 }
+              }
+            ],
+            "parejas": [
+              {
+                "id": "renacuajo",
+                "nombre": "Renacuajo",
+                "adulto": {
+                  "id": "rana",
+                  "nombre": "Rana"
+                },
+                "cambia": true,
+                "frase": "¡Sí! El renacuajo se convertirá en rana, aunque al nacer no se le parece nada: no tiene patas y nada con su cola. Cambia de forma al crecer.",
+                "pista": "Esta cría vive en el agua y tiene cola. Busca un adulto que también pase mucho tiempo en la charca."
               },
               {
-                "id": "mariposa",
-                "nombre": "La mariposa",
-                "intro": "Ordena cómo crece la mariposa.",
-                "pista": "Piensa qué come hojas y qué tiene alas: primero come y crece, después vuela.",
-                "curiosidad": "La oruga come tanto que cambia de piel varias veces porque se le queda pequeña.",
-                "pasos": [
-                  {
-                    "id": "huevo-mariposa",
-                    "nombre": "Huevo en una hoja"
-                  },
-                  {
-                    "id": "oruga",
-                    "nombre": "Oruga comilona"
-                  },
-                  {
-                    "id": "crisalida",
-                    "nombre": "Crisálida quieta"
-                  },
-                  {
-                    "id": "mariposa",
-                    "nombre": "Mariposa con alas"
-                  }
-                ],
-                "respuesta": [
-                  "huevo-mariposa",
-                  "oruga",
-                  "crisalida",
-                  "mariposa"
-                ],
-                "frases": {
-                  "incompleto": "Faltan pasos: coloca los cuatro, cada uno una sola vez.",
-                  "mal0": "Todo empieza con un huevo diminuto pegado a una hoja.",
-                  "mal1": "Del huevo sale una oruga que come hojas sin parar.",
-                  "mal2": "Antes de volar, la oruga se encierra en una crisálida y allí cambia por dentro.",
-                  "bien": "¡Genial! Huevo, oruga, crisálida y mariposa: la mariposa también hace metamorfosis."
+                "id": "oruga",
+                "nombre": "Oruga",
+                "adulto": {
+                  "id": "mariposa",
+                  "nombre": "Mariposa"
                 },
-                "pregunta": {
-                  "enunciado": "¿Para qué come tanto la oruga?",
-                  "opciones": [
-                    {
-                      "id": "crecer",
-                      "nombre": "Para crecer y guardar energía para su gran cambio"
-                    },
-                    {
-                      "id": "volar",
-                      "nombre": "Para tener fuerza y escapar de los pájaros"
-                    },
-                    {
-                      "id": "nadar",
-                      "nombre": "Porque de mariposa ya no podrá comer nada"
-                    }
-                  ],
-                  "respuesta": "crecer",
-                  "frases": {
-                    "crecer": "¡Muy bien! La oruga come y crece mucho antes de convertirse en crisálida.",
-                    "volar": "Comer no la hace más rápida: come para crecer y guardar energía para convertirse en mariposa.",
-                    "nadar": "La mariposa sí se alimenta: bebe el néctar de las flores. La oruga come para crecer y prepararse."
-                  }
-                }
+                "cambia": true,
+                "frase": "¡Eso es! La oruga se convertirá en mariposa: primero come hojas, después se encierra en una crisálida y sale con alas. Cambia de forma al crecer.",
+                "pista": "Esta cría come hojas sin parar. Busca un adulto que vaya de flor en flor."
+              },
+              {
+                "id": "pollito",
+                "nombre": "Pollito",
+                "adulto": {
+                  "id": "gallina",
+                  "nombre": "Gallina"
+                },
+                "cambia": false,
+                "frase": "¡Muy bien! El pollito ya se parece a la gallina: tiene pico, plumas y dos patas. Solo tiene que crecer.",
+                "pista": "Esta cría tiene pico y plumas. Busca un adulto que también los tenga."
+              },
+              {
+                "id": "cachorro",
+                "nombre": "Cachorro",
+                "adulto": {
+                  "id": "perro",
+                  "nombre": "Perro"
+                },
+                "cambia": false,
+                "frase": "¡Genial! El cachorro ya se parece al perro: cuatro patas, pelo y orejas. Al crecer solo se hace más grande.",
+                "pista": "Esta cría tiene pelo y cuatro patas. Busca un adulto con pelo."
               }
             ]
           },
@@ -2562,135 +2614,199 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Ordena la metamorfosis de la rana en 5 fases y la de la mariposa con su vocabulario científico, y razona en qué se parecen.",
-            "intro": "Ordena cada metamorfosis con su vocabulario científico y piensa en qué se parecen.",
-            "ciclos": [
+            "resumen": "Compara cómo crecen la mariposa, el saltamontes y la gallina, y separa animales ovíparos, vivíparos y ovovivíparos.",
+            "intro": "Mira las fases de cada animal y piensa cuánto cambia al crecer.",
+            "tipos": [
               {
-                "id": "rana-anfibio",
-                "nombre": "La rana, un anfibio",
-                "intro": "Ordena las cinco fases de la metamorfosis de la rana.",
-                "pista": "Sigue la respiración: primero branquias dentro del agua y al final pulmones y piel fuera de ella.",
-                "curiosidad": "La palabra anfibio significa «doble vida»: de cría vive en el agua y de adulta también en tierra.",
-                "pasos": [
-                  {
-                    "id": "huevos-rana",
-                    "nombre": "Puesta: huevos sin cáscara en el agua"
-                  },
-                  {
-                    "id": "renacuajo",
-                    "nombre": "Renacuajo: respira con branquias"
-                  },
-                  {
-                    "id": "patas",
-                    "nombre": "Aparecen las patas traseras y delanteras"
-                  },
-                  {
-                    "id": "ranita",
-                    "nombre": "Ranita: su cuerpo reabsorbe la cola"
-                  },
-                  {
-                    "id": "rana",
-                    "nombre": "Rana adulta: respira con pulmones y piel"
-                  }
-                ],
-                "respuesta": [
-                  "huevos-rana",
-                  "renacuajo",
-                  "patas",
-                  "ranita",
-                  "rana"
-                ],
-                "frases": {
-                  "incompleto": "Faltan fases: coloca las cinco, cada una una sola vez.",
-                  "mal0": "La metamorfosis empieza con la puesta: huevos protegidos por una gelatina en el agua.",
-                  "mal1": "Al salir del huevo, la larva es un renacuajo acuático que respira con branquias.",
-                  "mal2": "Antes de perder la cola, al renacuajo le crecen primero las patas traseras y luego las delanteras.",
-                  "mal3": "Con las cuatro patas formadas, el cuerpo reabsorbe la cola y aparece la ranita; después llega la adulta.",
-                  "bien": "¡Sobresaliente! Puesta, renacuajo, patas, ranita y adulta: la rana cambia de forma y de manera de respirar."
-                },
-                "pregunta": {
-                  "enunciado": "La rana es un anfibio. ¿Qué nos dice esa palabra?",
-                  "opciones": [
-                    {
-                      "id": "doble",
-                      "nombre": "Que vive dos vidas: de pequeña en el agua y de adulta también en tierra"
-                    },
-                    {
-                      "id": "mamifero",
-                      "nombre": "Que puede vivir en cualquier sitio, en el agua o en el desierto"
-                    },
-                    {
-                      "id": "plumas",
-                      "nombre": "Que es un animal de agua dulce que nunca sale de la charca"
-                    }
-                  ],
-                  "respuesta": "doble",
-                  "frases": {
-                    "doble": "¡Exacto! Anfibio significa «doble vida»: respira con branquias en el agua y, de adulta, con pulmones y piel.",
-                    "mamifero": "Necesita humedad, porque su piel se seca enseguida. «Anfibio» significa «doble vida»: en el agua y en tierra.",
-                    "plumas": "La rana adulta sale de la charca y caza en la orilla. Por eso tiene una doble vida."
-                  }
-                }
+                "id": "completa",
+                "nombre": "Metamorfosis completa"
               },
               {
-                "id": "mariposa-insecto",
-                "nombre": "La mariposa, un insecto",
-                "intro": "Ordena las cuatro fases de la metamorfosis completa de la mariposa.",
-                "pista": "La larva come, la pupa se transforma y el adulto vuela y pone huevos.",
-                "curiosidad": "Dentro de la pupa el cuerpo de la oruga se deshace casi por completo y se vuelve a construir como mariposa.",
-                "pasos": [
+                "id": "incompleta",
+                "nombre": "Metamorfosis incompleta"
+              },
+              {
+                "id": "directo",
+                "nombre": "Desarrollo directo"
+              }
+            ],
+            "desarrollos": [
+              {
+                "id": "mariposa",
+                "nombre": "La mariposa",
+                "etapas": [
                   {
                     "id": "huevo-mariposa",
-                    "nombre": "Huevo puesto en la planta que comerá la larva"
+                    "nombre": "Huevo"
                   },
                   {
                     "id": "oruga",
-                    "nombre": "Larva (oruga): come y cambia de piel"
+                    "nombre": "Larva"
                   },
                   {
                     "id": "crisalida",
-                    "nombre": "Pupa (crisálida): se transforma por dentro"
+                    "nombre": "Pupa"
                   },
                   {
                     "id": "mariposa",
-                    "nombre": "Adulto: alas, antenas y seis patas"
+                    "nombre": "Adulto"
                   }
                 ],
-                "respuesta": [
-                  "huevo-mariposa",
-                  "oruga",
-                  "crisalida",
-                  "mariposa"
-                ],
+                "tipo": "completa",
                 "frases": {
-                  "incompleto": "Faltan fases: coloca las cuatro, cada una una sola vez.",
-                  "mal0": "Empieza con el huevo: la mariposa lo pone justo en la planta que su larva podrá comer.",
-                  "mal1": "Del huevo nace la larva, la oruga, que come y muda de piel varias veces.",
-                  "mal2": "La larva se convierte en pupa antes de ser adulta: dentro de la crisálida su cuerpo se reorganiza.",
-                  "bien": "¡Excelente! Huevo, larva, pupa y adulto: es una metamorfosis completa, como la de las abejas o los escarabajos."
+                  "completa": "¡Exacto! Huevo, larva, pupa y adulto: la larva no se parece al adulto y se transforma por completo dentro de la pupa.",
+                  "incompleta": "En la metamorfosis incompleta no hay pupa y la cría ya se parece un poco al adulto. ¿Se parece la oruga a la mariposa?",
+                  "directo": "En el desarrollo directo la cría ya se parece a sus padres y solo crece. Aquí la oruga se encierra en una pupa y cambia por completo."
                 },
-                "pregunta": {
-                  "enunciado": "¿En qué se parecen la rana y la mariposa?",
-                  "opciones": [
-                    {
-                      "id": "metamorfosis",
-                      "nombre": "Las dos son ovíparas y cambian mucho de forma al crecer: hacen metamorfosis"
-                    },
-                    {
-                      "id": "vertebrados",
-                      "nombre": "Las dos ponen huevos y de cada uno sale ya un adulto pequeñito"
-                    },
-                    {
-                      "id": "leche",
-                      "nombre": "Las dos nacen en el agua y de adultas viven en tierra"
-                    }
-                  ],
-                  "respuesta": "metamorfosis",
-                  "frases": {
-                    "metamorfosis": "¡Muy bien! Nacen de un huevo y sus crías no se parecen a sus padres hasta completar la metamorfosis.",
-                    "vertebrados": "De sus huevos no sale un adulto pequeño: salen un renacuajo y una oruga, que cambian mucho de forma.",
-                    "leche": "Eso vale para la rana, pero la oruga nace en una hoja. Lo que comparten es la metamorfosis."
+                "curiosidad": "Las abejas, las moscas y los escarabajos también pasan por larva y pupa, como la mariposa."
+              },
+              {
+                "id": "saltamontes",
+                "nombre": "El saltamontes",
+                "etapas": [
+                  {
+                    "id": "huevos-saltamontes",
+                    "nombre": "Huevos"
+                  },
+                  {
+                    "id": "ninfa",
+                    "nombre": "Ninfa"
+                  },
+                  {
+                    "id": "saltamontes",
+                    "nombre": "Adulto"
                   }
+                ],
+                "tipo": "incompleta",
+                "frases": {
+                  "incompleta": "¡Muy bien! La ninfa se parece al adulto, pero no tiene alas: le van saliendo cada vez que muda. Como no hay pupa, es una metamorfosis incompleta.",
+                  "completa": "Busca la pupa: ¿hay alguna fase en la que el saltamontes se quede quieto y encerrado? Sin pupa, la metamorfosis no es completa.",
+                  "directo": "Casi, pero la ninfa todavía no tiene alas: le salen poco a poco, muda tras muda. Ese cambio de forma ya es una metamorfosis."
+                },
+                "curiosidad": "Los grillos, las cucarachas y las libélulas crecen igual: de ninfa a adulto, sin pupa."
+              },
+              {
+                "id": "gallina",
+                "nombre": "La gallina",
+                "etapas": [
+                  {
+                    "id": "huevo-gallina",
+                    "nombre": "Huevo"
+                  },
+                  {
+                    "id": "pollito",
+                    "nombre": "Pollito"
+                  },
+                  {
+                    "id": "gallina",
+                    "nombre": "Adulta"
+                  }
+                ],
+                "tipo": "directo",
+                "frases": {
+                  "directo": "¡Exacto! Del huevo sale un pollito que ya tiene pico, plumas y patas: solo crece. Es un desarrollo directo, como el nuestro.",
+                  "completa": "La gallina no pasa por larva ni por pupa: el pollito ya tiene la forma de su madre.",
+                  "incompleta": "El pollito no es una ninfa que cambie al mudar: ya tiene la forma de su madre y solo crece."
+                },
+                "curiosidad": "Los mamíferos, como nosotros, también tenemos desarrollo directo: el bebé ya tiene la forma de una persona."
+              }
+            ],
+            "grupos": [
+              {
+                "id": "huevo",
+                "nombre": "Ovíparo"
+              },
+              {
+                "id": "barriga",
+                "nombre": "Vivíparo"
+              },
+              {
+                "id": "ovoviviparo",
+                "nombre": "Ovovivíparo"
+              }
+            ],
+            "explicaciones": {
+              "huevo": "Pone huevos y la cría sale fuera de la madre",
+              "barriga": "La cría crece dentro de la madre, unida a ella",
+              "ovoviviparo": "El huevo se abre dentro de la madre"
+            },
+            "seres": [
+              {
+                "id": "pinguino",
+                "nombre": "El pingüino",
+                "pregunta": "¿Cómo nace el pingüino?",
+                "respuesta": "huevo",
+                "pista": "Las aves ponen huevos con cáscara y los incuban.",
+                "curiosidad": "El pingüino emperador padre pasa unos dos meses sin comer, con el huevo sobre las patas, hasta que nace el polluelo.",
+                "frases": {
+                  "huevo": "¡Bien! El pingüino es ovíparo: pone un huevo con cáscara dura y lo incuba fuera de su cuerpo, sobre las patas.",
+                  "barriga": "El polluelo no crece unido a su madre: la madre pone un huevo y los padres lo incuban.",
+                  "ovoviviparo": "El huevo no se queda dentro de la madre: lo pone y lo incuban fuera."
+                }
+              },
+              {
+                "id": "pulpo",
+                "nombre": "El pulpo",
+                "pregunta": "¿Cómo nace el pulpo?",
+                "respuesta": "huevo",
+                "pista": "Busca huevos pegados a las rocas de una cueva marina.",
+                "curiosidad": "La madre pulpo deja de comer mientras cuida sus huevos: les echa chorros de agua limpia para que tengan oxígeno.",
+                "frases": {
+                  "huevo": "¡Exacto! La hembra de pulpo pone miles de huevos en una cueva y los cuida hasta que nacen los pulpitos.",
+                  "barriga": "Los pulpitos no crecen dentro de la madre: salen de huevos que ella pega a las rocas.",
+                  "ovoviviparo": "Los huevos no se abren dentro de la madre: los pega en el techo de una cueva y los cuida fuera."
+                }
+              },
+              {
+                "id": "delfin",
+                "nombre": "El delfín",
+                "pregunta": "¿Cómo nace el delfín?",
+                "respuesta": "barriga",
+                "pista": "Es un mamífero: su cría toma leche de su madre.",
+                "curiosidad": "El delfín recién nacido sale de cola, y su madre lo empuja enseguida hacia la superficie para que respire.",
+                "frases": {
+                  "barriga": "¡Muy bien! El delfín es vivíparo: la cría crece dentro de su madre, unida por el cordón umbilical, y nace bajo el agua.",
+                  "huevo": "Vive en el mar como los peces, pero no pone huevos: es un mamífero y su cría crece dentro de la madre.",
+                  "ovoviviparo": "No hay ningún huevo: la cría se alimenta de su madre a través del cordón umbilical."
+                }
+              },
+              {
+                "id": "camello",
+                "nombre": "El camello",
+                "pregunta": "¿Cómo nace el camello?",
+                "respuesta": "barriga",
+                "pista": "Es un mamífero, como nosotros.",
+                "curiosidad": "La cría de camello nace sin joroba: le sale cuando empieza a comer plantas.",
+                "frases": {
+                  "barriga": "¡Así es! El camello es vivíparo: la cría crece más de un año dentro de su madre y nace con pelo.",
+                  "huevo": "Los mamíferos como el camello no ponen huevos: la cría crece dentro de su madre.",
+                  "ovoviviparo": "No hay huevo dentro: la cría se alimenta de su madre por el cordón umbilical."
+                }
+              },
+              {
+                "id": "tiburon",
+                "nombre": "El tiburón blanco",
+                "pregunta": "¿Cómo nace el tiburón blanco?",
+                "respuesta": "ovoviviparo",
+                "pista": "Sus crías salen del huevo sin que la madre lo ponga.",
+                "curiosidad": "Las crías de tiburón blanco nacen midiendo más de un metro y ya saben nadar y cazar solas.",
+                "frases": {
+                  "ovoviviparo": "¡Brillante! El tiburón blanco es ovovivíparo: los huevos se abren dentro de la madre y las crías nacen ya formadas.",
+                  "huevo": "Algunos tiburones ponen huevos, pero este no: los huevos se quedan dentro de la madre hasta que se abren.",
+                  "barriga": "Las crías nacen de su madre, pero antes han crecido dentro de un huevo, no unidas a ella por un cordón."
+                }
+              },
+              {
+                "id": "serpiente",
+                "nombre": "La víbora",
+                "pregunta": "¿Cómo nace la víbora?",
+                "respuesta": "ovoviviparo",
+                "pista": "Guarda los huevos dentro de su cuerpo hasta que se abren.",
+                "curiosidad": "Al guardar los huevos dentro, la víbora los calienta tomando el sol: así puede vivir en sitios fríos de montaña.",
+                "frases": {
+                  "ovoviviparo": "¡Excelente! La víbora es ovovivípara: guarda los huevos dentro de su cuerpo y las crías salen ya vivas.",
+                  "huevo": "Muchas serpientes ponen huevos, pero la víbora no: los guarda dentro de su cuerpo hasta que se abren.",
+                  "barriga": "Las crías no se alimentan de la madre por un cordón: crecen dentro de un huevo, aunque el huevo esté dentro de ella."
                 }
               }
             ]
@@ -7920,43 +8036,43 @@
             "nodos": [
               {
                 "ser": "zorro",
-                "x": 0.28,
-                "y": 0.03
+                "x": 0.06,
+                "y": 0.16
               },
               {
                 "ser": "buho",
-                "x": 0.78,
+                "x": 0.62,
                 "y": 0.03
               },
               {
                 "ser": "conejo",
-                "x": 0.16,
-                "y": 0.36
+                "x": 0.34,
+                "y": 0.42
               },
               {
                 "ser": "raton",
-                "x": 0.66,
-                "y": 0.36
+                "x": 0.62,
+                "y": 0.55
               },
               {
                 "ser": "hierba",
-                "x": 0.06,
-                "y": 0.66
+                "x": 0.08,
+                "y": 0.6
               },
               {
                 "ser": "encina",
-                "x": 0.88,
-                "y": 0.66
+                "x": 0.92,
+                "y": 0.24
               },
               {
                 "ser": "hojas",
                 "x": 0.34,
-                "y": 0.96
+                "y": 0.86
               },
               {
                 "ser": "setas",
-                "x": 0.7,
-                "y": 0.96
+                "x": 0.76,
+                "y": 0.92
               }
             ],
             "relaciones": [
@@ -8049,10 +8165,11 @@
             "sucesos": [
               {
                 "id": "sequia",
-                "lluvia": 0.45,
+                "lluvia": 0.35,
+                "duracion": 4,
                 "nombre": "Un año de sequía",
                 "descripcion": "Este año casi no llueve en el claro.",
-                "conclusion": "Mira la gráfica: primero baja la hierba y después los conejos. Un cambio en un eslabón llega a los demás.",
+                "conclusion": "Mira la gráfica: primero baja la hierba y después los conejos. Cuando vuelve a llover, la hierba se recupera enseguida, pero los conejos tardan más. Un cambio en un eslabón llega a los demás.",
                 "predicciones": [
                   {
                     "ser": "hierba",

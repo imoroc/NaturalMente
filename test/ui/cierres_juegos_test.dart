@@ -723,28 +723,40 @@ void main() {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'nacimiento',
           );
-          final ciclo = actividad.nacimiento!.niveles[1].ciclos.first;
+          final medio = actividad.nacimiento!.niveles[1];
+          final ciclo = medio.ciclos.first;
           await abrir(tester, NacimientoPage(actividad: actividad), brillo);
           await _tocar(tester, 'nivel-medio');
+          // En Medio, primero se emparejan las crías y después va el ciclo.
+          for (final pareja in medio.parejas) {
+            await _tocar(tester, 'cria-${pareja.id}');
+            await _tocar(tester, 'adulto-${pareja.adulto.id}');
+          }
           for (final paso in ciclo.respuesta) {
             await _tocar(tester, 'paso-$paso');
           }
-          await tester.tap(find.byKey(const Key('comprobar-ciclo')));
+          final comprobar = find.byKey(const Key('comprobar-ciclo'));
+          await tester.ensureVisible(comprobar);
+          await tester.pumpAndSettle();
+          await tester.tap(comprobar);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
           expect(find.byKey(Key('pregunta-${ciclo.id}')), findsNothing);
           await tester.pumpAndSettle();
-          await tester.tap(
-            find.byKey(
-              Key('respuesta-${ciclo.id}-${ciclo.pregunta.respuesta}'),
-            ),
+          final respuesta = find.byKey(
+            Key('respuesta-${ciclo.id}-${ciclo.pregunta.respuesta}'),
           );
+          await tester.ensureVisible(respuesta);
+          await tester.pumpAndSettle();
+          await tester.tap(respuesta);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
           expect(find.byKey(Key('pregunta-${ciclo.id}')), findsOneWidget);
           expect(find.byType(FinJuego), findsNothing);
+          // La pregunta del ciclo cierra el nivel.
           await tester.pumpAndSettle();
-          expect(find.byKey(Key('pregunta-${ciclo.id}')), findsNothing);
+          await omitirSobreSiAparece(tester);
+          expect(find.byType(FinJuego), findsOneWidget);
         },
       );
 

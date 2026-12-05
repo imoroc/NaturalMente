@@ -3570,6 +3570,7 @@ class _PintorNuevoJuego extends CustomPainter {
         break;
 
       default:
+        if (_dibujarAnimalHogar(c, id)) break;
         c.drawCircle(const Offset(50, 50), 36, _fill(const Color(0xFFDCFCE7)));
         c.drawCircle(const Offset(50, 50), 36, _stroke(const Color(0xFF16A34A), 3));
     }

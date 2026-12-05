@@ -19,6 +19,7 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/huerto_plantas.dart';
 import 'package:naturalmente/ui/laboratorio_temperatura.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -125,25 +126,22 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       ? null
       : widget.actividad.nivelesLugar[_nivelIdx!];
 
-  List<Opcion> get _opcionesLugar =>
-      _nivelActual?.opciones.isNotEmpty == true
-          ? _nivelActual!.opciones
-          : widget.actividad.opciones;
+  List<Opcion> get _opcionesLugar => _nivelActual?.opciones.isNotEmpty == true
+      ? _nivelActual!.opciones
+      : widget.actividad.opciones;
 
-  List<Reto> get _retosLugar =>
-      _nivelActual?.retos.isNotEmpty == true
-          ? _nivelActual!.retos
-          : widget.actividad.retos;
+  List<Reto> get _retosLugar => _nivelActual?.retos.isNotEmpty == true
+      ? _nivelActual!.retos
+      : widget.actividad.retos;
 
-  List<Opcion> get _pasosActuales =>
-      _nivelActual?.pasos.isNotEmpty == true
-          ? _nivelActual!.pasos
-          : widget.actividad.pasos;
+  List<Opcion> get _pasosActuales => _nivelActual?.pasos.isNotEmpty == true
+      ? _nivelActual!.pasos
+      : widget.actividad.pasos;
 
   List<String> get _respuestaOrdenActual =>
       _nivelActual?.respuesta.isNotEmpty == true
-          ? _nivelActual!.respuesta
-          : widget.actividad.respuesta;
+      ? _nivelActual!.respuesta
+      : widget.actividad.respuesta;
 
   bool get _pideAdaptacion => _nivelActual?.preguntaAdaptacion == true;
 
@@ -216,7 +214,8 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     _sitiosBarajados = _sitiosFijos.contains(widget.actividad.id)
         ? _opcionesLugar
         : BarajadorOpciones.barajarConRespuesta<Opcion>(
-            clave: 'sitios-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}-${retoActual.id}',
+            clave:
+                'sitios-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}-${retoActual.id}',
             opciones: _opcionesLugar,
             idDe: (o) => o.id,
             respuestaCorrecta: retoActual.respuesta,
@@ -458,8 +457,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
         children: [
           Burbuja(
             quien: widget.actividad.quien,
-            frase:
-                'Elige un nivel. Cada dificultad enseña nuevos retos y desbloquea sus propios cromos del cuaderno.',
+            frase: 'Elige un nivel. Cada dificultad enseña nuevos retos y desbloquea sus propios cromos del cuaderno.',
             gesto: 'hola',
           ),
           const SizedBox(height: 16),
@@ -521,7 +519,18 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     EtiquetaRecomendado(nivelId: niveles[i].id),
                     if (niveles[i].resumen.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Texto(niveles[i].resumen),
+                      Row(
+                        children: [
+                          for (final id
+                              in muestrasNivelLugar['${widget.actividad.id}/${niveles[i].id}'] ??
+                                  const <String>[]) ...[
+                            MuestraNivelLugar(id: id),
+                            const SizedBox(width: 4),
+                          ],
+                          const SizedBox(width: 6),
+                          Expanded(child: Texto(niveles[i].resumen)),
+                        ],
+                      ),
                     ],
                     const SizedBox(height: 8),
                     Wrap(
@@ -757,7 +766,8 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     });
     if (resultado.acierto) {
       _registrarPasoPrecision(true);
-      final terminaNivel = !_pideAdaptacion && _siguienteRetoPendiente() == null;
+      final terminaNivel =
+          !_pideAdaptacion && _siguienteRetoPendiente() == null;
       if (terminaNivel) {
         mostrarAcierto(finalDeNivel: true);
       } else {

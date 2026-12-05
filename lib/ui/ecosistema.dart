@@ -377,7 +377,16 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                         ),
                         EtiquetaRecomendado(nivelId: nivel.id),
                         const SizedBox(height: 6),
-                        Texto(nivel.resumen),
+                        Row(
+                          children: [
+                            for (final m in _muestrasNivel(nivel.id)) ...[
+                              m,
+                              const SizedBox(width: 4),
+                            ],
+                            const SizedBox(width: 6),
+                            Expanded(child: Texto(nivel.resumen)),
+                          ],
+                        ),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 6,
@@ -2227,6 +2236,23 @@ class _DibujoSer extends StatelessWidget {
 }
 
 /// Un ser vivo del claro dibujado suelto (para los cromos provisionales).
+/// Dibujos de la tarjeta de cada nivel: lo que se hace en él.
+List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
+  // Dar a cada ser vivo lo que necesita.
+  'facil' => [
+    dibujoSerClaro('animal:conejo', 38),
+    dibujoSerClaro('lluvia', 38),
+  ],
+  // La red: quién se come a quién y los hongos que descomponen.
+  'medio' => [dibujoSerClaro('animal:zorro', 38), dibujoSerClaro('setas', 38)],
+  // Los sucesos que cambian el equilibrio.
+  'dificil' => [
+    const _IconoSuceso(id: 'sequia', tamano: 38),
+    const _IconoSuceso(id: 'invasora', tamano: 38),
+  ],
+  _ => const [],
+};
+
 Widget dibujoSerClaro(String dibujo, double tamano) =>
     _DibujoSer(dibujo: dibujo, tamano: tamano);
 

@@ -2498,8 +2498,8 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Ordena el ciclo de vida de la rana y de la mariposa y responde una pregunta de cada uno.",
-            "intro": "Ordena cómo cambia cada animal desde que sale del huevo hasta que es adulto.",
+            "resumen": "Empareja cada cría con su adulto, descubre quién cambia de forma al crecer y ordena la metamorfosis de la rana.",
+            "intro": "Une cada cría con el adulto en que se convertirá.",
             "ciclos": [
               {
                 "id": "rana",
@@ -2561,67 +2561,52 @@
                     "tierra": "Al salir del huevo se mueve mucho: nada por la charca con su cola."
                   }
                 }
+              }
+            ],
+            "parejas": [
+              {
+                "id": "renacuajo",
+                "nombre": "Renacuajo",
+                "adulto": {
+                  "id": "rana",
+                  "nombre": "Rana"
+                },
+                "cambia": true,
+                "frase": "¡Sí! El renacuajo se convertirá en rana, aunque al nacer no se le parece nada: no tiene patas y nada con su cola. Cambia de forma al crecer.",
+                "pista": "Esta cría vive en el agua y tiene cola. Busca un adulto que también pase mucho tiempo en la charca."
               },
               {
-                "id": "mariposa",
-                "nombre": "La mariposa",
-                "intro": "Ordena cómo crece la mariposa.",
-                "pista": "Piensa qué come hojas y qué tiene alas: primero come y crece, después vuela.",
-                "curiosidad": "La oruga come tanto que cambia de piel varias veces porque se le queda pequeña.",
-                "pasos": [
-                  {
-                    "id": "huevo-mariposa",
-                    "nombre": "Huevo en una hoja"
-                  },
-                  {
-                    "id": "oruga",
-                    "nombre": "Oruga comilona"
-                  },
-                  {
-                    "id": "crisalida",
-                    "nombre": "Crisálida quieta"
-                  },
-                  {
-                    "id": "mariposa",
-                    "nombre": "Mariposa con alas"
-                  }
-                ],
-                "respuesta": [
-                  "huevo-mariposa",
-                  "oruga",
-                  "crisalida",
-                  "mariposa"
-                ],
-                "frases": {
-                  "incompleto": "Faltan pasos: coloca los cuatro, cada uno una sola vez.",
-                  "mal0": "Todo empieza con un huevo diminuto pegado a una hoja.",
-                  "mal1": "Del huevo sale una oruga que come hojas sin parar.",
-                  "mal2": "Antes de volar, la oruga se encierra en una crisálida y allí cambia por dentro.",
-                  "bien": "¡Genial! Huevo, oruga, crisálida y mariposa: la mariposa también hace metamorfosis."
+                "id": "oruga",
+                "nombre": "Oruga",
+                "adulto": {
+                  "id": "mariposa",
+                  "nombre": "Mariposa"
                 },
-                "pregunta": {
-                  "enunciado": "¿Para qué come tanto la oruga?",
-                  "opciones": [
-                    {
-                      "id": "crecer",
-                      "nombre": "Para crecer y guardar energía para su gran cambio"
-                    },
-                    {
-                      "id": "volar",
-                      "nombre": "Para tener fuerza y escapar de los pájaros"
-                    },
-                    {
-                      "id": "nadar",
-                      "nombre": "Porque de mariposa ya no podrá comer nada"
-                    }
-                  ],
-                  "respuesta": "crecer",
-                  "frases": {
-                    "crecer": "¡Muy bien! La oruga come y crece mucho antes de convertirse en crisálida.",
-                    "volar": "Comer no la hace más rápida: come para crecer y guardar energía para convertirse en mariposa.",
-                    "nadar": "La mariposa sí se alimenta: bebe el néctar de las flores. La oruga come para crecer y prepararse."
-                  }
-                }
+                "cambia": true,
+                "frase": "¡Eso es! La oruga se convertirá en mariposa: primero come hojas, después se encierra en una crisálida y sale con alas. Cambia de forma al crecer.",
+                "pista": "Esta cría come hojas sin parar. Busca un adulto que vaya de flor en flor."
+              },
+              {
+                "id": "pollito",
+                "nombre": "Pollito",
+                "adulto": {
+                  "id": "gallina",
+                  "nombre": "Gallina"
+                },
+                "cambia": false,
+                "frase": "¡Muy bien! El pollito ya se parece a la gallina: tiene pico, plumas y dos patas. Solo tiene que crecer.",
+                "pista": "Esta cría tiene pico y plumas. Busca un adulto que también los tenga."
+              },
+              {
+                "id": "cachorro",
+                "nombre": "Cachorro",
+                "adulto": {
+                  "id": "perro",
+                  "nombre": "Perro"
+                },
+                "cambia": false,
+                "frase": "¡Genial! El cachorro ya se parece al perro: cuatro patas, pelo y orejas. Al crecer solo se hace más grande.",
+                "pista": "Esta cría tiene pelo y cuatro patas. Busca un adulto con pelo."
               }
             ]
           },
@@ -2629,135 +2614,199 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "resumen": "Ordena la metamorfosis de la rana en 5 fases y la de la mariposa con su vocabulario científico, y razona en qué se parecen.",
-            "intro": "Ordena cada metamorfosis con su vocabulario científico y piensa en qué se parecen.",
-            "ciclos": [
+            "resumen": "Compara cómo crecen la mariposa, el saltamontes y la gallina, y separa animales ovíparos, vivíparos y ovovivíparos.",
+            "intro": "Mira las fases de cada animal y piensa cuánto cambia al crecer.",
+            "tipos": [
               {
-                "id": "rana-anfibio",
-                "nombre": "La rana, un anfibio",
-                "intro": "Ordena las cinco fases de la metamorfosis de la rana.",
-                "pista": "Sigue la respiración: primero branquias dentro del agua y al final pulmones y piel fuera de ella.",
-                "curiosidad": "La palabra anfibio significa «doble vida»: de cría vive en el agua y de adulta también en tierra.",
-                "pasos": [
-                  {
-                    "id": "huevos-rana",
-                    "nombre": "Puesta: huevos sin cáscara en el agua"
-                  },
-                  {
-                    "id": "renacuajo",
-                    "nombre": "Renacuajo: respira con branquias"
-                  },
-                  {
-                    "id": "patas",
-                    "nombre": "Aparecen las patas traseras y delanteras"
-                  },
-                  {
-                    "id": "ranita",
-                    "nombre": "Ranita: su cuerpo reabsorbe la cola"
-                  },
-                  {
-                    "id": "rana",
-                    "nombre": "Rana adulta: respira con pulmones y piel"
-                  }
-                ],
-                "respuesta": [
-                  "huevos-rana",
-                  "renacuajo",
-                  "patas",
-                  "ranita",
-                  "rana"
-                ],
-                "frases": {
-                  "incompleto": "Faltan fases: coloca las cinco, cada una una sola vez.",
-                  "mal0": "La metamorfosis empieza con la puesta: huevos protegidos por una gelatina en el agua.",
-                  "mal1": "Al salir del huevo, la larva es un renacuajo acuático que respira con branquias.",
-                  "mal2": "Antes de perder la cola, al renacuajo le crecen primero las patas traseras y luego las delanteras.",
-                  "mal3": "Con las cuatro patas formadas, el cuerpo reabsorbe la cola y aparece la ranita; después llega la adulta.",
-                  "bien": "¡Sobresaliente! Puesta, renacuajo, patas, ranita y adulta: la rana cambia de forma y de manera de respirar."
-                },
-                "pregunta": {
-                  "enunciado": "La rana es un anfibio. ¿Qué nos dice esa palabra?",
-                  "opciones": [
-                    {
-                      "id": "doble",
-                      "nombre": "Que vive dos vidas: de pequeña en el agua y de adulta también en tierra"
-                    },
-                    {
-                      "id": "mamifero",
-                      "nombre": "Que puede vivir en cualquier sitio, en el agua o en el desierto"
-                    },
-                    {
-                      "id": "plumas",
-                      "nombre": "Que es un animal de agua dulce que nunca sale de la charca"
-                    }
-                  ],
-                  "respuesta": "doble",
-                  "frases": {
-                    "doble": "¡Exacto! Anfibio significa «doble vida»: respira con branquias en el agua y, de adulta, con pulmones y piel.",
-                    "mamifero": "Necesita humedad, porque su piel se seca enseguida. «Anfibio» significa «doble vida»: en el agua y en tierra.",
-                    "plumas": "La rana adulta sale de la charca y caza en la orilla. Por eso tiene una doble vida."
-                  }
-                }
+                "id": "completa",
+                "nombre": "Metamorfosis completa"
               },
               {
-                "id": "mariposa-insecto",
-                "nombre": "La mariposa, un insecto",
-                "intro": "Ordena las cuatro fases de la metamorfosis completa de la mariposa.",
-                "pista": "La larva come, la pupa se transforma y el adulto vuela y pone huevos.",
-                "curiosidad": "Dentro de la pupa el cuerpo de la oruga se deshace casi por completo y se vuelve a construir como mariposa.",
-                "pasos": [
+                "id": "incompleta",
+                "nombre": "Metamorfosis incompleta"
+              },
+              {
+                "id": "directo",
+                "nombre": "Desarrollo directo"
+              }
+            ],
+            "desarrollos": [
+              {
+                "id": "mariposa",
+                "nombre": "La mariposa",
+                "etapas": [
                   {
                     "id": "huevo-mariposa",
-                    "nombre": "Huevo puesto en la planta que comerá la larva"
+                    "nombre": "Huevo"
                   },
                   {
                     "id": "oruga",
-                    "nombre": "Larva (oruga): come y cambia de piel"
+                    "nombre": "Larva"
                   },
                   {
                     "id": "crisalida",
-                    "nombre": "Pupa (crisálida): se transforma por dentro"
+                    "nombre": "Pupa"
                   },
                   {
                     "id": "mariposa",
-                    "nombre": "Adulto: alas, antenas y seis patas"
+                    "nombre": "Adulto"
                   }
                 ],
-                "respuesta": [
-                  "huevo-mariposa",
-                  "oruga",
-                  "crisalida",
-                  "mariposa"
-                ],
+                "tipo": "completa",
                 "frases": {
-                  "incompleto": "Faltan fases: coloca las cuatro, cada una una sola vez.",
-                  "mal0": "Empieza con el huevo: la mariposa lo pone justo en la planta que su larva podrá comer.",
-                  "mal1": "Del huevo nace la larva, la oruga, que come y muda de piel varias veces.",
-                  "mal2": "La larva se convierte en pupa antes de ser adulta: dentro de la crisálida su cuerpo se reorganiza.",
-                  "bien": "¡Excelente! Huevo, larva, pupa y adulto: es una metamorfosis completa, como la de las abejas o los escarabajos."
+                  "completa": "¡Exacto! Huevo, larva, pupa y adulto: la larva no se parece al adulto y se transforma por completo dentro de la pupa.",
+                  "incompleta": "En la metamorfosis incompleta no hay pupa y la cría ya se parece un poco al adulto. ¿Se parece la oruga a la mariposa?",
+                  "directo": "En el desarrollo directo la cría ya se parece a sus padres y solo crece. Aquí la oruga se encierra en una pupa y cambia por completo."
                 },
-                "pregunta": {
-                  "enunciado": "¿En qué se parecen la rana y la mariposa?",
-                  "opciones": [
-                    {
-                      "id": "metamorfosis",
-                      "nombre": "Las dos son ovíparas y cambian mucho de forma al crecer: hacen metamorfosis"
-                    },
-                    {
-                      "id": "vertebrados",
-                      "nombre": "Las dos ponen huevos y de cada uno sale ya un adulto pequeñito"
-                    },
-                    {
-                      "id": "leche",
-                      "nombre": "Las dos nacen en el agua y de adultas viven en tierra"
-                    }
-                  ],
-                  "respuesta": "metamorfosis",
-                  "frases": {
-                    "metamorfosis": "¡Muy bien! Nacen de un huevo y sus crías no se parecen a sus padres hasta completar la metamorfosis.",
-                    "vertebrados": "De sus huevos no sale un adulto pequeño: salen un renacuajo y una oruga, que cambian mucho de forma.",
-                    "leche": "Eso vale para la rana, pero la oruga nace en una hoja. Lo que comparten es la metamorfosis."
+                "curiosidad": "Las abejas, las moscas y los escarabajos también pasan por larva y pupa, como la mariposa."
+              },
+              {
+                "id": "saltamontes",
+                "nombre": "El saltamontes",
+                "etapas": [
+                  {
+                    "id": "huevos-saltamontes",
+                    "nombre": "Huevos"
+                  },
+                  {
+                    "id": "ninfa",
+                    "nombre": "Ninfa"
+                  },
+                  {
+                    "id": "saltamontes",
+                    "nombre": "Adulto"
                   }
+                ],
+                "tipo": "incompleta",
+                "frases": {
+                  "incompleta": "¡Muy bien! La ninfa se parece al adulto, pero no tiene alas: le van saliendo cada vez que muda. Como no hay pupa, es una metamorfosis incompleta.",
+                  "completa": "Busca la pupa: ¿hay alguna fase en la que el saltamontes se quede quieto y encerrado? Sin pupa, la metamorfosis no es completa.",
+                  "directo": "Casi, pero la ninfa todavía no tiene alas: le salen poco a poco, muda tras muda. Ese cambio de forma ya es una metamorfosis."
+                },
+                "curiosidad": "Los grillos, las cucarachas y las libélulas crecen igual: de ninfa a adulto, sin pupa."
+              },
+              {
+                "id": "gallina",
+                "nombre": "La gallina",
+                "etapas": [
+                  {
+                    "id": "huevo-gallina",
+                    "nombre": "Huevo"
+                  },
+                  {
+                    "id": "pollito",
+                    "nombre": "Pollito"
+                  },
+                  {
+                    "id": "gallina",
+                    "nombre": "Adulta"
+                  }
+                ],
+                "tipo": "directo",
+                "frases": {
+                  "directo": "¡Exacto! Del huevo sale un pollito que ya tiene pico, plumas y patas: solo crece. Es un desarrollo directo, como el nuestro.",
+                  "completa": "La gallina no pasa por larva ni por pupa: el pollito ya tiene la forma de su madre.",
+                  "incompleta": "El pollito no es una ninfa que cambie al mudar: ya tiene la forma de su madre y solo crece."
+                },
+                "curiosidad": "Los mamíferos, como nosotros, también tenemos desarrollo directo: el bebé ya tiene la forma de una persona."
+              }
+            ],
+            "grupos": [
+              {
+                "id": "huevo",
+                "nombre": "Ovíparo"
+              },
+              {
+                "id": "barriga",
+                "nombre": "Vivíparo"
+              },
+              {
+                "id": "ovoviviparo",
+                "nombre": "Ovovivíparo"
+              }
+            ],
+            "explicaciones": {
+              "huevo": "Pone huevos y la cría sale fuera de la madre",
+              "barriga": "La cría crece dentro de la madre, unida a ella",
+              "ovoviviparo": "El huevo se abre dentro de la madre"
+            },
+            "seres": [
+              {
+                "id": "pinguino",
+                "nombre": "El pingüino",
+                "pregunta": "¿Cómo nace el pingüino?",
+                "respuesta": "huevo",
+                "pista": "Las aves ponen huevos con cáscara y los incuban.",
+                "curiosidad": "El pingüino emperador padre pasa unos dos meses sin comer, con el huevo sobre las patas, hasta que nace el polluelo.",
+                "frases": {
+                  "huevo": "¡Bien! El pingüino es ovíparo: pone un huevo con cáscara dura y lo incuba fuera de su cuerpo, sobre las patas.",
+                  "barriga": "El polluelo no crece unido a su madre: la madre pone un huevo y los padres lo incuban.",
+                  "ovoviviparo": "El huevo no se queda dentro de la madre: lo pone y lo incuban fuera."
+                }
+              },
+              {
+                "id": "pulpo",
+                "nombre": "El pulpo",
+                "pregunta": "¿Cómo nace el pulpo?",
+                "respuesta": "huevo",
+                "pista": "Busca huevos pegados a las rocas de una cueva marina.",
+                "curiosidad": "La madre pulpo deja de comer mientras cuida sus huevos: les echa chorros de agua limpia para que tengan oxígeno.",
+                "frases": {
+                  "huevo": "¡Exacto! La hembra de pulpo pone miles de huevos en una cueva y los cuida hasta que nacen los pulpitos.",
+                  "barriga": "Los pulpitos no crecen dentro de la madre: salen de huevos que ella pega a las rocas.",
+                  "ovoviviparo": "Los huevos no se abren dentro de la madre: los pega en el techo de una cueva y los cuida fuera."
+                }
+              },
+              {
+                "id": "delfin",
+                "nombre": "El delfín",
+                "pregunta": "¿Cómo nace el delfín?",
+                "respuesta": "barriga",
+                "pista": "Es un mamífero: su cría toma leche de su madre.",
+                "curiosidad": "El delfín recién nacido sale de cola, y su madre lo empuja enseguida hacia la superficie para que respire.",
+                "frases": {
+                  "barriga": "¡Muy bien! El delfín es vivíparo: la cría crece dentro de su madre, unida por el cordón umbilical, y nace bajo el agua.",
+                  "huevo": "Vive en el mar como los peces, pero no pone huevos: es un mamífero y su cría crece dentro de la madre.",
+                  "ovoviviparo": "No hay ningún huevo: la cría se alimenta de su madre a través del cordón umbilical."
+                }
+              },
+              {
+                "id": "camello",
+                "nombre": "El camello",
+                "pregunta": "¿Cómo nace el camello?",
+                "respuesta": "barriga",
+                "pista": "Es un mamífero, como nosotros.",
+                "curiosidad": "La cría de camello nace sin joroba: le sale cuando empieza a comer plantas.",
+                "frases": {
+                  "barriga": "¡Así es! El camello es vivíparo: la cría crece más de un año dentro de su madre y nace con pelo.",
+                  "huevo": "Los mamíferos como el camello no ponen huevos: la cría crece dentro de su madre.",
+                  "ovoviviparo": "No hay huevo dentro: la cría se alimenta de su madre por el cordón umbilical."
+                }
+              },
+              {
+                "id": "tiburon",
+                "nombre": "El tiburón blanco",
+                "pregunta": "¿Cómo nace el tiburón blanco?",
+                "respuesta": "ovoviviparo",
+                "pista": "Sus crías salen del huevo sin que la madre lo ponga.",
+                "curiosidad": "Las crías de tiburón blanco nacen midiendo más de un metro y ya saben nadar y cazar solas.",
+                "frases": {
+                  "ovoviviparo": "¡Brillante! El tiburón blanco es ovovivíparo: los huevos se abren dentro de la madre y las crías nacen ya formadas.",
+                  "huevo": "Algunos tiburones ponen huevos, pero este no: los huevos se quedan dentro de la madre hasta que se abren.",
+                  "barriga": "Las crías nacen de su madre, pero antes han crecido dentro de un huevo, no unidas a ella por un cordón."
+                }
+              },
+              {
+                "id": "serpiente",
+                "nombre": "La víbora",
+                "pregunta": "¿Cómo nace la víbora?",
+                "respuesta": "ovoviviparo",
+                "pista": "Guarda los huevos dentro de su cuerpo hasta que se abren.",
+                "curiosidad": "Al guardar los huevos dentro, la víbora los calienta tomando el sol: así puede vivir en sitios fríos de montaña.",
+                "frases": {
+                  "ovoviviparo": "¡Excelente! La víbora es ovovivípara: guarda los huevos dentro de su cuerpo y las crías salen ya vivas.",
+                  "huevo": "Muchas serpientes ponen huevos, pero la víbora no: los guarda dentro de su cuerpo hasta que se abren.",
+                  "barriga": "Las crías no se alimentan de la madre por un cordón: crecen dentro de un huevo, aunque el huevo esté dentro de ella."
                 }
               }
             ]

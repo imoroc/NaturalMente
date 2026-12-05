@@ -299,3 +299,20 @@ Además:
 - **Alimentos por dentro (Medio):** el pimiento cortado de través con sus semillas, la patata con un ojo que brota, la cebolla cortada con sus capas, la alcachofa abierta con el corazón y los pelillos morados, la vaina abierta con los guisantes y el boniato cortado, naranja y sin ojos. Hoy se dibujan con código (`PintorPorDentroHuerto`).
 - **Lo que va a la mesa (los tres niveles):** junto a cada pregunta se ve, en pequeño (100 × 100), el alimento o el producto: zanahoria, lechuga, tomate, brócoli, manojo de espárragos, fresa, pimiento, patata, cebolla, alcachofa, vaina de guisantes, boniato y, en el Difícil, una hogaza de pan, una botella de aceite, un cuenco de azúcar con terrones, una mesa de madera, una camiseta y una taza de infusión. Hoy se dibujan con código (`PintorAlimentoHuerto`); los productos se ven también en el cartel del Difícil.
 - **Cromo `recursos-plantas`:** ahora es «De la planta al producto». Su ilustración (trigo, cebolla, patata y algodón) sigue valiendo a medias; conviene rehacerla con el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.
+
+## 20. ¿Huevo o barriga? (Medio y Difícil)
+
+Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo marco redondeado que los demás pasos; la ilustración va en `assets/ilustraciones/nacimiento/<id>.webp`, cuadrada y sin fondo.
+
+| Id | Qué dibujar |
+| --- | --- |
+| `pollito` | Un pollito amarillo de pie, con el plumón, el pico naranja y las patitas. |
+| `gallina` | Una gallina de perfil, marrón, con la cresta y la barbilla rojas. |
+| `cachorro` | Un cachorro de perro de perfil, con la cabeza grande para su cuerpo y las orejas caídas. |
+| `perro` | El mismo perro ya adulto, de perfil, con el mismo pelo que el cachorro para que se vea que es el mismo animal. |
+| `huevo-gallina` | Un huevo de gallina entero sobre un poco de paja. |
+| `huevos-saltamontes` | La tierra cortada con la puesta del saltamontes enterrada: una cápsula con los huevos alargados dentro. |
+| `ninfa` | Un saltamontes joven, pequeño y sin alas (solo unos muñones), con las patas traseras grandes. |
+| `saltamontes` | El saltamontes adulto, con las alas largas plegadas sobre el cuerpo. |
+| `tiburon` | Un tiburón blanco de perfil, gris por arriba y blanco por abajo, con la aleta dorsal. |
+| `ovoviviparo` | El icono del grupo: el vientre de la madre visto por dentro con un huevo que se está abriendo y la cría dentro, sin cordón. |

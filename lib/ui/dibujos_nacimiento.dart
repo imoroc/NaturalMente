@@ -26,6 +26,16 @@ class DibujoNacimiento extends StatelessWidget {
     'oruga',
     'crisalida',
     'mariposa',
+    'huevo-gallina',
+    'pollito',
+    'gallina',
+    'cachorro',
+    'perro',
+    'huevos-saltamontes',
+    'ninfa',
+    'saltamontes',
+    'tiburon',
+    'ovoviviparo',
   };
 
   @override
@@ -66,6 +76,15 @@ class DibujoNacimiento extends StatelessWidget {
   'oruga' => (const Color(0xFFECFCCB), const Color(0xFF65A30D)),
   'crisalida' => (const Color(0xFFF5F5F4), const Color(0xFFA8A29E)),
   'mariposa' => (const Color(0xFFFFEDD5), const Color(0xFFF97316)),
+  'huevo-gallina' ||
+  'pollito' ||
+  'gallina' => (const Color(0xFFFEF9C3), const Color(0xFFEAB308)),
+  'cachorro' || 'perro' => (const Color(0xFFFFEDD5), const Color(0xFFD97706)),
+  'huevos-saltamontes' ||
+  'ninfa' ||
+  'saltamontes' => (const Color(0xFFECFCCB), const Color(0xFF65A30D)),
+  'tiburon' => (const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
+  'ovoviviparo' => (const Color(0xFFF3E8FF), const Color(0xFFA855F7)),
   _ => (const Color(0xFFF1F5F9), const Color(0xFF94A3B8)),
 };
 
@@ -103,6 +122,26 @@ class _PintorNacimiento extends CustomPainter {
         _crisalida(canvas);
       case 'mariposa':
         _mariposa(canvas);
+      case 'huevo-gallina':
+        _huevoGallina(canvas);
+      case 'pollito':
+        _pollito(canvas);
+      case 'gallina':
+        _gallina(canvas);
+      case 'cachorro':
+        _perro(canvas, cachorro: true);
+      case 'perro':
+        _perro(canvas, cachorro: false);
+      case 'huevos-saltamontes':
+        _huevosSaltamontes(canvas);
+      case 'ninfa':
+        _saltamontes(canvas, alas: false);
+      case 'saltamontes':
+        _saltamontes(canvas, alas: true);
+      case 'tiburon':
+        _tiburon(canvas);
+      case 'ovoviviparo':
+        _ovoviviparo(canvas);
     }
     canvas.restore();
   }
@@ -653,4 +692,298 @@ void _mariposa(Canvas canvas) {
     canvas.drawPath(antena, _trazo(negro, 1.8));
     canvas.drawCircle(Offset(50 + lado * 14, 8), 2.6, _relleno(negro));
   }
+}
+
+// ----- Medio y Difícil: crías, adultos y fases nuevas -----
+
+void _huevoGallina(Canvas canvas) {
+  // Un huevo entero sobre un poco de paja.
+  _ovalo(canvas, const Offset(50, 80), 70, 16, _relleno(const Color(0xFFD6A65A)));
+  for (var i = 0; i < 6; i++) {
+    final x = 22.0 + i * 11;
+    canvas.drawLine(Offset(x, 76), Offset(x + 9, 86), _trazo(const Color(0xFFB45309), 1.6));
+  }
+  _ovalo(canvas, const Offset(50, 52), 44, 56, _relleno(const Color(0xFFFFF7ED)));
+  _ovalo(canvas, const Offset(50, 52), 44, 56, _trazo(const Color(0xFFD6A65A), 2.4));
+  _ovalo(canvas, const Offset(42, 40), 9, 14, _relleno(const Color(0x88FFFFFF)));
+}
+
+void _pollito(Canvas canvas) {
+  const amarillo = Color(0xFFFDE047);
+  const borde = Color(0xFFCA8A04);
+  // Patas.
+  for (final x in const [42.0, 56.0]) {
+    canvas.drawLine(Offset(x, 72), Offset(x, 84), _trazo(const Color(0xFFF97316), 3));
+    canvas.drawLine(Offset(x, 84), Offset(x - 5, 88), _trazo(const Color(0xFFF97316), 2.4));
+    canvas.drawLine(Offset(x, 84), Offset(x + 5, 88), _trazo(const Color(0xFFF97316), 2.4));
+  }
+  // Cuerpo y cabeza redondos.
+  _ovalo(canvas, const Offset(48, 60), 44, 34, _relleno(amarillo));
+  _ovalo(canvas, const Offset(48, 60), 44, 34, _trazo(borde, 2));
+  canvas.drawCircle(const Offset(60, 38), 15, _relleno(amarillo));
+  canvas.drawCircle(const Offset(60, 38), 15, _trazo(borde, 2));
+  // Ala y plumón.
+  _ovalo(canvas, const Offset(42, 60), 20, 13, _relleno(const Color(0xFFFACC15)), giro: -.4);
+  canvas.drawLine(const Offset(58, 24), const Offset(56, 18), _trazo(borde, 1.8));
+  canvas.drawLine(const Offset(61, 23), const Offset(62, 17), _trazo(borde, 1.8));
+  _ojo(canvas, const Offset(63, 35), 3.4);
+  final pico = Path()
+    ..moveTo(73, 37)
+    ..lineTo(82, 40)
+    ..lineTo(73, 43)
+    ..close();
+  canvas.drawPath(pico, _relleno(const Color(0xFFF97316)));
+}
+
+void _gallina(Canvas canvas) {
+  const pluma = Color(0xFFB45309);
+  const borde = Color(0xFF78350F);
+  for (final x in const [42.0, 56.0]) {
+    canvas.drawLine(Offset(x, 74), Offset(x, 88), _trazo(const Color(0xFFF59E0B), 3));
+    canvas.drawLine(Offset(x, 88), Offset(x - 6, 92), _trazo(const Color(0xFFF59E0B), 2.4));
+    canvas.drawLine(Offset(x, 88), Offset(x + 6, 92), _trazo(const Color(0xFFF59E0B), 2.4));
+  }
+  // Cola levantada.
+  final cola = Path()
+    ..moveTo(26, 56)
+    ..quadraticBezierTo(8, 30, 20, 22)
+    ..quadraticBezierTo(30, 36, 34, 50)
+    ..close();
+  canvas.drawPath(cola, _relleno(const Color(0xFF92400E)));
+  canvas.drawPath(cola, _trazo(borde, 1.8));
+  // Cuerpo.
+  _ovalo(canvas, const Offset(48, 60), 52, 38, _relleno(pluma));
+  _ovalo(canvas, const Offset(48, 60), 52, 38, _trazo(borde, 2));
+  _ovalo(canvas, const Offset(44, 60), 26, 16, _relleno(const Color(0xFFD97706)), giro: -.3);
+  // Cuello y cabeza.
+  canvas.drawCircle(const Offset(68, 36), 12, _relleno(pluma));
+  canvas.drawCircle(const Offset(68, 36), 12, _trazo(borde, 2));
+  // Cresta y barbilla rojas.
+  for (final x in const [62.0, 68.0, 74.0]) {
+    canvas.drawCircle(Offset(x, 23), 4.2, _relleno(const Color(0xFFDC2626)));
+  }
+  _ovalo(canvas, const Offset(76, 46), 6, 9, _relleno(const Color(0xFFDC2626)));
+  _ojo(canvas, const Offset(70, 34), 3);
+  final pico = Path()
+    ..moveTo(79, 34)
+    ..lineTo(88, 38)
+    ..lineTo(79, 41)
+    ..close();
+  canvas.drawPath(pico, _relleno(const Color(0xFFF59E0B)));
+}
+
+void _perro(Canvas canvas, {required bool cachorro}) {
+  const pelo = Color(0xFFD6A35C);
+  const borde = Color(0xFF7C4A1E);
+  final s = cachorro ? .78 : 1.0;
+  canvas.save();
+  canvas.translate(50, 92);
+  canvas.scale(s);
+  canvas.translate(-50, -92);
+  // Cola.
+  canvas.drawPath(
+    Path()
+      ..moveTo(22, 54)
+      ..quadraticBezierTo(10, 40, 16, 30),
+    _trazo(borde, 6),
+  );
+  canvas.drawPath(
+    Path()
+      ..moveTo(22, 54)
+      ..quadraticBezierTo(10, 40, 16, 30),
+    _trazo(pelo, 3.6),
+  );
+  // Patas.
+  for (final x in const [26.0, 36.0, 58.0, 68.0]) {
+    final pata = RRect.fromRectAndRadius(
+      Rect.fromLTWH(x, cachorro ? 62 : 64, 8, cachorro ? 22 : 26),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(pata, _relleno(pelo));
+    canvas.drawRRect(pata, _trazo(borde, 1.6));
+  }
+  // Cuerpo.
+  _ovalo(canvas, const Offset(48, 58), cachorro ? 48 : 58, 26, _relleno(pelo));
+  _ovalo(canvas, const Offset(48, 58), cachorro ? 48 : 58, 26, _trazo(borde, 2));
+  // Cabeza: el cachorro, más grande para su cuerpo.
+  final cabeza = Offset(cachorro ? 72 : 78, cachorro ? 40 : 38);
+  final r = cachorro ? 15.0 : 13.0;
+  canvas.drawCircle(cabeza, r, _relleno(pelo));
+  canvas.drawCircle(cabeza, r, _trazo(borde, 2));
+  // Hocico.
+  _ovalo(canvas, cabeza + Offset(r * .8, r * .35), r * .9, r * .7, _relleno(const Color(0xFFF5DEB3)));
+  canvas.drawCircle(cabeza + Offset(r * 1.2, r * .2), r * .2, _relleno(const Color(0xFF1E293B)));
+  // Oreja caída.
+  _ovalo(canvas, cabeza + Offset(-r * .55, -r * .1), r * .55, r * 1.1, _relleno(const Color(0xFF8B5A2B)), giro: .35);
+  _ojo(canvas, cabeza + Offset(r * .25, -r * .25), r * .22);
+  canvas.restore();
+}
+
+void _huevosSaltamontes(Canvas canvas) {
+  // Tierra cortada con una vaina de huevos enterrada.
+  canvas.drawRect(const Rect.fromLTWH(6, 40, 88, 52), _relleno(const Color(0xFFA16207)));
+  canvas.drawLine(const Offset(6, 40), const Offset(94, 40), _trazo(const Color(0xFF65A30D), 4));
+  for (final (x, y) in const [(18.0, 60.0), (80.0, 74.0), (30.0, 84.0)]) {
+    canvas.drawCircle(Offset(x, y), 2.4, _relleno(const Color(0xFF78350F)));
+  }
+  _ovalo(canvas, const Offset(52, 66), 44, 26, _relleno(const Color(0xFF92400E)), giro: -.25);
+  for (var i = 0; i < 5; i++) {
+    _ovalo(
+      canvas,
+      Offset(38 + i * 7.0, 70 - i * 2.0),
+      5,
+      12,
+      _relleno(const Color(0xFFFDE68A)),
+      giro: -.25,
+    );
+  }
+}
+
+void _saltamontes(Canvas canvas, {required bool alas}) {
+  const verde = Color(0xFF65A30D);
+  const borde = Color(0xFF365314);
+  final s = alas ? 1.0 : .78;
+  canvas.save();
+  canvas.translate(50, 70);
+  canvas.scale(s);
+  canvas.translate(-50, -70);
+  // Patas traseras grandes, para saltar.
+  canvas.drawPath(
+    Path()
+      ..moveTo(40, 62)
+      ..lineTo(26, 40)
+      ..lineTo(18, 76),
+    _trazo(borde, 4.4),
+  );
+  canvas.drawPath(
+    Path()
+      ..moveTo(40, 62)
+      ..lineTo(26, 40)
+      ..lineTo(18, 76),
+    _trazo(verde, 2.6),
+  );
+  for (final x in const [56.0, 66.0]) {
+    canvas.drawLine(Offset(x, 66), Offset(x - 2, 78), _trazo(borde, 2.2));
+  }
+  // Abdomen y tórax.
+  _ovalo(canvas, const Offset(44, 62), 46, 16, _relleno(verde));
+  _ovalo(canvas, const Offset(44, 62), 46, 16, _trazo(borde, 2));
+  for (final x in const [30.0, 36.0, 42.0]) {
+    canvas.drawLine(Offset(x, 56), Offset(x, 68), _trazo(borde, 1));
+  }
+  if (alas) {
+    // Alas largas y plegadas sobre el cuerpo.
+    final ala = Path()
+      ..moveTo(62, 56)
+      ..quadraticBezierTo(40, 46, 16, 56)
+      ..quadraticBezierTo(40, 60, 62, 60)
+      ..close();
+    canvas.drawPath(ala, _relleno(const Color(0xFFA3E635)));
+    canvas.drawPath(ala, _trazo(borde, 1.6));
+  } else {
+    // Solo unos muñones donde saldrán las alas.
+    _ovalo(canvas, const Offset(58, 54), 10, 5, _relleno(const Color(0xFFA3E635)), giro: -.2);
+  }
+  // Cabeza y antenas.
+  canvas.drawCircle(const Offset(70, 58), 9, _relleno(verde));
+  canvas.drawCircle(const Offset(70, 58), 9, _trazo(borde, 2));
+  canvas.drawPath(
+    Path()
+      ..moveTo(72, 50)
+      ..quadraticBezierTo(80, 30, 92, 26),
+    _trazo(borde, 1.6),
+  );
+  canvas.drawPath(
+    Path()
+      ..moveTo(68, 50)
+      ..quadraticBezierTo(70, 32, 80, 22),
+    _trazo(borde, 1.6),
+  );
+  _ojo(canvas, const Offset(73, 56), 2.8);
+  canvas.restore();
+}
+
+void _tiburon(Canvas canvas) {
+  const gris = Color(0xFF64748B);
+  const borde = Color(0xFF1E293B);
+  final cuerpo = Path()
+    ..moveTo(8, 52)
+    ..quadraticBezierTo(40, 30, 88, 50)
+    ..quadraticBezierTo(60, 66, 8, 52)
+    ..close();
+  // Aleta de la cola.
+  final cola = Path()
+    ..moveTo(14, 52)
+    ..lineTo(2, 34)
+    ..lineTo(6, 52)
+    ..lineTo(2, 66)
+    ..close();
+  canvas.drawPath(cola, _relleno(gris));
+  canvas.drawPath(cola, _trazo(borde, 1.8));
+  // Aleta dorsal.
+  final dorsal = Path()
+    ..moveTo(42, 38)
+    ..lineTo(50, 20)
+    ..lineTo(58, 40)
+    ..close();
+  canvas.drawPath(dorsal, _relleno(gris));
+  canvas.drawPath(dorsal, _trazo(borde, 1.8));
+  canvas.drawPath(cuerpo, _relleno(gris));
+  // Vientre blanco.
+  canvas.drawPath(
+    Path()
+      ..moveTo(22, 54)
+      ..quadraticBezierTo(56, 62, 86, 51)
+      ..quadraticBezierTo(60, 64, 22, 54)
+      ..close(),
+    _relleno(const Color(0xFFF1F5F9)),
+  );
+  canvas.drawPath(cuerpo, _trazo(borde, 2));
+  // Aleta pectoral, branquias y ojo.
+  canvas.drawPath(
+    Path()
+      ..moveTo(56, 56)
+      ..lineTo(48, 70)
+      ..lineTo(64, 58)
+      ..close(),
+    _relleno(const Color(0xFF475569)),
+  );
+  for (final x in const [66.0, 70.0, 74.0]) {
+    canvas.drawLine(Offset(x, 46), Offset(x - 1, 54), _trazo(borde, 1.2));
+  }
+  canvas.drawCircle(const Offset(80, 46), 2, _relleno(borde));
+  canvas.drawPath(
+    Path()
+      ..moveTo(78, 54)
+      ..quadraticBezierTo(83, 55, 86, 52),
+    _trazo(borde, 1.4),
+  );
+}
+
+void _ovoviviparo(Canvas canvas) {
+  const rosa = Color(0xFFDB2777);
+  // La madre por dentro, con un huevo que se está abriendo.
+  canvas.drawCircle(const Offset(50, 54), 38, _relleno(const Color(0xFFFBCFE8)));
+  canvas.drawCircle(const Offset(50, 54), 38, _trazo(rosa, 3));
+  _ovalo(canvas, const Offset(50, 58), 44, 50, _relleno(const Color(0xFFFFFBEB)));
+  _ovalo(canvas, const Offset(50, 58), 44, 50, _trazo(const Color(0xFFD6A65A), 2));
+  // La cría enroscada dentro del huevo, sin cordón.
+  canvas.drawPath(
+    Path()
+      ..moveTo(36, 62)
+      ..quadraticBezierTo(40, 44, 54, 48)
+      ..quadraticBezierTo(66, 54, 58, 66)
+      ..quadraticBezierTo(48, 72, 42, 64),
+    _trazo(const Color(0xFF84CC16), 7),
+  );
+  _ojo(canvas, const Offset(56, 50), 2.4);
+  // Grietas: el huevo se abre dentro de la madre.
+  canvas.drawPath(
+    Path()
+      ..moveTo(32, 46)
+      ..lineTo(38, 42)
+      ..lineTo(42, 47)
+      ..lineTo(47, 40),
+    _trazo(const Color(0xFFB45309), 1.8),
+  );
 }

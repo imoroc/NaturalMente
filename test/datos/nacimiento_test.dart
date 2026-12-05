@@ -34,8 +34,29 @@ void main() {
       facil.animales.map((id) => nacimiento.animal(id).respuesta).toSet(),
       {'huevo', 'barriga'},
     );
-    expect(nacimiento.niveles[1].ciclos.map((c) => c.pasos.length), [4, 4]);
-    expect(nacimiento.niveles[2].ciclos.map((c) => c.pasos.length), [5, 4]);
+    final medio = nacimiento.niveles[1];
+    expect(medio.parejas.length, 4);
+    expect(medio.parejas.where((p) => p.cambia).map((p) => p.id), [
+      'renacuajo',
+      'oruga',
+    ]);
+    expect(medio.ciclos.map((c) => c.id), ['rana']);
+    final dificil = nacimiento.niveles[2];
+    expect(dificil.ciclos, isEmpty);
+    expect(dificil.desarrollos.map((d) => d.tipo), [
+      'completa',
+      'incompleta',
+      'directo',
+    ]);
+    expect(dificil.grupos.map((g) => g.id), [
+      'huevo',
+      'barriga',
+      'ovoviviparo',
+    ]);
+    expect(
+      dificil.seres.where((s) => s.respuesta == 'ovoviviparo').map((s) => s.id),
+      ['tiburon', 'serpiente'],
+    );
   });
 
   test('rechaza nidos, animales, niveles y ciclos mal formados', () {
@@ -48,6 +69,10 @@ void main() {
       'pasos',
       'fraseCiclo',
       'pregunta',
+      'pareja',
+      'tipo',
+      'grupo',
+      'explicacion',
     ]) {
       final mapa = contenido();
       final datos = (mapa['actividades'] as List).firstWhere(
@@ -67,9 +92,17 @@ void main() {
         case 'pasos':
           datos['niveles'][1]['ciclos'][0]['respuesta'].removeLast();
         case 'fraseCiclo':
-          datos['niveles'][2]['ciclos'][0]['frases'].remove('mal3');
+          datos['niveles'][1]['ciclos'][0]['frases'].remove('mal2');
         case 'pregunta':
-          datos['niveles'][1]['ciclos'][1]['pregunta']['respuesta'] = 'otra';
+          datos['niveles'][1]['ciclos'][0]['pregunta']['respuesta'] = 'otra';
+        case 'pareja':
+          datos['niveles'][1]['parejas'][1]['adulto']['id'] = 'rana';
+        case 'tipo':
+          datos['niveles'][2]['desarrollos'][0]['tipo'] = 'magia';
+        case 'grupo':
+          datos['niveles'][2]['seres'][0]['frases'].remove('ovoviviparo');
+        case 'explicacion':
+          datos['niveles'][2]['explicaciones'].remove('barriga');
       }
       expect(
         () => Catalogo.desdeTexto(jsonEncode(mapa)),
@@ -142,44 +175,98 @@ void main() {
     partida.quitar(0);
     expect(partida.orden.first, 'huevos-rana');
     expect(partida.cicloTerminado, isFalse);
-    expect(partida.progreso, .25);
+    expect(partida.progreso, .5);
 
     partida.responder('arbol');
     expect(partida.preguntaAcertada, isFalse);
     expect(partida.resultado!.gesto, 'pista');
     partida.responder('agua');
     expect(partida.cicloTerminado, isTrue);
-    expect(partida.hayOtroCiclo, isTrue);
-    expect(partida.completa, isFalse);
-
-    partida.siguiente();
-    expect(partida.ciclo.id, 'mariposa');
-    expect(partida.colocados, 0);
-    expect(partida.resultado, isNull);
-    for (final paso in partida.ciclo.respuesta) {
-      partida.anadir(paso);
-    }
-    partida.comprobar();
-    partida.responder(partida.ciclo.pregunta.respuesta);
+    expect(partida.hayOtroCiclo, isFalse);
     expect(partida.completa, isTrue);
     expect(partida.progreso, 1);
   });
 
-  test('Difícil ordena cinco fases de la rana con frases propias', () {
-    final ciclo = actividad.nacimiento!.niveles[2].ciclos.first;
-    final partida = PartidaCiclos(nivel: actividad.nacimiento!.niveles[2]);
-    for (final paso in [
-      'huevos-rana',
-      'renacuajo',
-      'patas',
-      'rana',
-      'ranita',
-    ]) {
-      partida.anadir(paso);
+  test('Medio: cada cría con su adulto, sin repetir ni cambiar de pareja', () {
+    final partida = PartidaParejas(nivel: actividad.nacimiento!.niveles[1]);
+    partida.seleccionar('pollito');
+    partida.emparejar('pollito', 'perro');
+    expect(partida.resultado!.acierto, isFalse);
+    expect(partida.resultado!.frase, contains('pico y plumas'));
+    expect(partida.adultoFallido, 'perro');
+    expect(partida.seleccionada, 'pollito');
+
+    partida.emparejar('pollito', 'gallina');
+    expect(partida.resultado!.acierto, isTrue);
+    expect(partida.resultado!.estado, 'se-parece');
+    expect(partida.seleccionada, isNull);
+    expect(partida.adultoLibre('gallina'), isFalse);
+    // Una pareja hecha no se deshace ni se reutiliza el adulto.
+    partida.emparejar('pollito', 'perro');
+    expect(partida.emparejadas, {'pollito': 'gallina'});
+    partida.emparejar('cachorro', 'gallina');
+    expect(partida.emparejadas.containsKey('cachorro'), isFalse);
+
+    partida.emparejar('renacuajo', 'rana');
+    expect(partida.resultado!.estado, 'cambia');
+    partida.emparejar('oruga', 'mariposa');
+    partida.emparejar('cachorro', 'perro');
+    expect(partida.completa, isTrue);
+    expect(partida.progreso, 1);
+  });
+
+  test('Difícil: el tipo de desarrollo se explica y se pasa al siguiente', () {
+    final nivel = actividad.nacimiento!.niveles[2];
+    final partida = PartidaDesarrollos(nivel: nivel);
+    expect(partida.actual.id, 'mariposa');
+    partida.elegir('incompleta');
+    expect(partida.acertado, isFalse);
+    expect(partida.resultado!.frase, contains('pupa'));
+    expect(partida.resultado!.gesto, 'pensando');
+    partida.elegir('directo');
+    expect(partida.resultado!.gesto, 'pista');
+    expect(partida.fallidos, {'incompleta', 'directo'});
+    // Sin acertar no se pasa al siguiente.
+    partida.siguiente();
+    expect(partida.actual.id, 'mariposa');
+    partida.elegir('completa');
+    expect(partida.acertado, isTrue);
+    partida.siguiente();
+    expect(partida.actual.id, 'saltamontes');
+    expect(partida.fallidos, isEmpty);
+    expect(partida.resultado, isNull);
+    partida.elegir('incompleta');
+    partida.siguiente();
+    partida.elegir('directo');
+    expect(partida.completa, isTrue);
+    expect(partida.progreso, 1);
+  });
+
+  test('Difícil separa en tres grupos con las frases de cada uno', () {
+    final nacimiento = actividad.nacimiento!;
+    final partida = PartidaClasificar(
+      nacimiento: nacimiento,
+      nivel: nacimiento.niveles[2],
+    );
+    expect(partida.nidos.map((n) => n.id), [
+      'huevo',
+      'barriga',
+      'ovoviviparo',
+    ]);
+    partida.seleccionar('tiburon');
+    partida.colocar('tiburon', 'barriga');
+    expect(partida.resultado!.acierto, isFalse);
+    expect(partida.resultado!.frase, contains('dentro de un huevo'));
+    partida.colocar('tiburon', 'ovoviviparo');
+    expect(partida.resultado!.acierto, isTrue);
+    // Los animales de Fácil no entran en esta partida.
+    partida.colocar('oso', 'barriga');
+    expect(partida.colocados.containsKey('oso'), isFalse);
+    for (final id in partida.ids) {
+      partida.colocar(id, partida.animal(id).respuesta);
     }
-    partida.comprobar();
-    expect(partida.primerFallo, 3);
-    expect(partida.resultado!.frase, ciclo.frases['mal3']);
+    expect(partida.completa, isTrue);
+    expect(partida.enNido('ovoviviparo'), ['tiburon', 'serpiente']);
   });
 
   test('ningún texto del juego usa palabras prohibidas', () {

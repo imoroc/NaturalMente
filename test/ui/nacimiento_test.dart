@@ -83,13 +83,22 @@ void main() {
     await tocar(tester, 'comprobar-ciclo');
   }
 
-  Future<void> resolverCiclos(WidgetTester tester, String nivelId) async {
-    final nivel = actividad.nacimiento!.niveles.firstWhere(
-      (n) => n.id == nivelId,
-    );
-    for (final ciclo in nivel.ciclos) {
-      await ordenarCiclo(tester, ciclo.respuesta);
-      await tocar(tester, 'respuesta-${ciclo.id}-${ciclo.pregunta.respuesta}');
+  Future<void> emparejar(WidgetTester tester) async {
+    final nivel = actividad.nacimiento!.niveles[1];
+    for (final pareja in nivel.parejas) {
+      await tocar(tester, 'cria-${pareja.id}');
+      await tocar(tester, 'adulto-${pareja.adulto.id}');
+    }
+  }
+
+  Future<void> resolverDificil(WidgetTester tester) async {
+    final nivel = actividad.nacimiento!.niveles[2];
+    for (final d in nivel.desarrollos) {
+      await tocar(tester, 'tipo-${d.id}-${d.tipo}');
+    }
+    for (final ser in nivel.seres) {
+      await tocar(tester, 'animal-${ser.id}');
+      await tocar(tester, 'nido-${ser.respuesta}');
     }
   }
 
@@ -181,51 +190,75 @@ void main() {
     expect(find.byKey(const Key('colocado-pinguino')), findsOneWidget);
   });
 
-  testWidgets('Medio: ordena, recibe pistas, responde y pasa de ciclo', (
+  testWidgets('Medio: empareja crías, descubre quién cambia y ordena el ciclo', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-medio');
-    expect(find.text('Ciclo 1 de 2: La rana'), findsOneWidget);
+    expect(find.text('Parejas: 0 de 4'), findsOneWidget);
 
+    // Tocar un adulto sin cría elegida solo avisa.
+    await tocar(tester, 'adulto-gallina');
+    expect(find.text('Elige primero una cría.'), findsOneWidget);
+
+    await tocar(tester, 'cria-pollito');
+    await tocar(tester, 'adulto-perro');
+    expect(find.textContaining('pico y plumas'), findsOneWidget);
+    expect(find.text('Parejas: 0 de 4'), findsOneWidget);
+    await tocar(tester, 'adulto-gallina');
+    expect(find.text('Parejas: 1 de 4'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('columna-se-parece')),
+        matching: find.byKey(const Key('pareja-pollito')),
+      ),
+      findsOneWidget,
+    );
+
+    // También se puede arrastrar la cría hasta su adulto.
+    await tester.ensureVisible(find.byKey(const Key('cria-renacuajo')));
+    await tester.pumpAndSettle();
+    final gesto = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('cria-renacuajo'))),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesto.moveTo(tester.getCenter(find.byKey(const Key('adulto-rana'))));
+    await tester.pump();
+    await gesto.up();
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('columna-cambia')),
+        matching: find.byKey(const Key('pareja-renacuajo')),
+      ),
+      findsOneWidget,
+    );
+
+    await tocar(tester, 'cria-oruga');
+    await tocar(tester, 'adulto-mariposa');
+    await tocar(tester, 'cria-cachorro');
+    await tocar(tester, 'adulto-perro');
+    await seguirExplorando(tester);
+
+    // Después, el ciclo de la rana.
+    expect(find.text('Ciclo 1 de 1: La rana'), findsOneWidget);
     await tocar(tester, 'comprobar-ciclo');
     expect(find.textContaining('Faltan pasos'), findsOneWidget);
-
     await ordenarCiclo(tester, ['renacuajo', 'huevos-rana', 'ranita', 'rana']);
     expect(find.textContaining('muchos huevos blanditos'), findsOneWidget);
-    await tocar(tester, 'comprobar-ciclo');
-    expect(find.textContaining('Fíjate en la cola'), findsOneWidget);
-
-    // Devolver los dos primeros pasos y colocarlos bien.
     await tocar(tester, 'hueco-0');
     await tocar(tester, 'hueco-1');
     expect(find.text('Pasos colocados: 2 de 4'), findsOneWidget);
     await tocar(tester, 'paso-huevos-rana');
     await tocar(tester, 'paso-renacuajo');
     await tocar(tester, 'comprobar-ciclo');
-    expect(find.textContaining('metamorfosis'), findsWidgets);
     expect(find.byKey(const Key('pregunta-rana')), findsOneWidget);
-    expect(find.byKey(const Key('siguiente-ciclo')), findsNothing);
-
     await tocar(tester, 'respuesta-rana-arbol');
     expect(find.textContaining('Aún no tiene patas'), findsOneWidget);
-    await tocar(tester, 'curiosidad-ciclo');
-    expect(find.textContaining('branquias'), findsWidgets);
-    await tocar(tester, 'cerrar-curiosidad');
-
-    await tocar(tester, 'respuesta-rana-agua');
-    expect(find.byKey(const Key('siguiente-ciclo')), findsNothing);
-    expect(find.text('Ciclo 2 de 2: La mariposa'), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'medio'), isFalse);
-    await ordenarCiclo(tester, [
-      'huevo-mariposa',
-      'oruga',
-      'crisalida',
-      'mariposa',
-    ]);
-    await tocar(tester, 'respuesta-mariposa-crecer');
+    await tocar(tester, 'respuesta-rana-agua');
     await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'medio'), isTrue);
@@ -233,15 +266,41 @@ void main() {
     expect(progreso.fichaDesbloqueada('mariposa'), isFalse);
   });
 
-  testWidgets('Difícil completa las dos metamorfosis y da el último cromo', (
+  testWidgets('Difícil: tipos de desarrollo, tres grupos y el último cromo', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-dificil');
-    expect(find.text('Pasos colocados: 0 de 5'), findsOneWidget);
-    await resolverCiclos(tester, 'dificil');
+    expect(find.text('Animal 1 de 3: La mariposa'), findsOneWidget);
+    expect(find.byKey(const Key('etapas-mariposa')), findsOneWidget);
+    expect(find.text('Pupa'), findsOneWidget);
+
+    await tocar(tester, 'tipo-mariposa-directo');
+    expect(find.textContaining('cambia por completo'), findsOneWidget);
+    await tocar(tester, 'tipo-mariposa-completa');
+    await seguirExplorando(tester);
+    expect(find.text('Animal 2 de 3: El saltamontes'), findsOneWidget);
+    // La mariposa queda a la vista para compararla, con su curiosidad.
+    await tocar(tester, 'comparado-mariposa');
+    expect(find.textContaining('escarabajos'), findsWidgets);
+    await tocar(tester, 'cerrar-curiosidad');
+    expect(find.text('Ninfa'), findsOneWidget);
+    await tocar(tester, 'tipo-saltamontes-incompleta');
+    await tocar(tester, 'tipo-gallina-directo');
+
+    expect(find.text('¿Cómo nace cada animal?'), findsOneWidget);
+    await tocar(tester, 'animal-serpiente');
+    await tocar(tester, 'nido-huevo');
+    expect(find.textContaining('Muchas serpientes ponen huevos'), findsOneWidget);
+    await tocar(tester, 'nido-ovoviviparo');
+    expect(find.text('Animales colocados: 1 de 6'), findsOneWidget);
+    for (final ser in actividad.nacimiento!.niveles[2].seres) {
+      if (ser.id == 'serpiente') continue;
+      await tocar(tester, 'animal-${ser.id}');
+      await tocar(tester, 'nido-${ser.respuesta}');
+    }
     await omitirSobreSiAparece(tester);
     expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('mariposa'), isTrue);
@@ -265,8 +324,13 @@ void main() {
     expect(find.text('Animals placed: 1 of 6'), findsOneWidget);
     await tocar(tester, 'nacimiento-cambiar-nivel');
     await tocar(tester, 'nivel-medio');
-    expect(find.text('Cycle 1 of 2: The frog'), findsOneWidget);
-    expect(find.text('Tadpole with a tail'), findsOneWidget);
+    expect(find.text('What will each baby animal become?'), findsOneWidget);
+    expect(find.text('Pairs: 0 of 4'), findsOneWidget);
+    expect(find.text('Chick'), findsOneWidget);
+    await tocar(tester, 'nacimiento-cambiar-nivel');
+    await tocar(tester, 'nivel-dificil');
+    expect(find.text('Animal 1 of 3: The butterfly'), findsOneWidget);
+    expect(find.text('Complete metamorphosis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -291,18 +355,15 @@ void main() {
       expect(tester.takeException(), isNull);
       await tocar(tester, 'cerrar-curiosidad');
       await tocar(tester, 'nacimiento-cambiar-nivel');
-      await tocar(tester, 'nivel-dificil');
-      await ordenarCiclo(tester, [
-        'renacuajo',
-        'huevos-rana',
-        'patas',
-        'ranita',
-        'rana',
-      ]);
+      await tocar(tester, 'nivel-medio');
+      await tocar(tester, 'cria-oruga');
+      await tocar(tester, 'adulto-gallina');
+      expect(tester.takeException(), isNull);
+      await emparejar(tester);
       expect(tester.takeException(), isNull);
       await tocar(tester, 'nacimiento-cambiar-nivel');
       await tocar(tester, 'nivel-dificil');
-      await resolverCiclos(tester, 'dificil');
+      await resolverDificil(tester);
       await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -153,18 +153,32 @@ Future<void> jugarNivel(
             'nido-${nacimiento.animal(animal).respuesta}',
           );
         }
-      } else {
-        for (final ciclo in nivel.ciclos) {
-          for (final paso in ciclo.respuesta) {
-            await tocarClave(tester, 'paso-$paso');
-          }
-          await tocarClave(tester, 'comprobar-ciclo');
-          expect(find.byType(FinJuego), findsNothing);
-          await tocarClave(
-            tester,
-            'respuesta-${ciclo.id}-${ciclo.pregunta.respuesta}',
-          );
+      }
+      // Medio: cada cría con su adulto y, después, el ciclo.
+      for (final pareja in nivel.parejas) {
+        await tocarClave(tester, 'cria-${pareja.id}');
+        await tocarClave(tester, 'adulto-${pareja.adulto.id}');
+        expect(find.byType(FinJuego), findsNothing);
+      }
+      for (final ciclo in nivel.ciclos) {
+        for (final paso in ciclo.respuesta) {
+          await tocarClave(tester, 'paso-$paso');
         }
+        await tocarClave(tester, 'comprobar-ciclo');
+        expect(find.byType(FinJuego), findsNothing);
+        await tocarClave(
+          tester,
+          'respuesta-${ciclo.id}-${ciclo.pregunta.respuesta}',
+        );
+      }
+      // Difícil: el desarrollo de cada animal y, después, cómo nace.
+      for (final desarrollo in nivel.desarrollos) {
+        await tocarClave(tester, 'tipo-${desarrollo.id}-${desarrollo.tipo}');
+        expect(find.byType(FinJuego), findsNothing);
+      }
+      for (final ser in nivel.seres) {
+        await tocarClave(tester, 'animal-${ser.id}');
+        await tocarClave(tester, 'nido-${ser.respuesta}');
       }
     case 'viaje':
       final nivel = actividad.viaje!.niveles.firstWhere((n) => n.id == nivelId);

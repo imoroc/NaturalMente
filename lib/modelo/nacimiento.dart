@@ -1,7 +1,83 @@
 import 'package:naturalmente/modelo/actividad.dart';
 
 // Datos de «¿Huevo o barriga?». En Fácil se separan animales según cómo
-// nacen; en Medio y Difícil se ordenan ciclos de vida con su pregunta.
+// nacen. En Medio se empareja cada cría con su adulto (quién se parece a sus
+// padres y quién cambia de forma) y se ordena un ciclo de vida. En Difícil se
+// comparan los tipos de desarrollo y se clasifican ovíparos, vivíparos y
+// ovovivíparos.
+
+/// Medio: una cría y el adulto en que se convierte.
+class ParejaCria {
+  const ParejaCria({
+    required this.id,
+    required this.nombre,
+    required this.adulto,
+    required this.cambia,
+    required this.frase,
+    required this.pista,
+  });
+
+  /// La cría (también es el id de su dibujo).
+  final String id;
+  final String nombre;
+  final Opcion adulto;
+
+  /// Si al crecer cambia de forma (metamorfosis) o ya se parece a sus padres.
+  final bool cambia;
+
+  /// Lo que se explica al emparejarla bien.
+  final String frase;
+
+  /// Lo que se dice si se elige otro adulto.
+  final String pista;
+
+  factory ParejaCria.desdeMapa(Map<String, dynamic> mapa) => ParejaCria(
+    id: mapa['id'] as String,
+    nombre: mapa['nombre'] as String,
+    adulto: Opcion.desdeMapa(mapa['adulto'] as Map<String, dynamic>),
+    cambia: mapa['cambia'] as bool? ?? false,
+    frase: mapa['frase'] as String? ?? '',
+    pista: mapa['pista'] as String? ?? '',
+  );
+}
+
+/// Difícil: un animal con sus fases, para decir qué desarrollo tiene.
+class DesarrolloAnimal {
+  const DesarrolloAnimal({
+    required this.id,
+    required this.nombre,
+    required this.etapas,
+    required this.tipo,
+    required this.frases,
+    required this.curiosidad,
+  });
+
+  final String id;
+  final String nombre;
+
+  /// Las fases, en orden; cada id es también el de su dibujo.
+  final List<Opcion> etapas;
+
+  /// El tipo de desarrollo: `completa`, `incompleta` o `directo`.
+  final String tipo;
+
+  /// Lo que se explica al elegir cada tipo.
+  final Map<String, String> frases;
+  final String curiosidad;
+
+  factory DesarrolloAnimal.desdeMapa(Map<String, dynamic> mapa) =>
+      DesarrolloAnimal(
+        id: mapa['id'] as String,
+        nombre: mapa['nombre'] as String,
+        etapas: (mapa['etapas'] as List? ?? [])
+            .cast<Map<String, dynamic>>()
+            .map(Opcion.desdeMapa)
+            .toList(),
+        tipo: mapa['tipo'] as String? ?? '',
+        frases: Map<String, String>.from(mapa['frases'] as Map? ?? const {}),
+        curiosidad: mapa['curiosidad'] as String? ?? '',
+      );
+}
 
 class CicloVida {
   const CicloVida({
@@ -57,6 +133,12 @@ class NivelNacimiento {
     required this.intro,
     this.animales = const [],
     this.ciclos = const [],
+    this.parejas = const [],
+    this.tipos = const [],
+    this.desarrollos = const [],
+    this.grupos = const [],
+    this.explicaciones = const {},
+    this.seres = const [],
   });
 
   final String id;
@@ -67,7 +149,23 @@ class NivelNacimiento {
   final List<String> animales;
   final List<CicloVida> ciclos;
 
+  /// Medio: crías para emparejar con su adulto.
+  final List<ParejaCria> parejas;
+
+  /// Difícil: los tipos de desarrollo y los animales que se comparan.
+  final List<Opcion> tipos;
+  final List<DesarrolloAnimal> desarrollos;
+
+  /// Difícil: cómo nace cada animal (ovíparo, vivíparo u ovovivíparo), con
+  /// una explicación corta de cada grupo y los animales que se separan.
+  final List<Opcion> grupos;
+  final Map<String, String> explicaciones;
+  final List<Reto> seres;
+
   bool get ordenaCiclos => ciclos.isNotEmpty;
+
+  /// Fácil: separar animales entre el huevo y la barriga.
+  bool get separaAnimales => animales.isNotEmpty;
 
   factory NivelNacimiento.desdeMapa(Map<String, dynamic> mapa) {
     return NivelNacimiento(
@@ -80,6 +178,29 @@ class NivelNacimiento {
       ciclos: (mapa['ciclos'] as List? ?? [])
           .cast<Map<String, dynamic>>()
           .map(CicloVida.desdeMapa)
+          .toList(),
+      parejas: (mapa['parejas'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(ParejaCria.desdeMapa)
+          .toList(),
+      tipos: (mapa['tipos'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(Opcion.desdeMapa)
+          .toList(),
+      desarrollos: (mapa['desarrollos'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(DesarrolloAnimal.desdeMapa)
+          .toList(),
+      grupos: (mapa['grupos'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(Opcion.desdeMapa)
+          .toList(),
+      explicaciones: Map<String, String>.from(
+        mapa['explicaciones'] as Map? ?? const {},
+      ),
+      seres: (mapa['seres'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(Reto.desdeMapa)
           .toList(),
     );
   }
@@ -153,11 +274,77 @@ class Nacimiento {
       if (nivel.nombre.isEmpty || nivel.curso.isEmpty || nivel.intro.isEmpty) {
         throw ArgumentError('Al nivel ${nivel.id} le faltan textos.');
       }
-      if (nivel.id == 'facil') {
-        _comprobarClasificacion(nivel, idsAnimales);
-      } else {
-        _comprobarCiclos(nivel);
+      switch (nivel.id) {
+        case 'facil':
+          _comprobarClasificacion(nivel, idsAnimales);
+        case 'medio':
+          _comprobarParejas(nivel);
+          _comprobarCiclos(nivel);
+        default:
+          _comprobarDesarrollos(nivel);
+          _comprobarGrupos(nivel);
       }
+    }
+  }
+
+  void _comprobarParejas(NivelNacimiento nivel) {
+    final crias = nivel.parejas.map((p) => p.id).toSet();
+    final adultos = nivel.parejas.map((p) => p.adulto.id).toSet();
+    if (nivel.parejas.length < 3 ||
+        crias.length != nivel.parejas.length ||
+        adultos.length != nivel.parejas.length ||
+        !nivel.parejas.any((p) => p.cambia) ||
+        nivel.parejas.every((p) => p.cambia) ||
+        nivel.parejas.any(
+          (p) =>
+              p.nombre.isEmpty ||
+              p.adulto.nombre.isEmpty ||
+              p.frase.isEmpty ||
+              p.pista.isEmpty,
+        )) {
+      throw ArgumentError('Las parejas del nivel ${nivel.id} están incompletas.');
+    }
+  }
+
+  void _comprobarDesarrollos(NivelNacimiento nivel) {
+    final tipos = nivel.tipos.map((t) => t.id).toSet();
+    if (tipos.length < 2 ||
+        tipos.length != nivel.tipos.length ||
+        nivel.desarrollos.length < 2 ||
+        nivel.desarrollos.map((d) => d.tipo).toSet().length < 2) {
+      throw ArgumentError('El nivel ${nivel.id} necesita tipos de desarrollo.');
+    }
+    for (final d in nivel.desarrollos) {
+      if (d.nombre.isEmpty ||
+          d.curiosidad.isEmpty ||
+          d.etapas.length < 2 ||
+          d.etapas.any((e) => e.nombre.isEmpty) ||
+          !tipos.contains(d.tipo) ||
+          !tipos.every((t) => d.frases[t]?.isNotEmpty == true)) {
+        throw ArgumentError('El desarrollo ${d.id} está incompleto.');
+      }
+    }
+  }
+
+  void _comprobarGrupos(NivelNacimiento nivel) {
+    final grupos = nivel.grupos.map((g) => g.id).toSet();
+    if (grupos.length < 2 ||
+        grupos.length != nivel.grupos.length ||
+        !grupos.every((g) => nivel.explicaciones[g]?.isNotEmpty == true) ||
+        nivel.seres.map((s) => s.id).toSet().length != nivel.seres.length) {
+      throw ArgumentError('El nivel ${nivel.id} necesita grupos completos.');
+    }
+    for (final ser in nivel.seres) {
+      if (ser.nombre.isEmpty ||
+          ser.pista.isEmpty ||
+          ser.curiosidad.isEmpty ||
+          !grupos.contains(ser.respuesta) ||
+          !grupos.every((g) => ser.frases[g]?.isNotEmpty == true)) {
+        throw ArgumentError('El animal ${ser.id} está incompleto.');
+      }
+    }
+    if (!grupos.every((g) => nivel.seres.any((s) => s.respuesta == g))) {
+      throw ArgumentError('Cada grupo del nivel ${nivel.id} necesita animales.');
     }
   }
 

@@ -1,4 +1,4 @@
-// «¿Huesos o caparazón?» (Difícil): sangre caliente o sangre fría.
+// «Grupos de animales» (Difícil): sangre caliente o sangre fría.
 //
 // No basta con mirar si un animal está caliente: al mediodía, la lagartija
 // al sol está casi tan caliente como el oso. Lo que los distingue es si su

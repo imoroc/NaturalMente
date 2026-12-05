@@ -191,10 +191,10 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     );
   }
 
+  // «Picos, dientes y huellas» y «Grupos de animales» barajan sus
+  // respuestas en cada animal, para que no se aprendan por la posición.
   static const _sitiosFijos = {
     'piezas',
-    'dieta',
-    'grupos',
     'polinizacion',
     'estaciones',
     'huerta',

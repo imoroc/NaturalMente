@@ -518,11 +518,11 @@ class Progreso extends ChangeNotifier {
       'branquias' =>
         'Se consigue en «Picos, dientes y huellas» en el nivel Difícil (5º-6º).',
       'vertebrado' =>
-        'Se consigue en «¿Huesos o caparazón?» desde el nivel Fácil (1º-2º).',
+        'Se consigue en «Grupos de animales» desde el nivel Fácil (1º-2º).',
       'anfibio' =>
-        'Se consigue en «¿Huesos o caparazón?» a partir del nivel Medio (3º-4º).',
+        'Se consigue en «Grupos de animales» a partir del nivel Medio (3º-4º).',
       'artropodo' =>
-        'Se consigue en «¿Huesos o caparazón?» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Grupos de animales» en el nivel Difícil (5º-6º).',
       'abeja-polen' =>
         'Se consigue en «Polen y semillas viajeras» desde el nivel Fácil (1º-2º).',
       'semilla-viajera' =>

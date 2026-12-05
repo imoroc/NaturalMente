@@ -85,14 +85,6 @@ Future<void> jugarNivel(
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
       for (final reto in nivel.retos) {
-        // «¿Huesos o caparazón?» Difícil: hay que medir a dos horas bien
-        // distintas antes de poder decidir.
-        if (actividad.id == 'grupos' && nivelId == 'dificil') {
-          await tocarClave(tester, 'hora-6');
-          await tocarClave(tester, 'medir-temperatura');
-          await tocarClave(tester, 'hora-14');
-          await tocarClave(tester, 'medir-temperatura');
-        }
         // «Del huerto a la mesa»: en el Medio se abre el alimento antes de
         // nombrarlo; en el Difícil, antes de la parte, se busca la planta.
         if (actividad.id == 'huerta' && nivelId == 'medio') {

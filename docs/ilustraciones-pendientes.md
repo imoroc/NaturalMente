@@ -277,7 +277,7 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `cuidar-sentidos` | Un día con Natu, Difícil | Una semana con energía | Una cama con la luna en la ventana, unas zapatillas de deporte y una tableta apagada, sobre siete barras de colores que suben. |
 | `huerto` | Laboratorio de germinación, Medio | Lo que necesita una semilla | Una semilla bajo tierra, cortada para verla, con una gota de agua, unas burbujas de aire y un termómetro templado alrededor; arriba, una plantita asomando. |
 | `fotosintesis` | Laboratorio de germinación, Difícil | Raíz abajo, tallo arriba | Una judía en un bote de cristal tumbado: la raíz se curva hacia abajo y el tallo hacia arriba, con los dos cotiledones abiertos. |
-| `artropodo` | ¿Huesos o caparazón?, Difícil | Sangre caliente y sangre fría | Una mañana fría en el campo: un zorro (o un oso) con el aliento echando vaho y, a su lado, una lagartija sobre una piedra tomando el primer sol. Encima de cada uno, un termómetro: el del zorro, alto y rojo; el de la lagartija, bajo y azul. |
+| `artropodo` | Grupos de animales, Difícil | Sangre caliente y sangre fría | Una mañana fría en el campo: un zorro (o un oso) con el aliento echando vaho y, a su lado, una lagartija sobre una piedra tomando el primer sol. Encima de cada uno, un termómetro: el del zorro, alto y rojo; el de la lagartija, bajo y azul. |
 | `vertebrados-invertebrados` | ¿Quién soy?, Difícil | La clave dicotómica | Un cuaderno abierto con un camino de flechas que se divide en dos, y otra vez en dos, hasta llegar al dibujo de un caracol. |
 | `fotosintesis-hoja` | El viaje de la savia, Difícil | La planta también respira | Una hoja grande de noche, con la luna, y dos flechas: una de oxígeno que entra y otra de dióxido de carbono que sale. |
 | `la-flor-por-dentro` | Memoria de las plantas, Difícil | Del pistilo al fruto | Una flor abierta por la mitad con el pistilo en el centro y, al lado, un tomate cortado con sus semillas. |
@@ -318,3 +318,14 @@ Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo mar
 | `saltamontes` | El saltamontes adulto, con las alas largas plegadas sobre el cuerpo. |
 | `tiburon` | Un tiburón blanco de perfil, gris por arriba y blanco por abajo, con la aleta dorsal. |
 | `ovoviviparo` | El icono del grupo: el vientre de la madre visto por dentro con un huevo que se está abriendo y la cría dentro, sin cordón. |
+
+## 21. Picos, dientes y huellas y Grupos de animales
+
+Cada herramienta del laboratorio abre un primer plano dentro de una lupa redonda. Hoy se dibujan con código (`lib/ui/lupa_laboratorio.dart`, `_PintorLupa`); la ilustración iría en `assets/ilustraciones/lupa/<juego>-<animal>-<herramienta>.webp`, cuadrada, con el fondo claro de la lupa.
+
+- **Picos, dientes y huellas, Fácil** (herbívoros, lobo, lince, jabalí y oso): la dentadura en rayos X (blanca sobre azul oscuro, con los colmillos, los incisivos y las muelas de cada uno), el plato con lo que come y la mandíbula con flechas que enseñan si corta de arriba abajo o muele de lado a lado.
+- **Picos, dientes y huellas, Medio** (águila, búho, garza, pato cuchara, ardilla y castor): el pico o los dientes de cerca, la pata (garras, plumas hasta los dedos, patas largas de zancuda, membrana entre los dedos, manos que sujetan) y el plato con lo que come.
+- **Picos, dientes y huellas, Difícil**: la huella en el barro, la pata que la deja y el suelo por el que se mueve (la cabra montés por la roca, el caballo al galope, la nutria en el agua…).
+- **Grupos de animales, Fácil y Medio**: el esqueleto en rayos X (o la armadura de fuera, o nada en los de cuerpo blando), la piel de cerca (pelo, plumas, escamas secas, piel húmeda, escamas mojadas, placas, caparazón, ventosas) y el cuerpo con las patas, alas, brazos o aletas contados.
+- **Grupos de animales, Difícil** (`PintorEscenaTemperatura` en `lib/ui/laboratorio_temperatura.dart`): el sitio de cada animal de día y de noche, con estrellas o nubes, colinas, una roca al sol para la lagartija, el río para la trucha y la charca para la rana. Los termómetros y la gráfica se quedan con código.
+- **Portada de Grupos de animales** (`assets/mundos/grupos.webp`): es provisional, compuesta con dibujos que ya había (gorrión, lagartija y caballito de mar en la página izquierda; escarabajo, pulpo y cangrejo en la derecha). Conviene rehacerla con el mismo libro abierto que las demás: a la izquierda, vertebrados con su esqueleto asomando; a la derecha, invertebrados.

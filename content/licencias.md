@@ -10,7 +10,7 @@ Las ilustraciones vectoriales de Natu, los juegos y las fichas se dibujaron expr
 | --- | --- |
 | `lib/ui/dibujos.dart` | Animales, hábitats, iconos de sitios y cromos generales |
 | `lib/ui/dibujos_natu.dart` | La mascota Natu, sus gestos y la bandeja de «¿Me cuida o no?» |
-| `lib/ui/dibujos_nuevos_juegos.dart` | Picos, dientes y huellas; ¿Huesos o caparazón?; Polen y semillas; Los árboles y las estaciones; Del huerto a la mesa |
+| `lib/ui/dibujos_nuevos_juegos.dart` | Picos, dientes y huellas; Grupos de animales; Polen y semillas; Los árboles y las estaciones; Del huerto a la mesa |
 | `lib/ui/dibujos_nacimiento.dart` | ¿Huevo o barriga? y los ciclos de vida |
 | `lib/ui/dibujos_digestion.dart` | El viaje de la comida |
 | `lib/ui/dibujos_sentidos.dart` | Los cinco sentidos |

@@ -9,6 +9,7 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/opciones_sin_dibujo.dart';
 
 part 'dibujos_nuevos_juegos/pintor_iconos.dart';

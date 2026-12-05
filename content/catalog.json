@@ -747,7 +747,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
-      "juego": "¿Huesos o caparazón?",
+      "juego": "Grupos de animales",
       "titulo": "Vertebrados e invertebrados",
       "frase": "Los vertebrados tienen columna vertebral; los invertebrados no tienen columna vertebral.",
       "curiosidad": "El pulpo no tiene ni un solo hueso dentro del cuerpo, por eso puede colarse por huecos diminutos entre las rocas."
@@ -762,7 +762,7 @@
       "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
-      "juego": "¿Huesos o caparazón?",
+      "juego": "Grupos de animales",
       "titulo": "Los cinco grupos de vertebrados",
       "frase": "Los vertebrados se clasifican en mamíferos, aves, reptiles, anfibios y peces según su piel, respiración y reproducción.",
       "curiosidad": "El murciélago vuela por la noche, pero no es un ave: tiene pelo, orejas y alimenta a sus crías con leche."
@@ -777,7 +777,7 @@
       "acabado": "especial",
       "arteCromo": false,
       "curso": "5º-6º",
-      "juego": "¿Huesos o caparazón?",
+      "juego": "Grupos de animales",
       "titulo": "Sangre caliente y sangre fría",
       "frase": "Los mamíferos y las aves fabrican su propio calor y tienen el cuerpo siempre caliente. Los demás animales se enfrían o se calientan con el ambiente.",
       "curiosidad": "Por eso la lagartija toma el sol por la mañana: hasta que no se calienta, se mueve muy despacio."
@@ -3248,7 +3248,7 @@
       "id": "grupos",
       "zona": "reserva",
       "tipo": "lugar",
-      "titulo": "¿Huesos o caparazón?",
+      "titulo": "Grupos de animales",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
@@ -3513,7 +3513,7 @@
           "id": "dificil",
           "nombre": "Difícil",
           "curso": "5º-6º",
-          "resumen": "Mide a cada animal a distintas horas del día y compara su gráfica con la del aire o el agua: ¿su temperatura se queda igual o cambia?",
+          "resumen": "Mira un día entero con dos termómetros, el del animal y el del aire o el agua: ¿su temperatura se queda igual o cambia?",
           "preguntaAdaptacion": true,
           "opciones": [
             {
@@ -3529,7 +3529,7 @@
             {
               "id": "lagartija-sol",
               "nombre": "Lagartija",
-              "pregunta": "Al mediodía, al sol, la lagartija está muy caliente. ¿Lo estará siempre? Mídela a distintas horas antes de decidir.",
+              "pregunta": "Al mediodía, al sol, la lagartija está muy caliente. ¿Lo estará todo el día? Mira cómo cambia de la mañana a la noche.",
               "respuesta": "temp-variable",
               "pista": "Su cuerpo se enfría y se calienta con el ambiente.",
               "curiosidad": "En invierno la lagartija se esconde en una grieta y pasa los meses fríos casi sin moverse.",
@@ -3564,7 +3564,7 @@
             {
               "id": "oso-pardo",
               "nombre": "Oso pardo",
-              "pregunta": "Mide al oso a distintas horas y mira su gráfica. ¿Es de sangre caliente o de sangre fría?",
+              "pregunta": "Mira la gráfica del oso a lo largo del día. ¿Es de sangre caliente o de sangre fría?",
               "respuesta": "temp-constante",
               "pista": "Su cuerpo está a unos 37 °C, haga frío o calor.",
               "curiosidad": "En invierno el oso hiberna: duerme meses en su osera y su cuerpo se enfría solo unos pocos grados.",
@@ -3599,7 +3599,7 @@
             {
               "id": "trucha-arroyo",
               "nombre": "Trucha",
-              "pregunta": "Mide a la trucha y el agua del arroyo a distintas horas. ¿En qué grupo va?",
+              "pregunta": "Compara a la trucha con el agua del arroyo a lo largo del día. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Su cuerpo está a la misma temperatura que el agua.",
               "curiosidad": "Las truchas necesitan agua fría y limpia: en el agua fría cabe más oxígeno para respirar.",
@@ -3634,7 +3634,7 @@
             {
               "id": "buho-nocturno",
               "nombre": "Búho",
-              "pregunta": "El búho caza de noche, cuando el aire está frío. Mídelo a distintas horas. ¿En qué grupo va?",
+              "pregunta": "El búho caza de noche, cuando el aire está frío. Mira sus dos termómetros. ¿En qué grupo va?",
               "respuesta": "temp-constante",
               "pista": "Las aves mantienen el cuerpo a unos 40 °C.",
               "curiosidad": "El búho tiene plumas tan suaves que vuela sin hacer ruido.",
@@ -3669,7 +3669,7 @@
             {
               "id": "saltamontes-prado",
               "nombre": "Saltamontes",
-              "pregunta": "Mide al saltamontes a distintas horas, desde el rocío del amanecer hasta la noche. ¿En qué grupo va?",
+              "pregunta": "Mira al saltamontes desde el rocío del amanecer hasta la noche. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Los insectos toman el calor del ambiente.",
               "curiosidad": "Con el frío de la mañana el saltamontes apenas salta; cuando se calienta, salta veinte veces su largo.",
@@ -3704,7 +3704,7 @@
             {
               "id": "rana-charca",
               "nombre": "Rana",
-              "pregunta": "Mide a la rana y el agua de la charca a distintas horas. ¿En qué grupo va?",
+              "pregunta": "Compara a la rana con el agua de la charca a lo largo del día. ¿En qué grupo va?",
               "respuesta": "temp-variable",
               "pista": "Los anfibios están a la temperatura de su charca.",
               "curiosidad": "La rana no bebe con la boca: toma el agua a través de su piel.",

@@ -2,10 +2,13 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+part 'lupa_plantas.dart';
+
 /// Primer plano que se ve con la lupa en los laboratorios de «Picos, dientes
-/// y huellas» (`dieta`) y «Grupos de animales» (`grupos`): la dentadura, el
-/// pico, la pata, la huella en el barro, el esqueleto o la piel de cada
-/// animal. Son dibujos provisionales hechos con código.
+/// y huellas» (`dieta`), «Grupos de animales» (`grupos`) y «Polen y semillas
+/// viajeras» (`polinizacion`): la dentadura, el pico, la pata, la huella en el
+/// barro, el esqueleto o la piel de cada animal, y la flor, la semilla o la
+/// planta por dentro. Son dibujos provisionales hechos con código.
 class LupaLaboratorio extends StatelessWidget {
   const LupaLaboratorio({
     required this.actividadId,
@@ -28,7 +31,9 @@ class LupaLaboratorio extends StatelessWidget {
 
   /// Los juegos que tienen lupa.
   static bool tiene(String actividadId, String nivel) =>
-      actividadId == 'dieta' || (actividadId == 'grupos' && nivel != 'dificil');
+      actividadId == 'dieta' ||
+      actividadId == 'polinizacion' ||
+      (actividadId == 'grupos' && nivel != 'dificil');
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -90,6 +95,17 @@ class _PintorLupa extends CustomPainter {
   }
 
   void _dibujar(_L l) {
+    if (actividadId == 'polinizacion') {
+      switch (nivel) {
+        case 'facil':
+          l.flor(parteFlor(retoId), modo);
+        case 'medio':
+          l.viaje(retoId, modo);
+        default:
+          l.planta(retoId, modo);
+      }
+      return;
+    }
     if (actividadId == 'grupos') {
       switch (modo) {
         case 0:

@@ -443,12 +443,21 @@ class _InspectorInteractivoNuevoJuegoState
               ? '¡Flota sin hundirse! Tiene cámaras de aire o fibras impermeables.'
               : 'Prueba de flotar: se hunde o se empapa enseguida.';
         }
+        if (id == 'bellota-ardilla') {
+          return '¡Se va de paseo! Las ardillas y los arrendajos la entierran como despensa para el invierno y olvidan algunas: de ellas nacen encinas y robles.';
+        }
         return resp == 'viaje-animal'
             ? '¡Se va de paseo! Se engancha al pelo como el velcro o es un fruto que alguien se come.'
             : pistaRetoNuevoJuego(id, widget.actividadId);
       }
       // dificil de polinizacion
       if (_modoHerramienta == 0) {
+        if (id == 'trigo-espiga') {
+          return 'Al cortar el grano vemos la semilla pegada a una piel finísima que la envuelve por completo: es seco, no jugoso.';
+        }
+        if (id == 'enebro-galbulo') {
+          return 'Parece una baya, pero son escamas blanditas soldadas entre sí: un cono carnoso con semillas sueltas dentro.';
+        }
         return resp == 'planta-angiosperma'
             ? 'Al cortarlo vemos una parte jugosa que guarda las semillas protegidas dentro.'
             : resp == 'planta-gimnosperma'

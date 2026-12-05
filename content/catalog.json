@@ -4406,6 +4406,19 @@
                 "viaje-viento": "Sus ganchos no son plumas de vuelo; sirven para agarrarse al pelaje.",
                 "viaje-agua": "Crece en caminos secos donde pasan mamíferos y aves."
               }
+            },
+            {
+              "id": "bellota-ardilla",
+              "nombre": "Bellota de encina",
+              "pregunta": "Es pesada, no tiene pelitos ni alas y en otoño desaparece del suelo del bosque. Pruébala en el laboratorio. ¿Cómo viaja?",
+              "respuesta": "viaje-animal",
+              "pista": "Alguien la esconde bajo tierra como despensa para el invierno.",
+              "curiosidad": "Un solo arrendajo puede enterrar miles de bellotas en otoño. Las que olvida germinan: ¡así planta bosques enteros!",
+              "frases": {
+                "viaje-animal": "¡Eso es! Ardillas y arrendajos la entierran y olvidan algunas, que se convierten en nuevos árboles.",
+                "viaje-viento": "Es demasiado pesada para volar: no tiene paracaídas ni alas.",
+                "viaje-agua": "Si cae al agua se hunde. La llevan quienes la guardan bajo tierra."
+              }
             }
           ]
         },
@@ -4445,6 +4458,42 @@
                   "fruto": "¡Exacto! En las angiospermas el ovario de la flor se convierte en un fruto que envuelve las semillas.",
                   "raices": "Muchas gimnospermas tienen agujas, pero no todas. La clave es dónde van las semillas: en un fruto o en una piña.",
                   "esporas": "La encina es angiosperma y no pierde las hojas. Lo que las distingue es que las semillas estén en un fruto."
+                }
+              }
+            },
+            {
+              "id": "trigo-espiga",
+              "nombre": "Trigo",
+              "pregunta": "Observa la espiga y corta un grano en el laboratorio. ¿A qué grupo de plantas pertenece?",
+              "respuesta": "planta-angiosperma",
+              "pista": "Tiene flores diminutas y verdes, sin pétalos, y cada grano guarda su semilla bien cerrada.",
+              "curiosidad": "Cada grano de trigo es un fruto entero con su semilla dentro. Con ellos se hace la harina del pan.",
+              "frases": {
+                "planta-angiosperma": "¡Muy bien! El trigo tiene flores, aunque no sean vistosas, y cada grano es un fruto con su semilla.",
+                "planta-gimnosperma": "No forma piñas: sus granos crecen en espigas y la semilla va cerrada dentro de cada uno.",
+                "planta-esporas": "Tiene flores y semillas: los granos que se siembran cada otoño."
+              },
+              "adaptacion": {
+                "enunciado": "Las flores del trigo son verdes y no tienen pétalos ni perfume. ¿Por qué?",
+                "opciones": [
+                  {
+                    "id": "viento",
+                    "nombre": "Porque su polen lo lleva el viento y no necesita atraer insectos"
+                  },
+                  {
+                    "id": "sombra",
+                    "nombre": "Porque crecen a la sombra y los colores no se verían"
+                  },
+                  {
+                    "id": "frio",
+                    "nombre": "Porque los pétalos se congelarían en invierno"
+                  }
+                ],
+                "respuesta": "viento",
+                "frases": {
+                  "viento": "¡Exacto! Las plantas que usan el viento no gastan energía en pétalos de colores ni en néctar.",
+                  "sombra": "El trigo crece a pleno sol en el campo. Sus flores son sencillas porque las poliniza el viento.",
+                  "frio": "Florece en primavera, no en invierno. No necesita pétalos porque su polen viaja con el viento."
                 }
               }
             },
@@ -4526,6 +4575,42 @@
                   "viento": "¡Exacto! Como no necesitan atraer insectos, no tienen pétalos de colores y usan el viento.",
                   "peces": "Las piñas no tienen néctar ni colores para atraer a las abejas. El polen lo lleva el viento.",
                   "raices": "La lluvia más bien estropea el polen. En pinos y abetos lo reparte el viento."
+                }
+              }
+            },
+            {
+              "id": "enebro-galbulo",
+              "nombre": "Enebro",
+              "pregunta": "Sus bolitas azuladas parecen bayas. Córtalas y míralas con la lupa. ¿Dónde encaja?",
+              "respuesta": "planta-gimnosperma",
+              "pista": "Es una conífera de hojas pinchudas, pariente de los cipreses.",
+              "curiosidad": "Las «bayas» del enebro tardan hasta dos años en madurar y se usan para dar sabor a algunas comidas.",
+              "frases": {
+                "planta-gimnosperma": "¡Genial! Sus bolitas son conos blandos: escamas carnosas soldadas que no forman un fruto.",
+                "planta-angiosperma": "Parece una baya, pero no sale de una flor con ovario: son escamas de un cono soldadas.",
+                "planta-esporas": "Tiene semillas dentro de sus bolitas, no esporas."
+              },
+              "adaptacion": {
+                "enunciado": "Si las bolitas del enebro no son frutos, ¿qué son?",
+                "opciones": [
+                  {
+                    "id": "cono",
+                    "nombre": "Unas piñitas tiernas y redondeadas, cerradas por completo"
+                  },
+                  {
+                    "id": "flor",
+                    "nombre": "Flores cerradas que nunca llegan a abrir sus pétalos"
+                  },
+                  {
+                    "id": "hoja",
+                    "nombre": "Hojas enrolladas que almacenan agua para el verano"
+                  }
+                ],
+                "respuesta": "cono",
+                "frases": {
+                  "cono": "¡Muy bien! Es un cono, como la piña del pino, pero carnoso y pequeñito.",
+                  "flor": "No tiene pétalos ni es una flor: son escamas de un cono que se vuelven blandas.",
+                  "hoja": "Sus hojas son las agujas pinchudas. Las bolitas son conos con semillas."
                 }
               }
             },

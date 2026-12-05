@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/opciones_sin_dibujo.dart';
 part 'dibujos_nuevos_juegos/pintor_iconos.dart';
 part 'dibujos_nuevos_juegos/inspector_laboratorio.dart';
 part 'dibujos_nuevos_juegos/pintor_laboratorio.dart';
+part 'dibujos_nuevos_juegos/pintor_hogar.dart';
 
 
 const Set<String> idsNuevosJuegos = {
@@ -117,6 +118,9 @@ const Set<String> idsNuevosJuegos = {
   'medusa-mar',
   'lombriz-humeda',
   'lombriz-galeria',
+
+  // Animales de «Cada uno a su hogar» (provisionales).
+  ...idsAnimalesHogar,
 
   // Opciones polinizacion
   'flor-caliz-corola',

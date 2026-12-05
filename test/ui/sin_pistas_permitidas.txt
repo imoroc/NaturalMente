@@ -32,8 +32,6 @@ germinacion medio final-germinacion-humedad eco neces
 grupos dificil adaptacion-arana-tela-articuladas eco artic
 grupos dificil adaptacion-caracol-huerta-blando eco bland,muscu
 grupos dificil adaptacion-lombriz-humeda-anillos eco anill,divid
-hogar dificil adaptacion-oso-omnivoro eco alime
-hogar dificil adaptacion-tucan-semillas eco fruto
 linterna medio brazo-doblado eco dobla
 linterna medio brazo-estirado eco estir
 nacimiento dificil paso-huevo-mariposa eco huevo

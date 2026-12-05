@@ -223,20 +223,28 @@ void main() {
     final medio = hogar.nivelesLugar[1];
     final dificil = hogar.nivelesLugar[2];
     expect(facil.opciones.length, 4);
-    expect(facil.retos.length, 6);
+    expect(facil.retos.length, 8);
     expect(facil.preguntaAdaptacion, isFalse);
     expect(medio.opciones.length, 6);
-    expect(medio.retos.length, 6);
+    expect(medio.retos.length, 7);
     expect(medio.preguntaAdaptacion, isTrue);
     expect(dificil.opciones.length, 6);
     expect(dificil.retos.length, 7);
     expect(dificil.preguntaAdaptacion, isTrue);
 
-    final camelloMedio = medio.retos.first;
-    final malAdaptacion = resolverAdaptacion(reto: camelloMedio, eleccion: 'branquias');
+    // Cada nivel tiene sus propios animales: no se repiten de un nivel a otro.
+    final vistos = <String>{};
+    for (final nivel in [facil, medio, dificil]) {
+      for (final reto in nivel.retos) {
+        expect(vistos.add(reto.id), isTrue, reason: reto.id);
+      }
+    }
+
+    final escorpion = medio.retos.first;
+    final malAdaptacion = resolverAdaptacion(reto: escorpion, eleccion: 'charcos');
     expect(malAdaptacion.acierto, isFalse);
     expect(malAdaptacion.gesto, 'pista');
-    final bienAdaptacion = resolverAdaptacion(reto: camelloMedio, eleccion: 'joroba');
+    final bienAdaptacion = resolverAdaptacion(reto: escorpion, eleccion: 'caparazon');
     expect(bienAdaptacion.acierto, isTrue);
     expect(bienAdaptacion.gesto, 'feliz');
   });
@@ -251,9 +259,9 @@ void main() {
         clave: 'test-adaptacion',
         opciones: opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: 'joroba',
+        respuestaCorrecta: 'caparazon',
       );
-      final pos = barajadas.indexWhere((o) => o.id == 'joroba');
+      final pos = barajadas.indexWhere((o) => o.id == 'caparazon');
       if (anterior != null) {
         expect(pos, isNot(equals(anterior)));
       }

@@ -179,7 +179,9 @@ class _Lugar extends StatelessWidget {
             total;
 
         Widget cabeceraReto() {
-          final pista = _pistaReto(reto.id);
+          // En «Cada uno a su hogar» el animal va sin subtítulo: las pistas
+          // de los dibujos hablan de dientes o huesos, no de su hábitat.
+          final pista = actividad.id == 'hogar' ? null : _pistaReto(reto.id);
           final etiquetaTipo = esCuerpo
               ? 'Pieza'
               : (actividad.id == 'sentidos'

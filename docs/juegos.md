@@ -27,7 +27,8 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 ### Cada uno a su hogar
 - **Prioridad**: Obligatorio.
 - **Mecánica**: arrastrar el animal a su hábitat.
-- **Niveles**: Fácil, cuatro hábitats muy distintos (desierto, mar, polo, bosque) y animales muy claros. Medio, se añaden selva, río y sabana. Difícil, animales que despistan (oso polar y oso pardo, foca y delfín) y varios a la vez.
+- **Estado**: implementado en La reserva (`hogar`, tipo `lugar`). Cada nivel tiene sus propios animales, para que no se repitan al subir de nivel; los cromos siguen siendo los de siempre (camello, delfín, pingüino y oso en Fácil; rana y tucán en Medio; pulpo e insectos en Difícil).
+- **Niveles**: Fácil (1º-2º), cuatro paisajes muy distintos (desierto, mar, polo y bosque) y dos animales por paisaje: camello y fénec, delfín y sardina, pingüino emperador y oso polar, oso pardo y ardilla. Medio (3º-4º), seis hábitats (se añaden selva y río) con escorpión amarillo, caballito de mar, foca, ciervo, rana, tucán y castor; tras acertar el hábitat, una pregunta sobre cómo se adapta su cuerpo (la cubierta dura del escorpión, la cola del caballito de mar, la grasa de la foca, el ciervo que oye y huye en vez de esconderse en una madriguera…). Difícil (5º-6º), se describe al animal por sus rasgos y la pregunta es de ciencia: escarabajo de la niebla del Namib (es un insecto), morsa (por qué es mamífero), perezoso (cómo le bastan las hojas), salamandra (respira por la piel húmeda), garza real (consumidora secundaria), medusa (cómo caza sin perseguir) y pulpo (molusco invertebrado). Los animales con dos hogares posibles (el pingüino, la foca o la morsa, que pescan en el mar pero viven en el hielo) tienen una frase propia que lo explica.
 - **Si no acierta**: habla el animal. «¡Aquí paso mucho frío!». A la segunda, pista sobre el sitio: «Busco un sitio seco y con poca agua».
 
 ### Enciclopedia de cartas

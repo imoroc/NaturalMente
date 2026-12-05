@@ -35,7 +35,8 @@ void _degradado(Canvas canvas, Rect r, Color a, Color b) {
   );
 }
 
-/// Una flecha curva o recta de [a] a [b], con su punta.
+/// Una flecha de [a] a [b] (recta o curva), con un borde blanco para que se
+/// vea sobre cualquier fondo.
 void _flecha(
   Canvas canvas,
   Offset a,
@@ -50,19 +51,65 @@ void _flecha(
   } else {
     camino.quadraticBezierTo(curva.dx, curva.dy, b.dx, b.dy);
   }
-  canvas.drawPath(camino, _t(color, grosor));
   final desde = curva ?? a;
   final d = (b - desde) / (b - desde).distance;
   final n = Offset(-d.dy, d.dx);
-  final p = grosor * 1.8;
-  canvas.drawPath(
-    Path()
-      ..moveTo(b.dx + d.dx * p, b.dy + d.dy * p)
-      ..lineTo(b.dx - d.dx * p + n.dx * p, b.dy - d.dy * p + n.dy * p)
-      ..lineTo(b.dx - d.dx * p - n.dx * p, b.dy - d.dy * p - n.dy * p)
-      ..close(),
-    _r(color),
-  );
+  final p = grosor * 1.9;
+  final punta = Path()
+    ..moveTo(b.dx + d.dx * p, b.dy + d.dy * p)
+    ..lineTo(b.dx - d.dx * p + n.dx * p, b.dy - d.dy * p + n.dy * p)
+    ..lineTo(b.dx - d.dx * p - n.dx * p, b.dy - d.dy * p - n.dy * p)
+    ..close();
+  final borde = _t(Colors.white, grosor + 2.2);
+  canvas.drawPath(camino, borde);
+  canvas.drawPath(punta, borde);
+  canvas.drawPath(camino, _t(color, grosor));
+  canvas.drawPath(punta, _r(color));
+  canvas.drawPath(punta, _t(color, .6));
+}
+
+/// Una nubecita de vaho o de chorro.
+void _nube(Canvas canvas, Offset c, double r, {double opacidad = 1}) {
+  const bultos = [
+    (0.0, 0.0, 1.0),
+    (-.8, .25, .7),
+    (.8, .2, .75),
+    (-.3, -.55, .7),
+    (.4, -.5, .65),
+  ];
+  for (final (dx, dy, f) in bultos) {
+    canvas.drawCircle(
+      c + Offset(dx, dy) * r,
+      r * f + .9,
+      _r(Color.fromRGBO(148, 163, 184, .7 * opacidad)),
+    );
+  }
+  for (final (dx, dy, f) in bultos) {
+    canvas.drawCircle(
+      c + Offset(dx, dy) * r,
+      r * f,
+      _r(Color.fromRGBO(248, 250, 252, opacidad)),
+    );
+  }
+}
+
+/// Una bolita de oxígeno con su nombre.
+void _o2(Canvas canvas, Offset c, {double r = 3.6}) {
+  canvas.drawCircle(c, r + .8, _r(Colors.white));
+  canvas.drawCircle(c, r, _r(const Color(0xFF0EA5E9)));
+  final texto = TextPainter(
+    text: TextSpan(
+      text: 'O2',
+      style: TextStyle(
+        fontSize: r * 1.15,
+        fontWeight: FontWeight.w900,
+        color: Colors.white,
+        height: 1,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  texto.paint(canvas, c - Offset(texto.width / 2, texto.height / 2));
 }
 
 void _agua(Canvas canvas, double desde) {
@@ -250,63 +297,100 @@ class PintorLupaRespira extends CustomPainter {
     canvas.restore();
   }
 
-  /// Delfín o ballena: el lomo asoma del agua y por el agujero de arriba de
-  /// la cabeza sale el chorro de aire.
+  /// Delfín o ballena asomando del agua: por el agujero de lo alto de la
+  /// cabeza sale el chorro de aire.
   void _espiraculo(Canvas canvas) {
     final ballena = animal == 'ballena';
     _degradado(
       canvas,
-      const Rect.fromLTRB(0, 0, 100, 60),
+      const Rect.fromLTRB(0, 0, 100, 70),
       const Color(0xFF7DD3FC),
       const Color(0xFFE0F2FE),
     );
-    final piel = ballena ? const Color(0xFF3F4C5E) : const Color(0xFF6B7F99);
-    final lomo = Path()
-      ..moveTo(-4, 78)
-      ..cubicTo(14, 52, 40, 48, 58, 52)
-      ..cubicTo(78, 56, 96, 66, 106, 80)
-      ..lineTo(106, 106)
-      ..lineTo(-4, 106)
-      ..close();
+    final piel = ballena ? const Color(0xFF3F4C5E) : const Color(0xFF7489A6);
+    final cuerpo = Path();
+    if (ballena) {
+      cuerpo
+        ..moveTo(-4, 70)
+        ..cubicTo(4, 54, 20, 46, 40, 45)
+        ..cubicTo(60, 44, 74, 48, 80, 50)
+        ..lineTo(84, 43)
+        ..quadraticBezierTo(87, 47, 90, 52)
+        ..cubicTo(96, 54, 102, 58, 106, 62)
+        ..lineTo(106, 90)
+        ..lineTo(-4, 90)
+        ..close();
+    } else {
+      cuerpo
+        ..moveTo(8, 63)
+        ..quadraticBezierTo(14, 59, 22, 58)
+        ..cubicTo(24, 48, 32, 44, 42, 44)
+        ..cubicTo(50, 44, 56, 45, 60, 46)
+        ..cubicTo(62, 38, 66, 31, 72, 27)
+        ..cubicTo(71, 34, 72, 42, 76, 49)
+        ..cubicTo(86, 52, 98, 58, 106, 64)
+        ..lineTo(106, 90)
+        ..lineTo(8, 90)
+        ..close();
+    }
     canvas.drawPath(
-      lomo,
+      cuerpo,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.lerp(piel, Colors.white, .18)!, piel],
-        ).createShader(const Rect.fromLTRB(0, 48, 100, 90)),
+          colors: [Color.lerp(piel, Colors.white, .25)!, piel],
+        ).createShader(const Rect.fromLTRB(0, 28, 100, 72)),
     );
-    canvas.drawPath(lomo, _t(const Color(0xFF1E293B), 1.6));
+    canvas.drawPath(cuerpo, _t(const Color(0xFF1E293B), 1.6));
+    // Boca, ojo y brillo.
+    if (ballena) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, 64)
+          ..quadraticBezierTo(12, 60, 22, 64),
+        _t(const Color(0xFF1E293B), 1.4),
+      );
+      canvas.drawCircle(const Offset(24, 59), 1.8, _r(const Color(0xFF0F172A)));
+    } else {
+      canvas.drawLine(
+        const Offset(9, 63),
+        const Offset(24, 62),
+        _t(const Color(0xFF1E293B), 1.3),
+      );
+      _ojo(canvas, const Offset(29, 55), 2.4);
+    }
     canvas.drawPath(
       Path()
-        ..moveTo(16, 62)
-        ..quadraticBezierTo(36, 52, 56, 54),
-      _t(const Color(0x55FFFFFF), 2.4),
+        ..moveTo(ballena ? 14 : 28, ballena ? 54 : 48)
+        ..quadraticBezierTo(40, 44, 54, 47),
+      _t(const Color(0x66FFFFFF), 2.4),
     );
-    // Agujero: uno en el delfín, dos en la ballena.
-    final abierto = .6 + _p * .9;
-    final agujeros = ballena ? const [44.0, 52.0] : const [48.0];
+    // Agujero: uno en el delfín y dos en la ballena.
+    final abierto = .7 + _p * .8;
+    final agujeros = ballena ? const [34.0, 40.0] : const [42.0];
+    final y = ballena ? 45.0 : 44.6;
     for (final x in agujeros) {
       canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, 53), width: 6, height: 1.6 * abierto),
+        Rect.fromCenter(center: Offset(x, y), width: 5, height: 1.7 * abierto),
         _r(const Color(0xFF0F172A)),
       );
     }
-    // El chorro.
-    final alto = 6 + _p * 34;
+    // El chorro: el aire que sale, con gotitas.
+    final alto = 8 + _p * 26;
     for (final x in agujeros) {
-      final lado = ballena ? (x < 48 ? -1.0 : 1.0) : 0.0;
-      for (var i = 0; i < 9; i++) {
-        final f = i / 8;
-        final c = Offset(
-          x + lado * f * alto * .45 + math.sin(i * 1.7) * 2.5,
-          50 - f * alto,
+      final lado = ballena ? (x < 37 ? -1.0 : 1.0) : 0.0;
+      for (var i = 0; i < 6; i++) {
+        final f = i / 5;
+        _nube(
+          canvas,
+          Offset(x + lado * f * alto * .5, y - 3 - f * alto),
+          1.6 + f * 3.4,
+          opacidad: .95 - f * .2,
         );
-        canvas.drawCircle(c, 2.6 + f * 3, _r(const Color(0xCCF0F9FF)));
       }
     }
-    _agua(canvas, 80);
+    _agua(canvas, 70);
   }
 
   /// Tortuga marina: asoma el hocico del agua para tomar aire por la nariz.
@@ -370,10 +454,10 @@ class PintorLupaRespira extends CustomPainter {
     final entra = 1 - _p;
     _flecha(
       canvas,
-      Offset(98, 30 - entra * 6),
-      const Offset(87, 44),
+      Offset(70, 20 - entra * 4),
+      const Offset(84, 40),
       const Color(0xFF0369A1),
-      curva: const Offset(96, 40),
+      curva: const Offset(86, 22),
     );
     _agua(canvas, 70);
     for (final (x, y, r) in const [(30.0, 90.0, 2.0), (62.0, 86.0, 1.4)]) {
@@ -387,14 +471,14 @@ class PintorLupaRespira extends CustomPainter {
     _degradado(
       canvas,
       const Rect.fromLTRB(0, 0, 100, 100),
-      const Color(0xFFDBEAFE),
-      const Color(0xFFF8FAFC),
+      const Color(0xFFBFDBFE),
+      const Color(0xFFF1F5F9),
     );
     for (final (x, y) in const [
-      (14.0, 18.0),
-      (30.0, 10.0),
-      (86.0, 70.0),
-      (20.0, 70.0),
+      (20.0, 16.0),
+      (34.0, 8.0),
+      (88.0, 76.0),
+      (16.0, 74.0),
     ]) {
       canvas.drawCircle(Offset(x, y), 1.4, _r(Colors.white));
     }
@@ -406,7 +490,6 @@ class PintorLupaRespira extends CustomPainter {
       ..lineTo(56, 104)
       ..close();
     canvas.drawPath(cabeza, _r(const Color(0xFF1F2937)));
-    // Mancha naranja del cuello y mejilla blanca.
     canvas.drawPath(
       Path()
         ..moveTo(30, 62)
@@ -425,120 +508,167 @@ class PintorLupaRespira extends CustomPainter {
       _r(Colors.white),
     );
     _ojo(canvas, const Offset(36, 40), 3.2);
-    // Pico largo con la franja naranja y su agujerito.
     final pico = Path()
       ..moveTo(48, 40)
-      ..quadraticBezierTo(70, 40, 84, 50)
-      ..quadraticBezierTo(70, 52, 50, 52)
+      ..quadraticBezierTo(66, 40, 78, 48)
+      ..quadraticBezierTo(66, 51, 50, 52)
       ..close();
     canvas.drawPath(pico, _r(const Color(0xFF292524)));
     canvas.drawPath(
       Path()
-        ..moveTo(50, 50)
-        ..quadraticBezierTo(66, 51, 80, 50)
-        ..quadraticBezierTo(66, 54, 50, 53)
+        ..moveTo(50, 49.5)
+        ..quadraticBezierTo(64, 50, 76, 48.6)
+        ..quadraticBezierTo(64, 53, 50, 53)
         ..close(),
       _r(const Color(0xFFF97316)),
     );
+    // Los agujeritos del pico.
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(58, 43), width: 6, height: 1.6),
+      Rect.fromCenter(center: const Offset(57, 43.6), width: 5, height: 1.8),
       _r(const Color(0xFFE5E7EB)),
     );
-    // El vaho que sale al respirar.
-    final v = _p;
-    for (var i = 0; i < 5; i++) {
-      final f = i / 4;
-      final centro = Offset(84 - f * 6, 40 - f * 24 * (.4 + v * .6));
-      final radio = 3 + f * 6 * (.4 + v * .6);
-      canvas.drawCircle(centro, radio, _r(const Color(0xF2F1F5F9)));
-      canvas.drawCircle(centro, radio, _t(const Color(0xFF64748B), 1.1));
+    // El vaho que sale al respirar, en nubecitas.
+    final v = .35 + _p * .65;
+    for (var i = 0; i < 3; i++) {
+      final f = i / 2;
+      _nube(
+        canvas,
+        Offset(68 + f * 8 * v, 36 - f * 16 * v),
+        2.6 + f * 3.6 * v,
+        opacidad: 1 - f * .25,
+      );
     }
   }
 
-  /// Murciélago colgado: tiene nariz con dos orificios y el pecho le sube y
-  /// baja al respirar.
+  /// Murciélago: hocico con dos orificios y pecho que sube y baja al
+  /// respirar, con las alas plegadas.
   void _murcielago(Canvas canvas) {
     _degradado(
       canvas,
       const Rect.fromLTRB(0, 0, 100, 100),
       const Color(0xFF1E1B4B),
-      const Color(0xFF4338CA),
+      const Color(0xFF3730A3),
     );
-    canvas.drawCircle(const Offset(80, 18), 8, _r(const Color(0xFFFEF9C3)));
-    for (final (x, y) in const [(14.0, 14.0), (30.0, 26.0), (60.0, 10.0)]) {
+    canvas.drawCircle(const Offset(80, 20), 8, _r(const Color(0xFFFEF9C3)));
+    canvas.drawCircle(const Offset(84, 17), 7, _r(const Color(0xFF26235A)));
+    for (final (x, y) in const [
+      (16.0, 20.0),
+      (30.0, 12.0),
+      (62.0, 14.0),
+      (90.0, 50.0),
+    ]) {
       canvas.drawCircle(Offset(x, y), .9, _r(Colors.white));
     }
-    const pelo = Color(0xFF7C5A3A);
+    const pelo = Color(0xFF6B4F3A);
+    const membrana = Color(0xFF2E2118);
+    // Alas plegadas a los lados, con los dedos marcados.
+    for (final lado in const [-1.0, 1.0]) {
+      final ala = Path()
+        ..moveTo(50 + lado * 14, 56)
+        ..quadraticBezierTo(50 + lado * 40, 52, 50 + lado * 42, 104)
+        ..lineTo(50 + lado * 18, 104)
+        ..close();
+      canvas.drawPath(ala, _r(membrana));
+      for (final f in const [.45, .7]) {
+        canvas.drawLine(
+          Offset(50 + lado * 16, 58),
+          Offset(50 + lado * (18 + 22 * f), 104),
+          _t(const Color(0xFF4A3628), 1.1),
+        );
+      }
+    }
     // Pecho que se hincha.
     final pecho = Rect.fromCenter(
-      center: const Offset(50, 86),
-      width: 50 + _p * 8,
-      height: 40 + _p * 4,
+      center: const Offset(50, 84),
+      width: 32 + _p * 6,
+      height: 42 + _p * 4,
     );
     canvas.drawOval(pecho, _r(pelo));
-    for (var i = 0; i < 3; i++) {
-      final y = 78.0 + i * 6;
+    for (var i = 0; i < 4; i++) {
+      final y = 74.0 + i * 6;
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(50, y), width: 30 + _p * 6, height: 8),
-        .2,
-        math.pi - .4,
+        Rect.fromCenter(center: Offset(50, y), width: 16 + _p * 4, height: 5),
+        .3,
+        math.pi - .6,
         false,
-        _t(const Color(0xFF5C3F24), 1.2),
+        _t(const Color(0xFF8B6B4F), 1),
       );
     }
-    // Marcas de que el pecho se mueve.
+    // Rayitas de que el pecho se mueve.
     for (final lado in const [-1.0, 1.0]) {
       for (var i = 0; i < 2; i++) {
         canvas.drawArc(
           Rect.fromCenter(
-            center: Offset(50 + lado * (30 + i * 5 + _p * 3), 84),
-            width: 6,
-            height: 14,
+            center: Offset(50 + lado * (21 + i * 4 + _p * 3), 82),
+            width: 5,
+            height: 12,
           ),
           lado < 0 ? math.pi * .6 : -math.pi * .4,
           math.pi * .8,
           false,
-          _t(const Color(0xFFFDE68A), 1.4),
+          _t(const Color(0xFFFDE68A), 1.3),
         );
       }
     }
-    // Cabeza con orejas grandes.
+    // Orejas grandes y puntiagudas.
     for (final lado in const [-1.0, 1.0]) {
       final oreja = Path()
-        ..moveTo(50 + lado * 6, 40)
-        ..quadraticBezierTo(50 + lado * 26, 34, 50 + lado * 24, 8)
-        ..quadraticBezierTo(50 + lado * 12, 18, 50 + lado * 4, 32)
+        ..moveTo(50 + lado * 4, 36)
+        ..quadraticBezierTo(50 + lado * 10, 20, 50 + lado * 24, 14)
+        ..quadraticBezierTo(50 + lado * 22, 30, 50 + lado * 14, 40)
         ..close();
-      canvas.drawPath(oreja, _r(const Color(0xFF5C3F24)));
-      canvas.drawPath(oreja, _t(const Color(0xFF3B2614), 1.2));
+      canvas.drawPath(oreja, _r(pelo));
+      canvas.drawPath(
+        Path()
+          ..moveTo(50 + lado * 7, 34)
+          ..quadraticBezierTo(50 + lado * 11, 23, 50 + lado * 21, 18)
+          ..quadraticBezierTo(50 + lado * 19, 30, 50 + lado * 13, 36)
+          ..close(),
+        _r(const Color(0xFFD9A08B)),
+      );
     }
+    // Cabeza.
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(50, 46), width: 32, height: 28),
+      Rect.fromCenter(center: const Offset(50, 46), width: 28, height: 24),
       _r(pelo),
     );
-    _ojo(canvas, const Offset(43, 42), 2.6);
-    _ojo(canvas, const Offset(57, 42), 2.6);
-    // Hocico con dos orificios.
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(50, 52), width: 12, height: 8),
-      _r(const Color(0xFFE7A98A)),
+    _ojo(canvas, const Offset(44, 43), 2.2);
+    _ojo(canvas, const Offset(56, 43), 2.2);
+    // Hocico chato y oscuro, con dos orificios.
+    canvas.drawPath(
+      Path()
+        ..moveTo(50, 46)
+        ..quadraticBezierTo(56, 48, 54, 53)
+        ..lineTo(46, 53)
+        ..quadraticBezierTo(44, 48, 50, 46)
+        ..close(),
+      _r(const Color(0xFF3B2A1E)),
     );
-    canvas.drawCircle(
-      const Offset(47.5, 51.5),
-      1.2,
-      _r(const Color(0xFF3B2614)),
+    canvas.drawCircle(const Offset(48, 51), 1, _r(const Color(0xFF0F0A06)));
+    canvas.drawCircle(const Offset(52, 51), 1, _r(const Color(0xFF0F0A06)));
+    // Boca con los dientecitos.
+    canvas.drawLine(
+      const Offset(46, 56),
+      const Offset(54, 56),
+      _t(const Color(0xFF1C1917), 1),
     );
-    canvas.drawCircle(
-      const Offset(52.5, 51.5),
-      1.2,
-      _r(const Color(0xFF3B2614)),
-    );
+    for (final x in const [47.5, 52.5]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - .8, 56)
+          ..lineTo(x, 58)
+          ..lineTo(x + .8, 56)
+          ..close(),
+        _r(Colors.white),
+      );
+    }
     _flecha(
       canvas,
-      Offset(70, 60 + _p * 2),
-      const Offset(56, 53),
-      const Color(0xFF7DD3FC),
+      Offset(72, 62 + _p * 2),
+      const Offset(55, 51.5),
+      const Color(0xFF0EA5E9),
       grosor: 1.8,
+      curva: const Offset(68, 50),
     );
   }
 
@@ -561,12 +691,12 @@ class PintorLupaRespira extends CustomPainter {
       _ => (const Color(0xFF3B6E91), const Color(0xFFE2E8F0), false),
     };
     final cuerpo = Path()
-      ..moveTo(10, 52)
-      ..cubicTo(14, 30, 40, 22, 70, 24)
-      ..lineTo(106, 22)
-      ..lineTo(106, 84)
-      ..lineTo(70, 82)
-      ..cubicTo(40, 82, 14, 74, 10, 52)
+      ..moveTo(20, 50)
+      ..cubicTo(24, 30, 46, 24, 70, 26)
+      ..lineTo(106, 26)
+      ..lineTo(106, 78)
+      ..lineTo(70, 76)
+      ..cubicTo(46, 76, 24, 70, 20, 50)
       ..close();
     canvas.drawPath(
       cuerpo,
@@ -575,21 +705,21 @@ class PintorLupaRespira extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [lomo, const Color(0xFFCBD5E1), panza],
-        ).createShader(const Rect.fromLTRB(0, 22, 100, 84)),
+        ).createShader(const Rect.fromLTRB(0, 26, 100, 78)),
     );
     // Escamas.
-    for (var x = 74.0; x < 100; x += 7) {
-      for (var y = 32.0; y < 80; y += 7) {
+    for (var x = 72.0; x < 100; x += 6) {
+      for (var y = 34.0; y < 74; y += 6) {
         canvas.drawArc(
           Rect.fromCenter(
-            center: Offset(x + (y % 14 == 4 ? 3.5 : 0), y),
-            width: 7,
-            height: 7,
+            center: Offset(x + (((y - 34) ~/ 6).isOdd ? 3.0 : 0.0), y),
+            width: 6,
+            height: 6,
           ),
           -math.pi / 2,
           math.pi,
           false,
-          _t(const Color(0x55FFFFFF), .9),
+          _t(const Color(0x66FFFFFF), .9),
         );
       }
     }
@@ -598,238 +728,279 @@ class PintorLupaRespira extends CustomPainter {
         (80.0, 34.0),
         (90.0, 44.0),
         (84.0, 56.0),
-        (96.0, 30.0),
+        (94.0, 32.0),
       ]) {
-        canvas.drawCircle(Offset(x, y), 1.6, _r(const Color(0xFF1F2937)));
+        canvas.drawCircle(Offset(x, y), 1.5, _r(const Color(0xFF1F2937)));
       }
     }
-    canvas.drawPath(cuerpo, _t(const Color(0xFF0F172A), 1.6));
-    // Boca abierta.
-    final boca = 2 + _p * 3;
-    canvas.drawPath(
-      Path()
-        ..moveTo(10, 52 - boca)
-        ..quadraticBezierTo(18, 52, 10, 52 + boca),
-      _t(const Color(0xFF0F172A), 1.8),
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(12, 52), width: 4, height: boca * 2),
-      _r(const Color(0xFF7F1D1D)),
-    );
-    _ojo(canvas, const Offset(26, 42), 5, iris: const Color(0xFF1C1917));
-    // Las láminas rojas bajo la tapa.
+    // Las láminas rojas, que asoman bajo la tapa.
     final abre = .35 + _p * .65;
     for (var i = 0; i < 4; i++) {
-      final x = 48.0 + i * 3.2;
-      for (var y = 36.0; y < 70; y += 2.6) {
+      final x = 52.0 + i * 3;
+      for (var y = 38.0; y < 66; y += 2.4) {
         canvas.drawLine(
           Offset(x, y),
-          Offset(x + 2.5 + abre * 2, y + .8),
+          Offset(x + 2.4 + abre * 2, y + .7),
           _t(const Color(0xFFDC2626), 1.1),
         );
       }
     }
+    canvas.drawPath(cuerpo, _t(const Color(0xFF0F172A), 1.6));
+    // Boca abierta.
+    final boca = 2.5 + _p * 2.5;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(21.5, 51),
+        width: 4,
+        height: boca * 2,
+      ),
+      _r(const Color(0xFF7F1D1D)),
+    );
+    _ojo(canvas, const Offset(33, 43), 4.4);
     // La tapa de las branquias, que se abre.
     canvas.save();
-    canvas.translate(42, 52);
-    canvas.rotate(-abre * .35);
+    canvas.translate(46, 51);
+    canvas.rotate(-abre * .3);
     final tapa = Path()
-      ..moveTo(0, -20)
-      ..quadraticBezierTo(14 - abre * 4, -10, 12 - abre * 4, 0)
-      ..quadraticBezierTo(14 - abre * 4, 12, 0, 20)
-      ..quadraticBezierTo(-4, 0, 0, -20)
+      ..moveTo(0, -18)
+      ..quadraticBezierTo(12 - abre * 3, -9, 11 - abre * 3, 0)
+      ..quadraticBezierTo(12 - abre * 3, 11, 0, 18)
+      ..quadraticBezierTo(-3, 0, 0, -18)
       ..close();
-    canvas.drawPath(tapa, _r(Color.lerp(lomo, Colors.white, .45)!));
-    canvas.drawPath(tapa, _t(const Color(0xFF0F172A), 1.6));
+    canvas.drawPath(tapa, _r(Color.lerp(lomo, Colors.white, .5)!));
+    canvas.drawPath(tapa, _t(const Color(0xFF0F172A), 1.5));
     canvas.restore();
     // El agua entra por la boca y sale por detrás de la tapa.
-    const agua = Color(0xFF075985);
+    const agua = Color(0xFF0369A1);
     _flecha(
       canvas,
-      Offset(-4 + _p * 3, 40),
-      const Offset(9, 49),
+      Offset(5 + _p * 3, 44),
+      const Offset(16, 49),
       agua,
-      grosor: 2.8,
+      grosor: 2.6,
     );
     _flecha(
       canvas,
-      Offset(-4 + _p * 3, 64),
-      const Offset(9, 55),
+      Offset(5 + _p * 3, 58),
+      const Offset(16, 53),
       agua,
-      grosor: 2.8,
+      grosor: 2.6,
     );
     _flecha(
       canvas,
-      const Offset(58, 70),
-      Offset(76 + _p * 4, 94),
+      const Offset(58, 68),
+      Offset(70 + _p * 4, 88),
       agua,
-      grosor: 2.8,
-      curva: const Offset(56, 90),
+      grosor: 2.6,
+      curva: const Offset(58, 84),
     );
-    _burbuja(canvas, Offset(82 + _p * 3, 92), 2);
+    _burbuja(canvas, Offset(80 + _p * 3, 88), 2);
   }
 
   /// Caballito de mar: no parece un pez, pero detrás de la cabeza tiene una
   /// abertura por la que sale el agua que entra por el hocico.
   void _caballito(Canvas canvas) {
     _fondoAgua(canvas);
-    // Alga.
     canvas.drawPath(
       Path()
-        ..moveTo(14, 104)
-        ..quadraticBezierTo(4, 70, 18, 40)
-        ..quadraticBezierTo(10, 70, 22, 104),
+        ..moveTo(12, 104)
+        ..quadraticBezierTo(4, 70, 18, 44)
+        ..quadraticBezierTo(12, 72, 22, 104),
       _r(const Color(0xFF4D7C0F)),
     );
     const piel = Color(0xFFF59E0B);
+    const borde = Color(0xFF92400E);
+    // Cabeza y cuerpo de una pieza, con el hocico en tubo.
     final cuerpo = Path()
-      ..moveTo(46, 30)
-      ..cubicTo(52, 18, 66, 16, 70, 28)
-      ..cubicTo(74, 40, 66, 46, 70, 58)
-      ..cubicTo(74, 72, 66, 86, 60, 104)
-      ..lineTo(40, 104)
-      ..cubicTo(48, 86, 54, 72, 50, 60)
-      ..cubicTo(48, 52, 48, 46, 50, 42)
+      ..moveTo(26, 34)
+      ..lineTo(44, 30)
+      ..cubicTo(46, 20, 56, 14, 64, 18)
+      ..cubicTo(72, 22, 72, 34, 68, 42)
+      ..cubicTo(74, 52, 76, 70, 66, 84)
+      ..cubicTo(62, 92, 60, 98, 60, 104)
+      ..lineTo(42, 104)
+      ..cubicTo(44, 92, 52, 84, 54, 72)
+      ..cubicTo(55, 60, 52, 50, 50, 44)
+      ..lineTo(44, 41)
+      ..lineTo(26, 40)
+      ..quadraticBezierTo(24, 37, 26, 34)
       ..close();
-    canvas.drawPath(cuerpo, _r(piel));
+    canvas.drawPath(
+      cuerpo,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFFFBBF24), piel, Color(0xFFD97706)],
+        ).createShader(const Rect.fromLTRB(26, 0, 76, 0)),
+    );
     // Anillos del cuerpo.
-    for (var y = 50.0; y < 100; y += 6) {
+    for (var y = 50.0; y < 102; y += 5.5) {
+      final izquierda = y < 72 ? 52 + (y - 50) * .1 : 54 - (y - 72) * .35;
+      final derecha = y < 72 ? 70 + (y - 50) * .2 : 74 - (y - 72) * .4;
       canvas.drawLine(
-        Offset(52 + (y - 50) * -.05, y),
-        Offset(68 - (y - 50) * .12, y + 1),
-        _t(const Color(0xFFB45309), 1.1),
+        Offset(izquierda, y),
+        Offset(derecha, y + 1.2),
+        _t(borde, 1),
       );
     }
-    // Hocico en tubo.
-    final hocico = Path()
-      ..moveTo(50, 28)
-      ..lineTo(26, 34)
-      ..lineTo(26, 40)
-      ..lineTo(50, 38)
-      ..close();
-    canvas.drawPath(hocico, _r(piel));
-    canvas.drawPath(hocico, _t(const Color(0xFF92400E), 1.4));
-    canvas.drawPath(cuerpo, _t(const Color(0xFF92400E), 1.6));
-    // Corona.
-    for (final (x, y) in const [(58.0, 18.0), (63.0, 16.0), (67.0, 20.0)]) {
+    canvas.drawPath(cuerpo, _t(borde, 1.6));
+    // Boquita en la punta del hocico.
+    canvas.drawLine(const Offset(26, 37), const Offset(29, 37), _t(borde, 1.2));
+    // Corona de pinchos.
+    for (final (x, y) in const [(57.0, 15.0), (62.0, 13.0), (67.0, 16.0)]) {
       canvas.drawCircle(Offset(x, y), 2, _r(const Color(0xFFD97706)));
+      canvas.drawCircle(Offset(x, y), 2, _t(borde, .8));
     }
-    _ojo(canvas, const Offset(57, 28), 3.4);
+    _ojo(canvas, const Offset(58, 27), 3.4);
     // La abertura de las branquias detrás de la cabeza.
     canvas.drawArc(
-      Rect.fromCenter(center: const Offset(64, 38), width: 8, height: 10),
+      Rect.fromCenter(center: const Offset(66, 37), width: 7, height: 9),
       -math.pi / 2,
       math.pi,
       false,
-      _t(const Color(0xFF92400E), 1.8),
+      _t(borde, 1.8),
     );
-    for (var y = 35.0; y < 42; y += 2) {
+    for (var y = 34.5; y < 40; y += 1.8) {
       canvas.drawLine(
-        Offset(65, y),
         Offset(67, y),
+        Offset(69, y),
         _t(const Color(0xFFDC2626), 1),
       );
     }
-    const agua = Color(0xFF075985);
-    _flecha(canvas, Offset(10 + _p * 3, 37), const Offset(22, 37), agua);
+    const agua = Color(0xFF0369A1);
     _flecha(
       canvas,
-      const Offset(70, 40),
-      Offset(84 + _p * 4, 50),
+      Offset(8 + _p * 3, 37),
+      const Offset(21, 37),
       agua,
-      curva: const Offset(80, 38),
+      grosor: 2.4,
+    );
+    _flecha(
+      canvas,
+      const Offset(71, 40),
+      Offset(84 + _p * 3, 52),
+      agua,
+      grosor: 2.4,
+      curva: const Offset(82, 38),
     );
   }
 
-  /// Pulpo: el agua entra en su cuerpo, pasa por unas branquias como plumas
-  /// y sale con fuerza por un tubo (el sifón).
+  /// Pulpo: el agua entra en su cuerpo por una abertura junto a los ojos,
+  /// pasa por las branquias de dentro y sale con fuerza por un tubo (el
+  /// sifón).
   void _pulpo(Canvas canvas) {
     _fondoAgua(canvas);
     canvas.drawPath(
       Path()
         ..moveTo(-4, 104)
-        ..quadraticBezierTo(30, 80, 64, 92)
-        ..quadraticBezierTo(84, 84, 104, 96)
+        ..quadraticBezierTo(30, 84, 64, 94)
+        ..quadraticBezierTo(84, 86, 104, 96)
         ..lineTo(104, 104)
         ..close(),
       _r(const Color(0xFF78716C)),
     );
     const piel = Color(0xFFE76F51);
-    final hinchado = 1 + _p * .08;
-    // Brazos.
-    for (var i = 0; i < 4; i++) {
-      final x = 28.0 + i * 12;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, 70)
-          ..quadraticBezierTo(x - 10 + i * 4, 86, x - 4 + i * 6, 98),
-        _t(piel, 6),
-      );
+    const borde = Color(0xFF9A3412);
+    // Brazos con ventosas.
+    for (var i = 0; i < 5; i++) {
+      final x = 26.0 + i * 11;
+      final brazo = Path()
+        ..moveTo(x, 66)
+        ..quadraticBezierTo(x - 8 + i * 3, 82, x - 6 + i * 6, 98);
+      canvas.drawPath(brazo, _t(borde, 7.4));
+      canvas.drawPath(brazo, _t(piel, 5.6));
+      for (final m in brazo.computeMetrics()) {
+        for (var d = 6.0; d < m.length; d += 5) {
+          final tg = m.getTangentForOffset(d)!;
+          canvas.drawCircle(
+            tg.position + Offset(tg.vector.dy, -tg.vector.dx) * 1.6,
+            1,
+            _r(const Color(0xFFFED7AA)),
+          );
+        }
+      }
     }
-    // Manto (la «cabeza») que se hincha al llenarse de agua.
+    // El cuerpo (manto), que se hincha al llenarse de agua.
+    final hinchado = 1 + _p * .07;
     canvas.save();
-    canvas.translate(46, 44);
+    canvas.translate(48, 38);
     canvas.scale(hinchado);
-    final manto = Rect.fromCenter(center: Offset.zero, width: 46, height: 52);
-    canvas.drawOval(manto, _r(piel));
-    for (final (x, y) in const [
-      (-10.0, -12.0),
-      (6.0, -16.0),
-      (12.0, 0.0),
-      (-4.0, 4.0),
+    final manto = Path()
+      ..moveTo(-20, 18)
+      ..cubicTo(-28, 0, -20, -24, 2, -24)
+      ..cubicTo(24, -24, 30, 0, 20, 18)
+      ..close();
+    canvas.drawPath(manto, _r(piel));
+    for (final (x, y, r) in const [
+      (-10.0, -12.0, 2.4),
+      (6.0, -16.0, 2.0),
+      (12.0, 0.0, 2.2),
+      (-4.0, 2.0, 1.8),
     ]) {
-      canvas.drawCircle(Offset(x, y), 2, _r(const Color(0xFFC2410C)));
+      canvas.drawCircle(Offset(x, y), r, _r(const Color(0xFFC2410C)));
     }
-    canvas.drawOval(manto, _t(const Color(0xFF9A3412), 1.6));
-    // Ventana a una branquia: una pluma roja dentro del manto.
-    final ventana = Rect.fromCenter(
-      center: const Offset(4, 8),
-      width: 24,
-      height: 20,
+    canvas.drawPath(manto, _t(borde, 1.6));
+    canvas.restore();
+    // Cabeza con los ojos.
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(48, 62), width: 42, height: 14),
+      _r(piel),
     );
-    canvas.drawOval(ventana, _r(const Color(0xFFFFE4E6)));
-    canvas.save();
-    canvas.clipPath(Path()..addOval(ventana));
-    canvas.drawLine(
-      const Offset(-4, 12),
-      const Offset(12, 8),
-      _t(const Color(0xFFB91C1C), 1.4),
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(48, 62), width: 42, height: 14),
+      _t(borde, 1.4),
     );
-    for (var x = -4.0; x < 12; x += 2) {
-      canvas.drawLine(
-        Offset(x, 11),
-        Offset(x + 1, 4),
-        _t(const Color(0xFFDC2626), .9),
-      );
-      canvas.drawLine(
-        Offset(x, 11),
-        Offset(x + 1, 17),
-        _t(const Color(0xFFDC2626), .9),
+    for (final x in const [38.0, 58.0]) {
+      canvas.drawCircle(Offset(x, 60), 3.6, _r(const Color(0xFFFEF3C7)));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x, 60), width: 4.6, height: 1.6),
+          const Radius.circular(1),
+        ),
+        _r(const Color(0xFF1C1917)),
       );
     }
-    canvas.restore();
-    canvas.drawOval(ventana, _t(const Color(0xFF9A3412), 1.2));
-    canvas.restore();
-    _ojo(canvas, const Offset(36, 58), 3.4, iris: const Color(0xFFFBBF24));
-    // Sifón con el chorro de agua.
+    // Abertura del manto por donde entra el agua.
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 54)
+        ..quadraticBezierTo(28, 58, 30, 56),
+      _t(const Color(0xFF7C2D12), 2),
+    );
+    // Sifón y el chorro de agua.
     final sifon = Path()
-      ..moveTo(64, 56)
-      ..lineTo(78, 60)
-      ..lineTo(78, 66)
-      ..lineTo(62, 64)
+      ..moveTo(66, 58)
+      ..lineTo(78, 56)
+      ..lineTo(79, 62)
+      ..lineTo(66, 64)
       ..close();
     canvas.drawPath(sifon, _r(piel));
-    canvas.drawPath(sifon, _t(const Color(0xFF9A3412), 1.4));
-    const agua = Color(0xFF075985);
-    _flecha(canvas, Offset(8, 26 + _p * 2), const Offset(24, 34), agua);
-    _flecha(canvas, const Offset(80, 63), Offset(94 + _p * 4, 63), agua);
+    canvas.drawPath(sifon, _t(borde, 1.4));
+    const agua = Color(0xFF0369A1);
+    _flecha(
+      canvas,
+      Offset(8, 46 - _p * 2),
+      const Offset(23, 54),
+      agua,
+      grosor: 2.4,
+      curva: const Offset(14, 54),
+    );
+    _flecha(
+      canvas,
+      const Offset(80, 59),
+      Offset(93 + _p * 3, 58),
+      agua,
+      grosor: 2.6,
+    );
+    for (final (x, y, r) in const [(90.0, 52.0, 1.6), (94.0, 64.0, 1.2)]) {
+      _burbuja(canvas, Offset(x, y), r);
+    }
   }
 
-  /// Renacuajo: a los lados de la cabeza, unos penachos por donde toma el
-  /// oxígeno del agua.
+  /// Renacuajo: a los lados de la cabeza, unos penachos rojos por donde
+  /// toma el oxígeno del agua.
   void _renacuajo(Canvas canvas) {
     _fondoAgua(canvas);
-    for (final (x, h) in const [(10.0, 50.0), (90.0, 40.0)]) {
+    for (final (x, h) in const [(12.0, 50.0), (88.0, 40.0)]) {
       canvas.drawPath(
         Path()
           ..moveTo(x - 3, 104)
@@ -838,215 +1009,328 @@ class PintorLupaRespira extends CustomPainter {
         _r(const Color(0xFF4D7C0F)),
       );
     }
-    const piel = Color(0xFF44403C);
-    // Cola.
+    const piel = Color(0xFF57534E);
+    // Cola con su aleta transparente.
     final cola = Path()
-      ..moveTo(60, 50)
-      ..quadraticBezierTo(80, 36 + _p * 6, 100, 40)
-      ..quadraticBezierTo(82, 60 - _p * 6, 60, 60)
+      ..moveTo(60, 46)
+      ..quadraticBezierTo(80, 34 + _p * 6, 102, 44)
+      ..quadraticBezierTo(82, 64 - _p * 6, 60, 62)
       ..close();
-    canvas.drawPath(cola, _r(const Color(0xCC78716C)));
-    canvas.drawPath(cola, _t(piel, 1.4));
-    final cabeza = Rect.fromCenter(
-      center: const Offset(40, 55),
-      width: 46,
-      height: 36,
-    );
-    canvas.drawOval(cabeza, _r(piel));
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(36, 62), width: 26, height: 12),
-      _r(const Color(0xFF78716C)),
-    );
-    _ojo(canvas, const Offset(28, 48), 3.6);
-    canvas.drawArc(
-      Rect.fromCenter(center: const Offset(20, 58), width: 8, height: 5),
-      0,
-      math.pi,
-      false,
-      _t(const Color(0xFF1C1917), 1.2),
-    );
+    canvas.drawPath(cola, _r(const Color(0xAAA8A29E)));
+    canvas.drawPath(cola, _t(piel, 1.2));
+    canvas.drawLine(const Offset(60, 54), Offset(98, 46 + _p * 2), _t(piel, 3));
     // Penachos de branquias a los lados de la cabeza.
-    for (final (x, y, giro) in const [(46.0, 38.0, -1.0), (50.0, 70.0, 1.0)]) {
+    for (final (x, y, s) in const [(50.0, 38.0, -1.0), (50.0, 70.0, 1.0)]) {
       for (var i = 0; i < 3; i++) {
-        final base = Offset(x + i * 3, y);
-        final punta = base + Offset(6 + i * 2.0, giro * (8 + i * 2.0 + _p * 2));
-        canvas.drawLine(base, punta, _t(const Color(0xFFF87171), 2));
-        for (var f = .3; f < 1; f += .25) {
+        final base = Offset(x + i * 2.5, y - s * 2);
+        final punta = base + Offset(4 + i * 3.0, s * (9 + i * 1.5 + _p * 2));
+        canvas.drawLine(base, punta, _t(const Color(0xFFDC2626), 1.8));
+        for (var f = .25; f < 1; f += .18) {
           final p = Offset.lerp(base, punta, f)!;
           canvas.drawLine(
             p,
-            p + const Offset(2.4, 0),
-            _t(const Color(0xFFFCA5A5), 1),
+            p + const Offset(2.6, 0),
+            _t(const Color(0xFFF87171), 1),
+          );
+          canvas.drawLine(
+            p,
+            p + const Offset(-2.2, 0),
+            _t(const Color(0xFFF87171), 1),
           );
         }
       }
     }
-    const agua = Color(0xFF075985);
-    _flecha(canvas, Offset(64, 22 - _p * 2), const Offset(56, 32), agua);
-    _flecha(canvas, Offset(66, 88 + _p * 2), const Offset(58, 78), agua);
+    // Cabeza redonda.
+    final cabeza = Rect.fromCenter(
+      center: const Offset(40, 54),
+      width: 44,
+      height: 34,
+    );
+    canvas.drawOval(cabeza, _r(piel));
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(38, 61), width: 28, height: 12),
+      _r(const Color(0xFF8A817C)),
+    );
+    canvas.drawOval(cabeza, _t(const Color(0xFF292524), 1.2));
+    _ojo(canvas, const Offset(28, 48), 3.4);
+    canvas.drawCircle(const Offset(19, 56), 1.8, _r(const Color(0xFF1C1917)));
+    const agua = Color(0xFF0369A1);
+    _flecha(
+      canvas,
+      Offset(4 + _p * 2, 56),
+      const Offset(15, 56),
+      agua,
+      grosor: 2.2,
+    );
+    for (final (x, y) in const [(68.0, 24.0), (70.0, 84.0)]) {
+      _burbuja(canvas, Offset(x, y - _p * 3), 1.8);
+    }
   }
 
-  /// Cangrejo: al levantar el borde del caparazón se ven, junto a las patas,
-  /// unos penachos blandos y mojados.
+  /// Cangrejo: al levantar el borde del caparazón se ven, encima de las
+  /// patas, unos penachos blandos y mojados.
   void _cangrejo(Canvas canvas) {
     _degradado(
       canvas,
       const Rect.fromLTRB(0, 0, 100, 100),
-      const Color(0xFFFEF3C7),
+      const Color(0xFFE0F2FE),
       const Color(0xFFFDE68A),
     );
-    const naranja = Color(0xFFEA580C);
-    // Patas.
-    for (var i = 0; i < 4; i++) {
-      final x = 20.0 + i * 18;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, 64)
-          ..lineTo(x - 4, 84)
-          ..lineTo(x + 2, 100),
-        _t(naranja, 6),
-      );
-      canvas.drawCircle(Offset(x - 4, 84), 2.4, _r(const Color(0xFFC2410C)));
-    }
-    // Cuerpo de debajo, claro.
     canvas.drawRect(
-      const Rect.fromLTRB(0, 46, 100, 68),
+      const Rect.fromLTRB(0, 86, 100, 100),
+      _r(const Color(0xFFFCD34D)),
+    );
+    const naranja = Color(0xFFEA580C);
+    const borde = Color(0xFF9A3412);
+    // Patas, con sus articulaciones.
+    for (var i = 0; i < 4; i++) {
+      final x = 30.0 + i * 13;
+      final pata = Path()
+        ..moveTo(x, 62)
+        ..lineTo(x + 6, 74)
+        ..lineTo(x + 2, 92);
+      canvas.drawPath(pata, _t(borde, 5.6));
+      canvas.drawPath(pata, _t(naranja, 4));
+    }
+    // Pinza delante.
+    final pinza = Path()
+      ..moveTo(18, 58)
+      ..quadraticBezierTo(6, 62, 8, 74)
+      ..quadraticBezierTo(14, 70, 16, 74)
+      ..quadraticBezierTo(22, 66, 18, 58)
+      ..close();
+    canvas.drawPath(pinza, _r(naranja));
+    canvas.drawPath(pinza, _t(borde, 1.4));
+    // Cuerpo de debajo, claro.
+    canvas.drawOval(
+      const Rect.fromLTRB(16, 50, 92, 70),
       _r(const Color(0xFFFFEDD5)),
     );
-    // Penachos de branquias, entre las patas.
+    canvas.drawOval(const Rect.fromLTRB(16, 50, 92, 70), _t(borde, 1.2));
+    // Penachos de branquias, en fila sobre las patas.
     for (var i = 0; i < 5; i++) {
-      final x = 12.0 + i * 18;
-      final base = Offset(x, 66);
-      final punta = Offset(x + 3, 46 - _p * 4);
+      final base = Offset(32.0 + i * 11, 60);
+      final punta = Offset(28.0 + i * 11, 44 - _p * 4);
       canvas.drawLine(base, punta, _t(const Color(0xFFBE185D), 1.6));
-      for (var f = .15; f < 1; f += .12) {
+      for (var f = .15; f < 1; f += .13) {
         final p = Offset.lerp(base, punta, f)!;
-        final largo = 5 * math.sin(f * math.pi);
+        final largo = 4.4 * math.sin(f * math.pi) + 1;
         canvas.drawLine(
           p,
-          p + Offset(-largo, -1.5),
-          _t(const Color(0xFFF9A8D4), 1.2),
+          p + Offset(-largo, -1.2),
+          _t(const Color(0xFFF472B6), 1.1),
         );
         canvas.drawLine(
           p,
-          p + Offset(largo, -1.5),
-          _t(const Color(0xFFF9A8D4), 1.2),
+          p + Offset(largo, -1.2),
+          _t(const Color(0xFFF472B6), 1.1),
         );
       }
-      _gota(canvas, Offset(x + 8, 58 + (i % 2) * 4), 1.8);
     }
-    // Borde del caparazón levantado.
+    for (final (x, y) in const [(40.0, 52.0), (63.0, 50.0), (80.0, 54.0)]) {
+      _gota(canvas, Offset(x, y), 1.8);
+    }
+    // Borde del caparazón levantado, con los ojos en sus palitos.
+    final alzado = 4 + _p * 6;
     final caparazon = Path()
-      ..moveTo(-4, 4)
-      ..lineTo(104, 4)
-      ..lineTo(104, 34 - _p * 6)
-      ..quadraticBezierTo(50, 50 - _p * 8, -4, 34 - _p * 6)
+      ..moveTo(10, 42 - alzado)
+      ..cubicTo(14, 14 - alzado, 86, 14 - alzado, 96, 42 - alzado)
+      ..quadraticBezierTo(54, 48 - alzado, 10, 42 - alzado)
       ..close();
-    canvas.drawPath(caparazon, _r(naranja));
-    for (final (x, y) in const [(20.0, 18.0), (50.0, 14.0), (78.0, 20.0)]) {
-      canvas.drawCircle(Offset(x, y), 3, _r(const Color(0xFFC2410C)));
+    canvas.drawPath(
+      caparazon,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF97316), Color(0xFFC2410C)],
+        ).createShader(Rect.fromLTRB(0, 14 - alzado, 100, 44 - alzado)),
+    );
+    for (final (x, y) in const [(36.0, 30.0), (54.0, 26.0), (72.0, 30.0)]) {
+      canvas.drawCircle(
+        Offset(x, y - alzado),
+        2.2,
+        _r(const Color(0xFFFDBA74)),
+      );
     }
-    canvas.drawPath(caparazon, _t(const Color(0xFF9A3412), 1.8));
+    canvas.drawPath(caparazon, _t(borde, 1.6));
+    for (final x in const [32.0, 42.0]) {
+      canvas.drawLine(
+        Offset(x, 28 - alzado),
+        Offset(x - 3, 22 - alzado),
+        _t(borde, 2),
+      );
+      canvas.drawCircle(
+        Offset(x - 3, 21 - alzado),
+        2.6,
+        _r(const Color(0xFF1C1917)),
+      );
+      canvas.drawCircle(Offset(x - 3.8, 20.2 - alzado), .8, _r(Colors.white));
+    }
+    // Flecha: el borde se levanta.
+    _flecha(
+      canvas,
+      Offset(86, 54),
+      Offset(86, 44 - alzado),
+      const Color(0xFF9A3412),
+      grosor: 1.8,
+    );
   }
 
-  /// Insecto: en cada anillo del costado, un agujerito por el que entra el
-  /// aire. El cuerpo se hincha y se deshincha.
+  /// Insecto de perfil: en cada anillo del abdomen, un agujerito por el que
+  /// entra el aire. El abdomen se hincha y se deshincha.
   void _insecto(Canvas canvas) {
-    final (fondo, piel, raya) = switch (animal) {
-      'abeja-colmena' => (
-        const Color(0xFFFEF9C3),
-        const Color(0xFFFACC15),
-        const Color(0xFF1C1917),
-      ),
-      'mariposa-flor' => (
-        const Color(0xFFFCE7F3),
-        const Color(0xFF57534E),
-        const Color(0xFF292524),
-      ),
-      _ => (
-        const Color(0xFFECFCCB),
-        const Color(0xFF84CC16),
-        const Color(0xFF4D7C0F),
-      ),
-    };
+    final abeja = animal == 'abeja-colmena';
+    final mariposa = animal == 'mariposa-flor';
+    final (fondo, piel, raya) = abeja
+        ? (
+            const Color(0xFFFEF9C3),
+            const Color(0xFFFACC15),
+            const Color(0xFF1C1917),
+          )
+        : mariposa
+        ? (
+            const Color(0xFFFCE7F3),
+            const Color(0xFF57534E),
+            const Color(0xFF1C1917),
+          )
+        : (
+            const Color(0xFFECFCCB),
+            const Color(0xFF84CC16),
+            const Color(0xFF3F6212),
+          );
     _degradado(
       canvas,
       const Rect.fromLTRB(0, 0, 100, 100),
       fondo,
       Colors.white,
     );
-    final hinchado = 1 + _p * .1;
-    // Ala por encima.
-    canvas.drawPath(
-      Path()
-        ..moveTo(-4, 14)
-        ..quadraticBezierTo(50, 0, 104, 18)
-        ..lineTo(104, 26)
-        ..quadraticBezierTo(50, 14, -4, 24)
-        ..close(),
-      _r(
-        animal == 'mariposa-flor'
-            ? const Color(0xFFF97316)
-            : const Color(0x99E0F2FE),
-      ),
-    );
-    // Anillos del abdomen.
-    for (var i = 0; i < 6; i++) {
-      final x = 2.0 + i * 17;
-      final alto = (40 - (i - 2.5).abs() * 3) * hinchado;
-      final anillo = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(x + 8, 56), width: 18, height: alto),
-        const Radius.circular(7),
-      );
-      canvas.drawRRect(
-        anillo,
-        _r(
-          i.isEven
-              ? piel
-              : Color.lerp(piel, raya, animal == 'abeja-colmena' ? .9 : .2)!,
-        ),
-      );
-      canvas.drawRRect(anillo, _t(raya, 1.4));
-      if (animal == 'mariposa-flor') {
-        for (var y = 44.0; y < 70; y += 4) {
-          canvas.drawLine(
-            Offset(x + 3, y),
-            Offset(x + 5, y + 2),
-            _t(const Color(0x88D6D3D1), .8),
-          );
-        }
+    final hinchado = 1 + _p * .12;
+    // Alas por encima.
+    if (mariposa) {
+      final trasera = Path()
+        ..moveTo(44, 48)
+        ..cubicTo(52, 30, 74, 24, 80, 32)
+        ..cubicTo(82, 42, 64, 48, 46, 50)
+        ..close();
+      final delantera = Path()
+        ..moveTo(36, 48)
+        ..cubicTo(24, 22, 38, 6, 60, 10)
+        ..cubicTo(68, 24, 56, 40, 44, 48)
+        ..close();
+      for (final ala in [trasera, delantera]) {
+        canvas.drawPath(ala, _r(const Color(0xFFF97316)));
+        canvas.drawPath(ala, _t(const Color(0xFF1C1917), 1.6));
       }
-      // El agujerito (espiráculo) con su borde claro.
-      final c = Offset(x + 8, 50);
+      canvas.drawLine(
+        const Offset(38, 46),
+        const Offset(52, 14),
+        _t(const Color(0xFF1C1917), 1),
+      );
+      for (final (x, y) in const [(50.0, 16.0), (56.0, 22.0), (74.0, 32.0)]) {
+        canvas.drawCircle(Offset(x, y), 2, _r(Colors.white));
+      }
+    } else {
+      final ala = Path()
+        ..moveTo(36, 44)
+        ..cubicTo(50, 26, 82, 28, 96, 38)
+        ..cubicTo(80, 42, 56, 44, 36, 46)
+        ..close();
+      canvas.drawPath(
+        ala,
+        _r(abeja ? const Color(0x99E0F2FE) : const Color(0xFFA3C76A)),
+      );
+      canvas.drawPath(ala, _t(abeja ? const Color(0xFF64748B) : raya, 1));
+    }
+    // Patas.
+    for (final x in const [30.0, 38.0, 46.0]) {
+      final pata = Path()
+        ..moveTo(x, 58)
+        ..lineTo(x - 4, 70)
+        ..lineTo(x - 1, 82);
+      canvas.drawPath(pata, _t(raya, 1.8));
+    }
+    if (!abeja && !mariposa) {
+      // La pata saltadora del saltamontes.
+      final salto = Path()
+        ..moveTo(46, 54)
+        ..lineTo(70, 40)
+        ..lineTo(72, 44)
+        ..lineTo(60, 76);
+      canvas.drawPath(salto, _t(raya, 4.4));
+      canvas.drawPath(salto, _t(piel, 2.8));
+    }
+    // Abdomen en anillos, con un agujerito en cada uno.
+    for (var i = 0; i < 5; i++) {
+      final x = 48.0 + i * 10;
+      final alto = (22 - (i - 1.5).abs() * 2.4) * hinchado;
+      final anillo = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(x + 5, 58), width: 11, height: alto),
+        const Radius.circular(5),
+      );
+      final color = abeja
+          ? (i.isEven ? piel : raya)
+          : Color.lerp(piel, Colors.white, i.isEven ? 0 : .12)!;
+      canvas.drawRRect(anillo, _r(color));
+      canvas.drawRRect(anillo, _t(raya, 1.2));
+      final c = Offset(x + 5, 58 - alto * .12);
       canvas.drawOval(
-        Rect.fromCenter(center: c, width: 6, height: 4.4),
+        Rect.fromCenter(center: c, width: 4.6, height: 3.4),
         _r(const Color(0xFFFEF3C7)),
       );
       canvas.drawOval(
-        Rect.fromCenter(center: c, width: 3.6, height: 2.4),
+        Rect.fromCenter(center: c, width: 2.6, height: 1.8),
         _r(const Color(0xFF1C1917)),
       );
       if (i.isOdd) {
         _flecha(
           canvas,
-          Offset(c.dx, c.dy - 18 + _p * 3),
-          c - const Offset(0, 4),
+          Offset(c.dx, c.dy + 22 - _p * 3),
+          c + const Offset(0, 3.4),
           const Color(0xFF0369A1),
           grosor: 1.6,
         );
       }
     }
-    // Patas debajo.
-    for (var i = 0; i < 3; i++) {
-      final x = 20.0 + i * 26;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, 76)
-          ..lineTo(x - 6, 90)
-          ..lineTo(x + 4, 102),
-        _t(raya, 2.4),
-      );
+    // Tórax y cabeza.
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(38, 54), width: 22, height: 18),
+      _r(abeja ? const Color(0xFF92400E) : piel),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(38, 54), width: 22, height: 18),
+      _t(raya, 1.2),
+    );
+    if (abeja) {
+      for (var i = 0; i < 8; i++) {
+        final a = i * math.pi / 4;
+        canvas.drawLine(
+          Offset(38 + math.cos(a) * 9, 54 + math.sin(a) * 7),
+          Offset(38 + math.cos(a) * 11, 54 + math.sin(a) * 9),
+          _t(const Color(0xFFB45309), 1),
+        );
+      }
     }
+    final cabeza = Rect.fromCenter(
+      center: const Offset(22, 52),
+      width: 14,
+      height: 16,
+    );
+    canvas.drawOval(cabeza, _r(abeja ? raya : piel));
+    canvas.drawOval(cabeza, _t(raya, 1.2));
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(20, 49), width: 6, height: 8),
+      _r(abeja ? const Color(0xFF57534E) : const Color(0xFF292524)),
+    );
+    canvas.drawCircle(const Offset(19, 47.6), 1, _r(Colors.white));
+    // Antenas.
+    canvas.drawPath(
+      Path()
+        ..moveTo(20, 44)
+        ..quadraticBezierTo(14, 30, mariposa ? 8 : 4, mariposa ? 26 : 30),
+      _t(raya, 1.2),
+    );
+    if (mariposa) canvas.drawCircle(const Offset(8, 26), 1.6, _r(raya));
   }
 
   /// Lombriz: piel fina, siempre mojada, con anillos. No tiene nariz ni
@@ -1056,70 +1340,68 @@ class PintorLupaRespira extends CustomPainter {
       canvas,
       const Rect.fromLTRB(0, 0, 100, 100),
       const Color(0xFF92400E),
-      const Color(0xFF78350F),
+      const Color(0xFF6B3410),
     );
     for (final (x, y, r) in const [
-      (12.0, 14.0, 2.4),
-      (80.0, 12.0, 1.8),
-      (90.0, 86.0, 2.6),
-      (20.0, 88.0, 1.6),
-      (60.0, 90.0, 2.0),
-      (40.0, 10.0, 1.4),
+      (14.0, 16.0, 2.4),
+      (82.0, 14.0, 1.8),
+      (88.0, 84.0, 2.6),
+      (22.0, 86.0, 1.6),
+      (58.0, 90.0, 2.0),
+      (44.0, 10.0, 1.4),
     ]) {
-      canvas.drawCircle(Offset(x, y), r, _r(const Color(0xFF6B3410)));
+      canvas.drawCircle(Offset(x, y), r, _r(const Color(0xFF5B2C0C)));
     }
     final cuerpo = Path()
       ..moveTo(-6, 62)
-      ..cubicTo(20, 36, 50, 74, 74, 46)
-      ..quadraticBezierTo(86, 34, 106, 40);
-    canvas.drawPath(cuerpo, _t(const Color(0xFFE8838B), 26));
-    canvas.drawPath(cuerpo, _t(const Color(0xFFF4A3A8), 18));
-    // Anillos.
+      ..cubicTo(20, 38, 50, 74, 74, 48)
+      ..quadraticBezierTo(86, 36, 106, 40);
+    canvas.drawPath(cuerpo, _t(const Color(0xFFC2606A), 24));
+    canvas.drawPath(cuerpo, _t(const Color(0xFFF4A3A8), 20));
     for (final m in cuerpo.computeMetrics()) {
       for (var d = 4.0; d < m.length; d += 4.2) {
         final tg = m.getTangentForOffset(d)!;
-        final n = Offset(-tg.vector.dy, tg.vector.dx) * 12;
+        final n = Offset(-tg.vector.dy, tg.vector.dx) * 10;
         final cinturon = d > m.length * .38 && d < m.length * .5;
         canvas.drawLine(
           tg.position - n,
           tg.position + n,
           _t(
-            cinturon ? const Color(0xFFB4535A) : const Color(0xFFCC6D75),
+            cinturon ? const Color(0xFFB4535A) : const Color(0xFFD98189),
             cinturon ? 2.2 : 1,
           ),
         );
       }
-      // Brillo de piel mojada y gotitas.
       for (final f in const [.15, .55, .82]) {
         final tg = m.getTangentForOffset(m.length * f)!;
-        final n = Offset(-tg.vector.dy, tg.vector.dx) * 6;
+        final n = Offset(-tg.vector.dy, tg.vector.dx) * 5;
         canvas.drawLine(
           tg.position - n - tg.vector * 4,
           tg.position - n + tg.vector * 4,
-          _t(const Color(0xCCFFFFFF), 2),
+          _t(const Color(0xDDFFFFFF), 2),
         );
       }
-      for (final f in const [.3, .68, .95]) {
+      for (final f in const [.3, .68]) {
         final tg = m.getTangentForOffset(m.length * f)!;
-        _gota(
-          canvas,
-          tg.position + Offset(-tg.vector.dy, tg.vector.dx) * 14,
-          2.2,
-        );
+        _gota(canvas, tg.position + Offset(-tg.vector.dy, tg.vector.dx) * 4, 2);
       }
     }
     // El oxígeno del aire de la tierra entra por la piel.
-    const o2 = Color(0xFF7DD3FC);
     for (final (x, y, dy) in const [
-      (20.0, 22.0, 1.0),
-      (50.0, 30.0, 1.0),
-      (40.0, 88.0, -1.0),
-      (82.0, 72.0, -1.0),
+      (22.0, 24.0, 1.0),
+      (54.0, 34.0, 1.0),
+      (40.0, 86.0, -1.0),
+      (80.0, 72.0, -1.0),
     ]) {
-      final desde = Offset(x, y);
-      final hasta = Offset(x, y + dy * (10 + _p * 4));
-      _flecha(canvas, desde, hasta, o2, grosor: 1.6);
-      canvas.drawCircle(desde - Offset(0, dy * 3), 2.2, _r(o2));
+      final o = Offset(x, y);
+      _o2(canvas, o);
+      _flecha(
+        canvas,
+        o + Offset(0, dy * 5),
+        o + Offset(0, dy * (12 + _p * 3)),
+        const Color(0xFF0EA5E9),
+        grosor: 1.6,
+      );
     }
   }
 
@@ -1326,75 +1608,90 @@ class PintorLupaRespira extends CustomPainter {
     }
   }
 
-  /// Caracol de huerta: junto al borde de la concha se abre y se cierra un
-  /// agujero redondo por el que entra el aire.
+  /// Caracol de huerta de perfil: junto al borde de la concha se abre y se
+  /// cierra un agujero redondo por el que entra el aire.
   void _caracol(Canvas canvas) {
     _degradado(
       canvas,
       const Rect.fromLTRB(0, 0, 100, 100),
       const Color(0xFFDCFCE7),
-      const Color(0xFF86EFAC),
+      const Color(0xFFBBF7D0),
     );
-    // Cuerpo húmedo.
-    final cuerpo = Path()
-      ..moveTo(-4, 74)
-      ..quadraticBezierTo(40, 60, 104, 70)
-      ..lineTo(104, 104)
-      ..lineTo(-4, 104)
-      ..close();
-    canvas.drawPath(cuerpo, _r(const Color(0xFFA8A29E)));
-    for (var x = 4.0; x < 100; x += 8) {
-      canvas.drawLine(
-        Offset(x, 80),
-        Offset(x + 4, 90),
-        _t(const Color(0xFF78716C), 1),
-      );
-    }
-    for (final (x, y) in const [(20.0, 84.0), (70.0, 90.0)]) {
-      _gota(canvas, Offset(x, y), 2);
-    }
-    // Concha.
-    final concha = Rect.fromCenter(
-      center: const Offset(56, 30),
-      width: 86,
-      height: 70,
-    );
-    canvas.drawOval(concha, _r(const Color(0xFFD97706)));
-    for (var i = 1; i < 4; i++) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(56 + i * 3.0, 30 - i * 2.0),
-          width: 86 - i * 20.0,
-          height: 70 - i * 16.0,
-        ),
-        _t(const Color(0xFF92400E), 1.6),
-      );
-    }
-    canvas.drawOval(concha, _t(const Color(0xFF78350F), 2));
-    // Borde del manto, bajo la concha.
+    // Hoja de lechuga debajo.
     canvas.drawPath(
       Path()
-        ..moveTo(8, 62)
-        ..quadraticBezierTo(50, 72, 100, 62)
-        ..lineTo(100, 70)
-        ..quadraticBezierTo(50, 80, 8, 70)
+        ..moveTo(-4, 84)
+        ..quadraticBezierTo(50, 74, 104, 84)
+        ..lineTo(104, 104)
+        ..lineTo(-4, 104)
+        ..close(),
+      _r(const Color(0xFF65A30D)),
+    );
+    // El pie y la cabeza con los cuernos.
+    const carne = Color(0xFFB8AFA6);
+    const borde = Color(0xFF57534E);
+    final cuerpo = Path()
+      ..moveTo(92, 82)
+      ..lineTo(26, 82)
+      ..cubicTo(16, 82, 12, 74, 16, 66)
+      ..cubicTo(18, 58, 26, 56, 30, 62)
+      ..lineTo(40, 66)
+      ..lineTo(92, 70)
+      ..quadraticBezierTo(100, 76, 92, 82)
+      ..close();
+    canvas.drawPath(cuerpo, _r(carne));
+    for (var x = 30.0; x < 92; x += 6) {
+      canvas.drawLine(
+        Offset(x, 72),
+        Offset(x + 3, 80),
+        _t(const Color(0xFF8A817C), .9),
+      );
+    }
+    canvas.drawPath(cuerpo, _t(borde, 1.4));
+    for (final (base, punta) in const [
+      (Offset(20, 60), Offset(12, 40)),
+      (Offset(24, 58), Offset(26, 38)),
+    ]) {
+      canvas.drawLine(base, punta, _t(carne, 3));
+      canvas.drawLine(base, punta, _t(borde, .8));
+      canvas.drawCircle(punta, 2.2, _r(const Color(0xFF44403C)));
+    }
+    _gota(canvas, const Offset(70, 86), 1.8);
+    // Concha en espiral.
+    const centro = Offset(64, 44);
+    canvas.drawCircle(centro, 25, _r(const Color(0xFFD97706)));
+    final espiral = Path();
+    for (var a = 0.0; a < math.pi * 5; a += .1) {
+      final r = 24 - a * 1.45;
+      final p = centro + Offset(math.cos(a), math.sin(a)) * r;
+      a == 0 ? espiral.moveTo(p.dx, p.dy) : espiral.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(espiral, _t(const Color(0xFF92400E), 1.8));
+    canvas.drawCircle(centro, 25, _t(const Color(0xFF78350F), 2));
+    // Borde del manto, bajo la concha, con el agujero que se abre.
+    canvas.drawPath(
+      Path()
+        ..moveTo(38, 66)
+        ..quadraticBezierTo(62, 74, 90, 68)
+        ..lineTo(90, 72)
+        ..quadraticBezierTo(62, 78, 38, 70)
         ..close(),
       _r(const Color(0xFFD6D3D1)),
     );
-    // El agujero que se abre y se cierra.
-    final r = 2 + _p * 4;
+    final r = 1.6 + _p * 3;
     canvas.drawCircle(
-      const Offset(30, 68),
-      r + 1.6,
-      _r(const Color(0xFF78716C)),
+      const Offset(46, 68),
+      r + 1.4,
+      _r(const Color(0xFF8A817C)),
     );
-    canvas.drawCircle(const Offset(30, 68), r, _r(const Color(0xFF1C1917)));
+    canvas.drawCircle(const Offset(46, 68), r, _r(const Color(0xFF1C1917)));
     _flecha(
       canvas,
-      Offset(14, 92 - _p * 2),
-      const Offset(27, 73),
+      Offset(34, 92 - _p * 2),
+      const Offset(44, 72.5),
       const Color(0xFF0369A1),
-      curva: const Offset(12, 76),
+      grosor: 2,
+      curva: const Offset(36, 76),
     );
   }
 

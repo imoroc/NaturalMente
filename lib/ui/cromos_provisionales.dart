@@ -61,11 +61,85 @@ Widget? cromoProvisional(String id, double tamano) {
       dimension: tamano,
       child: const DibujoEcosistema(),
     ),
-    'especie-invasora' => dibujoSerClaro('claro:vison', tamano),
+    'especie-invasora' => _EquilibrioClaro(tamano: tamano),
     'de-semilla-a-semilla' => MiniaturaPelicula(cromo: id, alto: tamano),
     'artropodo' => DibujoNuevoJuego(id: 'temp-sangre', tamano: tamano),
     _ => null,
   };
+}
+
+/// «El equilibrio del claro»: el conejo y el zorro en los dos platillos de
+/// una balanza que se apoya en la hierba.
+class _EquilibrioClaro extends StatelessWidget {
+  const _EquilibrioClaro({required this.tamano});
+
+  final double tamano;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: tamano,
+    child: Stack(
+      children: [
+        Positioned.fill(child: CustomPaint(painter: const _PintorBalanza())),
+        Positioned(
+          left: tamano * .02,
+          top: tamano * .1,
+          child: dibujoSerClaro('animal:conejo', tamano * .42),
+        ),
+        Positioned(
+          right: tamano * .02,
+          top: tamano * .1,
+          child: dibujoSerClaro('animal:zorro', tamano * .42),
+        ),
+      ],
+    ),
+  );
+}
+
+class _PintorBalanza extends CustomPainter {
+  const _PintorBalanza();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    const madera = Color(0xFF8B5A2B);
+    const trazo = Color(0xFF4A2E1A);
+    // La hierba en la que se apoya.
+    final hierba = _relleno(const Color(0xFF65A30D));
+    for (var i = 0; i < 7; i++) {
+      final x = w * (.3 + i * .066);
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - w * .03, h * .94)
+          ..quadraticBezierTo(x, h * .72, x + w * .01, h * .66)
+          ..quadraticBezierTo(x + w * .01, h * .8, x + w * .03, h * .94)
+          ..close(),
+        hierba,
+      );
+    }
+    // El pie de la balanza.
+    final pie = Path()
+      ..moveTo(w * .5, h * .58)
+      ..lineTo(w * .62, h * .92)
+      ..lineTo(w * .38, h * .92)
+      ..close();
+    canvas.drawPath(pie, _relleno(madera));
+    canvas.drawPath(pie, _trazo(trazo, w * .025));
+    // El brazo, recto: el claro está en equilibrio.
+    final brazo = RRect.fromLTRBR(
+      w * .06,
+      h * .53,
+      w * .94,
+      h * .6,
+      Radius.circular(w * .03),
+    );
+    canvas.drawRRect(brazo, _relleno(madera));
+    canvas.drawRRect(brazo, _trazo(trazo, w * .025));
+    canvas.drawCircle(Offset(w * .5, h * .565), w * .04, _relleno(trazo));
+  }
+
+  @override
+  bool shouldRepaint(_PintorBalanza oldDelegate) => false;
 }
 
 Paint _relleno(Color color) => Paint()..color = color;

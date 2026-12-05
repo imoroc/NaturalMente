@@ -12,6 +12,41 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 **Formato del fichero:** WebP con transparencia, 460 × 460 px, de unos 40 KB como máximo.
 
+## Lo que falta por generar
+
+Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada línea dice dónde va el fichero y en qué sección está la descripción. Mientras no estén, la app usa un dibujo provisional hecho con código, así que se pueden ir añadiendo de uno en uno.
+
+**La reserva (animales)**
+
+- [ ] **Cromos con dibujo provisional (4):** `necesidades-seres-vivos`, `especie-invasora`, `artropodo` y `vertebrados-invertebrados` → `assets/cromos/<id>.webp` (sección 18).
+- [ ] **Cromos que conviene rehacer (2):** `herbivoro` y `pico-garra`, porque salen animales que no están en su nivel → `assets/cromos/<id>.webp` (sección 22).
+- [ ] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 3).
+- [ ] **Guardas de la reserva:** 4 mapas `mapa-monte`, `mapa-bosque`, `mapa-dehesa`, `mapa-rio` y el fondo `bosque-rio` → `assets/ilustraciones/reserva/` (nueva carpeta, hay que declararla en `pubspec.yaml`); y las 16 fichas del mapa con sus 12 medidas (sección 4).
+- [ ] **Monta el ecosistema:** fondo del claro, escenas de la red y del equilibrio, 8 recursos, seres de la red, 5 sucesos y el visón americano (sección 5).
+- [ ] **¿Vivo o no vivo?:** `vivo-alga` → `assets/ilustraciones/vivo/vivo-alga.webp`; y, si se quiere, el parque, las vistas al microscopio y los emblemas de los reinos (sección 6).
+- [ ] **¿Cómo respira?:** `ballena` y `tortuga-marina`, las 21 vistas de la lupa y las 6 cajas (sección 7).
+- [ ] **¿Huevo o barriga?:** `pollito`, `gallina`, `cachorro`, `perro`, `huevo-gallina`, `huevos-saltamontes`, `ninfa`, `saltamontes`, `tiburon`, `ovoviviparo` → `assets/ilustraciones/nacimiento/<id>.webp` (sección 20).
+- [ ] **Picos, dientes y huellas y Grupos de animales:** los primeros planos de la lupa y la escena de las temperaturas (sección 21).
+- [ ] **Carrera de relevos:** los seis tramos de la pista, la calle del rival y la meta (sección 23).
+- [ ] **Explorar, «La reserva viva»:** el paisaje de fondo (sección 26).
+- [ ] **Portadas:** rehacer `assets/mundos/hogar.webp` (sección 3), `assets/mundos/grupos.webp` (sección 21), y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 17).
+
+**El invernadero (plantas)**
+
+- [ ] **Cromos con dibujo provisional (5):** `huerto`, `fotosintesis`, `fotosintesis-hoja`, `la-flor-por-dentro`, `de-semilla-a-semilla` (sección 18).
+- [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `transpiracion` (sección 13). Y rehacer `recursos-plantas` (sección 19).
+- [ ] **El laboratorio de la luz** (sección 10), **Laboratorio de germinación** (sección 11), **El viaje de la savia** (sección 13), **Plantas sin semillas** (sección 15), **Del huerto a la mesa** (sección 19) y **La película de la planta** (sección 25).
+- [ ] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
+
+**Dentro de mí (cuerpo humano)**
+
+- [ ] **Cromos con dibujo provisional (5):** `fruta-verdura`, `respirar-hondo`, `moverse-cada-dia`, `cuidar-sentidos`, `celula` (sección 18).
+- [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `aparato-excretor` (sección 12).
+- [ ] **Las defensas del cuerpo** (sección 8), **Un día con Natu** (sección 9), **El viaje de la sangre** (sección 12), **Los cinco sentidos** (sección 14), **El brazo por dentro** (sección 16) y **Explora el cuerpo** (sección 24).
+- [ ] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
+
+Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
+
 ## 1. Cromos (11)
 
 - **Dónde:** `assets/cromos/<id>.webp`.
@@ -307,7 +342,7 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `celula` | Así empieza una vida, Difícil | De una célula a billones | Una célula redonda que se divide en dos, en cuatro y en ocho, en fila de izquierda a derecha. |
 | `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
-| `especie-invasora` | Monta el ecosistema, Difícil | El equilibrio del claro | Un claro con hierba, conejos y zorros en una balanza de madera; en la orilla del río, un visón americano oscuro llega y la desequilibra. |
+| `especie-invasora` | Monta el ecosistema, Difícil | El equilibrio del claro | Un claro con hierba, conejos y zorros en una balanza de madera; en la orilla del río, un visón americano oscuro llega y la desequilibra. (El provisional es una balanza con el conejo y el zorro.) |
 
 ## 19. Del huerto a la mesa
 
@@ -352,3 +387,56 @@ Cada herramienta del laboratorio abre un primer plano dentro de una lupa redonda
 - **Grupos de animales, Fácil y Medio**: el esqueleto en rayos X (o la armadura de fuera, o nada en los de cuerpo blando), la piel de cerca (pelo, plumas, escamas secas, piel húmeda, escamas mojadas, placas, caparazón, ventosas) y el cuerpo con las patas, alas, brazos o aletas contados.
 - **Grupos de animales, Difícil** (`PintorEscenaTemperatura` en `lib/ui/laboratorio_temperatura.dart`): el sitio de cada animal de día y de noche, con estrellas o nubes, colinas, una roca al sol para la lagartija, el río para la trucha y la charca para la rana. Los termómetros y la gráfica se quedan con código.
 - **Portada de Grupos de animales** (`assets/mundos/grupos.webp`): es provisional, compuesta con dibujos que ya había (gorrión, lagartija y caballito de mar en la página izquierda; escarabajo, pulpo y cangrejo en la derecha). Conviene rehacerla con el mismo libro abierto que las demás: a la izquierda, vertebrados con su esqueleto asomando; a la derecha, invertebrados.
+## 22. Cromos de La reserva que conviene rehacer (2)
+
+Tienen ilustración, pero salen animales que no están en su nivel. Al rehacerlos se sustituye el fichero `assets/cromos/<id>.webp` y no hay que tocar el código.
+
+| id | Juego y nivel | Título | Qué dibujar |
+| --- | --- | --- | --- |
+| `herbivoro` | Picos, dientes y huellas, Fácil | Herbívoros, carnívoros y omnívoros | Un ciervo comiendo hierba, un lobo con un hueso y un jabalí hozando bellotas, juntos en un claro del bosque. (La actual tiene un búho, que no sale en el nivel.) |
+| `pico-garra` | Picos, dientes y huellas, Medio | Picos, dientes y garras | Un águila real con el pico en gancho, una garza real con el pico largo en el agua y una ardilla roja royendo una piña. (La actual tiene un martín pescador, que no sale en el nivel.) |
+
+El resto de cromos de La reserva encajan con su nivel. El de `branquias` («Huellas, pezuñas y garras») enseña una huella palmeada, que sirve para la nutria del nivel.
+
+## 23. Carrera de relevos
+
+Los corredores usan los dibujos de animales que ya hay. Se pintan con código en `lib/ui/dibujos_carrera.dart` (`_PintorTramo`, `_PintorCalle` y `_PintorMeta`):
+
+| id | Qué dibujar |
+| --- | --- |
+| `tramo-vuela`, `tramo-anda`, `tramo-nada`, `tramo-trepa`, `tramo-salta`, `tramo-repta` | El fondo de cada tramo de la pista, alto y estrecho (1 : 2), sin animales: cielo con nubes, prado con hierba, agua, una cuesta con rocas y un árbol para trepar, piedras sobre un arroyo para saltar de una a otra, y tierra con un túnel bajo la hierba. Los tramos se ponen uno al lado del otro, así que los bordes de la izquierda y la derecha deben encajar con el suelo a la misma altura. |
+| `calle-rival` | Una calle de pista de atletismo vista de lado, larga y estrecha, con su raya blanca. |
+| `meta` | La línea de meta a cuadros con un arco y banderines. |
+
+## 24. Explora el cuerpo
+
+Las escenas se dibujan con código en `lib/ui/dibujos_linterna.dart` (`EscenaLinternaPintor`) sobre un lienzo de 300 × 400. Las partes que se tocan tienen su forma propia en el mismo lienzo, así que la ilustración tiene que respetar las mismas medidas y posiciones:
+
+| id | Qué dibujar |
+| --- | --- |
+| `nino` | Un niño de pie en su cuarto, de frente, con camiseta azul y pantalón azul oscuro y los brazos un poco separados del cuerpo. |
+| `cara` | La cara del mismo niño, grande y en su cuarto, con los ojos, la nariz, la boca y las orejas bien marcados. |
+| `esqueleto` | El niño en rayos X: silueta azul sobre fondo azul oscuro y los huesos blancos (cráneo, costillas, columna, pelvis, brazos y piernas). |
+| `protege` | El esqueleto con los órganos detrás de los huesos que los protegen: el cerebro en el cráneo y el corazón y los pulmones tras las costillas. |
+| `celula-animal`, `celula-vegetal` | Sobre el portaobjetos de un microscopio, una célula animal redondeada (membrana, citoplasma y núcleo) y una vegetal rectangular (pared, cloroplastos, vacuola grande y núcleo). |
+| `organizacion` | El cuerpo con el aparato digestivo (estómago e intestinos) y dos lupas que amplían un trozo: una con el tejido y otra con una célula. |
+
+El brazo de Medio está en la sección 16.
+
+## 25. La película de la planta
+
+Los fotogramas se dibujan con código en `lib/ui/dibujos_pelicula.dart` (`PintorPelicula`) en un lienzo de 100 × 100 con el cielo arriba y la tierra a partir de y = 72. Las plantas sin semillas del Difícil están en la sección 15.
+
+| id | Qué dibujar |
+| --- | --- |
+| `pelicula-<planta>-<fase>` | Tres plantas (`judia` con su tutor de caña, `girasol` y `tomatera`) en seis momentos cada una: `semilla` en la tierra, `germina` (con la raíz), `brote`, `planta`, `flor` y `fruto`. Mismo encuadre y mismo suelo en los dieciocho, para que al pasarlos parezcan una película. |
+
+## 26. Paisajes de Explorar
+
+Los tres paisajes de Explorar («La reserva viva», «El jardín del invernadero» y «El cuerpo por dentro») se pintan con código (`PintorBiomasSantuarioDetallado` en `lib/ui/dibujos_natu/paisajes_explorar.dart`), con una versión de mediodía y otra de atardecer. Encima se colocan los cromos en los sitios de `lib/ui/explorar/lugares_explorar.dart` (x e y de 0 a 1), así que la ilustración tiene que dejar libre cada sitio y respetar dónde está:
+
+- **La reserva viva** (`assets/mundos/explorar-reserva.webp`, apaisado 5 : 4, en versión de mediodía y de atardecer): arriba, la copa de la selva con una rama a la izquierda (el tucán, en 0,11 · 0,20), el cielo abierto (la carrera), un nido en la ladera de la montaña (¿Huevo o barriga?) y la costa helada a la derecha (el pingüino); en medio, el claro del bosque, la pradera y el prado de la montaña; más abajo, las dunas del desierto a la izquierda (el camello), el bosque templado (el oso), la orilla de la pradera (Picos, dientes y huellas), la charca de agua dulce (la rana) y el arroyo de la charca (¿Cómo respira?); y abajo, el mar: océano abierto (el delfín), playa de rocas (Grupos de animales), orilla limpia (Cuida la reserva) y el arrecife (el pulpo). Sin animales: los ponen los cromos.
+- **El jardín del invernadero** (`assets/mundos/explorar-invernadero.webp`): dehesa, pradera con colmena, bosque de hoja caduca, ladera soleada, ribera del arroyo, rincón del herbario, huerta, campo de cultivo y, abajo, la tierra cortada con las raíces.
+- **El cuerpo por dentro** (`assets/mundos/explorar-cuerpo.webp`): el cuerpo de frente en el centro, con los órganos en su sitio, y dos paneles a los lados unidos al cuerpo por líneas (`conexionesCuerpo`).
+
+Para usarlos habría que pintar el WebP debajo de los cromos en `lib/ui/explorar/paisaje_explorar.dart` en lugar del pintor.

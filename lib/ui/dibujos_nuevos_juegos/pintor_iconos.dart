@@ -2889,6 +2889,18 @@ class _PintorNuevoJuego extends CustomPainter {
         }
         break;
 
+      case 'bellota-ardilla':
+        // Provisional: bellota con capuchón y una ardilla que la guarda.
+        c.drawOval(const Rect.fromLTWH(14, 40, 34, 44), _fill(const Color(0xFFC2410C)));
+        c.drawCircle(const Offset(30, 34), 14, _fill(const Color(0xFFEA580C)));
+        c.drawCircle(const Offset(36, 30), 2.5, _fill(const Color(0xFF1C1917)));
+        c.drawOval(const Rect.fromLTWH(4, 22, 18, 46), _fill(const Color(0xFFF97316)));
+        c.drawOval(const Rect.fromLTWH(56, 44, 26, 34), _fill(const Color(0xFFB45309)));
+        c.drawArc(const Rect.fromLTWH(53, 36, 32, 22), math.pi, math.pi, true, _fill(const Color(0xFF78350F)));
+        c.drawLine(const Offset(69, 36), const Offset(69, 28), _stroke(const Color(0xFF78350F), 3));
+        c.drawLine(const Offset(10, 88), const Offset(90, 88), _stroke(const Color(0xFF8D6E63), 4));
+        break;
+
       case 'planta-angiosperma':
         // Emblema de flor vistosa + fruto protegiendo semillas
         c.drawCircle(const Offset(50, 50), 42, _fill(const Color(0xFFFFF1F2)));
@@ -2907,6 +2919,19 @@ class _PintorNuevoJuego extends CustomPainter {
         c.drawOval(const Rect.fromLTWH(58, 18, 22, 12), _fill(const Color(0xFF22C55E)));
         c.drawCircle(const Offset(46, 60), 20, _fill(const Color(0xFFEF4444)));
         c.drawCircle(const Offset(40, 54), 4, _fill(Colors.white.withValues(alpha: 0.5)));
+        break;
+
+      case 'trigo-espiga':
+        // Provisional: espiga de trigo con granos y barbas.
+        c.drawLine(const Offset(50, 94), const Offset(50, 22), _stroke(const Color(0xFFA16207), 3));
+        for (double y = 28; y <= 70; y += 10) {
+          for (final lado in [-1.0, 1.0]) {
+            final centro = Offset(50 + lado * 8, y);
+            c.drawOval(Rect.fromCenter(center: centro, width: 12, height: 16), _fill(const Color(0xFFEAB308)));
+            c.drawLine(centro.translate(lado * 4, -6), centro.translate(lado * 14, -20), _stroke(const Color(0xFFCA8A04), 1.5));
+          }
+        }
+        c.drawLine(const Offset(50, 84), const Offset(34, 70), _stroke(const Color(0xFF65A30D), 3));
         break;
 
       case 'planta-gimnosperma':
@@ -2938,6 +2963,20 @@ class _PintorNuevoJuego extends CustomPainter {
         c.drawOval(const Rect.fromLTWH(34, 20, 32, 52), _fill(const Color(0xFF78350F)));
         for (double y = 30; y <= 60; y += 10) {
           c.drawLine(Offset(36, y), Offset(64, y), _stroke(const Color(0xFF451A03), 2.5));
+        }
+        break;
+
+      case 'enebro-galbulo':
+        // Provisional: rama de enebro con hojas pinchudas y gálbulos azulados.
+        c.drawLine(const Offset(14, 80), const Offset(86, 24), _stroke(const Color(0xFF78350F), 4));
+        for (double t = 0.1; t < 0.95; t += 0.12) {
+          final p = Offset(14 + 72 * t, 80 - 56 * t);
+          c.drawLine(p, p.translate(-10, -8), _stroke(const Color(0xFF15803D), 2.5));
+          c.drawLine(p, p.translate(8, 10), _stroke(const Color(0xFF15803D), 2.5));
+        }
+        for (final p in const [Offset(36, 50), Offset(56, 66), Offset(64, 36)]) {
+          c.drawCircle(p, 9, _fill(const Color(0xFF4C5C99)));
+          c.drawCircle(p.translate(-3, -3), 2.5, _fill(Colors.white.withValues(alpha: 0.5)));
         }
         break;
 

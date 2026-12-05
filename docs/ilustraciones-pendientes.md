@@ -38,6 +38,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `transpiracion` (sección 13). Y rehacer `recursos-plantas` (sección 19).
 - [ ] **El laboratorio de la luz** (sección 10), **Laboratorio de germinación** (sección 11), **El viaje de la savia** (sección 13), **Plantas sin semillas** (sección 15), **Del huerto a la mesa** (sección 19) y **La película de la planta** (sección 25).
 - [ ] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
+- [ ] **Polen y semillas viajeras:** los ejemplares nuevos `bellota-ardilla`, `trigo-espiga` y `enebro-galbulo` → `assets/ilustraciones/retos/<id>.webp`, y los primeros planos de la lupa (sección 28).
 
 **Dentro de mí (cuerpo humano)**
 
@@ -451,3 +452,19 @@ Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él.
 | `temp-sangre` (`assets/ilustraciones/retos/temp-sangre.webp`, cuadrado) | Grupos de animales, Difícil, y dibujo provisional del cromo `artropodo` | Dos termómetros juntos: uno rojo y alto con un sol pequeño encima (sangre caliente) y otro azul, más bajo, con una flecha que sube y baja (sangre fría). |
 | `lluvia`, `setas` | Monta el ecosistema, Fácil y Medio | Los de la sección 5 (recursos y seres de la red). |
 | Sucesos `sequia` e `invasora` | Monta el ecosistema, Difícil | Los de la sección 5 (sucesos y visón americano). |
+
+## 28. Polen y semillas viajeras
+
+**Ejemplares nuevos** (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cadillo-pelo.webp` o `abeto-cono.webp`). Hoy se ven con un dibujo provisional de `lib/ui/dibujos_nuevos_juegos/pintor_iconos.dart`.
+
+| id | Qué dibujar |
+| --- | --- |
+| `bellota-ardilla` | Bellota de encina con su capuchón en el suelo del bosque y una ardilla roja que la sujeta para enterrarla. |
+| `trigo-espiga` | Espiga de trigo dorada con sus granos y sus barbas, y un grano suelto al lado. |
+| `enebro-galbulo` | Rama de enebro con hojas en aguja pinchudas y varias bolitas azuladas (gálbulos), una de ellas cortada con sus semillas. |
+
+**Primeros planos de la lupa.** Cada herramienta del laboratorio abre un dibujo dentro de una lupa redonda. Hoy se hacen con código (`lib/ui/lupa_plantas.dart`); la ilustración iría en `assets/ilustraciones/lupa/polinizacion-<reto>-<herramienta>.webp`, cuadrada y con el fondo claro de la lupa.
+
+- **Fácil** (sépalos, pétalos, estambres, polen, estigma y ovario): la flor cortada con la parte señalada; lo que hace esa parte (la lluvia sobre el capullo, la abeja siguiendo las líneas de los pétalos, el polen pegado a su pelo, el estigma pegajoso con el tubo del polen, el tubo que llega al óvulo); y en qué se convierte al formarse la manzana.
+- **Medio** (diente de león, arce, coco, nenúfar, cereza, cadillo y bellota): la semilla delante de un ventilador, en una cubeta de agua y con un animal (el pájaro que se come la cereza y suelta el hueso, la ardilla que entierra la bellota y el brote que sale, el pelaje con el cadillo enganchado).
+- **Difícil** (manzano, trigo, pino, abeto, enebro, helecho y musgo): el corte (la estrella de la manzana, el grano de trigo, las escamas con los piñones a la vista, el gálbulo con tres semillas, los soros del helecho, las cápsulas del musgo); la lupa de semillas o esporas; y el hábitat (sombra húmeda, campo de trigo, huerto con abeja, montaña nevada, ladera seca y soleada).

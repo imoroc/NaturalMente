@@ -7121,7 +7121,7 @@
   "¡Ya sabes leer un ecosistema! Cuando cambia un eslabón, cambian todos.": "Now you can read an ecosystem! When one link changes, they all change.",
   "Un año de sequía": "A year of drought",
   "Este año casi no llueve en el claro.": "This year it hardly rains in the clearing.",
-  "Mira la gráfica: primero baja la hierba y después los conejos. Un cambio en un eslabón llega a los demás.": "Look at the graph: first the grass goes down, then the rabbits. A change in one link reaches the others.",
+  "Mira la gráfica: primero baja la hierba y después los conejos. Cuando vuelve a llover, la hierba se recupera enseguida, pero los conejos tardan más. Un cambio en un eslabón llega a los demás.": "Look at the graph: first the grass goes down, then the rabbits. When the rain comes back, the grass recovers quickly, but the rabbits take longer. A change in one link reaches the others.",
   "¡Eso es! Sin agua, la hierba crece mucho menos.": "That's it! Without water, the grass grows much less.",
   "Piensa qué necesita la hierba para crecer y qué le falta este año.": "Think about what grass needs to grow and what it is missing this year.",
   "¡Bien pensado! Con menos hierba, los conejos tienen menos comida y crían menos.": "Well thought out! With less grass, rabbits have less food and have fewer young.",
@@ -9437,5 +9437,6 @@
   "Primavera": "Spring",
   "Verano": "Summer",
   "Otoño": "Autumn",
-  "Invierno": "Winter"
+  "Invierno": "Winter",
+  "Sequía": "Drought"
 }

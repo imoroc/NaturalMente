@@ -171,6 +171,7 @@ class SucesoClaro {
     required this.predicciones,
     required this.conclusion,
     this.lluvia = 1,
+    this.duracion = 8,
     this.conejos = 1,
     this.zorros = 1,
     this.invasores = 0,
@@ -184,6 +185,13 @@ class SucesoClaro {
 
   /// Cuánto llueve respecto a un año normal (1).
   final double lluvia;
+
+  /// Cuántas estaciones dura ese cambio de lluvia; después llueve como
+  /// siempre. «Un año de sequía» dura cuatro.
+  final int duracion;
+
+  /// Si en la estación [i] (de 0 a 7) sigue la sequía.
+  bool sequiaEn(int i) => lluvia < 1 && i < duracion;
 
   /// Por cuánto se multiplican al empezar los conejos y los zorros.
   final double conejos;
@@ -210,6 +218,7 @@ class SucesoClaro {
     descripcion: m['descripcion'] as String? ?? '',
     conclusion: m['conclusion'] as String? ?? '',
     lluvia: (m['lluvia'] as num? ?? 1).toDouble(),
+    duracion: (m['duracion'] as num? ?? 8).toInt(),
     conejos: (m['conejos'] as num? ?? 1).toDouble(),
     zorros: (m['zorros'] as num? ?? 1).toDouble(),
     invasores: (m['invasores'] as num? ?? 0).toDouble(),

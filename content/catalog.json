@@ -8049,10 +8049,11 @@
             "sucesos": [
               {
                 "id": "sequia",
-                "lluvia": 0.45,
+                "lluvia": 0.35,
+                "duracion": 4,
                 "nombre": "Un año de sequía",
                 "descripcion": "Este año casi no llueve en el claro.",
-                "conclusion": "Mira la gráfica: primero baja la hierba y después los conejos. Un cambio en un eslabón llega a los demás.",
+                "conclusion": "Mira la gráfica: primero baja la hierba y después los conejos. Cuando vuelve a llover, la hierba se recupera enseguida, pero los conejos tardan más. Un cambio en un eslabón llega a los demás.",
                 "predicciones": [
                   {
                     "ser": "hierba",

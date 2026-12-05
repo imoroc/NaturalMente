@@ -165,6 +165,22 @@ void main() {
       }
     });
 
+    test('la sequía dura un año y, al volver la lluvia, la hierba se '
+        'recupera antes que los conejos', () {
+      final suceso = nivel('dificil').sucesos.firstWhere((s) => s.lluvia < 1);
+      expect(suceso.duracion, 4);
+      expect(suceso.sequiaEn(3), isTrue);
+      expect(suceso.sequiaEn(4), isFalse);
+      final serie = SimulacionClaro.simular(suceso);
+      expect(serie[4].hierba, lessThan(serie[0].hierba));
+      expect(serie[8].hierba, greaterThan(serie[4].hierba));
+      // La hierba vuelve antes: al final del año 2 está más cerca de como
+      // estaba que los conejos.
+      double relativo(String ser) =>
+          serie.last.de(ser) / SimulacionClaro.base(suceso, ser);
+      expect(relativo('hierba'), greaterThan(relativo('conejo')));
+    });
+
     test('una especie invasora sin enemigos crece y deja sin comida a los '
         'zorros', () {
       final suceso = nivel('dificil').sucesos.firstWhere((s) => s.conInvasora);

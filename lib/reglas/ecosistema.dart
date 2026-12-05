@@ -214,7 +214,8 @@ abstract final class SimulacionClaro {
     var v = suceso.invasores;
     final serie = [PoblacionClaro(h, c, z, v)];
     for (var i = 0; i < estaciones; i++) {
-      final hierba = h + suceso.lluvia * h * (1 - h / 100) - 0.012 * c * h;
+      final lluvia = i < suceso.duracion ? suceso.lluvia : 1.0;
+      final hierba = h + lluvia * h * (1 - h / 100) - 0.012 * c * h;
       // El visón caza conejos como el zorro, pero aquí nadie lo caza a él y
       // muere menos.
       final conejos =

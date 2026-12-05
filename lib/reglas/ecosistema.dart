@@ -164,6 +164,9 @@ class PartidaRed extends PartidaClaro {
 
   int get necesariasDibujadas => _dibujadas.where((r) => r.necesaria).length;
 
+  /// Flechas ciertas que no hacen falta para terminar.
+  int get extras => _dibujadas.length - necesariasDibujadas;
+
   @override
   bool get completa => necesariasDibujadas == necesarias.length;
 

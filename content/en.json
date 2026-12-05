@@ -9429,5 +9429,13 @@
   "Las hojas son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?": "The leaves are what lights up orange. Do they match what glows yellow?",
   "Las flores son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?": "The flowers are what lights up orange. Do they match what glows yellow?",
   "Los frutos son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?": "The fruits are what lights up orange. Do they match what glows yellow?",
-  "Las semillas son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?": "The seeds are what lights up orange. Do they match what glows yellow?"
+  "Las semillas son lo que se ilumina en naranja. ¿Coincide con lo que brilla en amarillo?": "The seeds are what lights up orange. Do they match what glows yellow?",
+  "+{0} extra": "+{0} extra",
+  "Las flechas extra también son ciertas, pero no hacen falta para completar la red.": "Extra arrows are true too, but you don't need them to complete the web.",
+  "El claro": "The clearing",
+  "Arrastra el tiempo para ver el claro estación a estación.": "Drag the time bar to see the clearing season by season.",
+  "Primavera": "Spring",
+  "Verano": "Summer",
+  "Otoño": "Autumn",
+  "Invierno": "Winter"
 }

@@ -964,10 +964,52 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     };
     final origen = _origen;
     return [
-      Texto(
-        'Flechas: ${p.necesariasDibujadas} de ${p.necesarias.length}',
-        style: const TextStyle(fontWeight: FontWeight.w800),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Texto(
+            'Flechas: ${p.necesariasDibujadas} de ${p.necesarias.length}',
+            key: const Key('eco-contador'),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          // Las flechas ciertas que no hacen falta para terminar también
+          // se cuentan, aparte, para que ninguna acertada se pierda.
+          if (p.extras > 0)
+            Container(
+              key: const Key('eco-extras'),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: context.coloresNaturales.superficie(
+                  const Color(0xFFFEF3C7),
+                ),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: context.coloresNaturales.borde(
+                    const Color(0xFFF59E0B),
+                  ),
+                  width: 1.5,
+                ),
+              ),
+              child: Texto(
+                '+${p.extras} extra',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF92400E),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
+      if (p.extras > 0)
+        Texto(
+          'Las flechas extra también son ciertas, pero no hacen falta para completar la red.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       const SizedBox(height: 8),
       ClipRRect(
         key: const Key('eco-red'),
@@ -977,9 +1019,9 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           child: Stack(
             key: _claveRed,
             children: [
-              const Positioned.fill(
+              Positioned.fill(
                 child: CustomPaint(
-                  painter: _PintorClaro(sol: true, suelo: true),
+                  painter: _PintorEscenaRed(nodos: nodos, radio: tamano * .5),
                 ),
               ),
               Positioned.fill(
@@ -1377,55 +1419,72 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           final estacion = avance * SimulacionClaro.estaciones;
           final i = estacion.floor().clamp(0, SimulacionClaro.estaciones - 1);
           final f = estacion - i;
+          // Antes de simular se ve el claro justo después del suceso.
+          double valor(String ser) => p.viendo
+              ? serie[i].de(ser) + (serie[i + 1].de(ser) - serie[i].de(ser)) * f
+              : serie[0].de(ser);
           double relativo(String ser) {
-            if (!p.viendo) return 1;
-            final v =
-                serie[i].de(ser) +
-                (serie[i + 1].de(ser) - serie[i].de(ser)) * f;
-            return v / SimulacionClaro.base(suceso, ser);
+            final base = ser == 'vison'
+                ? suceso.invasores
+                : SimulacionClaro.equilibrio.de(ser);
+            return valor(ser) / base;
           }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Texto(
-                'La cadena del claro',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Texto('El claro', style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              _escenaEquilibrio(
+                suceso,
+                relativo,
+                ancho,
+                estacion: p.viendo ? i : null,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
                 children: [
-                  for (final ser in seres) ...[
-                    if (ser != 'hierba')
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 40),
-                        child: Icon(
-                          // El visón llega de fuera: no es un eslabón más de
-                          // la cadena, sino otro cazador de conejos.
-                          ser == 'vison'
-                              ? Icons.add_rounded
-                              : Icons.arrow_forward_rounded,
-                          size: 18,
-                          color: context.coloresNaturales.contenido(
-                            const Color(0xFFB45309),
-                          ),
-                        ),
+                  for (final ser in seres)
+                    _fichaEspecie(
+                      ser,
+                      relativo(ser),
+                      viendo: p.viendo,
+                      entra: suceso.afecta == ser ? suceso.id : null,
+                      preguntando: prediccion?.ser == ser,
+                      predicha: predichas[ser],
+                    ),
+                ],
+              ),
+              if (p.viendo) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      color: context.coloresNaturales.contenido(
+                        const Color(0xFF6D28D9),
                       ),
+                    ),
                     Expanded(
-                      child: _eslabon(
-                        ser,
-                        relativo(ser),
-                        ancho,
-                        entra: suceso.afecta == ser ? suceso.id : null,
-                        preguntando: prediccion?.ser == ser,
-                        predicha: predichas[ser],
-                        eslabones: seres.length,
+                      child: Slider(
+                        key: const Key('eco-tiempo'),
+                        value: _tiempo.value,
+                        onChanged: (v) {
+                          _tiempo.stop();
+                          _tiempo.value = v;
+                        },
                       ),
                     ),
                   ],
-                ],
-              ),
+                ),
+                Texto(
+                  'Arrastra el tiempo para ver el claro estación a estación.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               if (p.viendo) ...[
                 const SizedBox(height: 14),
                 Texto(
@@ -1576,99 +1635,276 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     ];
   }
 
-  /// Un eslabón de la cadena: cuántos hay, por dónde entra el suceso, de
-  /// quién se pregunta y qué se ha predicho.
-  Widget _eslabon(
-    String ser,
-    double relativo,
+  /// Dónde se ve cada animal en la escena del Difícil (centro, de 0 a 1).
+  static const _sitiosConejo = [
+    (.34, .58),
+    (.5, .66),
+    (.64, .55),
+    (.42, .82),
+    (.58, .84),
+    (.7, .72),
+    (.28, .76),
+    (.46, .5),
+    (.36, .92),
+  ];
+  static const _sitiosZorro = [
+    (.08, .52),
+    (.2, .58),
+    (.1, .72),
+    (.22, .8),
+    (.08, .9),
+    (.18, .44),
+  ];
+  static const _sitiosVison = [
+    (.8, .56),
+    (.76, .74),
+    (.88, .66),
+    (.84, .9),
+    (.72, .9),
+    (.9, .46),
+  ];
+
+  /// Difícil: el claro tal como está. Cuantos más conejos o zorros hay,
+  /// más se ven; la hierba se espesa o se seca.
+  Widget _escenaEquilibrio(
+    SucesoClaro suceso,
+    double Function(String ser) relativo,
     double ancho, {
-    required String? entra,
-    required bool preguntando,
-    required String? predicha,
-    int eslabones = 3,
+    required int? estacion,
   }) {
-    // Tres en equilibrio, de ninguno a seis según cambie.
-    final cuantos = (relativo * 3).round().clamp(0, 6);
-    final tamano = math.min(28.0, (ancho / eslabones - 26) / 3);
-    final datos = _ecosistema.ser(ser);
-    final color = _coloresSer[ser]!;
-    return Semantics(
-      label: context.traducir(datos.nombre),
-      value: '${(relativo * 100).round()} %',
-      child: Column(
-        children: [
-          SizedBox(
-            height: 30,
-            child: entra == null ? null : _IconoSuceso(id: entra, tamano: 28),
-          ),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(
-                preguntando ? const Color(0xFFFFF7ED) : const Color(0xFFF0FDF4),
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: context.coloresNaturales.borde(
-                  preguntando ? const Color(0xFFEA580C) : color,
-                ),
-                width: preguntando ? 4 : 2,
+    final alto = (ancho * .62).clamp(220.0, 420.0);
+    final tamano = (ancho * .11).clamp(30.0, 56.0);
+    // En equilibrio se ven cuatro conejos y dos zorros.
+    final cuantos = {
+      'conejo': (relativo('conejo') * 4).round().clamp(0, _sitiosConejo.length),
+      'zorro': (relativo('zorro') * 2).round().clamp(0, _sitiosZorro.length),
+      'vison': suceso.conInvasora
+          ? (relativo('vison') * 2).round().clamp(0, _sitiosVison.length)
+          : 0,
+    };
+    final hierba = relativo('hierba') * SimulacionClaro.equilibrio.hierba / 100;
+    final animado = !_sinMovimiento;
+    List<Widget> animales(String ser, List<(double, double)> sitios) => [
+      for (var k = 0; k < sitios.length; k++)
+        Positioned(
+          left: sitios[k].$1 * ancho - tamano / 2,
+          top: sitios[k].$2 * alto - tamano / 2,
+          child: AnimatedOpacity(
+            opacity: k < cuantos[ser]! ? 1 : 0,
+            duration: animado
+                ? const Duration(milliseconds: 350)
+                : Duration.zero,
+            child: AnimatedScale(
+              scale: k < cuantos[ser]! ? 1 : .4,
+              duration: animado
+                  ? const Duration(milliseconds: 350)
+                  : Duration.zero,
+              child: _DibujoSer(
+                dibujo: _ecosistema.ser(ser).dibujo,
+                tamano: tamano,
               ),
             ),
-            child: Column(
-              children: [
-                Texto(
-                  datos.nombre,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                    color: context.coloresNaturales.contenido(color),
-                  ),
+          ),
+        ),
+    ];
+    const nombresEstacion = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
+    return ClipRRect(
+      key: const Key('eco-escena'),
+      borderRadius: BorderRadius.circular(22),
+      child: SizedBox(
+        width: ancho,
+        height: alto,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _PintorEscenaEquilibrio(
+                  hierba: hierba,
+                  sequia: suceso.lluvia < 1,
+                  rio: suceso.conInvasora,
+                  estacion: estacion == null ? null : estacion % 4,
                 ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: tamano * 2 + 4,
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 2,
-                    runSpacing: 2,
+              ),
+            ),
+            ...animales('zorro', _sitiosZorro),
+            ...animales('conejo', _sitiosConejo),
+            if (suceso.conInvasora) ...animales('vison', _sitiosVison),
+            Positioned(
+              left: 10,
+              top: 10,
+              right: 10,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.coloresNaturales.superficie(
+                      const Color(0xEEFFFFFF),
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: context.coloresNaturales.borde(
+                        const Color(0xFFFB923C),
+                      ),
+                      width: 2,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      for (var i = 0; i < cuantos; i++)
-                        _DibujoSer(dibujo: datos.dibujo, tamano: tamano),
+                      _IconoSuceso(id: suceso.id, tamano: 26),
+                      // Antes de simular basta el dibujo del suceso: su
+                      // nombre ya está en la tarjeta de arriba.
+                      if (estacion != null) ...[
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Texto(
+                            'Año ${estacion ~/ 4 + 1} · '
+                            '${nombresEstacion[estacion % 4]}',
+                            key: const Key('eco-estacion'),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                const SizedBox(height: 2),
-                SizedBox(
-                  height: 24,
-                  child: predicha != null
-                      ? Icon(
-                          _iconoTendencia(predicha),
-                          size: 24,
-                          color: context.coloresNaturales.contenido(
-                            EstilosJuego.acierto,
-                          ),
-                        )
-                      : preguntando
-                      ? Texto(
-                          '?',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 18,
-                            color: context.coloresNaturales.contenido(
-                              const Color(0xFFEA580C),
-                            ),
-                          ),
-                        )
-                      : null,
-                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Una especie del claro: cuántos hay respecto a antes, de quién se
+  /// pregunta y qué se ha predicho.
+  Widget _fichaEspecie(
+    String ser,
+    double relativo, {
+    required bool viendo,
+    required String? entra,
+    required bool preguntando,
+    required String? predicha,
+  }) {
+    final datos = _ecosistema.ser(ser);
+    final color = _coloresSer[ser]!;
+    final tendencia = relativo > 1.15
+        ? 'sube'
+        : relativo < .85
+        ? 'baja'
+        : 'igual';
+    final colorTendencia = switch (tendencia) {
+      'sube' => const Color(0xFF15803D),
+      'baja' => const Color(0xFFB91C1C),
+      _ => const Color(0xFF475569),
+    };
+    return Semantics(
+      label: context.traducir(datos.nombre),
+      value: '${(relativo * 100).round()} %',
+      child: AnimatedContainer(
+        key: Key('eco-especie-$ser'),
+        duration: const Duration(milliseconds: 250),
+        width: 104,
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+        decoration: BoxDecoration(
+          color: context.coloresNaturales.superficie(
+            preguntando ? const Color(0xFFFFF7ED) : Colors.white,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: context.coloresNaturales.borde(
+              preguntando ? const Color(0xFFEA580C) : color,
+            ),
+            width: preguntando ? 4 : 2,
+          ),
+          boxShadow: preguntando
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFFFB923C).withValues(alpha: .45),
+                    blurRadius: 10,
+                  ),
+                ]
+              : null,
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _DibujoSer(dibujo: datos.dibujo, tamano: 34),
+                if (entra != null) ...[
+                  const SizedBox(width: 2),
+                  _IconoSuceso(id: entra, tamano: 22),
+                ],
               ],
             ),
-          ),
-        ],
+            Texto(
+              datos.nombre,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 12,
+                color: context.coloresNaturales.contenido(color),
+              ),
+            ),
+            SizedBox(
+              height: 26,
+              child: viendo
+                  ? FittedBox(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _iconoTendencia(tendencia),
+                            size: 20,
+                            color: context.coloresNaturales.contenido(
+                              colorTendencia,
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          Texto(
+                            '${(relativo * 100).round()} %',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: context.coloresNaturales.contenido(
+                                colorTendencia,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : predicha != null
+                  ? Icon(
+                      _iconoTendencia(predicha),
+                      size: 24,
+                      color: context.coloresNaturales.contenido(
+                        EstilosJuego.acierto,
+                      ),
+                    )
+                  : preguntando
+                  ? Texto(
+                      '?',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 18,
+                        color: context.coloresNaturales.contenido(
+                          const Color(0xFFEA580C),
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2221,13 +2457,9 @@ class _PintorClaro extends CustomPainter {
     this.lluvia = false,
     this.charca = false,
     this.madriguera = false,
-    this.suelo = false,
   });
 
   final bool sol, lluvia, charca, madriguera;
-
-  /// Medio: una franja de tierra abajo, donde viven los descomponedores.
-  final bool suelo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2317,17 +2549,6 @@ class _PintorClaro extends CustomPainter {
         Paint()..color = const Color(0xFFFFFFFF),
       );
     }
-    if (suelo) {
-      final tierra = Rect.fromLTWH(0, h * .84, w, h * .16);
-      canvas.drawRect(tierra, Paint()..color = const Color(0xFF8D6E63));
-      canvas.drawLine(
-        Offset(0, h * .84),
-        Offset(w, h * .84),
-        Paint()
-          ..color = const Color(0xFF5D4037)
-          ..strokeWidth = 2,
-      );
-    }
     if (charca) {
       final charcaRect = Rect.fromCenter(
         center: Offset(w * .64, h * .9),
@@ -2371,8 +2592,7 @@ class _PintorClaro extends CustomPainter {
       old.sol != sol ||
       old.lluvia != lluvia ||
       old.charca != charca ||
-      old.madriguera != madriguera ||
-      old.suelo != suelo;
+      old.madriguera != madriguera;
 }
 
 /// Flechas del alimento a quien lo come, con un pulso de energía que viaja,
@@ -2535,4 +2755,619 @@ class _PintorGrafica extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorGrafica old) => old.avance != avance;
+}
+
+/// Medio: el claro con un sitio para cada ser vivo. Cada hábitat se coloca
+/// junto a su ser: la ladera con la madriguera del zorro, la encina donde se
+/// posa el búho, la madriguera del conejo, el agujero del ratón entre las
+/// raíces, la hojarasca y, bajo tierra, el suelo donde trabajan las setas.
+class _PintorEscenaRed extends CustomPainter {
+  const _PintorEscenaRed({required this.nodos, required this.radio});
+
+  final Map<String, Offset> nodos;
+  final double radio;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final horizonte = h * .4;
+    final suelo = h * .8;
+    final tinta = Paint()
+      ..color = _trazoClaro
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    void relleno(Path p, Color c, {bool borde = true}) {
+      canvas.drawPath(p, Paint()..color = c);
+      if (borde) canvas.drawPath(p, tinta);
+    }
+
+    // Cielo, sol y nubes.
+    final cielo = Rect.fromLTWH(0, 0, w, horizonte + 20);
+    canvas.drawRect(
+      cielo,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF7CC8F5), Color(0xFFDDF2FF)],
+        ).createShader(cielo),
+    );
+    final sol = Offset(w * .42, h * .075);
+    final rayo = Paint()
+      ..color = const Color(0xFFFBBF24)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 10; i++) {
+      final a = i * math.pi / 5;
+      final u = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(sol + u * w * .07, sol + u * w * .095, rayo);
+    }
+    canvas.drawCircle(sol, w * .055, Paint()..color = const Color(0xFFFACC15));
+    canvas.drawCircle(sol, w * .055, tinta);
+    for (final (x, y, s) in [(.2, .05, 1.0), (.95, .32, .8)]) {
+      final c = Offset(w * x, h * y);
+      final r = w * .035 * s;
+      relleno(
+        Path.combine(
+          PathOperation.union,
+          Path.combine(
+            PathOperation.union,
+            Path()..addOval(Rect.fromCircle(center: c, radius: r * 1.3)),
+            Path()..addOval(
+              Rect.fromCircle(center: c + Offset(-r * 1.4, r * .4), radius: r),
+            ),
+          ),
+          Path()..addOval(
+            Rect.fromCircle(center: c + Offset(r * 1.4, r * .4), radius: r),
+          ),
+        ),
+        const Color(0xF2FFFFFF),
+        borde: false,
+      );
+    }
+
+    // Lomas lejanas con árboles pequeños.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, horizonte)
+        ..quadraticBezierTo(w * .25, horizonte - h * .06, w * .5, horizonte)
+        ..quadraticBezierTo(
+          w * .75,
+          horizonte - h * .07,
+          w,
+          horizonte - h * .01,
+        )
+        ..lineTo(w, horizonte + 20)
+        ..lineTo(0, horizonte + 20)
+        ..close(),
+      Paint()..color = const Color(0xFF9CC98A),
+    );
+
+    // La pradera.
+    final prado = Rect.fromLTWH(0, horizonte, w, suelo - horizonte);
+    canvas.drawRect(
+      prado,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFB4DD8C), Color(0xFF86BF5E)],
+        ).createShader(prado),
+    );
+
+    // La ladera con la madriguera del zorro.
+    final zorro = nodos['zorro'];
+    if (zorro != null) {
+      final cima = zorro.dy + radio * .9;
+      final ladera = Path()
+        ..moveTo(0, cima - radio * .2)
+        ..quadraticBezierTo(
+          zorro.dx,
+          cima - radio * .5,
+          zorro.dx + radio * 2,
+          cima + radio * .4,
+        )
+        ..quadraticBezierTo(
+          zorro.dx + radio * 3.4,
+          horizonte + h * .02,
+          zorro.dx + radio * 4.2,
+          horizonte + h * .08,
+        )
+        ..lineTo(0, horizonte + h * .08)
+        ..close();
+      relleno(ladera, const Color(0xFF8DB86A));
+      final boca = Offset(zorro.dx + radio * 2.3, cima + radio * .35);
+      for (final (dx, dy, r) in [
+        (-1.0, .2, .32),
+        (1.0, .25, .28),
+        (0.0, -.75, .3),
+      ]) {
+        relleno(
+          Path()..addOval(
+            Rect.fromCircle(
+              center: boca + Offset(dx * radio * .75, dy * radio * .6),
+              radius: radio * r,
+            ),
+          ),
+          const Color(0xFFA8A29E),
+        );
+      }
+      relleno(
+        Path()
+          ..addArc(
+            Rect.fromCenter(
+              center: boca + Offset(0, radio * .25),
+              width: radio * 1.2,
+              height: radio * 1.1,
+            ),
+            math.pi,
+            math.pi,
+          )
+          ..close(),
+        const Color(0xFF3E2723),
+      );
+    }
+
+    // La encina: el búho en una rama y las bellotas en la copa.
+    final buho = nodos['buho'];
+    final encina = nodos['encina'];
+    final raton = nodos['raton'];
+    if (buho != null && encina != null) {
+      final copa = Offset(
+        (buho.dx + encina.dx) / 2 + radio * .3,
+        (buho.dy + encina.dy) / 2 + radio * .5,
+      );
+      final r = math.max((encina - buho).distance / 2 + radio * .7, w * .18);
+      final xTronco = copa.dx + radio * .4;
+      final base = raton != null ? raton.dy + radio * .55 : horizonte + h * .2;
+      relleno(
+        Path()
+          ..moveTo(xTronco - radio * .32, copa.dy + r * .3)
+          ..lineTo(xTronco - radio * .45, base)
+          ..quadraticBezierTo(
+            xTronco - radio * .9,
+            base + radio * .25,
+            xTronco - radio * 1.1,
+            base + radio * .3,
+          )
+          ..lineTo(xTronco + radio * 1.1, base + radio * .3)
+          ..quadraticBezierTo(
+            xTronco + radio * .9,
+            base + radio * .25,
+            xTronco + radio * .45,
+            base,
+          )
+          ..lineTo(xTronco + radio * .32, copa.dy + r * .3)
+          ..close(),
+        const Color(0xFF7A5230),
+      );
+      // La rama del búho.
+      relleno(
+        Path()
+          ..moveTo(xTronco, copa.dy + r * .1)
+          ..lineTo(buho.dx - radio * .6, buho.dy + radio * .55)
+          ..lineTo(buho.dx - radio * .6, buho.dy + radio * .75)
+          ..lineTo(xTronco, copa.dy + r * .28)
+          ..close(),
+        const Color(0xFF7A5230),
+      );
+      var hojas = Path();
+      for (final (dx, dy, k) in [
+        (0.0, 0.0, .62),
+        (-.55, .15, .5),
+        (.55, .1, .52),
+        (-.3, -.42, .5),
+        (.35, -.4, .5),
+        (.05, .42, .45),
+      ]) {
+        hojas = Path.combine(
+          PathOperation.union,
+          hojas,
+          Path()..addOval(
+            Rect.fromCircle(
+              center: copa + Offset(dx * r, dy * r),
+              radius: r * k,
+            ),
+          ),
+        );
+      }
+      // La rama del búho se ve por delante de la copa: se dibuja un hueco.
+      relleno(hojas, const Color(0xFF3F8A3A));
+      for (var i = 0; i < 14; i++) {
+        final a = i * 2.4;
+        final p =
+            copa + Offset(math.cos(a), math.sin(a)) * r * (.25 + (i % 4) * .17);
+        canvas.drawCircle(p, r * .1, Paint()..color = const Color(0xFF56A84A));
+      }
+      canvas.drawLine(
+        Offset(xTronco, copa.dy + r * .1),
+        Offset(buho.dx - radio * .6, buho.dy + radio * .65),
+        Paint()
+          ..color = const Color(0xFF7A5230)
+          ..strokeWidth = radio * .2
+          ..strokeCap = StrokeCap.round,
+      );
+      // El agujero del ratón entre las raíces.
+      if (raton != null) {
+        relleno(
+          Path()
+            ..addArc(
+              Rect.fromCenter(
+                center: Offset(xTronco - radio * .75, base + radio * .3),
+                width: radio * .6,
+                height: radio * .55,
+              ),
+              math.pi,
+              math.pi,
+            )
+            ..close(),
+          const Color(0xFF2B1B10),
+        );
+      }
+    }
+
+    // La madriguera del conejo, en la pradera.
+    final conejo = nodos['conejo'];
+    if (conejo != null) {
+      final m = conejo + Offset(radio * 1.35, radio * .55);
+      relleno(
+        Path()
+          ..addArc(
+            Rect.fromCenter(center: m, width: radio * 1.5, height: radio * 1.1),
+            math.pi,
+            math.pi,
+          )
+          ..close(),
+        const Color(0xFFA47148),
+      );
+      relleno(
+        Path()
+          ..addArc(
+            Rect.fromCenter(
+              center: m + Offset(0, radio * .1),
+              width: radio * .8,
+              height: radio * .7,
+            ),
+            math.pi,
+            math.pi,
+          )
+          ..close(),
+        const Color(0xFF3E2723),
+      );
+    }
+
+    // Matas de hierba alta junto a la hierba y por toda la pradera.
+    final brizna = Paint()
+      ..color = const Color(0xFF3F8F2F)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    void mata(Offset c, double alto) {
+      for (var k = -3; k <= 3; k++) {
+        canvas.drawLine(
+          c + Offset(k * alto * .08, 0),
+          c + Offset(k * alto * .22, -alto * (1 - k.abs() * .12)),
+          brizna,
+        );
+      }
+    }
+
+    final hierba = nodos['hierba'];
+    if (hierba != null) {
+      for (final (dx, dy) in [
+        (-1.1, .7),
+        (1.2, .8),
+        (.2, 1.05),
+        (-.4, 1.2),
+        (1.6, 1.3),
+      ]) {
+        mata(hierba + Offset(dx * radio, dy * radio), radio * .7);
+      }
+    }
+    for (var i = 0; i < 12; i++) {
+      final p = Offset(
+        w * ((i * .37 + .05) % 1),
+        horizonte + (suelo - horizonte) * (.2 + (i * .29) % .75),
+      );
+      mata(p, radio * .3);
+      if (i.isEven) {
+        canvas.drawCircle(
+          p + Offset(radio * .3, -radio * .15),
+          2.6,
+          Paint()..color = Colors.white,
+        );
+        canvas.drawCircle(
+          p + Offset(radio * .3, -radio * .15),
+          1.1,
+          Paint()..color = const Color(0xFFFACC15),
+        );
+      }
+    }
+
+    // El suelo por dentro: tierra, piedras, raíces y una lombriz.
+    final tierra = Rect.fromLTWH(0, suelo, w, h - suelo);
+    canvas.drawRect(
+      tierra,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF8B5E3C), Color(0xFF5D3A22)],
+        ).createShader(tierra),
+    );
+    canvas.drawLine(
+      Offset(0, suelo),
+      Offset(w, suelo),
+      Paint()
+        ..color = const Color(0xFF4E7D2F)
+        ..strokeWidth = 4,
+    );
+    for (var i = 0; i < 16; i++) {
+      canvas.drawCircle(
+        Offset(
+          w * ((i * .41 + .03) % 1),
+          suelo + (h - suelo) * (.2 + (i * .37) % .7),
+        ),
+        i % 4 == 0 ? 4 : 1.8,
+        Paint()
+          ..color = i % 4 == 0
+              ? const Color(0x66FFFFFF)
+              : const Color(0x55000000),
+      );
+    }
+    final lombriz = Path()
+      ..moveTo(w * .5, suelo + (h - suelo) * .55)
+      ..cubicTo(
+        w * .53,
+        suelo + (h - suelo) * .35,
+        w * .56,
+        suelo + (h - suelo) * .8,
+        w * .6,
+        suelo + (h - suelo) * .6,
+      );
+    canvas.drawPath(
+      lombriz,
+      Paint()
+        ..color = const Color(0xFFF9A8D4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // La hojarasca: hojas caídas sobre el suelo.
+    final hojas = nodos['hojas'];
+    if (hojas != null) {
+      for (var i = 0; i < 12; i++) {
+        final p = Offset(
+          hojas.dx + (i - 5.5) * radio * .32,
+          suelo - 2 + (i % 3) * 3.0,
+        );
+        canvas.save();
+        canvas.translate(p.dx, p.dy);
+        canvas.rotate(i * .9);
+        relleno(
+          Path()..addOval(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: radio * .4,
+              height: radio * .2,
+            ),
+          ),
+          [
+            const Color(0xFFD97706),
+            const Color(0xFFB45309),
+            const Color(0xFFCA8A04),
+          ][i % 3],
+        );
+        canvas.restore();
+      }
+    }
+
+    // Un tronco caído donde crecen las setas.
+    final setas = nodos['setas'];
+    if (setas != null) {
+      final tronco = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(setas.dx + radio * 1.2, suelo - radio * .1),
+          width: radio * 2.6,
+          height: radio * .7,
+        ),
+        Radius.circular(radio * .35),
+      );
+      relleno(Path()..addRRect(tronco), const Color(0xFF8D6E63));
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: tronco.outerRect.centerRight - Offset(radio * .3, 0),
+          width: radio * .5,
+          height: radio * .62,
+        ),
+        Paint()..color = const Color(0xFFD7B98E),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorEscenaRed old) =>
+      old.radio != radio || old.nodos.length != nodos.length;
+}
+
+/// Difícil: el claro tal como está en cada momento. La hierba crece o se
+/// seca y los animales aparecen o desaparecen según la simulación.
+class _PintorEscenaEquilibrio extends CustomPainter {
+  const _PintorEscenaEquilibrio({
+    required this.hierba,
+    required this.sequia,
+    required this.rio,
+    required this.estacion,
+  });
+
+  /// Cuánta hierba hay, de 0 a 1.
+  final double hierba;
+  final bool sequia;
+
+  /// Un río a la derecha, por donde llega el visón.
+  final bool rio;
+
+  /// 0 primavera, 1 verano, 2 otoño, 3 invierno; null antes de simular.
+  final int? estacion;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final horizonte = h * .36;
+    final cielo = Rect.fromLTWH(0, 0, w, horizonte + 10);
+    final invierno = estacion == 3;
+    canvas.drawRect(
+      cielo,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: sequia
+              ? const [Color(0xFFFFC56B), Color(0xFFFFEFC7)]
+              : invierno
+              ? const [Color(0xFFB7C7D6), Color(0xFFE5ECF2)]
+              : const [Color(0xFF7CC8F5), Color(0xFFDDF2FF)],
+        ).createShader(cielo),
+    );
+    final sol = Offset(w * .86, h * .12);
+    canvas.drawCircle(
+      sol,
+      h * (sequia ? .13 : .07),
+      Paint()
+        ..color = sequia ? const Color(0x55F97316) : const Color(0x44FDE047),
+    );
+    canvas.drawCircle(
+      sol,
+      h * (sequia ? .085 : .055),
+      Paint()
+        ..color = sequia ? const Color(0xFFF97316) : const Color(0xFFFACC15),
+    );
+    // Lomas y la ladera con la madriguera de los zorros.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, horizonte)
+        ..quadraticBezierTo(w * .3, horizonte - h * .08, w * .6, horizonte)
+        ..quadraticBezierTo(w * .8, horizonte - h * .05, w, horizonte)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()
+        ..color = sequia ? const Color(0xFFC8B77A) : const Color(0xFF9CC98A),
+    );
+    final colorPrado = sequia
+        ? const Color(0xFFD9C27E)
+        : switch (estacion) {
+            2 => const Color(0xFFC5CF7A),
+            3 => const Color(0xFFCAD9C0),
+            _ => const Color(0xFFA8D883),
+          };
+    final prado = Rect.fromLTWH(0, horizonte + h * .04, w, h);
+    canvas.drawRect(
+      prado,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [colorPrado, Color.lerp(colorPrado, Colors.black, .12)!],
+        ).createShader(prado),
+    );
+    final ladera = Path()
+      ..moveTo(0, horizonte - h * .1)
+      ..quadraticBezierTo(
+        w * .14,
+        horizonte - h * .14,
+        w * .3,
+        horizonte + h * .1,
+      )
+      ..lineTo(0, horizonte + h * .14)
+      ..close();
+    canvas.drawPath(
+      ladera,
+      Paint()
+        ..color = sequia ? const Color(0xFFB9A56A) : const Color(0xFF86B862),
+    );
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(w * .12, horizonte + h * .06),
+        width: w * .1,
+        height: h * .12,
+      ),
+      math.pi,
+      math.pi,
+      true,
+      Paint()..color = const Color(0xFF3E2723),
+    );
+    if (sequia) {
+      // Grietas en la tierra seca.
+      final grieta = Paint()
+        ..color = const Color(0x998A6A3A)
+        ..strokeWidth = 1.6
+        ..style = PaintingStyle.stroke;
+      for (var i = 0; i < 7; i++) {
+        final x = w * (.1 + i * .13);
+        final y = h * (.62 + (i % 3) * .1);
+        canvas.drawPath(
+          Path()
+            ..moveTo(x, y)
+            ..lineTo(x + w * .03, y + h * .03)
+            ..lineTo(x + w * .02, y + h * .06)
+            ..moveTo(x + w * .03, y + h * .03)
+            ..lineTo(x + w * .06, y + h * .035),
+          grieta,
+        );
+      }
+    }
+    if (rio) {
+      final agua = Path()
+        ..moveTo(w * .86, horizonte)
+        ..quadraticBezierTo(w * .8, h * .65, w * .9, h)
+        ..lineTo(w, h)
+        ..lineTo(w, horizonte)
+        ..close();
+      canvas.drawPath(agua, Paint()..color = const Color(0xFF60A5FA));
+      final brillo = Paint()
+        ..color = const Color(0xAAFFFFFF)
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 4; i++) {
+        final y = h * (.5 + i * .12);
+        canvas.drawLine(Offset(w * .9, y), Offset(w * .95, y), brillo);
+      }
+    }
+    // Las matas de hierba: más o menos, y más verdes o más secas.
+    const huecos = 22;
+    final matas = (hierba * huecos).round().clamp(0, huecos);
+    final verde = Color.lerp(
+      const Color(0xFFB08A4A),
+      const Color(0xFF2F8F3A),
+      sequia ? .25 : (estacion == 3 ? .55 : 1),
+    )!;
+    final brizna = Paint()
+      ..color = verde
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < matas; i++) {
+      final c = Offset(
+        w * (.05 + ((i * .53) % 1) * .78),
+        h * (.5 + ((i * .37) % 1) * .46),
+      );
+      final alto = h * (.05 + (i % 3) * .015);
+      for (var k = -2; k <= 2; k++) {
+        canvas.drawLine(
+          c + Offset(k * 2.0, 0),
+          c + Offset(k * alto * .28, -alto * (1 - k.abs() * .15)),
+          brizna,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorEscenaEquilibrio old) =>
+      old.hierba != hierba ||
+      old.sequia != sequia ||
+      old.rio != rio ||
+      old.estacion != estacion;
 }

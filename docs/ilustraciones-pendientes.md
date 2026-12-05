@@ -83,6 +83,8 @@ Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las ficha
 Hoy el claro y los recursos se pintan con código y con iconos.
 
 - **Fondo del claro** (`assets/ilustraciones/claro/fondo.webp`, 1200 × 750 px): pradera con unos árboles al fondo, sin animales, sin sol ni charca (se añaden encima cuando el niño los da).
+- **Escena de la red (Medio)**, hoy con código (`_PintorEscenaRed`): el claro en vertical (4 : 5) con un hábitat para cada ser, sin los animales: ladera con la madriguera del zorro arriba a la izquierda, una encina grande a la derecha con una rama para el búho, la madriguera del conejo en la pradera, el agujero del ratón entre las raíces de la encina, matas de hierba alta, hojarasca sobre el suelo, un tronco caído para las setas y, abajo, el suelo cortado con tierra, piedras y una lombriz.
+- **Escena del equilibrio (Difícil)**, hoy con código (`_PintorEscenaEquilibrio`): el claro en horizontal con la ladera y la madriguera de los zorros a la izquierda y un río a la derecha, en cuatro estaciones y en versión de sequía (cielo anaranjado, tierra agrietada y hierba seca). La hierba conviene por matas sueltas, para poder poner más o menos.
 - **Recursos** (cuadrados, 240 × 240 px): sol, nube de lluvia, charca, mata de hierba, conejo, madriguera, piedra, bolsa de patatas fritas.
 - **Seres de la red**: hierba verde y hierba pálida, encina con bellotas, hojas caídas y setas sobre la hojarasca. Los animales ya existen; el búho debe ser un búho real (orejas de plumas, ojos naranjas).
 - **Sucesos** (para la tarjeta de cada uno): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro, y una jaula de granja abierta con visones saliendo (especie invasora).

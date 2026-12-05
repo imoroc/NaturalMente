@@ -212,6 +212,14 @@ Future<void> tocar(WidgetTester t, String key) async {
   final f = find.byKey(Key(key));
   await t.ensureVisible(f);
   await t.pumpAndSettle();
-  await t.tap(f);
+  // Con letra doble en un móvil pequeño, una tarjeta de nivel puede ser más
+  // alta que la pantalla: se toca su parte visible, como haría un niño.
+  final caja = t.getRect(f);
+  final alto = t.view.physicalSize.height / t.view.devicePixelRatio;
+  if (caja.height > alto) {
+    await t.tapAt(Offset(caja.center.dx, caja.top + 24));
+  } else {
+    await t.tap(f);
+  }
   await t.pumpAndSettle();
 }

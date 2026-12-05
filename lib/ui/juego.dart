@@ -19,6 +19,7 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/huerto_plantas.dart';
 import 'package:naturalmente/ui/laboratorio_temperatura.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -521,7 +522,15 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     EtiquetaRecomendado(nivelId: niveles[i].id),
                     if (niveles[i].resumen.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Texto(niveles[i].resumen),
+                      MuestrasYResumen(
+                        muestras: [
+                          for (final id
+                              in muestrasNivelLugar['${widget.actividad.id}/${niveles[i].id}'] ??
+                                  const <String>[])
+                            MuestraNivelLugar(id: id),
+                        ],
+                        resumen: Texto(niveles[i].resumen),
+                      ),
                     ],
                     const SizedBox(height: 8),
                     Wrap(

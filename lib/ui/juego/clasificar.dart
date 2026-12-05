@@ -603,6 +603,25 @@ class _Lugar extends StatelessWidget {
               );
               return laboratorio;
             }
+            // «Del huerto a la mesa»: la planta entera, y se toca la parte.
+            if (actividad.id == 'huerta') {
+              return HuertoPlantas(
+                nivel: nivelActual?.id ?? 'facil',
+                opciones: opciones,
+                retos: retosNivel,
+                respuestas: respuestasMapa,
+                seleccionado: reto.id,
+                sitioElegido: sitioElegido,
+                lugarAcertado: lugarAcertado,
+                bloqueado: lugarAcertado && !retoCompleto,
+                alSeleccionar: (id) => onSeleccionarReto?.call(id),
+                alAsignar: (retoId, sitioId) {
+                  if (lugarAcertado && !retoCompleto) return;
+                  if (retoId != reto.id) onSeleccionarReto?.call(retoId);
+                  onSoltar(sitioId);
+                },
+              );
+            }
             final inspector = InspectorInteractivoNuevoJuego(
               actividadId: actividad.id,
               nivel: nivelActual?.id ?? 'facil',

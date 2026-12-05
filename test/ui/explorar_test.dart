@@ -15,6 +15,19 @@ void main() {
     File('content/catalog.json').readAsStringSync(),
   );
 
+  test('los cromos de cada juego van de Fácil a Difícil', () {
+    // El paisaje enseña el último cromo conseguido como el más avanzado y la
+    // silueta del primero: el orden del catálogo tiene que ser el de los
+    // niveles.
+    final cursos = <String, List<String>>{};
+    for (final f in catalogo.fichas) {
+      (cursos[f.juego] ??= []).add(f.curso);
+    }
+    for (final MapEntry(key: juego, value: lista) in cursos.entries) {
+      expect(lista, [...lista]..sort(), reason: juego);
+    }
+  });
+
   group('sitios del paisaje', () {
     for (final zona in catalogo.zonas) {
       test('todos los juegos de ${zona.id} con cromos tienen sitio', () {

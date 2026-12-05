@@ -561,21 +561,6 @@
       "curiosidad": "El cigoto es más pequeño que el punto de esta i: hace falta un microscopio para verlo."
     },
     {
-      "id": "claro-bosque",
-      "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Red alimentaria" },
-        { "etiqueta": "Ejemplo", "valor": "Descomponedores" }
-      ],
-      "zona": "reserva",
-      "acabado": "especial",
-      "arteCromo": true,
-      "curso": "3º-4º",
-      "juego": "Monta el ecosistema",
-      "titulo": "Un bosque conectado",
-      "frase": "En el claro, cada ser vivo es alimento de otro. Los hongos y las lombrices descomponen los restos y devuelven al suelo lo que necesitan las plantas.",
-      "curiosidad": "Una cadena alimentaria enseña solo un camino. En un bosque real hay muchas cadenas conectadas."
-    },
-    {
       "id": "necesidades-seres-vivos",
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Necesidades" },
@@ -589,6 +574,21 @@
       "titulo": "Lo que necesitan los seres vivos",
       "frase": "Las plantas necesitan luz, agua y aire. Los animales necesitan, además, alimento y un refugio donde esconderse y criar.",
       "curiosidad": "Una piedra o una bolsa de patatas no le sirven al conejo: todo lo que necesita lo encuentra en la naturaleza."
+    },
+    {
+      "id": "claro-bosque",
+      "resumenCromo": [
+        { "etiqueta": "Tipo", "valor": "Red alimentaria" },
+        { "etiqueta": "Ejemplo", "valor": "Descomponedores" }
+      ],
+      "zona": "reserva",
+      "acabado": "especial",
+      "arteCromo": true,
+      "curso": "3º-4º",
+      "juego": "Monta el ecosistema",
+      "titulo": "Un bosque conectado",
+      "frase": "En el claro, cada ser vivo es alimento de otro. Los hongos y las lombrices descomponen los restos y devuelven al suelo lo que necesitan las plantas.",
+      "curiosidad": "Una cadena alimentaria enseña solo un camino. En un bosque real hay muchas cadenas conectadas."
     },
     {
       "id": "especie-invasora",
@@ -719,14 +719,14 @@
       "curso": "3º-4º",
       "juego": "Picos, dientes y huellas",
       "titulo": "Picos, dientes y garras",
-      "frase": "La boca y las patas de cada animal están adaptadas a su dieta: picos en gancho para desgarrar, picos largos para pescar o incisivos para roer.",
+      "frase": "La boca y las patas de cada animal están adaptadas a su dieta: picos en gancho para desgarrar, picos largos para pescar, picos anchos para filtrar el agua o incisivos para roer.",
       "curiosidad": "Los dientes delanteros de las ardillas y los castores crecen durante toda su vida y se afilan al roer madera y piñas."
     },
     {
       "id": "branquias",
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Rastro" },
-        { "etiqueta": "Ejemplo", "valor": "Huella de pato" }
+        { "etiqueta": "Ejemplo", "valor": "Pata palmeada" }
       ],
       "zona": "reserva",
       "acabado": "epica",
@@ -734,7 +734,7 @@
       "curso": "5º-6º",
       "juego": "Picos, dientes y huellas",
       "titulo": "Huellas, pezuñas y garras",
-      "frase": "Las huellas que dejan los animales en el barro revelan cómo viven: pezuñas duras para correr y trepar, almohadillas con garras para cazar o membranas para nadar.",
+      "frase": "Las huellas que dejan los animales en el barro revelan cómo viven: pezuñas duras para correr y trepar, almohadillas con garras para cazar o patas palmeadas para nadar.",
       "curiosidad": "Los felinos como el lince pueden retraer sus uñas al caminar; por eso, en muchas huellas no aparecen marcadas."
     },
     {
@@ -794,14 +794,14 @@
       "curso": "1º-2º",
       "juego": "¿Vivo o no vivo?",
       "titulo": "Los seres vivos",
-      "frase": "Los seres vivos nacen, crecen, se alimentan y mueren. La reproducción permite que su especie continúe. Las piedras, el agua y las nubes no están vivas.",
+      "frase": "Los seres vivos nacen, crecen, se alimentan y mueren. La reproducción permite que su especie continúe. Con el tiempo cambian: el árbol florece y de la semilla sale una planta. El charco y la nube también cambian, pero no están vivos.",
       "curiosidad": "Un árbol no se mueve de sitio, pero está vivo: nace de una semilla, toma agua y luz y crece cada año."
     },
     {
       "id": "funciones-vitales",
       "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Nutrición" },
-        { "etiqueta": "Ejemplo", "valor": "Alimentarse" }
+        { "etiqueta": "Tipo", "valor": "Funciones vitales" },
+        { "etiqueta": "Ejemplo", "valor": "Semilla dormida" }
       ],
       "zona": "reserva",
       "acabado": "comun",
@@ -809,14 +809,14 @@
       "curso": "3º-4º",
       "juego": "¿Vivo o no vivo?",
       "titulo": "Las funciones vitales",
-      "frase": "La nutrición, la relación y la reproducción se consideran funciones vitales. La reproducción permite que una especie continúe, aunque no todos los individuos puedan reproducirse.",
+      "frase": "Crecer o moverse no basta: el fuego crece y el robot se mueve, pero no están vivos. Los seres vivos se nutren, se relacionan y están hechos de células. La reproducción permite que una especie continúe, aunque no todos los individuos puedan reproducirse.",
       "curiosidad": "Una semilla puede pasar años dormida y seguir viva hasta que encuentra agua."
     },
     {
       "id": "reinos",
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Clasificación" },
-        { "etiqueta": "Ejemplo", "valor": "Hongos" }
+        { "etiqueta": "Ejemplo", "valor": "Microscopio" }
       ],
       "zona": "reserva",
       "acabado": "comun",
@@ -824,7 +824,7 @@
       "curso": "5º-6º",
       "juego": "¿Vivo o no vivo?",
       "titulo": "Los reinos de la vida",
-      "frase": "En una clasificación escolar sencilla, los seres vivos se agrupan en animales, plantas, hongos y microorganismos, entre ellos las bacterias.",
+      "frase": "En una clasificación escolar sencilla, los seres vivos se agrupan en cinco reinos: animales, plantas, hongos, protoctistas y bacterias. Al microscopio, las células, el núcleo y los cloroplastos dan las pistas.",
       "curiosidad": "En una cucharada de tierra del bosque viven millones de bacterias."
     },
     {
@@ -1019,8 +1019,8 @@
       "curso": "1º-2º",
       "juego": "¿Cómo respira?",
       "titulo": "Las branquias",
-      "frase": "Los peces respiran bajo el agua con las branquias, que toman el oxígeno que va disuelto en el agua.",
-      "curiosidad": "Si sacas un pez del agua, sus branquias se pegan y no pueden tomar oxígeno del aire."
+      "frase": "Los peces respiran bajo el agua con las branquias, que toman el oxígeno disuelto en el agua. No todo lo que vive en el mar las tiene: el delfín y la ballena suben a respirar aire.",
+      "curiosidad": "El pulpo no es un pez, pero también respira con branquias: las guarda dentro de su cuerpo blando."
     },
     {
       "id": "lombriz-galeria",
@@ -1034,7 +1034,7 @@
       "curso": "3º-4º",
       "juego": "¿Cómo respira?",
       "titulo": "Respirar por la piel",
-      "frase": "La lombriz de tierra no tiene pulmones: el oxígeno entra por su piel, que siempre tiene que estar húmeda.",
+      "frase": "La lombriz de tierra no tiene pulmones: el oxígeno entra por su piel, que siempre tiene que estar húmeda. Los insectos, en cambio, respiran por unos tubitos llamados tráqueas.",
       "curiosidad": "Por eso busca la tierra húmeda y se esconde del sol: si su piel se seca, no puede respirar."
     },
     {

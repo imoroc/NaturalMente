@@ -19,16 +19,6 @@ import 'package:naturalmente/ui/tema.dart';
 //
 // Los nombres se pueden arrastrar hasta la planta o tocar.
 
-/// Los productos del nivel Difícil, que de momento se ven con un icono.
-const _iconosProducto = <String, IconData>{
-  'trigo': Icons.bakery_dining_rounded,
-  'olivo': Icons.water_drop_rounded,
-  'remolacha': Icons.cookie_rounded,
-  'roble': Icons.table_restaurant_rounded,
-  'algodonero': Icons.checkroom_rounded,
-  'menta': Icons.emoji_food_beverage_rounded,
-};
-
 /// El nombre de cada planta, para elegirla en el Difícil.
 const _nombresPlanta = <String, String>{
   'trigo': 'Trigo',
@@ -646,10 +636,10 @@ class _Producto extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            _iconosProducto[reto.id] ?? Icons.inventory_2_rounded,
-            size: 30,
-            color: colores.contenido(const Color(0xFF854D0E)),
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: CustomPaint(painter: PintorAlimentoHuerto(reto.id)),
           ),
           const SizedBox(width: 10),
           Expanded(

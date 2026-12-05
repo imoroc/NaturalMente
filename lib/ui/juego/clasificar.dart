@@ -226,11 +226,18 @@ class _Lugar extends StatelessWidget {
                       color: context.coloresNaturales.superficie(
                         Colors.transparent,
                       ),
-                      child: _Miniatura(id: reto.id),
+                      child: _Miniatura(
+                        id: reto.id,
+                        huerto: actividad.id == 'huerta',
+                      ),
                     ),
                     childWhenDragging: Opacity(
                       opacity: 0.35,
-                      child: _Miniatura(id: reto.id, tamano: 48),
+                      child: _Miniatura(
+                        id: reto.id,
+                        tamano: 48,
+                        huerto: actividad.id == 'huerta',
+                      ),
                     ),
                     child: Container(
                       padding: const EdgeInsets.all(4),
@@ -249,7 +256,11 @@ class _Lugar extends StatelessWidget {
                           ),
                         ),
                       ),
-                      child: _Miniatura(id: reto.id, tamano: 48),
+                      child: _Miniatura(
+                        id: reto.id,
+                        tamano: 48,
+                        huerto: actividad.id == 'huerta',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

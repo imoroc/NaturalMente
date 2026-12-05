@@ -92,6 +92,9 @@ Path _ovalo(double x, double y, double w, double h, [double giro = 0]) {
   );
 }
 
+Path _redondeado(Rect r, double radio) =>
+    Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(radio)));
+
 Path _circulo(double x, double y, double r) =>
     Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
 
@@ -199,18 +202,6 @@ Path _corazon(Offset c, double r, double giro) {
           ..rotateZ(giro))
         .storage,
   );
-}
-
-/// Una hoja de palma con [lobulos] puntas (algodonero).
-Path _hojaPalmeada(Offset c, double r, {int lobulos = 5}) {
-  final puntos = <Offset>[];
-  for (var i = 0; i <= lobulos * 2; i++) {
-    final a = math.pi + i * math.pi / (lobulos * 2);
-    final radio = i.isOdd ? r : r * .45;
-    puntos.add(c + Offset(math.cos(a), math.sin(a)) * radio);
-  }
-  puntos.add(c + Offset(0, r * .25));
-  return _poligono(puntos);
 }
 
 /// Un punto a [r] de [c] en la dirección [angulo] (0 = arriba).
@@ -1155,44 +1146,49 @@ List<_Trazo> _trazosPlanta(String planta) {
     case 'trigo':
       return [
         ..._raicesFinas(const Offset(150, 204), largo: 76),
-        for (final (dx, top) in [(-30.0, 66.0), (0.0, 50.0), (30.0, 70.0)]) ...[
+        for (final (dx, top, giro) in [
+          (-34.0, 58.0, -.18),
+          (0.0, 40.0, 0.0),
+          (34.0, 62.0, .18),
+        ]) ...[
           _Trazo(
             ParteHuerto.tallo,
-            _tramo(base, Offset(150 + dx, top + 46), 4.5),
+            _tramo(base, Offset(150 + dx, top + 62), 5),
             const Color(0xFFD4A72C),
           ),
-          _Trazo(
-            ParteHuerto.hoja,
-            _hoja(
-              Offset(150 + dx * .4, 168),
-              Offset(150 + dx * 2.6 + (dx == 0 ? 40 : 0), 128),
-              5,
+          for (final (y, lado) in [(170.0, -1.0), (140.0, 1.0)])
+            _Trazo(
+              ParteHuerto.hoja,
+              _perfil(
+                Offset(150 + dx * (200 - y) / 140, y),
+                Offset(150 + dx * (200 - y) / 140 + lado * 58, y - 30),
+                (t) => 5 * math.sin(math.pi * math.pow(t, .5)),
+              ),
+              const Color(0xFFA3C93A),
             ),
-            const Color(0xFF9ACD32),
-          ),
           // La espiga: los granos son las semillas, con sus barbas.
-          for (var i = 0; i < 6; i++)
+          for (var i = 0; i < 7; i++)
             for (final lado in [-1.0, 1.0]) ...[
               _Trazo(
                 null,
                 _tramo(
-                  Offset(150 + dx + lado * 5, top + 40 - i * 8.0),
-                  Offset(150 + dx + lado * 12, top + 14 - i * 8.0),
-                  1,
+                  Offset(150 + dx + lado * 6, top + 52 - i * 9.0),
+                  Offset(150 + dx + lado * 15, top + 20 - i * 9.0),
+                  1.1,
                 ),
-                const Color(0xFFCA9A2A),
+                const Color(0xFFC79A2B),
                 plano: true,
               ),
               _Trazo(
                 ParteHuerto.semilla,
                 _ovalo(
-                  150 + dx + lado * 4.5,
-                  top + 42 - i * 8.0,
-                  9,
-                  13,
-                  lado * .35,
+                  150 + dx + lado * 5.5,
+                  top + 54 - i * 9.0,
+                  11,
+                  15,
+                  lado * .4 + giro,
                 ),
-                const Color(0xFFE9B949),
+                const Color(0xFFEAB94C),
                 borde: const Color(0xFF9A6B12),
                 cosecha: true,
               ),
@@ -1200,6 +1196,19 @@ List<_Trazo> _trazosPlanta(String planta) {
         ],
       ];
     case 'olivo':
+      final copa = [
+        for (final (x, y, r) in [
+          (76.0, 82.0, 30.0),
+          (224.0, 80.0, 30.0),
+          (108.0, 52.0, 36.0),
+          (192.0, 52.0, 36.0),
+          (150.0, 36.0, 38.0),
+          (150.0, 78.0, 40.0),
+          (112.0, 92.0, 26.0),
+          (188.0, 92.0, 26.0),
+        ])
+          _circulo(x, y, r),
+      ].reduce((a, b) => Path.combine(PathOperation.union, a, b));
       return [
         for (final (dx, dy) in [
           (-62.0, 44.0),
@@ -1212,62 +1221,83 @@ List<_Trazo> _trazosPlanta(String planta) {
             _afilado(const Offset(150, 204), Offset(150 + dx, 204 + dy), 12, 5),
             const Color(0xFF8B5A2B),
           ),
-        // Tronco retorcido y viejo.
+        // Tronco retorcido y viejo, con la corteza rugosa.
         _Trazo(
           ParteHuerto.tallo,
           _poligono(const [
-            Offset(124, 204),
-            Offset(134, 160),
-            Offset(126, 128),
-            Offset(140, 96),
-            Offset(160, 96),
-            Offset(168, 130),
-            Offset(160, 162),
-            Offset(178, 204),
+            Offset(120, 204),
+            Offset(132, 166),
+            Offset(122, 134),
+            Offset(136, 104),
+            Offset(164, 104),
+            Offset(172, 136),
+            Offset(160, 168),
+            Offset(182, 204),
           ]),
           const Color(0xFF8D7B68),
           borde: const Color(0xFF5B4B3A),
         ),
         for (final (a, b) in [
-          (const Offset(140, 104), const Offset(96, 70)),
-          (const Offset(158, 104), const Offset(206, 66)),
-          (const Offset(150, 100), const Offset(150, 52)),
+          (const Offset(134, 182), const Offset(140, 150)),
+          (const Offset(156, 186), const Offset(152, 150)),
+          (const Offset(144, 136), const Offset(150, 112)),
         ])
           _Trazo(
             ParteHuerto.tallo,
-            _afilado(a, b, 12, 5),
+            _tramo(a, b, 2),
+            const Color(0xFF6B5A48),
+            plano: true,
+          ),
+        for (final (a, b) in [
+          (const Offset(138, 110), const Offset(96, 80)),
+          (const Offset(160, 110), const Offset(206, 76)),
+        ])
+          _Trazo(
+            ParteHuerto.tallo,
+            _afilado(a, b, 13, 6),
             const Color(0xFF8D7B68),
           ),
-        // Muchas hojas estrechas, verdes por arriba y plateadas por debajo.
-        for (var i = 0; i < 26; i++)
-          _Trazo(
-            ParteHuerto.hoja,
-            _hoja(
-              Offset(70 + (i * 37) % 160, 30 + (i * 23) % 70),
-              Offset(
-                70 + (i * 37) % 160 + 22,
-                30 + (i * 23) % 70 - 8 + (i % 3) * 6,
-              ),
-              4.5,
-            ),
-            i.isEven ? const Color(0xFF6B8F71) : const Color(0xFFAFC2B0),
-          ),
-        ..._flores(
-          const [Offset(84, 46), Offset(220, 52)],
-          const Color(0xFFFFFBEB),
-          r: 5,
+        // La copa: un manto de hojas finas, verde grisáceo.
+        _Trazo(
+          ParteHuerto.hoja,
+          copa,
+          const Color(0xFF86A388),
+          borde: const Color(0xFF4F6B54),
         ),
+        for (var i = 0; i < 44; i++)
+          if (copa.contains(Offset(65 + (i * 37) % 180, 9 + (i * 23) % 96)))
+            _Trazo(
+              ParteHuerto.hoja,
+              _hoja(
+                Offset(58 + (i * 37) % 180, 12 + (i * 23) % 96),
+                Offset(58 + (i * 37) % 180 + 14, 12 + (i * 23) % 96 - 6),
+                2.8,
+              ),
+              i.isEven ? const Color(0xFFD5E0D3) : const Color(0xFF55705A),
+              plano: true,
+            ),
+        ..._flores(
+          const [Offset(112, 40), Offset(188, 36)],
+          const Color(0xFFFFFBEB),
+          r: 4,
+        ),
+        // Racimos de aceitunas colgando de la copa.
         for (final (x, y) in [
-          (110.0, 84.0),
-          (120.0, 92.0),
-          (186.0, 80.0),
-          (196.0, 90.0),
-          (150.0, 66.0),
+          (74.0, 110.0),
+          (88.0, 114.0),
+          (80.0, 124.0),
+          (212.0, 108.0),
+          (226.0, 112.0),
+          (218.0, 122.0),
+          (140.0, 116.0),
+          (154.0, 120.0),
+          (124.0, 64.0),
+          (178.0, 70.0),
         ])
           _Trazo(
             ParteHuerto.fruto,
-            _ovalo(x, y, 10, 13, .3),
-            const Color(0xFF4C1D57),
+            _ovalo(x, y, 12, 16, .25),
+            const Color(0xFF3B1F4A),
             cosecha: true,
           ),
       ];
@@ -1284,71 +1314,91 @@ List<_Trazo> _trazosPlanta(String planta) {
             _afilado(const Offset(150, 204), Offset(150 + dx, 204 + dy), 12, 5),
             const Color(0xFF8B5A2B),
           ),
+        // El tronco, del que sale la madera.
         _Trazo(
           ParteHuerto.tallo,
-          _afilado(const Offset(150, 206), const Offset(150, 96), 34, 22),
+          _afilado(const Offset(150, 208), const Offset(150, 100), 38, 24),
           _madera,
           cosecha: true,
         ),
-        for (final y in [130.0, 154.0, 178.0])
+        for (final (a, b) in [
+          (const Offset(142, 196), const Offset(140, 160)),
+          (const Offset(156, 190), const Offset(158, 150)),
+          (const Offset(148, 146), const Offset(146, 118)),
+        ])
           _Trazo(
             ParteHuerto.tallo,
-            _tramo(Offset(140, y), Offset(146, y + 12), 2),
-            _oscurecer(_madera, .3),
+            _tramo(a, b, 2.2),
+            _oscurecer(_madera, .35),
             plano: true,
             cosecha: true,
           ),
         for (final (a, b) in [
-          (const Offset(146, 110), const Offset(92, 72)),
-          (const Offset(154, 110), const Offset(210, 70)),
+          (const Offset(144, 116), const Offset(96, 86)),
+          (const Offset(156, 116), const Offset(206, 84)),
         ])
           _Trazo(ParteHuerto.tallo, _afilado(a, b, 14, 6), _madera),
-        // La copa: hojas lobuladas.
+        // La copa: un manto redondeado de hojas lobuladas.
+        _Trazo(
+          ParteHuerto.hoja,
+          [
+            for (final (x, y, r) in [
+              (90.0, 74.0, 30.0),
+              (210.0, 74.0, 30.0),
+              (120.0, 46.0, 34.0),
+              (180.0, 46.0, 34.0),
+              (150.0, 30.0, 30.0),
+              (150.0, 70.0, 36.0),
+              (114.0, 84.0, 26.0),
+              (186.0, 84.0, 26.0),
+            ])
+              _circulo(x, y, r),
+          ].reduce((a, b) => Path.combine(PathOperation.union, a, b)),
+          const Color(0xFF4D7C0F),
+          borde: const Color(0xFF365314),
+        ),
         for (final (x, y, g) in [
-          (80.0, 70.0, -1.4),
-          (104.0, 46.0, -.8),
-          (132.0, 30.0, -.3),
-          (166.0, 30.0, .3),
-          (196.0, 46.0, .8),
-          (220.0, 70.0, 1.4),
-          (110.0, 82.0, -1.9),
-          (190.0, 82.0, 1.9),
-          (150.0, 62.0, 0.0),
-          (124.0, 60.0, -.5),
-          (176.0, 60.0, .5),
+          (104.0, 50.0, -.6),
+          (140.0, 30.0, -.2),
+          (176.0, 40.0, .4),
+          (204.0, 64.0, .9),
+          (124.0, 74.0, -.9),
+          (168.0, 72.0, .7),
+          (92.0, 84.0, -1.3),
         ])
           _Trazo(
             ParteHuerto.hoja,
             _hojaLobulada(
-              _polar(Offset(x, y), g, -14),
-              _polar(Offset(x, y), g, 18),
-              11,
+              _polar(Offset(x, y), g, -10),
+              _polar(Offset(x, y), g, 13),
+              7,
             ),
-            const Color(0xFF4D7C0F),
+            const Color(0xFF6B9A2A),
             borde: const Color(0xFF365314),
           ),
         // Los amentos (flores) y las bellotas con su caperuza.
-        for (final x in [100.0, 204.0])
+        for (final x in [104.0, 196.0])
           _Trazo(
             ParteHuerto.flor,
-            _curva([Offset(x, 92), Offset(x + 3, 104), Offset(x, 116)], 4),
+            _curva([Offset(x, 100), Offset(x + 3, 112), Offset(x, 124)], 4),
             const Color(0xFFE5C04A),
           ),
         for (final (x, y) in [
-          (132.0, 96.0),
-          (170.0, 100.0),
-          (150.0, 82.0),
+          (126.0, 108.0),
+          (174.0, 108.0),
+          (88.0, 104.0),
+          (212.0, 102.0),
         ]) ...[
           _Trazo(
             ParteHuerto.fruto,
-            _ovalo(x, y + 4, 12, 17),
-            const Color(0xFFB7791F),
+            _ovalo(x, y + 5, 12, 17),
+            const Color(0xFFC08A2E),
           ),
           _Trazo(
             ParteHuerto.fruto,
             Path.combine(
               PathOperation.intersect,
-              _ovalo(x, y - 2, 16, 14),
+              _ovalo(x, y - 1, 16, 14),
               Path()..addRect(Rect.fromLTWH(x - 10, y - 10, 20, 10)),
             ),
             const Color(0xFF6B4423),
@@ -1419,70 +1469,90 @@ List<_Trazo> _trazosPlanta(String planta) {
         ..._raicesFinas(const Offset(150, 220), largo: 46),
         _Trazo(
           ParteHuerto.tallo,
-          _tramo(base, const Offset(150, 64), 7),
+          _tramo(base, const Offset(150, 60), 7),
           const Color(0xFF8B4A2B),
         ),
         for (final (a, b) in [
-          (const Offset(150, 136), const Offset(212, 110)),
-          (const Offset(150, 110), const Offset(96, 84)),
+          (const Offset(150, 140), const Offset(214, 112)),
+          (const Offset(150, 112), const Offset(92, 86)),
         ])
           _Trazo(ParteHuerto.tallo, _tramo(a, b, 5), const Color(0xFF8B4A2B)),
-        for (final (x, y, r) in [
-          (100.0, 156.0, 26.0),
-          (202.0, 166.0, 26.0),
-          (186.0, 84.0, 20.0),
-        ])
+        // Hojas de tres lóbulos.
+        for (final (x, y, g) in [
+          (96.0, 160.0, -.9),
+          (204.0, 170.0, .9),
+          (190.0, 82.0, .5),
+          (112.0, 120.0, -.6),
+        ]) ...[
           _Trazo(
             ParteHuerto.hoja,
-            _hojaPalmeada(Offset(x, y), r),
+            [
+              for (final d in [-.65, 0.0, .65])
+                _hoja(Offset(x, y), _polar(Offset(x, y), g + d, 30), 10),
+            ].reduce((a, b) => Path.combine(PathOperation.union, a, b)),
             _verde,
             borde: _verdeOscuro,
           ),
+          for (final d in [-.65, 0.0, .65])
+            _Trazo(
+              ParteHuerto.hoja,
+              _tramo(Offset(x, y), _polar(Offset(x, y), g + d, 24), 1.2),
+              _aclarar(_verde, .45),
+              plano: true,
+            ),
+        ],
         // La flor, grande, de color crema y con el centro granate.
         for (var i = 0; i < 5; i++)
           _Trazo(
             ParteHuerto.flor,
             _ovalo(
-              _polar(const Offset(150, 46), i * 2 * math.pi / 5, 10).dx,
-              _polar(const Offset(150, 46), i * 2 * math.pi / 5, 10).dy,
-              18,
-              13,
+              _polar(const Offset(150, 44), i * 2 * math.pi / 5, 11).dx,
+              _polar(const Offset(150, 44), i * 2 * math.pi / 5, 11).dy,
+              20,
+              15,
               i * 2 * math.pi / 5 + math.pi / 2,
             ),
             const Color(0xFFFDF2C8),
             borde: const Color(0xFFD9B44A),
           ),
-        _Trazo(ParteHuerto.flor, _circulo(150, 46, 5), const Color(0xFF9F1239)),
+        _Trazo(ParteHuerto.flor, _circulo(150, 44, 5), const Color(0xFF9F1239)),
         // Una cápsula cerrada (verde) y otra abierta, con el algodón.
         _Trazo(
           ParteHuerto.fruto,
-          _ovalo(96, 100, 18, 24),
+          _perfil(
+            const Offset(92, 80),
+            const Offset(92, 112),
+            (t) => 11 * math.sin(math.pi * math.pow(t, .7)),
+          ),
           const Color(0xFF6E9E3A),
         ),
-        for (final g in [-1.9, -.7, .7, 1.9])
+        for (final g in [-2.3, -1.0, 1.0, 2.3])
           _Trazo(
             ParteHuerto.fruto,
             _hoja(
-              const Offset(216, 128),
-              _polar(const Offset(216, 128), g + math.pi, 26),
-              7,
+              const Offset(220, 126),
+              _polar(const Offset(220, 126), g, 30),
+              8,
             ),
             const Color(0xFF7A4A24),
           ),
-        for (final (dx, dy, r) in [
-          (0.0, 0.0, 14.0),
-          (-13.0, 6.0, 11.0),
-          (13.0, 6.0, 11.0),
-          (-8.0, -10.0, 11.0),
-          (9.0, -10.0, 11.0),
-        ])
-          _Trazo(
-            ParteHuerto.semilla,
-            _circulo(216 + dx, 120 + dy, r),
-            Colors.white,
-            borde: const Color(0xFF8C857B),
-            cosecha: true,
-          ),
+        _Trazo(
+          ParteHuerto.semilla,
+          [
+            for (final (dx, dy, r) in [
+              (0.0, 0.0, 15.0),
+              (-15.0, 5.0, 12.0),
+              (15.0, 5.0, 12.0),
+              (-9.0, -12.0, 12.0),
+              (10.0, -12.0, 12.0),
+              (0.0, 13.0, 11.0),
+            ])
+              _circulo(220 + dx, 112 + dy, r),
+          ].reduce((a, b) => Path.combine(PathOperation.union, a, b)),
+          Colors.white,
+          borde: const Color(0xFF8C857B),
+          cosecha: true,
+        ),
       ];
     case 'menta':
       return [
@@ -1496,41 +1566,48 @@ List<_Trazo> _trazosPlanta(String planta) {
           ], 6),
           const Color(0xFFC2A27C),
         ),
-        for (final x in [86.0, 150.0, 220.0])
+        for (final x in [88.0, 150.0, 212.0])
           ..._raicesFinas(Offset(x, 216), largo: 34, abre: .5),
-        _Trazo(
-          ParteHuerto.tallo,
-          _tramo(const Offset(150, 208), const Offset(150, 64), 6),
-          const Color(0xFF6E9E3A),
-        ),
-        // Hojas por parejas, dentadas.
-        for (final (y, largo) in [
-          (180.0, 40.0),
-          (146.0, 38.0),
-          (112.0, 34.0),
-          (82.0, 28.0),
-        ])
-          for (final lado in [-1.0, 1.0])
-            _Trazo(
-              ParteHuerto.hoja,
-              _hojaRizada(
-                Offset(150, y),
-                Offset(150 + lado * largo, y - 14),
-                12,
-                ondas: 6,
-              ),
-              const Color(0xFF2FAE5A),
-              nervio: (Offset(150, y), Offset(150 + lado * largo * .9, y - 13)),
-              cosecha: true,
-            ),
-        // La espiga de florecitas lilas, a pisos.
-        for (var i = 0; i < 4; i++)
+        for (final (x, top) in [
+          (88.0, 100.0),
+          (150.0, 64.0),
+          (212.0, 92.0),
+        ]) ...[
           _Trazo(
-            ParteHuerto.flor,
-            _ovalo(150, 56 - i * 9.0, 18 - i * 2.5, 9),
-            const Color(0xFFD8B4FE),
-            borde: const Color(0xFF9333EA),
+            ParteHuerto.tallo,
+            _tramo(Offset(x, 208), Offset(x, top), 5),
+            const Color(0xFF6E9E3A),
           ),
+          // Hojas por parejas, anchas y dentadas.
+          for (var k = 0; (180 - k * 32) > top + 22; k++)
+            for (final lado in [-1.0, 1.0])
+              _Trazo(
+                ParteHuerto.hoja,
+                _perfil(
+                  Offset(x, 180 - k * 32.0),
+                  Offset(x + lado * 25, 170 - k * 32.0),
+                  (t) =>
+                      10 *
+                      math.sin(math.pi * math.pow(t, .6)) *
+                      (1 + .1 * math.sin(t * 7 * 2 * math.pi)),
+                  pasos: 40,
+                ),
+                const Color(0xFF2FAE5A),
+                nervio: (
+                  Offset(x, 180 - k * 32.0),
+                  Offset(x + lado * 21, 171 - k * 32.0),
+                ),
+                cosecha: true,
+              ),
+          // La espiga de florecitas lilas, a pisos.
+          for (var i = 0; i < 4; i++)
+            _Trazo(
+              ParteHuerto.flor,
+              _ovalo(x, top - i * 8.0, 15 - i * 2.5, 8),
+              const Color(0xFFD8B4FE),
+              borde: const Color(0xFF9333EA),
+            ),
+        ],
       ];
   }
   return const [];
@@ -1961,4 +2038,561 @@ class PintorPorDentroHuerto extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorPorDentroHuerto old) => old.alimento != alimento;
+}
+
+// ---------------------------------------------------------------- Alimentos
+
+/// Lo que se lleva a la mesa de cada planta, sobre 100 × 100: el alimento
+/// en el Fácil y el Medio, y el producto (pan, aceite, mesa…) en el Difícil.
+class PintorAlimentoHuerto extends CustomPainter {
+  const PintorAlimentoHuerto(this.planta);
+
+  final String planta;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    void pinta(
+      Path p,
+      Color c, {
+      Color? borde,
+      double grosor = 1.4,
+      bool plano = false,
+    }) {
+      if (plano) {
+        canvas.drawPath(p, Paint()..color = c);
+        return;
+      }
+      canvas.drawPath(
+        p,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [_aclarar(c, .3), c, _oscurecer(c, .15)],
+            stops: const [0, .55, 1],
+          ).createShader(p.getBounds().inflate(1)),
+      );
+      canvas.drawPath(
+        p,
+        Paint()
+          ..color = borde ?? _oscurecer(c, .4)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = grosor
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+
+    void brillo(double x, double y, double w, double h, [double giro = 0]) =>
+        pinta(_ovalo(x, y, w, h, giro), const Color(0x8CFFFFFF), plano: true);
+
+    switch (planta) {
+      case 'zanahoria':
+        for (final g in [-.5, 0.0, .5]) {
+          pinta(
+            _hojaRizada(
+              const Offset(36, 30),
+              _polar(const Offset(36, 30), -.8 + g, 28),
+              6,
+            ),
+            _verde,
+          );
+        }
+        pinta(
+          _perfil(
+            const Offset(34, 28),
+            const Offset(80, 92),
+            (t) => 13 * math.pow(1 - t, .75) + .5,
+          ),
+          const Color(0xFFF97316),
+          borde: const Color(0xFFC2410C),
+        );
+        pinta(_circulo(34, 28, 12.5), const Color(0xFFFB923C), plano: true);
+        for (final t in [.25, .45, .62, .78]) {
+          final p = const Offset(34, 28) + const Offset(46, 64) * t;
+          pinta(
+            _tramo(p + const Offset(-5, 3), p + const Offset(-1, 1), 1.3),
+            const Color(0xFFC2410C),
+            plano: true,
+          );
+        }
+      case 'tomatera':
+        pinta(_circulo(50, 58, 33), const Color(0xFFE11D48));
+        brillo(38, 44, 14, 9, -.6);
+        for (var i = 0; i < 5; i++) {
+          pinta(
+            _hoja(
+              const Offset(50, 28),
+              _polar(const Offset(50, 28), -1.4 + i * .7, 15),
+              4,
+            ),
+            _verde,
+          );
+        }
+        pinta(_tramo(const Offset(50, 28), const Offset(52, 16), 4), _tallo);
+      case 'lechuga':
+        // Un cogollo: hojas rizadas que se abren desde abajo.
+        for (final (g, c) in [
+          (-1.15, _verdeOscuro),
+          (1.15, _verdeOscuro),
+          (-.6, _verde),
+          (.6, _verde),
+          (0.0, _verdeClaro),
+        ]) {
+          pinta(
+            _hojaRizada(
+              const Offset(50, 90),
+              _polar(const Offset(50, 90), g, 52),
+              17,
+              ondas: 6,
+            ),
+            c,
+          );
+        }
+        pinta(_circulo(50, 62, 16), const Color(0xFFD9F99D));
+        for (final g in [-.55, 0.0, .55]) {
+          pinta(
+            _tramo(
+              const Offset(50, 88),
+              _polar(const Offset(50, 88), g, 36),
+              1.4,
+            ),
+            const Color(0xCCF7FEE7),
+            plano: true,
+          );
+        }
+      case 'brocoli':
+        pinta(
+          _afilado(const Offset(50, 92), const Offset(50, 56), 18, 24),
+          const Color(0xFF9BCB6C),
+        );
+        pinta(
+          [
+            for (final (x, y, r) in [
+              (30.0, 48.0, 15.0),
+              (70.0, 48.0, 15.0),
+              (42.0, 34.0, 16.0),
+              (60.0, 32.0, 16.0),
+              (50.0, 50.0, 15.0),
+            ])
+              _circulo(x, y, r),
+          ].reduce((a, b) => Path.combine(PathOperation.union, a, b)),
+          const Color(0xFF2F7D32),
+          borde: const Color(0xFF1B4D1E),
+        );
+        final copa = [
+          for (final (x, y, r) in [
+            (30.0, 48.0, 15.0),
+            (70.0, 48.0, 15.0),
+            (42.0, 34.0, 16.0),
+            (60.0, 32.0, 16.0),
+            (50.0, 50.0, 15.0),
+          ])
+            _circulo(x, y, r),
+        ].reduce((a, b) => Path.combine(PathOperation.union, a, b));
+        for (var i = 0; i < 26; i++) {
+          final p = Offset(18 + (i * 23) % 64, 18 + (i * 13) % 42);
+          if (!copa.contains(p)) continue;
+          pinta(
+            _circulo(p.dx, p.dy, 2.4),
+            const Color(0xFF4CAF50),
+            plano: true,
+          );
+        }
+      case 'esparrago':
+        for (final (dx, alto) in [
+          (-16.0, 22.0),
+          (-5.0, 12.0),
+          (6.0, 16.0),
+          (17.0, 26.0),
+        ]) {
+          final pie = Offset(50 + dx * .5, 94);
+          final punta = Offset(50 + dx, alto);
+          pinta(_tramo(pie, punta, 9), const Color(0xFF7CB342));
+          pinta(
+            _perfil(
+              punta + const Offset(0, 12),
+              punta,
+              (t) => 5.5 * (1 - t * t),
+            ),
+            const Color(0xFF6D3B8C),
+          );
+          for (var k = 1; k <= 3; k++) {
+            final p = Offset.lerp(punta, pie, k * .2)!;
+            pinta(
+              _hoja(p, p + Offset(dx > 0 ? 4 : -4, -6), 1.8),
+              const Color(0xFF558B2F),
+              plano: true,
+            );
+          }
+        }
+        pinta(
+          Path()..addRect(const Rect.fromLTWH(30, 70, 40, 7)),
+          const Color(0xFF8E24AA),
+        );
+      case 'fresera':
+        pinta(
+          _perfil(
+            const Offset(50, 26),
+            const Offset(50, 92),
+            (t) => 1 + 28 * math.sin(math.pi * (.5 + .5 * math.pow(t, 1.3))),
+          ),
+          const Color(0xFFE11D48),
+        );
+        pinta(_ovalo(50, 30, 56, 16), const Color(0xFFE11D48), plano: true);
+        brillo(36, 40, 10, 16, -.3);
+        for (var i = 0; i < 14; i++) {
+          final x = 28 + (i * 17) % 44.0;
+          final y = 38 + (i * 11) % 40.0;
+          if ((x - 50).abs() > 24 * (1 - (y - 26) / 70)) continue;
+          pinta(_ovalo(x, y, 2.6, 4), const Color(0xFFFDE047), plano: true);
+        }
+        for (var i = 0; i < 6; i++) {
+          pinta(
+            _hoja(
+              const Offset(50, 24),
+              _polar(const Offset(50, 24), -2 + i * .8, 18),
+              5,
+            ),
+            _verde,
+          );
+        }
+        pinta(_tramo(const Offset(50, 24), const Offset(52, 10), 3.5), _tallo);
+      case 'pimiento':
+        pinta(
+          [
+            _ovalo(34, 58, 32, 64, -.1),
+            _ovalo(66, 58, 32, 64, .1),
+            _ovalo(50, 60, 34, 68),
+          ].reduce((a, b) => Path.combine(PathOperation.union, a, b)),
+          const Color(0xFFDC2626),
+        );
+        for (final x in [42.0, 58.0]) {
+          pinta(
+            _tramo(Offset(x, 34), Offset(x, 86), 1.4),
+            const Color(0x66000000),
+            plano: true,
+          );
+        }
+        brillo(30, 48, 8, 22, -.1);
+        pinta(_ovalo(50, 28, 30, 9), _verde);
+        pinta(
+          _curva(const [Offset(50, 26), Offset(50, 16), Offset(56, 10)], 6),
+          _tallo,
+        );
+      case 'patata':
+        pinta(_ovalo(50, 56, 80, 56, .2), const Color(0xFFD4A15E));
+        for (final (x, y) in [
+          (32.0, 48.0),
+          (58.0, 40.0),
+          (70.0, 62.0),
+          (44.0, 68.0),
+          (24.0, 62.0),
+        ]) {
+          pinta(_ovalo(x, y, 5, 3, .4), const Color(0xFF8A5A2B), plano: true);
+        }
+        for (var i = 0; i < 12; i++) {
+          pinta(
+            _circulo(20 + (i * 29) % 60.0, 38 + (i * 17) % 36.0, .9),
+            const Color(0x668A5A2B),
+            plano: true,
+          );
+        }
+      case 'cebolla':
+        pinta(
+          _perfil(
+            const Offset(50, 88),
+            const Offset(50, 18),
+            (t) =>
+                30 *
+                math.sin(math.pi * math.pow(t, .65)) *
+                (t > .8 ? 1.2 - t / 4 : 1),
+          ),
+          const Color(0xFFC2733A),
+          borde: const Color(0xFF8A4B1E),
+        );
+        // Las capas se ven como líneas que suben hacia la punta.
+        for (final k in [.35, .7]) {
+          canvas.drawPath(
+            _perfil(
+              const Offset(50, 86),
+              const Offset(50, 22),
+              (t) => 28 * k * math.sin(math.pi * math.pow(t, .65)),
+            ),
+            Paint()
+              ..color = const Color(0x66FFFFFF)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4,
+          );
+        }
+        for (final dx in [-8.0, -3.0, 3.0, 8.0]) {
+          pinta(
+            _tramo(const Offset(50, 88), Offset(50 + dx, 96), 1.2),
+            _raizClara,
+            plano: true,
+          );
+        }
+        pinta(
+          _tramo(const Offset(50, 22), const Offset(54, 8), 3),
+          const Color(0xFF8A4B1E),
+        );
+      case 'alcachofa':
+        // Una cabezuela cerrada, con escamas en punta que se solapan.
+        pinta(_tramo(const Offset(50, 78), const Offset(50, 96), 10), _tallo);
+        pinta(_ovalo(50, 54, 62, 58), const Color(0xFF55782F));
+        for (final (y, n, ancho, alto) in [
+          (82.0, 3, 20.0, 26.0),
+          (70.0, 4, 18.0, 28.0),
+          (54.0, 3, 20.0, 30.0),
+          (40.0, 2, 20.0, 28.0),
+          (28.0, 1, 18.0, 22.0),
+        ]) {
+          for (var i = 0; i < n; i++) {
+            final x = 50 + (i - (n - 1) / 2) * ancho * .95;
+            pinta(
+              _perfil(
+                Offset(x, y),
+                Offset(x, y - alto),
+                (t) => ancho / 2 * math.sin(math.pi * math.pow(t, .45)),
+              ),
+              const Color(0xFF7BA05B),
+              borde: const Color(0xFF3F5A1F),
+            );
+            pinta(
+              _perfil(
+                Offset(x, y - alto * .45),
+                Offset(x, y - alto),
+                (t) => ancho / 4 * math.sin(math.pi * math.pow(t, .45)),
+              ),
+              const Color(0x55A855F7),
+              plano: true,
+            );
+          }
+        }
+      case 'guisante':
+        pinta(
+          _perfil(
+            const Offset(8, 62),
+            const Offset(92, 36),
+            (t) => 18 * math.sin(math.pi * math.pow(t, .8)),
+          ),
+          const Color(0xFF65A30D),
+        );
+        pinta(
+          _perfil(
+            const Offset(16, 60),
+            const Offset(86, 38),
+            (t) => 11 * math.sin(math.pi * math.pow(t, .8)),
+          ),
+          const Color(0xFFE6F5C9),
+        );
+        for (var i = 0; i < 5; i++) {
+          final p = Offset.lerp(
+            const Offset(26, 57),
+            const Offset(78, 41),
+            i / 4,
+          )!;
+          pinta(
+            _circulo(p.dx, p.dy, 7),
+            const Color(0xFF7CC242),
+            borde: const Color(0xFF3F6212),
+          );
+        }
+        pinta(_tramo(const Offset(92, 36), const Offset(96, 26), 2.5), _tallo);
+      case 'boniato':
+        pinta(
+          _perfil(
+            const Offset(10, 64),
+            const Offset(90, 38),
+            (t) => 3 + 22 * math.sin(math.pi * math.pow(t, .9)),
+          ),
+          const Color(0xFFB4235A),
+        );
+        brillo(42, 46, 26, 6, -.3);
+        for (final (a, b) in [
+          (const Offset(90, 38), const Offset(98, 30)),
+          (const Offset(10, 64), const Offset(2, 70)),
+          (const Offset(56, 70), const Offset(60, 80)),
+        ]) {
+          pinta(_tramo(a, b, 1.4), _raizClara, plano: true);
+        }
+      case 'trigo':
+        // Una hogaza de pan con sus cortes.
+        pinta(
+          Path.combine(
+            PathOperation.intersect,
+            _ovalo(50, 60, 88, 56),
+            Path()..addRect(const Rect.fromLTWH(0, 0, 100, 78)),
+          ),
+          const Color(0xFFC7843A),
+        );
+        for (final x in [30.0, 48.0, 66.0]) {
+          pinta(
+            _hoja(Offset(x - 7, 58), Offset(x + 9, 44), 3.5),
+            const Color(0xFFF2CF8B),
+          );
+        }
+      case 'olivo':
+        // Una botella de aceite con una aceituna en la etiqueta.
+        final botella = Path.combine(
+          PathOperation.union,
+          _redondeado(const Rect.fromLTWH(30, 34, 40, 60), 8),
+          Path()..addRect(const Rect.fromLTWH(42, 14, 16, 24)),
+        );
+        pinta(botella, const Color(0xFFB5B82A), borde: const Color(0xFF5F6114));
+        pinta(
+          Path()..addRect(const Rect.fromLTWH(40, 6, 20, 10)),
+          const Color(0xFF6B4423),
+        );
+        pinta(
+          _redondeado(const Rect.fromLTWH(34, 54, 32, 26), 4),
+          const Color(0xFFFFFBEB),
+        );
+        pinta(_ovalo(50, 67, 10, 13, .3), const Color(0xFF4C1D57));
+        pinta(_hoja(const Offset(53, 61), const Offset(62, 56), 3), _verde);
+        brillo(36, 46, 4, 14);
+      case 'remolacha':
+        // Un cuenco de azúcar con dos terrones al lado.
+        pinta(
+          _ovalo(46, 52, 70, 26),
+          Colors.white,
+          borde: const Color(0xFFB8B2A7),
+        );
+        for (var i = 0; i < 10; i++) {
+          pinta(
+            _circulo(24 + (i * 9) % 44.0, 46 + (i * 5) % 10.0, 1.2),
+            const Color(0xFFD6D3D1),
+            plano: true,
+          );
+        }
+        pinta(
+          Path()
+            ..moveTo(10, 56)
+            ..quadraticBezierTo(46, 104, 82, 56)
+            ..close(),
+          const Color(0xFF60A5FA),
+        );
+        for (final (x, y) in [(76.0, 78.0), (88.0, 86.0)]) {
+          pinta(
+            Path()..addRect(
+              Rect.fromCenter(center: Offset(x, y), width: 13, height: 13),
+            ),
+            Colors.white,
+            borde: const Color(0xFFB8B2A7),
+          );
+        }
+      case 'roble':
+        // Una mesa de madera.
+        pinta(
+          _poligono(const [
+            Offset(20, 38),
+            Offset(80, 38),
+            Offset(94, 54),
+            Offset(6, 54),
+          ]),
+          const Color(0xFFB07A45),
+        );
+        pinta(Path()..addRect(const Rect.fromLTWH(6, 54, 88, 7)), _madera);
+        for (final (x, y, alto) in [
+          (10.0, 61.0, 32.0),
+          (84.0, 61.0, 32.0),
+          (22.0, 50.0, 30.0),
+          (72.0, 50.0, 30.0),
+        ]) {
+          pinta(Path()..addRect(Rect.fromLTWH(x, y, 6, alto)), _madera);
+        }
+        for (final y in [43.0, 48.0]) {
+          pinta(
+            _tramo(Offset(24, y), Offset(76, y), .9),
+            const Color(0x66000000),
+            plano: true,
+          );
+        }
+      case 'algodonero':
+        // Una camiseta de algodón.
+        pinta(
+          _poligono(const [
+            Offset(36, 16),
+            Offset(44, 22),
+            Offset(56, 22),
+            Offset(64, 16),
+            Offset(92, 30),
+            Offset(84, 46),
+            Offset(74, 42),
+            Offset(74, 92),
+            Offset(26, 92),
+            Offset(26, 42),
+            Offset(16, 46),
+            Offset(8, 30),
+          ]),
+          const Color(0xFF7DD3FC),
+          borde: const Color(0xFF0369A1),
+        );
+        pinta(
+          Path()
+            ..moveTo(40, 18)
+            ..quadraticBezierTo(50, 32, 60, 18),
+          const Color(0xFF38BDF8),
+          plano: true,
+        );
+        // Una bolita de algodón en el pecho.
+        pinta(
+          [
+            for (final (dx, dy) in [
+              (0.0, 0.0),
+              (-5.0, 2.0),
+              (5.0, 2.0),
+              (0.0, -4.0),
+            ])
+              _circulo(50 + dx, 56 + dy, 5),
+          ].reduce((a, b) => Path.combine(PathOperation.union, a, b)),
+          Colors.white,
+          borde: const Color(0xFF8C857B),
+        );
+      case 'menta':
+        // Una taza humeante con una hoja de menta.
+        pinta(_ovalo(46, 88, 76, 12), const Color(0xFFF5F5F4));
+        pinta(
+          Path()
+            ..moveTo(18, 46)
+            ..lineTo(74, 46)
+            ..quadraticBezierTo(72, 86, 46, 86)
+            ..quadraticBezierTo(20, 86, 18, 46)
+            ..close(),
+          const Color(0xFFF5F5F4),
+          borde: const Color(0xFF78716C),
+        );
+        pinta(
+          Path.combine(
+            PathOperation.difference,
+            _circulo(78, 60, 11),
+            _circulo(78, 60, 6),
+          ),
+          const Color(0xFFF5F5F4),
+          borde: const Color(0xFF78716C),
+        );
+        pinta(_ovalo(46, 47, 54, 8), const Color(0xFF84A33A));
+        for (final x in [34.0, 50.0, 64.0]) {
+          pinta(
+            _curva([
+              Offset(x, 40),
+              Offset(x - 4, 32),
+              Offset(x + 2, 24),
+              Offset(x - 2, 14),
+            ], 2.4),
+            const Color(0x99A8A29E),
+            plano: true,
+          );
+        }
+        pinta(
+          _hojaRizada(const Offset(40, 66), const Offset(58, 58), 7, ondas: 6),
+          const Color(0xFF2FAE5A),
+        );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorAlimentoHuerto old) => old.planta != planta;
 }

@@ -798,20 +798,22 @@ class _TarjetaPasoVida extends StatelessWidget {
 }
 
 class _Miniatura extends StatelessWidget {
-  const _Miniatura({required this.id, this.tamano = 64});
+  const _Miniatura({required this.id, this.tamano = 64, this.huerto = false});
 
   final String id;
   final double tamano;
+
+  /// En «Del huerto a la mesa» se dibuja lo que va a la mesa, no la planta.
+  final bool huerto;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: tamano,
       height: tamano,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: Criatura(id: id),
-      ),
+      child: huerto
+          ? CustomPaint(painter: PintorAlimentoHuerto(id))
+          : FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),
     );
   }
 }

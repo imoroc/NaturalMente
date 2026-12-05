@@ -78,6 +78,7 @@ class _RescatePageState extends State<RescatePage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
     });
   }
 
@@ -256,6 +257,8 @@ class _RescatePageState extends State<RescatePage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

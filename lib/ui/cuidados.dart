@@ -76,6 +76,7 @@ class _CuidadosPageState extends State<CuidadosPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
       _aviso = null;
       _animando = null;
       _lupa = const Offset(.5, .5);
@@ -397,6 +398,8 @@ class _CuidadosPageState extends State<CuidadosPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

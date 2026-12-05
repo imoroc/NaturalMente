@@ -100,6 +100,7 @@ class _PeliculaPageState extends State<PeliculaPage>
       _semillasSesion = 0;
       _pistaEnPaso = false;
       _pistasSesion = 0;
+      reiniciarPrecisionSesion();
     });
   }
 
@@ -326,6 +327,8 @@ class _PeliculaPageState extends State<PeliculaPage>
       resumen: ResumenPrecisionFinal(
         semillasGanadas: _semillasSesion,
         mejorComboSesion: _mejorComboSesion,
+        aciertosALaPrimera: aciertosALaPrimeraSesion,
+        totalPasos: pasosSesion,
         sinPistas: _pistasSesion == 0,
       ),
       onRepetir: () => _empezar(nivel),

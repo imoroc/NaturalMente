@@ -738,9 +738,12 @@ class ResumenPrecisionFinal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int porcentaje;
-    if (aciertosALaPrimera != null && totalPasos != null) {
-      final total = totalPasos! <= 0 ? 1 : totalPasos!;
-      porcentaje = ((aciertosALaPrimera! / total) * 100).round().clamp(0, 100);
+    if (aciertosALaPrimera != null && totalPasos != null && totalPasos! > 0) {
+      // Pasos acertados a la primera entre pasos totales: sin pistas ni
+      // fallos sale 100 %, y baja con cada paso que costó más de un intento.
+      porcentaje = ((aciertosALaPrimera! / totalPasos!) * 100)
+          .round()
+          .clamp(0, 100);
     } else {
       porcentaje = (sinPistas ?? true) ? 100 : 85;
     }

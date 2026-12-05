@@ -29,6 +29,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Picos, dientes y huellas y Grupos de animales:** los primeros planos de la lupa y la escena de las temperaturas (sección 21).
 - [ ] **Carrera de relevos:** los seis tramos de la pista, la calle del rival y la meta (sección 23).
 - [ ] **Explorar, «La reserva viva»:** el paisaje de fondo (sección 26).
+- [ ] **Tarjetas de dificultad:** el icono `temp-sangre` → `assets/ilustraciones/retos/temp-sangre.webp`; las de «Monta el ecosistema» salen de la sección 5 (sección 27).
 - [ ] **Portadas:** rehacer `assets/mundos/hogar.webp` (sección 3), `assets/mundos/grupos.webp` (sección 21), y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 17).
 
 **El invernadero (plantas)**
@@ -441,6 +442,16 @@ Los tres paisajes de Explorar («La reserva viva», «El jardín del invernadero
 - **El cuerpo por dentro** (`assets/mundos/explorar-cuerpo.webp`): el cuerpo de frente en el centro, con los órganos en su sitio, y dos paneles a los lados unidos al cuerpo por líneas (`conexionesCuerpo`).
 
 Para usarlos habría que pintar el WebP debajo de los cromos en `lib/ui/explorar/paisaje_explorar.dart` en lugar del pintor.
+
+## 27. Tarjetas de dificultad de La reserva
+
+Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él. En «Cada uno a su hogar», «Picos, dientes y huellas» y «Grupos de animales» se eligen en `muestrasNivelLugar` (`lib/ui/muestras_nivel.dart`), y en «Monta el ecosistema» en `_muestrasNivel` (`lib/ui/ecosistema.dart`). Casi todos ya tienen WebP; estos todavía se pintan con código:
+
+| id | Dónde sale | Qué dibujar |
+| --- | --- | --- |
+| `temp-sangre` (`assets/ilustraciones/retos/temp-sangre.webp`, cuadrado) | Grupos de animales, Difícil, y dibujo provisional del cromo `artropodo` | Dos termómetros juntos: uno rojo y alto con un sol pequeño encima (sangre caliente) y otro azul, más bajo, con una flecha que sube y baja (sangre fría). |
+| `lluvia`, `setas` | Monta el ecosistema, Fácil y Medio | Los de la sección 5 (recursos y seres de la red). |
+| Sucesos `sequia` e `invasora` | Monta el ecosistema, Difícil | Los de la sección 5 (sucesos y visón americano). |
 
 ## 28. Polen y semillas viajeras
 

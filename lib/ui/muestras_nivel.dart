@@ -52,3 +52,47 @@ class MuestraNivelLugar extends StatelessWidget {
     'temp-',
   ].any(id.startsWith);
 }
+
+/// Los dibujos de un nivel junto a su resumen. Si la tarjeta es estrecha
+/// (móvil pequeño o letra grande), los dibujos van encima del texto para
+/// que este no quede en una columna muy fina.
+class MuestrasYResumen extends StatelessWidget {
+  const MuestrasYResumen({
+    required this.muestras,
+    required this.resumen,
+    super.key,
+  });
+
+  final List<Widget> muestras;
+  final Widget resumen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (muestras.isEmpty) return resumen;
+    final fila = [
+      for (final m in muestras) ...[m, const SizedBox(width: 4)],
+    ];
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final letra = MediaQuery.textScalerOf(context).scale(10) / 10;
+        if (restricciones.maxWidth / letra < 260) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: fila),
+              const SizedBox(height: 6),
+              resumen,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            ...fila,
+            const SizedBox(width: 6),
+            Expanded(child: resumen),
+          ],
+        );
+      },
+    );
+  }
+}

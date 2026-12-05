@@ -15,6 +15,7 @@ import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -377,15 +378,9 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                         ),
                         EtiquetaRecomendado(nivelId: nivel.id),
                         const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            for (final m in _muestrasNivel(nivel.id)) ...[
-                              m,
-                              const SizedBox(width: 4),
-                            ],
-                            const SizedBox(width: 6),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
+                        MuestrasYResumen(
+                          muestras: _muestrasNivel(nivel.id),
+                          resumen: Texto(nivel.resumen),
                         ),
                         const SizedBox(height: 8),
                         Wrap(
@@ -2235,7 +2230,6 @@ class _DibujoSer extends StatelessWidget {
   }
 }
 
-/// Un ser vivo del claro dibujado suelto (para los cromos provisionales).
 /// Dibujos de la tarjeta de cada nivel: lo que se hace en él.
 List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
   // Dar a cada ser vivo lo que necesita.
@@ -2253,6 +2247,7 @@ List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
   _ => const [],
 };
 
+/// Un ser vivo del claro dibujado suelto (para los cromos provisionales).
 Widget dibujoSerClaro(String dibujo, double tamano) =>
     _DibujoSer(dibujo: dibujo, tamano: tamano);
 

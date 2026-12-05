@@ -50,6 +50,8 @@ La reproducción hay que validarla con el colegio antes de publicarla.
 
 **Juegos generales.** Además de los juegos de cada zona habrá juegos que mezclan bloques, por ejemplo un repaso o un «¿quién soy?». Pueden tener dificultad fija o el mismo selector de nivel.
 
+**Economía del sobre de Natu.** El sobre cuesta 20 semillas y trae de 2 a 5 objetos (35 % de 2, 40 % de 3, 15 % de 4 y 10 % de 5, 3 de media). Cada objeto es común (45 %), especial (30 %), épico (21 %) o legendario (4 %). Un objeto repetido devuelve 4, 6, 10 o 20 semillas según su rareza: un sobre normal de repetidos devuelve unas 19,5 de las 20 que cuesta, así que abrir sobres nunca da semillas. Si pasan 11 sobres sin legendario, el 12.º trae uno seguro; el aviso previo muestra «Sobre N de 12». La garantía solo se anuncia y se cuenta cuando hay legendarios que puedan tocar. Está pensado para que con el 75 % de las semillas del juego completo (sin retos diarios) se complete el armario: una simulación con 6 comunes, 6 especiales, 16 épicos y 4 legendarios lo completa con unas 600 semillas en el 99,9 % de las partidas. Los números están en `configSobreNatu` (`lib/reglas/sobre_natu.dart`).
+
 ## Pendiente
 
 - El catálogo guarda ahora un `curso` por ficha y por actividad. Para el selector hará falta un campo de nivel en cada pregunta o reto. Lo cambia quien lo implemente, avisando a quien lleva `content/`.

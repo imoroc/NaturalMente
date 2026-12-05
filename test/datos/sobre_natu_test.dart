@@ -179,7 +179,103 @@ void main() {
           .map(configSobreNatu.porcentajeCantidad)
           .reduce((a, b) => a + b);
       expect(cantidades, closeTo(100, 1e-9));
-      expect(configSobreNatu.cantidades, [2, 3, 4]);
+      expect(configSobreNatu.cantidades, [2, 3, 4, 5]);
+    });
+  });
+
+  group('economía del sobre', () {
+    test('trae 3 objetos de media', () {
+      final media = configSobreNatu.cantidades.fold<double>(
+        0,
+        (suma, c) => suma + c * configSobreNatu.porcentajeCantidad(c) / 100,
+      );
+      expect(media, closeTo(3, 1e-9));
+    });
+
+    test('un sobre de repetidos devuelve menos de lo que cuesta', () {
+      final mediaPorObjeto = RarezaNatu.values.fold<double>(
+        0,
+        (suma, r) =>
+            suma +
+            configSobreNatu.porcentajeRareza(r) /
+                100 *
+                (configSobreNatu.devolucionRepetido[r] ?? 0),
+      );
+      expect(mediaPorObjeto * 3, lessThan(configSobreNatu.precio));
+    });
+
+    test('la garantía cuenta los sobres que faltan', () {
+      expect(configSobreNatu.garantiaLegendario, 12);
+      expect(configSobreNatu.sobresHastaGarantia(0), 12);
+      expect(configSobreNatu.sobresHastaGarantia(5), 7);
+      expect(configSobreNatu.sobresHastaGarantia(11), 1);
+      expect(configSobreNatu.sobresHastaGarantia(40), 1);
+      const sin = ConfigSobre(
+        precio: 1,
+        pesoRareza: {},
+        pesoCantidad: {},
+        devolucionRepetido: {},
+      );
+      expect(sin.sobresHastaGarantia(11), isNull);
+    });
+
+    test('al llegar a la garantía el sobre trae un legendario', () {
+      const legendario = ObjetoNatu(
+        id: 'prueba',
+        tipo: TipoObjetoNatu.disfraz,
+        rareza: RarezaNatu.legendario,
+      );
+      const comun = ObjetoNatu(
+        id: 'otro',
+        tipo: TipoObjetoNatu.disfraz,
+        rareza: RarezaNatu.comun,
+      );
+      const config = ConfigSobre(
+        precio: 1,
+        // Sin garantía, el legendario no podría salir nunca.
+        pesoRareza: {RarezaNatu.comun: 1, RarezaNatu.legendario: 0},
+        pesoCantidad: {2: 1},
+        devolucionRepetido: {},
+        garantiaLegendario: 12,
+      );
+      final azar = Random(4);
+      for (var i = 0; i < 50; i++) {
+        final antes = sortearSobre(
+          config: config,
+          yaTiene: const {},
+          azar: azar,
+          sobresSinLegendario: 10,
+          catalogo: const [legendario, comun],
+        );
+        expect(antes.any((p) => p.objeto.rareza == RarezaNatu.legendario), isFalse);
+        final garantizado = sortearSobre(
+          config: config,
+          yaTiene: const {},
+          azar: azar,
+          sobresSinLegendario: 11,
+          catalogo: const [legendario, comun],
+        );
+        expect(garantizado, hasLength(2));
+        expect(
+          garantizado
+              .where((p) => p.objeto.rareza == RarezaNatu.legendario)
+              .length,
+          1,
+        );
+      }
+    });
+
+    test('sin legendarios disponibles la garantía no hace nada', () {
+      final premios = sortearSobre(
+        config: configSobreNatu,
+        yaTiene: const {},
+        azar: Random(3),
+        sobresSinLegendario: 50,
+      );
+      expect(
+        premios.any((p) => p.objeto.rareza == RarezaNatu.legendario),
+        isFalse,
+      );
     });
   });
 
@@ -200,7 +296,7 @@ void main() {
       await progreso.sumarSemillas(500);
       final resultado = await progreso.abrirSobre(azar: Random(2));
       expect(resultado, isNotNull);
-      expect(resultado!.premios.length, inInclusiveRange(2, 4));
+      expect(resultado!.premios.length, inInclusiveRange(2, 5));
       expect(
         progreso.semillas,
         500 - configSobreNatu.precio + resultado.semillasDevueltas,
@@ -238,6 +334,15 @@ void main() {
         conseguidos.length,
         lessThanOrEqualTo(objetosNatu.where((o) => o.enSobre).length),
       );
+    });
+
+    test('sin legendarios en los sobres el contador no avanza', () async {
+      final progreso = await Progreso.abrir();
+      await progreso.sumarSemillas(1000);
+      for (var i = 0; i < 5; i++) {
+        await progreso.abrirSobre(azar: Random(i));
+      }
+      expect(progreso.sobresSinLegendario, 0);
     });
 
     test('un accesorio comprado cuenta como ya conseguido', () async {

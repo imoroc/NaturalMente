@@ -15,7 +15,8 @@ class Progreso extends ChangeNotifier {
     : _hechos = hechos,
       _semillasActuales = _prefs.getInt(_claveSemillas) ?? 0,
       _comboActual = _prefs.getInt(_claveComboActual) ?? 0,
-      _mejorCombo = _prefs.getInt(_claveMejorCombo) ?? 0 {
+      _mejorCombo = _prefs.getInt(_claveMejorCombo) ?? 0,
+      _sobresSinLegendario = _prefs.getInt(_claveSobresSinLegendario) ?? 0 {
     final pendiente = _leerCierreDiario();
     if (pendiente != null) {
       _cierresPreparados[pendiente.fecha] = pendiente;
@@ -29,7 +30,7 @@ class Progreso extends ChangeNotifier {
     }
   }
 
-  int _semillasActuales, _comboActual, _mejorCombo;
+  int _semillasActuales, _comboActual, _mejorCombo, _sobresSinLegendario;
   Future<void>? _colaEconomia;
   final Map<String, GuardadoExpedicion> _cierresPreparados = {};
   static const _claveCierrePendiente = 'expedicion/cierre-pendiente';
@@ -912,6 +913,7 @@ class Progreso extends ChangeNotifier {
   static const _claveSemillas = 'economia/semillas';
   static const _claveComboActual = 'economia/combo-actual';
   static const _claveMejorCombo = 'economia/mejor-combo';
+  static const _claveSobresSinLegendario = 'economia/sobres-sin-legendario';
   static const _claveTrajeEquipado = 'natu/traje-equipado';
   static const _claveTrajesEquipados = 'natu/trajes-equipados';
   static const _claveRachaDias = 'racha/dias';
@@ -957,6 +959,10 @@ class Progreso extends ChangeNotifier {
   }.length;
 
   int get semillas => _semillasActuales;
+
+  /// Sobres seguidos abiertos sin que haya tocado un legendario. Alimenta la
+  /// garantía de [ConfigSobre.garantiaLegendario].
+  int get sobresSinLegendario => _sobresSinLegendario;
 
   int get comboActual => _comboActual;
 
@@ -1182,23 +1188,38 @@ class Progreso extends ChangeNotifier {
         config: config,
         yaTiene: clavesObjetosNatu,
         azar: azar,
+        sobresSinLegendario: _sobresSinLegendario,
       ),
       precio: config.precio,
     );
     final claves = [for (final premio in resultado.nuevos) premio.objeto.clave];
     final semillasAntes = _semillasActuales;
+    final sobresSinAntes = _sobresSinLegendario;
+    // Sin legendarios en los sobres no hay nada que garantizar, y el contador
+    // no sube para que no salte de golpe cuando aparezca el primero.
+    final hayLegendarios = objetosNatu.any(
+      (o) => o.enSobre && o.rareza == RarezaNatu.legendario,
+    );
+    _sobresSinLegendario = resultado.traeLegendario || !hayLegendarios
+        ? 0
+        : sobresSinAntes + 1;
     _semillasActuales =
         semillasAntes - config.precio + resultado.semillasDevueltas;
     try {
       // Primero el premio y después el cobro. Si la app se cerrase entre los
       // dos pasos, el jugador se queda con el premio sin pagar, nunca al revés.
       await _marcarVarios(claves);
+      await _exigirGuardado(
+        _prefs.setInt(_claveSobresSinLegendario, _sobresSinLegendario),
+      );
       await _escribirPrecision();
     } catch (_) {
       _semillasActuales = semillasAntes;
+      _sobresSinLegendario = sobresSinAntes;
       _hechos.removeAll(claves);
       try {
         await _prefs.setStringList(_clave, _hechos.toList());
+        await _prefs.setInt(_claveSobresSinLegendario, sobresSinAntes);
         await _escribirPrecision();
       } catch (_) {
         // Sin más remedio: el siguiente guardado deja todo como está en memoria.

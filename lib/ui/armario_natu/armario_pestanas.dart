@@ -281,7 +281,10 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
     if (_ocupado) return;
     final confirmado = await showDialog<bool>(
       context: context,
-      builder: (_) => AvisoSobreNatu(config: config),
+      builder: (_) => AvisoSobreNatu(
+        config: config,
+        sobresSinLegendario: progreso.sobresSinLegendario,
+      ),
     );
     if (confirmado != true || !mounted) return;
     setState(() => _ocupado = true);
@@ -367,7 +370,7 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
                         _Etiqueta('Sobre de Natu', colores.tinta, tamano: 17),
                         const SizedBox(height: 2),
                         _Etiqueta(
-                          'Trae de 2 a 4 objetos al azar. Si ya tienes alguno, te devolvemos semillas.',
+                          'Trae de 2 a 5 objetos al azar. Si ya tienes alguno, te devolvemos semillas.',
                           colores.tenue,
                           tamano: 12,
                           negrita: false,
@@ -472,13 +475,29 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
 /// Aviso antes de abrir un sobre: probabilidades reales y que no hay marcha
 /// atrás. Se cierra con `true` si el jugador confirma.
 class AvisoSobreNatu extends StatelessWidget {
-  const AvisoSobreNatu({required this.config, super.key});
+  const AvisoSobreNatu({
+    required this.config,
+    this.sobresSinLegendario = 0,
+    this.catalogo = objetosNatu,
+    super.key,
+  });
 
   final ConfigSobre config;
 
+  /// Sobres seguidos abiertos sin legendario, para el contador de la garantía.
+  final int sobresSinLegendario;
+
+  /// Objetos que pueden tocar. Solo cambia en las pruebas.
+  final Iterable<ObjetoNatu> catalogo;
+
   @override
   Widget build(BuildContext context) {
-    final rarezas = porcentajesDeRareza(config: config);
+    final rarezas = porcentajesDeRareza(config: config, catalogo: catalogo);
+    // La garantía solo se anuncia si de verdad pueden tocar legendarios.
+    final hayLegendarios = rarezas.any((r) => r.$1 == RarezaNatu.legendario);
+    final faltan = hayLegendarios
+        ? config.sobresHastaGarantia(sobresSinLegendario)
+        : null;
     final totalCantidad = config.cantidades.fold<int>(
       0,
       (suma, c) => suma + (config.pesoCantidad[c] ?? 0),
@@ -533,6 +552,34 @@ class AvisoSobreNatu extends StatelessWidget {
                   ],
                 ),
               ),
+            if (faltan != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                context.tr('Garantía de legendario'),
+                style: const TextStyle(fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                key: const Key('contador-garantia-sobre'),
+                context
+                    .tr('Sobre {0} de {1}')
+                    .replaceFirst(
+                      '{0}',
+                      '${config.garantiaLegendario - faltan + 1}',
+                    )
+                    .replaceFirst('{1}', '${config.garantiaLegendario}'),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                faltan == 1
+                    ? context.tr('Este sobre trae un legendario seguro.')
+                    : context
+                          .tr(
+                            'Si no te toca ningún legendario antes, el sobre {0} lo trae seguro.',
+                          )
+                          .replaceFirst('{0}', '${config.garantiaLegendario}'),
+              ),
+            ],
             const SizedBox(height: 12),
             Text(
               context.tr(

@@ -282,7 +282,7 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `celula` | Así empieza una vida, Difícil | De una célula a billones | Una célula redonda que se divide en dos, en cuatro y en ocho, en fila de izquierda a derecha. |
 | `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
-| `especie-invasora` | Monta el ecosistema, Difícil | Especies invasoras | Un visón americano oscuro en la orilla de un río con un conejo huyendo, y un zorro flaco mirando desde lejos. |
+| `especie-invasora` | Monta el ecosistema, Difícil | El equilibrio del claro | Un claro con hierba, conejos y zorros en una balanza de madera; en la orilla del río, un visón americano oscuro llega y la desequilibra. |
 
 ## 19. Del huerto a la mesa
 

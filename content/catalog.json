@@ -77,14 +77,14 @@
       "curso": "1º-2º",
       "juego": "Cada uno a su hogar",
       "titulo": "Oso pardo",
-      "frase": "Vive en bosques de montaña. El del hielo ártico es el oso polar, que es otro.",
+      "frase": "Vive en los bosques de montaña. Su pariente, el oso polar, vive en el hielo del Ártico.",
       "curiosidad": "En otoño come frutos y raíces sin parar para descansar resguardado en su osera en invierno."
     },
     {
       "id": "rana",
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Anfibio" },
-        { "etiqueta": "Hábitat", "valor": "Charca" }
+        { "etiqueta": "Parte", "valor": "Piel húmeda" }
       ],
       "zona": "reserva",
       "acabado": "especial",
@@ -99,7 +99,7 @@
       "id": "tucan",
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Ave" },
-        { "etiqueta": "Hábitat", "valor": "Selva" }
+        { "etiqueta": "Parte", "valor": "Pico ligero" }
       ],
       "zona": "reserva",
       "acabado": "epica",
@@ -144,22 +144,22 @@
       "id": "renacuajo",
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Anfibio" },
-        { "etiqueta": "Lugar", "valor": "Agua dulce" }
+        { "etiqueta": "Proceso", "valor": "Metamorfosis" }
       ],
       "zona": "reserva",
       "acabado": "comun",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "¿Huevo o barriga?",
-      "titulo": "Renacuajo",
-      "frase": "Es la cría de la rana: vive en el agua, respira con branquias y nada moviendo la cola.",
+      "titulo": "Del renacuajo a la rana",
+      "frase": "El renacuajo no se parece a sus padres: vive en el agua, respira con branquias y, al crecer, cambia de forma hasta ser rana. El pollito y el cachorro, en cambio, ya se parecen a sus padres.",
       "curiosidad": "La cola del renacuajo no se cae: su cuerpo la reabsorbe poco a poco mientras le crecen las patas."
     },
     {
       "id": "mariposa",
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Insecto" },
-        { "etiqueta": "Proceso", "valor": "Metamorfosis" }
+        { "etiqueta": "Proceso", "valor": "Metamorfosis completa" }
       ],
       "zona": "reserva",
       "acabado": "epica",
@@ -167,8 +167,8 @@
       "curso": "5º-6º",
       "juego": "¿Huevo o barriga?",
       "titulo": "Mariposa",
-      "frase": "Es un insecto que hace una metamorfosis completa: huevo, larva u oruga, pupa o crisálida y adulto.",
-      "curiosidad": "Muchas mariposas saborean con las patas: así saben si una hoja es buena para poner sus huevos."
+      "frase": "Su metamorfosis es completa: huevo, larva, pupa y adulto. La del saltamontes es incompleta, sin pupa, y el pollito tiene desarrollo directo: nace ya parecido a la gallina.",
+      "curiosidad": "Algunos animales no nacen ni de un huevo puesto ni de la barriga: en muchos tiburones y en la víbora, los huevos se abren dentro de la madre. Son ovovivíparos."
     },
     {
       "id": "semilla",
@@ -572,7 +572,7 @@
       "curso": "3º-4º",
       "juego": "Monta el ecosistema",
       "titulo": "Un bosque conectado",
-      "frase": "En el bosque, cada ser vivo es alimento de otro. Los hongos descomponen los restos y devuelven al suelo lo que necesitan las plantas.",
+      "frase": "En el claro, cada ser vivo es alimento de otro. Los hongos y las lombrices descomponen los restos y devuelven al suelo lo que necesitan las plantas.",
       "curiosidad": "Una cadena alimentaria enseña solo un camino. En un bosque real hay muchas cadenas conectadas."
     },
     {
@@ -593,7 +593,7 @@
     {
       "id": "especie-invasora",
       "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Especie invasora" },
+        { "etiqueta": "Tipo", "valor": "Equilibrio" },
         { "etiqueta": "Ejemplo", "valor": "Visón americano" }
       ],
       "zona": "reserva",
@@ -601,8 +601,8 @@
       "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Monta el ecosistema",
-      "titulo": "Especies invasoras",
-      "frase": "Una especie que llega de fuera y aquí no tiene quien la cace puede romper el equilibrio: el visón americano caza conejos y deja sin comida al zorro.",
+      "titulo": "El equilibrio del claro",
+      "frase": "En un ecosistema todo está conectado. Una sequía, una enfermedad, demasiados zorros o una especie invasora como el visón americano cambian también a las demás especies.",
       "curiosidad": "Los visones americanos llegaron a los ríos de España escapados de granjas. El visón europeo, que vivía aquí, está en peligro de desaparecer."
     },
     {
@@ -1217,7 +1217,7 @@
       "id": "especies-amenazadas",
       "resumenCromo": [
         { "etiqueta": "Ejemplo", "valor": "Lince ibérico" },
-        { "etiqueta": "Acción", "valor": "Proteger hábitats" }
+        { "etiqueta": "Acción", "valor": "Paso de fauna" }
       ],
       "zona": "reserva",
       "acabado": "legendaria",
@@ -1225,8 +1225,8 @@
       "curso": "5º-6º",
       "juego": "Cuida la reserva",
       "titulo": "Especies amenazadas",
-      "frase": "La caza, la contaminación, los incendios y la pérdida de su hábitat ponen en peligro a muchas especies.",
-      "curiosidad": "El lince ibérico estuvo a punto de desaparecer y hoy se recupera gracias a su protección."
+      "frase": "Las carreteras, los venenos, los incendios, los cables de la luz, las presas y las aguas sucias ponen en peligro al lince, al oso, al águila imperial y a la trucha.",
+      "curiosidad": "El lince ibérico estuvo a punto de desaparecer. Hoy se recupera gracias a los pasos de fauna, a la cría de conejos y a la vigilancia."
     },
     {
       "id": "emociones",
@@ -11745,10 +11745,10 @@
               },
               {
                 "id": "caja",
-                "nombre": "Caja de cereales",
+                "nombre": "Caja de mudanza",
                 "contenedor": "azul",
                 "bien": "¡Bien! El cartón va al azul. Mejor plegado para que ocupe menos.",
-                "mal": "La caja de cereales es de cartón. Va al contenedor azul, con el papel."
+                "mal": "La caja de mudanza es de cartón. Va al contenedor azul, con el papel."
               },
               {
                 "id": "manzana-mordida",

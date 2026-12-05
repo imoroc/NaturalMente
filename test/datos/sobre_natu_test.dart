@@ -70,7 +70,7 @@ void main() {
   });
 
   group('sorteo del sobre', () {
-    test('trae entre 2 y 4 objetos, sin repetir ninguno ni logros', () {
+    test('trae entre 2 y 5 objetos, sin repetir ninguno ni logros', () {
       final azar = Random(3);
       for (var i = 0; i < 500; i++) {
         final premios = sortearSobre(
@@ -78,7 +78,7 @@ void main() {
           yaTiene: const {},
           azar: azar,
         );
-        expect(premios.length, inInclusiveRange(2, 4));
+        expect(premios.length, inInclusiveRange(2, 5));
         final claves = premios.map((p) => p.objeto.clave).toList();
         expect(claves.toSet().length, claves.length);
         expect(premios.any((p) => p.objeto.porLogro), isFalse);
@@ -230,6 +230,11 @@ void main() {
         tipo: TipoObjetoNatu.disfraz,
         rareza: RarezaNatu.comun,
       );
+      const otroComun = ObjetoNatu(
+        id: 'otro2',
+        tipo: TipoObjetoNatu.disfraz,
+        rareza: RarezaNatu.comun,
+      );
       const config = ConfigSobre(
         precio: 1,
         // Sin garantía, el legendario no podría salir nunca.
@@ -245,7 +250,7 @@ void main() {
           yaTiene: const {},
           azar: azar,
           sobresSinLegendario: 10,
-          catalogo: const [legendario, comun],
+          catalogo: const [legendario, comun, otroComun],
         );
         expect(antes.any((p) => p.objeto.rareza == RarezaNatu.legendario), isFalse);
         final garantizado = sortearSobre(
@@ -253,7 +258,7 @@ void main() {
           yaTiene: const {},
           azar: azar,
           sobresSinLegendario: 11,
-          catalogo: const [legendario, comun],
+          catalogo: const [legendario, comun, otroComun],
         );
         expect(garantizado, hasLength(2));
         expect(

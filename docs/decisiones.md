@@ -127,3 +127,16 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 **Pendientes del 13 de octubre, resueltos.** Cada reto lleva ya su nivel dentro de la actividad (`niveles` en el catálogo). Los seres vivos y los ecosistemas se reparten entre La reserva y El invernadero, sin un sitio aparte.
 
+## 5 de diciembre de 2026
+
+**Cada juego enseña algo distinto.** Al crear o rediseñar un juego se mira qué tratan los demás del mismo mundo ([juegos.md](juegos.md) y el catálogo) y se elige un tema que no esté cubierto. No se fuerzan relaciones que, aunque sean ciertas, no le dicen nada al niño (por ejemplo, «lavarse las manos cuida las extremidades»).
+
+**Los juegos se manipulan, no solo se eligen.** Siempre que se pueda, el niño prueba algo, ve qué pasa y lo explica: herramientas de laboratorio con un primer plano en la lupa, simulaciones y experimentos. Cada arrastre tiene una alternativa por toques.
+
+**Las respuestas cambian de sitio.** En los juegos de clasificar, las tarjetas se barajan en cada reto para que no se aprendan por la posición. Solo se quedan fijas las que forman un dibujo o un orden (ver [organizacion.md](organizacion.md#preguntas-sin-pistas)).
+
+**Un cromo por nivel, de Fácil a Difícil.** Cada juego da un cromo al completar cada nivel y sus cromos se muestran en ese orden, también en Explorar. El cromo trata lo que se ve en su nivel.
+
+**El arte que falta no frena un cambio.** Se usa un dibujo provisional hecho con código y se apunta en [ilustraciones-pendientes.md](ilustraciones-pendientes.md), con su ruta y qué dibujar. Las ilustraciones definitivas se generan aparte, con el estilo de la app, y sustituyen a las provisionales sin tocar el código.
+
+**Contacto público: el correo de la universidad.** En la política de privacidad, las fichas de las tiendas, la documentación y las PR solo aparece el correo de la UVA.

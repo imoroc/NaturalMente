@@ -16,10 +16,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verificar:
-    name: Análisis y pruebas
+  analisis:
+    name: Análisis
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -28,7 +28,40 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart analyze --no-fatal-warnings
-      - run: flutter test
+
+  # Todas las pruebas, repartidas en tres máquinas a la vez.
+  pruebas:
+    name: Pruebas (${{ matrix.parte }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --total-shards=3 --shard-index=$(( ${{ matrix.parte }} - 1 ))
+
+  # Es el check obligatorio de la rama: solo pasa si el análisis y las tres
+  # partes de las pruebas han pasado. Corre siempre, para que un fallo no
+  # quede como «omitido» (que GitHub daría por bueno).
+  verificar:
+    name: Análisis y pruebas
+    needs: [analisis, pruebas]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comprobar resultados
+        run: |
+          echo "Análisis: ${{ needs.analisis.result }} · Pruebas: ${{ needs.pruebas.result }}"
+          test "${{ needs.analisis.result }}" = success
+          test "${{ needs.pruebas.result }}" = success
 
   base-de-datos:
     name: Supabase (permisos e integración)
@@ -55,7 +88,6 @@ jobs:
 
   panel:
     name: Panel web del profe
-    needs: verificar
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,7 +112,6 @@ jobs:
 
   android:
     name: APK
-    needs: verificar
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -109,7 +140,6 @@ jobs:
 
   ios:
     name: IPA sin firmar
-    needs: verificar
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -136,7 +166,7 @@ jobs:
 
   release:
     name: Publicar release latest
-    needs: [android, ios]
+    needs: [verificar, android, ios]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

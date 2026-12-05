@@ -2,7 +2,7 @@
 
 Organización para todo el proyecto.
 
-La versión actual tiene tres mundos, 99 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
+La versión actual tiene tres mundos, 101 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
 
 ## Carpetas
 
@@ -128,6 +128,10 @@ Los widgets se importan de `package:material_ui/material_ui.dart` (y de `package
 
 Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
 
+Los primeros planos que se ven con la lupa en los laboratorios de los juegos de clasificar se dibujan con código en `lib/ui/lupa_laboratorio.dart`, con un `part` por juego cuando crece (por ejemplo, `lupa_respiracion.dart` para «¿Cómo respira?»). El inspector (`lib/ui/dibujos_nuevos_juegos/inspector_laboratorio.dart`) pone encima el ejemplar y debajo la lupa de la herramienta elegida.
+
+**Si falta una ilustración, no se espera a tenerla.** `IlustracionEstatica` (`lib/ui/ilustracion_estatica.dart`) busca el WebP en `assets/` y, si no está, pinta el dibujo provisional hecho con código. Cada pieza que falte se apunta en [ilustraciones-pendientes.md](ilustraciones-pendientes.md), con su ruta y qué dibujar, y se añade a «Lo que falta por generar». Al llegar el WebP basta con copiarlo en su ruta.
+
 Los hábitats de «Cada uno a su hogar» y las situaciones de «¿Cómo me siento?» cargan sus WebP desde `assets/ilustraciones/habitats/` y `assets/ilustraciones/emociones/`. Los criterios de estilo y formatos están en la [guía de ilustraciones](ilustraciones-pendientes.md).
 
 ## Preguntas sin pistas
@@ -149,6 +153,8 @@ Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma pal
 - **eco:** una palabra de la pregunta que solo repite la opción correcta;
 - **larga:** la respuesta correcta mide más de vez y media que la más larga del resto;
 - **posición:** la respuesta correcta cae siempre en el mismo sitio.
+
+Para evitar la pista de posición, la pantalla compartida (`lib/ui/juego.dart`) baraja las tarjetas de respuesta en cada reto con `BarajadorOpciones`. Solo se quedan fijas las actividades de `_sitiosFijos`, cuyas tarjetas forman un dibujo o un orden que no conviene mover (por ejemplo, el cuerpo de «Cada pieza en su sitio»).
 
 Hay casos legítimos («¿Cultivada o silvestre?» nombra las dos opciones, o en ordenar se ven los pasos ya colocados). Esos están revisados uno a uno en `test/ui/sin_pistas_permitidas.txt`; cualquier otro hace fallar el CI. Si la prueba falla, corrige el texto. Si de verdad es legítimo, mira el detalle y regenera la lista:
 

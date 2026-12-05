@@ -13,9 +13,11 @@ Antes de abrir la PR:
 - Cada nivel tiene al menos 4 retos y, si se puede, alguna opción se repite para que el último no salga por descarte. Todo texto visible nuevo tiene su traducción en `content/en.json`.
 - Si el juego da cromos, tiene su sitio en Explorar (`lib/ui/explorar/lugares_explorar.dart`).
 - No aparece la Tierra como planeta, ni el universo, ni la Luna, ni el relieve, ni las rocas. El suelo de una planta no cuenta.
-- `flutter test` pasa (en Windows fallan siempre las capturas de referencia; se regeneran poniendo la etiqueta `capturas` en el PR). Si el cambio es solo visual, Diego lo ha mirado en un teléfono o en Chrome, también en un móvil estrecho.
+- El CI de GitHub pasa: «Análisis y pruebas», APK e «IPA sin firmar». Es la comprobación que vale: reparte todas las pruebas en tres máquinas a la vez y compila el APK y la IPA en paralelo, y «Análisis y pruebas» solo pasa si pasan el análisis y las tres partes. En local basta con `dart analyze` y las pruebas de lo que has tocado. En Windows fallan siempre las capturas de referencia: pon la etiqueta `capturas` en toda PR que cambie algo que se ve, y el CI las regenera y las sube a la rama. Si el cambio es solo visual, Diego lo ha mirado en un teléfono o en Chrome, también en un móvil estrecho.
 - Si el cambio no cabe en `docs/contexto.md` o en `docs/organizacion.md`, se actualizan en la misma PR.
+- Si falta una ilustración, se hace un dibujo provisional con código y se apunta en [docs/ilustraciones-pendientes.md](docs/ilustraciones-pendientes.md).
+- En todo lo público (docs, fichas de tienda, política de privacidad, PR) el contacto es el correo de la universidad, nunca uno personal.
 
-Revisa el dueño de esa parte (pantallas David, reglas Iván, fichas Alfredo, Android e iOS Alejandro, pruebas Diego). Hace falta una revisión. Iván une a `main`.
+Revisa el dueño de esa parte (pantallas David, reglas Iván, fichas Alfredo, Android e iOS Alejandro, pruebas Diego). Hace falta una revisión. Iván une a `main` con «Squash and merge». Por eso, una rama que salió de otra PR ya fusionada choca al abrirla: se trae `main` a la rama (`git merge origin/main`), se resuelven los conflictos y se sube. Mejor fusionar las PR de una en una, en el orden en que se abrieron.
 
 El mensaje del commit es una frase en español: `Añade la pista del camello en el polo.`

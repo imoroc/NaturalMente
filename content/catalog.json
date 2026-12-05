@@ -11745,10 +11745,10 @@
               },
               {
                 "id": "caja",
-                "nombre": "Caja de mudanza",
+                "nombre": "Caja de mudanzas",
                 "contenedor": "azul",
                 "bien": "¡Bien! El cartón va al azul. Mejor plegado para que ocupe menos.",
-                "mal": "La caja de mudanza es de cartón. Va al contenedor azul, con el papel."
+                "mal": "La caja de mudanzas es de cartón. Va al contenedor azul, con el papel."
               },
               {
                 "id": "manzana-mordida",
@@ -11865,8 +11865,8 @@
                     "id": "basura",
                     "nombre": "Bolsas de basura abiertas",
                     "amenaza": true,
-                    "x": 0.22,
-                    "y": 0.68,
+                    "x": 0.06,
+                    "y": 0.72,
                     "medida": "contenedor",
                     "frase": "¡Eso es! Si el oso se acostumbra a comer restos de las personas, se acerca a los pueblos y corre peligro.",
                     "resuelto": "¡Muy bien! Sin restos a su alcance, el oso sigue buscando su alimento en el bosque."
@@ -11875,8 +11875,8 @@
                     "id": "arandanos",
                     "nombre": "Arándanos",
                     "amenaza": false,
-                    "x": 0.5,
-                    "y": 0.74,
+                    "x": 0.52,
+                    "y": 0.8,
                     "frase": "Los arándanos y las bellotas son su comida en otoño. Son buenos para él."
                   },
                   {
@@ -11917,8 +11917,8 @@
                     "id": "veneno",
                     "nombre": "Cebo envenenado",
                     "amenaza": true,
-                    "x": 0.3,
-                    "y": 0.7,
+                    "x": 0.08,
+                    "y": 0.78,
                     "medida": "guardas",
                     "frase": "¡Bien visto! Algunas personas dejan cebos con veneno y el águila muere al comerlos.",
                     "resuelto": "¡Hecho! Los perros encuentran el veneno y los guardas lo retiran antes de que haga daño."
@@ -11937,8 +11937,8 @@
                     "id": "conejos-dehesa",
                     "nombre": "Conejos",
                     "amenaza": false,
-                    "x": 0.56,
-                    "y": 0.72,
+                    "x": 0.6,
+                    "y": 0.8,
                     "frase": "Los conejos son su comida principal: que haya conejos es bueno para ella."
                   },
                   {
@@ -11999,16 +11999,16 @@
                     "id": "piedras",
                     "nombre": "Piedras del fondo",
                     "amenaza": false,
-                    "x": 0.22,
-                    "y": 0.76,
+                    "x": 0.12,
+                    "y": 0.82,
                     "frase": "Entre las piedras del fondo la trucha pone sus huevos y se esconde."
                   },
                   {
                     "id": "ribera",
                     "nombre": "Árboles de la orilla",
                     "amenaza": false,
-                    "x": 0.16,
-                    "y": 0.24,
+                    "x": 0.04,
+                    "y": 0.14,
                     "frase": "Los árboles de la orilla dan sombra y mantienen el agua fresca."
                   }
                 ],

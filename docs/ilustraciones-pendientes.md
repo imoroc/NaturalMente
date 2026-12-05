@@ -76,7 +76,7 @@ Los demás animales nuevos (`caballito-mar`, `ciervo-bellota`, `castor-ribera`, 
 
 ## 4. Guardas de la reserva (4 mapas y 28 fichas)
 
-Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las fichas.
+Mientras no estén, el juego pinta con código (`lib/ui/dibujos_guardas.dart`) un paisaje para cada hábitat y un dibujo para cada ficha: cómo está la amenaza y cómo queda con su medida (la carretera con el túnel del paso de fauna, las madrigueras con conejos, la presa con su escala…).
 
 - **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima. Al añadir la carpeta hay que declararla en `pubspec.yaml`.
 
@@ -87,12 +87,14 @@ Mientras no estén, el juego pinta un paisaje sencillo y usa iconos en las ficha
 | `mapa-dehesa` | Dehesa: pradera amarilla con encinas sueltas de copa redonda. |
 | `mapa-rio` | Río de montaña de agua clara que baja entre orillas verdes. |
 
-- **Fichas del mapa** (hoy son iconos; dibujar cada una sola, centrada, para un círculo de 120 × 120 px). Las amenazas y lo sano deben tener el mismo estilo: el niño tiene que reconocerlas por lo que son, no por el color.
+- **Fichas del mapa** (hoy son dibujos hechos con código; cada una sola, apaisada, para una ficha de 160 × 120 px, y una segunda versión con la medida ya puesta). Las amenazas y lo sano deben tener el mismo estilo: el niño tiene que reconocerlas por lo que son, no por el color.
   - Lince: carretera, madrigueras vacías, matorral, encina.
   - Oso: incendio, bolsas de basura abiertas, arándanos, hayedo.
   - Águila: cebo envenenado (un trozo de carne con un frasco), poste de la luz, conejos, árbol alto con nido.
   - Trucha: presa, tubería de aguas sucias, piedras del fondo, árboles de la orilla.
 - **Medidas** (mismo formato): paso de fauna bajo una carretera, conejos sanos, zoo, vigilancia y cortafuegos, contenedor cerrado, comida en el monte, guarda con perro detector, fundas aislantes en un poste, árbol talado, escala para peces, depuradora, truchas de criadero.
+
+- **Fondo de «Cuida la reserva», Fácil** (`assets/ilustraciones/reserva/bosque-rio.webp`, 1200 × 860 px), hoy con código (`PintorBosqueRio`): un bosque con montañas al fondo, una encina grande a la izquierda, un pino a la derecha, un arbusto en el centro derecha y un río con orillas de arena y juncos que cruza la parte de abajo. Sin basura ni animales, que se colocan encima.
 
 ## 5. Monta el ecosistema
 

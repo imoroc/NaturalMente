@@ -4655,7 +4655,7 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Cambia las estaciones del año, examina la forma de cada hoja con la lupa y descubre cómo se adaptan los bosques al clima.",
+      "intro": "Mira cada árbol en las distintas estaciones, examina sus hojas con la lupa y descubre cómo se adaptan los bosques al clima.",
       "opciones": [
         { "id": "arbol-caduco", "nombre": "Hoja caduca" },
         { "id": "arbol-perenne", "nombre": "Hoja perenne" }
@@ -4666,8 +4666,8 @@
           "nombre": "Haya",
           "pregunta": "Cambia las estaciones del año en el laboratorio y observa la copa del haya. ¿Qué tipo de hoja tiene?",
           "respuesta": "arbol-caduco",
-          "pista": "Mira la pestaña de otoño e invierno: pierde toda su hoja cuando llega el frío.",
-          "curiosidad": "Los hayedos forman en otoño una alfombra dorada de hojarasca que alimenta el suelo del bosque.",
+          "pista": "Compara la copa en otoño y en invierno con la de primavera.",
+          "curiosidad": "En otoño el haya deja de fabricar el verde de sus hojas y las suelta: así ahorra agua y energía en invierno, y la hojarasca alimenta el suelo del bosque.",
           "frases": {
             "arbol-caduco": "¡Muy bien! El haya es un árbol de hoja caduca.",
             "arbol-perenne": "En invierno sus ramas quedan sin hojas para ahorrar energía."
@@ -4678,7 +4678,7 @@
           "nombre": "Pino",
           "pregunta": "Comprueba en las tres estaciones cómo se ven las agujas del pino. ¿Qué tipo de hoja tiene?",
           "respuesta": "arbol-perenne",
-          "pista": "Conserva su follaje verde en las cuatro estaciones.",
+          "pista": "Fíjate en sus agujas cuando llega el invierno.",
           "curiosidad": "Las agujas del pino están cubiertas por una fina capa de cera que evita que se hielen en invierno.",
           "frases": {
             "arbol-perenne": "¡Bravo! El pino es un árbol de hoja perenne.",
@@ -4690,11 +4690,11 @@
           "nombre": "Roble",
           "pregunta": "Avanza de primavera a otoño e invierno en el visor del roble. ¿En qué grupo lo clasificas?",
           "respuesta": "arbol-caduco",
-          "pista": "Tira sus hojas en otoño y brota de nuevo en primavera.",
+          "pista": "Mira qué pasa con sus hojas cuando llega el otoño.",
           "curiosidad": "Algunas hojas secas del roble aguantan en la rama hasta que los brotes nuevos de primavera las empujan.",
           "frases": {
             "arbol-caduco": "¡Exacto! El roble pierde sus hojas en otoño: es de hoja caduca.",
-            "arbol-perenne": "El roble común es de hoja caduca y pierde sus hojas en otoño; la encina, en cambio, es perenne."
+            "arbol-perenne": "El roble no conserva su copa en invierno: compara sus ramas en otoño y en invierno."
           }
         },
         {
@@ -4702,11 +4702,11 @@
           "nombre": "Encina",
           "pregunta": "Gira la rueda de las estaciones sobre la encina de la dehesa. ¿Dónde la colocas?",
           "respuesta": "arbol-perenne",
-          "pista": "Nunca se queda con las ramas desnudas en otoño ni en invierno.",
+          "pista": "Mira cómo está su copa en invierno.",
           "curiosidad": "Sus hojas tienen pelitos blancos por debajo para no perder agua durante los veranos secos.",
           "frases": {
             "arbol-perenne": "¡Perfecto! La encina conserva sus hojas todo el año.",
-            "arbol-caduco": "Aunque el roble sí tira la hoja, su prima la encina es de hoja perenne."
+            "arbol-caduco": "La encina no se queda con las ramas desnudas en invierno."
           }
         },
         {
@@ -4714,7 +4714,7 @@
           "nombre": "Cerezo",
           "pregunta": "Observa qué ocurre con las hojas del cerezo cuando llega el frío en el simulador. ¿Qué árbol es?",
           "respuesta": "arbol-caduco",
-          "pista": "Cambia de aspecto en cada estación y pasa el invierno sin hojas.",
+          "pista": "Compara sus ramas en primavera y en invierno.",
           "curiosidad": "Antes de que salgan las hojas nuevas en primavera, el cerezo se viste entero de flores blancas.",
           "frases": {
             "arbol-caduco": "¡Genial! El cerezo es un árbol frutal de hoja caduca.",
@@ -4726,8 +4726,8 @@
           "nombre": "Olivo",
           "pregunta": "Examina la copa del olivo en primavera, otoño e invierno. ¿Qué tipo de hoja tiene?",
           "respuesta": "arbol-perenne",
-          "pista": "Renueva sus hojas poquito a poco sin quedarse nunca desnudo.",
-          "curiosidad": "Los olivos son árboles muy longevos que pueden vivir cientos de años en el campo.",
+          "pista": "Mira si su copa cambia de la primavera al invierno.",
+          "curiosidad": "Los árboles de hoja perenne también cambian sus hojas, pero poco a poco, así que nunca se quedan desnudos. ¡Y un olivo puede vivir cientos de años!",
           "frases": {
             "arbol-perenne": "¡Muy bien! El olivo es un árbol de hoja perenne.",
             "arbol-caduco": "El olivo mantiene su copa verde incluso cuando cosechamos las aceitunas en invierno."
@@ -4751,8 +4751,8 @@
               "nombre": "Haya",
               "pregunta": "Cambia las estaciones del año en el laboratorio y observa la copa del haya. ¿Qué tipo de hoja tiene?",
               "respuesta": "arbol-caduco",
-              "pista": "Mira la pestaña de otoño e invierno: pierde toda su hoja cuando llega el frío.",
-              "curiosidad": "Los hayedos forman en otoño una alfombra dorada de hojarasca que alimenta el suelo del bosque.",
+              "pista": "Compara la copa en otoño y en invierno con la de primavera.",
+              "curiosidad": "En otoño el haya deja de fabricar el verde de sus hojas y las suelta: así ahorra agua y energía en invierno, y la hojarasca alimenta el suelo del bosque.",
               "frases": {
                 "arbol-caduco": "¡Muy bien! El haya es un árbol de hoja caduca.",
                 "arbol-perenne": "En invierno sus ramas quedan sin hojas para ahorrar energía."
@@ -4763,7 +4763,7 @@
               "nombre": "Pino",
               "pregunta": "Comprueba en las tres estaciones cómo se ven las agujas del pino. ¿Qué tipo de hoja tiene?",
               "respuesta": "arbol-perenne",
-              "pista": "Conserva su follaje verde en las cuatro estaciones.",
+              "pista": "Fíjate en sus agujas cuando llega el invierno.",
               "curiosidad": "Las agujas del pino están cubiertas por una fina capa de cera que evita que se hielen en invierno.",
               "frases": {
                 "arbol-perenne": "¡Bravo! El pino es un árbol de hoja perenne.",
@@ -4775,11 +4775,11 @@
               "nombre": "Roble",
               "pregunta": "Avanza de primavera a otoño e invierno en el visor del roble. ¿En qué grupo lo clasificas?",
               "respuesta": "arbol-caduco",
-              "pista": "Tira sus hojas en otoño y brota de nuevo en primavera.",
+              "pista": "Mira qué pasa con sus hojas cuando llega el otoño.",
               "curiosidad": "Algunas hojas secas del roble aguantan en la rama hasta que los brotes nuevos de primavera las empujan.",
               "frases": {
                 "arbol-caduco": "¡Exacto! El roble pierde sus hojas en otoño: es de hoja caduca.",
-                "arbol-perenne": "El roble común es de hoja caduca y pierde sus hojas en otoño; la encina, en cambio, es perenne."
+                "arbol-perenne": "El roble no conserva su copa en invierno: compara sus ramas en otoño y en invierno."
               }
             },
             {
@@ -4787,11 +4787,11 @@
               "nombre": "Encina",
               "pregunta": "Gira la rueda de las estaciones sobre la encina de la dehesa. ¿Dónde la colocas?",
               "respuesta": "arbol-perenne",
-              "pista": "Nunca se queda con las ramas desnudas en otoño ni en invierno.",
+              "pista": "Mira cómo está su copa en invierno.",
               "curiosidad": "Sus hojas tienen pelitos blancos por debajo para no perder agua durante los veranos secos.",
               "frases": {
                 "arbol-perenne": "¡Perfecto! La encina conserva sus hojas todo el año.",
-                "arbol-caduco": "Aunque el roble sí tira la hoja, su prima la encina es de hoja perenne."
+                "arbol-caduco": "La encina no se queda con las ramas desnudas en invierno."
               }
             },
             {
@@ -4799,7 +4799,7 @@
               "nombre": "Cerezo",
               "pregunta": "Observa qué ocurre con las hojas del cerezo cuando llega el frío en el simulador. ¿Qué árbol es?",
               "respuesta": "arbol-caduco",
-              "pista": "Cambia de aspecto en cada estación y pasa el invierno sin hojas.",
+              "pista": "Compara sus ramas en primavera y en invierno.",
               "curiosidad": "Antes de que salgan las hojas nuevas en primavera, el cerezo se viste entero de flores blancas.",
               "frases": {
                 "arbol-caduco": "¡Genial! El cerezo es un árbol frutal de hoja caduca.",
@@ -4811,8 +4811,8 @@
               "nombre": "Olivo",
               "pregunta": "Examina la copa del olivo en primavera, otoño e invierno. ¿Qué tipo de hoja tiene?",
               "respuesta": "arbol-perenne",
-              "pista": "Renueva sus hojas poquito a poco sin quedarse nunca desnudo.",
-              "curiosidad": "Los olivos son árboles muy longevos que pueden vivir cientos de años en el campo.",
+              "pista": "Mira si su copa cambia de la primavera al invierno.",
+              "curiosidad": "Los árboles de hoja perenne también cambian sus hojas, pero poco a poco, así que nunca se quedan desnudos. ¡Y un olivo puede vivir cientos de años!",
               "frases": {
                 "arbol-perenne": "¡Muy bien! El olivo es un árbol de hoja perenne.",
                 "arbol-caduco": "El olivo mantiene su copa verde incluso cuando cosechamos las aceitunas en invierno."
@@ -4842,7 +4842,7 @@
               "frases": {
                 "hoja-lobulada-aserrada": "¡Genial! La hoja del roble es ancha, caduca y de borde lobulado.",
                 "hoja-aguja": "El roble no tiene agujas como los pinos, sino hojas anchas con lóbulos.",
-                "hoja-entera-dura": "Su borde no es liso ni permanece en invierno: es una hoja lobulada de árbol caduco."
+                "hoja-entera-dura": "Su borde no es liso y la hoja es fina y blanda."
               }
             },
             {
@@ -4850,11 +4850,11 @@
               "nombre": "Encina",
               "pregunta": "Pon a prueba la hoja de la encina con la lupa, el calor de verano y el invierno. ¿Qué estrategia foliar presenta?",
               "respuesta": "hoja-entera-dura",
-              "pista": "Es una hoja dura y resistente, recubierta de pelusilla por debajo para soportar la sequía.",
+              "pista": "Fíjate en lo gruesa que es y en qué le pasa con el calor.",
               "curiosidad": "Las hojas jóvenes de la encina tienen algún pinchito para defenderse de los herbívoros, pero las altas tienen el borde liso.",
               "frases": {
                 "hoja-entera-dura": "¡Perfecto! La encina tiene hojas duras (coriáceas) que aguantan el verano seco y el invierno.",
-                "hoja-aguja": "No es una conífera de agujas, sino un árbol mediterráneo de hoja coriácea.",
+                "hoja-aguja": "No tiene agujas: su hoja es una lámina pequeña.",
                 "hoja-lobulada-aserrada": "A diferencia del roble, la encina no tiene lóbulos profundos ni tira su copa en otoño."
               }
             },
@@ -4863,12 +4863,12 @@
               "nombre": "Pino albar",
               "pregunta": "Analiza en el laboratorio cómo responde el follaje del pino albar al calor y a la nieve. ¿Cómo es su hoja?",
               "respuesta": "hoja-aguja",
-              "pista": "Sus hojas son finas y alargadas como agujas reunidas de dos en dos.",
+              "pista": "Fíjate en la forma de sus hojas con la lupa.",
               "curiosidad": "Al ser tan estrechas y estar cubiertas de cera, las acículas apenas pierden agua y soportan la nieve.",
               "frases": {
                 "hoja-aguja": "¡Exacto! El pino tiene hojas en forma de aguja llamadas acículas.",
                 "hoja-lobulada-aserrada": "No tiene un limbo ancho con lóbulos ni dientes de sierra, sino agujas finas.",
-                "hoja-entera-dura": "Aunque resiste todo el año, su forma es de aguja fina y no de lámina ovalada."
+                "hoja-entera-dura": "Aunque resiste todo el año, su hoja no es una lámina plana."
               }
             },
             {
@@ -4889,7 +4889,7 @@
               "nombre": "Olivo",
               "pregunta": "Examina con la lupa y el simulador térmico cómo resiste el olivo el sol de verano sin secarse. ¿Dónde lo sitúas?",
               "respuesta": "hoja-entera-dura",
-              "pista": "Tiene el borde entero y liso, forma de lanza y textura dura todo el año.",
+              "pista": "Fíjate en lo gruesa que es y en qué le pasa en invierno.",
               "curiosidad": "El envés plateado de la hoja del olivo refleja el sol intenso del verano para que el árbol no se recaliente.",
               "frases": {
                 "hoja-entera-dura": "¡Excelente! La hoja del olivo es entera, lanceolada y dura para resistir el calor.",
@@ -4902,12 +4902,12 @@
               "nombre": "Cedro de montaña",
               "pregunta": "Inspecciona en las tres pruebas del laboratorio el follaje del cedro de montaña. ¿Qué tipo de hoja tiene?",
               "respuesta": "hoja-aguja",
-              "pista": "Forma pequeños pinceles de agujas cortas sobre las ramas leñosas.",
+              "pista": "Mira con la lupa cómo se agrupan sus hojas.",
               "curiosidad": "Las acículas del cedro brotan agrupadas en pequeños manojos que permanecen verdes varios años.",
               "frases": {
                 "hoja-aguja": "¡Muy bien! El cedro es una conífera de hojas en aguja agrupadas en manojos.",
                 "hoja-lobulada-aserrada": "No pierde hojas anchas en otoño; mantiene sus agujas cortas todo el año.",
-                "hoja-entera-dura": "Sus hojas no son láminas anchas como las del olivo, sino agujas cortas."
+                "hoja-entera-dura": "Sus hojas no son láminas como las del olivo."
               }
             }
           ]
@@ -4929,12 +4929,12 @@
               "nombre": "Haya común",
               "pregunta": "Analiza el climograma, la corteza lisa y el reposo invernal del haya común en el laboratorio. ¿De qué bosque forma parte?",
               "respuesta": "bosque-atlantico",
-              "pista": "Necesita lluvias frecuentes, nieblas frescas y suelos húmedos, y tira su hoja en otoño.",
+              "pista": "Mira cuánta lluvia cae cada mes en el climograma.",
               "curiosidad": "En verano las copas de las hayas son tan frondosas que apenas dejan pasar el sol al suelo del bosque.",
               "frases": {
                 "bosque-atlantico": "¡Muy bien! El hayedo es el gran protagonista del bosque caducifolio húmedo.",
                 "bosque-mediterraneo": "Las hayas no soportan los veranos largos y secos del clima mediterráneo.",
-                "bosque-montana": "No es una conífera de agujas perennes, sino un árbol caducifolio de hoja ancha."
+                "bosque-montana": "No es una conífera de agujas: sus hojas son anchas y finas."
               },
               "adaptacion": {
                 "enunciado": "¿Por qué los árboles del bosque caducifolio como el haya tiran todas sus hojas en otoño?",
@@ -4956,12 +4956,12 @@
               "nombre": "Encina",
               "pregunta": "Comprueba en el climograma la sequía de julio y agosto y cómo la resiste la encina. ¿En qué bosque la clasificas?",
               "respuesta": "bosque-mediterraneo",
-              "pista": "Está adaptado a veranos muy calurosos y secos sin perder su copa verde.",
+              "pista": "Fíjate en la lluvia de julio y agosto.",
               "curiosidad": "Las bellotas de la encina maduran en otoño y alimentan a grullas, ciervos, jabalíes y ratones de campo.",
               "frases": {
                 "bosque-mediterraneo": "¡Genial! El encinar es el bosque mediterráneo más característico de la península.",
                 "bosque-atlantico": "A diferencia del hayedo, conserva sus hojas duras todo el año y resiste la sequía estival.",
-                "bosque-montana": "No es una conífera de alta montaña, sino un árbol mediterráneo de copa redondeada."
+                "bosque-montana": "No es una conífera de cumbre: su copa es redondeada."
               },
               "adaptacion": {
                 "enunciado": "¿Cómo logran las encinas resistir los veranos largos, secos y calurosos del clima mediterráneo?",
@@ -4983,12 +4983,12 @@
               "nombre": "Pino negro",
               "pregunta": "Observa las temperaturas bajo cero del climograma y la copa del pino negro. ¿Qué bosque forma?",
               "respuesta": "bosque-montana",
-              "pista": "Crece en las cumbres frías donde nieva mucho en invierno y sopla viento fuerte.",
+              "pista": "Fíjate en las temperaturas del invierno en el climograma.",
               "curiosidad": "El pino negro es capaz de crecer entre rocas a más de dos mil metros de altitud, donde otros árboles no aguantan.",
               "frases": {
                 "bosque-montana": "¡Excelente! Los pinares de cumbre son bosques de coníferas adaptados al frío de alta montaña.",
                 "bosque-atlantico": "No pierde sus hojas en otoño: mantiene sus acículas verdes bajo la nieve.",
-                "bosque-mediterraneo": "Está adaptado a las heladas y nevadas de las cumbres más altas."
+                "bosque-mediterraneo": "No vive donde el verano es largo y seco: mira sus inviernos en el climograma."
               },
               "adaptacion": {
                 "enunciado": "¿Por qué muchos pinos y abetos de alta montaña tienen la copa con forma de cono o pirámide?",
@@ -5010,11 +5010,11 @@
               "nombre": "Roble carballo",
               "pregunta": "Examina las lluvias abundantes del climograma y el suelo de hojarasca del roble carballo. ¿Qué tipo de bosque habita?",
               "respuesta": "bosque-atlantico",
-              "pista": "Es un bosque templado y húmedo que se tiñe de ocre en otoño antes de perder la hoja.",
+              "pista": "Compara la lluvia de todos los meses.",
               "curiosidad": "En los troncos viejos del robledal viven líquenes, musgos, pájaros carpinteros y lirones.",
               "frases": {
                 "bosque-atlantico": "¡Perfecto! El robledal forma bosques caducifolios en zonas templadas y húmedas.",
-                "bosque-mediterraneo": "Este roble de hoja ancha y blanda necesita suelos húmedos y tira la hoja cada otoño.",
+                "bosque-mediterraneo": "Su hoja ancha y blanda no aguanta veranos largos sin agua.",
                 "bosque-montana": "No es un pinar ni un abetal de agujas perennes."
               },
               "adaptacion": {
@@ -5037,12 +5037,12 @@
               "nombre": "Alcornoque",
               "pregunta": "Inspecciona el climograma estival y la corteza de corcho del alcornoque en el laboratorio. ¿De qué bosque es propio?",
               "respuesta": "bosque-mediterraneo",
-              "pista": "Comparte clima templado de veranos secos con la encina y el romero.",
+              "pista": "Mira la lluvia del verano y su corteza.",
               "curiosidad": "Cada nueve o diez años se puede extraer con cuidado el corcho del tronco sin hacer daño al árbol.",
               "frases": {
                 "bosque-mediterraneo": "¡Bravo! El alcornocal es un bosque mediterráneo perennifolio muy valioso.",
                 "bosque-atlantico": "No tira sus hojas en otoño ni pertenece a los bosques caducifolios del norte.",
-                "bosque-montana": "Vive en laderas templadas mediterráneas, no en las cumbres heladas de alta montaña."
+                "bosque-montana": "No vive en las cumbres heladas de alta montaña."
               },
               "adaptacion": {
                 "enunciado": "¿Qué función cumple la gruesa corteza de corcho del alcornoque en su entorno natural?",
@@ -5064,12 +5064,12 @@
               "nombre": "Abeto blanco",
               "pregunta": "Revisa el climograma y el porte piramidal del abeto blanco frente a las ventiscas. ¿A qué bosque pertenece?",
               "respuesta": "bosque-montana",
-              "pista": "Es una conífera de valles fríos y laderas altas de montaña con inviernos nevados.",
+              "pista": "Fíjate en la forma del árbol y en las temperaturas del invierno.",
               "curiosidad": "En los abetales de montaña encuentran refugio animales como el urogallo y el pito negro.",
               "frases": {
                 "bosque-montana": "¡Perfecto! El abetal es un bosque de coníferas de montaña adaptado al frío y la nieve.",
                 "bosque-atlantico": "El abeto no es caducifolio; conserva sus agujas verdes durante todo el invierno.",
-                "bosque-mediterraneo": "Necesita el ambiente frío y húmedo de las montañas altas."
+                "bosque-mediterraneo": "No aguanta los veranos largos, secos y calurosos."
               },
               "adaptacion": {
                 "enunciado": "¿Cómo soportan las hojas de las coníferas de montaña las heladas del invierno sin congelarse?",

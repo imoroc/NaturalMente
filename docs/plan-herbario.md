@@ -136,3 +136,13 @@ Pendientes: revisión del equipo, comprobación en Android real e iOS y lectura 
 ## Continuación: coherencia visual
 
 La siguiente tarea en esta rama es armonizar botones, tarjetas y estados con los otros juegos. El alcance, el orden de trabajo y los criterios de aceptación están en [plan-mejora-visual-herbario.md](plan-mejora-visual-herbario.md). La mejora visual está implementada: tarjetas compartidas, estados de destino, respuestas tonales y progreso de las dos fases. Su evidencia y comprobaciones manuales pendientes están en ese documento.
+
+## Rediseño: herbario de campo
+
+El juego original (colocar partes sobre una silueta) se ha sustituido por tres niveles con un objetivo didáctico distinto cada uno. Se conservan los ids de la actividad, de los niveles y de los cromos, así que el progreso guardado sigue valiendo. La descripción de cada nivel está en [juegos.md](juegos.md#herbario-desmontable).
+
+- **Modelo** (`lib/modelo/herbario.dart`): cada nivel es una lista de fases (`montar`, `comparar`, `recoger`, `prensar`, `etiquetar`) más una pregunta final. La carga valida el contenido y rechaza piezas, grupos o datos que no existen.
+- **Reglas** (`lib/reglas/herbario.dart`): `PartidaHerbario` es pura y se prueba sin interfaz. Cada acción devuelve un resultado con su frase; al segundo fallo seguido se añade la pista. El orden de piezas y muestras se baraja; el de las respuestas no se mueve.
+- **Pantalla** (`lib/ui/herbario.dart`): usa `FeedbackAcierto`; cada acierto avanza solo y el último abre `FinJuego`. Las piezas, muestras y datos se pueden arrastrar o tocar.
+- **Dibujos** (`lib/ui/dibujos_herbario.dart`): provisionales con código; la lista para generarlos está en [ilustraciones-pendientes.md](ilustraciones-pendientes.md#30-herbario-de-campo).
+- **Pruebas**: `test/reglas/herbario_test.dart`, `test/datos/herbario_test.dart`, `test/ui/herbario_test.dart` y el recorrido común en `test/soporte/recorrido_juegos.dart`.

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
+import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/ui/digestion.dart';
@@ -116,21 +117,48 @@ Future<void> jugarNivel(
         );
       }
     case 'herbario':
-      final herbario = actividad.herbario!;
-      final nivel = herbario.niveles.firstWhere((n) => n.id == nivelId);
-      for (final parte in nivel.partes) {
-        await tocarClave(tester, 'pieza-$parte');
-        await tocarClave(tester, 'destino-$parte');
-      }
-      if (nivel.preguntaFunciones) {
-        expect(find.byType(FinJuego), findsNothing);
-        for (final parte in nivel.partes) {
-          await tocarClave(
-            tester,
-            'funcion-$parte-${herbario.parte(parte).pregunta.respuesta}',
-          );
+      final nivel = actividad.herbario!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (final fase in nivel.fases) {
+        switch (fase) {
+          case FaseMontar(:final plantas):
+            for (final planta in plantas) {
+              for (final pieza in planta.piezas) {
+                await tocarClave(tester, 'pieza-${pieza.id}');
+                await tocarClave(tester, 'hueco-${pieza.lugar}');
+              }
+            }
+          case FaseComparar(:final rondas):
+            for (final ronda in rondas) {
+              for (var i = 0; i < ronda.muestras.length; i++) {
+                // Las muestras salen barajadas: se mira cuál está a la vista.
+                final muestra = ronda.muestras.firstWhere(
+                  (m) => find
+                      .byKey(Key('muestra-${ronda.id}-${m.id}'))
+                      .evaluate()
+                      .isNotEmpty,
+                );
+                await tocarClave(tester, 'grupo-${muestra.grupo}');
+              }
+            }
+          case FaseRecoger(:final plantas):
+            for (final planta in plantas.where((p) => p.recoger)) {
+              await tocarClave(tester, 'planta-${planta.id}');
+            }
+          case FasePrensar(:final pasosPrensa):
+            for (final paso in pasosPrensa) {
+              await tocarClave(tester, 'paso-${paso.id}');
+            }
+          case FaseEtiquetar(:final campos, :final datos):
+            for (final campo in campos) {
+              final dato = datos.firstWhere((d) => d.lugar == campo.id);
+              await tocarClave(tester, 'dato-${dato.id}');
+            }
         }
       }
+      expect(find.byType(FinJuego), findsNothing);
+      await tocarClave(tester, 'final-herbario-${nivel.pregunta.respuesta}');
     case 'nacimiento':
       final nacimiento = actividad.nacimiento!;
       final nivel = nacimiento.niveles.firstWhere((n) => n.id == nivelId);

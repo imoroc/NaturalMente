@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/oscuras.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -287,18 +288,17 @@ class _OscurasPageState extends State<OscurasPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 640)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 640)),
           ),
         ),
       ),
@@ -430,9 +430,10 @@ class _OscurasPageState extends State<OscurasPage>
   Widget _juego(PartidaOscuras p, double ancho) {
     final nivel = p.nivel;
     final reto = p.reto;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 640,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -457,9 +458,13 @@ class _OscurasPageState extends State<OscurasPage>
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? reto.pregunta,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         KeyedSubtree(
           key: ValueKey('reto-${reto.id}'),
           child: switch (reto.tipo) {
@@ -471,7 +476,9 @@ class _OscurasPageState extends State<OscurasPage>
             _ => _pregunta(p),
           },
         ),
-      ],
+        ],
+      ),
+      abajo: const [],
     );
   }
 

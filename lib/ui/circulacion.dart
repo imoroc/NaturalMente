@@ -11,6 +11,7 @@ import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/reglas/circulacion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_circulacion.dart';
 import 'package:naturalmente/ui/dibujos_linterna.dart';
@@ -374,18 +375,17 @@ class _CirculacionPageState extends State<CirculacionPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 720)),
           ),
         ),
       ),
@@ -525,9 +525,10 @@ class _CirculacionPageState extends State<CirculacionPage>
   Widget _juego(PartidaSangre p, double ancho) {
     final nivel = p.nivel;
     final paso = p.paso;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -552,9 +553,15 @@ class _CirculacionPageState extends State<CirculacionPage>
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? paso.pregunta,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, alto) {
+        _altoCentro = alto;
+        return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         KeyedSubtree(
           key: ValueKey('sangre-paso-${paso.id}'),
           child: switch (paso.tipo) {
@@ -567,7 +574,10 @@ class _CirculacionPageState extends State<CirculacionPage>
             _ => _pregunta(p),
           },
         ),
-      ],
+        ],
+      );
+      },
+      abajo: const [],
     );
   }
 
@@ -781,9 +791,16 @@ class _CirculacionPageState extends State<CirculacionPage>
     builder: (context, oxigeno, _) => constructor(oxigeno),
   );
 
+  /// Alto de la franja del juego, para que el mapa quepa con sus botones.
+  double? _altoCentro;
+
   Widget _ruta(PartidaSangre p, double ancho) {
     final paso = p.paso;
-    final lado = math.min(ancho, 380.0);
+    final alto = _altoCentro;
+    final lado = math.min(
+      math.min(ancho, 380.0),
+      alto == null ? 380.0 : math.max(240.0, (alto - 130) / 1.1),
+    );
     final s = lado / 100;
     final quieto = !_animando && !p.hecho;
     // El glóbulo descansa junto al sitio donde está, sobre el propio mapa.

@@ -12,6 +12,7 @@ import 'package:naturalmente/modelo/rescate.dart';
 import 'package:naturalmente/reglas/rescate.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_guardas.dart';
@@ -301,22 +302,20 @@ class _RescatePageState extends State<RescatePage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              // Al cambiar de nivel o de vuelta la pantalla vuelve arriba.
-              key: ValueKey('${partida?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 780),
-                  child: partida == null
-                      ? _selector()
-                      : _juego(
+            builder: (context, constraints) => partida == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 780),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(
                           partida,
                           math.min(constraints.maxWidth - 32, 780),
                         ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
@@ -504,9 +503,10 @@ class _RescatePageState extends State<RescatePage>
 
   Widget _juego(PartidaRescate partida, double ancho) {
     final nivel = partida.nivel;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 780,
+      claveDesplazamiento: ValueKey('${partida.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -529,19 +529,14 @@ class _RescatePageState extends State<RescatePage>
             semanticsValue: '${(partida.progreso * 100).round()} %',
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         if (nivel.esEscena) ..._escena(partida, ancho),
         if (nivel.esContenedores) ..._contenedores(partida, ancho),
         if (nivel.esEspecies) ..._especies(partida, ancho),
         const SizedBox(height: 12),
-        AnuncioPaso(
-          anunciar: true,
-          child: Burbuja(
-            quien: widget.actividad.quien,
-            frase: partida.resultado?.frase ?? nivel.intro,
-            gesto: partida.resultado?.gesto ?? 'hola',
-          ),
-        ),
         if (partida.completa) ...[
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -552,6 +547,18 @@ class _RescatePageState extends State<RescatePage>
             label: const Texto('Ver curiosidad'),
           ),
         ],
+        ],
+      ),
+      abajo: [
+        AnuncioPaso(
+          anunciar: true,
+          child: Burbuja(
+            quien: widget.actividad.quien,
+            frase: partida.resultado?.frase ?? nivel.intro,
+            gesto: partida.resultado?.gesto ?? 'hola',
+            compacta: true,
+          ),
+        ),
       ],
     );
   }

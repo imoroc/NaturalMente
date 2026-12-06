@@ -7708,16 +7708,38 @@
       ],
       "retos": [
         {
-          "id": "encina",
-          "nombre": "La encina",
-          "pregunta": "¿Qué tipo de planta es la encina?",
+          "id": "pino",
+          "nombre": "El pino",
+          "pregunta": "¿Qué tipo de planta es el pino?",
           "respuesta": "arbol",
-          "pista": "Fíjate en su tronco: es uno solo, grueso y leñoso, y la copa queda alta.",
-          "curiosidad": "Las bellotas de la encina alimentan a ardillas, jabalíes y arrendajos.",
+          "pista": "Mira su tallo con la lupa: ¿es un tronco duro de madera o un tallo verde que se dobla?",
+          "curiosidad": "El pino no tiene flores: sus semillas, los piñones, crecen dentro de las piñas.",
           "frases": {
-            "arbol": "¡Eso es! La encina es un árbol: tiene un solo tronco leñoso y una copa alta.",
-            "arbusto": "La encina tiene un único tronco grueso; un arbusto tiene muchos tallos leñosos desde abajo.",
-            "hierba": "Su tronco es duro y leñoso, no blando y verde como el de una hierba."
+            "arbol": "¡Eso es! El pino es un árbol.",
+            "hierba": "Su tronco no se dobla con el viento: es duro, nada que ver con un tallo verde y blando."
+          },
+          "adaptacion": {
+            "enunciado": "¿Cómo lo has sabido?",
+            "opciones": [
+              {
+                "id": "madera",
+                "nombre": "Su tallo es duro, de madera"
+              },
+              {
+                "id": "verde",
+                "nombre": "Su tallo es verde y blando"
+              },
+              {
+                "id": "flores",
+                "nombre": "Porque tiene flores"
+              }
+            ],
+            "respuesta": "madera",
+            "frases": {
+              "madera": "¡Exacto! Su tronco es de madera, duro y con corteza, y engorda cada año.",
+              "verde": "Mírale el tronco con la lupa: tiene corteza dura, no es verde ni blando.",
+              "flores": "El pino ni siquiera tiene flores: hace piñas. Fíjate en el tallo."
+            }
           }
         },
         {
@@ -7725,38 +7747,174 @@
           "nombre": "El chopo",
           "pregunta": "¿Qué tipo de planta es el chopo?",
           "respuesta": "arbol",
-          "pista": "Mira lo alto que crece y su tronco único de madera.",
+          "pista": "Mira su tallo con la lupa: ¿es un tronco duro de madera o un tallo verde que se dobla?",
           "curiosidad": "Los chopos crecen muy deprisa junto a los ríos porque sus raíces necesitan mucha agua.",
           "frases": {
-            "arbol": "¡Muy bien! El chopo es un árbol alto con un solo tronco de madera.",
-            "arbusto": "Un arbusto es bajo y tiene muchos tallos; el chopo tiene un tronco único y muy alto.",
-            "hierba": "El chopo tiene madera y vive muchos años; una hierba tiene el tallo blando."
+            "arbol": "¡Eso es! El chopo es un árbol.",
+            "hierba": "Su tronco no se dobla con el viento: es duro, nada que ver con un tallo verde y blando."
+          },
+          "adaptacion": {
+            "enunciado": "¿Cómo lo has sabido?",
+            "opciones": [
+              {
+                "id": "madera",
+                "nombre": "Su tallo es duro, de madera"
+              },
+              {
+                "id": "verde",
+                "nombre": "Su tallo es verde y blando"
+              },
+              {
+                "id": "flores",
+                "nombre": "Porque tiene flores"
+              }
+            ],
+            "respuesta": "madera",
+            "frases": {
+              "madera": "¡Exacto! Su tronco es de madera, duro y con corteza, y engorda cada año.",
+              "verde": "Mírale el tronco con la lupa: tiene corteza dura, no es verde ni blando.",
+              "flores": "Tener flores no decide: los árboles y las hierbas pueden tenerlas. Fíjate en el tallo."
+            }
           }
         },
         {
-          "id": "cesped",
-          "nombre": "El césped",
-          "pregunta": "¿Qué tipo de planta es el césped?",
-          "respuesta": "hierba",
-          "pista": "Sus tallos son blandos y verdes, y se doblan al pisarlos.",
-          "curiosidad": "El césped vuelve a crecer después de cortarlo porque crece desde la base de sus hojas.",
+          "id": "castano",
+          "nombre": "El castaño",
+          "pregunta": "¿Qué tipo de planta es el castaño?",
+          "respuesta": "arbol",
+          "pista": "Mira su tallo con la lupa: ¿es un tronco duro de madera o un tallo verde que se dobla?",
+          "curiosidad": "Las castañas crecen dentro de un erizo lleno de pinchos que se abre en otoño.",
           "frases": {
-            "hierba": "¡Muy bien! El césped es hierba: tallos blandos, verdes y bajitos.",
-            "arbol": "No tiene tronco ni madera: sus tallos son blandos y verdes.",
-            "arbusto": "Un arbusto tiene tallos leñosos; los del césped son blandos y se doblan."
+            "arbol": "¡Eso es! El castaño es un árbol.",
+            "hierba": "Su tronco no se dobla con el viento: es duro, nada que ver con un tallo verde y blando."
+          },
+          "adaptacion": {
+            "enunciado": "¿Cómo lo has sabido?",
+            "opciones": [
+              {
+                "id": "madera",
+                "nombre": "Su tallo es duro, de madera"
+              },
+              {
+                "id": "verde",
+                "nombre": "Su tallo es verde y blando"
+              },
+              {
+                "id": "flores",
+                "nombre": "Porque tiene flores"
+              }
+            ],
+            "respuesta": "madera",
+            "frases": {
+              "madera": "¡Exacto! Su tronco es de madera, duro y con corteza, y engorda cada año.",
+              "verde": "Mírale el tronco con la lupa: tiene corteza dura, no es verde ni blando.",
+              "flores": "Tener flores no decide: los árboles y las hierbas pueden tenerlas. Fíjate en el tallo."
+            }
           }
         },
         {
-          "id": "amapola",
-          "nombre": "La amapola",
-          "pregunta": "¿Qué tipo de planta es la amapola?",
+          "id": "margarita",
+          "nombre": "La margarita",
+          "pregunta": "¿Qué tipo de planta es la margarita?",
           "respuesta": "hierba",
-          "pista": "Su tallo es fino, verde y blando: se dobla con el viento.",
-          "curiosidad": "Las semillas de la amapola pueden esperar muchos años bajo tierra hasta que alguien remueve el suelo.",
+          "pista": "Sopla y mira cómo se dobla: un tallo verde y blando no es de madera.",
+          "curiosidad": "Lo que parece una flor son muchas florecitas juntas: las blancas de fuera y las amarillas del centro.",
           "frases": {
-            "hierba": "¡Eso es! La amapola es una hierba con el tallo fino, verde y blando.",
-            "arbol": "Su tallo es fino y blando, nada que ver con el tronco de madera de un árbol.",
-            "arbusto": "La amapola no tiene tallos leñosos: su tallo es verde y blando."
+            "hierba": "¡Muy bien! La margarita es una hierba.",
+            "arbol": "No tiene tronco: su tallo es fino y se dobla con el viento."
+          },
+          "adaptacion": {
+            "enunciado": "¿Cómo lo has sabido?",
+            "opciones": [
+              {
+                "id": "madera",
+                "nombre": "Su tallo es duro, de madera"
+              },
+              {
+                "id": "verde",
+                "nombre": "Su tallo es verde y blando"
+              },
+              {
+                "id": "flores",
+                "nombre": "Porque tiene flores"
+              }
+            ],
+            "respuesta": "verde",
+            "frases": {
+              "verde": "¡Así es! Su tallo es verde, fino y blando: se dobla con el viento y no tiene madera.",
+              "madera": "Mírale el tallo con la lupa: es verde y blando, sin nada de madera.",
+              "flores": "Tiene flores, sí, pero los árboles también pueden tenerlas. Fíjate en el tallo."
+            }
+          }
+        },
+        {
+          "id": "diente-leon",
+          "nombre": "El diente de león",
+          "pregunta": "¿Qué tipo de planta es el diente de león?",
+          "respuesta": "hierba",
+          "pista": "Sopla y mira cómo se dobla: un tallo verde y blando no es de madera.",
+          "curiosidad": "Sus semillas llevan un paracaídas de pelillos: al soplar, el viento se las lleva lejos.",
+          "frases": {
+            "hierba": "¡Muy bien! El diente de león es una hierba.",
+            "arbol": "No tiene tronco: su tallo es fino y se dobla con el viento."
+          },
+          "adaptacion": {
+            "enunciado": "¿Cómo lo has sabido?",
+            "opciones": [
+              {
+                "id": "madera",
+                "nombre": "Su tallo es duro, de madera"
+              },
+              {
+                "id": "verde",
+                "nombre": "Su tallo es verde y blando"
+              },
+              {
+                "id": "flores",
+                "nombre": "Porque tiene flores"
+              }
+            ],
+            "respuesta": "verde",
+            "frases": {
+              "verde": "¡Así es! Su tallo es verde, fino y blando: se dobla con el viento y no tiene madera.",
+              "madera": "Mírale el tallo con la lupa: es verde y blando, sin nada de madera.",
+              "flores": "Tiene flores, sí, pero los árboles también pueden tenerlas. Fíjate en el tallo."
+            }
+          }
+        },
+        {
+          "id": "trigo",
+          "nombre": "El trigo",
+          "pregunta": "¿Qué tipo de planta es el trigo?",
+          "respuesta": "hierba",
+          "pista": "Sopla y mira cómo se dobla: un tallo verde y blando no es de madera.",
+          "curiosidad": "De sus granos molidos sale la harina del pan.",
+          "frases": {
+            "hierba": "¡Muy bien! El trigo es una hierba.",
+            "arbol": "No tiene tronco: su tallo es fino y se dobla con el viento."
+          },
+          "adaptacion": {
+            "enunciado": "¿Cómo lo has sabido?",
+            "opciones": [
+              {
+                "id": "madera",
+                "nombre": "Su tallo es duro, de madera"
+              },
+              {
+                "id": "verde",
+                "nombre": "Su tallo es verde y blando"
+              },
+              {
+                "id": "flores",
+                "nombre": "Porque tiene flores"
+              }
+            ],
+            "respuesta": "verde",
+            "frases": {
+              "verde": "¡Así es! Su tallo es verde, fino y blando: se dobla con el viento y no tiene madera.",
+              "madera": "Mírale el tallo con la lupa: es verde y blando, sin nada de madera.",
+              "flores": "Sus espigas son sus flores, y los árboles también tienen flores. Fíjate en el tallo."
+            }
           }
         }
       ],
@@ -7765,8 +7923,8 @@
           "id": "facil",
           "nombre": "Fácil",
           "curso": "1º-2º",
-          "resumen": "Separa 4 plantas en árboles y hierbas. Compáralas con tu altura, mira su tallo con la lupa y sopla para ver cuál se dobla.",
-          "preguntaAdaptacion": false,
+          "resumen": "Separa 6 plantas en árboles y hierbas, y di cómo lo has sabido. Compáralas contigo, mira su tallo con la lupa y sopla para ver cuál se dobla.",
+          "preguntaAdaptacion": true,
           "opciones": [
             {
               "id": "arbol",
@@ -7779,16 +7937,38 @@
           ],
           "retos": [
             {
-              "id": "encina",
-              "nombre": "La encina",
-              "pregunta": "¿Qué tipo de planta es la encina?",
+              "id": "pino",
+              "nombre": "El pino",
+              "pregunta": "¿Qué tipo de planta es el pino?",
               "respuesta": "arbol",
-              "pista": "Fíjate en su tronco: es uno solo, grueso y leñoso, y la copa queda alta.",
-              "curiosidad": "Las bellotas de la encina alimentan a ardillas, jabalíes y arrendajos.",
+              "pista": "Mira su tallo con la lupa: ¿es un tronco duro de madera o un tallo verde que se dobla?",
+              "curiosidad": "El pino no tiene flores: sus semillas, los piñones, crecen dentro de las piñas.",
               "frases": {
-                "arbol": "¡Eso es! La encina es un árbol: tiene un solo tronco leñoso y una copa alta.",
-                "arbusto": "La encina tiene un único tronco grueso; un arbusto tiene muchos tallos leñosos desde abajo.",
-                "hierba": "Su tronco es duro y leñoso, no blando y verde como el de una hierba."
+                "arbol": "¡Eso es! El pino es un árbol.",
+                "hierba": "Su tronco no se dobla con el viento: es duro, nada que ver con un tallo verde y blando."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo lo has sabido?",
+                "opciones": [
+                  {
+                    "id": "madera",
+                    "nombre": "Su tallo es duro, de madera"
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Su tallo es verde y blando"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Porque tiene flores"
+                  }
+                ],
+                "respuesta": "madera",
+                "frases": {
+                  "madera": "¡Exacto! Su tronco es de madera, duro y con corteza, y engorda cada año.",
+                  "verde": "Mírale el tronco con la lupa: tiene corteza dura, no es verde ni blando.",
+                  "flores": "El pino ni siquiera tiene flores: hace piñas. Fíjate en el tallo."
+                }
               }
             },
             {
@@ -7796,38 +7976,174 @@
               "nombre": "El chopo",
               "pregunta": "¿Qué tipo de planta es el chopo?",
               "respuesta": "arbol",
-              "pista": "Mira lo alto que crece y su tronco único de madera.",
+              "pista": "Mira su tallo con la lupa: ¿es un tronco duro de madera o un tallo verde que se dobla?",
               "curiosidad": "Los chopos crecen muy deprisa junto a los ríos porque sus raíces necesitan mucha agua.",
               "frases": {
-                "arbol": "¡Muy bien! El chopo es un árbol alto con un solo tronco de madera.",
-                "arbusto": "Un arbusto es bajo y tiene muchos tallos; el chopo tiene un tronco único y muy alto.",
-                "hierba": "El chopo tiene madera y vive muchos años; una hierba tiene el tallo blando."
+                "arbol": "¡Eso es! El chopo es un árbol.",
+                "hierba": "Su tronco no se dobla con el viento: es duro, nada que ver con un tallo verde y blando."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo lo has sabido?",
+                "opciones": [
+                  {
+                    "id": "madera",
+                    "nombre": "Su tallo es duro, de madera"
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Su tallo es verde y blando"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Porque tiene flores"
+                  }
+                ],
+                "respuesta": "madera",
+                "frases": {
+                  "madera": "¡Exacto! Su tronco es de madera, duro y con corteza, y engorda cada año.",
+                  "verde": "Mírale el tronco con la lupa: tiene corteza dura, no es verde ni blando.",
+                  "flores": "Tener flores no decide: los árboles y las hierbas pueden tenerlas. Fíjate en el tallo."
+                }
               }
             },
             {
-              "id": "cesped",
-              "nombre": "El césped",
-              "pregunta": "¿Qué tipo de planta es el césped?",
-              "respuesta": "hierba",
-              "pista": "Sus tallos son blandos y verdes, y se doblan al pisarlos.",
-              "curiosidad": "El césped vuelve a crecer después de cortarlo porque crece desde la base de sus hojas.",
+              "id": "castano",
+              "nombre": "El castaño",
+              "pregunta": "¿Qué tipo de planta es el castaño?",
+              "respuesta": "arbol",
+              "pista": "Mira su tallo con la lupa: ¿es un tronco duro de madera o un tallo verde que se dobla?",
+              "curiosidad": "Las castañas crecen dentro de un erizo lleno de pinchos que se abre en otoño.",
               "frases": {
-                "hierba": "¡Muy bien! El césped es hierba: tallos blandos, verdes y bajitos.",
-                "arbol": "No tiene tronco ni madera: sus tallos son blandos y verdes.",
-                "arbusto": "Un arbusto tiene tallos leñosos; los del césped son blandos y se doblan."
+                "arbol": "¡Eso es! El castaño es un árbol.",
+                "hierba": "Su tronco no se dobla con el viento: es duro, nada que ver con un tallo verde y blando."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo lo has sabido?",
+                "opciones": [
+                  {
+                    "id": "madera",
+                    "nombre": "Su tallo es duro, de madera"
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Su tallo es verde y blando"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Porque tiene flores"
+                  }
+                ],
+                "respuesta": "madera",
+                "frases": {
+                  "madera": "¡Exacto! Su tronco es de madera, duro y con corteza, y engorda cada año.",
+                  "verde": "Mírale el tronco con la lupa: tiene corteza dura, no es verde ni blando.",
+                  "flores": "Tener flores no decide: los árboles y las hierbas pueden tenerlas. Fíjate en el tallo."
+                }
               }
             },
             {
-              "id": "amapola",
-              "nombre": "La amapola",
-              "pregunta": "¿Qué tipo de planta es la amapola?",
+              "id": "margarita",
+              "nombre": "La margarita",
+              "pregunta": "¿Qué tipo de planta es la margarita?",
               "respuesta": "hierba",
-              "pista": "Su tallo es fino, verde y blando: se dobla con el viento.",
-              "curiosidad": "Las semillas de la amapola pueden esperar muchos años bajo tierra hasta que alguien remueve el suelo.",
+              "pista": "Sopla y mira cómo se dobla: un tallo verde y blando no es de madera.",
+              "curiosidad": "Lo que parece una flor son muchas florecitas juntas: las blancas de fuera y las amarillas del centro.",
               "frases": {
-                "hierba": "¡Eso es! La amapola es una hierba con el tallo fino, verde y blando.",
-                "arbol": "Su tallo es fino y blando, nada que ver con el tronco de madera de un árbol.",
-                "arbusto": "La amapola no tiene tallos leñosos: su tallo es verde y blando."
+                "hierba": "¡Muy bien! La margarita es una hierba.",
+                "arbol": "No tiene tronco: su tallo es fino y se dobla con el viento."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo lo has sabido?",
+                "opciones": [
+                  {
+                    "id": "madera",
+                    "nombre": "Su tallo es duro, de madera"
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Su tallo es verde y blando"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Porque tiene flores"
+                  }
+                ],
+                "respuesta": "verde",
+                "frases": {
+                  "verde": "¡Así es! Su tallo es verde, fino y blando: se dobla con el viento y no tiene madera.",
+                  "madera": "Mírale el tallo con la lupa: es verde y blando, sin nada de madera.",
+                  "flores": "Tiene flores, sí, pero los árboles también pueden tenerlas. Fíjate en el tallo."
+                }
+              }
+            },
+            {
+              "id": "diente-leon",
+              "nombre": "El diente de león",
+              "pregunta": "¿Qué tipo de planta es el diente de león?",
+              "respuesta": "hierba",
+              "pista": "Sopla y mira cómo se dobla: un tallo verde y blando no es de madera.",
+              "curiosidad": "Sus semillas llevan un paracaídas de pelillos: al soplar, el viento se las lleva lejos.",
+              "frases": {
+                "hierba": "¡Muy bien! El diente de león es una hierba.",
+                "arbol": "No tiene tronco: su tallo es fino y se dobla con el viento."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo lo has sabido?",
+                "opciones": [
+                  {
+                    "id": "madera",
+                    "nombre": "Su tallo es duro, de madera"
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Su tallo es verde y blando"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Porque tiene flores"
+                  }
+                ],
+                "respuesta": "verde",
+                "frases": {
+                  "verde": "¡Así es! Su tallo es verde, fino y blando: se dobla con el viento y no tiene madera.",
+                  "madera": "Mírale el tallo con la lupa: es verde y blando, sin nada de madera.",
+                  "flores": "Tiene flores, sí, pero los árboles también pueden tenerlas. Fíjate en el tallo."
+                }
+              }
+            },
+            {
+              "id": "trigo",
+              "nombre": "El trigo",
+              "pregunta": "¿Qué tipo de planta es el trigo?",
+              "respuesta": "hierba",
+              "pista": "Sopla y mira cómo se dobla: un tallo verde y blando no es de madera.",
+              "curiosidad": "De sus granos molidos sale la harina del pan.",
+              "frases": {
+                "hierba": "¡Muy bien! El trigo es una hierba.",
+                "arbol": "No tiene tronco: su tallo es fino y se dobla con el viento."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo lo has sabido?",
+                "opciones": [
+                  {
+                    "id": "madera",
+                    "nombre": "Su tallo es duro, de madera"
+                  },
+                  {
+                    "id": "verde",
+                    "nombre": "Su tallo es verde y blando"
+                  },
+                  {
+                    "id": "flores",
+                    "nombre": "Porque tiene flores"
+                  }
+                ],
+                "respuesta": "verde",
+                "frases": {
+                  "verde": "¡Así es! Su tallo es verde, fino y blando: se dobla con el viento y no tiene madera.",
+                  "madera": "Mírale el tallo con la lupa: es verde y blando, sin nada de madera.",
+                  "flores": "Sus espigas son sus flores, y los árboles también tienen flores. Fíjate en el tallo."
+                }
               }
             }
           ]
@@ -7836,108 +8152,7 @@
           "id": "medio",
           "nombre": "Medio",
           "curso": "3º-4º",
-          "resumen": "Llegan los arbustos: 6 plantas. Además de la lupa y el viento, mira la base para ver cuántos tallos salen del suelo.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "arbol",
-              "nombre": "Árbol"
-            },
-            {
-              "id": "arbusto",
-              "nombre": "Arbusto"
-            },
-            {
-              "id": "hierba",
-              "nombre": "Hierba"
-            }
-          ],
-          "retos": [
-            {
-              "id": "encina",
-              "nombre": "La encina",
-              "pregunta": "¿Qué tipo de planta es la encina?",
-              "respuesta": "arbol",
-              "pista": "Fíjate en su tronco: es uno solo, grueso y leñoso, y la copa queda alta.",
-              "curiosidad": "Las bellotas de la encina alimentan a ardillas, jabalíes y arrendajos.",
-              "frases": {
-                "arbol": "¡Eso es! La encina es un árbol: tiene un solo tronco leñoso y una copa alta.",
-                "arbusto": "La encina tiene un único tronco grueso; un arbusto tiene muchos tallos leñosos desde abajo.",
-                "hierba": "Su tronco es duro y leñoso, no blando y verde como el de una hierba."
-              }
-            },
-            {
-              "id": "chopo",
-              "nombre": "El chopo",
-              "pregunta": "¿Qué tipo de planta es el chopo?",
-              "respuesta": "arbol",
-              "pista": "Mira lo alto que crece y su tronco único de madera.",
-              "curiosidad": "Los chopos crecen muy deprisa junto a los ríos porque sus raíces necesitan mucha agua.",
-              "frases": {
-                "arbol": "¡Muy bien! El chopo es un árbol alto con un solo tronco de madera.",
-                "arbusto": "Un arbusto es bajo y tiene muchos tallos; el chopo tiene un tronco único y muy alto.",
-                "hierba": "El chopo tiene madera y vive muchos años; una hierba tiene el tallo blando."
-              }
-            },
-            {
-              "id": "romero",
-              "nombre": "El romero",
-              "pregunta": "¿Qué tipo de planta es el romero?",
-              "respuesta": "arbusto",
-              "pista": "Cuenta sus tallos: salen muchos, duros y leñosos, desde el suelo.",
-              "curiosidad": "Las abejas visitan mucho las flores del romero, incluso en invierno.",
-              "frases": {
-                "arbusto": "¡Genial! El romero tiene muchos tallos leñosos desde abajo: es un arbusto.",
-                "arbol": "El romero tiene muchos tallos leñosos desde abajo. Un árbol tiene un solo tronco.",
-                "hierba": "Sus tallos son duros como la madera, no blandos como los de una hierba."
-              }
-            },
-            {
-              "id": "tomillo",
-              "nombre": "El tomillo",
-              "pregunta": "¿Qué tipo de planta es el tomillo?",
-              "respuesta": "arbusto",
-              "pista": "Es bajito, pero toca sus tallos: son duros y leñosos.",
-              "curiosidad": "El tomillo huele muy fuerte para protegerse de los animales que quieren comérselo.",
-              "frases": {
-                "arbusto": "¡Así es! El tomillo es un arbusto pequeño, una mata de tallos leñosos.",
-                "arbol": "Es demasiado bajo y no tiene un tronco único: es un arbusto pequeño.",
-                "hierba": "Aunque es bajito, sus tallos son leñosos; las hierbas tienen tallos blandos y verdes."
-              }
-            },
-            {
-              "id": "cesped",
-              "nombre": "El césped",
-              "pregunta": "¿Qué tipo de planta es el césped?",
-              "respuesta": "hierba",
-              "pista": "Sus tallos son blandos y verdes, y se doblan al pisarlos.",
-              "curiosidad": "El césped vuelve a crecer después de cortarlo porque crece desde la base de sus hojas.",
-              "frases": {
-                "hierba": "¡Muy bien! El césped es hierba: tallos blandos, verdes y bajitos.",
-                "arbol": "No tiene tronco ni madera: sus tallos son blandos y verdes.",
-                "arbusto": "Un arbusto tiene tallos leñosos; los del césped son blandos y se doblan."
-              }
-            },
-            {
-              "id": "amapola",
-              "nombre": "La amapola",
-              "pregunta": "¿Qué tipo de planta es la amapola?",
-              "respuesta": "hierba",
-              "pista": "Su tallo es fino, verde y blando: se dobla con el viento.",
-              "curiosidad": "Las semillas de la amapola pueden esperar muchos años bajo tierra hasta que alguien remueve el suelo.",
-              "frases": {
-                "hierba": "¡Eso es! La amapola es una hierba con el tallo fino, verde y blando.",
-                "arbol": "Su tallo es fino y blando, nada que ver con el tronco de madera de un árbol.",
-                "arbusto": "La amapola no tiene tallos leñosos: su tallo es verde y blando."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Casos que engañan, como una planta más alta que tú. Corta el tallo para contar sus anillos, pasa un año para ver qué plantas siguen y di si cada una es cultivada o silvestre.",
+          "resumen": "Llegan los arbustos: 6 plantas nuevas, unas más bajas y otras más altas que tú. Mira la base para contar sus tallos y explica qué te ha hecho decidir.",
           "preguntaAdaptacion": true,
           "opciones": [
             {
@@ -7955,190 +8170,537 @@
           ],
           "retos": [
             {
-              "id": "encina",
-              "nombre": "La encina",
-              "pregunta": "¿Qué tipo de planta es la encina?",
+              "id": "olivo",
+              "nombre": "El olivo",
+              "pregunta": "¿Qué tipo de planta es el olivo?",
               "respuesta": "arbol",
-              "pista": "Fíjate en su tronco: es uno solo, grueso y leñoso, y la copa queda alta.",
-              "curiosidad": "Cada año el tronco de la encina forma un anillo nuevo: contándolos se sabe su edad. Hay encinas de más de 500 años.",
+              "pista": "Mira la base: ¿sale del suelo un solo tronco o muchos tallos?",
+              "curiosidad": "Hay olivos de más de mil años: su tronco se retuerce y se ahueca, pero siguen dando aceitunas.",
               "frases": {
-                "arbol": "¡Eso es! La encina es un árbol: tiene un solo tronco leñoso y una copa alta.",
-                "arbusto": "La encina tiene un único tronco grueso; un arbusto tiene muchos tallos leñosos desde abajo.",
-                "hierba": "Su tronco es duro y leñoso, no blando y verde como el de una hierba."
+                "arbol": "¡Eso es! El olivo es un árbol.",
+                "arbusto": "Mira la base: de la tierra no salen muchos tallos, sale uno solo, grueso y retorcido.",
+                "hierba": "Su tronco es de madera dura y vive muchísimos años; una hierba tiene el tallo verde y blando."
               },
               "adaptacion": {
-                "enunciado": "¿Es una planta cultivada o silvestre?",
+                "enunciado": "¿Qué te ha hecho decidir?",
                 "opciones": [
                   {
-                    "id": "cultivada",
-                    "nombre": "Cultivada: la siembran y la cuidan las personas"
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
                   },
                   {
-                    "id": "silvestre",
-                    "nombre": "Silvestre: nace y crece sola en el campo"
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
                   }
                 ],
-                "respuesta": "silvestre",
+                "respuesta": "tronco",
                 "frases": {
-                  "silvestre": "¡Muy bien! La encina crece sola en dehesas y montes.",
-                  "cultivada": "Nadie necesita sembrarla: la encina nace sola de las bellotas en el monte."
+                  "tronco": "¡Muy bien! Del suelo sale un solo tronco de madera, que se ramifica más arriba.",
+                  "tallos": "Mira la base: sale un tronco solo; las ramas salen más arriba.",
+                  "verdes": "Toca su tronco: es de madera dura, con corteza gris.",
+                  "altura": "La altura engaña: hay árboles más bajos que tú y arbustos más altos. Mira la base."
                 }
               }
             },
             {
-              "id": "manzano",
-              "nombre": "El manzano",
-              "pregunta": "¿Qué tipo de planta es el manzano?",
+              "id": "encina-joven",
+              "nombre": "La encina joven",
+              "pregunta": "¿Qué tipo de planta es la encina joven?",
               "respuesta": "arbol",
-              "pista": "Tiene un tronco de madera y de su copa cuelgan las manzanas.",
-              "curiosidad": "Para conseguir buenas manzanas, los agricultores podan los manzanos cada invierno.",
+              "pista": "Es bajita, pero mira la base: ¿cuántos tallos de madera salen del suelo?",
+              "curiosidad": "Una encina crece muy despacio: tarda muchos años en dar su primera bellota.",
               "frases": {
-                "arbol": "¡Correcto! El manzano es un árbol con un tronco leñoso y una copa con frutos.",
-                "arbusto": "El manzano tiene un solo tronco que sostiene la copa; no muchos tallos desde abajo.",
-                "hierba": "Su tronco es de madera y dura muchos años, nada que ver con un tallo blando."
+                "arbol": "¡Eso es! Esta encina joven ya es un árbol.",
+                "arbusto": "Es bajita como un arbusto, pero mira la base: sale un solo tronco.",
+                "hierba": "Su tallo es de madera, con corteza, aunque todavía sea fino."
               },
               "adaptacion": {
-                "enunciado": "¿Es una planta cultivada o silvestre?",
+                "enunciado": "¿Qué te ha hecho decidir?",
                 "opciones": [
                   {
-                    "id": "cultivada",
-                    "nombre": "Cultivada: la siembran y la cuidan las personas"
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
                   },
                   {
-                    "id": "silvestre",
-                    "nombre": "Silvestre: nace y crece sola en el campo"
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
                   }
                 ],
-                "respuesta": "cultivada",
+                "respuesta": "tronco",
                 "frases": {
-                  "cultivada": "¡Exacto! Los manzanos se plantan y se cuidan en huertos para recoger su fruta.",
-                  "silvestre": "Los manzanos que dan nuestras manzanas los plantan y los cuidan los agricultores."
+                  "tronco": "¡Exacto! Aunque es más baja que tú, tiene un solo tronco de madera: de mayor será una encina enorme.",
+                  "tallos": "Mira la base: de la tierra sale un tronco solo, aunque sea fino.",
+                  "verdes": "Mírale el tallo con la lupa: ya tiene corteza y es de madera.",
+                  "altura": "¡Si es más baja que tú! La altura engaña: lo que cuenta es su tronco."
                 }
               }
             },
             {
-              "id": "romero",
-              "nombre": "El romero",
-              "pregunta": "¿Qué tipo de planta es el romero?",
+              "id": "lavanda",
+              "nombre": "La lavanda",
+              "pregunta": "¿Qué tipo de planta es la lavanda?",
               "respuesta": "arbusto",
-              "pista": "Cuenta sus tallos: salen muchos, duros y leñosos, desde el suelo.",
-              "curiosidad": "Las abejas visitan mucho las flores del romero, incluso en invierno.",
+              "pista": "Mira la base: ¿cuántos tallos salen del suelo? ¿Son de madera?",
+              "curiosidad": "Su olor tan fuerte atrae a las abejas y espanta a muchos insectos que se la comerían.",
               "frases": {
-                "arbusto": "¡Genial! El romero tiene muchos tallos leñosos desde abajo: es un arbusto.",
-                "arbol": "El romero tiene muchos tallos leñosos desde abajo. Un árbol tiene un solo tronco.",
-                "hierba": "Sus tallos son duros como la madera, no blandos como los de una hierba."
+                "arbusto": "¡Muy bien! La lavanda es un arbusto.",
+                "arbol": "Mira la base: no tiene un solo tronco, sino muchos tallos.",
+                "hierba": "Abajo sus tallos son duros, de madera: no se secan cada invierno como los de una hierba."
               },
               "adaptacion": {
-                "enunciado": "¿Es una planta cultivada o silvestre?",
+                "enunciado": "¿Qué te ha hecho decidir?",
                 "opciones": [
                   {
-                    "id": "cultivada",
-                    "nombre": "Cultivada: la siembran y la cuidan las personas"
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
                   },
                   {
-                    "id": "silvestre",
-                    "nombre": "Silvestre: nace y crece sola en el campo"
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
                   }
                 ],
-                "respuesta": "silvestre",
+                "respuesta": "tallos",
                 "frases": {
-                  "silvestre": "¡Así es! El romero crece solo en el monte, aunque también se planta en jardines.",
-                  "cultivada": "En el monte nace solo, sin que nadie lo siembre; también se puede plantar en jardines."
+                  "tallos": "¡Así es! Del suelo salen muchos tallos de madera, todos juntos: es una mata.",
+                  "tronco": "Mira la base: salen muchos tallos, no un tronco solo.",
+                  "verdes": "Arriba son verdes, pero abajo sus tallos son de madera. Míralos con la lupa.",
+                  "altura": "La altura engaña: hay árboles más bajos que tú y arbustos más altos. Mira la base."
                 }
               }
             },
             {
-              "id": "trigo",
-              "nombre": "El trigo",
-              "pregunta": "¿Qué tipo de planta es el trigo?",
-              "respuesta": "hierba",
-              "pista": "Sus tallos son verdes y luego dorados, pero nunca de madera.",
-              "curiosidad": "El tallo del trigo es una caña hueca. Vive un solo año: se siembra en otoño, se cosecha en verano y la planta se seca.",
+              "id": "jara",
+              "nombre": "La jara",
+              "pregunta": "¿Qué tipo de planta es la jara?",
+              "respuesta": "arbusto",
+              "pista": "Mira la base: ¿un tronco o muchos tallos de madera?",
+              "curiosidad": "Sus hojas están cubiertas de una resina pegajosa que huele mucho y las protege del sol.",
               "frases": {
-                "hierba": "¡Muy bien! El trigo es una hierba: sus tallos son blandos y vive solo una temporada.",
-                "arbol": "El trigo no tiene tronco: sus tallos son finos, huecos y sin madera.",
-                "arbusto": "Sus tallos no son leñosos; además, el trigo se seca cuando da el grano."
+                "arbusto": "¡Eso es! La jara es un arbusto.",
+                "arbol": "Mira la base: salen varios tallos, no un tronco solo.",
+                "hierba": "Sus tallos son de madera y duran muchos años: no es una hierba."
               },
               "adaptacion": {
-                "enunciado": "¿Es una planta cultivada o silvestre?",
+                "enunciado": "¿Qué te ha hecho decidir?",
                 "opciones": [
                   {
-                    "id": "cultivada",
-                    "nombre": "Cultivada: la siembran y la cuidan las personas"
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
                   },
                   {
-                    "id": "silvestre",
-                    "nombre": "Silvestre: nace y crece sola en el campo"
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
                   }
                 ],
-                "respuesta": "cultivada",
+                "respuesta": "tallos",
                 "frases": {
-                  "cultivada": "¡Eso es! El trigo lo siembran los agricultores para conseguir harina.",
-                  "silvestre": "Los campos de trigo los siembran los agricultores cada año."
+                  "tallos": "¡Muy bien! De su base salen varios tallos de madera.",
+                  "tronco": "Mira la base: salen varios tallos, no un tronco solo.",
+                  "verdes": "Mira sus tallos con la lupa: son de madera, con corteza.",
+                  "altura": "La altura engaña: hay árboles más bajos que tú y arbustos más altos. Mira la base."
                 }
               }
             },
             {
-              "id": "amapola",
-              "nombre": "La amapola",
-              "pregunta": "¿Qué tipo de planta es la amapola?",
-              "respuesta": "hierba",
-              "pista": "Su tallo es fino, verde y blando: se dobla con el viento.",
-              "curiosidad": "Las semillas de la amapola pueden esperar muchos años bajo tierra hasta que alguien remueve el suelo.",
+              "id": "adelfa",
+              "nombre": "La adelfa",
+              "pregunta": "¿Qué tipo de planta es la adelfa?",
+              "respuesta": "arbusto",
+              "pista": "Es más alta que tú, pero mira la base: ¿cuántos tallos salen del suelo?",
+              "curiosidad": "Es muy bonita, pero toda la planta es venenosa: nunca te metas una hoja en la boca.",
               "frases": {
-                "hierba": "¡Eso es! La amapola es una hierba con el tallo fino, verde y blando.",
-                "arbol": "Su tallo es fino y blando, nada que ver con el tronco de madera de un árbol.",
-                "arbusto": "La amapola no tiene tallos leñosos: su tallo es verde y blando."
+                "arbusto": "¡Bien visto! La adelfa es un arbusto.",
+                "arbol": "Es alta como un árbol pequeño, pero mira la base: salen muchos tallos.",
+                "hierba": "Sus tallos son de madera y no se doblan con el viento."
               },
               "adaptacion": {
-                "enunciado": "¿Es una planta cultivada o silvestre?",
+                "enunciado": "¿Qué te ha hecho decidir?",
                 "opciones": [
                   {
-                    "id": "cultivada",
-                    "nombre": "Cultivada: la siembran y la cuidan las personas"
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
                   },
                   {
-                    "id": "silvestre",
-                    "nombre": "Silvestre: nace y crece sola en el campo"
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
                   }
                 ],
-                "respuesta": "silvestre",
+                "respuesta": "tallos",
                 "frases": {
-                  "silvestre": "¡Genial! La amapola nace sola en los bordes de los caminos y entre los cultivos.",
-                  "cultivada": "Nadie siembra las amapolas: aparecen solas en el campo."
+                  "tallos": "¡Exacto! Es más alta que tú, pero de su base salen muchos tallos de madera.",
+                  "tronco": "Mira la base: no hay un tronco solo, salen muchos tallos juntos.",
+                  "verdes": "Mírale los tallos con la lupa: son de madera.",
+                  "altura": "Es más alta que tú, pero la altura no decide: cuenta los tallos de la base."
                 }
               }
             },
+            {
+              "id": "ortiga",
+              "nombre": "La ortiga",
+              "pregunta": "¿Qué tipo de planta es la ortiga?",
+              "respuesta": "hierba",
+              "pista": "Sopla y mira la lupa: ¿su tallo es de madera o verde y blando?",
+              "curiosidad": "Sus pelillos son como agujas diminutas: al tocarlos sueltan un líquido que pica.",
+              "frases": {
+                "hierba": "¡Muy bien! La ortiga es una hierba.",
+                "arbol": "No tiene tronco: sus tallos son verdes y blandos.",
+                "arbusto": "Tiene varios tallos, pero son verdes y blandos, no de madera."
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué te ha hecho decidir?",
+                "opciones": [
+                  {
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
+                  },
+                  {
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
+                  }
+                ],
+                "respuesta": "verdes",
+                "frases": {
+                  "verdes": "¡Así es! Sus tallos son verdes y blandos, sin madera, y además están llenos de pelillos que pican.",
+                  "tronco": "Mira la base: no hay ningún tronco.",
+                  "tallos": "Tiene varios tallos, sí, pero no son de madera. Míralos con la lupa.",
+                  "altura": "La altura engaña: hay árboles más bajos que tú y arbustos más altos. Mira la base."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "dificil",
+          "nombre": "Difícil",
+          "curso": "5º-6º",
+          "resumen": "Casos que engañan: una hierba gigante, un árbol en una maceta, un arbusto recortado en bola… Corta el tallo para buscar anillos, pasa un año y di cuánto vive cada una.",
+          "preguntaAdaptacion": true,
+          "opciones": [
+            {
+              "id": "arbol",
+              "nombre": "Árbol"
+            },
+            {
+              "id": "arbusto",
+              "nombre": "Arbusto"
+            },
+            {
+              "id": "hierba",
+              "nombre": "Hierba"
+            }
+          ],
+          "retos": [
             {
               "id": "girasol",
               "nombre": "El girasol",
               "pregunta": "¿Qué tipo de planta es el girasol?",
               "respuesta": "hierba",
-              "pista": "Es más alto que tú, pero la altura no decide: mira si su tallo es de madera.",
-              "curiosidad": "El girasol crece más de dos metros en un solo verano. En otoño se seca y solo quedan sus pipas, que son sus semillas.",
+              "pista": "Es más alto que tú. Corta su tallo: ¿ves anillos de madera?",
+              "curiosidad": "La cabeza del girasol joven sigue al sol de este a oeste; cuando florece, se queda mirando al este.",
               "frases": {
-                "hierba": "¡Bien visto! Es más alto que tú, pero su tallo es verde y blando: el girasol es una hierba.",
-                "arbol": "Es más alto que tú, pero su tallo no es de madera y se seca al acabar el verano.",
-                "arbusto": "Tiene un solo tallo y no es de madera: es verde y blando."
+                "hierba": "¡Bien visto! El girasol es una hierba.",
+                "arbol": "Es alto, pero córtale el tallo: no tiene madera.",
+                "arbusto": "Tiene un solo tallo, y además no es de madera."
               },
               "adaptacion": {
-                "enunciado": "¿Es una planta cultivada o silvestre?",
+                "enunciado": "¿Qué te ha hecho decidir?",
                 "opciones": [
                   {
-                    "id": "cultivada",
-                    "nombre": "Cultivada: la siembran y la cuidan las personas"
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
                   },
                   {
-                    "id": "silvestre",
-                    "nombre": "Silvestre: nace y crece sola en el campo"
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
                   }
                 ],
-                "respuesta": "cultivada",
+                "respuesta": "verdes",
                 "frases": {
-                  "cultivada": "¡Muy bien! Los girasoles se siembran en grandes campos para sacar pipas y aceite.",
-                  "silvestre": "Los campos de girasoles los siembran los agricultores para sacar pipas y aceite."
+                  "verdes": "¡Exacto! Su tallo es grueso, pero verde y sin madera: por dentro tiene una médula blanda.",
+                  "tronco": "Parece un tronco, pero córtalo: por dentro es blando, sin anillos de madera.",
+                  "tallos": "Mira la base: sale un tallo solo, y no es de madera.",
+                  "altura": "Es más alto que tú, pero eso no lo hace árbol: mira por dentro su tallo."
                 }
-              }
+              },
+              "masPreguntas": [
+                {
+                  "enunciado": "¿Cuánto tiempo vive?",
+                  "opciones": [
+                    {
+                      "id": "anual",
+                      "nombre": "Un año: deja semillas y se seca"
+                    },
+                    {
+                      "id": "anillos",
+                      "nombre": "Muchos años: cada año hace un anillo"
+                    },
+                    {
+                      "id": "rebrota",
+                      "nombre": "Muchos años: brota otra vez desde abajo"
+                    }
+                  ],
+                  "respuesta": "anual",
+                  "frases": {
+                    "anual": "¡Así es! Da sus pipas y se seca: el año siguiente solo nacen girasoles nuevos de ellas.",
+                    "anillos": "Córtale el tallo: no tiene anillos de madera, solo una médula blanda.",
+                    "rebrota": "Pasa un año: se seca entero y no vuelve a brotar."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "platanera",
+              "nombre": "La platanera",
+              "pregunta": "¿Qué tipo de planta es la platanera?",
+              "respuesta": "hierba",
+              "pista": "Corta su «tronco»: ¿es madera o son capas verdes?",
+              "curiosidad": "Es una de las hierbas más grandes del mundo: algunas pasan de los seis metros.",
+              "frases": {
+                "hierba": "¡Muy bien! La platanera es una hierba gigante.",
+                "arbol": "Parece un árbol, pero córtale el «tronco»: no tiene madera.",
+                "arbusto": "Córtale el «tronco»: es blando y verde, no de madera."
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué te ha hecho decidir?",
+                "opciones": [
+                  {
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
+                  },
+                  {
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
+                  }
+                ],
+                "respuesta": "verdes",
+                "frases": {
+                  "verdes": "¡Exacto! Su «tronco» son hojas enrolladas unas sobre otras, verdes y blandas.",
+                  "tronco": "Parece un tronco, pero córtalo: son capas de hojas enrolladas.",
+                  "tallos": "Corta lo que parece un tronco: son hojas enrolladas, no madera.",
+                  "altura": "Es mucho más alta que tú, pero la altura no decide: córtale el «tronco»."
+                }
+              },
+              "masPreguntas": [
+                {
+                  "enunciado": "¿Cuánto tiempo vive?",
+                  "opciones": [
+                    {
+                      "id": "anual",
+                      "nombre": "Un año: deja semillas y se seca"
+                    },
+                    {
+                      "id": "anillos",
+                      "nombre": "Muchos años: cada año hace un anillo"
+                    },
+                    {
+                      "id": "rebrota",
+                      "nombre": "Muchos años: brota otra vez desde abajo"
+                    }
+                  ],
+                  "respuesta": "rebrota",
+                  "frases": {
+                    "rebrota": "¡Eso es! Tras dar plátanos, su «tronco» muere, pero de la base brota otro nuevo.",
+                    "anual": "Pasa un año: de la base sale una platanera nueva; bajo tierra sigue viva.",
+                    "anillos": "Córtale el «tronco»: hay capas de hojas, ningún anillo de madera."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bonsai",
+              "nombre": "El bonsái",
+              "pregunta": "¿Qué tipo de planta es el bonsái?",
+              "respuesta": "arbol",
+              "pista": "Es pequeño, pero mira su base: ¿cuántos tallos salen de la tierra? ¿De qué son?",
+              "curiosidad": "Un bonsái es un árbol al que se le recortan las raíces y las ramas para que se quede pequeño en una maceta.",
+              "frases": {
+                "arbol": "¡Bien visto! El bonsái es un árbol.",
+                "arbusto": "Mira su base: sale un solo tronco, grueso y retorcido.",
+                "hierba": "Es pequeño, pero córtale el tronco: es de madera."
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué te ha hecho decidir?",
+                "opciones": [
+                  {
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
+                  },
+                  {
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
+                  }
+                ],
+                "respuesta": "tronco",
+                "frases": {
+                  "tronco": "¡Exacto! Es más bajo que tu rodilla, pero tiene un solo tronco de madera.",
+                  "tallos": "Mira la base: sale un solo tronco.",
+                  "verdes": "Córtale el tronco: es de madera dura.",
+                  "altura": "¡Si es más bajo que tu rodilla! La altura engaña: mira su tronco."
+                }
+              },
+              "masPreguntas": [
+                {
+                  "enunciado": "¿Cuánto tiempo vive?",
+                  "opciones": [
+                    {
+                      "id": "anual",
+                      "nombre": "Un año: deja semillas y se seca"
+                    },
+                    {
+                      "id": "anillos",
+                      "nombre": "Muchos años: cada año hace un anillo"
+                    },
+                    {
+                      "id": "rebrota",
+                      "nombre": "Muchos años: brota otra vez desde abajo"
+                    }
+                  ],
+                  "respuesta": "anillos",
+                  "frases": {
+                    "anillos": "¡Eso es! Cuenta los anillos del corte: este bonsái tiene unos treinta años.",
+                    "anual": "Pasa un año: sigue igual, verde y en su maceta.",
+                    "rebrota": "Su tronco no se seca cada año: sigue vivo y hace un anillo nuevo de madera."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "boj",
+              "nombre": "El boj podado",
+              "pregunta": "¿Qué tipo de planta es el boj podado?",
+              "respuesta": "arbusto",
+              "pista": "Lo han recortado en bola. Mira la base: ¿de dónde salen sus tallos?",
+              "curiosidad": "El boj crece tan despacio y tan tupido que se poda para darle formas: bolas, setos y hasta animales.",
+              "frases": {
+                "arbusto": "¡Muy bien! El boj es un arbusto, aunque lo hayan recortado en bola.",
+                "arbol": "Mira la base: no tiene un tronco solo, salen muchos tallos.",
+                "hierba": "Sus tallos son de madera y duran muchos años."
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué te ha hecho decidir?",
+                "opciones": [
+                  {
+                    "id": "tronco",
+                    "nombre": "Un solo tronco de madera"
+                  },
+                  {
+                    "id": "tallos",
+                    "nombre": "Muchos tallos de madera"
+                  },
+                  {
+                    "id": "verdes",
+                    "nombre": "Tallos verdes y blandos"
+                  },
+                  {
+                    "id": "altura",
+                    "nombre": "Lo alto que es"
+                  }
+                ],
+                "respuesta": "tallos",
+                "frases": {
+                  "tallos": "¡Así es! Su forma de bola la ha hecho la tijera; lo que cuenta es la base, con muchos tallos de madera.",
+                  "tronco": "Mira la base: salen muchos tallos, no un tronco solo.",
+                  "verdes": "Córtale un tallo: es de madera.",
+                  "altura": "La altura engaña: hay árboles más bajos que tú y arbustos más altos. Mira la base."
+                }
+              },
+              "masPreguntas": [
+                {
+                  "enunciado": "¿Cuánto tiempo vive?",
+                  "opciones": [
+                    {
+                      "id": "anual",
+                      "nombre": "Un año: deja semillas y se seca"
+                    },
+                    {
+                      "id": "anillos",
+                      "nombre": "Muchos años: cada año hace un anillo"
+                    },
+                    {
+                      "id": "rebrota",
+                      "nombre": "Muchos años: brota otra vez desde abajo"
+                    }
+                  ],
+                  "respuesta": "anillos",
+                  "frases": {
+                    "anillos": "¡Bien! Sus tallos de madera hacen un anillo cada año, aunque los poden.",
+                    "anual": "Pasa un año: sigue igual de verde, solo le crecen ramitas nuevas.",
+                    "rebrota": "No se seca cada año: sus tallos de madera siguen vivos y engordan."
+                  }
+                }
+              ]
             }
           ]
         }

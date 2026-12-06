@@ -92,12 +92,17 @@ Future<void> jugarNivel(
           await tocarClave(tester, 'planta-${reto.id}');
         }
         await tocarClave(tester, 'sitio-${reto.respuesta}');
-        if (nivel.preguntaAdaptacion && reto.adaptacion != null) {
-          expect(find.byType(FinJuego), findsNothing);
-          await tocarClave(
-            tester,
-            'adaptacion-${reto.id}-${reto.adaptacion!.respuesta}',
-          );
+        if (nivel.preguntaAdaptacion) {
+          // Una o varias preguntas después de colocar el reto.
+          final preguntas = reto.preguntasTras;
+          for (var i = 0; i < preguntas.length; i++) {
+            expect(find.byType(FinJuego), findsNothing);
+            final prefijo = i == 0 ? 'adaptacion' : 'adaptacion${i + 1}';
+            await tocarClave(
+              tester,
+              '$prefijo-${reto.id}-${preguntas[i].respuesta}',
+            );
+          }
         }
       }
     case 'orden':

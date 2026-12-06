@@ -128,24 +128,18 @@ void main() {
     expect(asignados.last, (reto.id, reto.respuesta));
   });
 
-  testWidgets('Medio: hasta abrir el alimento no se puede contestar', (
-    tester,
-  ) async {
+  testWidgets('Medio: se puede contestar sin abrir el alimento, y abrirlo '
+      'es opcional', (tester) async {
     final nivel = huerta.nivelesLugar[1];
     final asignados = await abrir(tester, nivel);
     final reto = nivel.retos.first;
+    expect(find.byKey(const Key('por-dentro')), findsNothing);
     await tester.tap(find.byKey(Key('sitio-${reto.respuesta}')));
     await tester.pumpAndSettle();
-    expect(asignados, isEmpty);
-    expect(
-      find.text('Primero ábrelo y mira cómo es por dentro.'),
-      findsOneWidget,
-    );
+    expect(asignados, [(reto.id, reto.respuesta)]);
     await tester.tap(find.byKey(const Key('abrir-alimento')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('por-dentro')), findsOneWidget);
-    await tester.tap(find.byKey(Key('sitio-${reto.respuesta}')));
-    expect(asignados, [(reto.id, reto.respuesta)]);
   });
 
   testWidgets('Difícil: hasta encontrar la planta no se puede tocar la '

@@ -1353,9 +1353,9 @@ const _observacionesPlantas = <String, List<String>>{
     'Crece en montañas frías, donde nieva en invierno.',
   ],
   'enebro-galbulo': [
-    'Al cortar la bolita: es blandita, de escamas pegadas entre sí, con semillas sueltas dentro.',
-    'Con la lupa: la bolita tiene una costura en forma de Y donde se juntan sus escamas.',
-    'Crece en laderas secas y pedregosas, a pleno sol.',
+    'Entera, la bolita tiene una costura en forma de Y. Abierta por ahí, son tres escamas carnosas unidas por la base, y cada semilla va encima de una escama.',
+    'Con la lupa: hojas en aguja de tres en tres. Las bolitas jóvenes son verdes, con sus tres escamas aún separadas; al madurar se cierran y se vuelven azuladas.',
+    'Arbusto pinchudo de laderas secas y pedregosas, a pleno sol. En ninguna época del año se le ven pétalos.',
   ],
   'helecho-soros': [
     'Al cortar la hoja no aparece ninguna semilla: solo hojitas y, debajo, puntitos marrones.',

@@ -85,11 +85,8 @@ Future<void> jugarNivel(
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
       for (final reto in nivel.retos) {
-        // «Del huerto a la mesa»: en el Medio se abre el alimento antes de
-        // nombrarlo; en el Difícil, antes de la parte, se busca la planta.
-        if (actividad.id == 'huerta' && nivelId == 'medio') {
-          await tocarClave(tester, 'abrir-alimento');
-        }
+        // «Del huerto a la mesa»: en el Difícil, antes de la parte, se busca
+        // la planta. (En el Medio abrir el alimento es opcional.)
         if (actividad.id == 'huerta' && nivelId == 'dificil') {
           await tocarClave(tester, 'planta-${reto.id}');
         }

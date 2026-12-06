@@ -1,8 +1,13 @@
 import 'package:naturalmente/modelo/actividad.dart';
 
-// «Herbario desmontable»: cada nivel es una sucesión de fases y una pregunta
-// final. Fácil monta plantas distintas pieza a pieza, Medio compara sus partes
-// y Difícil prepara un pliego de herbario como los científicos.
+// «Herbario desmontable»: plantas que se montan pieza a pieza para descubrir
+// para qué sirve cada raíz, tallo y hoja según el sitio donde vive.
+//
+// - Fácil prueba una parte cada vez ante un problema (el viento, una cabra,
+//   la sombra) y se ve si la planta aguanta.
+// - Medio diseña una planta entera para un sitio y deja pasar un año.
+// - Difícil investiga plantas reales con truco: de dónde vienen y qué parte
+//   les deja vivir allí.
 
 String _texto(Map<String, dynamic> mapa, String campo) =>
     mapa[campo] as String? ?? '';
@@ -10,291 +15,260 @@ String _texto(Map<String, dynamic> mapa, String campo) =>
 List<Map<String, dynamic>> _lista(Map<String, dynamic> mapa, String campo) =>
     (mapa[campo] as List? ?? const []).cast<Map<String, dynamic>>();
 
-/// Una pieza de una planta del nivel Fácil: su raíz, su tallo o su hoja.
-class PiezaHerbario {
-  const PiezaHerbario({
+List<String> _ids(Map<String, dynamic> mapa, String campo) =>
+    (mapa[campo] as List? ?? const []).cast<String>();
+
+Map<String, String> _frases(Map<String, dynamic> mapa, String campo) =>
+    (mapa[campo] as Map? ?? const {}).cast<String, String>();
+
+/// Una pieza de planta que se puede montar: una raíz, un tallo o unas hojas.
+class PiezaPlanta {
+  const PiezaPlanta({
     required this.id,
     required this.lugar,
     required this.nombre,
-    required this.frase,
   });
 
   final String id;
 
-  /// `raiz`, `tallo` u `hoja`.
+  /// `raiz`, `tallo` u `hojas`.
   final String lugar;
 
-  /// Cómo es la pieza, sin decir de qué planta es.
+  /// Cómo es la pieza; describe su forma, no para qué sirve.
   final String nombre;
 
-  /// Lo que explica Natu al colocarla.
-  final String frase;
-
-  factory PiezaHerbario.desdeMapa(Map<String, dynamic> mapa) => PiezaHerbario(
+  factory PiezaPlanta.desdeMapa(Map<String, dynamic> mapa) => PiezaPlanta(
     id: _texto(mapa, 'id'),
     lugar: _texto(mapa, 'lugar'),
     nombre: _texto(mapa, 'nombre'),
-    frase: _texto(mapa, 'frase'),
   );
 }
 
-class PlantaMontar {
-  const PlantaMontar({
+/// Un sitio donde viven plantas, con lo que lo hace difícil.
+class HabitatHerbario {
+  const HabitatHerbario({
     required this.id,
     required this.nombre,
-    required this.dato,
-    required this.piezas,
+    required this.descripcion,
   });
 
   final String id;
   final String nombre;
-  final String dato;
-  final List<PiezaHerbario> piezas;
+  final String descripcion;
 
-  PiezaHerbario pieza(String lugar) =>
-      piezas.firstWhere((p) => p.lugar == lugar);
-
-  factory PlantaMontar.desdeMapa(Map<String, dynamic> mapa) => PlantaMontar(
-    id: _texto(mapa, 'id'),
-    nombre: _texto(mapa, 'nombre'),
-    dato: _texto(mapa, 'dato'),
-    piezas: _lista(mapa, 'piezas').map(PiezaHerbario.desdeMapa).toList(),
-  );
-}
-
-class MuestraComparar {
-  const MuestraComparar({
-    required this.id,
-    required this.nombre,
-    required this.grupo,
-    required this.frase,
-  });
-
-  /// La planta de la que es la muestra.
-  final String id;
-  final String nombre;
-  final String grupo;
-  final String frase;
-
-  factory MuestraComparar.desdeMapa(Map<String, dynamic> mapa) =>
-      MuestraComparar(
+  factory HabitatHerbario.desdeMapa(Map<String, dynamic> mapa) =>
+      HabitatHerbario(
         id: _texto(mapa, 'id'),
         nombre: _texto(mapa, 'nombre'),
-        grupo: _texto(mapa, 'grupo'),
-        frase: _texto(mapa, 'frase'),
+        descripcion: _texto(mapa, 'descripcion'),
       );
 }
 
-/// Una ronda de Medio: la misma parte de varias plantas, en dos grupos.
-class RondaComparar {
-  const RondaComparar({
+/// Una pieza entre las que se elige y lo que le pasa en ese sitio.
+class OpcionPieza {
+  const OpcionPieza({
     required this.id,
-    required this.nombre,
-    required this.enunciado,
-    required this.pista,
-    required this.grupos,
-    required this.muestras,
-  });
-
-  /// `raiz`, `nervios` o `flor`: decide qué se dibuja de cada planta.
-  final String id;
-  final String nombre;
-  final String enunciado;
-  final String pista;
-  final List<Opcion> grupos;
-  final List<MuestraComparar> muestras;
-
-  factory RondaComparar.desdeMapa(Map<String, dynamic> mapa) => RondaComparar(
-    id: _texto(mapa, 'id'),
-    nombre: _texto(mapa, 'nombre'),
-    enunciado: _texto(mapa, 'enunciado'),
-    pista: _texto(mapa, 'pista'),
-    grupos: _lista(mapa, 'grupos').map(Opcion.desdeMapa).toList(),
-    muestras: _lista(mapa, 'muestras').map(MuestraComparar.desdeMapa).toList(),
-  );
-}
-
-class PlantaCampo {
-  const PlantaCampo({
-    required this.id,
-    required this.nombre,
-    required this.cartel,
-    required this.recoger,
     required this.frase,
+    required this.cambio,
   });
 
+  /// La pieza ([PiezaPlanta.id]).
   final String id;
-  final String nombre;
 
-  /// Lo que se ve junto a la planta: cuántas hay o si está protegida.
-  final String cartel;
-  final bool recoger;
+  /// Lo que explica Natu al probarla.
   final String frase;
 
-  factory PlantaCampo.desdeMapa(Map<String, dynamic> mapa) => PlantaCampo(
+  /// Cómo se estropea si no sirve aquí (`seca`, `pudre`…); vacío si aguanta.
+  final String cambio;
+
+  factory OpcionPieza.desdeMapa(Map<String, dynamic> mapa) => OpcionPieza(
     id: _texto(mapa, 'id'),
-    nombre: _texto(mapa, 'nombre'),
-    cartel: _texto(mapa, 'cartel'),
-    recoger: mapa['recoger'] as bool? ?? false,
     frase: _texto(mapa, 'frase'),
+    cambio: _texto(mapa, 'cambio'),
   );
 }
 
-class PasoPrensa {
-  const PasoPrensa({
-    required this.id,
-    required this.nombre,
-    required this.frase,
-    required this.mal,
-  });
-
-  final String id;
-  final String nombre;
-  final String frase;
-
-  /// Por qué no se puede hacer todavía, si se elige antes de tiempo.
-  final String mal;
-
-  factory PasoPrensa.desdeMapa(Map<String, dynamic> mapa) => PasoPrensa(
-    id: _texto(mapa, 'id'),
-    nombre: _texto(mapa, 'nombre'),
-    frase: _texto(mapa, 'frase'),
-    mal: _texto(mapa, 'mal'),
-  );
-}
-
-class CampoEtiqueta {
-  const CampoEtiqueta({
-    required this.id,
-    required this.nombre,
-    required this.pista,
-  });
-
-  final String id;
-  final String nombre;
-  final String pista;
-
-  factory CampoEtiqueta.desdeMapa(Map<String, dynamic> mapa) => CampoEtiqueta(
-    id: _texto(mapa, 'id'),
-    nombre: _texto(mapa, 'nombre'),
-    pista: _texto(mapa, 'pista'),
-  );
-}
-
-class DatoEtiqueta {
-  const DatoEtiqueta({
-    required this.id,
-    required this.texto,
+/// La raíz, el tallo o las hojas que hay que elegir en un sitio.
+class EleccionPieza {
+  const EleccionPieza({
     required this.lugar,
-    required this.frase,
+    required this.opciones,
+    required this.respuesta,
   });
 
-  final String id;
-  final String texto;
-
-  /// El campo de la etiqueta en el que va; vacío si no va en ninguno.
   final String lugar;
-  final String frase;
+  final List<OpcionPieza> opciones;
+  final String respuesta;
 
-  factory DatoEtiqueta.desdeMapa(Map<String, dynamic> mapa) => DatoEtiqueta(
-    id: _texto(mapa, 'id'),
-    texto: _texto(mapa, 'texto'),
+  OpcionPieza opcion(String id) => opciones.firstWhere((o) => o.id == id);
+
+  factory EleccionPieza.desdeMapa(Map<String, dynamic> mapa) => EleccionPieza(
     lugar: _texto(mapa, 'lugar'),
-    frase: _texto(mapa, 'frase'),
+    opciones: _lista(mapa, 'opciones').map(OpcionPieza.desdeMapa).toList(),
+    respuesta: _texto(mapa, 'respuesta'),
   );
 }
 
-sealed class FaseHerbario {
-  const FaseHerbario();
+/// La parte que es el truco de una planta de Difícil.
+class PreguntaParte {
+  const PreguntaParte({
+    required this.enunciado,
+    required this.respuesta,
+    required this.frases,
+  });
 
-  /// Cuántos aciertos hacen falta para terminar la fase.
+  final String enunciado;
+
+  /// `raiz`, `tallo` u `hojas`.
+  final String respuesta;
+  final Map<String, String> frases;
+
+  factory PreguntaParte.desdeMapa(Map<String, dynamic> mapa) => PreguntaParte(
+    enunciado: _texto(mapa, 'enunciado'),
+    respuesta: _texto(mapa, 'respuesta'),
+    frases: _frases(mapa, 'frases'),
+  );
+}
+
+sealed class RetoHerbario {
+  const RetoHerbario({required this.id, required this.habitat});
+
+  final String id;
+
+  /// El sitio que se dibuja ([HabitatHerbario.id]).
+  final String habitat;
+
+  /// Cuántos aciertos hacen falta para terminarlo.
   int get pasos;
 
-  factory FaseHerbario.desdeMapa(Map<String, dynamic> mapa) =>
+  factory RetoHerbario.desdeMapa(Map<String, dynamic> mapa) =>
       switch (mapa['tipo']) {
-        'montar' => FaseMontar(
-          _lista(mapa, 'plantas').map(PlantaMontar.desdeMapa).toList(),
+        'prueba' => RetoPrueba(
+          id: _texto(mapa, 'id'),
+          habitat: _texto(mapa, 'habitat'),
+          boton: _texto(mapa, 'boton'),
+          pista: _texto(mapa, 'pista'),
+          fijas: _ids(mapa, 'partes'),
+          eleccion: EleccionPieza.desdeMapa(mapa),
         ),
-        'comparar' => FaseComparar(
-          _lista(mapa, 'rondas').map(RondaComparar.desdeMapa).toList(),
+        'diseno' => RetoDiseno(
+          id: _texto(mapa, 'id'),
+          habitat: _texto(mapa, 'habitat'),
+          planta: _texto(mapa, 'planta'),
+          descubre: _texto(mapa, 'descubre'),
+          pista: _texto(mapa, 'pista'),
+          elecciones: _lista(
+            mapa,
+            'elige',
+          ).map(EleccionPieza.desdeMapa).toList(),
         ),
-        'recoger' => FaseRecoger(
-          enunciado: _texto(mapa, 'enunciado'),
-          plantas: _lista(mapa, 'plantas').map(PlantaCampo.desdeMapa).toList(),
-        ),
-        'prensar' => FasePrensar(
-          enunciado: _texto(mapa, 'enunciado'),
-          pasosPrensa: _lista(mapa, 'pasos').map(PasoPrensa.desdeMapa).toList(),
-        ),
-        'etiquetar' => FaseEtiquetar(
-          enunciado: _texto(mapa, 'enunciado'),
-          campos: _lista(mapa, 'campos').map(CampoEtiqueta.desdeMapa).toList(),
-          datos: _lista(mapa, 'datos').map(DatoEtiqueta.desdeMapa).toList(),
+        'misterio' => RetoMisterio(
+          id: _texto(mapa, 'id'),
+          habitat: _texto(mapa, 'respuesta'),
+          planta: _texto(mapa, 'planta'),
+          nombre: _texto(mapa, 'nombre'),
+          observa: _frases(mapa, 'observa'),
+          pista: _texto(mapa, 'pista'),
+          candidatos: _ids(mapa, 'candidatos'),
+          frases: _frases(mapa, 'frases'),
+          truco: PreguntaParte.desdeMapa(
+            mapa['truco'] as Map<String, dynamic>? ?? const {},
+          ),
         ),
         final tipo => throw ArgumentError(
-          'El herbario no tiene fases de tipo $tipo.',
+          'El herbario no tiene retos de tipo $tipo.',
         ),
       };
 }
 
-class FaseMontar extends FaseHerbario {
-  const FaseMontar(this.plantas);
-
-  final List<PlantaMontar> plantas;
-
-  @override
-  int get pasos => plantas.fold(0, (total, p) => total + p.piezas.length);
-}
-
-class FaseComparar extends FaseHerbario {
-  const FaseComparar(this.rondas);
-
-  final List<RondaComparar> rondas;
-
-  /// Las plantas de la tabla, en el orden de la primera ronda.
-  List<MuestraComparar> get plantas => rondas.first.muestras;
-
-  @override
-  int get pasos => rondas.fold(0, (total, r) => total + r.muestras.length);
-}
-
-class FaseRecoger extends FaseHerbario {
-  const FaseRecoger({required this.enunciado, required this.plantas});
-
-  final String enunciado;
-  final List<PlantaCampo> plantas;
-
-  @override
-  int get pasos => plantas.where((p) => p.recoger).length;
-}
-
-class FasePrensar extends FaseHerbario {
-  const FasePrensar({required this.enunciado, required this.pasosPrensa});
-
-  final String enunciado;
-
-  /// En el orden en que se hacen.
-  final List<PasoPrensa> pasosPrensa;
-
-  @override
-  int get pasos => pasosPrensa.length;
-}
-
-class FaseEtiquetar extends FaseHerbario {
-  const FaseEtiquetar({
-    required this.enunciado,
-    required this.campos,
-    required this.datos,
+/// Fácil: la planta tiene todas sus partes menos una, que se elige entre dos
+/// y se pone a prueba.
+class RetoPrueba extends RetoHerbario {
+  const RetoPrueba({
+    required super.id,
+    required super.habitat,
+    required this.boton,
+    required this.pista,
+    required this.fijas,
+    required this.eleccion,
   });
 
-  final String enunciado;
+  /// Lo que pone el botón que lanza la prueba.
+  final String boton;
+  final String pista;
 
-  /// En el orden en que se rellenan.
-  final List<CampoEtiqueta> campos;
-  final List<DatoEtiqueta> datos;
+  /// Las otras dos partes de la planta, que no cambian.
+  final List<String> fijas;
+  final EleccionPieza eleccion;
+
+  String get lugar => eleccion.lugar;
 
   @override
-  int get pasos => campos.length;
+  int get pasos => 1;
+}
+
+/// Medio: se elige la raíz, el tallo y las hojas para un sitio y se deja
+/// pasar un año.
+class RetoDiseno extends RetoHerbario {
+  const RetoDiseno({
+    required super.id,
+    required super.habitat,
+    required this.planta,
+    required this.descubre,
+    required this.pista,
+    required this.elecciones,
+  });
+
+  /// La planta de verdad que sale al acertar (se dibuja con su flor).
+  final String planta;
+
+  /// Lo que cuenta Natu al descubrirla.
+  final String descubre;
+  final String pista;
+  final List<EleccionPieza> elecciones;
+
+  EleccionPieza eleccion(String lugar) =>
+      elecciones.firstWhere((e) => e.lugar == lugar);
+
+  @override
+  int get pasos => elecciones.length;
+}
+
+/// Difícil: una planta de verdad llega al herbario. Hay que decir dónde vive
+/// y qué parte es su truco para vivir allí.
+class RetoMisterio extends RetoHerbario {
+  const RetoMisterio({
+    required super.id,
+    required super.habitat,
+    required this.planta,
+    required this.nombre,
+    required this.observa,
+    required this.pista,
+    required this.candidatos,
+    required this.frases,
+    required this.truco,
+  });
+
+  /// La planta que se dibuja.
+  final String planta;
+
+  /// Su nombre, que se descubre al final.
+  final String nombre;
+
+  /// Lo que se ve al mirar de cerca cada parte (raíz, tallo y hojas). Son
+  /// pruebas para razonar, no la respuesta.
+  final Map<String, String> observa;
+  final String pista;
+
+  /// Los sitios entre los que se elige; [habitat] es el bueno.
+  final List<String> candidatos;
+
+  /// Lo que dice Natu de cada sitio.
+  final Map<String, String> frases;
+  final PreguntaParte truco;
+
+  @override
+  int get pasos => 2;
 }
 
 class NivelHerbario {
@@ -305,7 +279,7 @@ class NivelHerbario {
     required this.titulo,
     required this.resumen,
     required this.intro,
-    required this.fases,
+    required this.retos,
     required this.pregunta,
   });
 
@@ -315,13 +289,13 @@ class NivelHerbario {
   final String titulo;
   final String resumen;
   final String intro;
-  final List<FaseHerbario> fases;
+  final List<RetoHerbario> retos;
 
-  /// Cierra el nivel después de todas las fases.
+  /// Cierra el nivel después de todos los retos.
   final PreguntaExtra pregunta;
 
   /// Aciertos del nivel, con la pregunta final.
-  int get pasos => fases.fold(1, (total, f) => total + f.pasos);
+  int get pasos => retos.fold(1, (total, r) => total + r.pasos);
 
   factory NivelHerbario.desdeMapa(Map<String, dynamic> mapa) => NivelHerbario(
     id: _texto(mapa, 'id'),
@@ -330,7 +304,7 @@ class NivelHerbario {
     titulo: _texto(mapa, 'titulo'),
     resumen: _texto(mapa, 'resumen'),
     intro: _texto(mapa, 'intro'),
-    fases: _lista(mapa, 'fases').map(FaseHerbario.desdeMapa).toList(),
+    retos: _lista(mapa, 'retos').map(RetoHerbario.desdeMapa).toList(),
     pregunta: PreguntaExtra.desdeMapa(
       mapa['pregunta'] as Map<String, dynamic>? ?? const {},
     ),
@@ -338,19 +312,61 @@ class NivelHerbario {
 }
 
 class Herbario {
-  Herbario({required this.niveles}) {
+  Herbario({
+    required this.piezas,
+    required this.habitats,
+    required this.niveles,
+  }) {
     _comprobar();
   }
 
+  final Map<String, PiezaPlanta> piezas;
+  final Map<String, HabitatHerbario> habitats;
   final List<NivelHerbario> niveles;
 
   factory Herbario.desdeMapa(Map<String, dynamic> mapa) => Herbario(
+    piezas: {
+      for (final p in _lista(mapa, 'piezas').map(PiezaPlanta.desdeMapa))
+        p.id: p,
+    },
+    habitats: {
+      for (final h in _lista(mapa, 'habitats').map(HabitatHerbario.desdeMapa))
+        h.id: h,
+    },
     niveles: _lista(mapa, 'niveles').map(NivelHerbario.desdeMapa).toList(),
   );
 
-  static const lugares = ['raiz', 'tallo', 'hoja'];
+  static const lugares = ['raiz', 'tallo', 'hojas'];
+
+  /// Cómo puede estropearse una pieza que no sirve en un sitio.
+  static const cambios = {
+    'arranca',
+    'come',
+    'palida',
+    'seca',
+    'pudre',
+    'hunde',
+    'hiela',
+    'rompe',
+  };
+
+  PiezaPlanta pieza(String id) => piezas[id]!;
+  HabitatHerbario habitat(String id) => habitats[id]!;
 
   void _comprobar() {
+    for (final p in piezas.values) {
+      // El id empieza por su sitio (`raiz-…`): las reglas lo usan.
+      if (!lugares.contains(p.lugar) ||
+          !p.id.startsWith('${p.lugar}-') ||
+          p.nombre.isEmpty) {
+        throw ArgumentError('Herbario: la pieza ${p.id} no es válida.');
+      }
+    }
+    for (final h in habitats.values) {
+      if (h.nombre.isEmpty || h.descripcion.isEmpty) {
+        throw ArgumentError('Herbario: al sitio ${h.id} le faltan textos.');
+      }
+    }
     final ids = niveles.map((n) => n.id).toList();
     if (ids.join(',') != 'facil,medio,dificil') {
       throw ArgumentError('El herbario necesita Fácil, Medio y Difícil.');
@@ -367,87 +383,90 @@ class Herbario {
       ].any((t) => t.isEmpty)) {
         falla('faltan textos');
       }
-      if (nivel.fases.isEmpty) falla('no tiene fases');
-      for (final fase in nivel.fases) {
-        if (fase.pasos == 0) falla('una fase no tiene nada que hacer');
-        switch (fase) {
-          case FaseMontar(:final plantas):
-            final piezas = <String>{};
-            for (final planta in plantas) {
-              if (planta.nombre.isEmpty || planta.dato.isEmpty) {
-                falla('a ${planta.id} le faltan textos');
-              }
-              final sitios = planta.piezas.map((p) => p.lugar).toList()..sort();
-              if (sitios.join(',') != 'hoja,raiz,tallo') {
-                falla('${planta.id} necesita una raíz, un tallo y una hoja');
-              }
-              for (final pieza in planta.piezas) {
-                if (!piezas.add(pieza.id) ||
-                    pieza.nombre.isEmpty ||
-                    pieza.frase.isEmpty) {
-                  falla('la pieza ${pieza.id} está repetida o incompleta');
-                }
+      if (nivel.retos.length < 2) falla('hacen falta varios retos');
+      final retos = <String>{};
+      for (final reto in nivel.retos) {
+        if (!retos.add(reto.id)) falla('el reto ${reto.id} está repetido');
+        if (!habitats.containsKey(reto.habitat)) {
+          falla('el reto ${reto.id} no tiene un sitio válido');
+        }
+        void eleccionValida(EleccionPieza e, {required int opciones}) {
+          if (!lugares.contains(e.lugar) || e.opciones.length != opciones) {
+            falla('${reto.id} necesita $opciones piezas de ${e.lugar}');
+          }
+          final vistas = <String>{};
+          for (final o in e.opciones) {
+            final p = piezas[o.id];
+            if (p == null || p.lugar != e.lugar || !vistas.add(o.id)) {
+              falla('la pieza ${o.id} de ${reto.id} no es válida');
+            }
+            if (o.frase.isEmpty) {
+              falla('a ${o.id} de ${reto.id} le falta frase');
+            }
+            final buena = o.id == e.respuesta;
+            if (buena != o.cambio.isEmpty ||
+                (!buena && !cambios.contains(o.cambio))) {
+              falla('${o.id} de ${reto.id} necesita decir cómo se estropea');
+            }
+          }
+          if (!vistas.contains(e.respuesta)) {
+            falla('la respuesta de ${e.lugar} en ${reto.id} no es una opción');
+          }
+        }
+
+        switch (reto) {
+          case RetoPrueba(:final eleccion, :final fijas, :final boton):
+            eleccionValida(eleccion, opciones: 2);
+            final sitios = [
+              eleccion.lugar,
+              for (final f in fijas) piezas[f]?.lugar ?? '',
+            ]..sort();
+            if (sitios.join(',') != 'hojas,raiz,tallo') {
+              falla('${reto.id} necesita una raíz, un tallo y unas hojas');
+            }
+            if (boton.isEmpty || reto.pista.isEmpty) {
+              falla('a ${reto.id} le faltan textos');
+            }
+          case RetoDiseno(:final elecciones, :final descubre, :final planta):
+            final sitios = elecciones.map((e) => e.lugar).toList()..sort();
+            if (sitios.join(',') != 'hojas,raiz,tallo') {
+              falla('${reto.id} necesita elegir raíz, tallo y hojas');
+            }
+            for (final e in elecciones) {
+              eleccionValida(e, opciones: 3);
+            }
+            if (descubre.isEmpty || planta.isEmpty || reto.pista.isEmpty) {
+              falla('a ${reto.id} le faltan textos');
+            }
+          case RetoMisterio(
+            :final candidatos,
+            :final frases,
+            :final truco,
+            :final nombre,
+            :final observa,
+          ):
+            if (!candidatos.contains(reto.habitat) ||
+                candidatos.length < 3 ||
+                candidatos.toSet().length != candidatos.length ||
+                candidatos.any((c) => !habitats.containsKey(c))) {
+              falla('los sitios de ${reto.id} no son válidos');
+            }
+            for (final c in candidatos) {
+              if ((frases[c] ?? '').isEmpty) {
+                falla('a ${reto.id} le falta la frase de $c');
               }
             }
-            if (plantas.length < 2) falla('hacen falta varias plantas');
-          case FaseComparar(:final rondas):
-            final plantas = rondas.first.muestras.map((m) => m.id).toSet();
-            for (final ronda in rondas) {
-              final grupos = ronda.grupos.map((g) => g.id).toSet();
-              if (grupos.length != 2 ||
-                  ronda.enunciado.isEmpty ||
-                  ronda.nombre.isEmpty ||
-                  ronda.pista.isEmpty) {
-                falla('la ronda ${ronda.id} está incompleta');
-              }
-              final muestras = ronda.muestras.map((m) => m.id).toSet();
-              if (muestras.length != ronda.muestras.length ||
-                  !muestras.containsAll(plantas) ||
-                  muestras.length != plantas.length) {
-                falla('la ronda ${ronda.id} no compara las mismas plantas');
-              }
-              for (final muestra in ronda.muestras) {
-                if (!grupos.contains(muestra.grupo) || muestra.frase.isEmpty) {
-                  falla('la muestra ${muestra.id} de ${ronda.id} no es válida');
-                }
-              }
-              for (final grupo in grupos) {
-                if (!ronda.muestras.any((m) => m.grupo == grupo)) {
-                  falla('el grupo $grupo de ${ronda.id} está vacío');
-                }
-              }
+            if (truco.enunciado.isEmpty ||
+                !lugares.contains(truco.respuesta) ||
+                lugares.any((l) => (truco.frases[l] ?? '').isEmpty)) {
+              falla('el truco de ${reto.id} está incompleto');
             }
-          case FaseRecoger(:final enunciado, :final plantas):
-            if (enunciado.isEmpty ||
-                !plantas.any((p) => !p.recoger) ||
-                plantas.any((p) => p.cartel.isEmpty || p.frase.isEmpty)) {
-              falla('la fase de recoger está incompleta');
+            if (lugares.any((l) => (observa[l] ?? '').isEmpty) ||
+                observa.length != lugares.length) {
+              falla('a ${reto.id} le falta lo que se ve de cada parte');
             }
-          case FasePrensar(:final enunciado, :final pasosPrensa):
-            if (enunciado.isEmpty ||
-                pasosPrensa.length < 2 ||
-                pasosPrensa.any(
-                  (p) => p.nombre.isEmpty || p.frase.isEmpty || p.mal.isEmpty,
-                )) {
-              falla('la fase de prensar está incompleta');
-            }
-          case FaseEtiquetar(:final enunciado, :final campos, :final datos):
-            final ids = campos.map((c) => c.id).toSet();
-            if (enunciado.isEmpty ||
-                campos.any((c) => c.nombre.isEmpty || c.pista.isEmpty) ||
-                datos.any((d) => d.texto.isEmpty || d.frase.isEmpty) ||
-                !datos.any((d) => d.lugar.isEmpty)) {
-              falla('la etiqueta está incompleta');
-            }
-            for (final campo in ids) {
-              if (datos.where((d) => d.lugar == campo).length != 1) {
-                falla('el campo $campo necesita un solo dato');
-              }
-            }
-            if (datos.any(
-              (d) => d.lugar.isNotEmpty && !ids.contains(d.lugar),
-            )) {
-              falla('hay un dato para un campo que no existe');
+            if (nombre.isEmpty || reto.pista.isEmpty) {
+              falla('a ${reto.id} le faltan textos');
             }
         }
       }

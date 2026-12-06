@@ -677,33 +677,28 @@ void main() {
       );
 
       testWidgets(
-        'herbario conserva la muestra acertada hasta retirar el check',
+        'herbario conserva el sitio acertado hasta retirar el check',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'herbario',
           );
-          final ronda = (actividad.herbario!.niveles[1].fases.single
-                  as FaseComparar)
-              .rondas
-              .first;
+          final retos = actividad.herbario!.niveles[2].retos;
           await abrir(tester, HerbarioPage(actividad: actividad), brillo);
-          await _tocar(tester, 'nivel-medio');
-          final muestra = ronda.muestras.firstWhere(
-            (m) => find
-                .byKey(Key('muestra-${ronda.id}-${m.id}'))
-                .evaluate()
-                .isNotEmpty,
+          await _tocar(tester, 'nivel-dificil');
+          // Las plantas salen barajadas: se mira cuál está a la vista.
+          final reto = retos.firstWhere(
+            (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
           );
-          final vista = find.byKey(Key('muestra-${ronda.id}-${muestra.id}'));
-          final grupo = find.byKey(Key('grupo-${muestra.grupo}'));
-          await tester.ensureVisible(grupo);
+          final sitio = find.byKey(Key('habitat-${reto.habitat}'));
+          await tester.ensureVisible(sitio);
           await tester.pumpAndSettle();
-          await tester.tap(grupo);
+          await tester.tap(sitio);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
-          expect(vista, findsOneWidget);
+          expect(sitio, findsOneWidget);
           await tester.pumpAndSettle();
-          expect(vista, findsNothing);
+          expect(sitio, findsNothing);
+          expect(find.byKey(const Key('parte-raiz')), findsOneWidget);
         },
       );
 
@@ -1014,11 +1009,13 @@ void main() {
             ultimaAccion = 'sitio-${retos.last.respuesta}';
           } else {
             final nivel = actividad.herbario!.niveles.first;
-            for (final planta in (nivel.fases.single as FaseMontar).plantas) {
-              for (final pieza in planta.piezas) {
-                await _tocar(tester, 'pieza-${pieza.id}');
-                await _tocar(tester, 'hueco-${pieza.lugar}');
-              }
+            for (var i = 0; i < nivel.retos.length; i++) {
+              // Los retos salen barajados: se mira cuál está a la vista.
+              final reto = nivel.retos.whereType<RetoPrueba>().firstWhere(
+                (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
+              );
+              await _tocar(tester, 'pieza-${reto.eleccion.respuesta}');
+              await _tocar(tester, 'probar');
             }
             ultimaAccion = 'final-herbario-${nivel.pregunta.respuesta}';
             await tester.ensureVisible(find.byKey(Key(ultimaAccion)));

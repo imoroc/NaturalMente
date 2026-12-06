@@ -125,41 +125,23 @@ Future<void> jugarNivel(
       final nivel = actividad.herbario!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      for (final fase in nivel.fases) {
-        switch (fase) {
-          case FaseMontar(:final plantas):
-            for (final planta in plantas) {
-              for (final pieza in planta.piezas) {
-                await tocarClave(tester, 'pieza-${pieza.id}');
-                await tocarClave(tester, 'hueco-${pieza.lugar}');
-              }
+      for (var i = 0; i < nivel.retos.length; i++) {
+        // Los retos salen barajados: se mira cuál está a la vista.
+        final reto = nivel.retos.firstWhere(
+          (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
+        );
+        switch (reto) {
+          case RetoPrueba(:final eleccion):
+            await tocarClave(tester, 'pieza-${eleccion.respuesta}');
+            await tocarClave(tester, 'probar');
+          case RetoDiseno(:final elecciones):
+            for (final e in elecciones) {
+              await tocarClave(tester, 'pieza-${e.respuesta}');
             }
-          case FaseComparar(:final rondas):
-            for (final ronda in rondas) {
-              for (var i = 0; i < ronda.muestras.length; i++) {
-                // Las muestras salen barajadas: se mira cuál está a la vista.
-                final muestra = ronda.muestras.firstWhere(
-                  (m) => find
-                      .byKey(Key('muestra-${ronda.id}-${m.id}'))
-                      .evaluate()
-                      .isNotEmpty,
-                );
-                await tocarClave(tester, 'grupo-${muestra.grupo}');
-              }
-            }
-          case FaseRecoger(:final plantas):
-            for (final planta in plantas.where((p) => p.recoger)) {
-              await tocarClave(tester, 'planta-${planta.id}');
-            }
-          case FasePrensar(:final pasosPrensa):
-            for (final paso in pasosPrensa) {
-              await tocarClave(tester, 'paso-${paso.id}');
-            }
-          case FaseEtiquetar(:final campos, :final datos):
-            for (final campo in campos) {
-              final dato = datos.firstWhere((d) => d.lugar == campo.id);
-              await tocarClave(tester, 'dato-${dato.id}');
-            }
+            await tocarClave(tester, 'probar');
+          case RetoMisterio(:final truco):
+            await tocarClave(tester, 'habitat-${reto.habitat}');
+            await tocarClave(tester, 'parte-${truco.respuesta}');
         }
       }
       expect(find.byType(FinJuego), findsNothing);

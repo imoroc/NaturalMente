@@ -88,15 +88,23 @@ void main() {
     await _atras(tester);
     await _tocar(tester, 'juego-herbario');
     await _tocar(tester, 'nivel-facil');
-    expect(find.text('Plant 1 of 3'), findsOneWidget);
-    expect(find.text('The pine'), findsOneWidget);
-    await _tocar(tester, 'pieza-pino-raiz');
-    expect(find.text('Now tap the gap where it goes.'), findsOneWidget);
+    expect(find.text('Challenge 1 of 3'), findsOneWidget);
+    expect(
+      find.text(
+        'Each part of a plant does a job. Give it a piece and put it to the test.',
+      ),
+      findsOneWidget,
+    );
     await _idiomaEnPartida(tester, 'es');
-    expect(find.text('Ahora toca el hueco donde va.'), findsOneWidget);
+    expect(find.text('Reto 1 de 3'), findsOneWidget);
+    expect(
+      find.text(
+        'Cada parte de la planta hace un trabajo. Ponle una pieza y ponla a prueba.',
+      ),
+      findsOneWidget,
+    );
     await _idiomaEnPartida(tester, 'en');
-    await _tocar(tester, 'hueco-raiz');
-    expect(find.textContaining('It is the root'), findsWidgets);
+    expect(find.text('Challenge 1 of 3'), findsOneWidget);
     await _atras(tester);
     await _atras(tester);
     await _tocar(tester, 'zona-cuerpo');

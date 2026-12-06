@@ -4140,7 +4140,7 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Usa la lupa, corta cada muestra y mira dónde crece para clasificar flores, semillas y plantas.",
+      "intro": "Pon a prueba cada muestra con las herramientas del laboratorio para clasificar flores, semillas y plantas.",
       "opciones": [
         { "id": "flor-caliz-corola", "nombre": "Cáliz y Corola" },
         { "id": "flor-estambres", "nombre": "Estambres" },
@@ -4323,7 +4323,7 @@
           "id": "medio",
           "nombre": "Medio",
           "curso": "3º-4º",
-          "resumen": "Mira cada semilla de cerca, córtala y descubre dónde crece su planta para averiguar cómo viaja.",
+          "resumen": "Pon cada semilla delante del ventilador, suéltala en el río y deja que pase un animal para averiguar cómo viaja.",
           "preguntaAdaptacion": false,
           "opciones": [
             { "id": "viaje-viento", "nombre": "Por el viento" },
@@ -4349,7 +4349,7 @@
               "nombre": "Coco",
               "pregunta": "Examina el coco con las tres herramientas del laboratorio. ¿Cómo logra viajar lejos?",
               "respuesta": "viaje-agua",
-              "pista": "Fíjate en las fibras llenas de aire que lo envuelven y en dónde crece la palmera.",
+              "pista": "Fíjate en las fibras llenas de aire que lo envuelven.",
               "curiosidad": "Los cocos pueden flotar en el mar durante semanas y germinar al llegar a una playa nueva.",
               "frases": {
                 "viaje-agua": "¡Bravo! El coco flota por el agua gracias a su cubierta fibrosa.",
@@ -4375,7 +4375,7 @@
               "nombre": "Semilla de arce",
               "pregunta": "Examina la semilla del arce en el laboratorio. ¿Cómo se dispersa?",
               "respuesta": "viaje-viento",
-              "pista": "Fíjate en su lámina fina y en lo alto que está en el árbol.",
+              "pista": "Fíjate en su lámina fina y en cómo gira al caer.",
               "curiosidad": "Su giro inspirado en la naturaleza ayudó a diseñar hélices y drones.",
               "frases": {
                 "viaje-viento": "¡Genial! La sámara de arce planea girando con el viento.",
@@ -4388,7 +4388,7 @@
               "nombre": "Semilla de nenúfar",
               "pregunta": "Examina la cubierta de la semilla de nenúfar en el laboratorio. ¿Qué medio usa para viajar?",
               "respuesta": "viaje-agua",
-              "pista": "Fíjate en las burbujitas de aire de su bolsa y en dónde vive la planta.",
+              "pista": "Fíjate en las burbujitas de aire de su bolsa.",
               "curiosidad": "Tras flotar unos días lejos de la planta madre, la bolsita deja salir el aire y la semilla se siembra en el lodo.",
               "frases": {
                 "viaje-agua": "¡Perfecto! Viaja flotando por el agua de la charca.",

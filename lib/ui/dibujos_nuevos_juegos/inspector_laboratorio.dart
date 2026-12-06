@@ -159,18 +159,18 @@ class _InspectorInteractivoNuevoJuegoState
         if (widget.nivel == 'medio') {
           return const [
             _HerramientaLab(
-              icono: Icons.air_rounded,
-              etiqueta: 'Soplar viento',
+              icono: Icons.zoom_in_rounded,
+              etiqueta: 'Mirar con lupa',
               color: Color(0xFF0284C7),
             ),
             _HerramientaLab(
-              icono: Icons.water_rounded,
-              etiqueta: 'Soltar en el agua',
+              icono: Icons.content_cut_rounded,
+              etiqueta: 'Cortar por la mitad',
               color: Color(0xFF0891B2),
             ),
             _HerramientaLab(
-              icono: Icons.pets_rounded,
-              etiqueta: 'Probar con animal',
+              icono: Icons.park_rounded,
+              etiqueta: 'Dónde crece',
               color: Color(0xFFD97706),
             ),
           ];
@@ -183,7 +183,7 @@ class _InspectorInteractivoNuevoJuegoState
           ),
           _HerramientaLab(
             icono: Icons.zoom_in_rounded,
-            etiqueta: 'Lupa de semillas/soros',
+            etiqueta: 'Lupa de cerca',
             color: Color(0xFFD97706),
           ),
           _HerramientaLab(
@@ -432,38 +432,11 @@ class _InspectorInteractivoNuevoJuegoState
             ? 'Al formarse el fruto: cuando el polen ya ha bajado hasta la cámara inferior, su punta se seca.'
             : 'Al formarse el fruto: ¡se hincha y engorda poco a poco hasta transformarse en el fruto con semillas!';
       }
-      if (widget.nivel == 'medio') {
-        if (_modoHerramienta == 0) {
-          return resp == 'viaje-viento'
-              ? '¡Vuela! Como pesa poquísimo y tiene pelitos o alas, la brisa la lleva planeando.'
-              : 'Con el viento apenas se mueve porque es demasiado pesada o necesita otro transporte.';
-        }
-        if (_modoHerramienta == 1) {
-          return resp == 'viaje-agua'
-              ? '¡Flota sin hundirse! Tiene cámaras de aire o fibras impermeables.'
-              : 'Prueba de flotar: se hunde o se empapa enseguida.';
-        }
-        if (id == 'bellota-ardilla') {
-          return '¡Se va de paseo! Las ardillas y los arrendajos la entierran como despensa para el invierno y olvidan algunas: de ellas nacen encinas y robles.';
-        }
-        return resp == 'viaje-animal'
-            ? '¡Se va de paseo! Se engancha al pelo como el velcro o es un fruto que alguien se come.'
-            : pistaRetoNuevoJuego(id, widget.actividadId);
-      }
-      // dificil de polinizacion
-      if (_modoHerramienta == 0) {
-        if (id == 'trigo-espiga') {
-          return 'Al cortar el grano vemos la semilla pegada a una piel finísima que la envuelve por completo: es seco, no jugoso.';
-        }
-        if (id == 'enebro-galbulo') {
-          return 'Parece una baya, pero son escamas blanditas soldadas entre sí: un cono carnoso con semillas sueltas dentro.';
-        }
-        return resp == 'planta-angiosperma'
-            ? 'Al cortarlo vemos una parte jugosa que guarda las semillas protegidas dentro.'
-            : resp == 'planta-gimnosperma'
-            ? 'No hay fruto carnoso: las semillas (piñones) están apoyadas entre escamas de madera.'
-            : 'No tiene flores ni semillas: bajo las hojas o en sus cápsulas hay un polvillo finísimo.';
-      }
+      // Solo lo que se ve: la conclusión la saca quien juega.
+      final vistas = widget.nivel == 'medio'
+          ? _observacionesSemillas[id]
+          : _observacionesPlantas[id];
+      if (vistas != null) return vistas[_modoHerramienta.clamp(0, 2)];
       return pistaRetoNuevoJuego(id, widget.actividadId);
     }
 
@@ -553,7 +526,7 @@ class _InspectorInteractivoNuevoJuegoState
         return widget.nivel == 'facil'
             ? 'Mesa de disección de la flor'
             : widget.nivel == 'medio'
-            ? 'Túnel de vuelo, agua y animales'
+            ? 'Mesa de semillas viajeras'
             : 'Comparador de frutos, piñas y esporas';
       case 'estaciones':
         return widget.nivel == 'facil'
@@ -1317,3 +1290,81 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
     );
   }
 }
+
+/// Lo que se ve con cada herramienta en «Polen y semillas viajeras», Medio.
+const _observacionesSemillas = <String, List<String>>{
+  'diente-leon': [
+    'Una semilla diminuta y seca, con un penacho de pelillos blancos finísimos en lo alto de un rabito.',
+    'Por dentro casi no hay nada: una semillita pequeña y seca. Pesa menos que una pluma.',
+    'Crece en prados abiertos y soleados, en lo alto de un tallo.',
+  ],
+  'samara-arce': [
+    'Una semilla con una lámina fina, seca y con venitas pegada a un lado.',
+    'La semilla está en el extremo gordito; el resto es una lámina finísima, como papel.',
+    'Cuelga de las ramas altas de un árbol grande.',
+  ],
+  'coco-costa': [
+    'Un fruto muy grande y pesado, con una cubierta lisa y dura.',
+    'Por dentro: una capa gruesa de fibras con mucho aire, una cáscara dura y pulpa blanca con agua.',
+    'La palmera crece en la arena de la playa, inclinada hacia el mar.',
+  ],
+  'nenufar-semilla': [
+    'Una semilla pequeña envuelta en una bolsita blanda y esponjosa.',
+    'La bolsita está llena de burbujitas de aire alrededor de la semilla.',
+    'La planta vive en una charca, con las hojas apoyadas en el agua.',
+  ],
+  'cereza-pajaro': [
+    'Un fruto rojo, brillante y blando que huele dulce.',
+    'Por dentro: mucha pulpa jugosa y dulce y, en el centro, un hueso muy duro con la semilla.',
+    'Cuelga en racimos de las ramas de un cerezo.',
+  ],
+  'cadillo-pelo': [
+    'Una bolita cubierta de pinchos con la punta doblada como un anzuelo.',
+    'Dentro de la bolita hay semillas pequeñas; por fuera, solo pinchos.',
+    'La planta crece al borde de los caminos y en los prados.',
+  ],
+  'bellota-ardilla': [
+    'Un fruto liso, duro y pesado, con un capuchón áspero. No tiene pelillos, ni alas, ni pinchos.',
+    'Por dentro: una semilla grande, llena de alimento.',
+    'Cae de una encina al suelo del bosque.',
+  ],
+};
+
+/// Lo que se ve con cada herramienta en «Polen y semillas viajeras», Difícil.
+const _observacionesPlantas = <String, List<String>>{
+  'manzano-flor': [
+    'Al cortar la manzana, en el centro hay una estrella con pepitas, rodeada de pulpa jugosa.',
+    'Con la lupa: la flor tiene pétalos y, en su centro, una cámara cerrada con óvulos.',
+    'Crece en huertos soleados; en primavera lo visitan las abejas.',
+  ],
+  'trigo-espiga': [
+    'Al cortar el grano, la semilla está pegada a una piel finísima que la envuelve entera. Es seco, no jugoso.',
+    'Con la lupa: la espiga tiene florecitas verdes sin pétalos, con los estambres colgando por fuera.',
+    'Crece en campos abiertos y soleados.',
+  ],
+  'pino-pina': [
+    'Al abrir la piña, los piñones están apoyados sobre las escamas de madera, a la vista.',
+    'Con la lupa: una escama de madera con dos piñones encima, sin nada que los cubra.',
+    'Crece en laderas secas y soleadas.',
+  ],
+  'abeto-cono': [
+    'Al abrir el cono, las semillas, cada una con un ala, están sobre las escamas, a la vista.',
+    'Con la lupa: una escama con dos semillas que tienen un ala fina.',
+    'Crece en montañas frías, donde nieva en invierno.',
+  ],
+  'enebro-galbulo': [
+    'Al cortar la bolita: es blandita, de escamas pegadas entre sí, con semillas sueltas dentro.',
+    'Con la lupa: la bolita tiene una costura en forma de Y donde se juntan sus escamas.',
+    'Crece en laderas secas y pedregosas, a pleno sol.',
+  ],
+  'helecho-soros': [
+    'Al cortar la hoja no aparece ninguna semilla: solo hojitas y, debajo, puntitos marrones.',
+    'Con la lupa: los puntitos marrones se abren y sueltan un polvillo finísimo.',
+    'Crece a la sombra, en suelos húmedos del bosque.',
+  ],
+  'musgo-capsula': [
+    'Al separar el musgo no hay flores ni semillas: hojitas diminutas y, en lo alto de unos hilos, cápsulas.',
+    'Con la lupa: la cápsula ha perdido la tapa y sale un polvillo finísimo.',
+    'Crece sobre piedras y troncos húmedos, a la sombra.',
+  ],
+};

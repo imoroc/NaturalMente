@@ -4140,7 +4140,7 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Usa la lupa floral, el túnel de viento y agua y el vuelo de la abeja para clasificar flores, semillas y plantas.",
+      "intro": "Usa la lupa, corta cada muestra y mira dónde crece para clasificar flores, semillas y plantas.",
       "opciones": [
         { "id": "flor-caliz-corola", "nombre": "Cáliz y Corola" },
         { "id": "flor-estambres", "nombre": "Estambres" },
@@ -4323,7 +4323,7 @@
           "id": "medio",
           "nombre": "Medio",
           "curso": "3º-4º",
-          "resumen": "Prueba el túnel de viento y agua para descubrir cómo viaja cada semilla a nuevos lugares.",
+          "resumen": "Mira cada semilla de cerca, córtala y descubre dónde crece su planta para averiguar cómo viaja.",
           "preguntaAdaptacion": false,
           "opciones": [
             { "id": "viaje-viento", "nombre": "Por el viento" },
@@ -4336,64 +4336,64 @@
               "nombre": "Diente de león",
               "pregunta": "Pon a prueba la semilla del diente de león en el laboratorio. ¿Cómo viaja a nuevos prados?",
               "respuesta": "viaje-viento",
-              "pista": "En el túnel de viento sale volando con la brisa más suave.",
+              "pista": "Fíjate en lo poco que pesa y en sus pelillos.",
               "curiosidad": "Un solo soplido puede enviar decenas de semillas de diente de león a recorrer el prado.",
               "frases": {
                 "viaje-viento": "¡Exacto! Su paracaídas de pelitos vuela empujado por el viento.",
-                "viaje-agua": "Si se moja su plumón se apelmaza; está hecho para planear en el aire seco.",
-                "viaje-animal": "No tiene ganchos ni pulpa jugosa; viaja flotando en la brisa."
+                "viaje-agua": "No tiene ninguna bolsa de aire ni fibras para flotar: si se moja, sus pelillos se apelmazan.",
+                "viaje-animal": "No tiene ganchos para engancharse ni pulpa que comer."
               }
             },
             {
               "id": "coco-costa",
               "nombre": "Coco",
-              "pregunta": "Haz las tres pruebas de laboratorio con el coco. ¿Cómo logra viajar de una isla a otra?",
+              "pregunta": "Examina el coco con las tres herramientas del laboratorio. ¿Cómo logra viajar lejos?",
               "respuesta": "viaje-agua",
-              "pista": "Es demasiado pesado para el viento, pero flota muy bien sobre el agua.",
+              "pista": "Fíjate en las fibras llenas de aire que lo envuelven y en dónde crece la palmera.",
               "curiosidad": "Los cocos pueden flotar en el mar durante semanas y germinar al llegar a una playa nueva.",
               "frases": {
                 "viaje-agua": "¡Bravo! El coco flota por el agua gracias a su cubierta fibrosa.",
                 "viaje-viento": "Pesa demasiado para que el viento lo levante.",
-                "viaje-animal": "Las corrientes de agua son su principal medio para cruzar de isla en isla."
+                "viaje-animal": "No tiene ganchos, y su cáscara es tan dura que casi ningún animal puede con ella."
               }
             },
             {
               "id": "cereza-pajaro",
               "nombre": "Cereza",
-              "pregunta": "Observa qué ocurre con la cereza en las tres pruebas del laboratorio. ¿Quién dispersa su semilla?",
+              "pregunta": "Examina la cereza con las tres herramientas del laboratorio. ¿Cómo viaja su semilla?",
               "respuesta": "viaje-animal",
-              "pista": "Los frutos carnosos y dulces atraen a los animales para que transporten sus semillas.",
+              "pista": "Fíjate en su pulpa dulce y en su hueso duro.",
               "curiosidad": "El hueso duro protege la semilla para que no se estropee y pueda germinar en el suelo.",
               "frases": {
                 "viaje-animal": "¡Muy bien! Las aves y mamíferos comen la fruta y dispersan la semilla.",
                 "viaje-viento": "Una cereza carnosa no tiene alas ni paracaídas para volar con la brisa.",
-                "viaje-agua": "Su color rojo vivo sirve para llamar la atención de los pájaros del bosque."
+                "viaje-agua": "Si cae al agua, se hunde."
               }
             },
             {
               "id": "samara-arce",
               "nombre": "Semilla de arce",
-              "pregunta": "Comprueba en el simulador cómo se comporta la semilla de arce al soltarse del árbol. ¿Cómo se dispersa?",
+              "pregunta": "Examina la semilla del arce en el laboratorio. ¿Cómo se dispersa?",
               "respuesta": "viaje-viento",
-              "pista": "Su forma de hélice retrasa la caída para que la brisa la lleve lejos.",
+              "pista": "Fíjate en su lámina fina y en lo alto que está en el árbol.",
               "curiosidad": "Su giro inspirado en la naturaleza ayudó a diseñar hélices y drones.",
               "frases": {
                 "viaje-viento": "¡Genial! La sámara de arce planea girando con el viento.",
-                "viaje-agua": "Su ala membranosa está diseñada para volar en el aire, no para navegar.",
-                "viaje-animal": "No es un fruto carnoso; viaja planeando con el viento."
+                "viaje-agua": "Su lámina fina no le sirve para flotar: se empapa enseguida.",
+                "viaje-animal": "No tiene ganchos para engancharse ni pulpa que comer."
               }
             },
             {
               "id": "nenufar-semilla",
               "nombre": "Semilla de nenúfar",
-              "pregunta": "Examina la cubierta de la semilla de nenúfar en el simulador. ¿Qué medio usa para viajar?",
+              "pregunta": "Examina la cubierta de la semilla de nenúfar en el laboratorio. ¿Qué medio usa para viajar?",
               "respuesta": "viaje-agua",
-              "pista": "Navega por la superficie de ríos y lagunas.",
+              "pista": "Fíjate en las burbujitas de aire de su bolsa y en dónde vive la planta.",
               "curiosidad": "Tras flotar unos días lejos de la planta madre, la bolsita deja salir el aire y la semilla se siembra en el lodo.",
               "frases": {
                 "viaje-agua": "¡Perfecto! Viaja flotando por el agua de la charca.",
-                "viaje-viento": "Crece en el agua y usa la corriente para desplazarse.",
-                "viaje-animal": "Su flotador natural está adaptado para viajar por el agua."
+                "viaje-viento": "No tiene pelillos ni alas para volar.",
+                "viaje-animal": "No tiene ganchos ni pulpa dulce que llame a los animales."
               }
             },
             {
@@ -4401,25 +4401,25 @@
               "nombre": "Cadillo con ganchos",
               "pregunta": "Mira con la lupa la superficie del cadillo y prueba los tres botones. ¿Cómo viaja?",
               "respuesta": "viaje-animal",
-              "pista": "Viaja de polizón enganchado en el pelo o las plumas de los animales.",
+              "pista": "Fíjate en la punta doblada de sus pinchos.",
               "curiosidad": "Un inventor diseñó el cierre de velcro después de mirar con lupa los ganchitos de estas semillas.",
               "frases": {
                 "viaje-animal": "¡Excelente! Se engancha al pelo de los animales para viajar lejos.",
-                "viaje-viento": "Sus ganchos no son plumas de vuelo; sirven para agarrarse al pelaje.",
-                "viaje-agua": "Crece en caminos secos donde pasan mamíferos y aves."
+                "viaje-viento": "Sus pinchos no son pelillos ni alas: no le sirven para volar.",
+                "viaje-agua": "Crece en caminos secos, lejos del agua, y no tiene nada para flotar."
               }
             },
             {
               "id": "bellota-ardilla",
               "nombre": "Bellota de encina",
-              "pregunta": "Es pesada, no tiene pelitos ni alas y en otoño desaparece del suelo del bosque. Pruébala en el laboratorio. ¿Cómo viaja?",
+              "pregunta": "Examina la bellota en el laboratorio. ¿Cómo viaja?",
               "respuesta": "viaje-animal",
-              "pista": "Alguien la esconde bajo tierra como despensa para el invierno.",
+              "pista": "Es pesada y está llena de alimento: piensa quién podría querer guardarla.",
               "curiosidad": "Un solo arrendajo puede enterrar miles de bellotas en otoño. Las que olvida germinan: ¡así planta bosques enteros!",
               "frases": {
                 "viaje-animal": "¡Eso es! Ardillas y arrendajos la entierran y olvidan algunas, que se convierten en nuevos árboles.",
                 "viaje-viento": "Es demasiado pesada para volar: no tiene paracaídas ni alas.",
-                "viaje-agua": "Si cae al agua se hunde. La llevan quienes la guardan bajo tierra."
+                "viaje-agua": "Si cae al agua, se hunde."
               }
             }
           ]
@@ -4441,12 +4441,12 @@
               "nombre": "Manzano",
               "pregunta": "Examina en el laboratorio las flores y el corte de la manzana. ¿A qué grupo de plantas pertenece?",
               "respuesta": "planta-angiosperma",
-              "pista": "Tiene flores vistosas y sus semillas están encerradas dentro de un fruto.",
+              "pista": "Fíjate en qué rodea a sus pepitas cuando cortas la manzana.",
               "curiosidad": "Si cortas una manzana por la mitad en horizontal, las cinco cámaras de semillas dibujan una estrella.",
               "frases": {
                 "planta-angiosperma": "¡Muy bien! El manzano es una angiosperma porque produce flores y frutos.",
-                "planta-gimnosperma": "No produce piñas leñosas; guarda sus pepitas dentro de la manzana.",
-                "planta-esporas": "Tiene flores completas y semillas, no esporas."
+                "planta-gimnosperma": "No forma piñas de madera.",
+                "planta-esporas": "Tiene flores y semillas, así que no se reproduce por esporas."
               },
               "adaptacion": {
                 "enunciado": "¿Qué diferencia principal hay entre una angiosperma como el manzano y una gimnosperma como el pino?",
@@ -4458,8 +4458,8 @@
                 "respuesta": "fruto",
                 "frases": {
                   "fruto": "¡Exacto! En las angiospermas el ovario de la flor se convierte en un fruto que envuelve las semillas.",
-                  "raices": "Muchas gimnospermas tienen agujas, pero no todas. La clave es dónde van las semillas: en un fruto o en una piña.",
-                  "esporas": "La encina es angiosperma y no pierde las hojas. Lo que las distingue es que las semillas estén en un fruto."
+                  "raices": "Muchas gimnospermas tienen agujas, pero no todas, y hay angiospermas de hojas finas. No es eso.",
+                  "esporas": "La encina es angiosperma y no pierde las hojas. No es eso."
                 }
               }
             },
@@ -4468,11 +4468,11 @@
               "nombre": "Trigo",
               "pregunta": "Observa la espiga y corta un grano en el laboratorio. ¿A qué grupo de plantas pertenece?",
               "respuesta": "planta-angiosperma",
-              "pista": "Tiene flores diminutas y verdes, sin pétalos, y cada grano guarda su semilla bien cerrada.",
+              "pista": "Mira el grano por dentro: ¿qué envuelve a la semilla?",
               "curiosidad": "Cada grano de trigo es un fruto entero con su semilla dentro. Con ellos se hace la harina del pan.",
               "frases": {
                 "planta-angiosperma": "¡Muy bien! El trigo tiene flores, aunque no sean vistosas, y cada grano es un fruto con su semilla.",
-                "planta-gimnosperma": "No forma piñas: sus granos crecen en espigas y la semilla va cerrada dentro de cada uno.",
+                "planta-gimnosperma": "No forma piñas: sus granos crecen en espigas.",
                 "planta-esporas": "Tiene flores y semillas: los granos que se siembran cada otoño."
               },
               "adaptacion": {
@@ -4494,8 +4494,8 @@
                 "respuesta": "viento",
                 "frases": {
                   "viento": "¡Exacto! Las plantas que usan el viento no gastan energía en pétalos de colores ni en néctar.",
-                  "sombra": "El trigo crece a pleno sol en el campo. Sus flores son sencillas porque las poliniza el viento.",
-                  "frio": "Florece en primavera, no en invierno. No necesita pétalos porque su polen viaja con el viento."
+                  "sombra": "El trigo crece a pleno sol en el campo.",
+                  "frio": "Florece en primavera, no en invierno."
                 }
               }
             },
@@ -4504,12 +4504,12 @@
               "nombre": "Pino piñonero",
               "pregunta": "Inspecciona con la lupa las agujas y la piña del pino piñonero. ¿En qué grupo botánico va?",
               "respuesta": "planta-gimnosperma",
-              "pista": "Las coníferas con piñas y semillas desnudas son gimnospermas.",
+              "pista": "Fíjate en si sus semillas están dentro de algo o a la vista.",
               "curiosidad": "Cuando hace calor y el aire está seco, las escamas de la piña se abren para dejar salir los piñones.",
               "frases": {
                 "planta-gimnosperma": "¡Perfecto! El pino es una gimnosperma: forma piñas en lugar de frutos carnosos.",
                 "planta-angiosperma": "No tiene flores de pétalos vistosos ni frutos como la manzana.",
-                "planta-esporas": "Sí produce semillas (los piñones), así que no es un helecho ni un musgo."
+                "planta-esporas": "Sí produce semillas, los piñones, así que no se reproduce por esporas."
               },
               "adaptacion": {
                 "enunciado": "¿Dónde se encuentran las semillas de un pino?",
@@ -4521,8 +4521,8 @@
                 "respuesta": "pina",
                 "frases": {
                   "pina": "¡Muy bien! Por eso «gimnosperma» significa planta de semilla desnuda.",
-                  "pulpa": "El pino no tiene frutos: sus semillas, los piñones, van al descubierto entre las escamas de la piña.",
-                  "soros": "Las agujas son sus hojas. Las semillas están en las piñas, entre sus escamas de madera."
+                  "pulpa": "El pino no tiene frutos.",
+                  "soros": "Las agujas son sus hojas; ahí no hay semillas."
                 }
               }
             },
@@ -4531,12 +4531,12 @@
               "nombre": "Helecho",
               "pregunta": "Usa la lupa botánica para mirar el envés de la hoja del helecho. ¿En qué grupo lo clasificas?",
               "respuesta": "planta-esporas",
-              "pista": "Usa la lupa en el reverso de su hoja (fronde): verás bolsitas de esporas.",
+              "pista": "Usa la lupa debajo de sus hojas: ¿qué hay en esos puntitos?",
               "curiosidad": "Cuando brota una hoja nueva de helecho, sale enrollada en espiral como el bastón de un violín.",
               "frases": {
                 "planta-esporas": "¡Bravo! El helecho es una planta sin flores que se reproduce por esporas.",
                 "planta-angiosperma": "Los helechos nunca producen flores ni frutos.",
-                "planta-gimnosperma": "Tampoco tienen piñas ni semillas; usan esporas microscópicas."
+                "planta-gimnosperma": "Tampoco forma piñas ni semillas."
               },
               "adaptacion": {
                 "enunciado": "¿Qué son los puntitos oscuros (soros) que aparecen debajo de las hojas de los helechos?",
@@ -4548,8 +4548,8 @@
                 "respuesta": "esporas",
                 "frases": {
                   "esporas": "¡Sobresaliente! Cuando maduran, los soros se abren y el viento reparte las esporas por el suelo húmedo.",
-                  "semillas": "Parecen manchas, pero el helecho está sano: son saquitos llenos de esporas para reproducirse.",
-                  "flores": "Los helechos no tienen semillas. Esos puntitos guardan esporas, que son mucho más pequeñas."
+                  "semillas": "Parecen manchas, pero el helecho está sano.",
+                  "flores": "Los helechos no tienen semillas."
                 }
               }
             },
@@ -4558,12 +4558,12 @@
               "nombre": "Abeto",
               "pregunta": "Observa los conos erguidos del abeto con las herramientas del laboratorio. ¿Qué tipo de planta es?",
               "respuesta": "planta-gimnosperma",
-              "pista": "Es una conífera emparentada con los pinos y cedros.",
+              "pista": "Fíjate en dónde están sus semillas: ¿dentro de un fruto o a la vista?",
               "curiosidad": "A diferencia de las piñas del pino que cuelgan hacia abajo, los conos del abeto crecen mirando hacia el cielo.",
               "frases": {
                 "planta-gimnosperma": "¡Genial! El abeto es una gimnosperma productora de conos o piñas.",
                 "planta-angiosperma": "No forma flores con corola ni frutos carnosos.",
-                "planta-esporas": "Se reproduce por semillas aladas que salen de sus conos."
+                "planta-esporas": "Tiene semillas, así que no se reproduce por esporas."
               },
               "adaptacion": {
                 "enunciado": "¿Cómo suele polinizarse la mayoría de las gimnospermas como los pinos y abetos?",
@@ -4575,8 +4575,8 @@
                 "respuesta": "viento",
                 "frases": {
                   "viento": "¡Exacto! Como no necesitan atraer insectos, no tienen pétalos de colores y usan el viento.",
-                  "peces": "Las piñas no tienen néctar ni colores para atraer a las abejas. El polen lo lleva el viento.",
-                  "raices": "La lluvia más bien estropea el polen. En pinos y abetos lo reparte el viento."
+                  "peces": "Las piñas no tienen néctar ni colores para atraer a las abejas.",
+                  "raices": "La lluvia más bien estropea el polen."
                 }
               }
             },
@@ -4585,11 +4585,11 @@
               "nombre": "Enebro",
               "pregunta": "Sus bolitas azuladas parecen bayas. Córtalas y míralas con la lupa. ¿Dónde encaja?",
               "respuesta": "planta-gimnosperma",
-              "pista": "Es una conífera de hojas pinchudas, pariente de los cipreses.",
+              "pista": "Córtala: ¿es una baya de verdad o escamas pegadas entre sí?",
               "curiosidad": "Las «bayas» del enebro tardan hasta dos años en madurar y se usan para dar sabor a algunas comidas.",
               "frases": {
                 "planta-gimnosperma": "¡Genial! Sus bolitas son conos blandos: escamas carnosas soldadas que no forman un fruto.",
-                "planta-angiosperma": "Parece una baya, pero no sale de una flor con ovario: son escamas de un cono soldadas.",
+                "planta-angiosperma": "Parece una baya, pero no sale de una flor con ovario.",
                 "planta-esporas": "Tiene semillas dentro de sus bolitas, no esporas."
               },
               "adaptacion": {
@@ -4611,8 +4611,8 @@
                 "respuesta": "cono",
                 "frases": {
                   "cono": "¡Muy bien! Es un cono, como la piña del pino, pero carnoso y pequeñito.",
-                  "flor": "No tiene pétalos ni es una flor: son escamas de un cono que se vuelven blandas.",
-                  "hoja": "Sus hojas son las agujas pinchudas. Las bolitas son conos con semillas."
+                  "flor": "No tiene pétalos ni es una flor.",
+                  "hoja": "Sus hojas son las agujas pinchudas."
                 }
               }
             },
@@ -4621,12 +4621,12 @@
               "nombre": "Musgo",
               "pregunta": "Analiza con la lupa los filamentos y cápsulas del musgo sobre la roca. ¿Dónde encaja?",
               "respuesta": "planta-esporas",
-              "pista": "Es una planta muy sencilla sin flores que necesita humedad y forma cápsulas con esporas.",
+              "pista": "Mira con la lupa qué sale de sus cápsulas.",
               "curiosidad": "Los musgos actúan como esponjas naturales en el bosque, reteniendo el agua de la lluvia.",
               "frases": {
                 "planta-esporas": "¡Excelente! El musgo es una planta sin flores que se reproduce mediante esporas.",
                 "planta-angiosperma": "No tiene flores ni frutos.",
-                "planta-gimnosperma": "No es un árbol con piñas, sino una pequeña planta con cápsulas de esporas."
+                "planta-gimnosperma": "No forma piñas ni semillas."
               },
               "adaptacion": {
                 "enunciado": "¿Qué tienen en común los musgos y los helechos?",
@@ -4638,8 +4638,8 @@
                 "respuesta": "sinflor",
                 "frases": {
                   "sinflor": "¡Muy bien! Ambos grupos pertenecen a las plantas sin flores y necesitan ambientes húmedos.",
-                  "frutos": "Hay helechos grandes y musgos al sol sobre las rocas. Lo que comparten es reproducirse con esporas.",
-                  "pinas": "Los helechos sí tienen raíces. Lo que tienen en común es que no dan flores ni semillas, sino esporas."
+                  "frutos": "Hay helechos grandes y musgos al sol sobre las rocas.",
+                  "pinas": "Los helechos sí tienen raíces."
                 }
               }
             }

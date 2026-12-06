@@ -140,3 +140,7 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 **El arte que falta no frena un cambio.** Se usa un dibujo provisional hecho con código y se apunta en [ilustraciones-pendientes.md](ilustraciones-pendientes.md), con su ruta y qué dibujar. Las ilustraciones definitivas se generan aparte, con el estilo de la app, y sustituyen a las provisionales sin tocar el código.
 
 **Contacto público: el correo de la universidad.** En la política de privacidad, las fichas de las tiendas, la documentación y las PR solo aparece el correo de la UVA.
+
+## 6 de diciembre de 2026
+
+**Los laboratorios muestran, no responden.** Los dibujos de la lupa y los textos de observación dan lo necesario para razonar, pero no la respuesta: pocos elementos, sin marcas de ✓ o ✗, sin escenas que resuelvan la pregunta (el ventilador que hace volar la semilla, el animal que la lleva) y sin nombrar el grupo correcto. Las frases que salen al fallar solo explican por qué no vale la opción elegida, sin decir cuál es la buena.

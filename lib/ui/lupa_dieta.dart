@@ -497,8 +497,9 @@ extension _LupaDieta on _L {
     final cuadro = _r(const Color(0x22E65100));
     for (var x = 0; x < 10; x++) {
       for (var y = 0; y < 10; y++) {
-        if ((x + y).isEven)
+        if ((x + y).isEven) {
           c.drawRect(r(x * .1, y * .1, x * .1 + .1, y * .1 + .1), cuadro);
+        }
       }
     }
     ovalo(.5, .62, .94, .62, const Color(0xFFBDBDBD));

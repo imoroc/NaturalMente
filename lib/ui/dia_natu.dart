@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
@@ -434,21 +433,21 @@ class _DiaNatuPageState extends State<DiaNatuPage>
       centro: (context, ancho, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        if (conMedidores) ...[
-          MedidoresNatu(valores: p.medidores, vistaPrevia: preview),
-          const SizedBox(height: 12),
-        ],
-        KeyedSubtree(
-          key: ValueKey('paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'momento' => _momento(p, ancho),
-            'repaso' => _repaso(p),
-            'tarde' => _tarde(p),
-            'dormir' => _dormir(p),
-            'diario' => _diario(p, ancho),
-            _ => _semana(p, ancho),
-          },
-        ),
+          if (conMedidores) ...[
+            MedidoresNatu(valores: p.medidores, vistaPrevia: preview),
+            const SizedBox(height: 12),
+          ],
+          KeyedSubtree(
+            key: ValueKey('paso-${paso.id}'),
+            child: switch (paso.tipo) {
+              'momento' => _momento(p, ancho),
+              'repaso' => _repaso(p),
+              'tarde' => _tarde(p),
+              'dormir' => _dormir(p),
+              'diario' => _diario(p, ancho),
+              _ => _semana(p, ancho),
+            },
+          ),
         ],
       ),
       abajo: const [],
@@ -571,7 +570,7 @@ class _DiaNatuPageState extends State<DiaNatuPage>
         ),
         const SizedBox(height: 4),
         Container(
-          height: 64,
+          height: 54,
           decoration: BoxDecoration(
             color: colores.superficie(const Color(0xFFF1F5F9)),
             borderRadius: BorderRadius.circular(14),
@@ -650,28 +649,60 @@ class _DiaNatuPageState extends State<DiaNatuPage>
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final b in paso.bloques)
-              ActionChip(
-                key: Key('bloque-${b.id}'),
-                avatar: Icon(
-                  iconoBloque(b.tipo, b.id),
-                  size: 18,
-                  color: colorBloque(b.tipo),
-                ),
-                label: Texto(
-                  '${b.nombre} · ${b.minutos} min',
-                  maxLines: 2,
-                ),
-                onPressed: b.minutos <= quedan
-                    ? () => _cambiar(() => p.ponerBloque(b.id))
-                    : null,
-              ),
-          ],
+        // Los bloques, de dos en dos, con el nombre y los minutos.
+        LayoutBuilder(
+          builder: (context, c) {
+            final ancho = c.maxWidth < 520 ? (c.maxWidth - 8) / 2 : 230.0;
+            return Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final b in paso.bloques)
+                  SizedBox(
+                    width: ancho,
+                    child: OutlinedButton(
+                      key: Key('bloque-${b.id}'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 52),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        alignment: Alignment.centerLeft,
+                      ),
+                      onPressed: b.minutos <= quedan
+                          ? () => _cambiar(() => p.ponerBloque(b.id))
+                          : null,
+                      child: Row(
+                        children: [
+                          Icon(
+                            iconoBloque(b.tipo, b.id),
+                            size: 20,
+                            color: b.minutos <= quedan
+                                ? colorBloque(b.tipo)
+                                : null,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Texto(
+                              '${b.nombre} · ${b.minutos} min',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                height: 1.15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 12),
         Center(

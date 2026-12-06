@@ -128,9 +128,11 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Árbol, arbusto o hierba
 - **Prioridad**: MVP.
-- **Estado**: implementado (`plantas`) en El invernadero con el motor de «Cada uno a su hogar» (tipo `lugar`): arrastrar o tocar el grupo, explicación y pista a la segunda, y en Difícil la pregunta de si es cultivada o silvestre. Plantas dibujadas en `lib/ui/dibujos_plantas.dart`. Cromos por nivel: Encina, Romero y Trigo. No cuenta para la medalla.
-- **Mecánica**: llegan plantas del entorno (encina, romero, césped, amapola, chopo) y se colocan en su grupo.
-- **Niveles**: Fácil, árbol o hierba. Medio, árbol, arbusto o hierba. Difícil, además, cultivada o silvestre.
+- **Estado**: implementado (`plantas`) en El invernadero con el motor de «Cada uno a su hogar» (tipo `lugar`): arrastrar o tocar el grupo, explicación y pista a la segunda, y en Difícil la pregunta de si es cultivada o silvestre. La planta se ve a su tamaño real junto a un niño de 1,3 m y una regla, con la altura apuntada (`lib/ui/dibujos_porte.dart`; pantalla en `lib/ui/juego/inspector_porte.dart`). Las herramientas se usan si se quiere, nunca hacen falta para contestar, y no hay ninguna ficha que diga cómo es el tallo: se mira. Cromos por nivel: Encina, Romero y Trigo. No cuenta para la medalla.
+- **Mecánica**: llegan plantas del entorno (encina, chopo, manzano, romero, tomillo, césped, amapola, trigo y girasol) y se colocan en su grupo.
+- **Fácil (1º-2º) «¿Árbol o hierba?»**: 4 plantas. La lupa del tallo enseña la corteza de madera o el tallo verde con pelillos, y al soplar las hierbas se doblan mucho y los árboles apenas se mueven.
+- **Medio (3º-4º) «Cuenta los tallos»**: llegan los arbustos (6 plantas). Además, «Mira la base»: un tronco solo, muchos tallos de madera desde el suelo o tallitos verdes. Hacen falta las dos cosas: el trigo y el césped también tienen muchos tallos, pero no son de madera.
+- **Difícil (5º-6º) «Casos que engañan»**: el girasol, más alto que el niño, es una hierba (la altura no decide). «Corta el tallo» enseña los anillos de la madera (uno por año), la médula blanda de las hierbas y la caña hueca del trigo; «Pasa un año» deja en pie los árboles y arbustos y seca las hierbas anuales, que solo dejan semillas y plantitas nuevas. Después, cultivada o silvestre.
 - **Si no acierta**: «El romero tiene muchos tallos leñosos desde abajo. Un árbol tiene un solo tronco».
 
 ### De semilla a semilla

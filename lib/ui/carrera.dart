@@ -1259,7 +1259,8 @@ class _CarreraPageState extends State<CarreraPage>
     final atascado = partida.fallados.contains(corredor.id);
     final colores = context.coloresNaturales;
     final nombre = _nombreVisible(partida, corredor.id);
-    final ancho = partida.nivel.lupa ? 104.0 : 88.0;
+    // Caben tres por fila en el móvil.
+    final ancho = 88.0;
     return Semantics(
       button: true,
       selected: elegido,
@@ -1297,16 +1298,16 @@ class _CarreraPageState extends State<CarreraPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _figura(partida, corredor, 52),
+              _figura(partida, corredor, partida.nivel.lupa ? 46 : 52),
               const SizedBox(height: 2),
               Texto(
                 nombre,
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  fontSize: 12.5,
+                  fontSize: partida.nivel.lupa ? 11.5 : 12.5,
                   height: 1.1,
                 ),
               ),

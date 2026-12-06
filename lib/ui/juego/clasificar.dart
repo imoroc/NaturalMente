@@ -255,6 +255,7 @@ class _Lugar extends StatelessWidget {
                       child: _Miniatura(
                         id: reto.id,
                         huerto: actividad.id == 'huerta',
+                        porte: esPortePlanta,
                       ),
                     ),
                     childWhenDragging: Opacity(
@@ -263,6 +264,7 @@ class _Lugar extends StatelessWidget {
                         id: reto.id,
                         tamano: 48,
                         huerto: actividad.id == 'huerta',
+                        porte: esPortePlanta,
                       ),
                     ),
                     child: Container(
@@ -286,6 +288,7 @@ class _Lugar extends StatelessWidget {
                         id: reto.id,
                         tamano: compacto ? 40 : 48,
                         huerto: actividad.id == 'huerta',
+                        porte: esPortePlanta,
                       ),
                     ),
                   ),
@@ -693,6 +696,7 @@ class _Lugar extends StatelessWidget {
           if (esPortePlanta) {
             final inspector = _InspectorPorteBotanico(
               reto: reto,
+              nivel: nivelActual?.id ?? 'facil',
               opciones: opciones,
               retosNivel: retosNivel,
               organosColocados: organosColocados,

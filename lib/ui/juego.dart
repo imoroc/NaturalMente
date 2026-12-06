@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_emociones.dart';
 import 'package:naturalmente/ui/dibujos_huerto.dart';
+import 'package:naturalmente/ui/dibujos_porte.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';

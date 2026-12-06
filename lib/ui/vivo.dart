@@ -822,127 +822,164 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
       alto == null ? double.infinity : math.max(140.0, alto * .38),
     );
     final azul = context.coloresNaturales.contenido(const Color(0xFF0369A1));
-    return [
-      Container(
-        key: ValueKey('mesa-${muestra.id}'),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.coloresNaturales.superficie(const Color(0xFFFFFBEB)),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: context.coloresNaturales.borde(const Color(0xFFFCD34D)),
-            width: 2.5,
-          ),
+    // En el móvil, el visor va a la izquierda y la ficha y los mandos, a su
+    // lado; así cabe todo sin bajar.
+    final movil = ancho < 520;
+    final lado = movil ? math.min(ancho * .5, tamanoVisor) : tamanoVisor;
+    Widget fichaMuestra() => Container(
+      key: ValueKey('mesa-${muestra.id}'),
+      padding: EdgeInsets.all(movil ? 8 : 12),
+      decoration: BoxDecoration(
+        color: context.coloresNaturales.superficie(const Color(0xFFFFFBEB)),
+        borderRadius: BorderRadius.circular(movil ? 16 : 22),
+        border: Border.all(
+          color: context.coloresNaturales.borde(const Color(0xFFFCD34D)),
+          width: 2.5,
         ),
-        child: Row(
-          children: [
-            DibujoVivo(id: muestra.id, tamano: math.min(ancho * .22, 84)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Texto(
-                    'Muestra ${p.indice + 1} de ${p.total}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  Texto(
-                    muestra.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ],
+      ),
+      child: Row(
+        children: [
+          DibujoVivo(
+            id: muestra.id,
+            tamano: movil ? 40 : math.min(ancho * .22, 84),
+          ),
+          SizedBox(width: movil ? 6 : 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Texto(
+                  'Muestra ${p.indice + 1} de ${p.total}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Texto(
+                  muestra.nombre,
+                  maxLines: 2,
+                  style: movil
+                      ? const TextStyle(
+                          fontSize: 15,
+                          height: 1.1,
+                          fontWeight: FontWeight.w900,
+                        )
+                      : Theme.of(context).textTheme.titleLarge,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget visor() => SizedBox.square(
+      dimension: lado,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(
+                sigmaX: nitida ? 0 : distancia * 20,
+                sigmaY: nitida ? 0 : distancia * 20,
+              ),
+              child: CustomPaint(
+                key: const Key('vivo-microscopio'),
+                painter: PintorMicroscopioVivo(muestra.id, cerca: _aumento100),
               ),
             ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      Center(
-        child: SizedBox.square(
-          dimension: tamanoVisor,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ImageFiltered(
-                  imageFilter: ui.ImageFilter.blur(
-                    sigmaX: nitida ? 0 : distancia * 20,
-                    sigmaY: nitida ? 0 : distancia * 20,
-                  ),
-                  child: CustomPaint(
-                    key: const Key('vivo-microscopio'),
-                    painter: PintorMicroscopioVivo(
-                      muestra.id,
-                      cerca: _aumento100,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                bottom: 4,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: nitida ? 1 : 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.coloresNaturales.superficie(
-                        const Color(0xFFDCFCE7),
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Texto(
-                      '¡Nítido!',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: context.coloresNaturales.contenido(
-                          const Color(0xFF15803D),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ),
-        ),
+          Positioned(
+            right: 0,
+            bottom: 4,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: nitida ? 1 : 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: context.coloresNaturales.superficie(
+                    const Color(0xFFDCFCE7),
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Texto(
+                  '¡Nítido!',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: context.coloresNaturales.contenido(
+                      const Color(0xFF15803D),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Icon(Icons.center_focus_strong_rounded, color: azul),
+    );
+    final enfoque = Row(
+      children: [
+        Icon(Icons.center_focus_strong_rounded, color: azul),
+        if (!movil) ...[
           const SizedBox(width: 4),
           Texto('Enfoque', style: const TextStyle(fontWeight: FontWeight.w900)),
-          Expanded(
+        ],
+        Expanded(
+          child: Semantics(
+            label: context.traducir('Enfoque'),
             child: Slider(
               key: const Key('vivo-enfoque'),
               value: _enfoque,
               onChanged: (v) => setState(() => _enfoque = v),
             ),
           ),
-        ],
-      ),
-      Center(
-        child: SegmentedButton<bool>(
-          key: const Key('vivo-aumento'),
-          segments: const [
-            ButtonSegment(value: false, label: Text('×10')),
-            ButtonSegment(value: true, label: Text('×100')),
+        ),
+      ],
+    );
+    final aumento = SegmentedButton<bool>(
+      key: const Key('vivo-aumento'),
+      showSelectedIcon: !movil,
+      segments: const [
+        ButtonSegment(value: false, label: Text('×10')),
+        ButtonSegment(value: true, label: Text('×100')),
+      ],
+      selected: {_aumento100},
+      onSelectionChanged: (s) => setState(() => _aumento100 = s.first),
+    );
+    final aviso = Texto(
+      'Mueve el enfoque hasta que se vea nítido.',
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodySmall,
+    );
+    return [
+      if (movil)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            visor(),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  fichaMuestra(),
+                  const SizedBox(height: 4),
+                  enfoque,
+                  Center(child: aumento),
+                  if (!nitida) ...[const SizedBox(height: 4), aviso],
+                ],
+              ),
+            ),
           ],
-          selected: {_aumento100},
-          onSelectionChanged: (s) => setState(() => _aumento100 = s.first),
-        ),
-      ),
-      if (!nitida) ...[
-        const SizedBox(height: 6),
-        Texto(
-          'Mueve el enfoque hasta que se vea nítido.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        )
+      else ...[
+        fichaMuestra(),
+        const SizedBox(height: 12),
+        Center(child: visor()),
+        const SizedBox(height: 8),
+        enfoque,
+        Center(child: aumento),
+        if (!nitida) ...[const SizedBox(height: 6), aviso],
       ],
       const SizedBox(height: 10),
       TarjetaJuego(
@@ -975,7 +1012,8 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                       ? switch (muestra.alimento) {
                           'fabrica' => 'Fabrica su alimento con la luz.',
                           'come' => 'Se come a otros seres vivos.',
-                          'absorbe' => 'Absorbe su alimento de lo que le rodea.',
+                          'absorbe' =>
+                            'Absorbe su alimento de lo que le rodea.',
                           _ => 'No se alimenta.',
                         }
                       : 'Ver cómo se alimenta',

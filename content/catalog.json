@@ -7571,7 +7571,7 @@
           "id": "facil",
           "nombre": "Fácil",
           "curso": "1º-2º",
-          "resumen": "Separa 4 plantas del entorno en árboles y hierbas.",
+          "resumen": "Separa 4 plantas en árboles y hierbas. Compáralas con tu altura, mira su tallo con la lupa y sopla para ver cuál se dobla.",
           "preguntaAdaptacion": false,
           "opciones": [
             {
@@ -7642,7 +7642,7 @@
           "id": "medio",
           "nombre": "Medio",
           "curso": "3º-4º",
-          "resumen": "Añade los arbustos y clasifica 6 plantas por su tallo: tronco único, muchos tallos leñosos o tallo blando.",
+          "resumen": "Llegan los arbustos: 6 plantas. Además de la lupa y el viento, mira la base para ver cuántos tallos salen del suelo.",
           "preguntaAdaptacion": false,
           "opciones": [
             {
@@ -7743,7 +7743,7 @@
           "id": "dificil",
           "nombre": "Difícil",
           "curso": "5º-6º",
-          "resumen": "Clasifica 6 plantas en árbol, arbusto o hierba y decide si cada una es cultivada o silvestre.",
+          "resumen": "Casos que engañan, como una planta más alta que tú. Corta el tallo para contar sus anillos, pasa un año para ver qué plantas siguen y di si cada una es cultivada o silvestre.",
           "preguntaAdaptacion": true,
           "opciones": [
             {
@@ -7766,7 +7766,7 @@
               "pregunta": "¿Qué tipo de planta es la encina?",
               "respuesta": "arbol",
               "pista": "Fíjate en su tronco: es uno solo, grueso y leñoso, y la copa queda alta.",
-              "curiosidad": "Las bellotas de la encina alimentan a ardillas, jabalíes y arrendajos.",
+              "curiosidad": "Cada año el tronco de la encina forma un anillo nuevo: contándolos se sabe su edad. Hay encinas de más de 500 años.",
               "frases": {
                 "arbol": "¡Eso es! La encina es un árbol: tiene un solo tronco leñoso y una copa alta.",
                 "arbusto": "La encina tiene un único tronco grueso; un arbusto tiene muchos tallos leñosos desde abajo.",
@@ -7859,7 +7859,7 @@
               "pregunta": "¿Qué tipo de planta es el trigo?",
               "respuesta": "hierba",
               "pista": "Sus tallos son verdes y luego dorados, pero nunca de madera.",
-              "curiosidad": "Con la harina que se saca del grano de trigo se hace el pan.",
+              "curiosidad": "El tallo del trigo es una caña hueca. Vive un solo año: se siembra en otoño, se cosecha en verano y la planta se seca.",
               "frases": {
                 "hierba": "¡Muy bien! El trigo es una hierba: sus tallos son blandos y vive solo una temporada.",
                 "arbol": "El trigo no tiene tronco: sus tallos son finos, huecos y sin madera.",
@@ -7916,16 +7916,16 @@
               }
             },
             {
-              "id": "tomatera",
-              "nombre": "La tomatera",
-              "pregunta": "¿Qué tipo de planta es la tomatera?",
+              "id": "girasol",
+              "nombre": "El girasol",
+              "pregunta": "¿Qué tipo de planta es el girasol?",
               "respuesta": "hierba",
-              "pista": "Su tallo es verde y tan blando que necesita una caña para sujetarse.",
-              "curiosidad": "En climas templados, la tomatera suele cultivarse como planta anual porque las heladas la dañan.",
+              "pista": "Es más alto que tú, pero la altura no decide: mira si su tallo es de madera.",
+              "curiosidad": "El girasol crece más de dos metros en un solo verano. En otoño se seca y solo quedan sus pipas, que son sus semillas.",
               "frases": {
-                "hierba": "¡Así es! La tomatera es una hierba: su tallo es verde y blando.",
-                "arbol": "No tiene tronco de madera; por eso necesita una caña para no caerse.",
-                "arbusto": "Sus tallos no son leñosos, sino verdes y blandos."
+                "hierba": "¡Bien visto! Es más alto que tú, pero su tallo es verde y blando: el girasol es una hierba.",
+                "arbol": "Es más alto que tú, pero su tallo no es de madera y se seca al acabar el verano.",
+                "arbusto": "Tiene un solo tallo y no es de madera: es verde y blando."
               },
               "adaptacion": {
                 "enunciado": "¿Es una planta cultivada o silvestre?",
@@ -7941,8 +7941,8 @@
                 ],
                 "respuesta": "cultivada",
                 "frases": {
-                  "cultivada": "¡Muy bien! La tomatera se siembra y se cuida en el huerto.",
-                  "silvestre": "La tomatera la plantamos nosotros en el huerto y la regamos."
+                  "cultivada": "¡Muy bien! Los girasoles se siembran en grandes campos para sacar pipas y aceite.",
+                  "silvestre": "Los campos de girasoles los siembran los agricultores para sacar pipas y aceite."
                 }
               }
             }

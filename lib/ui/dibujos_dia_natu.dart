@@ -272,7 +272,7 @@ class MedidoresNatu extends StatelessWidget {
     final colores = context.coloresNaturales;
     final rapido = MediaQuery.disableAnimationsOf(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
       decoration: BoxDecoration(
         color: colores.superficie(Colors.white),
         borderRadius: BorderRadius.circular(16),
@@ -291,7 +291,7 @@ class MedidoresNatu extends StatelessWidget {
                 final cambio = vistaPrevia[id] ?? 0;
                 final destino = (valor + cambio).clamp(0, 100);
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding: const EdgeInsets.only(bottom: 2),
                   child: Semantics(
                     label: context.traducir(m.nombre),
                     value: '$destino %',
@@ -299,7 +299,7 @@ class MedidoresNatu extends StatelessWidget {
                       children: [
                         Icon(
                           m.icono,
-                          size: 20,
+                          size: 18,
                           color: colores.contenido(m.color),
                         ),
                         const SizedBox(width: 6),

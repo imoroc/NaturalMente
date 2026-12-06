@@ -153,7 +153,7 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Hoja a hoja
 - **Prioridad**: Extra.
-- **Estado**: cubierto en parte por «Los árboles y las estaciones» (`estaciones`, tipo `lugar`, en El invernadero) con una rueda de estaciones, una lupa de hojas y un climograma. Fácil, hoja caduca o perenne; Medio, forma y textura de la hoja; Difícil, a qué bosque pertenece cada árbol según el clima, con pregunta extra. Cromos: Hoja caduca y hoja perenne, Formas y bordes de las hojas y Los bosques y las estaciones.
+- **Estado**: cubierto en parte por «Los árboles y las estaciones» (`estaciones`, tipo `lugar`, en El invernadero) con la lupa grande del laboratorio (`lib/ui/lupa_estaciones.dart`): el árbol de cada especie en primavera, otoño e invierno; la hoja y el fruto, la hoja al sol del verano y la ramita en invierno; y el climograma, la corteza junto a la hoja y la estación más dura de su bosque. Los textos solo describen lo que se ve. Fácil, hoja caduca o perenne; Medio, forma y textura de la hoja; Difícil, a qué bosque pertenece cada árbol según el clima, con pregunta extra. Cromos: Hoja caduca y hoja perenne, Formas y bordes de las hojas y Los bosques y las estaciones.
 - **Mecánica**: Fácil, memoria de parejas de hojas. Difícil, unir cada hoja con su árbol.
 
 ### El laboratorio de la luz

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 part 'lupa_dieta.dart';
+part 'lupa_estaciones.dart';
 part 'lupa_plantas.dart';
 
 /// Primer plano que se ve con la lupa en los laboratorios de «Picos, dientes
@@ -34,6 +35,7 @@ class LupaLaboratorio extends StatelessWidget {
   static bool tiene(String actividadId, String nivel) =>
       actividadId == 'dieta' ||
       actividadId == 'polinizacion' ||
+      actividadId == 'estaciones' ||
       (actividadId == 'grupos' && nivel != 'dificil');
 
   @override
@@ -104,6 +106,17 @@ class _PintorLupa extends CustomPainter {
           l.viaje(retoId, modo);
         default:
           l.planta(retoId, modo);
+      }
+      return;
+    }
+    if (actividadId == 'estaciones') {
+      switch (nivel) {
+        case 'facil':
+          l.estacionFacil(retoId, modo);
+        case 'medio':
+          l.hojaMedio(retoId, modo);
+        default:
+          l.bosqueDificil(retoId, modo);
       }
       return;
     }

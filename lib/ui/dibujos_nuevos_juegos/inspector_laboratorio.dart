@@ -203,12 +203,12 @@ class _InspectorInteractivoNuevoJuegoState
             ),
             _HerramientaLab(
               icono: Icons.air_rounded,
-              etiqueta: 'Otoño (viento)',
+              etiqueta: 'Otoño',
               color: Color(0xFFD97706),
             ),
             _HerramientaLab(
               icono: Icons.ac_unit_rounded,
-              etiqueta: 'Invierno (frío)',
+              etiqueta: 'Invierno',
               color: Color(0xFF0284C7),
             ),
           ];
@@ -441,74 +441,9 @@ class _InspectorInteractivoNuevoJuegoState
     }
 
     if (widget.actividadId == 'estaciones') {
-      if (widget.nivel == 'facil') {
-        if (_modoHerramienta == 0) {
-          return id == 'cerezo-valle'
-              ? 'En primavera el cerezo se llena de flores y en verano luce su copa verde con cerezas.'
-              : 'En primavera y verano el árbol mantiene su copa verde fabricando alimento con el sol.';
-        }
-        if (_modoHerramienta == 1) {
-          return (resp == 'arbol-caduca' || resp == 'arbol-caduco')
-              ? 'En otoño sus hojas pierden la clorofila verde, se vuelven doradas o cobrizas y caen.'
-              : 'En otoño sus hojas resistentes continúan verdes en la copa sin desprenderse.';
-        }
-        return (resp == 'arbol-caduca' || resp == 'arbol-caduco')
-            ? 'En invierno descansa con las ramas desnudas y las yemas cerradas para resistir el hielo.'
-            : 'En invierno conserva toda su copa verde aguantando el frío sin quedarse desnudo.';
-      }
-      if (widget.nivel == 'medio') {
-        if (_modoHerramienta == 0) {
-          return id == 'roble-lobulada'
-              ? 'Lupa botánica: hoja grande y blanda con entrantes redondeados junto a una bellota.'
-              : id == 'castano-aserrada'
-              ? 'Lupa botánica: hoja grande con el borde en dientes de sierra junto a un erizo de castaña.'
-              : id == 'encina-coriacea'
-              ? 'Lupa botánica: hoja pequeña, gruesa como el cuero y con pelillos blancos en el envés.'
-              : id == 'olivo-lanceolada'
-              ? 'Lupa botánica: hoja alargada de haz verde y envés plateado junto a las aceitunas.'
-              : id == 'pino-acicula'
-              ? 'Lupa botánica: hojas largas y finísimas, de dos en dos, junto a una piña leñosa.'
-              : 'Lupa botánica: ramilletes de hojitas cortas y rígidas junto a una piña erguida en barril.';
-        }
-        if (_modoHerramienta == 1) {
-          return resp == 'hoja-lobulada-aserrada'
-              ? 'Calor de verano (38 °C): al ser tan grande y blanda, pierde mucha agua si el aire está seco.'
-              : resp == 'hoja-entera-dura'
-              ? 'Calor de verano (38 °C): su superficie brillante refleja el sol y cierra los poros para retener el agua.'
-              : 'Calor de verano (38 °C): al ser tan estrecha y fina, apenas pierde humedad.';
-        }
-        return resp == 'hoja-lobulada-aserrada'
-            ? 'Frío de invierno: tira todas sus hojas en otoño para no helarse y deja las yemas protegidas.'
-            : resp == 'hoja-entera-dura'
-            ? 'Frío de invierno: conserva sus hojas en la copa durante todo el año.'
-            : 'Frío de invierno: sus hojas estrechas y la forma de su copa le ayudan a soportar el frío y la nieve.';
-      }
-      // dificil de estaciones (bosques y clima)
-      if (_modoHerramienta == 0) {
-        return resp == 'bosque-atlantico'
-            ? 'Climograma: barras azules altas en las 4 estaciones (llueve todo el año) y temperaturas suaves.'
-            : resp == 'bosque-mediterraneo'
-            ? 'Climograma: pico de calor en verano con barra de lluvia casi nula (fuerte sequía estival).'
-            : 'Climograma: temperaturas invernales bajo 0 °C con precipitaciones en forma de nieve.';
-      }
-      if (_modoHerramienta == 1) {
-        return id == 'hayedo-niebla'
-            ? 'Corteza lisa gris plateada y hoja ovalada muy fina y tierna que necesita sombra húmeda.'
-            : id == 'robledal-humedo'
-            ? 'Corteza parda fisurada y hoja ancha lobulada que se renueva cada primavera.'
-            : id == 'alcornocal-corcho'
-            ? 'Gruesa corteza esponjosa de corcho que aísla del calor y hoja pequeña y dura.'
-            : id == 'encinar-seco'
-            ? 'Corteza oscura agrietada y hoja coriácea con envés blanquecino que frena la evaporación.'
-            : id == 'pinar-cumbre'
-            ? 'Corteza escamosa rojiza y agujas rígidas en parejas cargadas de resina protectora.'
-            : 'Corteza gris con ampollas de resina, agujas planas con dos bandas blancas y piña erguida.';
-      }
-      return resp == 'bosque-atlantico'
-          ? 'Estación crítica (invierno): el árbol queda desnudo y sus hojas caídas forman un mantillo fértil.'
-          : resp == 'bosque-mediterraneo'
-          ? 'Estación crítica (verano seco): sus raíces profundas buscan agua subterránea mientras cierra sus poros.'
-          : 'Estación crítica (nevadas): sus ramas elásticas en cono se inclinan para dejar resbalar la nieve.';
+      // Solo lo que se ve: la conclusión la saca quien juega.
+      final vistas = _observacionesEstaciones[id];
+      if (vistas != null) return vistas[_modoHerramienta.clamp(0, 2)];
     }
 
     return pistaRetoNuevoJuego(id, widget.actividadId);
@@ -1366,5 +1301,99 @@ const _observacionesPlantas = <String, List<String>>{
     'Al separar el musgo no hay flores ni semillas: hojitas diminutas y, en lo alto de unos hilos, cápsulas.',
     'Con la lupa: la cápsula ha perdido la tapa y sale un polvillo finísimo.',
     'Crece sobre piedras y troncos húmedos, a la sombra.',
+  ],
+};
+
+/// Lo que se ve con cada herramienta en «Los árboles y las estaciones».
+const _observacionesEstaciones = <String, List<String>>{
+  'haya-otono': [
+    'La copa se llena de hojas verdes, finas y brillantes.',
+    'Las hojas se vuelven cobrizas y el viento las va arrancando.',
+    'Las ramas están desnudas; en las puntas hay yemas cerradas.',
+  ],
+  'roble-bosque': [
+    'Hojas verdes con el borde en lóbulos redondeados.',
+    'Las hojas se ponen pardas y amarillas y caen al suelo.',
+    'Ramas sin hojas, con nieve encima.',
+  ],
+  'cerezo-valle': [
+    'En primavera se cubre de flores blancas y rosadas.',
+    'Sus hojas se vuelven rojas y anaranjadas y caen.',
+    'Ramas desnudas; las yemas esperan la primavera.',
+  ],
+  'pino-verde': [
+    'Agujas verdes y piñas en lo alto del tronco.',
+    'Las agujas siguen verdes en la copa.',
+    'La nieve se posa sobre las agujas verdes.',
+  ],
+  'encina-dehesa': [
+    'Copa redonda y oscura, llena de hojas pequeñas.',
+    'La copa sigue igual de verde y maduran las bellotas.',
+    'Bajo la nieve, la copa sigue llena de hojas.',
+  ],
+  'olivo-campo': [
+    'Hojas verde-plateadas en un tronco retorcido.',
+    'Las hojas siguen en la copa y las aceitunas se oscurecen.',
+    'Con la nieve, las hojas siguen en sus ramas.',
+  ],
+  'roble-lobulada': [
+    'Hoja grande, fina y blanda, con el borde en lóbulos redondeados. A su lado, una bellota.',
+    'Con el sol fuerte, la hoja suelta mucho vapor de agua, se arruga y amarillea.',
+    'En invierno la ramita está desnuda, con las yemas cerradas; la hoja seca está en el suelo.',
+  ],
+  'castano-aserrada': [
+    'Hoja grande, alargada y fina, con el borde en dientes de sierra. A su lado, un erizo con castañas.',
+    'Con el sol fuerte, la hoja suelta mucho vapor de agua, se arruga y amarillea.',
+    'En invierno la ramita está desnuda, con las yemas cerradas; la hoja seca está en el suelo.',
+  ],
+  'encina-coriacea': [
+    'Hoja pequeña, gruesa y dura como el cuero, brillante por arriba y con pelusilla blanca por debajo. A su lado, una bellota.',
+    'Con el sol fuerte, la hoja brilla y apenas suelta vapor.',
+    'En invierno la ramita sigue con sus hojas, con escarcha en el borde.',
+  ],
+  'olivo-lanceolada': [
+    'Hoja estrecha y dura, verde por arriba y plateada por abajo. A su lado, unas aceitunas.',
+    'Con el sol fuerte, la hoja brilla y apenas suelta vapor.',
+    'En invierno la ramita sigue con sus hojas, con escarcha en el borde.',
+  ],
+  'pino-acicula': [
+    'Hojas largas y finísimas, de dos en dos. A su lado, una piña.',
+    'Con el sol fuerte, las hojas casi no sueltan vapor.',
+    'En invierno las hojas siguen en la rama y la nieve resbala por ellas.',
+  ],
+  'cedro-aguja': [
+    'Ramilletes de hojitas cortas, finas y duras. A su lado, una piña con forma de barril.',
+    'Con el sol fuerte, las hojas casi no sueltan vapor.',
+    'En invierno las hojas siguen en la rama y la nieve resbala por ellas.',
+  ],
+  'hayedo-niebla': [
+    'Llueve mucho todos los meses y la temperatura es suave: ni mucho frío en invierno ni mucho calor en verano.',
+    'Corteza lisa y gris. Hoja fina, ovalada y de borde ondulado.',
+    'En invierno se queda sin hojas, entre la niebla, sobre una capa gruesa de hojarasca.',
+  ],
+  'robledal-humedo': [
+    'Llueve mucho casi todo el año y las temperaturas son suaves.',
+    'Corteza parda con grietas. Hoja fina con lóbulos redondeados.',
+    'En invierno se queda sin hojas, entre la niebla, sobre una capa gruesa de hojarasca.',
+  ],
+  'encinar-seco': [
+    'En julio y agosto casi no llueve y hace mucho calor; los inviernos son suaves.',
+    'Corteza oscura cuarteada. Hoja pequeña y dura, con pelusilla blanca por debajo.',
+    'En pleno verano el suelo está seco y agrietado; sus raíces bajan muy hondo y la copa sigue verde.',
+  ],
+  'alcornocal-corcho': [
+    'Veranos muy calurosos y casi sin lluvia; inviernos suaves con algo de lluvia.',
+    'Corteza muy gruesa y esponjosa, de corcho; abajo, rojiza donde se ha sacado. Hoja pequeña y dura.',
+    'En pleno verano el suelo está seco y agrietado; sus raíces bajan muy hondo y la copa sigue verde.',
+  ],
+  'pinar-cumbre': [
+    'Varios meses por debajo de 0 °C; en invierno, lo que cae es nieve.',
+    'Corteza en placas y escamas. Agujas rígidas de dos en dos.',
+    'En la ventisca, la nieve resbala por la copa en forma de cono.',
+  ],
+  'abetal-nieve': [
+    'Inviernos bajo cero con mucha nieve y veranos frescos.',
+    'Corteza gris con bolsitas de resina. Agujas planas con dos rayas blancas por debajo.',
+    'En la ventisca, la nieve resbala por la copa en forma de cono.',
   ],
 };

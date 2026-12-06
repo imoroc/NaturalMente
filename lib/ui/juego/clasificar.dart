@@ -656,7 +656,12 @@ class _Lugar extends StatelessWidget {
               },
             );
             if (usarAlturaFija) {
-              return SizedBox(height: 360, child: inspector);
+              // Con lupa, más alto: el primer plano tiene que verse bien.
+              final conLupa = LupaLaboratorio.tiene(
+                actividad.id,
+                nivelActual?.id ?? 'facil',
+              );
+              return SizedBox(height: conLupa ? 620 : 360, child: inspector);
             }
             return inspector;
           }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+part 'lupa_dieta.dart';
 part 'lupa_plantas.dart';
 
 /// Primer plano que se ve con la lupa en los laboratorios de «Picos, dientes
@@ -122,21 +123,14 @@ class _PintorLupa extends CustomPainter {
         case 0:
           l.barro(retoId);
         case 1:
-          l.pata(retoId);
+          l.pataHuella(retoId);
         default:
-          l.terreno(retoId);
+          l.terrenoHuella(retoId);
       }
       return;
     }
     if (nivel == 'medio') {
-      switch (modo) {
-        case 0:
-          l.picoDetalle(retoId);
-        case 1:
-          l.pataAve(retoId);
-        default:
-          l.menu(_menuMedio(retoId));
-      }
+      l.dietaMedio(retoId, modo);
       return;
     }
     final dieta = _dietaFacil(retoId);
@@ -145,7 +139,7 @@ class _PintorLupa extends CustomPainter {
         l.fondo(const Color(0xFF0E2A47));
         l.mandibula(dieta, rayos: true);
       case 1:
-        l.menu(dieta);
+        l.menuDietaFacil(dieta);
       default:
         l.fondo(const Color(0xFFFFF8E7));
         l.mandibula(dieta, rayos: false);
@@ -157,13 +151,6 @@ class _PintorLupa extends CustomPainter {
     'lobo-iberico' || 'lince-cazador' => 'carnivoro',
     'jabali-bosque' || 'oso-pardo' => 'omnivoro',
     _ => 'herbivoro',
-  };
-
-  static String _menuMedio(String id) => switch (id) {
-    'aguila-real' || 'buho-nocturno' => 'cazador',
-    'garza-charca' => 'pescador',
-    'pato-cuchara' => 'filtrador',
-    _ => 'roedor',
   };
 
   static String _esqueleto(String id) => switch (id) {
@@ -407,52 +394,6 @@ class _L {
     }
   }
 
-  // ---------------------------------------------------------------- Menús
-
-  void menu(String que) {
-    fondo(const Color(0xFFFFF8E7));
-    ovalo(.5, .58, .86, .46, const Color(0xFFE0E0E0));
-    ovalo(.5, .56, .82, .42, Colors.white);
-    ovalo(.5, .56, .58, .26, const Color(0xFFF5F5F5));
-    switch (que) {
-      case 'herbivoro':
-        hierba(o(.34, .62), .2);
-        hoja(o(.58, .52), .18, -.4);
-        bellota(o(.68, .64), .09);
-        hoja(o(.46, .66), .14, .6);
-      case 'carnivoro':
-        carne(o(.46, .58), .2);
-        raton(o(.68, .52), .14);
-      case 'omnivoro':
-        bayas(o(.32, .52));
-        bellota(o(.5, .66), .08);
-        pez(o(.66, .56), .22, const Color(0xFF90A4AE));
-        seta(o(.38, .68), .08);
-      case 'cazador':
-        raton(o(.36, .58), .2);
-        conejoSilueta(o(.64, .56), .2);
-      case 'pescador':
-        pez(o(.36, .54), .26, const Color(0xFF90A4AE));
-        rana(o(.66, .6), .14);
-      case 'filtrador':
-        // Bichitos y semillas diminutos del agua.
-        ovalo(.5, .58, .5, .2, const Color(0xFFB3E5FC));
-        final rnd = math.Random(5);
-        for (var i = 0; i < 12; i++) {
-          final p = o(.3 + rnd.nextDouble() * .4, .52 + rnd.nextDouble() * .12);
-          c.drawCircle(
-            p,
-            s * .015,
-            _r(i.isEven ? const Color(0xFF66BB6A) : const Color(0xFFE57373)),
-          );
-        }
-      default:
-        nuez(o(.34, .58), .1);
-        pina(o(.56, .54), .14);
-        corteza(o(.7, .64));
-    }
-  }
-
   void hierba(Offset base, double alto) {
     final p = _t(const Color(0xFF43A047), s * .025);
     for (var i = -2; i <= 2; i++) {
@@ -501,405 +442,6 @@ class _L {
       ),
       _r(const Color(0xFF6D4C41)),
     );
-  }
-
-  void carne(Offset centro, double t) {
-    c.drawOval(
-      Rect.fromCenter(center: centro, width: s * t * 1.2, height: s * t * .8),
-      _r(const Color(0xFFD84343)),
-    );
-    c.drawOval(
-      Rect.fromCenter(
-        center: centro - Offset(s * t * .15, s * t * .1),
-        width: s * t * .5,
-        height: s * t * .25,
-      ),
-      _r(const Color(0xFFFFCDD2)),
-    );
-    c.drawLine(
-      centro + Offset(s * t * .4, 0),
-      centro + Offset(s * t * .9, -s * t * .3),
-      _t(const Color(0xFFFFF8E1), s * t * .16),
-    );
-  }
-
-  void raton(Offset centro, double t) {
-    const gris = Color(0xFF9E9E9E);
-    c.drawOval(
-      Rect.fromCenter(center: centro, width: s * t * 1.3, height: s * t * .8),
-      _r(gris),
-    );
-    c.drawCircle(
-      centro + Offset(s * t * .55, -s * t * .15),
-      s * t * .3,
-      _r(gris),
-    );
-    c.drawCircle(
-      centro + Offset(s * t * .5, -s * t * .45),
-      s * t * .18,
-      _r(const Color(0xFFBDBDBD)),
-    );
-    c.drawCircle(
-      centro + Offset(s * t * .7, -s * t * .2),
-      s * t * .05,
-      _r(Colors.black),
-    );
-    c.drawPath(
-      Path()
-        ..moveTo(centro.dx - s * t * .6, centro.dy)
-        ..quadraticBezierTo(
-          centro.dx - s * t * 1.1,
-          centro.dy - s * t * .5,
-          centro.dx - s * t * .9,
-          centro.dy + s * t * .4,
-        ),
-      _t(const Color(0xFFF48FB1), s * .012),
-    );
-  }
-
-  void conejoSilueta(Offset centro, double t) {
-    const pelo = Color(0xFFA1887F);
-    c.drawOval(
-      Rect.fromCenter(center: centro, width: s * t * 1.2, height: s * t * .8),
-      _r(pelo),
-    );
-    c.drawCircle(
-      centro + Offset(s * t * .45, -s * t * .35),
-      s * t * .28,
-      _r(pelo),
-    );
-    for (final dx in const [.35, .55]) {
-      c.drawOval(
-        Rect.fromCenter(
-          center: centro + Offset(s * t * dx, -s * t * .85),
-          width: s * t * .16,
-          height: s * t * .6,
-        ),
-        _r(pelo),
-      );
-    }
-    c.drawCircle(
-      centro + Offset(-s * t * .6, -s * t * .05),
-      s * t * .14,
-      _r(Colors.white),
-    );
-  }
-
-  void bayas(Offset centro) {
-    for (final (dx, dy) in const [
-      (0.0, 0.0),
-      (.05, .03),
-      (-.04, .04),
-      (.01, .07),
-      (.07, -.02),
-    ]) {
-      c.drawCircle(centro + o(dx, dy), s * .03, _r(const Color(0xFF3949AB)));
-    }
-    c.drawCircle(centro + o(.1, .06), s * .03, _r(const Color(0xFFE53935)));
-  }
-
-  void seta(Offset centro, double t) {
-    c.drawRect(
-      Rect.fromCenter(
-        center: centro + Offset(0, s * t * .3),
-        width: s * t * .35,
-        height: s * t * .6,
-      ),
-      _r(const Color(0xFFFFF3E0)),
-    );
-    c.drawArc(
-      Rect.fromCenter(center: centro, width: s * t * 1.2, height: s * t),
-      math.pi,
-      math.pi,
-      true,
-      _r(const Color(0xFFA1887F)),
-    );
-  }
-
-  void pez(Offset centro, double t, Color color) {
-    c.drawOval(
-      Rect.fromCenter(center: centro, width: s * t, height: s * t * .42),
-      _r(color),
-    );
-    c.drawPath(
-      Path()
-        ..moveTo(centro.dx - s * t * .4, centro.dy)
-        ..lineTo(centro.dx - s * t * .65, centro.dy - s * t * .2)
-        ..lineTo(centro.dx - s * t * .65, centro.dy + s * t * .2)
-        ..close(),
-      _r(color),
-    );
-    c.drawCircle(
-      centro + Offset(s * t * .3, -s * t * .04),
-      s * t * .05,
-      _r(Colors.black),
-    );
-  }
-
-  void rana(Offset centro, double t) {
-    const verde = Color(0xFF7CB342);
-    c.drawOval(
-      Rect.fromCenter(center: centro, width: s * t * 1.3, height: s * t),
-      _r(verde),
-    );
-    for (final dx in const [-.3, .3]) {
-      c.drawCircle(
-        centro + Offset(s * t * dx, -s * t * .45),
-        s * t * .2,
-        _r(verde),
-      );
-      c.drawCircle(
-        centro + Offset(s * t * dx, -s * t * .47),
-        s * t * .09,
-        _r(Colors.black),
-      );
-    }
-  }
-
-  void nuez(Offset centro, double t) {
-    c.drawCircle(centro, s * t * .5, _r(const Color(0xFFBCAAA4)));
-    c.drawLine(
-      centro - Offset(0, s * t * .5),
-      centro + Offset(0, s * t * .5),
-      _t(const Color(0xFF8D6E63), s * .012),
-    );
-  }
-
-  void pina(Offset centro, double t) {
-    c.drawOval(
-      Rect.fromCenter(center: centro, width: s * t * .7, height: s * t),
-      _r(const Color(0xFF8D6E63)),
-    );
-    final p = _t(const Color(0xFF5D4037), s * .01);
-    for (var i = -2; i <= 2; i++) {
-      c.drawLine(
-        centro + Offset(-s * t * .3, s * t * i * .15),
-        centro + Offset(s * t * .3, s * t * (i * .15 + .1)),
-        p,
-      );
-    }
-  }
-
-  void corteza(Offset centro) {
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(center: centro, width: s * .16, height: s * .08),
-        Radius.circular(s * .02),
-      ),
-      _r(const Color(0xFF795548)),
-    );
-    c.drawLine(
-      centro - Offset(s * .06, 0),
-      centro + Offset(s * .06, 0),
-      _t(const Color(0xFF4E342E), s * .01),
-    );
-  }
-
-  // ------------------------------------------------------- Picos (Medio)
-
-  void picoDetalle(String id) {
-    degradado(const Color(0xFFE3F2FD), const Color(0xFFFFFFFF));
-    switch (id) {
-      case 'aguila-real' || 'buho-nocturno':
-        // Cabeza con pico corto y ganchudo.
-        final plumas = id == 'aguila-real'
-            ? const Color(0xFF8D6E63)
-            : const Color(0xFFBCAAA4);
-        c.drawCircle(o(.4, .5), s * .26, _r(plumas));
-        c.drawCircle(
-          o(.42, .42),
-          s * .06,
-          _r(
-            id == 'aguila-real'
-                ? const Color(0xFFFFB300)
-                : const Color(0xFFFF8F00),
-          ),
-        );
-        c.drawCircle(o(.43, .42), s * .03, _r(Colors.black));
-        c.drawPath(
-          Path()
-            ..moveTo(s * .6, s * .4)
-            ..quadraticBezierTo(s * .86, s * .4, s * .82, s * .66)
-            ..lineTo(s * .76, s * .58)
-            ..quadraticBezierTo(s * .72, s * .56, s * .6, s * .58)
-            ..close(),
-          _r(const Color(0xFFFFC107)),
-        );
-        c.drawLine(
-          o(.6, .5),
-          o(.76, .52),
-          _t(const Color(0xFF8D6E00), s * .012),
-        );
-      case 'garza-charca':
-        // Pico largo y recto como una lanza.
-        c.drawCircle(o(.28, .5), s * .18, _r(const Color(0xFFCFD8DC)));
-        c.drawLine(
-          o(.18, .44),
-          o(.36, .42),
-          _t(const Color(0xFF263238), s * .03),
-        );
-        c.drawCircle(o(.3, .47), s * .025, _r(Colors.black));
-        c.drawPath(
-          Path()
-            ..moveTo(s * .42, s * .45)
-            ..lineTo(s * .96, s * .53)
-            ..lineTo(s * .42, s * .56)
-            ..close(),
-          _r(const Color(0xFFFFB300)),
-        );
-        pez(o(.8, .76), .2, const Color(0xFF90A4AE));
-      case 'pato-cuchara':
-        // Pico ancho como una cuchara, con un peine en el borde.
-        c.drawCircle(o(.26, .5), s * .2, _r(const Color(0xFF2E7D32)));
-        c.drawCircle(o(.28, .46), s * .03, _r(const Color(0xFFFFEB3B)));
-        final pico = Path()
-          ..moveTo(s * .42, s * .42)
-          ..quadraticBezierTo(s * .7, s * .36, s * .9, s * .4)
-          ..quadraticBezierTo(s * .98, s * .52, s * .9, s * .64)
-          ..quadraticBezierTo(s * .7, s * .66, s * .42, s * .58)
-          ..close();
-        c.drawPath(pico, _r(const Color(0xFF37474F)));
-        final peine = _t(const Color(0xFFECEFF1), s * .008);
-        for (var x = .5; x < .9; x += .03) {
-          c.drawLine(o(x, .55), o(x, .6), peine);
-        }
-        for (var i = 0; i < 6; i++) {
-          c.drawCircle(
-            o(.92 + (i % 2) * .03, .72 + i * .025),
-            s * .012,
-            _r(const Color(0xFF66BB6A)),
-          );
-        }
-      default:
-        // Roedor: dos dientes delanteros largos y naranjas, como cinceles.
-        final pelo = id == 'castor-ribera'
-            ? const Color(0xFF6D4C41)
-            : const Color(0xFFD84315);
-        c.drawOval(r(.12, .22, .78, .74), _r(pelo));
-        c.drawCircle(o(.56, .36), s * .04, _r(Colors.black));
-        c.drawOval(
-          r(.66, .4, .88, .56),
-          _r(Color.lerp(pelo, Colors.white, .3)!),
-        );
-        c.drawCircle(o(.86, .46), s * .03, _r(const Color(0xFF3E2723)));
-        for (final x in const [.7, .76]) {
-          c.drawRRect(
-            RRect.fromRectAndRadius(
-              r(x, .55, x + .055, .76),
-              Radius.circular(s * .01),
-            ),
-            _r(const Color(0xFFFF9800)),
-          );
-        }
-        nuez(o(.84, .84), .14);
-    }
-  }
-
-  void pataAve(String id) {
-    switch (id) {
-      case 'aguila-real' || 'buho-nocturno':
-        degradado(const Color(0xFFE3F2FD), const Color(0xFFFFF8E1));
-        // Garras curvas agarrando una rama.
-        c.drawLine(o(0, .66), o(1, .62), _t(const Color(0xFF795548), s * .09));
-        c.drawRect(
-          r(.42, .1, .58, .5),
-          _r(
-            id == 'aguila-real'
-                ? const Color(0xFF8D6E63)
-                : const Color(0xFFBCAAA4),
-          ),
-        );
-        for (final (dx, giro) in const [
-          (-.16, 1.0),
-          (-.05, .4),
-          (.06, -.2),
-          (.16, -.8),
-        ]) {
-          final base = o(.5 + dx * .6, .52);
-          c.drawPath(
-            Path()
-              ..moveTo(base.dx, base.dy)
-              ..quadraticBezierTo(
-                base.dx + s * dx * .9,
-                base.dy + s * .1,
-                base.dx + s * dx * .8 + s * .03 * giro,
-                base.dy + s * .2,
-              ),
-            _t(const Color(0xFFFFC107), s * .05),
-          );
-          c.drawCircle(
-            o(.5 + dx * 1.1, .72),
-            s * .02,
-            _r(const Color(0xFF212121)),
-          );
-        }
-      case 'garza-charca':
-        degradado(const Color(0xFFE1F5FE), const Color(0xFF81D4FA));
-        // Patas largas y finas dentro del agua.
-        for (final x in const [.4, .56]) {
-          c.drawLine(
-            o(x, 0),
-            o(x + .02, .78),
-            _t(const Color(0xFF8D6E63), s * .03),
-          );
-          c.drawLine(
-            o(x + .02, .78),
-            o(x - .08, .86),
-            _t(const Color(0xFF8D6E63), s * .02),
-          );
-          c.drawLine(
-            o(x + .02, .78),
-            o(x + .14, .86),
-            _t(const Color(0xFF8D6E63), s * .02),
-          );
-        }
-        c.drawRect(r(0, .62, 1, 1), _r(const Color(0x664FC3F7)));
-        pez(o(.76, .8), .16, const Color(0xFF90A4AE));
-      case 'pato-cuchara':
-        degradado(const Color(0xFFE1F5FE), const Color(0xFF4FC3F7));
-        // Pata palmeada naranja.
-        c.drawLine(o(.5, 0), o(.5, .4), _t(const Color(0xFFFF9800), s * .06));
-        c.drawPath(
-          Path()
-            ..moveTo(s * .5, s * .4)
-            ..lineTo(s * .2, s * .78)
-            ..quadraticBezierTo(s * .35, s * .72, s * .42, s * .84)
-            ..quadraticBezierTo(s * .5, s * .76, s * .58, s * .84)
-            ..quadraticBezierTo(s * .65, s * .72, s * .8, s * .78)
-            ..close(),
-          _r(const Color(0xFFFF9800)),
-        );
-      default:
-        degradado(const Color(0xFFFFF8E1), const Color(0xFFFFECB3));
-        // Manos con dedos que sujetan la comida.
-        final pelo = id == 'castor-ribera'
-            ? const Color(0xFF6D4C41)
-            : const Color(0xFFD84315);
-        for (final x in const [.32, .68]) {
-          c.drawOval(
-            Rect.fromCenter(center: o(x, .44), width: s * .2, height: s * .34),
-            _r(pelo),
-          );
-          for (var i = 0; i < 4; i++) {
-            c.drawLine(
-              o(x - .06 + i * .04, .58),
-              o(x - .06 + i * .04 + (x < .5 ? .03 : -.03), .66),
-              _t(const Color(0xFF3E2723), s * .02),
-            );
-          }
-        }
-        if (id == 'castor-ribera') {
-          c.drawRRect(
-            RRect.fromRectAndRadius(
-              r(.3, .66, .7, .74),
-              Radius.circular(s * .03),
-            ),
-            _r(const Color(0xFFA1887F)),
-          );
-        } else {
-          pina(o(.5, .7), .22);
-        }
-    }
   }
 
   // ---------------------------------------------------- Huellas (Difícil)
@@ -1073,14 +615,6 @@ class _L {
             ..close(),
           _r(const Color(0xFF9E9E9E)),
         );
-        for (final (x, y) in const [
-          (.18, .64),
-          (.38, .44),
-          (.62, .24),
-          (.86, .18),
-        ]) {
-          ovalo(x, y, .05, .03, const Color(0xFF424242));
-        }
       case 'caballo-galope':
         degradado(const Color(0xFFB3E5FC), const Color(0xFF9CCC65));
         c.drawRect(r(0, .5, 1, 1), _r(const Color(0xFF8BC34A)));
@@ -1108,9 +642,6 @@ class _L {
             ..close(),
           _r(const Color(0xFF4FC3F7)),
         );
-        for (var i = 0; i < 4; i++) {
-          ovalo(.18 + i * .1, .8 - i * .14, .06, .05, const Color(0xFF6D4C41));
-        }
       default:
         final nieve = id == 'lobo-huella';
         degradado(

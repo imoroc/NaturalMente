@@ -4,14 +4,9 @@ import 'package:naturalmente/modelo/actividad.dart';
 
 class BarajadorOpciones {
   static Random _azar = Random();
-  // La posición de la última respuesta correcta se recuerda por tipo de
-  // pregunta (lo que va antes del primer guion de la clave). Así la pregunta
-  // extra no depende de dónde cayó el sitio correcto y no se repite seguida.
-  static final Map<String, int> _ultimasPosCorrectas = {};
   static final Map<String, String> _ultimasFirmas = {};
 
   static void reiniciarMemoria() {
-    _ultimasPosCorrectas.clear();
     _ultimasFirmas.clear();
   }
 
@@ -34,52 +29,53 @@ class BarajadorOpciones {
   static List<T> ordenPreguntas<T>({
     required String clave,
     required List<T> preguntas,
+    int desde = 0,
+    int? hasta,
   }) {
-    if (!barajarPreguntas || preguntas.length <= 1) {
+    // Con [desde] y [hasta] solo se barajan las de ese tramo: las de antes
+    // presentan el nivel y las de después lo cierran o dependen de las
+    // anteriores, así que mantienen su sitio.
+    final fin = (hasta ?? preguntas.length).clamp(0, preguntas.length);
+    final inicio = desde.clamp(0, fin);
+    if (!barajarPreguntas || fin - inicio <= 1) {
       return List<T>.from(preguntas);
     }
     final orden = barajarIds(
       clave: 'preguntas-$clave',
-      ids: [for (var i = 0; i < preguntas.length; i++) '$i'],
+      ids: [for (var i = inicio; i < fin; i++) '$i'],
     );
-    return [for (final i in orden) preguntas[int.parse(i)]];
+    return [
+      ...preguntas.take(inicio),
+      for (final i in orden) preguntas[int.parse(i)],
+      ...preguntas.skip(fin),
+    ];
   }
 
-  static List<T> barajarConRespuesta<T>({
-    required String clave,
+  /// Las respuestas de una pregunta en su orden de siempre: nunca cambian de
+  /// sitio entre partidas, para no despistar. El orden no es el del catálogo
+  /// (donde la correcta suele ir la primera) sino uno fijo que sale de los
+  /// identificadores, así que la correcta cae en cualquier posición y unas
+  /// mismas respuestas salen siempre en el mismo orden en todas las preguntas.
+  static List<T> ordenRespuestas<T>({
     required List<T> opciones,
     required String Function(T) idDe,
-    required String respuestaCorrecta,
-    Random? azar,
   }) {
-    if (opciones.length <= 1) return List<T>.from(opciones);
-    final generador = azar ?? _azar;
-    final grupo = clave.split('-').first;
-    final ultimaPos = _ultimasPosCorrectas[grupo];
-    final ultimaFirma = _ultimasFirmas[clave];
-    List<T> mejor = List<T>.from(opciones)..shuffle(generador);
+    final ordenadas = List<T>.from(opciones);
+    ordenadas.sort((a, b) {
+      final ha = _huella(idDe(a));
+      final hb = _huella(idDe(b));
+      return ha != hb ? ha.compareTo(hb) : idDe(a).compareTo(idDe(b));
+    });
+    return ordenadas;
+  }
 
-    for (var intento = 0; intento < 32; intento++) {
-      final candidata = List<T>.from(opciones)..shuffle(generador);
-      final pos = candidata.indexWhere((o) => idDe(o) == respuestaCorrecta);
-      final firma = candidata.map(idDe).join(',');
-      final cambiaPosicion = ultimaPos == null || pos != ultimaPos;
-      final cambiaFirma = ultimaFirma == null || firma != ultimaFirma;
-      if (cambiaPosicion && cambiaFirma) {
-        mejor = candidata;
-        break;
-      }
-      if (cambiaPosicion) {
-        mejor = candidata;
-      }
+  /// FNV-1a de 32 bits: igual en todas las plataformas y ejecuciones.
+  static int _huella(String texto) {
+    var h = 0x811c9dc5;
+    for (final c in texto.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0xffffffff;
     }
-
-    final posElegida = mejor.indexWhere((o) => idDe(o) == respuestaCorrecta);
-    if (posElegida >= 0) {
-      _ultimasPosCorrectas[grupo] = posElegida;
-    }
-    _ultimasFirmas[clave] = mejor.map(idDe).join(',');
-    return mejor;
+    return h;
   }
 
   static List<Opcion> barajarPasos({

@@ -774,11 +774,9 @@ class _SaviaPageState extends State<SaviaPage>
   // --- Predicciones con dibujos ---
 
   List<Opcion> _barajadas(PasoSavia paso) =>
-      _orden[paso.id] ??= BarajadorOpciones.barajarConRespuesta(
-        clave: 'savia-${paso.id}',
+      _orden[paso.id] ??= BarajadorOpciones.ordenRespuestas(
         opciones: paso.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: paso.respuesta,
       );
 
   CustomPainter _pintorPrediccion(

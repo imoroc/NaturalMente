@@ -249,23 +249,22 @@ void main() {
     expect(bienAdaptacion.gesto, 'feliz');
   });
 
-  test('BarajadorOpciones aleatoriza sin repetir la posición correcta consecutiva', () {
+  test('las respuestas no cambian de sitio y los pasos salen desordenados', () {
     BarajadorOpciones.reiniciarMemoria();
     final hogar = catalogo.actividades.firstWhere((a) => a.id == 'hogar');
     final opciones = hogar.nivelesLugar[1].retos.first.adaptacion!.opciones;
-    int? anterior;
-    for (var i = 0; i < 15; i++) {
-      final barajadas = BarajadorOpciones.barajarConRespuesta(
-        clave: 'test-adaptacion',
-        opciones: opciones,
-        idDe: (o) => o.id,
-        respuestaCorrecta: 'caparazon',
+    final primera = BarajadorOpciones.ordenRespuestas(
+      opciones: opciones,
+      idDe: (o) => o.id,
+    );
+    for (var i = 0; i < 10; i++) {
+      expect(
+        BarajadorOpciones.ordenRespuestas(
+          opciones: opciones,
+          idDe: (o) => o.id,
+        ),
+        primera,
       );
-      final pos = barajadas.indexWhere((o) => o.id == 'caparazon');
-      if (anterior != null) {
-        expect(pos, isNot(equals(anterior)));
-      }
-      anterior = pos;
     }
 
     final vida = catalogo.actividades.firstWhere((a) => a.id == 'vida');

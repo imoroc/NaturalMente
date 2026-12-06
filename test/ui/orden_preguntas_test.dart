@@ -43,12 +43,74 @@ void main() {
       expect(segunda, isNot(primera));
     });
 
+    test('con un tramo, solo se barajan las preguntas de ese tramo', () {
+      for (var i = 0; i < 6; i++) {
+        final orden = BarajadorOpciones.ordenPreguntas(
+          clave: 'tramo',
+          preguntas: preguntas,
+          desde: 1,
+          hasta: 4,
+        );
+        expect(orden.first, 'a');
+        expect(orden.last, 'e');
+        expect(orden.sublist(1, 4).toSet(), {'b', 'c', 'd'});
+      }
+    });
+
     test('apagado, se respeta el orden del catálogo', () {
       BarajadorOpciones.barajarPreguntas = false;
       expect(
         BarajadorOpciones.ordenPreguntas(clave: 'prueba', preguntas: preguntas),
         preguntas,
       );
+    });
+  });
+
+  group('orden de las respuestas', () {
+    test('una pregunta enseña siempre sus respuestas en el mismo orden, '
+        'sin depender del orden en que se escribieron', () {
+      const opciones = ['herbivoro', 'carnivoro', 'omnivoro'];
+      final orden = BarajadorOpciones.ordenRespuestas(
+        opciones: opciones,
+        idDe: (o) => o,
+      );
+      expect(orden.toSet(), opciones.toSet());
+      expect(
+        BarajadorOpciones.ordenRespuestas(
+          opciones: opciones.reversed.toList(),
+          idDe: (o) => o,
+        ),
+        orden,
+      );
+    });
+
+    test('en el catálogo la correcta no cae siempre en el mismo sitio', () {
+      // En el catálogo la correcta suele escribirse la primera; el orden fijo
+      // no debe delatarla. Se mira cada nivel con tres o más preguntas.
+      for (final actividad in catalogo.actividades) {
+        for (final nivel in actividad.nivelesLugar) {
+          final posiciones = <int>{};
+          var preguntasNivel = 0;
+          for (final reto in nivel.retos) {
+            final adaptacion = reto.adaptacion;
+            if (adaptacion == null) continue;
+            preguntasNivel++;
+            posiciones.add(
+              BarajadorOpciones.ordenRespuestas(
+                opciones: adaptacion.opciones,
+                idDe: (o) => o.id,
+              ).indexWhere((o) => o.id == adaptacion.respuesta),
+            );
+          }
+          if (preguntasNivel >= 3) {
+            expect(
+              posiciones.length,
+              greaterThan(1),
+              reason: '${actividad.id} ${nivel.id}',
+            );
+          }
+        }
+      }
     });
   });
 

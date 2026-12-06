@@ -89,6 +89,7 @@ class Reto {
     required this.frases,
     this.curiosidad = '',
     this.adaptacion,
+    this.masPreguntas = const [],
   });
 
   final String id;
@@ -99,6 +100,15 @@ class Reto {
   final Map<String, String> frases;
   final String curiosidad;
   final PreguntaExtra? adaptacion;
+
+  /// Preguntas que siguen a [adaptacion], una detrás de otra.
+  final List<PreguntaExtra> masPreguntas;
+
+  /// Todas las preguntas que se hacen después de colocar el reto, en orden.
+  List<PreguntaExtra> get preguntasTras => [
+    ?adaptacion,
+    ...masPreguntas,
+  ];
 
   factory Reto.desdeMapa(Map<String, dynamic> mapa) {
     return Reto(
@@ -112,6 +122,10 @@ class Reto {
       adaptacion: mapa['adaptacion'] == null
           ? null
           : PreguntaExtra.desdeMapa(mapa['adaptacion'] as Map<String, dynamic>),
+      masPreguntas: (mapa['masPreguntas'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .map(PreguntaExtra.desdeMapa)
+          .toList(),
     );
   }
 }
@@ -422,6 +436,14 @@ class Actividad {
             if (reto.adaptacion == null) {
               throw ArgumentError(
                 'Al reto ${reto.id} del nivel ${nivel.id} le falta la pregunta de adaptación.',
+              );
+            }
+          }
+        } else {
+          for (final reto in nivel.retos) {
+            if (reto.masPreguntas.isNotEmpty) {
+              throw ArgumentError(
+                'El reto ${reto.id} del nivel ${nivel.id} tiene preguntas que no se hacen.',
               );
             }
           }

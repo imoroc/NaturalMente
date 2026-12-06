@@ -39,6 +39,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **El laboratorio de la luz** (sección 10), **Laboratorio de germinación** (sección 11), **El viaje de la savia** (sección 13), **Plantas sin semillas** (sección 15), **Del huerto a la mesa** (sección 19) y **La película de la planta** (sección 25).
 - [ ] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
 - [ ] **Herbario desmontable:** las piezas de las tres plantas, las muestras para comparar, las plantas del campo, la prensa y el pliego terminado (sección 30).
+- [ ] **Árbol, arbusto o hierba:** las 16 plantas a su tamaño, sus primeros planos y la platanera un año después (sección 31).
 - [ ] **Polen y semillas viajeras:** los ejemplares nuevos `bellota-ardilla`, `trigo-espiga` y `enebro-galbulo` → `assets/ilustraciones/retos/<id>.webp`, y los primeros planos de la lupa (sección 28).
 
 **Dentro de mí (cuerpo humano)**
@@ -489,3 +490,12 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_herbario.dart`. Estilo de lám
 - **Difícil, campo (4)**: tomillo y romero en matas abundantes; una orquídea con el cartel de planta protegida; una sola mata de lavanda. Y la versión con un trozo cortado en la cesta (`PintorCampo`).
 - **Difícil, prensa (5)**: la planta extendida sobre papel de periódico, tapada con papel y cartón, entre dos tablas apretadas con correas, cambiando los papeles húmedos (gotas y calendario) y el pliego seco pegado en la cartulina con su etiqueta (`PintorPrensa`, `PintorPliegoTerminado`).
 
+## 31. Árbol, arbusto o hierba
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_porte.dart` y `lib/ui/dibujos_porte_especies.dart`. Cada planta va de pie sobre el suelo, a su tamaño real junto a un niño de 1,3 m (la escena la monta la app: la ilustración es solo la planta, con fondo transparente y la base en el centro de abajo). Sin texto y sin nada que diga si es árbol, arbusto o hierba.
+
+- **Fácil**: pino piñonero (12 m, copa plana de paraguas, tronco rojizo en placas, piñas), chopo (18 m), castaño (14 m, copa ancha con erizos), margarita (40 cm, roseta y cabezuelas blancas), diente de león (30 cm, roseta de hojas dentadas, una flor, una bola de semillas y un capullo) y trigo (90 cm).
+- **Medio**: olivo (5 m, dos troncos grises retorcidos con un hueco, copa plateada con aceitunas), encina joven (1 m, más baja que el niño: un tronquito con su copa), lavanda (60 cm, mata gris con espigas moradas), jara pringosa (1,6 m, hojas oscuras brillantes y flores blancas con una mancha granate), adelfa (3,5 m, muchos tallos desde el suelo, hojas largas de tres en tres y ramilletes rosas) y ortiga (80 cm, tallos cuadrados con hojas dentadas y pelillos).
+- **Difícil**: girasol (2,3 m), platanera (4,6 m, «tronco» de vainas con manchas, hojas enormes rasgadas, racimo y flor morada), bonsái (45 cm con la maceta: tronco en S, raíces que asoman y copa en almohadillas) y boj podado en bola (1,1 m).
+- **Primeros planos** (cuadrados, para la lupa redonda): la corteza o el tallo de cada planta de Fácil y Medio; la base de las de Medio y Difícil (un tronco, muchos tallos de madera o tallos verdes; el bonsái con el borde de la maceta y la platanera con su «tronco» de vainas); y el corte de las de Difícil: médula blanda del girasol, capas de hojas enrolladas de la platanera, unos 30 anillos en el bonsái y 12 en el boj.
+- **Un año después**: la platanera con su «tronco» viejo seco y una platanera nueva brotando de la base.

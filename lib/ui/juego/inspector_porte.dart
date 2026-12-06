@@ -21,6 +21,7 @@ class _InspectorPorteBotanico extends StatefulWidget {
     required this.sitioElegido,
     required this.lugarAcertado,
     required this.bloqueado,
+    this.conGrupos = true,
     required this.onElegirSitio,
     required this.onSeleccionarReto,
   });
@@ -33,6 +34,10 @@ class _InspectorPorteBotanico extends StatefulWidget {
   final String? sitioElegido;
   final bool lugarAcertado;
   final bool bloqueado;
+
+  /// Enseña las tarjetas de los grupos debajo (no mientras se contesta una
+  /// pregunta sobre la planta ya colocada).
+  final bool conGrupos;
   final void Function(String sitio, {String? organoArrastrado}) onElegirSitio;
   final ValueChanged<String>? onSeleccionarReto;
 
@@ -145,8 +150,10 @@ class _InspectorPorteBotanicoState extends State<_InspectorPorteBotanico>
             ],
           ),
         ),
-        const SizedBox(height: 6),
-        SizedBox(height: 70, child: _grupos(context)),
+        if (widget.conGrupos) ...[
+          const SizedBox(height: 6),
+          SizedBox(height: 70, child: _grupos(context)),
+        ],
       ],
     );
   }

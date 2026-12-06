@@ -104,6 +104,8 @@ class _Lugar extends StatelessWidget {
     required this.lugarAcertado,
     required this.mostrarPreguntaAdaptacion,
     required this.adaptacionElegida,
+    this.pasoAdaptacion = 0,
+    this.totalAdaptacion = 1,
     required this.retoCompleto,
     required this.resultado,
     required this.pie,
@@ -132,6 +134,10 @@ class _Lugar extends StatelessWidget {
   final bool lugarAcertado;
   final bool mostrarPreguntaAdaptacion;
   final String? adaptacionElegida;
+
+  /// Qué pregunta de las que siguen al reto se enseña, y cuántas hay.
+  final int pasoAdaptacion;
+  final int totalAdaptacion;
   final bool retoCompleto;
   final double? progresoPresentado;
   final Resultado? resultado;
@@ -421,12 +427,84 @@ class _Lugar extends StatelessWidget {
           if (mostrarPreguntaAdaptacion && adaptacion != null) {
             final tarjeta = _TarjetaPreguntaExtra(
               etiquetaSuperior: '✓ Lugar: $nombreSitioCorrecto',
-              subtituloDerecho: '¡Pregunta extra!',
+              subtituloDerecho: totalAdaptacion > 1
+                  ? context
+                        .tr('Pregunta {0} de {1}')
+                        .replaceAll('{0}', '${pasoAdaptacion + 1}')
+                        .replaceAll('{1}', '$totalAdaptacion')
+                  : '¡Pregunta extra!',
               pregunta: adaptacion,
               elegida: adaptacionElegida,
-              prefijoKey: 'adaptacion-${reto.id}',
+              prefijoKey: pasoAdaptacion == 0
+                  ? 'adaptacion-${reto.id}'
+                  : 'adaptacion${pasoAdaptacion + 1}-${reto.id}',
               onResponder: onResponderAdaptacion,
             );
+            if (esPortePlanta) {
+              // La planta sigue a la vista, con sus herramientas, para
+              // poder mirarla otra vez antes de contestar.
+              Widget planta(double alto) => SizedBox(
+                height: alto,
+                child: _InspectorPorteBotanico(
+                  reto: reto,
+                  nivel: nivelActual?.id ?? 'facil',
+                  opciones: opciones,
+                  retosNivel: retosNivel,
+                  organosColocados: organosColocados,
+                  sitioElegido: sitioElegido,
+                  lugarAcertado: lugarAcertado,
+                  bloqueado: true,
+                  conGrupos: false,
+                  onElegirSitio: onSoltar,
+                  onSeleccionarReto: onSeleccionarReto,
+                ),
+              );
+              return LayoutBuilder(
+                builder: (context, c) {
+                  if (c.maxWidth >= 700) {
+                    // Pantalla ancha: la planta y la pregunta, lado a lado.
+                    final alto = usarAlturaFija || !c.hasBoundedHeight
+                        ? 420.0
+                        : c.maxHeight;
+                    return SizedBox(
+                      height: alto,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: planta(alto)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Center(
+                              child: SingleChildScrollView(child: tarjeta),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  if (usarAlturaFija || !c.hasBoundedHeight) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        planta(250),
+                        const SizedBox(height: 8),
+                        tarjeta,
+                      ],
+                    );
+                  }
+                  return SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        planta((c.maxHeight * .48).clamp(200.0, 340.0)),
+                        const SizedBox(height: 8),
+                        tarjeta,
+                      ],
+                    ),
+                  );
+                },
+              );
+            }
             if (usarAlturaFija) return tarjeta;
             return Center(child: SingleChildScrollView(child: tarjeta));
           }

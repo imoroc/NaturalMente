@@ -50,6 +50,10 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   bool _adaptacionAcertada = false;
   bool _adaptacionVisible = false;
   String? _adaptacionElegida;
+
+  /// Qué pregunta de las que siguen al reto se está contestando (algunos
+  /// retos tienen más de una, como «¿Por qué?» y «¿Cuánto vive?»).
+  int _adaptacionPaso = 0;
   Reto? _ultimoRetoCompletado;
   bool _baseCompletada = false;
   bool _finalVisible = false;
@@ -75,8 +79,26 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
 
   double get _progresoLugar =>
       (_retosResueltosNivel.length +
-          (_retoCompleto ? 0 : (_lugarAcertado ? .65 : .25))) /
+          (_retoCompleto
+              ? 0
+              : (_lugarAcertado ? .5 + .4 * _fraccionPreguntas : .25))) /
       _retosLugar.length;
+
+  /// Parte de las preguntas del reto que ya se han contestado.
+  double get _fraccionPreguntas {
+    final retos = _retosLugar;
+    if (retos.isEmpty || _reto >= retos.length) return 0;
+    final total = retos[_reto].preguntasTras.length;
+    return total == 0 ? 0 : _adaptacionPaso / total;
+  }
+
+  /// La pregunta que toca contestar después de colocar [reto].
+  PreguntaExtra? _preguntaTras(Reto reto) {
+    final preguntas = reto.preguntasTras;
+    return _adaptacionPaso < preguntas.length
+        ? preguntas[_adaptacionPaso]
+        : null;
+  }
 
   /// Cambia únicamente el reto presentado, después de confirmar el anterior.
   void _presentarSiguienteReto() {
@@ -88,6 +110,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     _sitioElegido = null;
     _lugarAcertado = false;
     _adaptacionAcertada = false;
+    _adaptacionPaso = 0;
     _adaptacionElegida = null;
     _prepararBarajadoReto();
   }
@@ -173,7 +196,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   PreguntaExtra? get _adaptacionActualBarajada {
     final retos = _retosLugar;
     if (retos.isEmpty || _reto >= retos.length) return null;
-    final original = retos[_reto].adaptacion;
+    final original = _preguntaTras(retos[_reto]);
     if (original == null) return null;
     return PreguntaExtra(
       enunciado: original.enunciado,
@@ -211,7 +234,11 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     // salen siempre en el orden del catálogo, para no despistar. Lo que
     // cambia en cada partida es el orden de las piezas.
     _sitiosBarajados = _opcionesLugar;
-    final adaptacion = retoActual.adaptacion;
+    _barajarAdaptacion(retoActual);
+  }
+
+  void _barajarAdaptacion(Reto retoActual) {
+    final adaptacion = _preguntaTras(retoActual);
     _adaptacionOpcionesBarajadas = adaptacion == null
         ? const []
         : BarajadorOpciones.ordenRespuestas<Opcion>(
@@ -350,6 +377,8 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     lugarAcertado: _lugarAcertado,
                     mostrarPreguntaAdaptacion: _adaptacionVisible,
                     adaptacionElegida: _adaptacionElegida,
+                    pasoAdaptacion: _adaptacionPaso,
+                    totalAdaptacion: retos[_reto].preguntasTras.length,
                     retoCompleto: _retoCompleto,
                     resultado: _resultado,
                     progresoPresentado: fasePaso == FasePaso.confirmando
@@ -633,6 +662,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _sitioElegido = null;
       _lugarAcertado = false;
       _adaptacionAcertada = false;
+      _adaptacionPaso = 0;
       _adaptacionElegida = null;
       _ultimoRetoCompletado = null;
       _baseCompletada = false;
@@ -663,6 +693,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _sitioElegido = null;
       _lugarAcertado = false;
       _adaptacionAcertada = false;
+      _adaptacionPaso = 0;
       _adaptacionElegida = null;
       _ultimoRetoCompletado = null;
       _baseCompletada = false;
@@ -693,6 +724,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _sitioElegido = null;
       _lugarAcertado = false;
       _adaptacionAcertada = false;
+      _adaptacionPaso = 0;
       _adaptacionElegida = null;
       _prepararBarajadoReto();
     });
@@ -712,6 +744,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           _intento = 1;
           _lugarAcertado = false;
           _adaptacionAcertada = false;
+          _adaptacionPaso = 0;
           _adaptacionElegida = null;
           _prepararBarajadoReto();
         } else {
@@ -724,6 +757,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
         _intento = 1;
         _lugarAcertado = false;
         _adaptacionAcertada = false;
+        _adaptacionPaso = 0;
         _adaptacionElegida = null;
         _prepararBarajadoReto();
       }
@@ -824,16 +858,35 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     if (!iniciarPasoEvaluado()) return;
     final actividad = widget.actividad;
     final reto = _retosLugar[_reto];
-    final resultado = resolverAdaptacion(reto: reto, eleccion: eleccion);
+    final pregunta = _preguntaTras(reto);
+    if (pregunta == null) return;
+    final resultado = resolverPreguntaExtra(
+      pregunta: pregunta,
+      eleccion: eleccion,
+    );
+    final quedanPreguntas = _adaptacionPaso < reto.preguntasTras.length - 1;
     setState(() {
       _adaptacionElegida = eleccion;
       _resultado = resultado;
-      if (resultado.acierto) {
+      if (resultado.acierto && !quedanPreguntas) {
         _adaptacionAcertada = true;
         _retosResueltosNivel.add(reto.id);
         _ultimoRetoCompletado = reto;
       }
     });
+    if (resultado.acierto && quedanPreguntas) {
+      // Acierto de una pregunta intermedia: se pasa a la siguiente.
+      _registrarPasoPrecision(true);
+      confirmarPaso(
+        conservarTablero: true,
+        alContinuar: () {
+          _adaptacionPaso += 1;
+          _adaptacionElegida = null;
+          _barajarAdaptacion(reto);
+        },
+      );
+      return;
+    }
     if (resultado.acierto) {
       _registrarPasoPrecision(true);
       final terminaNivel = _siguienteRetoPendiente() == null;

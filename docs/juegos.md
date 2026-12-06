@@ -121,10 +121,11 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Herbario desmontable
 - **Prioridad**: MVP.
-- **Estado**: implementado con los tres niveles, arrastre y alternativa mediante toques. Las partes colocadas permiten consultar función y curiosidad; en Difícil se desbloquean al acertar su función. El progreso se guarda por nivel y no cuenta para la medalla. Ver `docs/plan-herbario.md` para validación y pendientes.
-- **Mecánica**: arrastrar las partes (raíz, tallo, hoja, flor, fruto) o sus rótulos sobre la silueta de una planta. Al acertar, se toca la parte y sale su ficha con una curiosidad: «La raíz toma el agua del suelo, como una pajita».
-- **Niveles**: Fácil, tres partes con dibujo. Medio, las cinco partes. Difícil, rótulos sin dibujo y una pregunta de para qué sirve cada parte.
-- **Si no acierta**: la parte explica dónde está. «Yo estoy bajo tierra, no en lo alto del tallo».
+- **Estado**: rediseñado como herbario de campo (`herbario`), con pantalla propia en `lib/ui/herbario.dart`, reglas en `lib/reglas/herbario.dart` y dibujos con código en `lib/ui/dibujos_herbario.dart`. Cada nivel cierra con una pregunta final. Todo lo que se arrastra se puede hacer también tocando. Cromos por nivel: raíz, tallo y hoja (Fácil), flor (Medio) y fruto (Difícil); al superar un nivel se desbloquean también los de los anteriores. No cuenta para la medalla.
+- **Fácil (1º-2º) «Arma cada planta»**: pino, amapola y cactus, de una en una. El pliego enseña la sombra de cada parte con su forma; en la bandeja hay las tres piezas de la planta y dos de otras plantas. Al poner la raíz, el tallo y las hojas en su hueco, aparece una etiqueta con el nombre de la parte y la planta se completa (la piña del pino, la flor de la amapola). Si la pieza es de otra planta o va en otro hueco, Natu lo explica sin decir dónde va. Pregunta final: qué tenían las tres plantas.
+- **Medio (3º-4º) «Compara las partes»**: tulipán, lirio, amapola y geranio, en tres rondas (raíz, nervios de la hoja y flor). Cada muestra se clasifica en uno de dos grupos (raíz en cabellera o pivotante, nervios paralelos o en red, pétalos de tres en tres o de cuatro o cinco). La lupa acerca la muestra, pero no hace falta para contestar. Un «cuaderno de campo» se rellena con un emblema por acierto, y al final se ve que las tres cosas van juntas. Pregunta final: cómo será la raíz del puerro, que tiene los nervios paralelos.
+- **Difícil (5º-6º) «Prepara el pliego»**: tres fases. **Recoger**: tomillo y romero sí; la orquídea protegida y la única mata de lavanda, no. **Prensar**: cuatro pasos en orden (extender la ramita sobre papel, taparla y apretarla entre dos tablas, cambiar el papel húmedo y, ya seca, pegarla en una cartulina). **Etiquetar**: nombre, lugar, fecha y quién la recoge, entre datos que son opiniones. Pregunta final: para qué sirve un herbario.
+- **Si no acierta**: Natu explica el porqué («Esta pieza es de otra planta: compárala con la sombra de los huecos», «Solo hay una: si la cortas, puede que aquí no vuelva a haber más») y a la segunda añade una pista sin dar la respuesta.
 
 ### Árbol, arbusto o hierba
 - **Prioridad**: MVP.

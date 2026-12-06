@@ -7243,252 +7243,446 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Cada parte de la planta tiene su sitio. Arrastra una pieza o tócala y después toca su destino.",
+      "intro": "Un herbario guarda plantas de verdad, secas y con sus datos, para estudiarlas. Elige un nivel.",
       "herbario": {
-        "partes": [
-          {
-            "reto": {
-              "id": "raiz",
-              "nombre": "Raíz",
-              "pregunta": "¿Dónde colocarías la raíz?",
-              "respuesta": "raiz",
-              "pista": "Busca la parte de la planta que queda bajo el suelo.",
-              "frases": {
-                "raiz": "¡Eso es! La raíz toma agua y sales minerales del suelo y sujeta la planta.",
-                "tallo": "La raíz se extiende bajo el suelo; aquí no puede sujetar la planta.",
-                "hoja": "La raíz se extiende bajo el suelo; aquí no puede sujetar la planta.",
-                "flor": "La raíz se extiende bajo el suelo; aquí no puede sujetar la planta.",
-                "fruto": "La raíz se extiende bajo el suelo; aquí no puede sujetar la planta."
-              }
-            },
-            "funcion": "La raíz toma agua y sales minerales del suelo y sujeta la planta.",
-            "curiosidad": "Algunas raíces, como la zanahoria, guardan reservas de alimento.",
-            "preguntaFuncion": {
-              "enunciado": "¿Para qué sirve la raíz?",
-              "opciones": [
-                {
-                  "id": "agua",
-                  "nombre": "Tomar agua del suelo y sujetar la planta"
-                },
-                {
-                  "id": "sostener",
-                  "nombre": "Sostener partes de la planta y transportar sustancias"
-                },
-                {
-                  "id": "alimento",
-                  "nombre": "Fabricar alimento utilizando la luz"
-                }
-              ],
-              "respuesta": "agua",
-              "frases": {
-                "agua": "La raíz toma agua y sales minerales del suelo y sujeta la planta.",
-                "sostener": "Esa tarea corresponde al tallo. Piensa en lo que hace la raíz.",
-                "alimento": "Esa tarea corresponde a la hoja. Piensa en lo que hace la raíz."
-              }
-            }
-          },
-          {
-            "reto": {
-              "id": "tallo",
-              "nombre": "Tallo",
-              "pregunta": "¿Dónde colocarías el tallo?",
-              "respuesta": "tallo",
-              "pista": "Busca el eje que sube desde el suelo y sostiene las otras partes.",
-              "frases": {
-                "raiz": "El tallo une la raíz con las partes de arriba; necesita estar en el centro.",
-                "tallo": "¡Muy bien! El tallo sostiene las hojas, las flores y los frutos, y transporta sustancias por la planta.",
-                "hoja": "El tallo une la raíz con las partes de arriba; necesita estar en el centro.",
-                "flor": "El tallo une la raíz con las partes de arriba; necesita estar en el centro.",
-                "fruto": "El tallo une la raíz con las partes de arriba; necesita estar en el centro."
-              }
-            },
-            "funcion": "El tallo sostiene las hojas, las flores y los frutos, y transporta sustancias por la planta.",
-            "curiosidad": "El tronco de un árbol es un tallo que crece y se vuelve leñoso.",
-            "preguntaFuncion": {
-              "enunciado": "¿Para qué sirve el tallo?",
-              "opciones": [
-                {
-                  "id": "agua",
-                  "nombre": "Tomar agua del suelo y sujetar la planta"
-                },
-                {
-                  "id": "alimento",
-                  "nombre": "Fabricar alimento utilizando la luz"
-                },
-                {
-                  "id": "sostener",
-                  "nombre": "Sostener partes de la planta y transportar sustancias"
-                }
-              ],
-              "respuesta": "sostener",
-              "frases": {
-                "agua": "Esa tarea corresponde a la raíz. Piensa en lo que hace el tallo.",
-                "alimento": "Esa tarea corresponde a la hoja. Piensa en lo que hace el tallo.",
-                "sostener": "El tallo sostiene las hojas, las flores y los frutos, y transporta sustancias por la planta."
-              }
-            }
-          },
-          {
-            "reto": {
-              "id": "hoja",
-              "nombre": "Hoja",
-              "pregunta": "¿Dónde colocarías la hoja?",
-              "respuesta": "hoja",
-              "pista": "Busca la forma plana y verde que sale a un lado del tallo.",
-              "frases": {
-                "raiz": "La hoja sale a un lado del tallo, donde puede recibir la luz.",
-                "tallo": "La hoja sale a un lado del tallo, donde puede recibir la luz.",
-                "hoja": "¡Genial! La hoja fabrica alimento para la planta utilizando la luz.",
-                "flor": "La hoja sale a un lado del tallo, donde puede recibir la luz.",
-                "fruto": "La hoja sale a un lado del tallo, donde puede recibir la luz."
-              }
-            },
-            "funcion": "La hoja fabrica alimento para la planta utilizando la luz.",
-            "curiosidad": "Hay hojas muy anchas y otras finas, como las agujas del pino.",
-            "preguntaFuncion": {
-              "enunciado": "¿Para qué sirve la hoja?",
-              "opciones": [
-                {
-                  "id": "sostener",
-                  "nombre": "Sostener partes de la planta y transportar sustancias"
-                },
-                {
-                  "id": "alimento",
-                  "nombre": "Fabricar alimento utilizando la luz"
-                },
-                {
-                  "id": "agua",
-                  "nombre": "Tomar agua del suelo y sujetar la planta"
-                }
-              ],
-              "respuesta": "alimento",
-              "frases": {
-                "sostener": "Esa tarea corresponde al tallo. Piensa en lo que hace la hoja.",
-                "alimento": "La hoja fabrica alimento para la planta utilizando la luz.",
-                "agua": "Esa tarea corresponde a la raíz. Piensa en lo que hace la hoja."
-              }
-            }
-          },
-          {
-            "reto": {
-              "id": "flor",
-              "nombre": "Flor",
-              "pregunta": "¿Dónde colocarías la flor?",
-              "respuesta": "flor",
-              "pista": "Busca los pétalos en lo alto de la planta.",
-              "frases": {
-                "raiz": "La flor tiene pétalos y está sobre una ramita, por encima del suelo.",
-                "tallo": "La flor tiene pétalos y está sobre una ramita, por encima del suelo.",
-                "hoja": "La flor tiene pétalos y está sobre una ramita, por encima del suelo.",
-                "flor": "¡Así es! La flor participa en la reproducción de muchas plantas; de ella puede formarse un fruto.",
-                "fruto": "La flor tiene pétalos y está sobre una ramita, por encima del suelo."
-              }
-            },
-            "funcion": "La flor participa en la reproducción de muchas plantas; de ella puede formarse un fruto.",
-            "curiosidad": "Muchas flores atraen a insectos que transportan el polen.",
-            "preguntaFuncion": {
-              "enunciado": "¿Para qué sirve la flor?",
-              "opciones": [
-                {
-                  "id": "reproduccion",
-                  "nombre": "Participar en la reproducción y dar lugar a frutos"
-                },
-                {
-                  "id": "agua",
-                  "nombre": "Tomar agua del suelo y sujetar la planta"
-                },
-                {
-                  "id": "sostener",
-                  "nombre": "Sostener partes de la planta y transportar sustancias"
-                }
-              ],
-              "respuesta": "reproduccion",
-              "frases": {
-                "reproduccion": "La flor participa en la reproducción de muchas plantas; de ella puede formarse un fruto.",
-                "agua": "Esa tarea corresponde a la raíz. Piensa en lo que hace la flor.",
-                "sostener": "Esa tarea corresponde al tallo. Piensa en lo que hace la flor."
-              }
-            }
-          },
-          {
-            "reto": {
-              "id": "fruto",
-              "nombre": "Fruto",
-              "pregunta": "¿Dónde colocarías el fruto?",
-              "respuesta": "fruto",
-              "pista": "Busca la forma redonda que protege las semillas.",
-              "frases": {
-                "raiz": "El fruto cuelga de una ramita y guarda las semillas dentro.",
-                "tallo": "El fruto cuelga de una ramita y guarda las semillas dentro.",
-                "hoja": "El fruto cuelga de una ramita y guarda las semillas dentro.",
-                "flor": "El fruto cuelga de una ramita y guarda las semillas dentro.",
-                "fruto": "¡Estupendo! El fruto protege las semillas y ayuda a que lleguen a otros lugares."
-              }
-            },
-            "funcion": "El fruto protege las semillas y ayuda a que lleguen a otros lugares.",
-            "curiosidad": "Un tomate es un fruto: dentro puedes encontrar sus semillas.",
-            "preguntaFuncion": {
-              "enunciado": "¿Para qué sirve el fruto?",
-              "opciones": [
-                {
-                  "id": "agua",
-                  "nombre": "Tomar agua del suelo y sujetar la planta"
-                },
-                {
-                  "id": "sostener",
-                  "nombre": "Sostener partes de la planta y transportar sustancias"
-                },
-                {
-                  "id": "semillas",
-                  "nombre": "Proteger las semillas y ayudar a dispersarlas"
-                }
-              ],
-              "respuesta": "semillas",
-              "frases": {
-                "agua": "Esa tarea corresponde a la raíz. Piensa en lo que hace el fruto.",
-                "sostener": "Esa tarea corresponde al tallo. Piensa en lo que hace el fruto.",
-                "semillas": "El fruto protege las semillas y ayuda a que lleguen a otros lugares."
-              }
-            }
-          }
-        ],
         "niveles": [
           {
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "partes": [
-              "raiz",
-              "tallo",
-              "hoja"
+            "titulo": "Arma cada planta",
+            "resumen": "Monta un pino, una amapola y un cactus con sus raíces, tallos y hojas. ¡Cada planta las tiene a su manera!",
+            "intro": "Pon cada pieza de esta planta en su hueco: fíjate en la forma de su sombra.",
+            "fases": [
+              {
+                "tipo": "montar",
+                "plantas": [
+                  {
+                    "id": "pino",
+                    "nombre": "El pino",
+                    "dato": "El pino tiene hojas finas como agujas, que no se caen en invierno, y un tronco de madera que sostiene la copa muy alto.",
+                    "piezas": [
+                      {
+                        "id": "pino-raiz",
+                        "lugar": "raiz",
+                        "nombre": "Raíz gruesa y de madera",
+                        "frase": "Es la raíz: gruesa y de madera, sujeta al pino bien fuerte al suelo y toma el agua."
+                      },
+                      {
+                        "id": "pino-tallo",
+                        "lugar": "tallo",
+                        "nombre": "Tronco con corteza",
+                        "frase": "Es el tallo. En los árboles se llama tronco: es duro, de madera, y tiene corteza."
+                      },
+                      {
+                        "id": "pino-hoja",
+                        "lugar": "hoja",
+                        "nombre": "Ramita con agujas",
+                        "frase": "Son las hojas: en el pino parecen agujas, pero son hojas que fabrican su alimento."
+                      }
+                    ]
+                  },
+                  {
+                    "id": "amapola",
+                    "nombre": "La amapola",
+                    "dato": "La amapola es una hierba: su tallo es verde, fino y blando, y sus hojas están muy recortadas.",
+                    "piezas": [
+                      {
+                        "id": "amapola-raiz",
+                        "lugar": "raiz",
+                        "nombre": "Raíz fina y clara",
+                        "frase": "Es la raíz: fina y clara, se mete bajo la tierra a buscar agua."
+                      },
+                      {
+                        "id": "amapola-tallo",
+                        "lugar": "tallo",
+                        "nombre": "Tallo verde con pelillos",
+                        "frase": "Es el tallo: verde, fino y con pelillos. En lo alto ya tiene su flor."
+                      },
+                      {
+                        "id": "amapola-hoja",
+                        "lugar": "hoja",
+                        "nombre": "Hojas verdes recortadas",
+                        "frase": "Son las hojas: verdes y muy recortadas, salen del tallo junto al suelo."
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cactus",
+                    "nombre": "El cactus",
+                    "dato": "Las espinas del cactus son sus hojas: como son tan finas, pierde muy poca agua. Su tallo gordo y verde guarda el agua y fabrica el alimento.",
+                    "piezas": [
+                      {
+                        "id": "cactus-raiz",
+                        "lugar": "raiz",
+                        "nombre": "Raíces largas y poco hondas",
+                        "frase": "Es la raíz: se extiende cerca de la superficie para beber deprisa cuando llueve."
+                      },
+                      {
+                        "id": "cactus-tallo",
+                        "lugar": "tallo",
+                        "nombre": "Tallo gordo con surcos",
+                        "frase": "Es el tallo: gordo y verde, guarda mucha agua dentro. En lo alto le ha salido una flor."
+                      },
+                      {
+                        "id": "cactus-hoja",
+                        "lugar": "hoja",
+                        "nombre": "Espinas",
+                        "frase": "¡Son las hojas! Las espinas del cactus son hojas muy finas que casi no pierden agua y lo protegen."
+                      }
+                    ]
+                  }
+                ]
+              }
             ],
-            "preguntaFunciones": false
+            "pregunta": {
+              "enunciado": "¿Qué partes tienen las tres plantas?",
+              "opciones": [
+                {
+                  "id": "todas",
+                  "nombre": "Raíz, tallo y hojas"
+                },
+                {
+                  "id": "flores",
+                  "nombre": "Raíz y flores, sin tallo"
+                },
+                {
+                  "id": "sin-raiz",
+                  "nombre": "Tallo y hojas, sin raíz"
+                }
+              ],
+              "respuesta": "todas",
+              "frases": {
+                "todas": "¡Eso es! Las tres tienen raíz, tallo y hojas, aunque cada una a su manera: agujas, hojas recortadas o espinas.",
+                "flores": "Mira los pliegos: en las tres plantas, de la raíz sale un tallo que sostiene las hojas.",
+                "sin-raiz": "Fíjate en los pliegos: las tres plantas tenían su raíz bajo la tierra."
+              }
+            }
           },
           {
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "partes": [
-              "raiz",
-              "tallo",
-              "hoja",
-              "flor",
-              "fruto"
+            "titulo": "Compara las partes",
+            "resumen": "Compara la raíz, los nervios de la hoja y la flor de cuatro plantas. Al final, descubre qué tienen en común y predice cómo será otra.",
+            "intro": "Mira cada muestra del herbario y ponla en su grupo. Si quieres, usa la lupa para verla de cerca. Lo que elijas se apunta en la tabla.",
+            "fases": [
+              {
+                "tipo": "comparar",
+                "rondas": [
+                  {
+                    "id": "raiz",
+                    "nombre": "La raíz",
+                    "enunciado": "¿Cómo es su raíz?",
+                    "pista": "Busca si hay una raíz más gruesa que las demás o si todas son finas y parecidas.",
+                    "grupos": [
+                      {
+                        "id": "pivotante",
+                        "nombre": "Una raíz principal más gruesa"
+                      },
+                      {
+                        "id": "cabellera",
+                        "nombre": "Muchas raíces finas y parecidas"
+                      }
+                    ],
+                    "muestras": [
+                      {
+                        "id": "tulipan",
+                        "nombre": "Tulipán",
+                        "grupo": "cabellera",
+                        "frase": "Del bulbo del tulipán salen muchas raíces finas, todas parecidas: es una raíz en cabellera."
+                      },
+                      {
+                        "id": "lirio",
+                        "nombre": "Lirio",
+                        "grupo": "cabellera",
+                        "frase": "Del tallo grueso del lirio, bajo tierra, salen muchas raíces finas: es una raíz en cabellera."
+                      },
+                      {
+                        "id": "amapola",
+                        "nombre": "Amapola",
+                        "grupo": "pivotante",
+                        "frase": "La amapola tiene una raíz principal más gruesa que baja recta, con raicillas a los lados: es una raíz pivotante."
+                      },
+                      {
+                        "id": "geranio",
+                        "nombre": "Geranio",
+                        "grupo": "pivotante",
+                        "frase": "El geranio tiene una raíz principal más gruesa de la que salen otras más finas: es una raíz pivotante."
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nervios",
+                    "nombre": "Los nervios",
+                    "enunciado": "¿Cómo son los nervios de su hoja?",
+                    "pista": "Sigue con el dedo las líneas de la hoja: ¿van todas juntas de abajo arriba o se separan en ramas?",
+                    "grupos": [
+                      {
+                        "id": "paralelos",
+                        "nombre": "Líneas rectas, una junto a otra"
+                      },
+                      {
+                        "id": "red",
+                        "nombre": "Se ramifican como una red"
+                      }
+                    ],
+                    "muestras": [
+                      {
+                        "id": "tulipan",
+                        "nombre": "Tulipán",
+                        "grupo": "paralelos",
+                        "frase": "La hoja del tulipán es larga y sus nervios van rectos, uno junto a otro: son nervios paralelos."
+                      },
+                      {
+                        "id": "lirio",
+                        "nombre": "Lirio",
+                        "grupo": "paralelos",
+                        "frase": "La hoja del lirio parece una espada y sus nervios van rectos de la base a la punta: son paralelos."
+                      },
+                      {
+                        "id": "amapola",
+                        "nombre": "Amapola",
+                        "grupo": "red",
+                        "frase": "Los nervios de la hoja de la amapola se separan en ramas cada vez más finas, como una red."
+                      },
+                      {
+                        "id": "geranio",
+                        "nombre": "Geranio",
+                        "grupo": "red",
+                        "frase": "En la hoja redonda del geranio, los nervios salen del centro y se ramifican como una red."
+                      }
+                    ]
+                  },
+                  {
+                    "id": "flor",
+                    "nombre": "La flor",
+                    "enunciado": "¿Cuántos pétalos tiene su flor?",
+                    "pista": "Cuenta los pétalos uno a uno, desde arriba. Si son muchos, mira si se pueden agrupar de tres en tres.",
+                    "grupos": [
+                      {
+                        "id": "tres",
+                        "nombre": "De tres en tres: 3 o 6"
+                      },
+                      {
+                        "id": "cinco",
+                        "nombre": "Cuatro o cinco"
+                      }
+                    ],
+                    "muestras": [
+                      {
+                        "id": "tulipan",
+                        "nombre": "Tulipán",
+                        "grupo": "tres",
+                        "frase": "El tulipán tiene seis pétalos: tres por fuera y tres por dentro. Van de tres en tres."
+                      },
+                      {
+                        "id": "lirio",
+                        "nombre": "Lirio",
+                        "grupo": "tres",
+                        "frase": "El lirio tiene tres pétalos que caen hacia fuera y tres que suben: van de tres en tres."
+                      },
+                      {
+                        "id": "amapola",
+                        "nombre": "Amapola",
+                        "grupo": "cinco",
+                        "frase": "La amapola tiene cuatro pétalos rojos, arrugados como papel de seda."
+                      },
+                      {
+                        "id": "geranio",
+                        "nombre": "Geranio",
+                        "grupo": "cinco",
+                        "frase": "La flor del geranio tiene cinco pétalos."
+                      }
+                    ]
+                  }
+                ]
+              }
             ],
-            "preguntaFunciones": false
+            "pregunta": {
+              "enunciado": "Mira la tabla. El puerro tiene nervios paralelos y flores de seis pétalos. ¿Cómo crees que será su raíz?",
+              "opciones": [
+                {
+                  "id": "cabellera",
+                  "nombre": "En cabellera"
+                },
+                {
+                  "id": "pivotante",
+                  "nombre": "Pivotante"
+                },
+                {
+                  "id": "ninguna",
+                  "nombre": "No tiene"
+                }
+              ],
+              "respuesta": "cabellera",
+              "frases": {
+                "cabellera": "¡Bien pensado! Las plantas con nervios paralelos y flores de tres en tres, como el tulipán, el lirio o el puerro, tienen raíces en cabellera. Los científicos las llaman monocotiledóneas.",
+                "pivotante": "Mira la tabla: las plantas con nervios paralelos y flores de tres en tres, ¿qué raíz tenían?",
+                "ninguna": "Todas las plantas del herbario tienen raíz. Mira en la tabla cómo era la de las plantas con nervios paralelos."
+              }
+            }
           },
           {
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "partes": [
-              "raiz",
-              "tallo",
-              "hoja",
-              "flor",
-              "fruto"
+            "titulo": "Prepara el pliego",
+            "resumen": "Haz un pliego de herbario como los científicos: elige qué se puede recoger, prénsalo paso a paso y escribe su etiqueta.",
+            "intro": "Vas a preparar un pliego de herbario de verdad: primero se recoge, después se prensa y por último se etiqueta.",
+            "fases": [
+              {
+                "tipo": "recoger",
+                "enunciado": "Estás en el campo. Toca las plantas que puedes recoger para el herbario.",
+                "plantas": [
+                  {
+                    "id": "tomillo",
+                    "nombre": "Tomillo",
+                    "cartel": "Hay muchas matas",
+                    "recoger": true,
+                    "frase": "Hay muchas matas de tomillo: puedes cortar una ramita con flores o frutos, que ayudan a reconocerla, sin dañar la planta."
+                  },
+                  {
+                    "id": "orquidea",
+                    "nombre": "Orquídea",
+                    "cartel": "Especie protegida",
+                    "recoger": false,
+                    "frase": "Es una especie protegida y no se puede recoger. Hazle una foto y apunta dónde la has visto."
+                  },
+                  {
+                    "id": "romero",
+                    "nombre": "Romero",
+                    "cartel": "Hay muchas matas",
+                    "recoger": true,
+                    "frase": "Hay mucho romero: si cortas un trozo, la mata sigue creciendo."
+                  },
+                  {
+                    "id": "lavanda",
+                    "nombre": "Lavanda",
+                    "cartel": "Solo hay una",
+                    "recoger": false,
+                    "frase": "Solo hay una: si la cortas, puede que aquí no vuelva a haber más. Mejor deja que siga creciendo."
+                  }
+                ]
+              },
+              {
+                "tipo": "prensar",
+                "enunciado": "Vas a prensar el tomillo. Elige el paso que toca ahora.",
+                "pasos": [
+                  {
+                    "id": "extender",
+                    "nombre": "Extiende la ramita sobre papel de periódico, sin que se monten las hojas",
+                    "frase": "Bien colocada, se verán todas sus partes cuando esté seca.",
+                    "mal": "Todavía no hay nada que hacer con ese paso: la ramita ni siquiera está sobre el papel."
+                  },
+                  {
+                    "id": "prensa",
+                    "nombre": "Tápala con papel y cartón y apriétala bien entre dos tablas",
+                    "frase": "Al apretarla se queda plana y no se arruga.",
+                    "mal": "Antes de apretarla hay que colocarla bien: si una hoja queda doblada, se secará así para siempre."
+                  },
+                  {
+                    "id": "cambiar",
+                    "nombre": "Cambia el papel húmedo cada dos días",
+                    "frase": "El papel chupa el agua de la planta. Si no lo cambias, le sale moho y se pone negra.",
+                    "mal": "Aún no está en la prensa: ¿qué papel húmedo vas a cambiar?"
+                  },
+                  {
+                    "id": "montar",
+                    "nombre": "Cuando esté seca, pégala en una cartulina",
+                    "frase": "¡Ya es un pliego! Bien seco, un pliego de herbario puede durar cientos de años.",
+                    "mal": "Si la pegas antes de que esté bien seca, se pudre y le sale moho. Primero hay que secarla."
+                  }
+                ]
+              },
+              {
+                "tipo": "etiquetar",
+                "enunciado": "Completa la etiqueta del pliego. Toca el dato que va en el hueco que brilla.",
+                "campos": [
+                  {
+                    "id": "nombre",
+                    "nombre": "Nombre",
+                    "pista": "En el nombre va cómo se llama la planta, mejor con su nombre científico, que es igual en todos los idiomas."
+                  },
+                  {
+                    "id": "lugar",
+                    "nombre": "Lugar",
+                    "pista": "En el lugar va dónde se recogió, para que otra persona pueda volver a buscarla."
+                  },
+                  {
+                    "id": "fecha",
+                    "nombre": "Fecha",
+                    "pista": "En la fecha va el día en que se recogió: así se sabe en qué época florece."
+                  },
+                  {
+                    "id": "recolector",
+                    "nombre": "Recogida por",
+                    "pista": "Aquí va quién la recogió, por si alguien quiere preguntarle."
+                  }
+                ],
+                "datos": [
+                  {
+                    "id": "tomillo",
+                    "texto": "Tomillo (Thymus vulgaris)",
+                    "lugar": "nombre",
+                    "frase": "El nombre científico, en latín, es igual en todo el mundo."
+                  },
+                  {
+                    "id": "bonita",
+                    "texto": "La más bonita del campo",
+                    "lugar": "",
+                    "frase": "Eso es una opinión. En la etiqueta solo van datos que cualquiera pueda comprobar."
+                  },
+                  {
+                    "id": "ladera",
+                    "texto": "Ladera junto al camino del pinar",
+                    "lugar": "lugar",
+                    "frase": "Con el lugar, otra persona podrá volver a encontrarla."
+                  },
+                  {
+                    "id": "mayo",
+                    "texto": "12 de mayo",
+                    "lugar": "fecha",
+                    "frase": "Con la fecha se sabe que en mayo el tomillo ya está en flor."
+                  },
+                  {
+                    "id": "huele",
+                    "texto": "Huele muy bien",
+                    "lugar": "",
+                    "frase": "Es verdad que huele bien, pero el olor no se conserva en el pliego ni todos lo notan igual. En la etiqueta van datos que se puedan comprobar."
+                  },
+                  {
+                    "id": "natu",
+                    "texto": "Natu y tú",
+                    "lugar": "recolector",
+                    "frase": "¡Vuestro primer pliego! Ya forma parte del herbario."
+                  }
+                ]
+              }
             ],
-            "preguntaFunciones": true
+            "pregunta": {
+              "enunciado": "¿Para qué sirve un herbario?",
+              "opciones": [
+                {
+                  "id": "estudiar",
+                  "nombre": "Para estudiar y comparar plantas reales"
+                },
+                {
+                  "id": "vivas",
+                  "nombre": "Para que las plantas sigan vivas"
+                },
+                {
+                  "id": "decorar",
+                  "nombre": "Para decorar con flores secas"
+                }
+              ],
+              "respuesta": "estudiar",
+              "frases": {
+                "estudiar": "¡Exacto! Un herbario es una colección científica: gracias a las etiquetas, se pueden comparar plantas de distintos lugares y años. Algunos pliegos tienen más de 400 años.",
+                "vivas": "Las plantas del herbario están secas: se guardan para estudiarlas, no para que sigan creciendo.",
+                "decorar": "Pueden quedar bonitos, pero sus etiquetas con datos sirven para algo más: estudiar las plantas."
+              }
+            }
           }
         ]
       }

@@ -10,6 +10,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/digestion.dart';
@@ -676,44 +677,33 @@ void main() {
       );
 
       testWidgets(
-        'herbario conserva la pregunta acertada hasta retirar el check',
+        'herbario conserva la muestra acertada hasta retirar el check',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'herbario',
           );
-          final nivel = actividad.herbario!.niveles.last;
+          final ronda = (actividad.herbario!.niveles[1].fases.single
+                  as FaseComparar)
+              .rondas
+              .first;
           await abrir(tester, HerbarioPage(actividad: actividad), brillo);
-          await _tocar(tester, 'nivel-dificil');
-          for (final parte in nivel.partes) {
-            await _tocar(tester, 'pieza-$parte');
-            if (parte == nivel.partes.last) {
-              await tester.tap(find.byKey(Key('destino-$parte')));
-            } else {
-              await _tocar(tester, 'destino-$parte');
-            }
-          }
+          await _tocar(tester, 'nivel-medio');
+          final muestra = ronda.muestras.firstWhere(
+            (m) => find
+                .byKey(Key('muestra-${ronda.id}-${m.id}'))
+                .evaluate()
+                .isNotEmpty,
+          );
+          final vista = find.byKey(Key('muestra-${ronda.id}-${muestra.id}'));
+          final grupo = find.byKey(Key('grupo-${muestra.grupo}'));
+          await tester.ensureVisible(grupo);
+          await tester.pumpAndSettle();
+          await tester.tap(grupo);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
-          expect(
-            find.byKey(Key('pregunta-${nivel.partes.first}')),
-            findsNothing,
-          );
+          expect(vista, findsOneWidget);
           await tester.pumpAndSettle();
-          final primera = actividad.herbario!.parte(nivel.partes.first);
-          await tester.tap(
-            find.byKey(
-              Key('funcion-${primera.id}-${primera.pregunta.respuesta}'),
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 400));
-          expect(find.byKey(Key('pregunta-${primera.id}')), findsOneWidget);
-          expect(find.byKey(Key('pregunta-${nivel.partes[1]}')), findsNothing);
-          await tester.pumpAndSettle();
-          expect(
-            find.byKey(Key('pregunta-${nivel.partes[1]}')),
-            findsOneWidget,
-          );
+          expect(vista, findsNothing);
         },
       );
 
@@ -1023,12 +1013,16 @@ void main() {
             }
             ultimaAccion = 'sitio-${retos.last.respuesta}';
           } else {
-            final partes = actividad.herbario!.niveles.first.partes;
-            for (final parte in partes) {
-              await _tocar(tester, 'pieza-$parte');
-              if (parte != partes.last) await _tocar(tester, 'destino-$parte');
+            final nivel = actividad.herbario!.niveles.first;
+            for (final planta in (nivel.fases.single as FaseMontar).plantas) {
+              for (final pieza in planta.piezas) {
+                await _tocar(tester, 'pieza-${pieza.id}');
+                await _tocar(tester, 'hueco-${pieza.lugar}');
+              }
             }
-            ultimaAccion = 'destino-${partes.last}';
+            ultimaAccion = 'final-herbario-${nivel.pregunta.respuesta}';
+            await tester.ensureVisible(find.byKey(Key(ultimaAccion)));
+            await tester.pumpAndSettle();
           }
           final bloqueo = Completer<void>();
           prefs.bloqueo = bloqueo;

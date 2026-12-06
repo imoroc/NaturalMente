@@ -688,9 +688,11 @@ class Progreso extends ChangeNotifier {
       throw ArgumentError('Ese nivel no existe en ${actividad.id}.');
     }
     await _marcar('${actividad.id}/$nivel/completo');
-    for (final parteId in datosNivel.partes) {
-      if (parteId == 'fruto' && nivel != 'dificil') continue;
-      await desbloquearFicha(parteId);
+    // Cada nivel da sus cromos y los de los niveles anteriores.
+    for (final anterior in niveles!.take(niveles.indexOf(datosNivel) + 1)) {
+      for (final fichaId in fichasDeNivel(actividad.id, anterior.id)) {
+        await desbloquearFicha(fichaId);
+      }
     }
     await marcarActividad(actividad);
   }

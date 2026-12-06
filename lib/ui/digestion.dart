@@ -12,6 +12,7 @@ import 'package:naturalmente/modelo/digestion.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_digestion.dart';
@@ -312,24 +313,18 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
       body: construirContenidoPaso(
         SafeArea(
           top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              // Al cambiar de nivel o de ronda la pantalla vuelve arriba.
-              key: ValueKey('${partida?.nivel.id ?? 'selector'}-$_ronda'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 780),
-                  child: partida == null
-                      ? _selector()
-                      : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 780),
-                        ),
-                ),
-              ),
-            ),
-          ),
+          child: partida == null
+              ? SingleChildScrollView(
+                  key: const ValueKey('selector'),
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 780),
+                      child: _selector(),
+                    ),
+                  ),
+                )
+              : _juego(partida),
         ),
       ),
     );
@@ -523,15 +518,16 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     );
   }
 
-  Widget _juego(PartidaViaje partida, double ancho) {
+  Widget _juego(PartidaViaje partida) {
     final nivel = partida.nivel;
     final pendiente = _preguntaPresentada;
     final posicion = partida.posicion;
     final activas = [...nivel.ruta, ...nivel.despistes];
     final libre = !partida.recorridoTerminado;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      // Al cambiar de nivel o de ronda la pantalla vuelve arriba.
+      claveDesplazamiento: ValueKey('${nivel.id}-$_ronda'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -551,28 +547,96 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
               : '¿Adónde va ahora la manzana?',
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        const SizedBox(height: 8),
-        AnuncioPaso(
-          child: Texto(
-            'Paradas recorridas: ${partida.paradasAlcanzadas} de ${nivel.ruta.length}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: ProgresoPaso(
+                child: LinearProgressIndicator(
+                  key: const Key('viaje-progreso'),
+                  value: partida.progreso,
+                  minHeight: 10,
+                  borderRadius: BorderRadius.circular(10),
+                  semanticsLabel: context.traducir(
+                    'Progreso del viaje de la comida',
+                  ),
+                  semanticsValue: '${(partida.progreso * 100).round()} %',
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              flex: 3,
+              child: AnuncioPaso(
+                child: Texto(
+                  'Paradas recorridas: ${partida.paradasAlcanzadas} de ${nivel.ruta.length}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        ProgresoPaso(
-          child: LinearProgressIndicator(
-            key: const Key('viaje-progreso'),
-            value: partida.progreso,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(10),
-            semanticsLabel: context.traducir('Progreso del viaje de la comida'),
-            semanticsValue: '${(partida.progreso * 100).round()} %',
-          ),
-        ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, ancho, alto) {
+      // En el móvil la manzana se arrastra desde su tarjeta y las paradas
+      // son más bajas, para que quepan bajo el cuerpo.
+      final movil = alto != null && ancho < 560;
+      return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (movil)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+        SizedBox(
+                width: _anchoDiagrama(ancho, alto),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: context.coloresNaturales.superficie(
+                      const Color(0xFFFDFBF6),
+                    ),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: context.coloresNaturales.borde(
+                        const Color(0xFFE2DEC9),
+                      ),
+                      width: 2.5,
+                    ),
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: DiagramaDigestivo(
+                    key: const Key('diagrama-digestivo'),
+                    activas: libre ? activas : const [],
+                    alcanzadas: partida.alcanzadas,
+                    posicion: posicion,
+                    estadoBocado: partida.estadoBocado,
+                    resaltado: partida.ultimoDestino,
+                    fallo: partida.falloDestino,
+                    etiqueta: context.traducir(
+                      'Cuerpo con el aparato digestivo. La manzana está en: ${posicion == null ? 'el plato' : _nombre(nivel, posicion)}',
+                    ),
+                    onElegir: (id) => _cambiar((p) => p.mover(id)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _tarjetaTransformacionBocado(
+                  partida,
+                  arrastrable: libre,
+                  vertical: true,
+                ),
+              ),
+            ],
+          )
+        else ...[
         Center(
           child: SizedBox(
-            width: math.min(ancho, 270),
+            width: _anchoDiagrama(ancho, alto),
             child: Container(
               decoration: BoxDecoration(
                 color: context.coloresNaturales.superficie(
@@ -603,37 +667,14 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
-        _tarjetaTransformacionBocado(partida),
+          const SizedBox(height: 10),
+          _tarjetaTransformacionBocado(partida),
+        ],
         const SizedBox(height: 12),
         if (libre) ...[
-          Row(
+          if (!movil) Row(
             children: [
-              Draggable<String>(
-                data: 'bocado',
-                dragAnchorStrategy: pointerDragAnchorStrategy,
-                onDragStarted: () => context.sonidoSeleccion(),
-                feedback: Material(
-                  color: context.coloresNaturales.superficie(
-                    Colors.transparent,
-                  ),
-                  child: Transform.translate(
-                    offset: const Offset(-28, -28),
-                    child: DibujoBocado(
-                      estado: partida.estadoBocado,
-                      tamano: 56,
-                    ),
-                  ),
-                ),
-                childWhenDragging: Opacity(
-                  opacity: .35,
-                  child: _bocadoArrastrable(partida),
-                ),
-                child: Semantics(
-                  label: context.traducir('Arrastra la manzana'),
-                  child: _bocadoArrastrable(partida),
-                ),
-              ),
+              _bocadoQueSeArrastra(partida),
               const SizedBox(width: 10),
               const Expanded(
                 child: Texto(
@@ -661,49 +702,10 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
             runSpacing: 8,
             children: [
               for (final id in _destinos.isNotEmpty ? _destinos : activas)
-                _botonDestino(id, partida, ancho),
+                _botonDestino(id, partida, ancho, compacto: movil),
             ],
           ),
         ],
-        const SizedBox(height: 12),
-        KeyedSubtree(
-          key: _pregunta,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AnuncioPaso(
-                anunciar: true,
-                child: Burbuja(
-                  quien: widget.actividad.quien,
-                  frase: partida.resultado?.frase ?? nivel.intro,
-                  gesto: partida.resultado?.gesto ?? 'hola',
-                ),
-              ),
-              if (pendiente != null)
-                ..._bloquePregunta(
-                  etiqueta: 'Pregunta de la parada',
-                  pregunta: nivel.parada(pendiente).pregunta!,
-                  clave: pendiente,
-                  opciones: _opciones[pendiente],
-                  onResponder: (o) => _cambiar((p) {
-                    _elegidas[pendiente] = o;
-                    p.responder(o);
-                  }),
-                ),
-              if (_finalPresentada)
-                ..._bloquePregunta(
-                  etiqueta: 'Pregunta final',
-                  pregunta: nivel.preguntaFinal!,
-                  clave: 'final',
-                  opciones: _opciones['final'],
-                  onResponder: (o) => _cambiar((p) {
-                    _elegidas['final'] = o;
-                    p.responderFinal(o);
-                  }),
-                ),
-            ],
-          ),
-        ),
         if (partida.completa) ...[
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -735,10 +737,114 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
           ),
         ],
       ],
+      );
+      },
+      abajo: [
+        KeyedSubtree(
+          key: _pregunta,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnuncioPaso(
+                anunciar: true,
+                child: Burbuja(
+                  quien: widget.actividad.quien,
+                  frase: partida.resultado?.frase ?? nivel.intro,
+                  gesto: partida.resultado?.gesto ?? 'hola',
+                  compacta: true,
+                ),
+              ),
+              if (pendiente != null)
+                ..._bloquePregunta(
+                  etiqueta: 'Pregunta de la parada',
+                  pregunta: nivel.parada(pendiente).pregunta!,
+                  clave: pendiente,
+                  opciones: _opciones[pendiente],
+                  onResponder: (o) => _cambiar((p) {
+                    _elegidas[pendiente] = o;
+                    p.responder(o);
+                  }),
+                ),
+              if (_finalPresentada)
+                ..._bloquePregunta(
+                  etiqueta: 'Pregunta final',
+                  pregunta: nivel.preguntaFinal!,
+                  clave: 'final',
+                  opciones: _opciones['final'],
+                  onResponder: (o) => _cambiar((p) {
+                    _elegidas['final'] = o;
+                    p.responderFinal(o);
+                  }),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _tarjetaTransformacionBocado(PartidaViaje partida) {
+  /// El cuerpo se encoge en el móvil para que quepan los botones debajo.
+  double _anchoDiagrama(double ancho, double? alto) {
+    final base = math.min(ancho, 270.0);
+    if (alto == null) return base;
+    // En el móvil comparte la fila con la tarjeta de la manzana.
+    if (ancho < 560) return math.max(160.0, math.min(ancho * .6, alto * .5));
+    // En tablet crece con el hueco que queda.
+    return math.max(170.0, math.min(math.min(ancho * .55, 420.0), alto * .46));
+  }
+
+  Widget _tarjetaTransformacionBocado(
+    PartidaViaje partida, {
+    bool arrastrable = false,
+    bool vertical = false,
+  }) {
+    final textos = [
+      Texto(
+        partida.nombreFaseBocado,
+        textAlign: vertical ? TextAlign.center : null,
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          fontSize: 13.5,
+          color: context.coloresNaturales.contenido(Color(0xFF92400E)),
+        ),
+      ),
+      const SizedBox(height: 2),
+      Texto(
+        partida.detalleFaseBocado,
+        textAlign: vertical ? TextAlign.center : null,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: context.coloresNaturales.contenido(Color(0xFF78350F)),
+        ),
+      ),
+    ];
+    if (vertical) {
+      // En el móvil, al lado del cuerpo: la manzana arriba y su estado debajo.
+      return Container(
+        key: const Key('estado-bocado'),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        decoration: BoxDecoration(
+          color: context.coloresNaturales.superficie(const Color(0xFFFFFBEB)),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: context.coloresNaturales.borde(const Color(0xFFFDE68A)),
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (arrastrable)
+              _bocadoQueSeArrastra(partida)
+            else
+              DibujoBocado(estado: partida.estadoBocado, tamano: 52),
+            const SizedBox(height: 6),
+            ...textos,
+          ],
+        ),
+      );
+    }
     return Container(
       key: const Key('estado-bocado'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -752,6 +858,9 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
       ),
       child: Row(
         children: [
+          if (arrastrable)
+            _bocadoQueSeArrastra(partida)
+          else
           Container(
             width: 44,
             height: 44,
@@ -799,6 +908,34 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     );
   }
 
+  Widget _bocadoQueSeArrastra(PartidaViaje partida) {
+    return Draggable<String>(
+                data: 'bocado',
+                dragAnchorStrategy: pointerDragAnchorStrategy,
+                onDragStarted: () => context.sonidoSeleccion(),
+                feedback: Material(
+                  color: context.coloresNaturales.superficie(
+                    Colors.transparent,
+                  ),
+                  child: Transform.translate(
+                    offset: const Offset(-28, -28),
+                    child: DibujoBocado(
+                      estado: partida.estadoBocado,
+                      tamano: 56,
+                    ),
+                  ),
+                ),
+                childWhenDragging: Opacity(
+                  opacity: .35,
+                  child: _bocadoArrastrable(partida),
+                ),
+                child: Semantics(
+                  label: context.traducir('Arrastra la manzana'),
+                  child: _bocadoArrastrable(partida),
+                ),
+              );
+  }
+
   Widget _bocadoArrastrable(PartidaViaje partida) {
     return Container(
       key: const Key('bocado'),
@@ -816,7 +953,12 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     );
   }
 
-  Widget _botonDestino(String id, PartidaViaje partida, double disponible) {
+  Widget _botonDestino(
+    String id,
+    PartidaViaje partida,
+    double disponible, {
+    bool compacto = false,
+  }) {
     final nivel = partida.nivel;
     final alcanzada = partida.alcanzadas.contains(id);
     final aqui = partida.posicion == id;
@@ -857,19 +999,19 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
               ),
               destacada: arrastrandoEncima || fallo || aqui,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 60),
+                constraints: BoxConstraints(minHeight: compacto ? 44 : 60),
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(compacto ? 5 : 8),
                   child: Row(
                     children: [
-                      IconoParada(id: id, tamano: 44),
+                      IconoParada(id: id, tamano: compacto ? 32 : 44),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Texto(
                           nombre,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: 14,
+                            fontSize: compacto ? 13 : 14,
                             color: context.coloresNaturales.contenido(
                               Color(0xFF0F172A),
                             ),

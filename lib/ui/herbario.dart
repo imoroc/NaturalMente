@@ -12,6 +12,7 @@ import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/reglas/herbario.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
@@ -301,22 +302,17 @@ class _HerbarioPageState extends State<HerbarioPage>
       body: construirContenidoPaso(
         SafeArea(
           top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 780),
-                  child: partida == null
-                      ? _selector()
-                      : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 780),
-                        ),
-                ),
-              ),
-            ),
-          ),
+          child: partida == null
+              ? SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 780),
+                      child: _selector(),
+                    ),
+                  ),
+                )
+              : _juego(partida),
         ),
       ),
     );
@@ -490,12 +486,12 @@ class _HerbarioPageState extends State<HerbarioPage>
     );
   }
 
-  Widget _juego(PartidaHerbario partida, double ancho) {
+  Widget _juego(PartidaHerbario partida) {
     final nivel = partida.nivel;
     final idPregunta = _preguntaPresentada;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+claveDesplazamiento: ValueKey(identityHashCode(partida)),
+arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -518,33 +514,62 @@ class _HerbarioPageState extends State<HerbarioPage>
               : 'Construye la planta, pieza a pieza.',
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        const SizedBox(height: 8),
-        AnuncioPaso(
-          child: Texto(
-            'Partes colocadas: ${partida.colocadas.length} de ${nivel.partes.length}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
+        const SizedBox(height: 6),
+        // La barra y los contadores en una fila, para dejar sitio a la planta.
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: ProgresoPaso(
+                child: LinearProgressIndicator(
+                  key: const Key('herbario-progreso'),
+                  value: partida.progreso,
+                  minHeight: 10,
+                  borderRadius: BorderRadius.circular(10),
+                  semanticsLabel: context.traducir('Progreso del herbario'),
+                  semanticsValue: '${(partida.progreso * 100).round()} %',
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  AnuncioPaso(
+                    child: Texto(
+                      'Partes colocadas: ${partida.colocadas.length} de ${nivel.partes.length}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                  if (nivel.preguntaFunciones)
+                    Texto(
+                      'Funciones descubiertas: ${partida.funcionesAcertadas} de ${nivel.partes.length}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
-        if (nivel.preguntaFunciones)
-          Texto(
-            'Funciones descubiertas: ${partida.funcionesAcertadas} de ${nivel.partes.length}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-        const SizedBox(height: 8),
-        ProgresoPaso(
-          child: LinearProgressIndicator(
-            key: const Key('herbario-progreso'),
-            value: partida.progreso,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(10),
-            semanticsLabel: context.traducir('Progreso del herbario'),
-            semanticsValue: '${(partida.progreso * 100).round()} %',
-          ),
-        ),
-        const SizedBox(height: 16),
+],
+centro: (context, ancho, alto) => Column(
+crossAxisAlignment: CrossAxisAlignment.stretch,
+children: [
         Center(
           child: SizedBox(
-            width: math.min(440, ancho),
+            // Se ajusta al hueco, pero sin bajar de 290: por debajo, los
+            // huecos de la planta serían menores que un dedo (48 px).
+            width: alto == null
+                ? math.min(440, ancho)
+                : math.min(ancho, math.max(290, math.min(440, alto * .6))),
             child: PlantaHerbario(
               nombres: {
                 for (final id in nivel.partes) id: _herbario.parte(id).nombre,
@@ -586,42 +611,6 @@ class _HerbarioPageState extends State<HerbarioPage>
             'Las piezas están colocadas. Ahora descubre sus funciones.',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
-        Column(
-          key: _pregunta,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 12),
-            AnuncioPaso(
-              anunciar: true,
-              child: Burbuja(
-                quien: widget.actividad.quien,
-                frase: partida.resultado?.frase ?? widget.actividad.intro,
-                gesto: partida.resultado?.gesto ?? 'hola',
-              ),
-            ),
-            if (idPregunta != null) ...[
-              const SizedBox(height: 16),
-              PreguntaTest(
-                key: ValueKey(
-                  'pregunta-test-$idPregunta-${identityHashCode(partida)}',
-                ),
-                etiqueta: 'Pregunta de la pieza',
-                enunciado: _herbario.parte(idPregunta).pregunta.enunciado,
-                claveEnunciado: Key('pregunta-$idPregunta'),
-                opciones: [
-                  for (final opcion
-                      in _opcionesFuncion[idPregunta] ??
-                          _herbario.parte(idPregunta).pregunta.opciones)
-                    OpcionTest(id: opcion.id, texto: opcion.nombre),
-                ],
-                respuesta: _herbario.parte(idPregunta).pregunta.respuesta,
-                elegida: _elegidas[idPregunta],
-                claveOpcion: (id) => Key('funcion-$idPregunta-$id'),
-                onResponder: (opcion) => _responder(idPregunta, opcion),
-              ),
-            ],
-          ],
-        ),
         if (partida.colocadas.any(partida.puedeConsultar)) ...[
           const SizedBox(height: 12),
           const Texto('Consulta las partes que has descubierto:'),
@@ -661,6 +650,45 @@ class _HerbarioPageState extends State<HerbarioPage>
             child: const Texto('Otra vez'),
           ),
         ],
+],
+),
+abajo: [
+        Column(
+          key: _pregunta,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnuncioPaso(
+              anunciar: true,
+              child: Burbuja(
+                quien: widget.actividad.quien,
+                frase: partida.resultado?.frase ?? widget.actividad.intro,
+                gesto: partida.resultado?.gesto ?? 'hola',
+ compacta: true,
+              ),
+            ),
+            if (idPregunta != null) ...[
+              const SizedBox(height: 16),
+              PreguntaTest(
+                key: ValueKey(
+                  'pregunta-test-$idPregunta-${identityHashCode(partida)}',
+                ),
+                etiqueta: 'Pregunta de la pieza',
+                enunciado: _herbario.parte(idPregunta).pregunta.enunciado,
+                claveEnunciado: Key('pregunta-$idPregunta'),
+                opciones: [
+                  for (final opcion
+                      in _opcionesFuncion[idPregunta] ??
+                          _herbario.parte(idPregunta).pregunta.opciones)
+                    OpcionTest(id: opcion.id, texto: opcion.nombre),
+                ],
+                respuesta: _herbario.parte(idPregunta).pregunta.respuesta,
+                elegida: _elegidas[idPregunta],
+                claveOpcion: (id) => Key('funcion-$idPregunta-$id'),
+                onResponder: (opcion) => _responder(idPregunta, opcion),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -672,6 +700,8 @@ class _HerbarioPageState extends State<HerbarioPage>
     final ancho = textoGrande
         ? math.min(340.0, disponible)
         : math.min(240.0, (disponible - 8) / 2);
+    // En el móvil, piezas más bajas para que quepan bajo la planta.
+    final compacta = disponible < 560;
     Widget tarjeta({VoidCallback? onTap, Key? clave}) => SizedBox(
       width: ancho,
       child: TarjetaJuego(
@@ -689,13 +719,13 @@ class _HerbarioPageState extends State<HerbarioPage>
         ),
         destacada: seleccionada,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
+          constraints: BoxConstraints(minHeight: compacta ? 44 : 56),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(compacta ? 7 : 12),
             child: Row(
               children: [
                 if (!rotulo) ...[
-                  IconoParte(id: parte.id, size: 48),
+                  IconoParte(id: parte.id, size: compacta ? 34 : 48),
                   const SizedBox(width: 8),
                 ],
                 Expanded(

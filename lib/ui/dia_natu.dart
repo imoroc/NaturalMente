@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +9,7 @@ import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/reglas/dia_natu.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_dia_natu.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -240,20 +240,18 @@ class _DiaNatuPageState extends State<DiaNatuPage>
       body: construirContenidoPaso(
         SafeArea(
           top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
-          ),
+          child: p == null
+              ? SingleChildScrollView(
+                  key: ValueKey('selector-$_vuelta'),
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: _selector(),
+                    ),
+                  ),
+                )
+              : _juego(p),
         ),
       ),
     );
@@ -388,16 +386,19 @@ class _DiaNatuPageState extends State<DiaNatuPage>
 
   // --- Partida ---
 
-  Widget _juego(PartidaDia p, double ancho) {
+  Widget _juego(PartidaDia p) {
     final nivel = p.nivel;
     final paso = p.paso;
     final conMedidores = !const {'diario', 'semana'}.contains(paso.tipo);
     final preview = paso.tipo == 'tarde' && p.tarde.isNotEmpty && !p.pasoHecho
         ? p.efectosTarde
         : p.vistaPrevia;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    // Aquí Natu hace la pregunta de cada momento y responde a lo elegido:
+    // va fijo arriba, con la línea del día. Debajo, las opciones.
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${nivel.id}-$_vuelta-${paso.id}'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -419,20 +420,24 @@ class _DiaNatuPageState extends State<DiaNatuPage>
           const SizedBox(height: 10),
           LineaDelDia(pasos: nivel.pasos, actual: p.indice, hecho: p.pasoHecho),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
             quien: widget.actividad.quien,
             frase: _aviso ?? p.resultado?.frase ?? paso.intro,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
+      ],
+      centro: (context, ancho, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         if (conMedidores) ...[
-          const SizedBox(height: 10),
           MedidoresNatu(valores: p.medidores, vistaPrevia: preview),
+          const SizedBox(height: 12),
         ],
-        const SizedBox(height: 12),
         KeyedSubtree(
           key: ValueKey('paso-${paso.id}'),
           child: switch (paso.tipo) {
@@ -444,7 +449,9 @@ class _DiaNatuPageState extends State<DiaNatuPage>
             _ => _semana(p, ancho),
           },
         ),
-      ],
+        ],
+      ),
+      abajo: const [],
     );
   }
 
@@ -462,20 +469,29 @@ class _DiaNatuPageState extends State<DiaNatuPage>
         ? (acierto ? EstilosJuego.acierto : const Color(0xFFF59E0B))
         : const Color(0xFFD6CFC0),
     onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          DibujoOpcionDia(id: dibujo, tamano: 60),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Texto(
-              nombre,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-            ),
+    // En el móvil, tarjetas más bajas para que quepan las tres opciones.
+    child: LayoutBuilder(
+      builder: (context, c) {
+        final movil = c.maxWidth < 560;
+        return Padding(
+          padding: EdgeInsets.all(movil ? 7 : 10),
+          child: Row(
+            children: [
+              DibujoOpcionDia(id: dibujo, tamano: movil ? 46 : 60),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Texto(
+                  nombre,
+                  style: TextStyle(
+                    fontSize: movil ? 15 : 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     ),
   );
 

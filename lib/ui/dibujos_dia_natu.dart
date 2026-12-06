@@ -132,8 +132,19 @@ class EscenaMomento extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = _momento(momento);
     final noche = momento == 'noche';
+    // En el móvil, más baja: deja sitio a las opciones.
+    return LayoutBuilder(
+      builder: (context, c) => _construir(m, noche, movil: c.maxWidth < 560),
+    );
+  }
+
+  Widget _construir(
+    ({IconData icono, List<Color> cielo}) m,
+    bool noche, {
+    required bool movil,
+  }) {
     return Container(
-      height: 86,
+      height: movil ? 60 : 86,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         gradient: LinearGradient(
@@ -146,7 +157,11 @@ class EscenaMomento extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          Icon(m.icono, size: 46, color: noche ? Colors.white : _contorno),
+          Icon(
+            m.icono,
+            size: movil ? 34 : 46,
+            color: noche ? Colors.white : _contorno,
+          ),
           const Spacer(),
           if (hora.isNotEmpty)
             Container(

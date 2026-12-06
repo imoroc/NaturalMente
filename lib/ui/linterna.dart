@@ -9,6 +9,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/reglas/linterna.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_brazo.dart';
@@ -465,23 +466,18 @@ class _LinternaPageState extends State<LinternaPage>
       body: construirContenidoPaso(
         SafeArea(
           top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${partida?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: partida == null
-                      ? _selector()
-                      : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 640),
-                        ),
-                ),
-              ),
-            ),
-          ),
+          child: partida == null
+              ? SingleChildScrollView(
+                  key: ValueKey('selector-$_vuelta'),
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: _selector(),
+                    ),
+                  ),
+                )
+              : _juego(partida),
         ),
       ),
     );
@@ -670,13 +666,15 @@ class _LinternaPageState extends State<LinternaPage>
 
   // --- La búsqueda ---
 
-  Widget _juego(PartidaLinterna partida, double ancho) {
+  Widget _juego(PartidaLinterna partida) {
     final nivel = partida.nivel;
     final escena = partida.escenaActual;
     final buscado = partida.buscado;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 640,
+      claveDesplazamiento: ValueKey('${nivel.id}-$_vuelta'),
+      // Arriba, lo que hay que buscar; abajo, Natu. Siempre a la vista.
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -688,64 +686,91 @@ class _LinternaPageState extends State<LinternaPage>
                   setState(() => _partida = null);
                 },
         ),
-        const SizedBox(height: 8),
-        ProgresoPaso(
-          child: LinearProgressIndicator(
-            key: const Key('linterna-progreso'),
-            value: partida.progreso,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(10),
-            semanticsLabel: context.traducir('Progreso de la búsqueda'),
-            semanticsValue: '${(partida.progreso * 100).round()} %',
-          ),
-        ),
-        const SizedBox(height: 10),
-        Texto(
-          'Escenas: ${partida.escenasHechas} de ${nivel.escenas.length}',
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 10),
-        if (escena != null) ...[
-          _lista(partida, escena),
-          const SizedBox(height: 10),
-          // Lo que hay que buscar ahora, siempre a la vista: la explicación
-          // de lo encontrado va en la burbuja de Natu y no lo tapa.
-          if (buscado != null) ...[
-            _mision(partida, buscado),
-            const SizedBox(height: 10),
-          ],
-          if (partida.enPregunta) ...[
-            _preguntaEscena(partida, escena.pregunta!),
-            const SizedBox(height: 10),
-          ],
-          Center(child: _escena(partida, escena, math.min(ancho, 400))),
-          const SizedBox(height: 10),
-          if (escena.brazo)
-            _botonesBrazo(partida)
-          else
-            Center(
-              child: FilledButton.icon(
-                key: const Key('linterna-senalar'),
-                style: EstilosJuego.accion,
-                onPressed: _quieta
-                    ? null
-                    : () {
-                        final lado = math.min(ancho, 400.0);
-                        final size = Size(lado, lado * aspectoEscenaLinterna);
-                        _tocar(
-                          Offset(
-                            _visor.dx * size.width,
-                            _visor.dy * size.height,
-                          ),
-                          size,
-                        );
-                      },
-                icon: const Icon(Icons.my_location_rounded),
-                label: const Texto('Señalar aquí'),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: ProgresoPaso(
+                child: LinearProgressIndicator(
+                  key: const Key('linterna-progreso'),
+                  value: partida.progreso,
+                  minHeight: 10,
+                  borderRadius: BorderRadius.circular(10),
+                  semanticsLabel: context.traducir('Progreso de la búsqueda'),
+                  semanticsValue: '${(partida.progreso * 100).round()} %',
+                ),
               ),
             ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Texto(
+                'Escenas: ${partida.escenasHechas} de ${nivel.escenas.length}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+        // Lo que hay que buscar ahora, siempre a la vista: la explicación
+        // de lo encontrado va en la burbuja de Natu y no lo tapa.
+        if (escena != null && buscado != null) ...[
+          const SizedBox(height: 8),
+          _mision(partida, buscado),
         ],
-        const SizedBox(height: 12),
+      ],
+      centro: (context, ancho, alto) {
+        if (escena == null) {
+          return partida.completa
+              ? _botonCuriosidad(nivel)
+              : const SizedBox.shrink();
+        }
+        final lado = _ladoEscena(ancho, alto);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // La escena y el botón primero; la lista de lo que queda, debajo
+            // (lo que se busca ahora ya está arriba).
+            Center(child: _escena(partida, escena, lado)),
+            const SizedBox(height: 10),
+            if (escena.brazo)
+              _botonesBrazo(partida)
+            else
+              Center(
+                child: FilledButton.icon(
+                  key: const Key('linterna-senalar'),
+                  style: EstilosJuego.accion,
+                  onPressed: _quieta
+                      ? null
+                      : () {
+                          final size = Size(lado, lado * aspectoEscenaLinterna);
+                          _tocar(
+                            Offset(
+                              _visor.dx * size.width,
+                              _visor.dy * size.height,
+                            ),
+                            size,
+                          );
+                        },
+                  icon: const Icon(Icons.my_location_rounded),
+                  label: const Texto('Señalar aquí'),
+                ),
+              ),
+            const SizedBox(height: 10),
+            _lista(partida, escena),
+            if (partida.completa) ...[
+              const SizedBox(height: 12),
+              _botonCuriosidad(nivel),
+            ],
+          ],
+        );
+      },
+      abajo: [
+        if (escena != null && partida.enPregunta) ...[
+          _preguntaEscena(partida, escena.pregunta!),
+          const SizedBox(height: 4),
+        ],
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
@@ -754,21 +779,30 @@ class _LinternaPageState extends State<LinternaPage>
             gesto: _aviso != null
                 ? 'pensando'
                 : partida.resultado?.gesto ?? 'hola',
+            compacta: true,
           ),
         ),
-        if (partida.completa) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const Key('curiosidad-linterna'),
-            style: EstilosJuego.accion,
-            onPressed: () => _mostrarCuriosidad(nivel),
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Texto('Ver curiosidad'),
-          ),
-        ],
       ],
     );
   }
+
+  /// Ancho de la escena: lo que quepa en el hueco, sin bajar de 240 para que
+  /// se pueda señalar con precisión.
+  double _ladoEscena(double ancho, double? alto) {
+    final maximo = math.min(ancho, 400.0);
+    if (alto == null) return maximo;
+    // Debajo de la escena va el botón (unos 70 px).
+    final porAlto = (alto - 70) / aspectoEscenaLinterna;
+    return math.min(maximo, math.max(240.0, porAlto));
+  }
+
+  Widget _botonCuriosidad(NivelLinterna nivel) => OutlinedButton.icon(
+    key: const Key('curiosidad-linterna'),
+    style: EstilosJuego.accion,
+    onPressed: () => _mostrarCuriosidad(nivel),
+    icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+    label: const Texto('Ver curiosidad'),
+  );
 
   String _instruccionPostura(String postura) => postura == 'doblado'
       ? 'Primero dobla el brazo: arrastra la mano hacia el hombro.'

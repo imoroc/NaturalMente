@@ -12,6 +12,7 @@ import 'package:naturalmente/modelo/nacimiento.dart';
 import 'package:naturalmente/reglas/nacimiento.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_nacimiento.dart';
@@ -490,22 +491,18 @@ class _NacimientoPageState extends State<NacimientoPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              // Al cambiar de nivel, de ronda o de ciclo la pantalla vuelve arriba.
-              key: ValueKey(
-                '${nivel?.id ?? 'selector'}-$_ronda-$_fase-'
-                '${_ciclos?.indice ?? 0}-${_desarrollos?.indice ?? 0}',
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 780),
-                  child: nivel == null
-                      ? _selector()
-                      : _juego(nivel, math.min(constraints.maxWidth - 32, 780)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => nivel == null
+                ? SingleChildScrollView(
+                    key: ValueKey('selector-$_ronda'),
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 780),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(nivel, math.min(constraints.maxWidth - 32, 780)),
           ),
         ),
       ),
@@ -708,53 +705,76 @@ class _NacimientoPageState extends State<NacimientoPage>
   }
 
   Widget _juego(NivelNacimiento nivel, double ancho) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    final partes = _clasificar != null
+        ? _juegoClasificar(_clasificar!, ancho)
+        : _ciclos != null
+        ? _juegoCiclos(_ciclos!, ancho)
+        : _parejas != null
+        ? _juegoParejas(_parejas!, ancho)
+        : _juegoDesarrollos(_desarrollos!, ancho);
+    // Arriba, la pregunta y el progreso (hasta la marca); abajo, Natu; en
+    // medio, el resto.
+    final corte = partes.indexOf(_corteCentro);
+    final natu = partes.indexWhere((w) => w.key == _pregunta);
+    final centro = [
+      for (var k = corte + 1; k < partes.length; k++)
+        if (k != natu) partes[k],
+    ];
+    return MarcoJuego(
+      // Al cambiar de nivel, de ronda o de ciclo la pantalla vuelve arriba.
+      claveDesplazamiento: ValueKey(
+        '${nivel.id}-$_ronda-$_fase-'
+        '${_ciclos?.indice ?? 0}-${_desarrollos?.indice ?? 0}',
+      ),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
           claveCambiar: const Key('nacimiento-cambiar-nivel'),
           onCambiarNivel: _guardando ? null : _salirAlSelector,
         ),
-        const SizedBox(height: 8),
-        if (_clasificar != null)
-          ..._juegoClasificar(_clasificar!, ancho)
-        else if (_ciclos != null)
-          ..._juegoCiclos(_ciclos!, ancho)
-        else if (_parejas != null)
-          ..._juegoParejas(_parejas!, ancho)
-        else
-          ..._juegoDesarrollos(_desarrollos!, ancho),
-        if (_completa) ...[
-          const SizedBox(height: 16),
-          AnuncioPaso(
-            child: Texto(
-              switch (nivel.id) {
-                'facil' => '¡Has separado a todos los animales!',
-                'medio' => '¡Has descubierto cómo crecen las crías!',
-                _ => '¡Has comparado cómo nacen y crecen!',
-              },
-              key: const Key('nacimiento-completo'),
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          ),
-          const SizedBox(height: 8),
-          FilledButton(
-            key: const Key('nacimiento-otra-vez'),
-            style: EstilosJuego.accion,
-            onPressed: _guardando
-                ? null
-                : () {
-                    context.sonidoToque();
-                    _empezar(nivel);
-                  },
-            child: const Texto('Otra vez'),
-          ),
-        ],
+        const SizedBox(height: 6),
+        ...partes.take(corte),
       ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...centro,
+          if (_completa) ...[
+            const SizedBox(height: 16),
+            AnuncioPaso(
+              child: Texto(
+                switch (nivel.id) {
+                  'facil' => '¡Has separado a todos los animales!',
+                  'medio' => '¡Has descubierto cómo crecen las crías!',
+                  _ => '¡Has comparado cómo nacen y crecen!',
+                },
+                key: const Key('nacimiento-completo'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              key: const Key('nacimiento-otra-vez'),
+              style: EstilosJuego.accion,
+              onPressed: _guardando
+                  ? null
+                  : () {
+                      context.sonidoToque();
+                      _empezar(nivel);
+                    },
+              child: const Texto('Otra vez'),
+            ),
+          ],
+        ],
+      ),
+      abajo: [if (natu >= 0) partes[natu]],
     );
   }
+
+  /// Marca, en la lista de cada parte del juego, dónde acaba lo que va fijo
+  /// arriba (la pregunta y el progreso).
+  static const _corteCentro = SizedBox.shrink(key: Key('corte-centro'));
 
   Widget _barra(double valor) => ProgresoPaso(
     child: LinearProgressIndicator(
@@ -773,6 +793,7 @@ class _NacimientoPageState extends State<NacimientoPage>
       quien: widget.actividad.quien,
       frase: resultado?.frase ?? inicial,
       gesto: resultado?.gesto ?? 'hola',
+      compacta: true,
     ),
   );
 
@@ -804,7 +825,7 @@ class _NacimientoPageState extends State<NacimientoPage>
       ),
       const SizedBox(height: 8),
       _barra(avance),
-      const SizedBox(height: 16),
+      _corteCentro,
       if (enColumna)
         for (final nido in nidos) ...[
           if (nido != nidos.first) const SizedBox(height: 10),
@@ -1039,6 +1060,9 @@ class _NacimientoPageState extends State<NacimientoPage>
     final ancho = textoGrande
         ? math.min(340.0, disponible)
         : math.min(240.0, (disponible - 8) / 2);
+    // Tarjeta estrecha (móvil): sin el icono de la mano y con el dibujo algo
+    // menor, para que los nombres no se partan a media palabra.
+    final estrecha = ancho < 200;
     Widget tarjeta({VoidCallback? onTap, Key? clave}) => SizedBox(
       width: ancho,
       child: TarjetaJuego(
@@ -1056,12 +1080,12 @@ class _NacimientoPageState extends State<NacimientoPage>
         ),
         destacada: seleccionado,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
+          constraints: BoxConstraints(minHeight: estrecha ? 56 : 64),
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(estrecha ? 8 : 10),
             child: Row(
               children: [
-                _dibujoAnimal(animal.id, 46),
+                _dibujoAnimal(animal.id, estrecha ? 38 : 46),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -1070,7 +1094,10 @@ class _NacimientoPageState extends State<NacimientoPage>
                       Texto(
                         animal.nombre,
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontSize: estrecha ? 14 : null,
+                            ),
                       ),
                       if (seleccionado)
                         Texto(
@@ -1080,6 +1107,7 @@ class _NacimientoPageState extends State<NacimientoPage>
                     ],
                   ),
                 ),
+                if (!estrecha || seleccionado) ...[
                 const SizedBox(width: 6),
                 Icon(
                   seleccionado ? Icons.check_circle : Icons.touch_app_outlined,
@@ -1088,6 +1116,7 @@ class _NacimientoPageState extends State<NacimientoPage>
                   ),
                   size: 20,
                 ),
+                ],
               ],
             ),
           ),
@@ -1152,7 +1181,7 @@ class _NacimientoPageState extends State<NacimientoPage>
       ),
       const SizedBox(height: 8),
       _barra(avance),
-      const SizedBox(height: 14),
+      _corteCentro,
       Wrap(
         spacing: 10,
         runSpacing: 10,
@@ -1473,7 +1502,7 @@ class _NacimientoPageState extends State<NacimientoPage>
       ),
       const SizedBox(height: 8),
       _barra(partida.progreso / 2),
-      const SizedBox(height: 14),
+      _corteCentro,
       if (crias.isNotEmpty) ...[
         const Texto(
           'Toca una cría y después su adulto, o arrástrala hasta él.',
@@ -1550,6 +1579,7 @@ class _NacimientoPageState extends State<NacimientoPage>
 
   Widget _tarjetaCria(ParejaCria pareja, PartidaParejas partida, double ancho) {
     final seleccionada = partida.seleccionada == pareja.id;
+    final estrecha = _anchoTarjeta(ancho) < 200;
     Widget tarjeta({VoidCallback? onTap, Key? clave}) => SizedBox(
       width: _anchoTarjeta(ancho),
       child: TarjetaJuego(
@@ -1570,23 +1600,26 @@ class _NacimientoPageState extends State<NacimientoPage>
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              DibujoNacimiento(id: pareja.id, tamano: 48),
+              DibujoNacimiento(id: pareja.id, tamano: estrecha ? 40 : 48),
               const SizedBox(width: 8),
               Expanded(
                 child: Texto(
                   pareja.nombre,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
+                    fontSize: estrecha ? 14 : null,
                   ),
                 ),
               ),
-              Icon(
-                seleccionada ? Icons.check_circle : Icons.touch_app_outlined,
-                size: 20,
-                color: context.coloresNaturales.contenido(
-                  Theme.of(context).colorScheme.primary,
+              // En el móvil la mano no cabe: solo se ve la marca al elegir.
+              if (!estrecha || seleccionada)
+                Icon(
+                  seleccionada ? Icons.check_circle : Icons.touch_app_outlined,
+                  size: 20,
+                  color: context.coloresNaturales.contenido(
+                    Theme.of(context).colorScheme.primary,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -1649,13 +1682,19 @@ class _NacimientoPageState extends State<NacimientoPage>
                 padding: const EdgeInsets.all(8),
                 child: Row(
                   children: [
-                    DibujoNacimiento(id: adulto.id, tamano: 48),
+                    DibujoNacimiento(
+                      id: adulto.id,
+                      tamano: _anchoTarjeta(ancho) < 200 ? 40 : 48,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Texto(
                         adulto.nombre,
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontSize: _anchoTarjeta(ancho) < 200 ? 14 : null,
+                            ),
                       ),
                     ),
                     if (fallo)
@@ -1787,7 +1826,7 @@ class _NacimientoPageState extends State<NacimientoPage>
       Texto(partida.nivel.intro),
       const SizedBox(height: 8),
       _barra(partida.progreso / 2),
-      const SizedBox(height: 14),
+      _corteCentro,
       _tiraEtapas(animal, ancho),
       const SizedBox(height: 14),
       PreguntaTest(

@@ -56,11 +56,9 @@ class _RescatePageState extends State<RescatePage>
     ocultarAcierto();
     final medidas = <String, List<Medida>>{
       for (final especie in nivel.especies)
-        especie.id: BarajadorOpciones.barajarConRespuesta<Medida>(
-          clave: 'rescate-${especie.id}',
+        especie.id: BarajadorOpciones.ordenRespuestas<Medida>(
           opciones: especie.medidas,
           idDe: (m) => m.id,
-          respuestaCorrecta: especie.amenazas.first.medida,
         ),
     };
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;

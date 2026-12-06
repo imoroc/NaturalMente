@@ -167,7 +167,15 @@ class _SentidosPageState extends State<SentidosPage>
     _anim.value = 0;
     setState(() {
       _vuelta++;
-      _partida = PartidaSentidos(nivel: nivel);
+      _partida = PartidaSentidos(
+        nivel: nivel,
+        pasos: BarajadorOpciones.ordenPreguntas(
+          clave: 'sentidos-${nivel.id}',
+          preguntas: nivel.pasos,
+          desde: nivel.barajarDesde,
+          hasta: nivel.barajarHasta,
+        ),
+      );
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;
@@ -1508,11 +1516,9 @@ class _SentidosPageState extends State<SentidosPage>
   // --- Preguntas ---
 
   List<Opcion> _barajadas(PasoSentidos paso) =>
-      _orden[paso.id] ??= BarajadorOpciones.barajarConRespuesta(
-        clave: 'sentidos-${paso.id}',
+      _orden[paso.id] ??= BarajadorOpciones.ordenRespuestas(
         opciones: paso.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: paso.respuesta,
       );
 
   Widget _tarjetaTexto(PartidaSentidos p, Opcion o) => TarjetaJuego(

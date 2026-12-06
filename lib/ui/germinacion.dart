@@ -79,11 +79,9 @@ class _GerminacionPageState extends State<GerminacionPage>
   List<OpcionSemilla> _barajadas(
     RetoSemilla reto, [
     List<OpcionSemilla>? opciones,
-  ]) => _orden[reto.id] ??= BarajadorOpciones.barajarConRespuesta(
-    clave: 'semilla-${reto.id}',
+  ]) => _orden[reto.id] ??= BarajadorOpciones.ordenRespuestas(
     opciones: opciones ?? reto.opciones,
     idDe: (o) => o.id,
-    respuestaCorrecta: reto.respuesta,
   );
 
   void _empezar(NivelSemilla nivel) {
@@ -92,7 +90,15 @@ class _GerminacionPageState extends State<GerminacionPage>
     _brote.value = 0;
     setState(() {
       _vuelta++;
-      _partida = PartidaSemilla(nivel: nivel);
+      _partida = PartidaSemilla(
+        nivel: nivel,
+        retos: BarajadorOpciones.ordenPreguntas(
+          clave: 'germinacion-${nivel.id}',
+          preguntas: nivel.retos,
+          desde: nivel.barajarDesde,
+          hasta: nivel.barajarHasta,
+        ),
+      );
       _guardando = false;
       _guardado = false;
       _comboActual = comboGlobal;

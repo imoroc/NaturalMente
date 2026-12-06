@@ -8,9 +8,12 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// con que se arregla cada maceta, cada predicción del germinador y cada
 /// respuesta.
 class PartidaSemilla {
-  PartidaSemilla({required this.nivel});
+  /// [retos] es el orden de esta partida; sin él, el del catálogo.
+  PartidaSemilla({required this.nivel, List<RetoSemilla>? retos})
+    : retos = retos ?? nivel.retos;
 
   final NivelSemilla nivel;
+  final List<RetoSemilla> retos;
 
   var _indice = 0;
   bool _hecho = false;
@@ -40,8 +43,8 @@ class PartidaSemilla {
   static const alturasReales = {'dos': 5, 'uno': 3, 'cero': 1};
 
   int get indice => _indice;
-  int get total => nivel.retos.length;
-  RetoSemilla get reto => nivel.retos[_indice];
+  int get total => retos.length;
+  RetoSemilla get reto => retos[_indice];
   bool get hecho => _hecho;
   bool get completa => _indice == total - 1 && _hecho;
   double get progreso => (_indice + (_hecho ? 1 : 0)) / total;
@@ -51,8 +54,8 @@ class PartidaSemilla {
       _indice > _indiceDe('remojar') || (reto.tipo == 'remojar' && _hecho);
 
   int _indiceDe(String tipo) {
-    final i = nivel.retos.indexWhere((r) => r.tipo == tipo);
-    return i < 0 ? nivel.retos.length : i;
+    final i = retos.indexWhere((r) => r.tipo == tipo);
+    return i < 0 ? retos.length : i;
   }
 
   /// Lo que dice Natu ahora.

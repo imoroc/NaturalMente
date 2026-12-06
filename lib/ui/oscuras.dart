@@ -100,11 +100,9 @@ class _OscurasPageState extends State<OscurasPage>
   Oscuras get _oscuras => widget.actividad.oscuras!;
 
   List<OpcionLuz> _barajadas(RetoOscuras reto) =>
-      _orden[reto.id] ??= BarajadorOpciones.barajarConRespuesta(
-        clave: 'luz-${reto.id}',
+      _orden[reto.id] ??= BarajadorOpciones.ordenRespuestas(
         opciones: reto.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: reto.respuesta,
       );
 
   void _empezar(NivelOscuras nivel) {

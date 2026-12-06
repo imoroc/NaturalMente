@@ -141,6 +141,8 @@ class NivelSentidos {
     required this.intro,
     required this.despedida,
     required this.pasos,
+    this.barajarDesde = 0,
+    this.barajarHasta = 0,
   });
 
   final String id;
@@ -150,6 +152,12 @@ class NivelSentidos {
   final String intro;
   final String despedida;
   final List<PasoSentidos> pasos;
+
+  /// Las preguntas sueltas, de [barajarDesde] a [barajarHasta] (sin
+  /// incluirla), cambian de orden en cada partida. Las demás presentan el
+  /// nivel o dependen de las anteriores y mantienen su sitio.
+  final int barajarDesde;
+  final int barajarHasta;
 
   factory NivelSentidos.desdeMapa(Map<String, dynamic> m) => NivelSentidos(
     id: m['id'] as String,
@@ -162,6 +170,8 @@ class NivelSentidos {
         .cast<Map<String, dynamic>>()
         .map(PasoSentidos.desdeMapa)
         .toList(),
+    barajarDesde: m['barajarDesde'] as int? ?? 0,
+    barajarHasta: m['barajarHasta'] as int? ?? 0,
   );
 }
 

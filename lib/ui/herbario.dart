@@ -52,11 +52,9 @@ class _HerbarioPageState extends State<HerbarioPage>
     final opcionesPorParte = <String, List<Opcion>>{};
     for (final id in nivel.partes) {
       final pregunta = _herbario.parte(id).pregunta;
-      opcionesPorParte[id] = BarajadorOpciones.barajarConRespuesta<Opcion>(
-        clave: 'herbario-funcion-${nivel.id}-$id',
+      opcionesPorParte[id] = BarajadorOpciones.ordenRespuestas<Opcion>(
         opciones: pregunta.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: pregunta.respuesta,
       );
     }
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;

@@ -77,11 +77,9 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
       ..addAll({
         for (final ronda in nivel.rondas)
           if (!nivel.conClave)
-            ronda.id: BarajadorOpciones.barajarConRespuesta<String>(
-              clave: 'adivina-${ronda.id}',
+            ronda.id: BarajadorOpciones.ordenRespuestas<String>(
               opciones: ronda.opciones,
               idDe: (id) => id,
-              respuestaCorrecta: ronda.respuesta,
             ),
       });
   }

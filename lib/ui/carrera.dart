@@ -70,16 +70,12 @@ class _CarreraPageState extends State<CarreraPage>
     ocultarAcierto();
     final orden = <String, List<String>>{};
     for (final ronda in nivel.rondas) {
-      // El primer corredor de la salida nunca es el del primer tramo, y la
-      // posición cambia entre rondas.
-      orden[ronda.id] = BarajadorOpciones.barajarConRespuesta<CorredorCarrera>(
+      // Los corredores son las piezas que se colocan: salen en otro orden en
+      // cada partida. Los tramos (las respuestas) no se mueven.
+      orden[ronda.id] = BarajadorOpciones.barajarIds(
         clave: 'carrera-${ronda.id}',
-        opciones: ronda.corredores,
-        idDe: (c) => c.id,
-        respuestaCorrecta: ronda.corredores
-            .firstWhere((c) => c.tramo == nivel.tramos.first.id)
-            .id,
-      ).map((c) => c.id).toList();
+        ids: [for (final c in ronda.corredores) c.id],
+      );
     }
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     _relevo.value = 0;

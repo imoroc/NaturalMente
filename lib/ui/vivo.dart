@@ -54,7 +54,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
 
   /// Medio: en cada caso, si «Está vivo» va a la izquierda. La mitad de
   /// las veces a cada lado, para que la posición no dé la respuesta.
-  List<bool> _vivoIzquierda = const [];
 
   Vivo get _vivo => widget.actividad.vivo!;
 
@@ -73,9 +72,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
               )
             : null,
       );
-      _vivoIzquierda = [
-        for (var i = 0; i < nivel.casos.length; i++) i.isEven,
-      ]..shuffle();
       _tiempo = 0;
       _reiniciarMicroscopio();
       _guardando = false;
@@ -738,19 +734,13 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
       const SizedBox(height: 8),
-      Builder(
-        builder: (context) {
-          final izquierda =
-              _vivoIzquierda.isEmpty ||
-              _vivoIzquierda[p.indice % _vivoIzquierda.length];
-          return Row(
-            children: [
-              Expanded(child: _zonaVeredicto(p, izquierda)),
-              const SizedBox(width: 10),
-              Expanded(child: _zonaVeredicto(p, !izquierda)),
-            ],
-          );
-        },
+      // «Vivo» siempre a la izquierda: las respuestas no cambian de sitio.
+      Row(
+        children: [
+          Expanded(child: _zonaVeredicto(p, true)),
+          const SizedBox(width: 10),
+          Expanded(child: _zonaVeredicto(p, false)),
+        ],
       ),
     ];
   }

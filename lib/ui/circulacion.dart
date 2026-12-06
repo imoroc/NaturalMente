@@ -1309,11 +1309,9 @@ class _CirculacionPageState extends State<CirculacionPage>
   // Preguntas.
 
   List<Opcion> _barajadas(PasoSangre paso) =>
-      _orden[paso.id] ??= BarajadorOpciones.barajarConRespuesta(
-        clave: 'sangre-${paso.id}',
+      _orden[paso.id] ??= BarajadorOpciones.ordenRespuestas(
         opciones: paso.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: paso.respuesta,
       );
 
   Widget _pregunta(PartidaSangre p) => Column(

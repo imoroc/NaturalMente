@@ -213,12 +213,10 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     final adaptacion = retoActual.adaptacion;
     _adaptacionOpcionesBarajadas = adaptacion == null
         ? const []
-        : BarajadorOpciones.barajarConRespuesta<Opcion>(
-            clave: 'adaptacion-${widget.actividad.id}-${retoActual.id}',
-            opciones: adaptacion.opciones,
-            idDe: (o) => o.id,
-            respuestaCorrecta: adaptacion.respuesta,
-          );
+        : BarajadorOpciones.ordenRespuestas<Opcion>(
+          opciones: adaptacion.opciones,
+          idDe: (o) => o.id,
+        );
   }
 
   void _prepararBarajadoNivel() {
@@ -226,12 +224,10 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     final preguntaFinal = _nivelActual?.preguntaFinal;
     _finalOpcionesBarajadas = preguntaFinal == null
         ? const []
-        : BarajadorOpciones.barajarConRespuesta<Opcion>(
-            clave: 'final-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}',
-            opciones: preguntaFinal.opciones,
-            idDe: (o) => o.id,
-            respuestaCorrecta: preguntaFinal.respuesta,
-          );
+        : BarajadorOpciones.ordenRespuestas<Opcion>(
+          opciones: preguntaFinal.opciones,
+          idDe: (o) => o.id,
+        );
     if (_pasosActuales.isNotEmpty) {
       _pasosBarajados = BarajadorOpciones.barajarPasos(
         clave: 'pasos-${widget.actividad.id}-${_nivelActual?.id ?? 'base'}',

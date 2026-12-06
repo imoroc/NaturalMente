@@ -75,11 +75,9 @@ class _NacimientoPageState extends State<NacimientoPage>
     final opciones = <String, List<Opcion>>{};
     final tipos = <String, List<Opcion>>{
       for (final d in nivel.desarrollos)
-        d.id: BarajadorOpciones.barajarConRespuesta<Opcion>(
-          clave: 'nacimiento-tipos-${d.id}',
+        d.id: BarajadorOpciones.ordenRespuestas<Opcion>(
           opciones: nivel.tipos,
           idDe: (o) => o.id,
-          respuestaCorrecta: d.tipo,
         ),
     };
     for (final ciclo in nivel.ciclos) {
@@ -88,11 +86,9 @@ class _NacimientoPageState extends State<NacimientoPage>
         pasos: ciclo.pasos,
         ordenCorrecto: ciclo.respuesta,
       );
-      opciones[ciclo.id] = BarajadorOpciones.barajarConRespuesta<Opcion>(
-        clave: 'nacimiento-pregunta-${nivel.id}-${ciclo.id}',
+      opciones[ciclo.id] = BarajadorOpciones.ordenRespuestas<Opcion>(
         opciones: ciclo.pregunta.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: ciclo.pregunta.respuesta,
       );
     }
     setState(() {

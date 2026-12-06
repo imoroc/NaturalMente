@@ -55,20 +55,16 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     for (final parada in nivel.paradas) {
       final pregunta = parada.pregunta;
       if (pregunta == null) continue;
-      opciones[parada.id] = BarajadorOpciones.barajarConRespuesta<Opcion>(
-        clave: 'viaje-${nivel.id}-${parada.id}',
+      opciones[parada.id] = BarajadorOpciones.ordenRespuestas<Opcion>(
         opciones: pregunta.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: pregunta.respuesta,
       );
     }
     final preguntaFinal = nivel.preguntaFinal;
     if (preguntaFinal != null) {
-      opciones['final'] = BarajadorOpciones.barajarConRespuesta<Opcion>(
-        clave: 'viaje-${nivel.id}-final',
+      opciones['final'] = BarajadorOpciones.ordenRespuestas<Opcion>(
         opciones: preguntaFinal.opciones,
         idDe: (o) => o.id,
-        respuestaCorrecta: preguntaFinal.respuesta,
       );
     }
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;

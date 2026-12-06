@@ -55,11 +55,9 @@ class _DiaNatuPageState extends State<DiaNatuPage>
     String clave,
     List<OpcionDia> opciones,
     String respuesta,
-  ) => _orden[clave] ??= BarajadorOpciones.barajarConRespuesta(
-    clave: 'dia-$clave',
+  ) => _orden[clave] ??= BarajadorOpciones.ordenRespuestas(
     opciones: opciones,
     idDe: (o) => o.id,
-    respuestaCorrecta: respuesta,
   );
 
   DiaNatu get _dia => widget.actividad.dia!;

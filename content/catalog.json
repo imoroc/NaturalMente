@@ -3914,6 +3914,8 @@
                 "frase": "Le has puesto una lámpara y han pasado los días, pero no ha salido nada. Bajo tierra siempre está oscuro y aun así las semillas germinan."
               }
             ],
+            "barajarDesde": 1,
+            "barajarHasta": 4,
             "retos": [
               {
                 "id": "seca",
@@ -3929,7 +3931,7 @@
                 "tipo": "detective",
                 "problema": "pajaro",
                 "respuesta": "tapar",
-                "pregunta": "En esta otra maceta tampoco ha salido nada. Alguien ha pasado por aquí… ¿qué ves?",
+                "pregunta": "En esta maceta no ha salido nada. Alguien ha pasado por aquí… ¿qué ves?",
                 "pista": "Mira qué hay encima y quién anda cerca. Con la lupa, busca la semilla en su hoyo.",
                 "bien": "¡Ya sale! Al aire, la semilla se secaba y los pájaros se la comían. Enterrada, está húmeda y escondida."
               },
@@ -3947,7 +3949,7 @@
                 "tipo": "detective",
                 "problema": "charco",
                 "respuesta": "drenar",
-                "pregunta": "Natu riega muchísimo esta maceta y, aun así, sus semillas tampoco germinan.",
+                "pregunta": "Natu riega muchísimo esta maceta y, aun así, sus semillas no germinan.",
                 "pista": "Mira lo que brilla encima y las burbujas. Con la lupa, mira cómo está la semilla.",
                 "bien": "¡Por fin! La tierra estaba encharcada: sin aire, la semilla se ahoga y se pudre. Al escurrir el agua vuelve a respirar."
               },
@@ -6644,6 +6646,8 @@
             "resumen": "Con los ojos tapados, descubre lo que pasa a tu alrededor con el resto del cuerpo.",
             "intro": "Te ponemos un antifaz y no ves nada. ¡Vamos a descubrir cosas sin mirar!",
             "despedida": "Aunque no veas, tus orejas, tu nariz, tu boca y tu piel te cuentan muchas cosas: son tus sentidos.",
+            "barajarDesde": 1,
+            "barajarHasta": 4,
             "pasos": [
               {
                 "id": "tambor",
@@ -6765,6 +6769,8 @@
             "resumen": "Descubre qué sentido te avisa de cada peligro y haz la prueba de la nariz tapada y la del compás.",
             "intro": "Los sentidos te cuentan cómo es el mundo y te avisan de los peligros. Hoy vas a ponerlos a prueba como en un laboratorio.",
             "despedida": "Los sentidos son tus vigilantes: te avisan del humo, de lo que quema o de un coche. Y trabajan en equipo, como la nariz y la lengua.",
+            "barajarDesde": 0,
+            "barajarHasta": 3,
             "pasos": [
               {
                 "id": "humo",

@@ -9,9 +9,12 @@ import 'package:naturalmente/reglas/resolver.dart';
 /// tocan varios sitios en orden: cada toque bueno queda hecho y el acierto
 /// llega con el último. En `experimento`, antes hay que hacer la prueba.
 class PartidaSentidos {
-  PartidaSentidos({required this.nivel});
+  /// [pasos] es el orden de esta partida; sin él, el del catálogo.
+  PartidaSentidos({required this.nivel, List<PasoSentidos>? pasos})
+    : pasos = pasos ?? nivel.pasos;
 
   final NivelSentidos nivel;
+  final List<PasoSentidos> pasos;
 
   var _indice = 0;
   var _fallos = 0;
@@ -24,8 +27,8 @@ class PartidaSentidos {
   String? ultimaEleccion;
 
   int get indice => _indice;
-  int get total => nivel.pasos.length;
-  PasoSentidos get paso => nivel.pasos[_indice];
+  int get total => pasos.length;
+  PasoSentidos get paso => pasos[_indice];
 
   /// Si el paso actual ya está resuelto y espera para seguir.
   bool get hecho => _hecho;

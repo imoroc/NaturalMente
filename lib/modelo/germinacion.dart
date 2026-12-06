@@ -146,6 +146,8 @@ class NivelSemilla {
     required this.despedida,
     required this.retos,
     this.herramientas = const [],
+    this.barajarDesde = 0,
+    this.barajarHasta = 0,
   });
 
   final String id;
@@ -156,6 +158,12 @@ class NivelSemilla {
   final String curiosidad;
   final String despedida;
   final List<RetoSemilla> retos;
+
+  /// Las preguntas sueltas, de [barajarDesde] a [barajarHasta] (sin
+  /// incluirla), cambian de orden en cada partida. Las demás presentan el
+  /// nivel o dependen de las anteriores y mantienen su sitio.
+  final int barajarDesde;
+  final int barajarHasta;
 
   /// En Medio, las herramientas para arreglar las macetas. Su `frase` es lo
   /// que dice Natu si no arreglan la maceta.
@@ -177,6 +185,8 @@ class NivelSemilla {
         .cast<Map<String, dynamic>>()
         .map(OpcionSemilla.desdeMapa)
         .toList(),
+    barajarDesde: m['barajarDesde'] as int? ?? 0,
+    barajarHasta: m['barajarHasta'] as int? ?? 0,
   );
 }
 

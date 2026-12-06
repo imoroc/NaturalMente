@@ -50,9 +50,9 @@ oscuras medio opcion-caja-izquierda eco izqui
 piezas dificil adaptacion-cerebro-relacion eco nervi
 plantas dificil adaptacion-amapola-silvestre eco silve
 plantas dificil adaptacion-encina-silvestre eco silve
+plantas dificil adaptacion-girasol-cultivada eco culti
 plantas dificil adaptacion-manzano-cultivada eco culti
 plantas dificil adaptacion-romero-silvestre eco silve
-plantas dificil adaptacion-tomatera-cultivada eco culti
 plantas dificil adaptacion-trigo-cultivada eco culti
 plato dificil adaptacion-plato-cereales-avena eco avena,azuca,copos
 plato dificil adaptacion-plato-galletitas-tostadas eco añadi,tosta

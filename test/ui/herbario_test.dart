@@ -317,19 +317,20 @@ void main() {
     Finder nota(String lugar) =>
         find.textContaining(reto.observa[lugar]!, findRichText: true);
 
-    // Mirar de cerca es voluntario y no cuenta como respuesta.
-    expect(find.byKey(const Key('cuaderno-herbario')), findsNothing);
+    // Mirar de cerca es voluntario y no cuenta como respuesta. Se ve la nota
+    // de la parte que se mira, junto a la planta.
+    expect(nota('raiz'), findsNothing);
     await tocar(tester, 'observar-raiz');
     expect(pintor().observando, 'raiz');
     expect(nota('raiz'), findsOneWidget);
     await tocar(tester, 'observar-hojas');
     expect(pintor().observando, 'hojas');
-    expect(nota('raiz'), findsOneWidget);
     expect(nota('hojas'), findsOneWidget);
-    expect(nota('tallo'), findsNothing);
+    expect(nota('raiz'), findsNothing);
     await tocar(tester, 'observar-hojas');
     expect(pintor().observando, isNull);
-    expect(nota('hojas'), findsOneWidget);
+    expect(nota('hojas'), findsNothing);
+    await tocar(tester, 'observar-raiz');
     expect(avance(tester), 0);
     expect(find.byType(AnimacionAcierto), findsNothing);
 
@@ -340,7 +341,7 @@ void main() {
     await tocar(tester, 'habitat-${reto.habitat}');
     expect(find.text(reto.truco.enunciado), findsOneWidget);
     expect(find.byKey(Key('habitat-${reto.habitat}')), findsNothing);
-    // Lo apuntado sigue a la vista para buscar el truco.
+    // Lo que se está mirando sigue a la vista para buscar el truco.
     expect(nota('raiz'), findsOneWidget);
 
     final parte = Herbario.lugares.firstWhere((l) => l != reto.truco.respuesta);

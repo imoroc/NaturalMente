@@ -143,4 +143,4 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 ## 6 de diciembre de 2026
 
-**Los laboratorios muestran, no responden.** Los dibujos de la lupa y los textos de observación dan lo necesario para razonar, pero no la respuesta: pocos elementos, sin marcas de ✓ o ✗, sin escenas que resuelvan la pregunta (el ventilador que hace volar la semilla, el animal que la lleva) y sin nombrar el grupo correcto. Las frases que salen al fallar solo explican por qué no vale la opción elegida, sin decir cuál es la buena.
+**Los laboratorios muestran, no responden.** Los dibujos de la lupa y los textos de observación dan lo necesario para razonar, pero no la respuesta: pocos elementos, sin marcas de ✓ o ✗, y sin nombrar el grupo correcto. Sí se puede enseñar el experimento y lo que pasa (la semilla que vuela con el ventilador o se queda en el suelo), con la misma escena para todas las muestras, para que la respuesta se deduzca comparando y no se lea en una marca o en una frase. Las frases que salen al fallar solo explican por qué no vale la opción elegida, sin decir cuál es la buena.

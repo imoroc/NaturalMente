@@ -159,18 +159,18 @@ class _InspectorInteractivoNuevoJuegoState
         if (widget.nivel == 'medio') {
           return const [
             _HerramientaLab(
-              icono: Icons.zoom_in_rounded,
-              etiqueta: 'Mirar con lupa',
+              icono: Icons.air_rounded,
+              etiqueta: 'Soplar viento',
               color: Color(0xFF0284C7),
             ),
             _HerramientaLab(
-              icono: Icons.content_cut_rounded,
-              etiqueta: 'Cortar por la mitad',
+              icono: Icons.water_rounded,
+              etiqueta: 'Soltar en el río',
               color: Color(0xFF0891B2),
             ),
             _HerramientaLab(
-              icono: Icons.park_rounded,
-              etiqueta: 'Dónde crece',
+              icono: Icons.pets_rounded,
+              etiqueta: 'Pasa un animal',
               color: Color(0xFFD97706),
             ),
           ];
@@ -1291,42 +1291,42 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
   }
 }
 
-/// Lo que se ve con cada herramienta en «Polen y semillas viajeras», Medio.
+/// Cómo es cada semilla, para cada prueba de «Polen y semillas viajeras», Medio.
 const _observacionesSemillas = <String, List<String>>{
   'diente-leon': [
-    'Una semilla diminuta y seca, con un penacho de pelillos blancos finísimos en lo alto de un rabito.',
-    'Por dentro casi no hay nada: una semillita pequeña y seca. Pesa menos que una pluma.',
-    'Crece en prados abiertos y soleados, en lo alto de un tallo.',
+    'Pesa menos que una pluma y lleva arriba un penacho de pelillos abierto como un paracaídas.',
+    'Al mojarse, los pelillos se pegan unos a otros y ya no la sostienen.',
+    'Es lisa y seca, sin ganchos ni pulpa que comer.',
   ],
   'samara-arce': [
-    'Una semilla con una lámina fina, seca y con venitas pegada a un lado.',
-    'La semilla está en el extremo gordito; el resto es una lámina finísima, como papel.',
-    'Cuelga de las ramas altas de un árbol grande.',
+    'Tiene una lámina fina y seca a un lado; al caer gira como las aspas de un helicóptero.',
+    'La lámina se empapa y la semilla del extremo pesa.',
+    'Es seca y lisa, sin ganchos ni pulpa que comer.',
   ],
   'coco-costa': [
-    'Un fruto muy grande y pesado, con una cubierta lisa y dura.',
-    'Por dentro: una capa gruesa de fibras con mucho aire, una cáscara dura y pulpa blanca con agua.',
-    'La palmera crece en la arena de la playa, inclinada hacia el mar.',
+    'Es grande y muy pesado: el aire pasa por encima sin moverlo.',
+    'Bajo la piel tiene una capa gruesa de fibras con aire dentro y una cáscara que no deja pasar el líquido.',
+    'Es demasiado grande y duro para que un animal lo lleve o se lo trague.',
   ],
   'nenufar-semilla': [
-    'Una semilla pequeña envuelta en una bolsita blanda y esponjosa.',
-    'La bolsita está llena de burbujitas de aire alrededor de la semilla.',
-    'La planta vive en una charca, con las hojas apoyadas en el agua.',
+    'Es pequeña, pero no tiene alas ni pelillos.',
+    'Va envuelta en una bolsita esponjosa llena de burbujas de aire.',
+    'Es lisa y blanda, sin ganchos ni pulpa dulce.',
   ],
   'cereza-pajaro': [
-    'Un fruto rojo, brillante y blando que huele dulce.',
-    'Por dentro: mucha pulpa jugosa y dulce y, en el centro, un hueso muy duro con la semilla.',
-    'Cuelga en racimos de las ramas de un cerezo.',
+    'Es un fruto carnoso y pesado, sin alas ni pelillos.',
+    'La pulpa se empapa y el hueso de dentro es macizo.',
+    'Es roja, blanda y dulce, y el hueso duro de dentro no se digiere.',
   ],
   'cadillo-pelo': [
-    'Una bolita cubierta de pinchos con la punta doblada como un anzuelo.',
-    'Dentro de la bolita hay semillas pequeñas; por fuera, solo pinchos.',
-    'La planta crece al borde de los caminos y en los prados.',
+    'Es una bolita compacta, sin alas ni pelillos.',
+    'Está muy apretada, sin bolsas de aire.',
+    'Sus pinchos tienen la punta doblada en gancho, como el velcro.',
   ],
   'bellota-ardilla': [
-    'Un fruto liso, duro y pesado, con un capuchón áspero. No tiene pelillos, ni alas, ni pinchos.',
-    'Por dentro: una semilla grande, llena de alimento.',
-    'Cae de una encina al suelo del bosque.',
+    'Es dura y pesada, sin alas ni pelillos.',
+    'Es maciza, sin aire dentro.',
+    'Es un fruto seco lleno de alimento que se guarda bien todo el invierno.',
   ],
 };
 

@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/sentidos.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/sentidos.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_laboratorio_sentidos.dart';
 import 'package:naturalmente/ui/dibujos_sentidos.dart';
@@ -380,18 +381,17 @@ class _SentidosPageState extends State<SentidosPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 720)),
           ),
         ),
       ),
@@ -532,9 +532,10 @@ class _SentidosPageState extends State<SentidosPage>
   Widget _juego(PartidaSentidos p, double ancho) {
     final nivel = p.nivel;
     final paso = p.paso;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -559,9 +560,15 @@ class _SentidosPageState extends State<SentidosPage>
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? paso.pregunta,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, alto) {
+        _altoCentro = alto;
+        return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         KeyedSubtree(
           key: ValueKey('sentidos-paso-${paso.id}'),
           child: switch (paso.tipo) {
@@ -571,7 +578,10 @@ class _SentidosPageState extends State<SentidosPage>
             _ => _pregunta(p),
           },
         ),
-      ],
+        ],
+      );
+      },
+      abajo: const [],
     );
   }
 
@@ -1338,8 +1348,16 @@ class _SentidosPageState extends State<SentidosPage>
     _probar();
   }
 
+  /// Alto de la franja del juego, para que la regla quepa con sus botones.
+  double? _altoCentro;
+
   Widget _pruebaRegla(PartidaSentidos p, double ancho) {
-    final lado = math.min(ancho * .55, 220.0);
+    final alto = _altoCentro;
+    final lado = math.min(
+      math.min(ancho * .55, 220.0),
+      // Debajo van el botón para atraparla, el de empezar y el mensaje.
+      alto == null ? 220.0 : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
+    );
     final enMarcha =
         _estadoRegla == _EstadoRegla.esperando ||
         _estadoRegla == _EstadoRegla.cayendo;
@@ -1358,6 +1376,21 @@ class _SentidosPageState extends State<SentidosPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Primero se empieza y después se atrapa: el botón de empezar va
+        // encima de la regla, y así los dos se ven a la vez.
+        Center(
+          child: FilledButton.icon(
+            key: const Key('regla-soltar'),
+            onPressed: enMarcha || p.hecho ? null : _soltarRegla,
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Texto(
+              _estadoRegla == _EstadoRegla.quieta
+                  ? 'Preparado'
+                  : 'Probar otra vez',
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         // Se atrapa al apoyar el dedo, sin esperar a levantarlo: así no se
         // suma tiempo a la reacción.
         Center(
@@ -1414,19 +1447,6 @@ class _SentidosPageState extends State<SentidosPage>
         const SizedBox(height: 10),
         if (mensaje != null)
           Center(child: _rotulo(mensaje, borde: const Color(0xFFB45309))),
-        const SizedBox(height: 10),
-        Center(
-          child: FilledButton.icon(
-            key: const Key('regla-soltar'),
-            onPressed: enMarcha || p.hecho ? null : _soltarRegla,
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: Texto(
-              _estadoRegla == _EstadoRegla.quieta
-                  ? 'Preparado'
-                  : 'Probar otra vez',
-            ),
-          ),
-        ),
         if (_intentos.isNotEmpty) ...[
           const SizedBox(height: 8),
           Texto(

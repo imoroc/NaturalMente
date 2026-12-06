@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/reglas/cuidados.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_defensas.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -431,18 +432,17 @@ class _CuidadosPageState extends State<CuidadosPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 720)),
           ),
         ),
       ),
@@ -580,9 +580,10 @@ class _CuidadosPageState extends State<CuidadosPage>
   Widget _juego(PartidaDefensas p, double ancho) {
     final nivel = p.nivel;
     final reto = p.reto;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -607,8 +608,13 @@ class _CuidadosPageState extends State<CuidadosPage>
             quien: widget.actividad.quien,
             frase: _aviso ?? p.resultado?.frase ?? reto.intro,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         const SizedBox(height: 8),
         Texto(
           'Reto ${p.indice + 1} de ${p.total}',
@@ -628,7 +634,9 @@ class _CuidadosPageState extends State<CuidadosPage>
             _ => _contagio(p, ancho),
           },
         ),
-      ],
+        ],
+      ),
+      abajo: const [],
     );
   }
 

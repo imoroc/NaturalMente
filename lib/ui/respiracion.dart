@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/respiracion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/respiracion.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_respiracion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -202,18 +203,17 @@ class _RespiracionPageState extends State<RespiracionPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 720)),
           ),
         ),
       ),
@@ -354,9 +354,10 @@ class _RespiracionPageState extends State<RespiracionPage>
     final animal = p.animalActual!;
     final tarjeta = _tarjetaAnimal(p, animal, ancho);
     final lupa = _panelLupa(animal, ancho);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -381,9 +382,13 @@ class _RespiracionPageState extends State<RespiracionPage>
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? nivel.intro,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -404,7 +409,9 @@ class _RespiracionPageState extends State<RespiracionPage>
         ),
         const SizedBox(height: 8),
         ..._cajas(p, ancho),
-      ],
+        ],
+      ),
+      abajo: const [],
     );
   }
 

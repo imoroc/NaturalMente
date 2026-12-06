@@ -9,6 +9,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ecosistema.dart';
 import 'package:naturalmente/reglas/ecosistema.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
 import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
@@ -289,21 +290,19 @@ class _EcosistemaPageState extends State<EcosistemaPage>
       body: construirContenidoPaso(
         SafeArea(
           top: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              controller: _scroll,
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 780),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 780)),
-                ),
-              ),
-            ),
-          ),
+          child: p == null
+              ? SingleChildScrollView(
+                  key: ValueKey('selector-$_vuelta'),
+                  controller: _scroll,
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 780),
+                      child: _selector(),
+                    ),
+                  ),
+                )
+              : _juego(p),
         ),
       ),
     );
@@ -475,7 +474,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
 
   // --- Partida ---
 
-  Widget _juego(PartidaClaro p, double ancho) {
+  Widget _juego(PartidaClaro p) {
     final nivel = p.nivel;
     final (instruccion, gesto) = switch (p) {
       PartidaNecesidades(:final visitaActual?) => (
@@ -488,9 +487,11 @@ class _EcosistemaPageState extends State<EcosistemaPage>
       ),
       _ => (nivel.intro, 'hola'),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    // Natu dice qué hacer y responde: va fijo arriba. Debajo, el claro.
+    return MarcoJuego(
+      claveDesplazamiento: ValueKey('${nivel.id}-$_vuelta'),
+      controlador: _scroll,
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -508,23 +509,29 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             semanticsValue: '${(p.progreso * 100).round()} %',
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? instruccion,
             gesto: p.resultado?.gesto ?? gesto,
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
-        ...switch (p) {
-          PartidaNecesidades() => _necesidades(p, ancho),
-          PartidaRed() => _red(p, ancho),
-          PartidaEquilibrio() => _equilibrio(p, ancho),
-          _ => const <Widget>[],
-        },
       ],
+      centro: (context, ancho, alto) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...switch (p) {
+            PartidaNecesidades() => _necesidades(p, ancho, alto),
+            PartidaRed() => _red(p, ancho, alto),
+            PartidaEquilibrio() => _equilibrio(p, ancho, alto),
+            _ => const <Widget>[],
+          },
+        ],
+      ),
+      abajo: const [],
     );
   }
 
@@ -565,8 +572,17 @@ class _EcosistemaPageState extends State<EcosistemaPage>
   final Map<String, String> _recibido = {};
   int _regalos = 0;
 
-  List<Widget> _necesidades(PartidaNecesidades p, double ancho) {
-    final alto = math.min(ancho * .64, 380.0);
+  List<Widget> _necesidades(
+    PartidaNecesidades p,
+    double ancho,
+    double? disponible,
+  ) {
+    // El claro se ajusta al hueco para que quepan debajo las cosas que se
+    // le dan, sin bajar de 220.
+    final alto = math.min(
+      math.min(ancho * .64, 380.0),
+      disponible == null ? 380.0 : math.max(220.0, disponible * .5),
+    );
     final visita = p.visitaActual;
     final tamano = math.max(64.0, math.min(104.0, ancho / 4.6));
     final esperando = visita != null && !p.visitaTerminada;
@@ -956,8 +972,13 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     _ => 'Restos',
   };
 
-  List<Widget> _red(PartidaRed p, double ancho) {
-    final alto = math.min(ancho * 1.25, 640.0);
+  List<Widget> _red(PartidaRed p, double ancho, double? disponible) {
+    // La red se ajusta al hueco (menos el contador y los botones), sin
+    // bajar de 380 para que los seres no se amontonen.
+    final alto = math.min(
+      math.min(ancho * 1.25, 640.0),
+      disponible == null ? 640.0 : math.max(380.0, disponible - 90),
+    );
     final tamano = math.max(52.0, math.min(76.0, ancho / 6.4));
     final nodos = {
       for (final n in p.nivel.nodos)
@@ -1375,7 +1396,11 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     _ => Icons.trending_flat_rounded,
   };
 
-  List<Widget> _equilibrio(PartidaEquilibrio p, double ancho) {
+  List<Widget> _equilibrio(
+    PartidaEquilibrio p,
+    double ancho,
+    double? disponible,
+  ) {
     final suceso = p.sucesoActual;
     if (suceso == null) return const [];
     final serie = SimulacionClaro.simular(suceso);
@@ -1411,7 +1436,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                     suceso.nombre,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Texto(suceso.descripcion),
+                  // Antes de simular, la descripción ya la dice Natu arriba.
+                  if (p.viendo) Texto(suceso.descripcion),
                 ],
               ),
             ),
@@ -1440,13 +1466,13 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Texto('El claro', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 6),
               _escenaEquilibrio(
                 suceso,
                 relativo,
                 ancho,
                 estacion: p.viendo ? i : null,
+                // En el móvil, más bajo: la predicción tiene que verse.
+                altoMaximo: disponible == null ? null : disponible * .36,
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1941,8 +1967,12 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     double Function(String ser) relativo,
     double ancho, {
     required int? estacion,
+    double? altoMaximo,
   }) {
-    final alto = (ancho * .62).clamp(220.0, 420.0);
+    final alto = math.min(
+      (ancho * .62).clamp(220.0, 420.0),
+      math.max(170.0, altoMaximo ?? 420.0),
+    );
     final tamano = (ancho * .11).clamp(30.0, 56.0);
     // En equilibrio se ven cuatro conejos y dos zorros.
     final cuantos = {

@@ -167,7 +167,7 @@ sealed class RetoHerbario {
           habitat: _texto(mapa, 'respuesta'),
           planta: _texto(mapa, 'planta'),
           nombre: _texto(mapa, 'nombre'),
-          lupa: _texto(mapa, 'lupa'),
+          observa: _frases(mapa, 'observa'),
           pista: _texto(mapa, 'pista'),
           candidatos: _ids(mapa, 'candidatos'),
           frases: _frases(mapa, 'frases'),
@@ -242,7 +242,7 @@ class RetoMisterio extends RetoHerbario {
     required super.habitat,
     required this.planta,
     required this.nombre,
-    required this.lupa,
+    required this.observa,
     required this.pista,
     required this.candidatos,
     required this.frases,
@@ -255,8 +255,9 @@ class RetoMisterio extends RetoHerbario {
   /// Su nombre, que se descubre al final.
   final String nombre;
 
-  /// Lo que se ve con la lupa.
-  final String lupa;
+  /// Lo que se ve al mirar de cerca cada parte (raíz, tallo y hojas). Son
+  /// pruebas para razonar, no la respuesta.
+  final Map<String, String> observa;
   final String pista;
 
   /// Los sitios entre los que se elige; [habitat] es el bueno.
@@ -442,7 +443,7 @@ class Herbario {
             :final frases,
             :final truco,
             :final nombre,
-            :final lupa,
+            :final observa,
           ):
             if (!candidatos.contains(reto.habitat) ||
                 candidatos.length < 3 ||
@@ -460,7 +461,11 @@ class Herbario {
                 lugares.any((l) => (truco.frases[l] ?? '').isEmpty)) {
               falla('el truco de ${reto.id} está incompleto');
             }
-            if (nombre.isEmpty || lupa.isEmpty || reto.pista.isEmpty) {
+            if (lugares.any((l) => (observa[l] ?? '').isEmpty) ||
+                observa.length != lugares.length) {
+              falla('a ${reto.id} le falta lo que se ve de cada parte');
+            }
+            if (nombre.isEmpty || reto.pista.isEmpty) {
               falla('a ${reto.id} le faltan textos');
             }
         }

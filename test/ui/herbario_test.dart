@@ -9,6 +9,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/main.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/herbario.dart';
+import 'package:naturalmente/ui/dibujos_herbario.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/herbario.dart';
@@ -183,7 +184,7 @@ void main() {
     // Mientras se prueba, Natu todavía no lo cuenta.
     expect(find.textContaining(buena.frase), findsNothing);
     expect(find.byType(AnimacionAcierto), findsNothing);
-    await tester.pump(const Duration(milliseconds: 2400));
+    await tester.pump(const Duration(milliseconds: 3000));
     expect(find.textContaining(buena.frase), findsOneWidget);
     expect(
       tester
@@ -292,13 +293,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('probar')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 3000));
+    await tester.pump(const Duration(milliseconds: 4400));
     expect(find.textContaining(reto.descubre), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Reto 2 de 3'), findsOneWidget);
   });
 
-  testWidgets('Difícil: mira con la lupa, dice dónde vive y busca su truco', (
+  testWidgets('Difícil: mira sus partes, dice dónde vive y busca su truco', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
@@ -308,9 +309,29 @@ void main() {
     final n = nivel('dificil');
     final reto = visible<RetoMisterio>(n);
     expect(find.text(reto.nombre), findsNothing);
-    await tocar(tester, 'lupa');
-    expect(find.text(reto.lupa), findsOneWidget);
-    expect(find.byTooltip('Quitar la lupa'), findsOneWidget);
+    PintorEjemplar pintor() =>
+        tester
+                .widget<CustomPaint>(find.byKey(Key('ejemplar-${reto.id}')))
+                .painter!
+            as PintorEjemplar;
+    Finder nota(String lugar) =>
+        find.textContaining(reto.observa[lugar]!, findRichText: true);
+
+    // Mirar de cerca es voluntario y no cuenta como respuesta.
+    expect(find.byKey(const Key('cuaderno-herbario')), findsNothing);
+    await tocar(tester, 'observar-raiz');
+    expect(pintor().observando, 'raiz');
+    expect(nota('raiz'), findsOneWidget);
+    await tocar(tester, 'observar-hojas');
+    expect(pintor().observando, 'hojas');
+    expect(nota('raiz'), findsOneWidget);
+    expect(nota('hojas'), findsOneWidget);
+    expect(nota('tallo'), findsNothing);
+    await tocar(tester, 'observar-hojas');
+    expect(pintor().observando, isNull);
+    expect(nota('hojas'), findsOneWidget);
+    expect(avance(tester), 0);
+    expect(find.byType(AnimacionAcierto), findsNothing);
 
     final otro = reto.candidatos.firstWhere((c) => c != reto.habitat);
     await tocar(tester, 'habitat-$otro');
@@ -319,6 +340,8 @@ void main() {
     await tocar(tester, 'habitat-${reto.habitat}');
     expect(find.text(reto.truco.enunciado), findsOneWidget);
     expect(find.byKey(Key('habitat-${reto.habitat}')), findsNothing);
+    // Lo apuntado sigue a la vista para buscar el truco.
+    expect(nota('raiz'), findsOneWidget);
 
     final parte = Herbario.lugares.firstWhere((l) => l != reto.truco.respuesta);
     await tocar(tester, 'parte-$parte');

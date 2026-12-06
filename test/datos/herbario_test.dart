@@ -38,6 +38,7 @@ void main() {
       'cambio-inventado',
       'misterio-respuesta',
       'misterio-frase',
+      'misterio-observa',
       'truco',
       'pregunta',
       'tipo',
@@ -75,6 +76,8 @@ void main() {
           misterio['respuesta'] = 'viento';
         case 'misterio-frase':
           (misterio['frases'] as Map).remove(misterio['candidatos'][0]);
+        case 'misterio-observa':
+          (misterio['observa'] as Map).remove('tallo');
         case 'truco':
           misterio['truco']['respuesta'] = 'flor';
         case 'pregunta':

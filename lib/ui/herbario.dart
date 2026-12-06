@@ -36,7 +36,9 @@ class HerbarioPage extends StatefulWidget {
 const _nombresLugar = {'raiz': 'Raíz', 'tallo': 'Tallo', 'hojas': 'Hojas'};
 
 /// Lo que dura la prueba de la planta.
-const _duracionPrueba = Duration(milliseconds: 2800);
+/// Fácil enseña un suceso; Medio, un año entero con sus cuatro estaciones.
+const _duracionPrueba = Duration(milliseconds: 3400);
+const _duracionAno = Duration(milliseconds: 4200);
 
 class _HerbarioPageState extends State<HerbarioPage>
     with FeedbackAcierto<HerbarioPage>, TickerProviderStateMixin {
@@ -64,8 +66,12 @@ class _HerbarioPageState extends State<HerbarioPage>
   /// Sitio de la planta sobre el que se arrastra una pieza.
   String? _arrastrando;
 
-  /// La planta de Difícil se mira con la lupa.
-  bool _lupa = false;
+  /// La parte de la planta de Difícil que se mira con la lupa.
+  String? _observando;
+
+  /// Las partes ya miradas, en orden, y el reto al que pertenecen.
+  final List<String> _vistos = [];
+  String? _retoVisto;
 
   Herbario get _herbario => widget.actividad.herbario!;
 
@@ -73,6 +79,29 @@ class _HerbarioPageState extends State<HerbarioPage>
   void dispose() {
     _anim.dispose();
     super.dispose();
+  }
+
+  void _olvidarObservaciones() {
+    _observando = null;
+    _vistos.clear();
+    _retoVisto = null;
+  }
+
+  /// Mira de cerca una parte; si ya se estaba mirando, quita la lupa.
+  void _observar(RetoMisterio reto, String lugar) {
+    context.sonidoToque();
+    setState(() {
+      if (_retoVisto != reto.id) {
+        _olvidarObservaciones();
+        _retoVisto = reto.id;
+      }
+      if (_observando == lugar) {
+        _observando = null;
+        return;
+      }
+      _observando = lugar;
+      if (!_vistos.contains(lugar)) _vistos.add(lugar);
+    });
   }
 
   void _empezar(NivelHerbario nivel) {
@@ -95,7 +124,7 @@ class _HerbarioPageState extends State<HerbarioPage>
       _animando = false;
       _previo = null;
       _arrastrando = null;
-      _lupa = false;
+      _olvidarObservaciones();
       _comboActual = comboGlobal;
       _mejorComboSesion = comboGlobal;
       _semillasSesion = 0;
@@ -177,7 +206,8 @@ class _HerbarioPageState extends State<HerbarioPage>
       alContinuar: () {
         partida.avanzar();
         _anim.value = 0;
-        _lupa = false;
+        // Lo mirado sigue sirviendo para buscar el truco de la misma planta.
+        if (partida.reto?.id != _retoVisto) _olvidarObservaciones();
         if (partida.enPregunta) mostrarDestinoPaso(_pregunta);
       },
     );
@@ -206,6 +236,9 @@ class _HerbarioPageState extends State<HerbarioPage>
       _animando = true;
       partida.probar();
     });
+    _anim.duration = partida.reto is RetoDiseno
+        ? _duracionAno
+        : _duracionPrueba;
     if (MediaQuery.disableAnimationsOf(context)) {
       _anim.value = 1;
     } else {
@@ -720,12 +753,7 @@ class _HerbarioPageState extends State<HerbarioPage>
   }
 
   Widget _pastillaEstacion(double t) {
-    final estacion = switch (t) {
-      < .25 => 'Primavera',
-      < .5 => 'Verano',
-      < .75 => 'Otoño',
-      _ => 'Invierno',
-    };
+    final estacion = estacionHerbario(t);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -916,44 +944,26 @@ class _HerbarioPageState extends State<HerbarioPage>
     final colores = context.coloresNaturales;
     final descubierta = partida.enTruco && partida.pendiente;
     final lado = math.min(ancho, 320.0);
+    final mios = _retoVisto == reto.id;
+    final observando = mios ? _observando : null;
+    final vistos = mios ? _vistos : const <String>[];
     final ejemplar = SizedBox(
       width: lado,
       height: lado,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Semantics(
-              image: true,
-              label: context.traducir(
-                descubierta ? reto.nombre : 'Una planta misteriosa',
-              ),
-              child: CustomPaint(
-                key: Key('ejemplar-${reto.id}'),
-                painter: PintorEjemplar(
-                  planta: reto.planta,
-                  lupa: _lupa,
-                  parte: partida.enTruco ? partida.ultimaParte : null,
-                  oscuro: colores.oscuro,
-                ),
-              ),
-            ),
+      child: Semantics(
+        image: true,
+        label: context.traducir(
+          descubierta ? reto.nombre : 'Una planta misteriosa',
+        ),
+        child: CustomPaint(
+          key: Key('ejemplar-${reto.id}'),
+          painter: PintorEjemplar(
+            planta: reto.planta,
+            observando: observando,
+            parte: partida.enTruco ? partida.ultimaParte : null,
+            oscuro: colores.oscuro,
           ),
-          Positioned(
-            right: 6,
-            bottom: 6,
-            child: IconButton.filledTonal(
-              key: const Key('lupa'),
-              tooltip: context.traducir(
-                _lupa ? 'Quitar la lupa' : 'Mirar con la lupa',
-              ),
-              onPressed: () {
-                context.sonidoToque();
-                setState(() => _lupa = !_lupa);
-              },
-              icon: Icon(_lupa ? Icons.zoom_out_rounded : Icons.search_rounded),
-            ),
-          ),
-        ],
+        ),
       ),
     );
     return Column(
@@ -965,6 +975,8 @@ class _HerbarioPageState extends State<HerbarioPage>
               : '¿Dónde crees que vive esta planta?',
           clave: Key('reto-${reto.id}'),
         ),
+        const SizedBox(height: 6),
+        _botonesObservar(reto, observando),
         const SizedBox(height: 6),
         Center(child: ejemplar),
         const SizedBox(height: 6),
@@ -979,26 +991,9 @@ class _HerbarioPageState extends State<HerbarioPage>
             ),
           ),
         ),
-        if (_lupa) ...[
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colores.superficie(const Color(0xFFFFFBEB)),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colores.borde(const Color(0xFFFCD34D))),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.search_rounded,
-                  color: colores.contenido(const Color(0xFFB45309)),
-                ),
-                const SizedBox(width: 8),
-                Expanded(child: Texto(reto.lupa)),
-              ],
-            ),
-          ),
+        if (vistos.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _cuaderno(reto, vistos, observando),
         ],
         const SizedBox(height: 10),
         if (partida.enTruco)
@@ -1006,6 +1001,144 @@ class _HerbarioPageState extends State<HerbarioPage>
         else
           _sitios(partida, reto, ancho),
       ],
+    );
+  }
+
+  /// Botones para mirar de cerca cada parte. Son voluntarios: se puede
+  /// contestar sin usarlos.
+  Widget _botonesObservar(RetoMisterio reto, String? observando) {
+    const mirar = {
+      'raiz': 'Mirar la raíz de cerca',
+      'tallo': 'Mirar el tallo de cerca',
+      'hojas': 'Mirar las hojas de cerca',
+    };
+    const compacto = VisualDensity(horizontal: -2, vertical: -1);
+    return Column(
+      children: [
+        Texto(
+          'Mira de cerca:',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final lugar in Herbario.lugares)
+              Tooltip(
+                message: context.traducir(mirar[lugar]!),
+                excludeFromSemantics: true,
+                child: Semantics(
+                  label: context.traducir(mirar[lugar]!),
+                  button: true,
+                  selected: observando == lugar,
+                  excludeSemantics: true,
+                  child: observando == lugar
+                      ? FilledButton.tonalIcon(
+                          key: Key('observar-$lugar'),
+                          style: FilledButton.styleFrom(
+                            visualDensity: compacto,
+                          ),
+                          onPressed: () => _observar(reto, lugar),
+                          icon: const Icon(Icons.zoom_out_rounded),
+                          label: Texto(_nombresLugar[lugar]!),
+                        )
+                      : OutlinedButton.icon(
+                          key: Key('observar-$lugar'),
+                          style: OutlinedButton.styleFrom(
+                            visualDensity: compacto,
+                          ),
+                          onPressed: () => _observar(reto, lugar),
+                          icon: const Icon(Icons.search_rounded),
+                          label: Texto(_nombresLugar[lugar]!),
+                        ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Lo que se ha visto de cada parte, para razonar con todo a la vista.
+  Widget _cuaderno(RetoMisterio reto, List<String> vistos, String? observando) {
+    final colores = context.coloresNaturales;
+    return Container(
+      key: const Key('cuaderno-herbario'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFFFBEB)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colores.borde(const Color(0xFFFCD34D))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.menu_book_rounded,
+                size: 20,
+                color: colores.contenido(const Color(0xFFB45309)),
+              ),
+              const SizedBox(width: 6),
+              Texto(
+                'Lo que has visto',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: colores.contenido(const Color(0xFF92400E)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final lugar in Herbario.lugares)
+            if (vistos.contains(lugar))
+              Padding(
+                key: Key('nota-$lugar'),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 30,
+                      height: 24,
+                      child: ExcludeSemantics(
+                        child: CustomPaint(painter: PintorParte(lugar)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text:
+                                  '${context.traducir(_nombresLugar[lugar]!)}: ',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            TextSpan(
+                              text: context.traducir(reto.observa[lugar]!),
+                              style: TextStyle(
+                                // Lo que se está mirando ahora, en otro color.
+                                color: observando == lugar
+                                    ? colores.contenido(const Color(0xFF92400E))
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
     );
   }
 

@@ -478,7 +478,7 @@ void _fondo(Canvas c, String habitat) {
         );
       }
       // Una cabra pastando a lo lejos.
-      _cabra(c, const Offset(86, 46), .5, cabezaAbajo: true);
+      _cabra(c, const Offset(86, 46), .5, cabeza: 1);
     case 'sombra':
       _cielo(c, const [Color(0xFF29412F), Color(0xFF4B6A4A)], 56);
       // Troncos.
@@ -815,201 +815,489 @@ void _fondo(Canvas c, String habitat) {
   }
 }
 
-/// Lo que pasa mientras se prueba la planta.
-void _evento(Canvas c, String habitat, double t, {required bool estropea}) {
-  switch (habitat) {
-    case 'viento' || 'montana':
-      final fuerza = math.sin(_tramo(t, 0, 1) * _pi);
-      final raya = _t(Colors.white.withValues(alpha: .35 + .5 * fuerza), .7);
-      for (var i = 0; i < 7; i++) {
-        final y = 8.0 + i * 6.5;
-        final x = (i * 37 + t * 220) % 140 - 25;
-        c.drawPath(
-          Path()
-            ..moveTo(x, y)
-            ..quadraticBezierTo(x + 9, y - 2.4, x + 18, y)
-            ..quadraticBezierTo(x + 22, y + 1.8, x + 19, y + 3.6),
-          raya,
-        );
-      }
-      if (habitat == 'montana') {
-        // Llega el invierno: nieva y hiela.
-        final nieve = _tramo(t, .35, .7);
-        if (nieve > 0) {
-          final rnd = math.Random(21);
-          for (var i = 0; i < 26; i++) {
-            final x0 = rnd.nextDouble() * 100;
-            final y = (rnd.nextDouble() * 60 + t * 70) % 56;
-            c.drawCircle(
-              Offset(x0 + math.sin(t * 9 + i) * 2, y),
-              .55,
-              _r(Colors.white.withValues(alpha: nieve)),
-            );
-          }
-        }
-      }
-    case 'cabras':
-      final llega = _suaveT(_tramo(t, 0, .4));
-      if (estropea) {
-        final x = 112 - 46 * llega;
-        _cabra(
-          c,
-          Offset(x, 46.5),
-          1,
-          cabezaAbajo: t > .4,
-          masticando: t > .45 ? math.sin(t * 60) : 0,
-        );
-      } else {
-        final huye = _suaveT(_tramo(t, .62, 1));
-        final x = 112 - 46 * llega + 52 * huye;
-        if (t > .48 && t < .7) {
-          // ¡Ay! La cabra se pincha el hocico.
-          final o = Offset(x - 10.5, 46);
-          final p = _t(const Color(0xFFEF4444), .5);
-          for (var i = 0; i < 6; i++) {
-            final a = i * _pi / 3;
-            c.drawLine(o + _polar(a, 1.4), o + _polar(a, 3), p);
-          }
-        }
-        _cabra(
-          c,
-          Offset(x, 46.5),
-          1,
-          cabezaAbajo: t > .4 && t < .55,
-          mirarAtras: huye > 0,
-        );
-      }
-    case 'sombra':
-      // Pasan los días: el sol cruza por encima de las copas.
-      final dia = (t * 3) % 1;
-      c.drawCircle(Offset(dia * 100, 4), 4, _r(const Color(0x44FDE68A)));
-    case 'desierto':
-      final lluvia = _tramo(t, .05, .22);
-      if (lluvia > 0 && lluvia < 1) {
-        final gota = _t(const Color(0xAA60A5FA), .5);
-        final rnd = math.Random(4);
-        for (var i = 0; i < 18; i++) {
-          final x = rnd.nextDouble() * 100;
-          final y = (rnd.nextDouble() * 40 + lluvia * 50) % 50;
-          c.drawLine(Offset(x, y), Offset(x - .6, y + 2), gota);
-        }
-      }
-      final calor = _tramo(t, .25, 1);
-      if (calor > 0) {
-        final p = _t(Colors.white.withValues(alpha: .45 * calor), .4);
-        for (var i = 0; i < 4; i++) {
-          final y = 30.0 + i * 4;
-          final o = t * 30 + i;
-          c.drawPath(
-            Path()
-              ..moveTo(8 + i * 20, y)
-              ..cubicTo(
-                12 + i * 20,
-                y - 1.5 * math.sin(o),
-                16 + i * 20,
-                y + 1.5,
-                20 + i * 20,
-                y,
-              ),
-            p,
-          );
-        }
-      }
-    case 'charca':
-      final onda = _t(Colors.white.withValues(alpha: .6), .35);
-      for (final x in [30.0, 72.0]) {
-        final r = ((t * 3 + x / 50) % 1) * 7;
-        c.drawOval(
-          Rect.fromCenter(
-            center: Offset(x, _aguaCharca + .5),
-            width: r * 2,
-            height: r * .5,
-          ),
-          onda,
-        );
-      }
+/// Fuerza del viento mientras se prueba: sube, sopla y se calma.
+double _racha(double t, {double desde = .06, double hasta = 1}) {
+  final u = _tramo(t, desde, hasta);
+  return _suaveT(_tramo(u, 0, .22)) * (1 - _suaveT(_tramo(u, .82, 1)));
+}
+
+/// Rayas y rizos de viento que cruzan la escena.
+void _rayasViento(Canvas c, double t, double fuerza) {
+  if (fuerza <= 0) return;
+  for (var i = 0; i < 10; i++) {
+    final y = 5.0 + i * 4.8 + math.sin(i * 1.7) * 2;
+    final largo = 11 + (i % 3) * 5.0;
+    final x = (i * 41 + t * 300 * (1 + (i % 2) * .35)) % 150 - 30;
+    final p = _t(
+      Colors.white.withValues(alpha: (.2 + .6 * fuerza) * (i.isEven ? 1 : .65)),
+      .5 + (i % 3) * .14,
+    );
+    final raya = Path()
+      ..moveTo(x, y)
+      ..cubicTo(
+        x + largo * .35,
+        y - 2,
+        x + largo * .7,
+        y + 1.2,
+        x + largo,
+        y - .5,
+      );
+    if (i % 3 == 0) {
+      raya.arcTo(
+        Rect.fromCircle(center: Offset(x + largo, y + 1.5), radius: 2),
+        -_pi / 2,
+        _pi * 1.5,
+        false,
+      );
+    }
+    c.drawPath(raya, p);
   }
 }
 
+/// Hojitas y briznas que se lleva el viento.
+void _briznasVolando(Canvas c, double t, double fuerza) {
+  if (fuerza <= .05) return;
+  for (var i = 0; i < 6; i++) {
+    final x = (t * 210 + i * 29) % 140 - 20;
+    final y = 14 + i * 6.5 + math.sin(t * 22 + i) * 3;
+    c.save();
+    c.translate(x, y);
+    c.rotate(t * 14 + i);
+    final p = _lanza(const Offset(-1.4, 0), const Offset(1.4, 0), .8);
+    c.drawPath(
+      p,
+      _r(
+        Color.lerp(
+          const Color(0xFF8BC34A),
+          const Color(0xFFD9B15A),
+          (i % 3) / 2,
+        )!.withValues(alpha: fuerza),
+      ),
+    );
+    c.restore();
+  }
+}
+
+/// Copos que caen; [cuantos] de 0 a 1.
+void _nevada(Canvas c, double t, double cuantos) {
+  if (cuantos <= 0) return;
+  final rnd = math.Random(21);
+  for (var i = 0; i < 40; i++) {
+    final x0 = rnd.nextDouble() * 100;
+    final v = .7 + rnd.nextDouble() * .6;
+    final y = (rnd.nextDouble() * 80 + t * 90 * v) % 82 - 2;
+    final r = .35 + rnd.nextDouble() * .4;
+    c.drawCircle(
+      Offset(x0 + math.sin(t * 9 + i) * 2.2, y),
+      r,
+      _r(Colors.white.withValues(alpha: cuantos * (.6 + .4 * v / 1.3))),
+    );
+  }
+}
+
+/// Nube de lluvia que pasa y las gotas que caen.
+void _lluvia(Canvas c, double t, double desde, double hasta) {
+  final u = _tramo(t, desde - .06, hasta + .06);
+  if (u <= 0 || u >= 1) return;
+  final x = -20 + u * 140;
+  final nube = Path();
+  for (final (dx, dy, r) in [
+    (-8.0, 1.0, 4.6),
+    (-2.0, -2.0, 6.0),
+    (5.0, 0.0, 5.0),
+    (11.0, 1.6, 3.6),
+  ]) {
+    nube.addOval(Rect.fromCircle(center: Offset(x + dx, 9 + dy), radius: r));
+  }
+  c.drawPath(nube, _r(const Color(0xFF94A3B8)));
+  c.drawPath(nube.shift(const Offset(0, -1)), _r(const Color(0xFFCBD5E1)));
+  final llueve = _tramo(t, desde, hasta);
+  if (llueve <= 0 || llueve >= 1) return;
+  final gota = _t(const Color(0xCC60A5FA), .45);
+  final rnd = math.Random(4);
+  for (var i = 0; i < 22; i++) {
+    final gx = x - 12 + rnd.nextDouble() * 26;
+    final gy = 13 + (rnd.nextDouble() * 40 + llueve * 160) % 38;
+    c.drawLine(Offset(gx, gy), Offset(gx - .5, gy + 2.2), gota);
+  }
+}
+
+/// Destellos del calor sobre la arena.
+void _calor(Canvas c, double t, double fuerza) {
+  if (fuerza <= 0) return;
+  final p = _t(Colors.white.withValues(alpha: .45 * fuerza), .4);
+  for (var i = 0; i < 5; i++) {
+    final y = 28.0 + i * 4.2;
+    final o = t * 40 + i * 1.3;
+    final x = 4.0 + i * 19;
+    c.drawPath(
+      Path()
+        ..moveTo(x, y)
+        ..cubicTo(
+          x + 4,
+          y - 1.6 * math.sin(o),
+          x + 8,
+          y + 1.6 * math.sin(o + 1),
+          x + 12,
+          y,
+        ),
+      p,
+    );
+  }
+}
+
+/// Dónde empieza cada estación del año que pasa en Medio: primavera,
+/// verano, otoño, invierno y otra vez primavera.
+const _cortesAno = [.22, .45, .65, .88];
+
+/// La estación del año en el momento [t] de la prueba de Medio.
+String estacionHerbario(double t) {
+  var i = 0;
+  while (i < 4 && t >= _cortesAno[i]) {
+    i++;
+  }
+  return const ['Primavera', 'Verano', 'Otoño', 'Invierno', 'Primavera'][i];
+}
+
+/// Cambio de luz según la estación (Medio).
+void _estacion(Canvas c, double t) {
+  const colores = [
+    Color(0x00000000),
+    Color(0x1AFFD54F),
+    Color(0x1FFF8A3D),
+    Color(0x332563EB),
+    Color(0x00000000),
+  ];
+  var i = 0;
+  while (i < 4 && t >= _cortesAno[i]) {
+    i++;
+  }
+  final ini = i == 0 ? 0.0 : _cortesAno[i - 1];
+  final fin = i < 4 ? _cortesAno[i] : 1.0;
+  final u = (t - ini) / (fin - ini);
+  final color = Color.lerp(
+    colores[i],
+    colores[math.min(4, i + 1)],
+    _suaveT(_tramo(u, .75, 1)),
+  )!;
+  c.drawRect(const Rect.fromLTWH(0, 0, 100, altoEscena), _r(color));
+}
+
+/// Una abeja que llega a la flor y revolotea.
+void _abeja(Canvas c, Offset o, double t) {
+  c.save();
+  c.translate(o.dx, o.dy);
+  // Alas que baten.
+  final bate = math.sin(t * 120) * .5 + .5;
+  final ala = _r(Color.fromRGBO(255, 255, 255, .55 + .3 * bate));
+  for (final d in [-1.0, 1.0]) {
+    c.save();
+    c.rotate(d * (.5 + .4 * bate));
+    c.drawOval(
+      Rect.fromCenter(center: const Offset(0, -1.4), width: 1.8, height: 2.6),
+      ala,
+    );
+    c.restore();
+  }
+  final cuerpo = Rect.fromCenter(center: Offset.zero, width: 3.4, height: 2.2);
+  c.drawOval(cuerpo, _r(const Color(0xFFFACC15)));
+  c.save();
+  c.clipPath(Path()..addOval(cuerpo));
+  for (final x in [-.5, .6]) {
+    c.drawRect(Rect.fromLTWH(x, -1.2, .45, 2.4), _r(const Color(0xFF1F2937)));
+  }
+  c.restore();
+  c.drawOval(cuerpo, _t(const Color(0xFF78350F), .15));
+  c.drawCircle(const Offset(-1.8, 0), .65, _r(const Color(0xFF1F2937)));
+  c.restore();
+}
+
+/// La cabra, mirando a la izquierda (o a la derecha si [haciaDerecha]).
+/// [paso] mueve las patas al andar; [cabeza] la baja hasta el suelo (1).
 void _cabra(
   Canvas c,
   Offset o,
   double e, {
-  bool cabezaAbajo = false,
-  double masticando = 0,
-  bool mirarAtras = false,
+  double paso = 0,
+  double cabeza = 0,
+  double mastica = 0,
+  bool haciaDerecha = false,
 }) {
   c.save();
   c.translate(o.dx, o.dy);
   c.scale(e);
-  if (mirarAtras) c.scale(-1, 1);
-  final pelo = const Color(0xFFF3EEE2);
-  final borde = _t(const Color(0xFF6B5B45), .4);
-  // Patas.
-  for (final x in [-5.0, -3.0, 4.0, 6.0]) {
-    c.drawLine(Offset(x, 2), Offset(x, 6.2), _t(const Color(0xFF8A7A63), 1.1));
+  if (haciaDerecha) c.scale(-1, 1);
+  const pelo = Color(0xFFF4EFE4);
+  const sombraPelo = Color(0xFFD8CCB6);
+  final borde = _t(const Color(0xFF6B5B45), .35);
+  // Sombra en el suelo.
+  c.drawOval(
+    Rect.fromCenter(center: const Offset(.5, 6.6), width: 17, height: 1.8),
+    _r(const Color(0x33000000)),
+  );
+  // Patas: las de un lado más oscuras, detrás.
+  void pata(double x, double fase, {required bool detras}) {
+    final giro = math.sin(paso + fase) * .45;
+    final cadera = Offset(x, 1.6);
+    final rodilla = cadera + _polar(_pi / 2 + giro, 2.6);
+    final pezuna = rodilla + _polar(_pi / 2 + giro * .4 - .05, 2.4);
+    final color = detras ? const Color(0xFFB9AD97) : const Color(0xFFE2D8C4);
+    c.drawLine(cadera, rodilla, _t(color, 1.3));
+    c.drawLine(rodilla, pezuna, _t(color, 1));
     c.drawLine(
-      Offset(x, 5.6),
-      Offset(x, 6.4),
+      pezuna,
+      pezuna + const Offset(0, .6),
       _t(const Color(0xFF3F3528), 1.1),
     );
   }
-  // Cuerpo.
-  final cuerpo = Rect.fromCenter(center: Offset.zero, width: 16, height: 8);
-  c.drawOval(cuerpo, _g(cuerpo, [pelo, const Color(0xFFD9CFBC)]));
-  c.drawOval(cuerpo, borde);
-  // Cola.
-  c.drawLine(
-    const Offset(7.6, -2.6),
-    const Offset(9, -4.4),
-    _t(const Color(0xFF8A7A63), .9),
+
+  pata(-4.2, _pi, detras: true);
+  pata(5.4, 0, detras: true);
+  // Cola levantada.
+  c.drawPath(
+    Path()
+      ..moveTo(7.4, -2.2)
+      ..quadraticBezierTo(9.2, -4.4 + math.sin(paso * 2) * .5, 8.6, -5.2),
+    _t(const Color(0xFFB9AD97), 1),
   );
-  // Cuello y cabeza.
-  final cabeza = cabezaAbajo
-      ? const Offset(-10, 2.2)
-      : const Offset(-9.6, -4.6);
+  // Cuerpo.
+  final cuerpo = _cerrada(const [
+    Offset(-7, -1.2),
+    Offset(-4, -3.6),
+    Offset(2, -3.8),
+    Offset(7.6, -2.6),
+    Offset(8.2, .6),
+    Offset(5, 2.8),
+    Offset(-2, 3),
+    Offset(-6.8, 1.8),
+  ]);
+  c.drawPath(
+    cuerpo,
+    _g(const Rect.fromLTRB(-8, -4, 8, 3), const [pelo, sombraPelo]),
+  );
+  c.drawPath(cuerpo, borde);
+  // Mechones del lomo.
+  final mechon = _t(const Color(0x55A89B82), .3);
+  for (final x in [-3.0, 0.0, 3.0]) {
+    c.drawLine(Offset(x, -2.4), Offset(x + .8, -1.2), mechon);
+  }
+  pata(-5.6, 0, detras: false);
+  pata(4, _pi, detras: false);
+  // Cuello y cabeza: de levantada (0) a comiendo del suelo (1).
+  final cuelloFin = Offset.lerp(
+    const Offset(-9.2, -5.2),
+    const Offset(-10.4, 2.6),
+    cabeza,
+  )!;
   c.drawPath(
     _cinta(
       [
-        const Offset(-6, -1.5),
-        Offset.lerp(const Offset(-6, -1.5), cabeza, .5)!,
-        cabeza,
+        const Offset(-5.6, -1),
+        Offset.lerp(const Offset(-5.6, -1), cuelloFin, .55)! +
+            Offset(0, -1 + cabeza),
+        cuelloFin,
       ],
       4.4,
-      3,
+      3.2,
     ),
     _r(pelo),
   );
   c.save();
-  c.translate(cabeza.dx, cabeza.dy);
-  c.rotate(cabezaAbajo ? .5 : 0);
-  final cara = Rect.fromCenter(
-    center: const Offset(-1.2, 0),
-    width: 5.8,
-    height: 3.6,
+  c.translate(cuelloFin.dx, cuelloFin.dy);
+  c.rotate(-.15 + cabeza * .95);
+  final cara = _cerrada(const [
+    Offset(1.6, -1.6),
+    Offset(-1, -1.8),
+    Offset(-3.8, -.6),
+    Offset(-4.2, .6),
+    Offset(-2.6, 1.5),
+    Offset(1.4, 1.2),
+  ]);
+  c.drawPath(
+    cara,
+    _g(const Rect.fromLTRB(-4.5, -2, 2, 2), const [pelo, sombraPelo]),
   );
-  c.drawOval(cara, _r(pelo));
-  c.drawOval(cara, borde);
+  c.drawPath(cara, borde);
+  // Hocico, boca que mastica y barba.
+  c.drawCircle(const Offset(-3.7, .1), .35, _r(const Color(0xFF6B5B45)));
+  c.drawLine(
+    const Offset(-3.8, 1),
+    Offset(-2.4, 1.1 + mastica.abs() * .5),
+    _t(const Color(0xFF6B5B45), .25),
+  );
+  c.drawPath(
+    Path()
+      ..moveTo(-2.6, 1.4)
+      ..quadraticBezierTo(-3.2, 3, -2.8 + mastica * .3, 3.6),
+    _t(const Color(0xFFD6CCB8), .8),
+  );
+  // Ojo con brillo.
+  c.drawCircle(const Offset(-1, -.5), .55, _r(const Color(0xFF1F2937)));
+  c.drawCircle(const Offset(-1.15, -.7), .18, _r(Colors.white));
   // Cuernos y oreja.
   c.drawPath(
     Path()
-      ..moveTo(.4, -1.4)
-      ..quadraticBezierTo(2.6, -4.6, 4.4, -3.2),
-    _t(const Color(0xFF8B7355), .9),
+      ..moveTo(.2, -1.6)
+      ..cubicTo(1, -4, 3.4, -4.6, 4.2, -2.8),
+    _t(const Color(0xFF8B7355), 1),
   );
+  c.drawPath(
+    Path()
+      ..moveTo(.2, -1.6)
+      ..cubicTo(1, -4, 3.4, -4.6, 4.2, -2.8),
+    _t(const Color(0x55FFFFFF), .3),
+  );
+  c.save();
+  c.translate(1.4, -.2);
+  c.rotate(.5 + math.sin(paso) * .1);
   c.drawOval(
-    Rect.fromCenter(center: const Offset(1.8, -.4), width: 3, height: 1.2),
+    Rect.fromCenter(center: const Offset(1.4, 0), width: 3, height: 1.2),
     _r(const Color(0xFFE5DCC8)),
   );
-  c.drawCircle(const Offset(-1.2, -.6), .45, _r(const Color(0xFF1F2937)));
-  // Barba y boca.
-  c.drawLine(
-    const Offset(-3, 1.6),
-    Offset(-3.4, 3.4 + masticando * .4),
-    _t(const Color(0xFFD6CCB8), .8),
+  c.drawOval(
+    Rect.fromCenter(center: const Offset(1.4, 0), width: 3, height: 1.2),
+    borde,
   );
   c.restore();
   c.restore();
+  c.restore();
+}
+
+/// Lo que se ve detrás de la planta mientras se prueba (cielo, luz, lluvia).
+void _eventoDetras(Canvas c, String habitat, double t, {required bool medio}) {
+  switch (habitat) {
+    case 'sombra':
+      // Pasan los días: el sol cruza por encima de las copas.
+      final dia = (t * 4) % 1;
+      c.drawCircle(
+        Offset(-10 + dia * 120, 5),
+        5,
+        _r(Color.fromRGBO(253, 230, 138, .35 * math.sin(dia * _pi))),
+      );
+    case 'desierto':
+      _lluvia(c, t, .06, .2);
+    case 'montana':
+      // En verano el sol pega fuerte en la montaña.
+      final verano = math.sin(_tramo(t, .2, .47) * _pi);
+      if (verano > 0) {
+        _sol(c, const Offset(84, 10), 4 + 2 * verano, rayos: verano);
+      }
+  }
+}
+
+/// Lo que se ve delante de la planta mientras se prueba.
+void _eventoDelante(
+  Canvas c,
+  String habitat,
+  double t, {
+  required bool estropea,
+  required bool medio,
+}) {
+  switch (habitat) {
+    case 'viento':
+      final f = _racha(t);
+      _rayasViento(c, t, f);
+      _briznasVolando(c, t, f);
+    case 'montana':
+      final f = _racha(t, desde: .45, hasta: .66);
+      _rayasViento(c, t, f);
+      _nevada(
+        c,
+        t,
+        _suaveT(_tramo(t, .65, .7)) * (1 - _suaveT(_tramo(t, .86, .92))),
+      );
+    case 'cabras':
+      _escenaCabra(c, t, come: estropea);
+    case 'sombra':
+      // Noches y días: la escena se oscurece cuatro veces.
+      final noche = (1 - math.cos(t * 4 * 2 * _pi)) / 2;
+      c.drawRect(
+        const Rect.fromLTWH(0, 0, 100, altoEscena),
+        _r(Color.fromRGBO(8, 15, 35, .42 * noche * (1 - _tramo(t, .92, 1)))),
+      );
+    case 'desierto':
+      _calor(c, t, _suaveT(_tramo(t, .22, .32)));
+    case 'charca':
+      // Un pez cruza y la luz baila en el agua.
+      final x = -12 + t * 128;
+      c.save();
+      c.translate(x, 46 + math.sin(t * 9) * 1.5);
+      final cola = math.sin(t * 40) * .9;
+      final pez = Path()
+        ..addOval(Rect.fromCenter(center: Offset.zero, width: 6, height: 2.6))
+        ..moveTo(-2.6, 0)
+        ..lineTo(-5, -1.4 + cola)
+        ..lineTo(-5, 1.4 + cola)
+        ..close();
+      c.drawPath(pez, _r(const Color(0xFFF97316)));
+      c.drawCircle(const Offset(1.8, -.4), .35, _r(const Color(0xFF1F2937)));
+      c.restore();
+      final luz = _t(Colors.white.withValues(alpha: .22), .35);
+      for (var i = 0; i < 6; i++) {
+        final xi = (i * 19 + t * 30) % 110 - 5;
+        c.drawPath(
+          Path()
+            ..moveTo(xi, _aguaCharca + 3)
+            ..quadraticBezierTo(
+              xi + 3,
+              _aguaCharca + 5 + math.sin(t * 8 + i),
+              xi + 6,
+              _aguaCharca + 3,
+            ),
+          luz,
+        );
+      }
+  }
+  if (medio) _estacion(c, t);
+}
+
+void _escenaCabra(Canvas c, double t, {required bool come}) {
+  final llega = _suaveT(_tramo(t, 0, .32));
+  var x = 116 - 49 * llega;
+  var y = 46.5;
+  var cabeza = 0.0;
+  var mastica = 0.0;
+  var derecha = false;
+  var paso = t * 60 * (llega < 1 ? 1 : 0);
+  if (come) {
+    cabeza = _suaveT(_tramo(t, .32, .4)) * (1 - _suaveT(_tramo(t, .9, 1)) * .7);
+    if (t > .4 && t < .9) mastica = math.sin(t * 90);
+  } else {
+    cabeza = _suaveT(_tramo(t, .32, .42)) * (1 - _tramo(t, .42, .46));
+    final salto = _tramo(t, .42, .56);
+    if (salto > 0) {
+      x += 7 * _suaveT(salto);
+      y -= math.sin(salto * _pi) * 5;
+      if (salto < 1) {
+        // ¡Ay! Destellos donde se pincha.
+        const o = Offset(53, 46);
+        final p = _t(Color.fromRGBO(239, 68, 68, 1 - salto), .55);
+        for (var i = 0; i < 8; i++) {
+          final a = i * _pi / 4;
+          c.drawLine(
+            o + _polar(a, 1.2 + salto * 2),
+            o + _polar(a, 2.6 + salto * 3),
+            p,
+          );
+        }
+      }
+    }
+    final huye = _suaveT(_tramo(t, .58, 1));
+    if (t > .56) {
+      derecha = true;
+      x += 60 * huye;
+      paso = t * 110;
+    }
+  }
+  _cabra(
+    c,
+    Offset(x, y),
+    1,
+    paso: paso,
+    cabeza: cabeza,
+    mastica: mastica,
+    haciaDerecha: derecha,
+  );
 }
 
 // ── La planta que se monta ───────────────────────────────────────────────
@@ -1490,52 +1778,137 @@ void _hueco(Canvas c, String lugar, Offset b, _Tallo tallo) {
   }
 }
 
-/// Flor que sale al superar la prueba. [k] la hace crecer.
-void _flor(Canvas c, String tipo, Offset o, double k) {
-  if (k <= 0) return;
+/// Colores de cada flor: capullo, pétalo de la base y de la punta.
+(Color, List<Color>) _coloresFlor(String tipo) => switch (tipo) {
+  'cactus' => (
+    const Color(0xFFF472B6),
+    const [Color(0xFFFFE4EC), Color(0xFFF43F72)],
+  ),
+  'nenufar' => (
+    const Color(0xFFFBCFE8),
+    const [Color(0xFFFFFFFF), Color(0xFFF9A8D4)],
+  ),
+  'edelweiss' => (
+    const Color(0xFFE2E8DF),
+    const [Color(0xFFF8FAFC), Color(0xFFD6DDD3)],
+  ),
+  _ => (const Color(0xFFFDE047), const [Color(0xFFFEF9C3), Color(0xFFFACC15)]),
+};
+
+/// Flor que sale al superar la prueba: primero asoma el capullo ([capullo])
+/// y después se abren los pétalos ([abre]).
+void _flor(
+  Canvas c,
+  String tipo,
+  Offset o, {
+  double capullo = 1,
+  double abre = 1,
+}) {
+  if (capullo <= 0) return;
+  final (colorCapullo, colores) = _coloresFlor(tipo);
   c.save();
   c.translate(o.dx, o.dy);
-  c.scale(k);
+  c.scale(_suaveT(capullo));
+  // Sépalos verdes.
+  for (final d in [-.7, .7]) {
+    _petalo(c, Offset.zero, -_pi / 2 + d * (1 + abre * .6), 2.4, .8, const [
+      Color(0xFF8BC56A),
+      Color(0xFF4E8A38),
+    ], agudo: true);
+  }
+  if (abre <= .02) {
+    final p = _lanza(const Offset(0, .4), const Offset(0, -4.6), 1.7);
+    c.drawPath(
+      p,
+      _g(const Rect.fromLTRB(-2, -5, 2, 1), [
+        colorCapullo,
+        const Color(0xFF6DAA4E),
+      ]),
+    );
+    c.drawPath(p, _t(_osc(colorCapullo, .4), .2));
+    c.restore();
+    return;
+  }
+  final k = _suaveT(abre);
+  // Cada pétalo sale cerrado hacia arriba y se abre hasta su sitio.
+  void corona(int n, double largo, double ancho, {bool agudo = false}) {
+    for (var i = 0; i < n; i++) {
+      final fin = tipo == 'edelweiss' || tipo == ''
+          ? i * 2 * _pi / n - _pi / 2
+          : -_pi / 2 + (i - (n - 1) / 2) * (2.6 / (n - 1));
+      final a = -_pi / 2 + (fin + _pi / 2) * (.12 + .88 * k);
+      _petalo(
+        c,
+        Offset.zero,
+        a,
+        largo * (.55 + .45 * k),
+        ancho,
+        colores,
+        agudo: agudo,
+      );
+    }
+  }
+
   switch (tipo) {
     case 'cactus':
-      for (var i = 0; i < 9; i++) {
-        _petalo(c, Offset.zero, -_pi / 2 + (i - 4) * .3, 6, 1.6, const [
-          Color(0xFFFFE4EC),
-          Color(0xFFF43F72),
-        ]);
-      }
-      c.drawCircle(const Offset(0, -1), 1.3, _r(const Color(0xFFFDE047)));
+      corona(9, 6, 1.6);
+      c.drawCircle(const Offset(0, -1), 1.3 * k, _r(const Color(0xFFFDE047)));
     case 'nenufar':
-      c.scale(1, .7);
-      for (var i = 0; i < 12; i++) {
-        final a = -_pi / 2 + (i - 5.5) * .27;
-        _petalo(c, Offset.zero, a, 6.4, 1.5, const [
-          Color(0xFFFFFFFF),
-          Color(0xFFF9A8D4),
-        ], agudo: true);
-      }
-      c.drawCircle(const Offset(0, -1.4), 1.6, _r(const Color(0xFFFACC15)));
+      c.scale(1, .72);
+      corona(12, 6.4, 1.5, agudo: true);
+      c.drawCircle(const Offset(0, -1.4), 1.6 * k, _r(const Color(0xFFFACC15)));
     case 'edelweiss':
-      for (var i = 0; i < 8; i++) {
-        _petalo(c, Offset.zero, i * _pi / 4, 4.8, 1.3, const [
-          Color(0xFFF8FAFC),
-          Color(0xFFD6DDD3),
-        ], agudo: true);
-      }
+      corona(8, 4.8, 1.3, agudo: true);
       for (var i = 0; i < 5; i++) {
-        c.drawCircle(_polar(i * 1.26, 1), .8, _r(const Color(0xFFF4EDC6)));
+        c.drawCircle(_polar(i * 1.26, 1), .8 * k, _r(const Color(0xFFF4EDC6)));
       }
     default:
-      for (var i = 0; i < 5; i++) {
-        _petalo(c, Offset.zero, i * 2 * _pi / 5 - _pi / 2, 4, 2, const [
-          Color(0xFFFEF9C3),
-          Color(0xFFFACC15),
-        ]);
-      }
-      c.drawCircle(Offset.zero, 1.2, _r(const Color(0xFFEA8A0C)));
+      corona(5, 4, 2);
+      c.drawCircle(Offset.zero, 1.2 * k, _r(const Color(0xFFEA8A0C)));
   }
   c.restore();
 }
+
+/// Cuándo se estropea cada parte mientras se prueba.
+double _dano(String cambio, String habitat, double t) =>
+    _suaveT(switch ((cambio, habitat)) {
+      ('arranca', 'viento') => _tramo(t, .2, 1),
+      ('arranca', _) => _tramo(t, .47, .66),
+      ('come', _) => _tramo(t, .42, .88),
+      ('palida', _) => _tramo(t, .12, 1),
+      ('seca', _) => _tramo(t, .38, .8),
+      ('pudre', _) => _tramo(t, .25, .75),
+      ('hunde', _) => _tramo(t, .08, .5),
+      ('hiela', _) => _tramo(t, .68, .86),
+      ('rompe', _) => _tramo(t, .48, .6),
+      _ => t,
+    });
+
+/// La planta arrancada por el viento: se tambalea, sale del suelo con su
+/// raíz y cae tumbada. Devuelve el giro, lo que se aparta y lo que se alza.
+(double, double, double) _poseArranca(double d) {
+  if (d < .35) {
+    final u = d / .35;
+    return (.28 * u + math.sin(u * _pi * 6) * .1 * u, 0, 0);
+  }
+  if (d < .72) {
+    final u = _suaveT((d - .35) / .37);
+    return (.28 + 1.0 * u, 13 * u, 7 * math.sin(u * _pi * .85));
+  }
+  final u = _suaveT((d - .72) / .28);
+  final alto = 7 * math.sin(.85 * _pi);
+  return (1.28 + .27 * u, 13 + 7 * u, alto + (1.6 - alto) * u);
+}
+
+/// Cuánto se mece cada tallo con el viento.
+double _flexible(String? tallo) => switch (tallo) {
+  'tallo-largo' => .3,
+  'tallo-liso' => .17,
+  'tallo-pinchos' => .12,
+  'tallo-gordo' => .025,
+  'tallo-cojin' => .02,
+  _ => .15,
+};
 
 /// Escena de un sitio con la planta que se está montando.
 ///
@@ -1572,14 +1945,19 @@ class PintorEscena extends CustomPainter {
   final String? resaltado;
   final bool oscuro;
 
+  /// En Medio pasa un año entero.
+  bool get _medio => const {'desierto', 'charca', 'montana'}.contains(habitat);
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final c = canvas;
+    final t = tiempo;
     c.save();
     c.clipRect(Offset.zero & size);
     c.scale(s);
     _fondo(c, habitat);
+    if (animando) _eventoDetras(c, habitat, t, medio: _medio);
     if (oscuro) {
       c.drawRect(
         const Rect.fromLTWH(0, 0, 100, altoEscena),
@@ -1588,33 +1966,78 @@ class PintorEscena extends CustomPainter {
     }
 
     final estropea = cambios.isNotEmpty;
-    final dano = !estropea
-        ? 0.0
-        : _suaveT(switch (habitat) {
-            'viento' => _tramo(tiempo, .25, .85),
-            'cabras' => _tramo(tiempo, .45, .95),
-            'sombra' => tiempo,
-            _ => _tramo(tiempo, .3, .9),
-          });
-    final florK = superada ? _suaveT(_tramo(tiempo, .55, 1)) : 0.0;
     final b = Offset(50, _suelo(habitat));
+    final enAgua = habitat == 'charca';
     // La planta se ve más grande, salvo en la charca, donde el tallo tiene
     // que llegar justo a la superficie.
-    final e = habitat == 'charca' ? 1.0 : 1.25;
-    final enAgua = habitat == 'charca';
-
+    final e = enAgua ? 1.0 : 1.25;
     final idRaiz = puestas['raiz'];
     final idTallo = puestas['tallo'];
     final idHojas = puestas['hojas'];
     final tallo = _tallo(idTallo ?? 'tallo-liso', b, enAgua: enAgua);
 
-    // Cómo se estropea cada parte.
-    final seca = cambios.containsValue('seca');
+    double danoDe(String lugar) {
+      final cambio = cambios[lugar];
+      return cambio == null ? 0 : _dano(cambio, habitat, t);
+    }
+
+    final dRaiz = danoDe('raiz');
+    final dTallo = danoDe('tallo');
+    final dHojas = danoDe('hojas');
+    final seca = [
+      for (final l in const ['raiz', 'tallo', 'hojas'])
+        if (cambios[l] == 'seca') danoDe(l),
+    ].fold(0.0, math.max);
+
+    // Lo que se ve en el suelo mientras pasa el año.
+    if (animando && habitat == 'desierto') {
+      // La lluvia moja solo la arena de arriba y enseguida se seca.
+      final moja =
+          7 * _suaveT(_tramo(t, .08, .2)) * (1 - _suaveT(_tramo(t, .28, .55)));
+      if (moja > 0) {
+        final p = Path()..moveTo(0, b.dy + 1);
+        for (var x = 0.0; x <= 100; x += 5) {
+          p.lineTo(x, b.dy + moja + math.sin(x * .3) * .8);
+        }
+        p
+          ..lineTo(100, b.dy + 1)
+          ..close();
+        c.drawPath(p, _r(const Color(0x553B82F6)));
+      }
+    }
+    if (animando && habitat == 'montana') {
+      final nieve =
+          1.8 *
+          _suaveT(_tramo(t, .66, .84)) *
+          (1 - _suaveT(_tramo(t, .86, .95)));
+      if (nieve > 0) {
+        c.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-2, b.dy - nieve - 1.2, 104, nieve + 1.4),
+            const Radius.circular(1),
+          ),
+          _r(const Color(0xF2F8FAFC)),
+        );
+      }
+    }
+    // Sombra de la planta en el suelo.
+    if (!enAgua && puestas.isNotEmpty && cambios['raiz'] != 'arranca') {
+      c.drawOval(
+        Rect.fromCenter(
+          center: b + const Offset(1.5, .3),
+          width: 18,
+          height: 2.4,
+        ),
+        _r(const Color(0x2E000000)),
+      );
+    }
+
+    // Cómo se tiñe cada parte.
     Color? tinte(String lugar) {
       final propio = cambios[lugar];
       if (propio == 'pudre') return const Color(0xFF3B3424);
       if (propio == 'hiela') return const Color(0xFFCFE8FF);
-      if (seca) return const Color(0xFF9C7A4A);
+      if (seca > 0) return const Color(0xFF9C7A4A);
       if (cambios['hojas'] == 'palida' && lugar != 'raiz') {
         return const Color(0xFFEDE7A6);
       }
@@ -1626,30 +2049,57 @@ class PintorEscena extends CustomPainter {
 
     double cuanto(String lugar) {
       final propio = cambios[lugar];
-      if (propio == 'pudre') return .75 * dano;
-      if (propio == 'hiela') return .6 * dano;
-      if (seca) return .7 * dano;
+      if (propio == 'pudre') return .75 * danoDe(lugar);
+      if (propio == 'hiela') return .6 * danoDe(lugar);
+      if (seca > 0) return .72 * seca;
       if (cambios['hojas'] == 'palida') {
-        return (lugar == 'hojas' ? .7 : .4) * dano;
+        return (lugar == 'hojas' ? .7 : .4) * dHojas;
       }
-      return .55 * dano;
+      if (cambios['tallo'] == 'hunde') return .55 * dTallo;
+      return 0;
     }
 
-    final caida =
-        switch (cambios['hojas']) {
-          'pudre' || 'hiela' || 'palida' => .55,
-          _ => 0.0,
-        } *
-        dano;
-    final caidaTotal = math.max(caida, seca ? .7 * dano : 0.0);
-    final arrugadas =
-        1 - (seca ? .35 : (cambios['hojas'] == 'palida' ? .2 : 0)) * dano;
+    final caida = math.max(
+      switch (cambios['hojas']) {
+            'pudre' || 'hiela' || 'palida' => .55,
+            _ => 0.0,
+          } *
+          dHojas,
+      .75 * seca,
+    );
+    final double arrugadas =
+        1 -
+        math.max(.35 * seca, cambios['hojas'] == 'palida' ? .2 * dHojas : 0.0);
+
     // En el bosque oscuro la planta crece mientras pasan las semanas.
-    final crece = habitat == 'sombra' && (superada || estropea || animando)
-        ? .6 + .4 * tiempo - (estropea ? .15 * dano : 0)
-        : habitat == 'sombra'
-        ? .6
-        : 1.0;
+    final probada = superada || estropea || animando;
+    final crece = habitat != 'sombra'
+        ? 1.0
+        : probada
+        ? .55 + .45 * _suaveT(t) - (estropea ? .17 * dHojas : 0)
+        : .55;
+
+    // El viento la mece: más cuanto más largo y blando es el tallo.
+    final racha = !animando
+        ? 0.0
+        : switch (habitat) {
+            'viento' => _racha(t),
+            'montana' => _racha(t, desde: .45, hasta: .66),
+            _ => 0.0,
+          };
+    final mece =
+        racha *
+        _flexible(idTallo) *
+        (.55 + .45 * math.sin(t * 2 * _pi * (habitat == 'viento' ? 6 : 3)));
+
+    // Flor: capullo y pétalos que se abren; después llega una abeja.
+    final (desdeFlor, abreFlor, abejaFlor) = _medio
+        ? (.86, .9, .94)
+        : (.6, .7, .82);
+    final capullo = superada ? _tramo(t, desdeFlor, desdeFlor + .08) : 0.0;
+    final abre = superada
+        ? _tramo(t, abreFlor, math.min(1, abreFlor + .12))
+        : 0.0;
 
     void pintarRaiz() {
       if (idRaiz == null) return;
@@ -1663,11 +2113,28 @@ class PintorEscena extends CustomPainter {
               : null,
         );
       });
+      // El agua de la lluvia sube por las raíces que la recogen.
+      if (animando && habitat == 'desierto' && cambios['raiz'] == null) {
+        final sube = _tramo(t, .12, .34);
+        if (sube > 0 && sube < 1) {
+          for (var i = 0; i < 8; i++) {
+            final lado = i.isEven ? -1.0 : 1.0;
+            final u = (sube * 2.2 + i * .13) % 1;
+            final inicio = b + Offset(lado * (8 + (i % 4) * 3.5), 3);
+            final q = u < .55
+                ? Offset.lerp(inicio, b, u / .55)!
+                : Offset.lerp(b, b + const Offset(0, -16), (u - .55) / .45)!;
+            c.drawCircle(q, .65, _r(const Color(0xDD3B82F6)));
+            c.drawCircle(q - const Offset(.2, .2), .2, _r(Colors.white));
+          }
+        }
+      }
     }
 
     void pintarArriba() {
       c.save();
       c.translate(b.dx, b.dy);
+      c.rotate(mece);
       c.scale(crece);
       c.translate(-b.dx, -b.dy);
       if (idTallo != null) {
@@ -1675,73 +2142,100 @@ class PintorEscena extends CustomPainter {
       }
       if (idHojas != null) {
         _conTinte(c, tinte('hojas'), cuanto('hojas'), () {
+          var i = 0;
           for (final a in tallo.anclas) {
+            // Con el viento, cada hoja se agita un poco.
+            final agita = racha * .25 * math.sin(t * 60 + i++ * 1.7);
             _hoja(
               c,
               idHojas,
-              a,
+              _Ancla(a.p, a.ang + agita),
               enAgua: enAgua && idTallo == 'tallo-largo',
               escala: arrugadas,
-              caida: caidaTotal,
+              caida: caida,
             );
           }
         });
       }
+      // Manchas de podrido y escarcha.
+      if (cambios['hojas'] == 'pudre' && dHojas > .2) {
+        final rnd = math.Random(8);
+        for (final a in tallo.anclas) {
+          c.drawCircle(
+            a.p + _polar(a.ang, 3 + rnd.nextDouble() * 3),
+            .7 * dHojas,
+            _r(const Color(0xAA1C1917)),
+          );
+        }
+      }
       if (cambios['tallo'] == 'hiela' || cambios['hojas'] == 'hiela') {
-        final escarcha = _t(Colors.white.withValues(alpha: .9 * dano), .3);
+        final hielo = math.max(
+          cambios['tallo'] == 'hiela' ? dTallo : 0.0,
+          cambios['hojas'] == 'hiela' ? dHojas : 0.0,
+        );
+        final escarcha = _t(Colors.white.withValues(alpha: .95 * hielo), .3);
         final rnd = math.Random(2);
-        for (var i = 0; i < 14; i++) {
+        for (var i = 0; i < 18; i++) {
           final q = Offset(
             tallo.zona.left + rnd.nextDouble() * tallo.zona.width,
             tallo.zona.top + rnd.nextDouble() * tallo.zona.height,
           );
-          c.drawLine(
-            q - const Offset(.7, 0),
-            q + const Offset(.7, 0),
-            escarcha,
-          );
-          c.drawLine(
-            q - const Offset(0, .7),
-            q + const Offset(0, .7),
-            escarcha,
-          );
+          final r = .5 + .5 * hielo;
+          for (var k = 0; k < 3; k++) {
+            final d = _polar(k * _pi / 3, r);
+            c.drawLine(q - d, q + d, escarcha);
+          }
         }
       }
-      _flor(c, flor, tallo.cima, florK);
+      _flor(c, flor, tallo.cima, capullo: capullo, abre: abre);
       c.restore();
     }
 
     // La cabra se come la planta de arriba abajo.
     final corte = cambios['tallo'] == 'come'
-        ? tallo.cima.dy - 6 + dano * (b.dy - tallo.cima.dy + 3)
+        ? tallo.cima.dy - 6 + dTallo * (b.dy - tallo.cima.dy + 3)
         : null;
     // El viento rompe el tallo por la mitad.
-    final rompe = cambios['tallo'] == 'rompe' ? dano : 0.0;
+    final rompe = cambios['tallo'] == 'rompe' ? dTallo : 0.0;
 
     void pintarPlanta() {
       pintarRaiz();
       if (corte != null) {
         c.save();
-        c.clipRect(Rect.fromLTRB(0, corte, 100, altoEscena));
+        c.clipRect(Rect.fromLTRB(-50, corte, 150, altoEscena + 40));
         pintarArriba();
         c.restore();
-        // Mordiscos en lo que queda.
-        if (dano > .05) {
-          c.drawCircle(Offset(b.dx, corte), 1.3, _r(const Color(0xFFE7D9B0)));
+        if (dTallo > .05) {
+          // Mordisco en lo que queda.
+          c.drawOval(
+            Rect.fromCenter(center: Offset(b.dx, corte), width: 2.6, height: 1),
+            _r(const Color(0xFFE7D9B0)),
+          );
         }
       } else if (rompe > 0) {
         final y = b.dy - (b.dy - tallo.cima.dy) * .45;
         c.save();
-        c.clipRect(Rect.fromLTRB(0, y, 100, altoEscena));
+        c.clipRect(Rect.fromLTRB(-50, y, 150, altoEscena + 40));
         pintarArriba();
         c.restore();
         c.save();
         c.translate(b.dx, y);
-        c.rotate(1.35 * rompe);
+        // Si además la arranca, la punta rota se dobla hacia arriba para no
+        // hundirse en el suelo al caer tumbada.
+        c.rotate((cambios['raiz'] == 'arranca' ? -.55 : 1.45) * rompe);
         c.translate(-b.dx, -y);
-        c.clipRect(Rect.fromLTRB(0, -20, 100, y));
+        c.clipRect(Rect.fromLTRB(-50, -40, 150, y));
         pintarArriba();
         c.restore();
+        // Astillas en la rotura.
+        final astilla = _t(const Color(0xFFDCE8C8), .35);
+        for (final d in [-.8, 0.0, .8]) {
+          c.drawLine(
+            Offset(b.dx + d * .6, y),
+            Offset(b.dx + d * 1.2, y - 1.2),
+            astilla,
+          );
+        }
       } else {
         pintarArriba();
       }
@@ -1752,14 +2246,78 @@ class PintorEscena extends CustomPainter {
     c.scale(e);
     c.translate(-b.dx, -b.dy);
     if (cambios['raiz'] == 'arranca') {
+      final (giro, aparta, alza) = _poseArranca(dRaiz);
+      if (dRaiz > .35) {
+        // El hoyo que deja en el suelo.
+        c.drawOval(
+          Rect.fromCenter(
+            center: b + const Offset(0, .6),
+            width: 8,
+            height: 2.4,
+          ),
+          _r(const Color(0xFF3B2A1D)),
+        );
+      }
       c.save();
-      c.translate(b.dx, b.dy);
-      c.rotate(1.05 * dano);
-      c.translate(-b.dx, -b.dy - 3 * dano);
+      c.translate(b.dx + aparta, b.dy - alza);
+      c.rotate(giro);
+      c.translate(-b.dx, -b.dy);
       pintarPlanta();
       c.restore();
+      // Terrones que salen volando.
+      final vuelo = _tramo(dRaiz, .35, .75);
+      if (animando && vuelo > 0 && vuelo < 1) {
+        for (var i = 0; i < 8; i++) {
+          final v = Offset(-6 + i * 2.2, -9 - (i % 3) * 3);
+          final q = b + v * vuelo + Offset(0, 22 * vuelo * vuelo);
+          c.drawCircle(q, .7 + (i % 3) * .25, _r(const Color(0xFF7A5232)));
+        }
+      }
     } else {
       pintarPlanta();
+    }
+
+    // Hojas secas o trocitos que caen mientras se prueba.
+    if (animando) {
+      final caen = <(double, Color)>[
+        if (corte != null) (.45, const Color(0xFF6BA34A)),
+        if (seca > .5) (.6, const Color(0xFFB08A50)),
+      ];
+      for (final (desde, color) in caen) {
+        for (var i = 0; i < 5; i++) {
+          final u = _tramo(t, desde + i * .06, desde + i * .06 + .3);
+          if (u <= 0 || u >= 1) continue;
+          final arriba = corte ?? tallo.cima.dy + 6;
+          final q = Offset(
+            b.dx + math.sin(i * 2.1) * 6 + math.sin(u * 8 + i) * 1.5,
+            arriba + u * (b.dy - arriba),
+          );
+          c.save();
+          c.translate(q.dx, q.dy);
+          c.rotate(u * 7 + i);
+          c.drawPath(
+            _lanza(const Offset(-1.3, 0), const Offset(1.3, 0), .7),
+            _r(color.withValues(alpha: 1 - u * .4)),
+          );
+          c.restore();
+        }
+      }
+    }
+
+    // Nieve encima de la planta en invierno.
+    if (animando && habitat == 'montana') {
+      final copo =
+          _suaveT(_tramo(t, .7, .84)) * (1 - _suaveT(_tramo(t, .86, .95)));
+      if (copo > 0 && cambios['tallo'] != 'rompe') {
+        c.drawOval(
+          Rect.fromCenter(
+            center: tallo.cima + const Offset(0, .6),
+            width: 8 + 6 * copo,
+            height: 1.6 * copo,
+          ),
+          _r(const Color(0xF2FFFFFF)),
+        );
+      }
     }
 
     // Lo que aún falta por poner.
@@ -1770,7 +2328,7 @@ class PintorEscena extends CustomPainter {
     if (enAgua) {
       // El agua por delante de lo sumergido.
       c.drawRect(
-        Rect.fromLTRB(0, _aguaCharca + .6, 100, b.dy),
+        Rect.fromLTRB(-50, _aguaCharca + .6, 150, b.dy),
         _r(const Color(0x1F2B7AA3)),
       );
     }
@@ -1786,9 +2344,21 @@ class PintorEscena extends CustomPainter {
       c.drawRRect(rr, _r(const Color(0x40FDE047)));
       c.drawRRect(rr, _t(const Color(0xFFF59E0B), .7));
     }
+
+    // La abeja llega a la flor.
+    final abeja = superada ? _tramo(t, abejaFlor, 1) : 0.0;
+    if (abeja > 0) {
+      final destino = tallo.cima + const Offset(3.4, -4);
+      final q =
+          Offset.lerp(const Offset(118, -4), destino, _suaveT(abeja))! +
+          Offset(0, math.sin(t * 30) * .6);
+      _abeja(c, q, t);
+    }
     c.restore();
 
-    if (animando) _evento(c, habitat, tiempo, estropea: estropea);
+    if (animando) {
+      _eventoDelante(c, habitat, t, estropea: estropea, medio: _medio);
+    }
     c.restore();
   }
 
@@ -1941,18 +2511,18 @@ Map<String, Rect> zonasEjemplar(String planta) => switch (planta) {
   },
 };
 
-/// Una planta de verdad, prensada en su pliego. Con [lupa] se ve de cerca lo
-/// que la hace especial; [parte] resalta la raíz, el tallo o las hojas.
+/// Una planta de verdad, prensada en su pliego. Con [observando] se mira de
+/// cerca esa parte (raíz, tallo u hojas) con la lupa; [parte] la resalta.
 class PintorEjemplar extends CustomPainter {
   const PintorEjemplar({
     required this.planta,
-    this.lupa = false,
+    this.observando,
     this.parte,
     this.oscuro = false,
   });
 
   final String planta;
-  final bool lupa;
+  final String? observando;
   final String? parte;
   final bool oscuro;
 
@@ -1996,7 +2566,8 @@ class PintorEjemplar extends CustomPainter {
         );
       }
     }
-    if (lupa) _lupa(c);
+    final mirando = observando;
+    if (mirando != null) _lupa(c, mirando);
     c.restore();
   }
 
@@ -2288,106 +2859,421 @@ class PintorEjemplar extends CustomPainter {
     );
   }
 
-  void _lupa(Canvas c) {
-    final (centro, mira) = switch (planta) {
-      'drosera' => (const Offset(78, 22), const Offset(67, 46)),
-      'salicornia' => (const Offset(78, 78), const Offset(56, 78)),
-      _ => (const Offset(78, 70), const Offset(51, 80)),
-    };
+  /// Dónde se pone la lupa y qué punto de la planta mira, para cada parte.
+  static (Offset, Offset) _sitioLupa(String planta, String lugar) =>
+      switch ((planta, lugar)) {
+        ('drosera', 'raiz') => (const Offset(79, 79), const Offset(50, 82)),
+        ('drosera', 'tallo') => (const Offset(22, 21), const Offset(54, 25)),
+        ('drosera', _) => (const Offset(79, 21), const Offset(67, 47)),
+        ('salicornia', 'raiz') => (const Offset(79, 79), const Offset(57, 79)),
+        ('salicornia', 'tallo') => (const Offset(21, 22), const Offset(49, 45)),
+        ('salicornia', _) => (const Offset(80, 22), const Offset(60, 37)),
+        (_, 'raiz') => (const Offset(78, 70), const Offset(51, 80)),
+        (_, 'tallo') => (const Offset(22, 70), const Offset(38, 18)),
+        _ => (const Offset(78, 70), const Offset(56, 22)),
+      };
+
+  void _lupa(Canvas c, String lugar) {
+    final (centro, mira) = _sitioLupa(planta, lugar);
     const r = 17.0;
-    c.drawLine(mira, centro, _t(const Color(0x66475569), .4));
+    // Círculo en la parte que se mira y cordón hasta la lupa.
+    c.drawCircle(mira, 4.2, _r(const Color(0x33FDE047)));
+    c.drawCircle(mira, 4.2, _t(const Color(0xFFD97706), .7));
+    final dir = centro - mira;
+    final unidad = dir / dir.distance;
+    c.drawLine(
+      mira + unidad * 4.2,
+      centro - unidad * r,
+      _t(const Color(0x99475569), .5),
+    );
     c.save();
     c.clipPath(Path()..addOval(Rect.fromCircle(center: centro, radius: r)));
     c.drawCircle(centro, r, _r(const Color(0xFFFFFDF6)));
     c.translate(centro.dx, centro.dy);
-    switch (planta) {
-      case 'drosera':
-        c.drawCircle(Offset.zero, r, _r(const Color(0xFFEFF6E4)));
-        c.scale(2.4);
-        c.translate(0, 1.5);
-        for (var i = 0; i < 16; i++) {
-          final a = i * _pi / 8;
-          final fin = _polar(a, 6.2);
-          c.drawLine(_polar(a, 2.6), fin, _t(const Color(0xFFDC2626), .35));
-          c.drawCircle(fin, .8, _r(const Color(0xCCBAE6FD)));
-          c.drawCircle(
-            fin - const Offset(.25, .25),
-            .25,
-            _r(const Color(0xFFFFFFFF)),
-          );
-        }
-        c.drawCircle(Offset.zero, 3, _r(const Color(0xFFC2412D)));
-        _mosquito(c, const Offset(.5, -.5), 1.3);
-      case 'salicornia':
-        c.drawCircle(Offset.zero, r, _r(const Color(0xFF7A7468)));
-        final rnd = math.Random(9);
-        for (var i = 0; i < 22; i++) {
-          final q = Offset(
-            rnd.nextDouble() * 30 - 15,
-            rnd.nextDouble() * 30 - 15,
-          );
-          final l = 1.2 + rnd.nextDouble() * 1.6;
-          c.save();
-          c.translate(q.dx, q.dy);
-          c.rotate(rnd.nextDouble());
-          c.drawRect(
-            Rect.fromCenter(center: Offset.zero, width: l, height: l),
-            _r(const Color(0xFFFFFFFF)),
-          );
-          c.drawRect(
-            Rect.fromCenter(center: Offset.zero, width: l, height: l),
-            _t(const Color(0xFFCBD5E1), .2),
-          );
-          c.restore();
-        }
-        _rama(
-          c,
-          const [Offset(-4, -16), Offset(-2, -4), Offset(2, 10)],
-          2.6,
-          1.4,
-          _colorRaiz,
-          borde: _bordeRaiz,
-        );
+    switch ((planta, lugar)) {
+      case ('drosera', 'raiz'):
+        _cercaRaizDrosera(c, r);
+      case ('drosera', 'tallo'):
+        _cercaTalloDrosera(c, r);
+      case ('drosera', _):
+        _cercaHojaDrosera(c, r);
+      case ('salicornia', 'raiz'):
+        _cercaRaizSalicornia(c, r);
+      case ('salicornia', 'tallo'):
+        _cercaTalloSalicornia(c, r);
+      case ('salicornia', _):
+        _cercaHojasSalicornia(c, r);
+      case (_, 'raiz'):
+        _cercaRaizRetama(c, r);
+      case (_, 'tallo'):
+        _cercaTalloRetama(c, r);
       default:
-        // La raíz atraviesa capas de tierra hasta el agua de abajo.
-        for (var i = 0; i < 4; i++) {
-          c.drawRect(
-            Rect.fromLTWH(-r, -r + i * 7, 2 * r, 7),
-            _r(
-              Color.lerp(
-                const Color(0xFFC49A6C),
-                const Color(0xFF8A5A33),
-                i / 3,
-              )!,
-            ),
-          );
-        }
-        c.drawRect(
-          Rect.fromLTWH(-r, -r + 28, 2 * r, 8),
-          _r(const Color(0xFF5FA4D3)),
-        );
-        _rama(
-          c,
-          const [Offset(0, -r), Offset(1, -4), Offset(-1, 8), Offset(0, 12)],
-          2.4,
-          1.2,
-          _colorRaiz,
-          borde: _bordeRaiz,
-        );
-        final regla = _t(const Color(0xFF334155), .35);
-        for (var y = -r + 2; y < r; y += 4) {
-          c.drawLine(Offset(-r + 3, y), Offset(-r + 6, y), regla);
-        }
+        _cercaHojasRetama(c, r);
     }
     c.restore();
-    c.drawCircle(centro, r, _t(const Color(0xFF334155), 1.6));
-    c.drawCircle(centro, r - 1, _t(const Color(0x55FFFFFF), .6));
+    // Reflejo del cristal y aro de la lupa.
+    c.drawArc(
+      Rect.fromCircle(center: centro, radius: r - 3),
+      3.6,
+      .9,
+      false,
+      _t(const Color(0x88FFFFFF), 1.4),
+    );
+    c.drawCircle(centro, r, _t(const Color(0xFF334155), 1.8));
+    c.drawCircle(centro, r - 1.1, _t(const Color(0x55FFFFFF), .6));
+    final mango = centro + _polar(.8, r + .8);
+    c.drawLine(
+      mango,
+      mango + _polar(.8, 7),
+      _t(const Color(0xFF334155), 3)..strokeCap = StrokeCap.round,
+    );
+  }
+
+  // ── Vistas de cerca (centradas en 0,0, radio r) ──────────────────────────
+
+  void _cercaRaizDrosera(Canvas c, double r) {
+    // Musgo empapado: bolitas verdes con agua brillando entre ellas.
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFF4E7A35)));
+    final rnd = math.Random(4);
+    for (var i = 0; i < 34; i++) {
+      final q = Offset(rnd.nextDouble() * 34 - 17, rnd.nextDouble() * 34 - 17);
+      final rr = 1.6 + rnd.nextDouble() * 1.8;
+      c.drawCircle(
+        q,
+        rr,
+        _r(
+          Color.lerp(
+            const Color(0xFF7FA84A),
+            const Color(0xFFA9C964),
+            rnd.nextDouble(),
+          )!,
+        ),
+      );
+      c.drawCircle(
+        q - Offset(rr * .3, rr * .3),
+        rr * .3,
+        _r(const Color(0x55FFFFFF)),
+      );
+    }
+    for (final (q, rr) in [
+      (const Offset(-7, 6), 1.4),
+      (const Offset(5, -2), 1.1),
+      (const Offset(9, 9), 1.3),
+      (const Offset(-2, 12), 1.0),
+      (const Offset(-10, -6), 1.0),
+    ]) {
+      c.drawCircle(q, rr, _r(const Color(0xCC7DD3FC)));
+      c.drawCircle(
+        q - Offset(rr * .35, rr * .35),
+        rr * .3,
+        _r(const Color(0xFFFFFFFF)),
+      );
+    }
+    // Unas pocas raíces finas y cortas.
+    for (final dx in [-4.0, 1.0, 5.0]) {
+      _rama(
+        c,
+        [Offset(dx * .3, -r), Offset(dx * .7, -6), Offset(dx, 3)],
+        .9,
+        .3,
+        const Color(0xFF6B4A2E),
+        brillo: false,
+      );
+    }
+  }
+
+  void _cercaTalloDrosera(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFFF1F7E6)));
+    c.scale(1.7);
+    c.translate(0, 2);
+    // Un rabillo fino con capullos y flores blancas.
+    _rama(
+      c,
+      const [Offset(-2, 18), Offset(-1, 4), Offset(2, -8)],
+      1.2,
+      .9,
+      const Color(0xFF8FB04A),
+    );
+    for (final (q, abierta) in [
+      (const Offset(2.4, -9), true),
+      (const Offset(-2.6, -3), true),
+      (const Offset(3.6, 2), false),
+    ]) {
+      if (abierta) {
+        for (var i = 0; i < 5; i++) {
+          final p = q + _polar(i * 1.257 - _pi / 2, 2.1);
+          c.drawCircle(p, 1.7, _r(const Color(0xFFFFFFFF)));
+          c.drawCircle(p, 1.7, _t(const Color(0xFFD6D3D1), .2));
+        }
+        c.drawCircle(q, 1, _r(const Color(0xFFFDE68A)));
+      } else {
+        c.drawOval(
+          Rect.fromCenter(center: q, width: 2, height: 3),
+          _r(const Color(0xFFB5C98A)),
+        );
+      }
+    }
+  }
+
+  void _cercaHojaDrosera(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFFEFF6E4)));
+    c.scale(2.4);
+    c.translate(0, 1.5);
+    for (var i = 0; i < 16; i++) {
+      final a = i * _pi / 8;
+      final fin = _polar(a, 6.2);
+      c.drawLine(_polar(a, 2.6), fin, _t(const Color(0xFFDC2626), .35));
+      c.drawCircle(fin, .8, _r(const Color(0xCCBAE6FD)));
+      c.drawCircle(
+        fin - const Offset(.25, .25),
+        .25,
+        _r(const Color(0xFFFFFFFF)),
+      );
+    }
+    c.drawCircle(
+      Offset.zero,
+      3,
+      _g(Rect.fromCircle(center: Offset.zero, radius: 3), const [
+        Color(0xFFB8C960),
+        Color(0xFFC2412D),
+      ]),
+    );
+    _mosquito(c, const Offset(.5, -.5), 1.3);
+  }
+
+  void _cercaRaizSalicornia(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFF7A7468)));
+    // Grietas del barro al secarse.
+    final grieta = _t(const Color(0xFF57534E), .5);
+    c.drawPath(
+      Path()
+        ..moveTo(-r, 4)
+        ..lineTo(-6, 2)
+        ..lineTo(-2, 8)
+        ..lineTo(6, 6)
+        ..lineTo(r, 10),
+      grieta,
+    );
+    final rnd = math.Random(9);
+    for (var i = 0; i < 24; i++) {
+      final q = Offset(rnd.nextDouble() * 30 - 15, rnd.nextDouble() * 30 - 15);
+      final l = 1.2 + rnd.nextDouble() * 1.6;
+      c.save();
+      c.translate(q.dx, q.dy);
+      c.rotate(rnd.nextDouble());
+      final cubo = Rect.fromCenter(center: Offset.zero, width: l, height: l);
+      c.drawRect(cubo, _r(const Color(0xFFFFFFFF)));
+      c.drawRect(cubo, _t(const Color(0xFFCBD5E1), .2));
+      c.restore();
+    }
+    _rama(
+      c,
+      const [Offset(-4, -16), Offset(-2, -4), Offset(2, 10)],
+      2.6,
+      1.4,
+      _colorRaiz,
+      borde: _bordeRaiz,
+    );
+  }
+
+  void _cercaTalloSalicornia(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFFF3F7EC)));
+    // Trocitos gordos y brillantes, uno encima de otro.
+    for (var i = 0; i < 4; i++) {
+      final y = 12 - i * 8.5;
+      final caja = Rect.fromCenter(center: Offset(0, y), width: 12, height: 8);
+      c.drawRRect(
+        RRect.fromRectAndRadius(caja, const Radius.circular(3.5)),
+        _g(
+          caja,
+          const [Color(0xFF8FCB63), Color(0xFF4E8F35)],
+          desde: Alignment.centerLeft,
+          hasta: Alignment.centerRight,
+        ),
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(caja, const Radius.circular(3.5)),
+        _t(const Color(0xFF3F6E2A), .4),
+      );
+      c.drawLine(
+        Offset(-3.6, y - 2.4),
+        Offset(-3.6, y + 2),
+        _t(const Color(0x88FFFFFF), .9),
+      );
+    }
+    // Una gota de agua que sale al apretarlo.
+    final gota = Path()
+      ..moveTo(7, -1)
+      ..quadraticBezierTo(11, 2, 10.4, 4.6)
+      ..arcToPoint(const Offset(7.4, 4), radius: const Radius.circular(1.6))
+      ..close();
+    c.drawPath(gota, _r(const Color(0xDD7DD3FC)));
+    c.drawCircle(const Offset(9.2, 3.4), .45, _r(const Color(0xFFFFFFFF)));
+    // Dedos que lo aprietan.
+    for (final d in [-1.0, 1.0]) {
+      final dedo = Rect.fromCenter(
+        center: Offset(d * 11, -6),
+        width: 7,
+        height: 9,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(dedo, const Radius.circular(3.5)),
+        _r(const Color(0xFFF2C6A0)),
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(dedo, const Radius.circular(3.5)),
+        _t(const Color(0xFFC58B63), .4),
+      );
+    }
+  }
+
+  void _cercaHojasSalicornia(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFFF3F7EC)));
+    c.scale(1.35);
+    // Una junta del tallo, muy aumentada: solo escamitas, ninguna hoja.
+    for (final (y, alto) in [(-9.0, 14.0), (6.0, 14.0)]) {
+      final caja = Rect.fromCenter(
+        center: Offset(0, y),
+        width: 13,
+        height: alto,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(caja, const Radius.circular(4)),
+        _g(
+          caja,
+          const [Color(0xFF8FCB63), Color(0xFF4E8F35)],
+          desde: Alignment.centerLeft,
+          hasta: Alignment.centerRight,
+        ),
+      );
+    }
+    for (final d in [-1.0, 1.0]) {
+      final escama = Path()
+        ..moveTo(d * 6.4, -1.6)
+        ..quadraticBezierTo(d * 9.4, -3.2, d * 8.2, -6.4)
+        ..quadraticBezierTo(d * 6.6, -4.2, d * 5.8, -1.6)
+        ..close();
+      c.drawPath(escama, _r(const Color(0xFF6E9E45)));
+      c.drawPath(escama, _t(const Color(0xFF3F6E2A), .35));
+    }
+    c.drawLine(
+      const Offset(-6.5, -1.4),
+      const Offset(6.5, -1.4),
+      _t(const Color(0xFF3F6E2A), .5),
+    );
+  }
+
+  void _cercaRaizRetama(Canvas c, double r) {
+    // La raíz atraviesa capas de tierra hasta el agua de abajo.
+    for (var i = 0; i < 4; i++) {
+      c.drawRect(
+        Rect.fromLTWH(-r, -r + i * 7, 2 * r, 7),
+        _r(
+          Color.lerp(const Color(0xFFC49A6C), const Color(0xFF8A5A33), i / 3)!,
+        ),
+      );
+    }
+    c.drawRect(
+      Rect.fromLTWH(-r, -r + 28, 2 * r, 8),
+      _r(const Color(0xFF5FA4D3)),
+    );
+    _rama(
+      c,
+      [
+        const Offset(0, -18),
+        const Offset(1, -4),
+        const Offset(-1, 8),
+        const Offset(0, 12),
+      ],
+      2.4,
+      1.2,
+      _colorRaiz,
+      borde: _bordeRaiz,
+    );
+    final regla = _t(const Color(0xFF334155), .35);
+    for (var y = -r + 2; y < r; y += 4) {
+      c.drawLine(Offset(-r + 3, y), Offset(-r + 6, y), regla);
+    }
+  }
+
+  void _cercaTalloRetama(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFFF5F2E6)));
+    // Varas verdes con estrías, casi paralelas.
+    for (final (x, ang) in [(-7.0, -.12), (0.0, .02), (7.0, .14)]) {
+      c.save();
+      c.translate(x, 0);
+      c.rotate(ang);
+      final vara = Rect.fromCenter(center: Offset.zero, width: 4, height: 40);
+      c.drawRRect(
+        RRect.fromRectAndRadius(vara, const Radius.circular(2)),
+        _g(
+          vara,
+          const [Color(0xFF94BC62), Color(0xFF5E8A3A)],
+          desde: Alignment.centerLeft,
+          hasta: Alignment.centerRight,
+        ),
+      );
+      for (final d in [-.8, .8]) {
+        c.drawLine(
+          Offset(d, -20),
+          Offset(d, 20),
+          _t(const Color(0xFF4A7330), .3),
+        );
+      }
+      c.restore();
+    }
+  }
+
+  void _cercaHojasRetama(Canvas c, double r) {
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFFF5F2E6)));
+    c.scale(1.6);
+    c.translate(-1, 0);
+    // Una vara con una hojita diminuta, la marca de otra que se cayó y una
+    // que va cayendo.
+    final vara = Rect.fromCenter(center: Offset.zero, width: 4.2, height: 40);
+    c.drawRRect(
+      RRect.fromRectAndRadius(vara, const Radius.circular(2)),
+      _g(
+        vara,
+        const [Color(0xFF94BC62), Color(0xFF5E8A3A)],
+        desde: Alignment.centerLeft,
+        hasta: Alignment.centerRight,
+      ),
+    );
+    final hojita = Path()
+      ..moveTo(2, -6)
+      ..quadraticBezierTo(5.5, -8.5, 7.5, -7)
+      ..quadraticBezierTo(5, -5, 2, -5.4)
+      ..close();
+    c.drawPath(hojita, _r(const Color(0xFF7DB352)));
+    c.drawPath(hojita, _t(const Color(0xFF4A7330), .3));
+    c.drawOval(
+      Rect.fromCenter(center: const Offset(-2.1, 5), width: 1.4, height: 1),
+      _r(const Color(0xFF8A6A3F)),
+    );
+    c.save();
+    c.translate(-8, 10);
+    c.rotate(.9);
+    c.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: 4, height: 1.6),
+      _r(const Color(0xFFC9B26A)),
+    );
+    c.restore();
+    final cae = _t(const Color(0x88A8A29E), .3);
+    _discontinua(
+      c,
+      Path()
+        ..moveTo(-3, 5.5)
+        ..quadraticBezierTo(-7, 6, -7.6, 9),
+      cae,
+      raya: .8,
+    );
   }
 
   @override
   bool shouldRepaint(PintorEjemplar old) =>
       old.planta != planta ||
-      old.lupa != lupa ||
+      old.observando != observando ||
       old.parte != parte ||
       old.oscuro != oscuro;
 }

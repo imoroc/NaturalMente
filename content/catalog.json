@@ -7719,14 +7719,18 @@
             "curso": "5º-6º",
             "titulo": "Plantas con truco",
             "resumen": "Han llegado al herbario plantas de verdad muy raras. Descubre dónde vive cada una y qué parte es su truco para vivir allí.",
-            "intro": "Observa la planta (con la lupa, si quieres). ¿Dónde crees que vive? Después busca su truco.",
+            "intro": "Toca sus partes para mirarlas de cerca, si quieres, y compáralas con lo que pasa en cada sitio. ¿Dónde crees que vive? Después busca su truco.",
             "retos": [
               {
                 "id": "drosera",
                 "tipo": "misterio",
                 "planta": "drosera",
                 "nombre": "La drosera",
-                "lupa": "Sus hojas tienen pelillos rojos con una gota pegajosa en la punta. En una hay un mosquito pegado.",
+                "observa": {
+                  "raiz": "Raíces cortas, finas y pocas, metidas en musgo empapado.",
+                  "tallo": "Casi no tiene tallo: solo un rabillo fino que sostiene unas flores blancas.",
+                  "hojas": "Hojas redondas con pelillos rojos. En la punta de cada pelillo hay una gota pegajosa, y un mosquito se ha quedado pegado."
+                },
                 "pista": "Mira lo que les pasa a los insectos que se posan en sus hojas. ¿Dónde le haría falta conseguir alimento así?",
                 "candidatos": [
                   "desierto",
@@ -7741,7 +7745,7 @@
                   "turbera": "¡Sí! En la turbera el suelo casi no tiene alimento. La drosera lo saca de los insectos que se pegan a sus hojas.",
                   "desierto": "Sus hojas finas y mojadas se secarían en un día con este sol.",
                   "monte-seco": "Con una raíz tan pequeña no llegaría al agua en un verano tan largo.",
-                  "charca": "No tiene nada para flotar ni para respirar bajo el agua: vive en el suelo, aunque esté muy mojado.",
+                  "charca": "No tiene nada para flotar ni para respirar bajo el agua.",
                   "montana": "No tiene pelillos que la abriguen ni una raíz para agarrarse entre las piedras.",
                   "marisma": "No tiene nada para aguantar el agua salada."
                 },
@@ -7760,8 +7764,12 @@
                 "tipo": "misterio",
                 "planta": "salicornia",
                 "nombre": "La salicornia",
-                "lupa": "Su tallo es gordo, jugoso y está hecho de trocitos. Entre sus raíces queda barro gris con costra blanca de sal.",
-                "pista": "Fíjate en el barro de sus raíces: esa costra blanca es sal. ¿Dónde hay barro con agua salada?",
+                "observa": {
+                  "raiz": "Raíces cortas en un barro gris. Al secarse, el barro deja una costra blanca de sal.",
+                  "tallo": "Tallo gordo, verde y jugoso, hecho de trocitos. Si lo aprietas, suelta agua.",
+                  "hojas": "No se ven hojas: solo unas escamitas diminutas pegadas al tallo."
+                },
+                "pista": "Mira de cerca sus raíces. ¿En cuál de estos sitios se forma algo así en el barro?",
                 "candidatos": [
                   "desierto",
                   "monte-seco",
@@ -7773,10 +7781,10 @@
                 "respuesta": "marisma",
                 "frases": {
                   "marisma": "¡Sí! La salicornia vive en el barro salado de las marismas, donde la marea la cubre y la descubre.",
-                  "desierto": "Su tallo jugoso parece de cactus, pero mira el barro de sus raíces: tiene sal. En la arena del desierto no hay barro.",
-                  "monte-seco": "No tiene una raíz larga para buscar agua honda, y el barro de sus raíces tiene sal.",
-                  "charca": "El agua de la charca es dulce, y el barro de sus raíces tiene sal.",
-                  "montana": "No tiene pelillos ni forma de cojín para el frío, y su barro tiene sal.",
+                  "desierto": "Su tallo jugoso parece de cactus, pero mira lo que hay en sus raíces: en la arena del desierto no hay barro.",
+                  "monte-seco": "No tiene una raíz larga para buscar agua honda.",
+                  "charca": "Vuelve a mirar la costra blanca del barro: el agua de la charca es dulce.",
+                  "montana": "No tiene pelillos ni forma de cojín para aguantar el frío.",
                   "turbera": "En la turbera no hay sal, y sus hojas no atrapan insectos."
                 },
                 "truco": {
@@ -7794,7 +7802,11 @@
                 "tipo": "misterio",
                 "planta": "retama",
                 "nombre": "La retama",
-                "lupa": "Tiene ramas verdes, finas y largas, casi sin hojas. Su raíz baja muy, muy hondo.",
+                "observa": {
+                  "raiz": "Una raíz larguísima: sigue y sigue hacia abajo, mucho más que la planta.",
+                  "tallo": "Ramas verdes, finas y largas. Son verdes como si fueran hojas.",
+                  "hojas": "Casi no tiene hojas: unas pocas, diminutas, que se caen pronto."
+                },
                 "pista": "Mira lo larga que es su raíz. ¿Dónde hace falta bajar tanto para encontrar agua, y dónde se puede?",
                 "candidatos": [
                   "desierto",

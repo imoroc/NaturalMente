@@ -581,7 +581,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     // le dan, sin bajar de 220.
     final alto = math.min(
       math.min(ancho * .64, 380.0),
-      disponible == null ? 380.0 : math.max(220.0, disponible * .5),
+      disponible == null ? 380.0 : math.max(190.0, disponible * .4),
     );
     final visita = p.visitaActual;
     final tamano = math.max(64.0, math.min(104.0, ancho / 4.6));
@@ -786,7 +786,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           Stack(
             clipBehavior: Clip.none,
             children: [
-              _DibujoRecurso(id: recurso.id, tamano: 48),
+              _DibujoRecurso(id: recurso.id, tamano: ancho < 420 ? 38 : 48),
               if (dado)
                 Positioned(
                   right: -6,
@@ -806,7 +806,12 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             recurso.nombre,
             textAlign: TextAlign.center,
             maxLines: 2,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5),
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+              height: 1.1,
+            ),
           ),
         ],
       ),

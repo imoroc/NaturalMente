@@ -270,7 +270,7 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart` (el niño de
 
 ## 13. El viaje de la savia
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_savia.dart`. El cromo `transpiracion` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
+Todo se dibuja hoy con código en `lib/ui/dibujos_savia.dart`, con contorno, degradados y brillos: maceta cortada con raíces y pelillos, regadera con alcachofa, clavel con cáliz y pétalos dentados en vasos de cristal, apio con costillas y su corte en una lupa, bolsas de plástico con arrugas y gotas, tallo con una ventana que deja ver el xilema (con anillos) y el floema (con cribas), árbol con corteza y anillo de madera, y estomas como dos células alrededor de un poro. La ilustración final debería mantener esos rasgos. El cromo `transpiracion` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
 
 | id | Qué dibujar |
 | --- | --- |

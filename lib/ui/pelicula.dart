@@ -9,6 +9,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/pelicula.dart';
 import 'package:naturalmente/reglas/pelicula.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_pelicula.dart';
@@ -363,21 +364,20 @@ class _PeliculaPageState extends State<PeliculaPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${partida?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: partida == null
-                      ? _selector()
-                      : _juego(
+            builder: (context, constraints) => partida == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(
                           partida,
                           math.min(constraints.maxWidth - 32, 640),
                         ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
@@ -597,9 +597,10 @@ class _PeliculaPageState extends State<PeliculaPage>
   Widget _juego(PartidaPelicula partida, double ancho) {
     final nivel = partida.nivel;
     final rollo = partida.rolloActual;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 640,
+      claveDesplazamiento: ValueKey('${partida.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -623,6 +624,10 @@ class _PeliculaPageState extends State<PeliculaPage>
           ),
         ),
         const SizedBox(height: 10),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         Row(
           children: [
             Expanded(
@@ -663,6 +668,19 @@ class _PeliculaPageState extends State<PeliculaPage>
         ] else if (partida.enPregunta)
           _preguntaFinal(partida, nivel.preguntaFinal!),
         const SizedBox(height: 12),
+        if (partida.completa) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('curiosidad-pelicula'),
+            style: EstilosJuego.accion,
+            onPressed: () => _mostrarCuriosidad(nivel),
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: const Texto('Ver curiosidad'),
+          ),
+        ],
+        ],
+      ),
+      abajo: [
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
@@ -676,18 +694,9 @@ class _PeliculaPageState extends State<PeliculaPage>
             gesto: _aviso != null
                 ? 'pensando'
                 : partida.resultado?.gesto ?? 'hola',
+            compacta: true,
           ),
         ),
-        if (partida.completa) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const Key('curiosidad-pelicula'),
-            style: EstilosJuego.accion,
-            onPressed: () => _mostrarCuriosidad(nivel),
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Texto('Ver curiosidad'),
-          ),
-        ],
       ],
     );
   }

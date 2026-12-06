@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/carrera.dart';
 import 'package:naturalmente/reglas/carrera.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_carrera.dart';
@@ -353,21 +354,20 @@ class _CarreraPageState extends State<CarreraPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${partida?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: partida == null
-                      ? _selector()
-                      : _juego(
+            builder: (context, constraints) => partida == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(
                           partida,
                           math.min(constraints.maxWidth - 32, 640),
                         ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
@@ -574,9 +574,10 @@ class _CarreraPageState extends State<CarreraPage>
     } else {
       frase = nivel.intro;
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 640,
+      claveDesplazamiento: ValueKey('${partida.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -616,9 +617,13 @@ class _CarreraPageState extends State<CarreraPage>
             quien: widget.actividad.quien,
             frase: frase,
             gesto: _enMarcha ? 'feliz' : partida.resultado?.gesto ?? 'hola',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         if (ronda != null) ...[
           _pista(partida, ancho),
           if (_carreraVista && !_enMarcha) ...[
@@ -648,7 +653,9 @@ class _CarreraPageState extends State<CarreraPage>
             label: const Texto('Ver curiosidad'),
           ),
         ],
-      ],
+        ],
+      ),
+      abajo: const [],
     );
   }
 

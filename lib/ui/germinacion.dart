@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -290,18 +291,17 @@ class _GerminacionPageState extends State<GerminacionPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 640)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 640)),
           ),
         ),
       ),
@@ -450,9 +450,10 @@ class _GerminacionPageState extends State<GerminacionPage>
   Widget _juego(PartidaSemilla p, double ancho) {
     final nivel = p.nivel;
     final reto = p.reto;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 640,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -477,9 +478,15 @@ class _GerminacionPageState extends State<GerminacionPage>
             quien: widget.actividad.quien,
             frase: p.frase,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, alto) {
+        _altoCentro = alto;
+        return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         KeyedSubtree(
           key: ValueKey('reto-${reto.id}'),
           child: switch (reto.tipo) {
@@ -493,13 +500,27 @@ class _GerminacionPageState extends State<GerminacionPage>
             _ => _pregunta(p),
           },
         ),
-      ],
+        ],
+      );
+      },
+      abajo: const [],
     );
   }
 
-  Widget _marco(Widget hijo, {double aspecto = aspectoJudia}) => ClipRRect(
-    borderRadius: BorderRadius.circular(16),
-    child: AspectRatio(aspectRatio: aspecto, child: hijo),
+  /// Alto de la franja del juego: la escena no pasa de casi la mitad,
+  /// para que se vean debajo las herramientas.
+  double? _altoCentro;
+  double get _altoEscena =>
+      _altoCentro == null ? double.infinity : math.max(180, _altoCentro! * .45);
+
+  Widget _marco(Widget hijo, {double aspecto = aspectoJudia}) => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: _altoEscena),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(aspectRatio: aspecto, child: hijo),
+      ),
+    ),
   );
 
   Widget _indicacion(IconData icono, String texto) => Padding(
@@ -810,7 +831,10 @@ class _GerminacionPageState extends State<GerminacionPage>
       children: [
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
+            // Cabe en el hueco del móvil, con las herramientas debajo.
+            constraints: BoxConstraints(
+              maxWidth: math.min(360, _altoEscena * aspectoMaceta),
+            ),
             child: DragTarget<String>(
               onWillAcceptWithDetails: (_) => libre,
               onAcceptWithDetails: (d) => _usar(p, d.data),
@@ -874,14 +898,20 @@ class _GerminacionPageState extends State<GerminacionPage>
           ),
         ),
         const SizedBox(height: 12),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final h in _barajadas(reto, p.nivel.herramientas))
-              _herramienta(p, h, libre),
-          ],
+        // Dos columnas de igual ancho: ocupan menos alto que un Wrap y así
+        // la maceta y las herramientas caben juntas en el móvil.
+        LayoutBuilder(
+          builder: (context, c) {
+            final ancho = (c.maxWidth - 8) / 2;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final h in _barajadas(reto, p.nivel.herramientas))
+                  SizedBox(width: ancho, child: _herramienta(p, h, libre)),
+              ],
+            );
+          },
         ),
         if (libre)
           _indicacion(
@@ -897,7 +927,7 @@ class _GerminacionPageState extends State<GerminacionPage>
     final usada = _usando == h.id || (p.hecho && p.reto.respuesta == h.id);
     final ficha = AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       decoration: BoxDecoration(
         color: colores.superficie(
           usada ? const Color(0xFFDCFCE7) : Colors.white,
@@ -911,7 +941,6 @@ class _GerminacionPageState extends State<GerminacionPage>
         ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             _iconoHerramienta(h.id),
@@ -919,11 +948,11 @@ class _GerminacionPageState extends State<GerminacionPage>
             color: const Color(0xFF475569),
           ),
           const SizedBox(width: 6),
-          Flexible(
+          Expanded(
             child: Texto(
               h.nombre,
               maxLines: 2,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w800, height: 1.1),
             ),
           ),
         ],

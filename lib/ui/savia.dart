@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/savia.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/savia.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -329,18 +330,17 @@ class _SaviaPageState extends State<SaviaPage>
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 720)),
           ),
         ),
       ),
@@ -481,9 +481,10 @@ class _SaviaPageState extends State<SaviaPage>
   Widget _juego(PartidaSavia p, double ancho) {
     final nivel = p.nivel;
     final paso = p.paso;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -508,9 +509,13 @@ class _SaviaPageState extends State<SaviaPage>
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? paso.pregunta,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         KeyedSubtree(
           key: ValueKey('savia-paso-${paso.id}'),
           child: switch (paso.tipo) {
@@ -524,7 +529,9 @@ class _SaviaPageState extends State<SaviaPage>
             _ => _pregunta(p),
           },
         ),
-      ],
+        ],
+      ),
+      abajo: const [],
     );
   }
 

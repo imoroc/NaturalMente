@@ -11,6 +11,7 @@ import 'package:naturalmente/modelo/vivo.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/vivo.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_vivo.dart';
 import 'package:naturalmente/ui/escenas_vivo.dart';
@@ -235,18 +236,17 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
         SafeArea(
           top: false,
           child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: ValueKey('${p?.nivel.id ?? 'selector'}-$_vuelta'),
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: p == null
-                      ? _selector()
-                      : _juego(p, math.min(constraints.maxWidth - 32, 720)),
-                ),
-              ),
-            ),
+            builder: (context, constraints) => p == null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: _selector(),
+                      ),
+                    ),
+                  )
+                : _juego(p, math.min(constraints.maxWidth - 32, 720)),
           ),
         ),
       ),
@@ -384,9 +384,10 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
 
   Widget _juego(PartidaVivo p, double ancho) {
     final nivel = p.nivel;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MarcoJuego(
+      anchoMaximo: 720,
+      claveDesplazamiento: ValueKey('${p.nivel.id}-$_vuelta'),
+      arriba: [
         CabeceraNivel(
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
@@ -411,13 +412,19 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
             quien: widget.actividad.quien,
             frase: p.resultado?.frase ?? nivel.intro,
             gesto: p.resultado?.gesto ?? 'pensando',
+            compacta: true,
           ),
         ),
-        const SizedBox(height: 12),
+      ],
+      centro: (context, _, alto) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         if (nivel.esParque) ..._parque(p, ancho),
         if (p.casoActual case final caso?) ..._ficha(p, caso, ancho),
-        if (p.muestraActual case final muestra?) ..._muestra(p, muestra, ancho),
-      ],
+        if (p.muestraActual case final muestra?) ..._muestra(p, muestra, ancho, alto),
+        ],
+      ),
+      abajo: const [],
     );
   }
 
@@ -801,10 +808,19 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
 
   // --- Difícil: el microscopio ---
 
-  List<Widget> _muestra(PartidaVivo p, MuestraVivo muestra, double ancho) {
+  List<Widget> _muestra(
+    PartidaVivo p,
+    MuestraVivo muestra,
+    double ancho,
+    double? alto,
+  ) {
     final distancia = (_enfoque - muestra.enfoque).abs();
     final nitida = distancia < .08;
-    final tamanoVisor = math.min(ancho * .7, 260.0);
+    // En el móvil el visor deja sitio a los mandos y a las opciones.
+    final tamanoVisor = math.min(
+      math.min(ancho * .7, 260.0),
+      alto == null ? double.infinity : math.max(140.0, alto * .38),
+    );
     final azul = context.coloresNaturales.contenido(const Color(0xFF0369A1));
     return [
       Container(

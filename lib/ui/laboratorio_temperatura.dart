@@ -20,6 +20,10 @@ import 'package:naturalmente/ui/tema.dart';
 const _rojo = Color(0xFFDC2626);
 const _azul = Color(0xFF0284C7);
 
+/// Alto con el que el diario de temperaturas cabe sin desplazarse: la
+/// escena y la gráfica se encogen hasta aquí.
+const alturaMinimaTemperatura = 520.0;
+
 class LaboratorioTemperatura extends StatefulWidget {
   const LaboratorioTemperatura({
     super.key,
@@ -184,8 +188,10 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
         : (medio: 15, cuerpo: 15);
     final reducido = MediaQuery.disableAnimationsOf(context);
 
-    final contenido = Column(
-      mainAxisSize: MainAxisSize.min,
+    // Con altura de sobra, la escena y la gráfica se reparten el hueco; si
+    // no, cada una tiene su alto fijo y el conjunto se desplaza.
+    Widget contenido({required bool flexible}) => Column(
+      mainAxisSize: flexible ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Los animales del nivel.
@@ -215,8 +221,10 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
         const SizedBox(height: 8),
 
         // 2. La escena con los dos termómetros.
-        SizedBox(
-          height: 210,
+        _alto(
+          flexible: flexible,
+          alto: 210,
+          flex: 5,
           child: _Escena(
             reto: reto,
             hora: _hora,
@@ -249,41 +257,48 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
         const SizedBox(height: 8),
 
         // 4. La gráfica del día.
-        Container(
-          height: 150,
-          padding: const EdgeInsets.fromLTRB(4, 6, 8, 4),
-          decoration: BoxDecoration(
-            color: colores.superficie(Colors.white),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: colores.borde(const Color(0xFFCBD5E1)),
-              width: 1.5,
+        _alto(
+          flexible: flexible,
+          alto: 150,
+          flex: 3,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(4, 6, 8, 4),
+            decoration: BoxDecoration(
+              color: colores.superficie(Colors.white),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: colores.borde(const Color(0xFFCBD5E1)),
+                width: 1.5,
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: CustomPaint(
-                  key: const Key('grafica-temperatura'),
-                  painter: PintorGraficaTemperatura(
-                    medidas: _deEste,
-                    hora: _hora,
-                    texto: colores.contenido(const Color(0xFF475569)),
-                    rejilla: colores.borde(const Color(0xFFE2E8F0)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: CustomPaint(
+                    key: const Key('grafica-temperatura'),
+                    painter: PintorGraficaTemperatura(
+                      medidas: _deEste,
+                      hora: _hora,
+                      texto: colores.contenido(const Color(0xFF475569)),
+                      rejilla: colores.borde(const Color(0xFFE2E8F0)),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 14,
-                children: [
-                  _Leyenda(color: _azul, texto: _nombreMedio(context)),
-                  _Leyenda(color: _rojo, texto: context.traducir(reto.nombre)),
-                ],
-              ),
-            ],
+                const SizedBox(height: 2),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 14,
+                  children: [
+                    _Leyenda(color: _azul, texto: _nombreMedio(context)),
+                    _Leyenda(
+                      color: _rojo,
+                      texto: context.traducir(reto.nombre),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -370,11 +385,22 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
     // Si le dan una altura fija, se desplaza por dentro; si no, ocupa lo
     // que necesita.
     return LayoutBuilder(
-      builder: (context, c) => c.hasBoundedHeight
-          ? SingleChildScrollView(child: contenido)
-          : contenido,
+      builder: (context, c) => !c.hasBoundedHeight
+          ? contenido(flexible: false)
+          : c.maxHeight >= alturaMinimaTemperatura
+          ? contenido(flexible: true)
+          : SingleChildScrollView(child: contenido(flexible: false)),
     );
   }
+
+  Widget _alto({
+    required bool flexible,
+    required double alto,
+    required int flex,
+    required Widget child,
+  }) => flexible
+      ? Expanded(flex: flex, child: child)
+      : SizedBox(height: alto, child: child);
 
   Widget _tarjeta(BuildContext context, Opcion opcion) {
     final elegido = widget.sitioElegido == opcion.id;

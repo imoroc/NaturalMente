@@ -534,6 +534,54 @@ class _InspectorInteractivoNuevoJuegoState
     );
   }
 
+  /// Botón de herramienta solo con icono, para el móvil. El nombre se lee
+  /// en la observación y lo anuncia el lector de pantalla.
+  Widget _iconoHerramienta(
+    BuildContext context,
+    List<_HerramientaLab> herramientas,
+    int i,
+    int modoSeguro,
+  ) {
+    final h = herramientas[i];
+    final activa = modoSeguro == i;
+    final nombre = context.traducir(h.etiqueta);
+    return Tooltip(
+      message: nombre,
+      child: Semantics(
+        button: true,
+        selected: activa,
+        label: nombre,
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => setState(() => _modoHerramienta = i),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: context.coloresNaturales.superficie(
+                activa ? h.color : Colors.white,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: context.coloresNaturales.borde(h.color),
+                width: 2,
+              ),
+            ),
+            child: Icon(
+              h.icono,
+              size: 22,
+              color: context.coloresNaturales.contenido(
+                activa ? Colors.white : h.color,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Laboratorio de los juegos con lupa: la lupa ocupa casi todo el panel y
   /// el ejemplar se ve en pequeño en una esquina. En pantallas anchas, las
   /// herramientas y lo que se observa van a la derecha; en las estrechas,
@@ -593,7 +641,9 @@ class _InspectorInteractivoNuevoJuegoState
         ],
       ),
     );
-    final observacion = Container(
+    // En el móvil las herramientas son solo iconos: el nombre de la activa
+    // encabeza lo que se observa.
+    Widget observacionCon(String titulo) => Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: BoxDecoration(
@@ -609,7 +659,7 @@ class _InspectorInteractivoNuevoJuegoState
           TextSpan(
             children: [
               TextSpan(
-                text: '${context.traducir(retoActual.nombre)} · ',
+                text: '${context.traducir(titulo)} · ',
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   color: colores.contenido(herramientaActiva.color),
@@ -629,6 +679,7 @@ class _InspectorInteractivoNuevoJuegoState
         ),
       ),
     );
+    final observacion = observacionCon(retoActual.nombre);
     return LayoutBuilder(
       builder: (context, restricciones) {
         if (restricciones.maxWidth >= 560) {
@@ -661,7 +712,8 @@ class _InspectorInteractivoNuevoJuegoState
             ],
           );
         }
-        if (restricciones.maxHeight < 330) {
+        if (restricciones.maxHeight < 200 ||
+            restricciones.maxWidth > restricciones.maxHeight * 1.5) {
           // Poca altura (móvil en horizontal o pantalla baja): lupa a un
           // lado y herramientas con la observación al otro, con desplazamiento.
           return Row(
@@ -697,24 +749,42 @@ class _InspectorInteractivoNuevoJuegoState
             ],
           );
         }
+        // Móvil en vertical: la lupa lo más grande posible, con las
+        // herramientas en una columna de iconos a su lado.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < herramientas.length; i++)
-                  _botonHerramienta(context, herramientas, i, modoSeguro),
-              ],
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: lupa),
+                  const SizedBox(width: 6),
+                  Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < herramientas.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 8),
+                            _iconoHerramienta(
+                              context,
+                              herramientas,
+                              i,
+                              modoSeguro,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            Expanded(child: lupa),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 96),
-              child: observacion,
+              constraints: const BoxConstraints(maxHeight: 66),
+              child: observacionCon(herramientaActiva.etiqueta),
             ),
           ],
         );
@@ -723,7 +793,12 @@ class _InspectorInteractivoNuevoJuegoState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, restricciones) =>
+        _construir(context, movil: restricciones.maxWidth < 560),
+  );
+
+  Widget _construir(BuildContext context, {required bool movil}) {
     final retoActual = widget.retos.firstWhere(
       (r) => r.id == widget.seleccionado,
       orElse: () => widget.retos.first,
@@ -731,13 +806,16 @@ class _InspectorInteractivoNuevoJuegoState
     final herramientas = _herramientas();
     final modoSeguro = _modoHerramienta.clamp(0, herramientas.length - 1);
     final herramientaActiva = herramientas[modoSeguro];
+    // Móvil en vertical: todo un poco más bajo para que quepa la lupa.
+    final conLupa = LupaLaboratorio.tiene(widget.actividadId, widget.nivel);
+    movil = movil && conLupa;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Selector compacto de muestras del nivel
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: movil ? 4 : 6),
           decoration: BoxDecoration(
             color: context.coloresNaturales.superficie(Colors.white),
             borderRadius: BorderRadius.circular(14),
@@ -748,7 +826,7 @@ class _InspectorInteractivoNuevoJuegoState
           ),
           child: Row(
             children: [
-              Text(
+              if (!movil) Text(
                 context.traducir('Muestras:'),
                 style: TextStyle(
                   fontSize: 12,
@@ -756,7 +834,7 @@ class _InspectorInteractivoNuevoJuegoState
                   color: context.coloresNaturales.contenido(Color(0xFF475569)),
                 ),
               ),
-              const SizedBox(width: 8),
+              if (!movil) const SizedBox(width: 8),
               Expanded(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -836,7 +914,7 @@ class _InspectorInteractivoNuevoJuegoState
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
 
         // 2. Laboratorio visual interactivo (centro)
         Expanded(
@@ -1110,10 +1188,11 @@ class _InspectorInteractivoNuevoJuegoState
         ),
         const SizedBox(height: 8),
 
-        // 3. Tarjetas de clasificación inferior
-        Expanded(
-          flex: LupaLaboratorio.tiene(widget.actividadId, widget.nivel) ? 3 : 4,
-          child: Row(
+        // 3. Tarjetas de clasificación inferior. En el móvil, con altura
+        // fija y baja para dejar sitio a la lupa.
+        _alturaOpciones(
+          movil,
+          Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (int i = 0; i < widget.opciones.length; i++) ...[
@@ -1127,6 +1206,7 @@ class _InspectorInteractivoNuevoJuegoState
                         widget.sitioElegido == widget.opciones[i].id &&
                         widget.lugarAcertado,
                     bloqueado: widget.bloqueado,
+                    compacta: movil,
                     alElegir: () =>
                         widget.alAsignar(retoActual.id, widget.opciones[i].id),
                   ),
@@ -1138,6 +1218,15 @@ class _InspectorInteractivoNuevoJuegoState
       ],
     );
   }
+
+  Widget _alturaOpciones(bool movil, Widget opciones) {
+    if (movil) return SizedBox(height: 66, child: opciones);
+    // Con lupa, las tarjetas no crecen: el sitio que sobra es para la lupa.
+    if (LupaLaboratorio.tiene(widget.actividadId, widget.nivel)) {
+      return SizedBox(height: 110, child: opciones);
+    }
+    return Expanded(flex: 4, child: opciones);
+  }
 }
 
 class _TarjetaDestinoNuevoJuego extends StatelessWidget {
@@ -1148,8 +1237,11 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
     required this.acertado,
     required this.bloqueado,
     required this.alElegir,
+    this.compacta = false,
   });
 
+  /// En el móvil: tarjeta baja, con letra algo menor y hasta tres líneas.
+  final bool compacta;
   final Opcion opcion;
   final String retoActualId;
   final bool elegido;
@@ -1205,10 +1297,12 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
                   Text(
                     context.traducir(opcion.nombre),
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines: compacta ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: opcionSinDibujo(opcion.id) ? 14 : 12,
+                      fontSize: compacta
+                          ? 12.5
+                          : (opcionSinDibujo(opcion.id) ? 14 : 12),
                       height: 1.12,
                       fontWeight: FontWeight.w900,
                       color: context.coloresNaturales.contenido(

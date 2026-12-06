@@ -170,8 +170,32 @@ class _Lugar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, outerConstraints) {
         final escalaTexto = MediaQuery.textScalerOf(context).scale(1.0);
-        final pantallaBaja =
-            outerConstraints.maxHeight < 540 || escalaTexto > 1.25 || ((esPortePlanta || esJuegoInspector) && outerConstraints.maxHeight < 750);
+        // La pregunta (arriba) y Natu (abajo) se quedan siempre a la vista;
+        // si el juego no cabe en medio, solo se desplaza el centro. Solo en
+        // pantallas muy bajas (móvil en horizontal) se desplaza todo.
+        final alto = outerConstraints.maxHeight;
+        final pantallaBaja = alto < 460 || (escalaTexto > 1.6 && alto < 700);
+        final centroConDesplazamiento = alto < 540 || escalaTexto > 1.25;
+        // Móvil en vertical: cabecera y Natu más bajas.
+        final compacto = outerConstraints.maxWidth < 560 && alto < 900;
+        final conLupa =
+            esJuegoInspector &&
+            LupaLaboratorio.tiene(actividad.id, nivelActual?.id ?? 'facil');
+        final adaptacionVisible =
+            mostrarPreguntaAdaptacion &&
+            (preguntaAdaptacion ?? reto.adaptacion) != null;
+        // Altura con la que el centro se ve bien. Si hay menos, se desplaza.
+        final minimoCentro = adaptacionVisible
+            ? 0.0
+            : conLupa
+            ? 350.0
+            : (actividad.id == 'grupos' && nivelActual?.id == 'dificil')
+            ? alturaMinimaTemperatura
+            : (esJuegoInspector || esPortePlanta)
+            ? 330.0
+            : esCuerpo
+            ? 320.0
+            : 0.0;
         final progresoValor =
             progresoPresentado ??
             (organosColocados.length +
@@ -260,7 +284,7 @@ class _Lugar extends StatelessWidget {
                       ),
                       child: _Miniatura(
                         id: reto.id,
-                        tamano: 48,
+                        tamano: compacto ? 40 : 48,
                         huerto: actividad.id == 'huerta',
                       ),
                     ),
@@ -323,7 +347,7 @@ class _Lugar extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w900,
-                                fontSize: esCuerpo ? 14.5 : null,
+                                fontSize: esCuerpo || compacto ? 14.5 : null,
                                 height: 1.15,
                               ),
                         ),
@@ -791,6 +815,7 @@ class _Lugar extends StatelessWidget {
             quien: actividad.quien,
             frase: resultado?.frase ?? fraseInicial,
             gesto: resultado?.gesto ?? 'hola',
+            compacta: compacto,
           ),
         );
 
@@ -881,6 +906,32 @@ class _Lugar extends StatelessWidget {
           );
         }
 
+        Widget centro() {
+          if (minimoCentro > 0) {
+            return LayoutBuilder(
+              builder: (context, r) {
+                if (r.maxHeight >= minimoCentro) {
+                  return zonaCentral(usarAlturaFija: false);
+                }
+                return SingleChildScrollView(
+                  key: const Key('centro-juego'),
+                  child: SizedBox(
+                    height: minimoCentro,
+                    child: zonaCentral(usarAlturaFija: false),
+                  ),
+                );
+              },
+            );
+          }
+          if (centroConDesplazamiento && !adaptacionVisible) {
+            return SingleChildScrollView(
+              key: const Key('centro-juego'),
+              child: zonaCentral(usarAlturaFija: true),
+            );
+          }
+          return zonaCentral(usarAlturaFija: false);
+        }
+
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Column(
@@ -910,7 +961,7 @@ class _Lugar extends StatelessWidget {
               const SizedBox(height: 6),
               cabeceraReto(),
               const SizedBox(height: 6),
-              Expanded(child: zonaCentral(usarAlturaFija: false)),
+              Expanded(child: centro()),
               const SizedBox(height: 6),
               burbujaWidget,
               if (pie != null) ...[const SizedBox(height: 6), botoneraPie(48)],

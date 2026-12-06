@@ -10,12 +10,16 @@ class Burbuja extends StatelessWidget {
     required this.quien,
     required this.frase,
     this.gesto = 'pensando',
+    this.compacta = false,
     super.key,
   });
 
   final String quien;
   final String frase;
   final String gesto;
+
+  /// Más baja, para que quepa fija al pie de la pantalla en el móvil.
+  final bool compacta;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,9 @@ class Burbuja extends StatelessWidget {
     return AnimatedContainer(
       duration: duracionSeleccionPaso(context),
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: compacta
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+          : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(colorFondo),
         borderRadius: BorderRadius.circular(20),
@@ -70,8 +76,8 @@ class Burbuja extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          DibujoMascota(gesto: gesto, tamano: 46),
-          const SizedBox(width: 10),
+          DibujoMascota(gesto: gesto, tamano: compacta ? 36 : 46),
+          SizedBox(width: compacta ? 8 : 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,16 +87,16 @@ class Burbuja extends StatelessWidget {
                   quien,
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    fontSize: 12.5,
+                    fontSize: compacta ? 11.5 : 12.5,
                     color: context.coloresNaturales.contenido(colorTitulo),
                   ),
                 ),
-                const SizedBox(height: 2),
+                if (!compacta) const SizedBox(height: 2),
                 Texto(
                   frase,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 13.5,
+                    fontSize: compacta ? 13 : 13.5,
                     height: 1.25,
                     color: context.coloresNaturales.contenido(
                       Color(0xFF1E293B),

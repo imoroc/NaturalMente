@@ -625,7 +625,7 @@ class _PeliculaPageState extends State<PeliculaPage>
         ),
         const SizedBox(height: 10),
       ],
-      centro: (context, _, _) => Column(
+      centro: (context, _, altoCentro) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
         Row(
@@ -654,7 +654,19 @@ class _PeliculaPageState extends State<PeliculaPage>
         ),
         const SizedBox(height: 10),
         if (rollo != null) ...[
-          Center(child: _pantalla(partida, rollo, math.min(ancho, 360))),
+          // La pantalla deja sitio a la tira y a las opciones.
+          Center(
+            child: _pantalla(
+              partida,
+              rollo,
+              math.min(
+                math.min(ancho, 360),
+                altoCentro == null
+                    ? double.infinity
+                    : math.max(200.0, altoCentro * .3 / .62),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
           if (rollo.vivero) ...[
             _tiraVivero(partida, rollo, ancho),

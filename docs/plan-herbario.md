@@ -139,10 +139,16 @@ La siguiente tarea en esta rama es armonizar botones, tarjetas y estados con los
 
 ## Rediseño: herbario de campo
 
-El juego original (colocar partes sobre una silueta) se ha sustituido por tres niveles con un objetivo didáctico distinto cada uno. Se conservan los ids de la actividad, de los niveles y de los cromos, así que el progreso guardado sigue valiendo. La descripción de cada nivel está en [juegos.md](juegos.md#herbario-desmontable).
+> Sustituido por el rediseño de adaptaciones (abajo). Se deja como historia.
 
-- **Modelo** (`lib/modelo/herbario.dart`): cada nivel es una lista de fases (`montar`, `comparar`, `recoger`, `prensar`, `etiquetar`) más una pregunta final. La carga valida el contenido y rechaza piezas, grupos o datos que no existen.
-- **Reglas** (`lib/reglas/herbario.dart`): `PartidaHerbario` es pura y se prueba sin interfaz. Cada acción devuelve un resultado con su frase; al segundo fallo seguido se añade la pista. El orden de piezas y muestras se baraja; el de las respuestas no se mueve.
-- **Pantalla** (`lib/ui/herbario.dart`): usa `FeedbackAcierto`; cada acierto avanza solo y el último abre `FinJuego`. Las piezas, muestras y datos se pueden arrastrar o tocar.
-- **Dibujos** (`lib/ui/dibujos_herbario.dart`): provisionales con código; la lista para generarlos está en [ilustraciones-pendientes.md](ilustraciones-pendientes.md#30-herbario-de-campo).
+El juego original (colocar partes sobre una silueta) se sustituyó por tres niveles con un objetivo didáctico distinto cada uno (montar, comparar y preparar un pliego).
+
+## Rediseño: partes y adaptaciones
+
+El herbario de campo se quedaba en mirar siluetas y clasificar, y apenas enseñaba para qué sirve cada parte. Ahora cada reto sigue el ciclo predecir, probar y observar: se monta la planta, se pone a prueba en su sitio y se ve qué pasa. Se conservan los ids de la actividad, de los niveles y de los cromos, así que el progreso guardado sigue valiendo. La descripción de cada nivel está en [juegos.md](juegos.md#herbario-desmontable).
+
+- **Modelo** (`lib/modelo/herbario.dart`): una biblioteca de piezas (`piezas`, con su sitio: `raiz`, `tallo` u `hojas`) y de sitios (`habitats`), y niveles con retos de tres tipos: `prueba` (Fácil), `diseno` (Medio) y `misterio` (Difícil). Cada pieza que no sirve dice cómo se estropea (`cambio`). La carga valida el contenido y rechaza piezas, sitios, cambios o trucos que no existen.
+- **Reglas** (`lib/reglas/herbario.dart`): `PartidaHerbario` es pura. `poner` no evalúa; `probar` sí, y en Medio fija las piezas que aguantan. En Difícil, `elegirHabitat` y después `elegirParte`. Al segundo fallo seguido se añade la pista. Se barajan los retos y las piezas; los sitios y las respuestas finales no se mueven.
+- **Pantalla** (`lib/ui/herbario.dart`): la prueba se anima con un `AnimationController` antes de evaluar; con movimiento reducido salta al final. Usa `FeedbackAcierto`; cada acierto avanza solo y el último abre `FinJuego`.
+- **Dibujos** (`lib/ui/dibujos_herbario.dart`): provisionales con código; la lista para generarlos está en [ilustraciones-pendientes.md](ilustraciones-pendientes.md#30-herbario-desmontable-partes-y-adaptaciones).
 - **Pruebas**: `test/reglas/herbario_test.dart`, `test/datos/herbario_test.dart`, `test/ui/herbario_test.dart` y el recorrido común en `test/soporte/recorrido_juegos.dart`.

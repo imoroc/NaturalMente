@@ -29,7 +29,11 @@ void main() {
     progreso = await Progreso.abrir();
   });
 
-  Future<void> abrir(WidgetTester tester, {double escala = 1}) async {
+  Future<void> abrir(
+    WidgetTester tester, {
+    double escala = 1,
+    bool sinMovimiento = false,
+  }) async {
     final actividad = catalogo.actividades.firstWhere(
       (a) => a.id == 'herbario',
     );
@@ -39,8 +43,10 @@ void main() {
         progreso: progreso,
         child: MaterialApp(
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(escala)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(escala),
+              disableAnimations: sinMovimiento,
+            ),
             child: child!,
           ),
           home: HerbarioPage(actividad: actividad),
@@ -79,51 +85,41 @@ void main() {
       )
       .value!;
 
-  Future<void> colocar(WidgetTester tester, PiezaHerbario pieza) async {
-    await tocar(tester, 'pieza-${pieza.id}');
-    await tocar(tester, 'hueco-${pieza.lugar}');
-  }
+  /// El reto que hay en pantalla (salen barajados).
+  T visible<T extends RetoHerbario>(NivelHerbario nivel) => nivel.retos
+      .whereType<T>()
+      .firstWhere((r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty);
 
-  /// Juega bien el resto de fases del nivel, hasta la pregunta final.
-  Future<void> jugarFases(WidgetTester tester, NivelHerbario nivel) async {
-    for (final fase in nivel.fases) {
-      switch (fase) {
-        case FaseMontar(:final plantas):
-          for (final planta in plantas) {
-            for (final pieza in planta.piezas) {
-              if (find.byKey(Key('pieza-${pieza.id}')).evaluate().isEmpty) {
-                continue;
-              }
-              await colocar(tester, pieza);
+  bool sePuedeProbar(WidgetTester tester) =>
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const Key('probar')))
+          .onPressed !=
+      null;
+
+  /// Juega bien los retos que quedan, hasta la pregunta final.
+  Future<void> jugarRetos(WidgetTester tester, NivelHerbario nivel) async {
+    while (true) {
+      final reto = nivel.retos
+          .where((r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty)
+          .firstOrNull;
+      if (reto == null) return;
+      switch (reto) {
+        case RetoPrueba(:final eleccion):
+          await tocar(tester, 'pieza-${eleccion.respuesta}');
+          await tocar(tester, 'probar');
+        case RetoDiseno(:final elecciones):
+          for (final e in elecciones) {
+            if (find.byKey(Key('pieza-${e.respuesta}')).evaluate().isEmpty) {
+              continue;
             }
+            await tocar(tester, 'pieza-${e.respuesta}');
           }
-        case FaseComparar(:final rondas):
-          for (final ronda in rondas) {
-            for (var i = 0; i < ronda.muestras.length; i++) {
-              final muestra = ronda.muestras.firstWhere(
-                (m) => find
-                    .byKey(Key('muestra-${ronda.id}-${m.id}'))
-                    .evaluate()
-                    .isNotEmpty,
-              );
-              await tocar(tester, 'grupo-${muestra.grupo}');
-            }
+          await tocar(tester, 'probar');
+        case RetoMisterio(:final truco):
+          if (find.byKey(const Key('parte-raiz')).evaluate().isEmpty) {
+            await tocar(tester, 'habitat-${reto.habitat}');
           }
-        case FaseRecoger(:final plantas):
-          for (final planta in plantas.where((p) => p.recoger)) {
-            await tocar(tester, 'planta-${planta.id}');
-          }
-        case FasePrensar(:final pasosPrensa):
-          for (final paso in pasosPrensa) {
-            await tocar(tester, 'paso-${paso.id}');
-          }
-        case FaseEtiquetar(:final campos, :final datos):
-          for (final campo in campos) {
-            await tocar(
-              tester,
-              'dato-${datos.firstWhere((d) => d.lugar == campo.id).id}',
-            );
-          }
+          await tocar(tester, 'parte-${truco.respuesta}');
       }
     }
   }
@@ -141,8 +137,8 @@ void main() {
     expect(find.byKey(const Key('nivel-facil')), findsOneWidget);
     expect(find.byKey(const Key('nivel-medio')), findsOneWidget);
     expect(find.byKey(const Key('nivel-dificil')), findsOneWidget);
-    expect(find.text('Arma cada planta'), findsOneWidget);
-    expect(find.text('Prepara el pliego'), findsOneWidget);
+    expect(find.text('Cada parte, un trabajo'), findsOneWidget);
+    expect(find.text('Plantas con truco'), findsOneWidget);
   });
 
   testWidgets('el selector de tarjetas se puede usar con teclado', (
@@ -153,38 +149,42 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('Planta 1 de 3'), findsOneWidget);
-    expect(find.text('El pino'), findsOneWidget);
+    expect(find.text('Reto 1 de 3'), findsOneWidget);
   });
 
-  testWidgets('Fácil: falla, monta las tres plantas, responde y guarda', (
-    tester,
-  ) async {
+  testWidgets('Fácil: prueba la pieza que no sirve, la cambia, responde y '
+      'guarda', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
-    final pino = (nivel('facil').fases.single as FaseMontar).plantas.first;
-    // Una pieza de otra planta no encaja.
-    final ajena = find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith('pieza-') &&
-          !(w.key! as ValueKey<String>).value.startsWith('pieza-pino'),
+    final n = nivel('facil');
+    final reto = visible<RetoPrueba>(n);
+    final mala = reto.eleccion.opciones.firstWhere(
+      (o) => o.id != reto.eleccion.respuesta,
     );
-    expect(ajena, findsNWidgets(2));
-    await tocar(
-      tester,
-      (tester.widget(ajena.first).key! as ValueKey<String>).value,
-    );
-    await tocar(tester, 'hueco-raiz');
-    expect(find.textContaining('es de otra planta'), findsOneWidget);
+    final buena = reto.eleccion.opcion(reto.eleccion.respuesta);
+    // Sin pieza no hay nada que probar.
+    expect(sePuedeProbar(tester), isFalse);
+
+    await tocar(tester, 'pieza-${mala.id}');
+    expect(sePuedeProbar(tester), isTrue);
+    await tocar(tester, 'probar');
+    expect(find.textContaining(mala.frase), findsOneWidget);
     expect(find.byType(AnimacionAcierto), findsNothing);
     expect(avance(tester), 0);
+    // La misma prueba no se repite: hay que cambiar de pieza.
+    expect(sePuedeProbar(tester), isFalse);
 
-    await tocar(tester, 'pieza-pino-raiz');
-    await tester.tap(find.byKey(const Key('hueco-raiz')));
+    await tocar(tester, 'pieza-${buena.id}');
+    await tester.tap(find.byKey(const Key('probar')));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    // Mientras se prueba, Natu todavía no lo cuenta.
+    expect(find.textContaining(buena.frase), findsNothing);
+    expect(find.byType(AnimacionAcierto), findsNothing);
+    await tester.pump(const Duration(milliseconds: 2400));
+    expect(find.textContaining(buena.frase), findsOneWidget);
     expect(
       tester
           .widget<AnimacionAcierto>(find.byType(AnimacionAcierto))
@@ -192,18 +192,12 @@ void main() {
       isFalse,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Raíz'), findsOneWidget);
-    expect(find.byKey(const Key('hueco-raiz')), findsNothing);
-    await colocar(tester, pino.pieza('tallo'));
-    await colocar(tester, pino.pieza('hoja'));
-    expect(find.textContaining(pino.dato), findsOneWidget);
-    expect(find.text('Planta 2 de 3'), findsOneWidget);
+    expect(find.text('Reto 2 de 3'), findsOneWidget);
 
-    await jugarFases(tester, nivel('facil'));
+    await jugarRetos(tester, n);
     expect(find.byType(FinJuego), findsNothing);
     expect(find.text('Pregunta final'), findsWidgets);
-    final pregunta = nivel('facil').pregunta;
-    final respuesta = find.byKey(Key('final-herbario-${pregunta.respuesta}'));
+    final respuesta = find.byKey(Key('final-herbario-${n.pregunta.respuesta}'));
     await tester.ensureVisible(respuesta);
     await tester.pumpAndSettle();
     await tester.tap(respuesta);
@@ -224,105 +218,114 @@ void main() {
     expect(progreso.medallaConseguida(catalogo.actividades), isFalse);
   });
 
-  testWidgets('Fácil: una pieza se coloca también arrastrándola', (
+  testWidgets('Fácil: una pieza se pone también arrastrándola a la planta', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
-    final pieza = find.byKey(const Key('pieza-pino-tallo'));
-    final hueco = find.byKey(const Key('hueco-tallo'));
+    final reto = visible<RetoPrueba>(nivel('facil'));
+    final pieza = find.byKey(Key('pieza-${reto.eleccion.respuesta}'));
+    final escena = find.byKey(Key('escena-${reto.id}'));
+    await tester.ensureVisible(pieza);
+    await tester.pumpAndSettle();
     final inicio = tester.getCenter(pieza);
     final gesto = await tester.startGesture(inicio);
     await gesto.moveTo(inicio + const Offset(0, -20));
     await tester.pump();
-    await gesto.moveTo(tester.getCenter(hueco));
+    await gesto.moveTo(tester.getCenter(escena));
     await tester.pump();
     await gesto.up();
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('pieza-pino-tallo')), findsNothing);
-    expect(find.text('Tallo'), findsOneWidget);
+    expect(sePuedeProbar(tester), isTrue);
   });
 
-  testWidgets('Fácil: los huecos caben en el móvil y miden al menos un dedo', (
+  testWidgets('con movimiento reducido la prueba se ve al momento', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(320, 568));
+    await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await abrir(tester);
+    await abrir(tester, sinMovimiento: true);
     await tocar(tester, 'nivel-facil');
-    final pino = (nivel('facil').fases.single as FaseMontar).plantas;
-    for (final planta in pino) {
-      final zonas = [
-        for (final lugar in Herbario.lugares)
-          tester.getRect(find.byKey(Key('hueco-$lugar'))),
-      ];
-      for (var i = 0; i < zonas.length; i++) {
-        expect(zonas[i].width, greaterThanOrEqualTo(44), reason: planta.id);
-        expect(zonas[i].height, greaterThanOrEqualTo(44), reason: planta.id);
-        for (var j = i + 1; j < zonas.length; j++) {
-          expect(zonas[i].overlaps(zonas[j]), isFalse, reason: planta.id);
-        }
-      }
-      for (final pieza in planta.piezas) {
-        await colocar(tester, pieza);
-      }
-    }
+    final reto = visible<RetoPrueba>(nivel('facil'));
+    final mala = reto.eleccion.opciones.firstWhere(
+      (o) => o.id != reto.eleccion.respuesta,
+    );
+    await tocar(tester, 'pieza-${mala.id}');
+    await tester.ensureVisible(find.byKey(const Key('probar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('probar')));
+    await tester.pump();
+    expect(find.textContaining(mala.frase), findsOneWidget);
   });
 
-  testWidgets('Medio: la lupa acerca la muestra y la tabla se rellena', (
+  testWidgets('Medio: las piezas que aguantan se quedan puestas', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await abrir(tester);
+    await tocar(tester, 'nivel-medio');
+    final reto = visible<RetoDiseno>(nivel('medio'));
+    expect(find.byIcon(Icons.lock_rounded), findsNothing);
+    // Primero la raíz buena y un tallo y unas hojas que no sirven aquí.
+    await tocar(tester, 'pieza-${reto.eleccion('raiz').respuesta}');
+    expect(sePuedeProbar(tester), isFalse);
+    for (final lugar in ['tallo', 'hojas']) {
+      final e = reto.eleccion(lugar);
+      await tocar(
+        tester,
+        'pieza-${e.opciones.firstWhere((o) => o.id != e.respuesta).id}',
+      );
+    }
+    await tocar(tester, 'probar');
+    expect(find.byIcon(Icons.lock_rounded), findsWidgets);
+    expect(avance(tester), greaterThan(0));
+    expect(find.byType(AnimacionAcierto), findsNothing);
+    expect(sePuedeProbar(tester), isFalse);
+
+    for (final lugar in ['tallo', 'hojas']) {
+      await tocar(tester, 'pieza-${reto.eleccion(lugar).respuesta}');
+    }
+    await tester.ensureVisible(find.byKey(const Key('probar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('probar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 3000));
+    expect(find.textContaining(reto.descubre), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Reto 2 de 3'), findsOneWidget);
+  });
+
+  testWidgets('Difícil: mira con la lupa, dice dónde vive y busca su truco', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
-    await tocar(tester, 'nivel-medio');
-    final ronda = (nivel('medio').fases.single as FaseComparar).rondas.first;
-    expect(find.text(ronda.enunciado), findsOneWidget);
-    await tocar(tester, 'lupa');
-    expect(find.byTooltip('Quitar la lupa'), findsOneWidget);
-    final muestra = ronda.muestras.firstWhere(
-      (m) =>
-          find.byKey(Key('muestra-${ronda.id}-${m.id}')).evaluate().isNotEmpty,
-    );
-    final otro = ronda.grupos.firstWhere((g) => g.id != muestra.grupo);
-    await tocar(tester, 'grupo-${otro.id}');
-    expect(find.text('Mírala otra vez: no es de ese grupo.'), findsOneWidget);
-    expect(avance(tester), 0);
-    await tocar(tester, 'grupo-${muestra.grupo}');
-    expect(find.textContaining(muestra.frase), findsOneWidget);
-    expect(avance(tester), greaterThan(0));
-    // La lupa se quita al pasar a la siguiente muestra.
-    expect(find.byTooltip('Mirar con la lupa'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('herbario-tabla')),
-        matching: find.bySemanticsLabel(
-          ronda.grupos.firstWhere((g) => g.id == muestra.grupo).nombre,
-        ),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('Difícil: recoge, prensa, etiqueta y cierra con la pregunta', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await abrir(tester);
     await tocar(tester, 'nivel-dificil');
     final n = nivel('dificil');
-    final recoger = n.fases[0] as FaseRecoger;
-    final protegida = recoger.plantas.firstWhere((p) => !p.recoger);
-    await tocar(tester, 'planta-${protegida.id}');
-    expect(find.textContaining(protegida.frase), findsOneWidget);
+    final reto = visible<RetoMisterio>(n);
+    expect(find.text(reto.nombre), findsNothing);
+    await tocar(tester, 'lupa');
+    expect(find.text(reto.lupa), findsOneWidget);
+    expect(find.byTooltip('Quitar la lupa'), findsOneWidget);
+
+    final otro = reto.candidatos.firstWhere((c) => c != reto.habitat);
+    await tocar(tester, 'habitat-$otro');
+    expect(find.textContaining(reto.frases[otro]!), findsOneWidget);
     expect(avance(tester), 0);
-    await jugarFases(tester, n);
-    expect(find.byKey(const Key('herbario-etiqueta')), findsOneWidget);
-    expect(find.text('Natu y tú'), findsOneWidget);
-    expect(find.byType(FinJuego), findsNothing);
+    await tocar(tester, 'habitat-${reto.habitat}');
+    expect(find.text(reto.truco.enunciado), findsOneWidget);
+    expect(find.byKey(Key('habitat-${reto.habitat}')), findsNothing);
+
+    final parte = Herbario.lugares.firstWhere((l) => l != reto.truco.respuesta);
+    await tocar(tester, 'parte-$parte');
+    expect(find.textContaining(reto.truco.frases[parte]!), findsOneWidget);
+    await tocar(tester, 'parte-${reto.truco.respuesta}');
+
+    await jugarRetos(tester, n);
     expect(progreso.nivelHerbarioHecho(actividad(), 'dificil'), isFalse);
     await tocar(tester, 'final-herbario-${n.pregunta.respuesta}');
     await seguirExplorando(tester);
@@ -337,8 +340,9 @@ void main() {
   ) async {
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
-    final pino = (nivel('facil').fases.single as FaseMontar).plantas.first;
-    await colocar(tester, pino.pieza('raiz'));
+    final reto = visible<RetoPrueba>(nivel('facil'));
+    await tocar(tester, 'pieza-${reto.eleccion.respuesta}');
+    await tocar(tester, 'probar');
     await tocar(tester, 'herbario-cambiar-nivel');
     expect(progreso.nivelHerbarioHecho(actividad(), 'facil'), isFalse);
     expect(progreso.actividadHecha(actividad()), isFalse);
@@ -361,7 +365,7 @@ void main() {
       for (final id in ['facil', 'medio', 'dificil']) {
         await tocar(tester, 'nivel-$id');
         expect(tester.takeException(), isNull, reason: id);
-        await jugarFases(tester, nivel(id));
+        await jugarRetos(tester, nivel(id));
         expect(tester.takeException(), isNull, reason: id);
         await tocar(tester, 'final-herbario-${nivel(id).pregunta.respuesta}');
         await seguirExplorando(tester);

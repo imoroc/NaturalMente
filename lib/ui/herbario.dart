@@ -20,9 +20,10 @@ import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-/// «Herbario desmontable»: Fácil monta plantas distintas pieza a pieza,
-/// Medio compara sus partes en una tabla y Difícil prepara un pliego de
-/// herbario como los científicos (recoger, prensar y etiquetar).
+/// «Herbario desmontable»: plantas que se montan pieza a pieza para descubrir
+/// para qué sirve cada raíz, tallo y hoja. Fácil pone a prueba una parte cada
+/// vez, Medio diseña una planta entera para un sitio y Difícil investiga
+/// plantas de verdad con truco.
 class HerbarioPage extends StatefulWidget {
   const HerbarioPage({required this.actividad, super.key});
 
@@ -32,10 +33,13 @@ class HerbarioPage extends StatefulWidget {
   State<HerbarioPage> createState() => _HerbarioPageState();
 }
 
-const _nombresLugar = {'raiz': 'Raíz', 'tallo': 'Tallo', 'hoja': 'Hojas'};
+const _nombresLugar = {'raiz': 'Raíz', 'tallo': 'Tallo', 'hojas': 'Hojas'};
+
+/// Lo que dura la prueba de la planta.
+const _duracionPrueba = Duration(milliseconds: 2800);
 
 class _HerbarioPageState extends State<HerbarioPage>
-    with FeedbackAcierto<HerbarioPage> {
+    with FeedbackAcierto<HerbarioPage>, TickerProviderStateMixin {
   PartidaHerbario? _partida;
   final _pregunta = GlobalKey();
   bool _guardando = false;
@@ -47,17 +51,35 @@ class _HerbarioPageState extends State<HerbarioPage>
   bool _pistaEnPaso = false;
   int _pistasSesion = 0;
 
-  /// Hueco sobre el que se arrastra una pieza (Fácil).
-  String? _sobreHueco;
+  /// La prueba de la planta (el viento, la cabra, pasa un año…).
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: _duracionPrueba,
+  );
+  bool _animando = false;
 
-  /// La muestra se mira con la lupa (Medio).
+  /// Lo que decía Natu antes de probar: se mantiene hasta ver el resultado.
+  Resultado? _previo;
+
+  /// Sitio de la planta sobre el que se arrastra una pieza.
+  String? _arrastrando;
+
+  /// La planta de Difícil se mira con la lupa.
   bool _lupa = false;
 
   Herbario get _herbario => widget.actividad.herbario!;
 
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
   void _empezar(NivelHerbario nivel) {
     ocultarAcierto();
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
+    _anim.stop();
+    _anim.value = 0;
     setState(() {
       _partida = PartidaHerbario(
         nivel: nivel,
@@ -70,7 +92,9 @@ class _HerbarioPageState extends State<HerbarioPage>
       );
       _guardando = false;
       _guardado = false;
-      _sobreHueco = null;
+      _animando = false;
+      _previo = null;
+      _arrastrando = null;
       _lupa = false;
       _comboActual = comboGlobal;
       _mejorComboSesion = comboGlobal;
@@ -78,6 +102,16 @@ class _HerbarioPageState extends State<HerbarioPage>
       _pistaEnPaso = false;
       _pistasSesion = 0;
       reiniciarPrecisionSesion();
+    });
+  }
+
+  void _cambiarNivel() {
+    context.sonidoToque();
+    ocultarAcierto();
+    _anim.stop();
+    setState(() {
+      _partida = null;
+      _animando = false;
     });
   }
 
@@ -111,19 +145,20 @@ class _HerbarioPageState extends State<HerbarioPage>
     }
   }
 
-  /// Evalúa una acción del niño: colocar, clasificar, recoger, prensar,
-  /// etiquetar o responder.
+  /// Evalúa una elección del niño: un sitio, una parte o la pregunta final.
   void _evaluar(void Function(PartidaHerbario partida) accion) {
     final partida = _partida;
-    if (partida == null || !iniciarPasoEvaluado()) return;
+    if (partida == null || _animando || !iniciarPasoEvaluado()) return;
     final antes = partida.resultado;
-    setState(() {
-      _sobreHueco = null;
-      accion(partida);
-    });
+    setState(() => accion(partida));
+    _reaccionar(partida, antes);
+  }
+
+  /// Después de una acción evaluada: precisión, sonido, acierto y avance.
+  void _reaccionar(PartidaHerbario partida, Resultado? antes) {
     final resultado = partida.resultado;
     if (identical(resultado, antes) || resultado == null) {
-      // La acción no hacía nada (por ejemplo, una pieza ya colocada).
+      // La acción no hacía nada (por ejemplo, un sitio ya descartado).
       terminarIntentoConPista();
       return;
     }
@@ -138,15 +173,47 @@ class _HerbarioPageState extends State<HerbarioPage>
       _guardar(partida);
       return;
     }
-    final cambiaVista = partida.pendiente;
     confirmarPaso(
-      conservarTablero: !cambiaVista,
       alContinuar: () {
         partida.avanzar();
+        _anim.value = 0;
         _lupa = false;
         if (partida.enPregunta) mostrarDestinoPaso(_pregunta);
       },
     );
+  }
+
+  /// Pone una pieza en la planta: todavía no se evalúa.
+  void _poner(String pieza) {
+    final partida = _partida;
+    if (partida == null || _animando || pasoBloqueado) return;
+    context.sonidoSeleccion();
+    setState(() {
+      _arrastrando = null;
+      partida.poner(pieza);
+    });
+  }
+
+  /// Pone a prueba la planta: primero se ve lo que pasa y después se evalúa.
+  Future<void> _probar() async {
+    final partida = _partida;
+    if (partida == null || _animando || !partida.puedeProbar) return;
+    if (!iniciarPasoEvaluado()) return;
+    context.sonidoSeleccion();
+    final antes = partida.resultado;
+    setState(() {
+      _previo = antes;
+      _animando = true;
+      partida.probar();
+    });
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _anim.value = 1;
+    } else {
+      await _anim.forward(from: 0).orCancel.catchError((_) {});
+    }
+    if (!mounted || !identical(partida, _partida)) return;
+    setState(() => _animando = false);
+    _reaccionar(partida, antes);
   }
 
   Future<void> _guardar(PartidaHerbario partida) async {
@@ -408,30 +475,27 @@ class _HerbarioPageState extends State<HerbarioPage>
 
   // ── Partida ────────────────────────────────────────────────────────────
 
-  String _subtitulo(PartidaHerbario partida) => switch (partida.fase) {
-    FaseMontar(:final plantas) =>
-      context
-          .traducir('Planta {0} de {1}')
-          .replaceFirst('{0}', '${partida.indicePlanta + 1}')
-          .replaceFirst('{1}', '${plantas.length}'),
-    FaseComparar(:final rondas) =>
-      context
-          .traducir('Comparación {0} de {1}: {2}')
-          .replaceFirst('{0}', '${partida.indiceRonda + 1}')
-          .replaceFirst('{1}', '${rondas.length}')
-          .replaceFirst('{2}', context.traducir(partida.ronda!.nombre)),
-    FaseRecoger() => context.traducir('1. Recoger'),
-    FasePrensar() => context.traducir('2. Prensar'),
-    FaseEtiquetar() => context.traducir('3. Etiquetar'),
-    null =>
-      partida.completa
-          ? context.traducir('¡Herbario completado!')
-          : context.traducir('Pregunta final'),
-  };
+  String _subtitulo(PartidaHerbario partida) {
+    final reto = partida.reto;
+    String de(String plantilla) => context
+        .traducir(plantilla)
+        .replaceFirst('{0}', '${partida.indiceReto + 1}')
+        .replaceFirst('{1}', '${partida.nivel.retos.length}');
+    return switch (reto) {
+      RetoMisterio() =>
+        '${de('Planta {0} de {1}')} · ${context.traducir(partida.enTruco ? 'Su truco' : '¿Dónde vive?')}',
+      RetoHerbario() => de('Reto {0} de {1}'),
+      null =>
+        partida.completa
+            ? context.traducir('¡Herbario completado!')
+            : context.traducir('Pregunta final'),
+    };
+  }
 
   Widget _juego(PartidaHerbario partida) {
     final nivel = partida.nivel;
     final tema = Theme.of(context).textTheme;
+    final resultado = _animando ? _previo : partida.resultado;
     return MarcoJuego(
       claveDesplazamiento: ValueKey(identityHashCode(partida)),
       arriba: [
@@ -439,13 +503,7 @@ class _HerbarioPageState extends State<HerbarioPage>
           texto:
               '${nivel.nombre} · Pensado para ${nivel.curso}. Puedes jugarlo igual.',
           claveCambiar: const Key('herbario-cambiar-nivel'),
-          onCambiarNivel: _guardando
-              ? null
-              : () {
-                  context.sonidoToque();
-                  ocultarAcierto();
-                  setState(() => _partida = null);
-                },
+          onCambiarNivel: _guardando ? null : _cambiarNivel,
         ),
         const SizedBox(height: 6),
         Wrap(
@@ -480,22 +538,9 @@ class _HerbarioPageState extends State<HerbarioPage>
           ),
         ),
       ],
-      centro: (context, ancho, alto) => switch (partida.fase) {
-        FaseMontar() => _montar(partida, ancho, alto),
-        FaseComparar() => _comparar(partida, ancho),
-        FaseRecoger(:final enunciado, :final plantas) => _recoger(
-          partida,
-          enunciado,
-          plantas,
-          ancho,
-        ),
-        FasePrensar(:final enunciado, :final pasosPrensa) => _prensar(
-          partida,
-          enunciado,
-          pasosPrensa,
-          ancho,
-        ),
-        FaseEtiquetar() => _etiquetar(partida, ancho),
+      centro: (context, ancho, alto) => switch (partida.reto) {
+        final RetoMisterio reto => _misterio(partida, reto, ancho),
+        final RetoHerbario reto => _taller(partida, reto, ancho, alto),
         null => _repaso(partida, ancho),
       },
       abajo: [
@@ -507,12 +552,12 @@ class _HerbarioPageState extends State<HerbarioPage>
               anunciar: true,
               child: Burbuja(
                 quien: widget.actividad.quien,
-                frase: partida.resultado?.frase ?? nivel.intro,
-                gesto: partida.resultado?.gesto ?? 'hola',
+                frase: resultado?.frase ?? nivel.intro,
+                gesto: resultado?.gesto ?? 'hola',
                 compacta: true,
               ),
             ),
-            if (partida.fase == null) ...[
+            if (partida.reto == null) ...[
               const SizedBox(height: 12),
               PreguntaTest(
                 key: ValueKey('pregunta-final-${identityHashCode(partida)}'),
@@ -535,452 +580,218 @@ class _HerbarioPageState extends State<HerbarioPage>
     );
   }
 
-  Widget _instruccion(String texto) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+  Widget _instruccion(String texto, {Key? clave}) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
     child: Texto(
       texto,
+      key: clave,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.titleMedium
           ?.copyWith(fontWeight: FontWeight.w900),
     ),
   );
 
-  // ── Fácil: montar ──────────────────────────────────────────────────────
+  Widget _nota(String texto) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Texto(
+      texto,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    ),
+  );
 
-  Widget _montar(PartidaHerbario partida, double ancho, double? alto) {
-    final planta = partida.planta!;
+  // ── Fácil y Medio: montar y probar ─────────────────────────────────────
+
+  double get _tiempo {
+    final p = _partida;
+    if (_animando) return _anim.value;
+    if (p != null && (p.superada || p.cambios.isNotEmpty)) return 1;
+    return 0;
+  }
+
+  Widget _taller(
+    PartidaHerbario partida,
+    RetoHerbario reto,
+    double ancho,
+    double? alto,
+  ) {
+    final habitat = _herbario.habitat(reto.habitat);
     final colores = context.coloresNaturales;
-    final oscuro = colores.oscuro;
-    // El pliego deja sitio debajo para una fila de piezas.
-    final pieza = _ladoPieza(ancho);
-    final lado = math.min(
-      ancho,
-      alto == null ? 340.0 : (alto - pieza - 96).clamp(240.0, 340.0),
+    final lugares = partida.lugaresElegibles;
+    final diseno = reto is RetoDiseno;
+    // Deja sitio debajo para las piezas y el botón.
+    final reservado = diseno ? 380.0 : 250.0;
+    final anchoEscena = math.min(
+      math.min(ancho, 520.0),
+      alto == null
+          ? 520.0
+          : ((alto - reservado) * 100 / altoEscena).clamp(240.0, 520.0),
     );
-    final huecos = huecosPliego(planta.id);
-    final colocadas = {
-      for (final pieza in planta.piezas)
-        if (partida.colocadas.contains(pieza.id)) pieza.lugar,
-    };
-    final seleccionada = partida.seleccionada;
-    final bandeja = [
-      for (final pieza in partida.bandeja)
-        if (!partida.colocadas.contains(pieza.id)) pieza,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _instruccion(planta.nombre),
-        Center(
-          child: SizedBox(
-            width: lado,
-            height: lado,
+    final escena = SizedBox(
+      width: anchoEscena,
+      height: anchoEscena * altoEscena / 100,
+      child: DragTarget<String>(
+        onWillAcceptWithDetails: (d) {
+          final lugar = d.data.split('-').first;
+          if (_arrastrando != lugar) setState(() => _arrastrando = lugar);
+          return true;
+        },
+        onLeave: (_) {
+          if (_arrastrando != null) setState(() => _arrastrando = null);
+        },
+        onAcceptWithDetails: (d) => _poner(d.data),
+        builder: (context, _, _) => ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Semantics(
+            image: true,
+            label:
+                '${context.traducir(habitat.nombre)}. ${context.traducir(habitat.descripcion)}',
             child: Stack(
-              clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: CustomPaint(
-                      painter: PintorPliego(
-                        planta: planta.id,
-                        colocadas: colocadas,
-                        oscuro: oscuro,
-                        resaltado: _sobreHueco,
+                  child: AnimatedBuilder(
+                    animation: _anim,
+                    builder: (context, _) => CustomPaint(
+                      key: Key('escena-${reto.id}'),
+                      painter: PintorEscena(
+                        habitat: reto.habitat,
+                        puestas: partida.puestas,
+                        cambios: partida.cambios,
+                        lugares: Herbario.lugares,
+                        tiempo: _tiempo,
+                        animando: _animando,
+                        superada: partida.superada,
+                        flor: reto is RetoDiseno ? reto.planta : '',
+                        resaltado: _arrastrando,
+                        oscuro: colores.oscuro,
                       ),
                     ),
                   ),
                 ),
-                for (final MapEntry(key: lugar, value: hueco) in huecos.entries)
-                  if (!colocadas.contains(lugar))
-                    for (var i = 0; i < hueco.toque.length; i++)
-                      Positioned.fromRect(
-                        rect: Rect.fromLTRB(
-                          hueco.toque[i].left * lado,
-                          hueco.toque[i].top * lado,
-                          hueco.toque[i].right * lado,
-                          hueco.toque[i].bottom * lado,
-                        ),
-                        child: _hueco(partida, lugar, primero: i == 0),
-                      ),
-                for (final lugar in colocadas)
-                  _rotuloHueco(lugar, huecos[lugar]!.dibujo, lado),
+                if (diseno && _animando)
+                  Positioned(
+                    left: 8,
+                    top: 8,
+                    child: AnimatedBuilder(
+                      animation: _anim,
+                      builder: (context, _) => _pastillaEstacion(_anim.value),
+                    ),
+                  ),
               ],
             ),
           ),
         ),
+      ),
+    );
+    final puedeProbar = partida.puedeProbar && !_animando && !pasoBloqueado;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _instruccion(habitat.nombre, clave: Key('reto-${reto.id}')),
+        _nota(habitat.descripcion),
+        Center(child: escena),
         const SizedBox(height: 10),
         Texto(
-          seleccionada == null
-              ? 'Elige una pieza y toca su hueco, o arrástrala.'
-              : 'Ahora toca el hueco donde va.',
+          diseno
+              ? 'Elige una raíz, un tallo y unas hojas, y deja pasar un año. Las piezas que aguantan se quedan puestas.'
+              : 'Elige una pieza: tócala o arrástrala a la planta, y ponla a prueba.',
           textAlign: TextAlign.center,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final p in bandeja) _pieza(p, seleccionada == p.id, pieza),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _hueco(
-    PartidaHerbario partida,
-    String lugar, {
-    required bool primero,
-  }) {
-    return Semantics(
-      button: true,
-      label: context
-          .traducir('Hueco: {0}')
-          .replaceFirst('{0}', context.traducir(_nombresLugar[lugar]!)),
-      child: DragTarget<String>(
-        onWillAcceptWithDetails: (_) {
-          if (_sobreHueco != lugar) setState(() => _sobreHueco = lugar);
-          return true;
-        },
-        onLeave: (_) {
-          if (_sobreHueco == lugar) setState(() => _sobreHueco = null);
-        },
-        onAcceptWithDetails: (d) => _evaluar((p) => p.colocar(d.data, lugar)),
-        builder: (context, _, _) => GestureDetector(
-          key: primero ? Key('hueco-$lugar') : null,
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            final pieza = partida.seleccionada;
-            if (pieza == null) {
-              context.sonidoToque();
-              return;
-            }
-            _evaluar((p) => p.colocar(pieza, lugar));
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _rotuloHueco(String lugar, Rect dibujo, double lado) {
-    final colores = context.coloresNaturales;
-    final x = (dibujo.right * lado + 4).clamp(0.0, lado - 70);
-    final y = (dibujo.center.dy * lado - 12).clamp(0.0, lado - 24);
-    return Positioned(
-      left: x,
-      top: y,
-      child: IgnorePointer(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: colores.superficie(Colors.white).withValues(alpha: .92),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: colores.borde(EstilosJuego.acierto)),
-          ),
-          child: Texto(
-            _nombresLugar[lugar]!,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              color: colores.contenido(const Color(0xFF166534)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Las cinco piezas caben en una fila.
-  double _ladoPieza(double ancho) => ((ancho - 4 * 8) / 5).clamp(56.0, 92.0);
-
-  Widget _pieza(PiezaHerbario pieza, bool seleccionada, double lado) {
-    Widget tarjeta({VoidCallback? onTap, Key? clave}) => SizedBox(
-      width: lado,
-      height: lado,
-      child: TarjetaJuego(
-        claveAccion: clave,
-        onTap: onTap,
-        destacada: seleccionada,
-        borde: seleccionada
-            ? Theme.of(context).colorScheme.primary
-            : EstilosJuego.borde,
-        fondo: seleccionada
-            ? Theme.of(context).colorScheme.primaryContainer
-            : const Color(0xFFFFFDF6),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: CustomPaint(painter: PintorPieza(pieza.id)),
-        ),
-      ),
-    );
-    return Draggable<String>(
-      data: pieza.id,
-      onDragStarted: () {
-        context.sonidoSeleccion();
-        if (!pasoBloqueado) setState(() => _partida?.seleccionar(pieza.id));
-      },
-      onDragEnd: (_) {
-        if (_sobreHueco != null) setState(() => _sobreHueco = null);
-      },
-      feedback: Material(
-        color: Colors.transparent,
-        child: Opacity(
-          opacity: .92,
-          child: SizedBox(
-            width: lado * 1.3,
-            height: lado * 1.3,
-            child: CustomPaint(painter: PintorPieza(pieza.id)),
-          ),
-        ),
-      ),
-      childWhenDragging: Opacity(opacity: .35, child: tarjeta()),
-      child: Semantics(
-        selected: seleccionada,
-        label: context
-            .traducir('Pieza: {0}')
-            .replaceFirst('{0}', context.traducir(pieza.nombre)),
-        child: Tooltip(
-          message: context.traducir(pieza.nombre),
-          child: tarjeta(
-            clave: Key('pieza-${pieza.id}'),
-            onTap: () {
-              context.sonidoSeleccion();
-              if (!pasoBloqueado) {
-                setState(() => _partida?.seleccionar(pieza.id));
-              }
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Medio: comparar ────────────────────────────────────────────────────
-
-  Widget _comparar(PartidaHerbario partida, double ancho) {
-    final ronda = partida.ronda!;
-    final muestra = partida.muestra!;
-    final colores = context.coloresNaturales;
-    final colocada = partida.pendiente;
-    final lado = math.min(ancho * .55, 190.0);
-    final tarjetaMuestra = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: lado,
-          height: lado,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: colores.borde(const Color(0xFFD6CFC0)),
-                      width: 2,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Semantics(
-                      image: true,
-                      label: context
-                          .traducir('Muestra: {0}')
-                          .replaceFirst(
-                            '{0}',
-                            context.traducir(muestra.nombre),
-                          ),
-                      child: CustomPaint(
-                        key: Key('muestra-${ronda.id}-${muestra.id}'),
-                        painter: PintorMuestra(
-                          ronda: ronda.id,
-                          planta: muestra.id,
-                          oscuro: colores.oscuro,
-                          lupa: _lupa,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 4,
-                bottom: 4,
-                child: IconButton.filledTonal(
-                  key: const Key('lupa'),
-                  tooltip: context.traducir(
-                    _lupa ? 'Quitar la lupa' : 'Mirar con la lupa',
-                  ),
-                  onPressed: () {
-                    context.sonidoToque();
-                    setState(() => _lupa = !_lupa);
-                  },
-                  icon: Icon(
-                    _lupa ? Icons.zoom_out_rounded : Icons.zoom_in_rounded,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Texto(
-          muestra.nombre,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _instruccion(ronda.enunciado),
-        Center(
-          child: colocada
-              ? Opacity(opacity: .5, child: tarjetaMuestra)
-              : Draggable<String>(
-                  data: muestra.id,
-                  feedback: Material(
-                    color: Colors.transparent,
-                    child: SizedBox(
-                      width: lado * .7,
-                      height: lado * .7,
-                      child: CustomPaint(
-                        painter: PintorMuestra(
-                          ronda: ronda.id,
-                          planta: muestra.id,
-                          oscuro: colores.oscuro,
-                        ),
-                      ),
-                    ),
-                  ),
-                  childWhenDragging: Opacity(
-                    opacity: .35,
-                    child: tarjetaMuestra,
-                  ),
-                  child: tarjetaMuestra,
-                ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < ronda.grupos.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Expanded(child: _grupo(partida, ronda.grupos[i])),
-            ],
-          ],
-        ),
+        for (final lugar in lugares)
+          _bandeja(partida, lugar, ancho, conRotulo: diseno),
         const SizedBox(height: 4),
-        _tabla(partida),
+        Center(
+          child: FilledButton.icon(
+            key: const Key('probar'),
+            onPressed: puedeProbar ? _probar : null,
+            icon: Icon(
+              diseno ? Icons.update_rounded : Icons.play_arrow_rounded,
+            ),
+            label: Texto(switch (reto) {
+              RetoPrueba(:final boton) => boton,
+              _ => 'Que pase un año',
+            }),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _grupo(PartidaHerbario partida, Opcion grupo) {
-    final colores = context.coloresNaturales;
-    final elegido = partida.ultimoGrupo == grupo.id;
-    final bien = elegido && partida.resultado?.acierto == true;
-    final mal = elegido && partida.resultado?.acierto == false;
-    final colorBorde = bien
-        ? EstilosJuego.acierto
-        : mal
-        ? const Color(0xFFF59E0B)
-        : const Color(0xFF7DB86A);
-    return DragTarget<String>(
-      onAcceptWithDetails: (_) => _evaluar((p) => p.clasificar(grupo.id)),
-      builder: (context, candidatos, _) => TarjetaJuego(
-        claveAccion: Key('grupo-${grupo.id}'),
-        borde: candidatos.isNotEmpty ? EstilosJuego.acierto : colorBorde,
-        destacada: candidatos.isNotEmpty || bien,
-        fondo: bien ? const Color(0xFFEFFAF1) : Colors.white,
-        onTap: () => _evaluar((p) => p.clasificar(grupo.id)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 112),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: ExcludeSemantics(
-                    child: CustomPaint(
-                      painter: PintorEmblema(
-                        grupo.id,
-                        color: colores.contenido(const Color(0xFF3F6B2E)),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Texto(
-                  grupo.nombre,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
+  Widget _pastillaEstacion(double t) {
+    final estacion = switch (t) {
+      < .25 => 'Primavera',
+      < .5 => 'Verano',
+      < .75 => 'Otoño',
+      _ => 'Invierno',
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .9),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        context.traducir(estacion),
+        style: const TextStyle(
+          fontWeight: FontWeight.w900,
+          color: Color(0xFF1F2937),
         ),
       ),
     );
   }
 
-  /// La tabla del cuaderno: lo que se ha clasificado de cada planta. Al
-  /// completarla se ve qué rasgos van juntos.
-  Widget _tabla(PartidaHerbario partida) {
-    final fase = partida.nivel.fases.whereType<FaseComparar>().first;
+  Widget _bandeja(
+    PartidaHerbario partida,
+    String lugar,
+    double ancho, {
+    required bool conRotulo,
+  }) {
+    final piezas = partida.bandeja(lugar);
+    final fijo = partida.fijos.contains(lugar);
     final colores = context.coloresNaturales;
-    final tabla = partida.tabla;
-    final estilo = TextStyle(
-      fontWeight: FontWeight.w800,
-      fontSize: 12,
-      color: colores.contenido(const Color(0xFF334155)),
+    final lado = ((ancho - 8.0 * (piezas.length - 1)) / piezas.length).clamp(
+      80.0,
+      132.0,
     );
-    return Container(
-      key: const Key('herbario-tabla'),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
-      decoration: BoxDecoration(
-        color: colores.superficie(const Color(0xFFFFFDF6)),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colores.borde(const Color(0xFFE2D6BC))),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Texto('Cuaderno de campo', style: estilo.copyWith(fontSize: 13)),
-          const SizedBox(height: 4),
-          Table(
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            columnWidths: const {0: FlexColumnWidth(1.3)},
-            children: [
-              TableRow(
+          if (conRotulo)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox.shrink(),
-                  for (final r in fase.rondas)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Texto(
-                        r.nombre,
-                        textAlign: TextAlign.center,
-                        style: estilo.copyWith(fontSize: 11),
-                      ),
+                  Texto(
+                    _nombresLugar[lugar]!,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  if (fijo) ...[
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.lock_rounded,
+                      size: 16,
+                      color: colores.contenido(const Color(0xFF15803D)),
                     ),
+                  ],
                 ],
               ),
-              for (final planta in fase.plantas)
-                TableRow(
-                  children: [
-                    Texto(planta.nombre, style: estilo),
-                    for (final r in fase.rondas)
-                      _celda(tabla[r.id]?[planta.id], r),
-                  ],
+            ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              for (final id in piezas)
+                _pieza(
+                  partida,
+                  id,
+                  lado: lado,
+                  puesta: partida.puestas[lugar] == id,
+                  fijo: fijo,
                 ),
             ],
           ),
@@ -989,237 +800,282 @@ class _HerbarioPageState extends State<HerbarioPage>
     );
   }
 
-  Widget _celda(String? grupo, RondaComparar ronda) {
+  Widget _pieza(
+    PartidaHerbario partida,
+    String id, {
+    required double lado,
+    required bool puesta,
+    required bool fijo,
+  }) {
+    final pieza = _herbario.pieza(id);
     final colores = context.coloresNaturales;
-    if (grupo == null) {
-      return SizedBox(
-        height: 30,
-        child: Center(
-          child: Text(
-            '·',
-            style: TextStyle(color: colores.contenido(const Color(0xFF94A3B8))),
-          ),
-        ),
-      );
-    }
-    final nombre = ronda.grupos.firstWhere((g) => g.id == grupo).nombre;
-    return Tooltip(
-      message: context.traducir(nombre),
-      child: Semantics(
-        label: context.traducir(nombre),
-        child: SizedBox(
-          height: 30,
-          child: CustomPaint(
-            painter: PintorEmblema(
-              grupo,
-              color: colores.contenido(
-                grupo == ronda.grupos.first.id
-                    ? const Color(0xFF7C2D12)
-                    : const Color(0xFF1D4ED8),
+    final activa = !fijo && !partida.pendiente && !_animando;
+    final probadaMal = puesta && partida.cambios.containsKey(pieza.lugar);
+    final borde = fijo && puesta
+        ? EstilosJuego.acierto
+        : puesta
+        ? (probadaMal
+              ? const Color(0xFFF59E0B)
+              : Theme.of(context).colorScheme.primary)
+        : EstilosJuego.borde;
+    Widget tarjeta({VoidCallback? onTap, Key? clave}) => SizedBox(
+      width: lado,
+      child: TarjetaJuego(
+        claveAccion: clave,
+        onTap: onTap,
+        destacada: puesta,
+        borde: borde,
+        fondo: puesta
+            ? (fijo
+                  ? const Color(0xFFE9F8EE)
+                  : Theme.of(context).colorScheme.primaryContainer)
+            : const Color(0xFFFFFDF6),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                children: [
+                  SizedBox(
+                    width: lado - 12,
+                    height: (lado - 12) * .72,
+                    child: CustomPaint(painter: PintorPieza(id)),
+                  ),
+                  if (fijo && puesta)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Icon(
+                        Icons.lock_rounded,
+                        size: 18,
+                        color: colores.contenido(const Color(0xFF15803D)),
+                      ),
+                    ),
+                ],
               ),
-            ),
+              const SizedBox(height: 4),
+              Texto(
+                pieza.nombre,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
+    final etiqueta = context
+        .traducir('Pieza: {0}')
+        .replaceFirst('{0}', context.traducir(pieza.nombre));
+    if (!activa) {
+      return Semantics(
+        selected: puesta,
+        label: etiqueta,
+        child: Opacity(
+          opacity: fijo && !puesta ? .4 : 1,
+          child: tarjeta(clave: Key('pieza-$id')),
+        ),
+      );
+    }
+    return Draggable<String>(
+      data: id,
+      onDragStarted: context.sonidoSeleccion,
+      onDragEnd: (_) {
+        if (_arrastrando != null) setState(() => _arrastrando = null);
+      },
+      feedback: Material(
+        color: Colors.transparent,
+        child: Opacity(
+          opacity: .92,
+          child: SizedBox(
+            width: lado,
+            height: lado,
+            child: CustomPaint(painter: PintorPieza(id)),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: .35, child: tarjeta()),
+      child: Semantics(
+        selected: puesta,
+        label: etiqueta,
+        child: tarjeta(clave: Key('pieza-$id'), onTap: () => _poner(id)),
+      ),
+    );
   }
 
-  // ── Difícil: recoger, prensar y etiquetar ───────────────────────────────
+  // ── Difícil: plantas con truco ─────────────────────────────────────────
 
-  Widget _recoger(
-    PartidaHerbario partida,
-    String enunciado,
-    List<PlantaCampo> plantas,
-    double ancho,
-  ) {
-    final columnas = ancho >= 560 ? 4 : 2;
-    final hueco = 10.0;
-    final anchoTarjeta = (ancho - hueco * (columnas - 1)) / columnas;
+  Widget _misterio(PartidaHerbario partida, RetoMisterio reto, double ancho) {
+    final colores = context.coloresNaturales;
+    final descubierta = partida.enTruco && partida.pendiente;
+    final lado = math.min(ancho, 320.0);
+    final ejemplar = SizedBox(
+      width: lado,
+      height: lado,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Semantics(
+              image: true,
+              label: context.traducir(
+                descubierta ? reto.nombre : 'Una planta misteriosa',
+              ),
+              child: CustomPaint(
+                key: Key('ejemplar-${reto.id}'),
+                painter: PintorEjemplar(
+                  planta: reto.planta,
+                  lupa: _lupa,
+                  parte: partida.enTruco ? partida.ultimaParte : null,
+                  oscuro: colores.oscuro,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 6,
+            bottom: 6,
+            child: IconButton.filledTonal(
+              key: const Key('lupa'),
+              tooltip: context.traducir(
+                _lupa ? 'Quitar la lupa' : 'Mirar con la lupa',
+              ),
+              onPressed: () {
+                context.sonidoToque();
+                setState(() => _lupa = !_lupa);
+              },
+              icon: Icon(_lupa ? Icons.zoom_out_rounded : Icons.search_rounded),
+            ),
+          ),
+        ],
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _instruccion(enunciado),
-        Wrap(
-          spacing: hueco,
-          runSpacing: 0,
-          children: [
-            for (final planta in plantas)
-              SizedBox(
-                width: anchoTarjeta,
-                child: _plantaCampo(partida, planta),
-              ),
-          ],
+        _instruccion(
+          partida.enTruco
+              ? reto.truco.enunciado
+              : '¿Dónde crees que vive esta planta?',
+          clave: Key('reto-${reto.id}'),
         ),
+        const SizedBox(height: 6),
+        Center(child: ejemplar),
+        const SizedBox(height: 6),
+        Center(
+          child: Texto(
+            descubierta ? reto.nombre : 'Una planta misteriosa',
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+              fontStyle: descubierta ? FontStyle.normal : FontStyle.italic,
+              color: colores.contenido(const Color(0xFF78350F)),
+            ),
+          ),
+        ),
+        if (_lupa) ...[
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: colores.superficie(const Color(0xFFFFFBEB)),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colores.borde(const Color(0xFFFCD34D))),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.search_rounded,
+                  color: colores.contenido(const Color(0xFFB45309)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Texto(reto.lupa)),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        if (partida.enTruco)
+          _partes(partida, reto, ancho)
+        else
+          _sitios(partida, reto, ancho),
       ],
     );
   }
 
-  Widget _plantaCampo(PartidaHerbario partida, PlantaCampo planta) {
+  Widget _sitios(PartidaHerbario partida, RetoMisterio reto, double ancho) {
     final colores = context.coloresNaturales;
-    final recogida = partida.recogidas.contains(planta.id);
-    final descartada = partida.descartadas.contains(planta.id);
-    return TarjetaJuego(
-      claveAccion: Key('planta-${planta.id}'),
-      borde: recogida
-          ? EstilosJuego.acierto
-          : descartada
-          ? const Color(0xFFF59E0B)
-          : EstilosJuego.borde,
-      destacada: recogida,
-      onTap: recogida ? null : () => _evaluar((p) => p.recoger(planta.id)),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 1.25,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: PintorCampo(
-                      planta: planta.id,
-                      oscuro: colores.oscuro,
-                      cortada: recogida,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: Texto(
-                    planta.nombre,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-                if (recogida)
-                  Icon(
-                    Icons.shopping_basket_rounded,
-                    size: 20,
-                    color: colores.contenido(EstilosJuego.acierto),
-                  )
-                else if (descartada)
-                  Icon(
-                    Icons.do_not_touch_rounded,
-                    size: 20,
-                    color: colores.contenido(const Color(0xFFB45309)),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Texto(
-              planta.cartel,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: colores.contenido(const Color(0xFF475569)),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final porFila = ancho >= 560 ? 3 : 2;
+    final lado = (ancho - 8.0 * (porFila - 1)) / porFila;
+    final candidatos = BarajadorOpciones.ordenRespuestas<String>(
+      opciones: reto.candidatos,
+      idDe: (id) => id,
     );
-  }
-
-  Widget _prensar(
-    PartidaHerbario partida,
-    String enunciado,
-    List<PasoPrensa> pasos,
-    double ancho,
-  ) {
-    final colores = context.coloresNaturales;
-    final ordenados = BarajadorOpciones.ordenRespuestas<PasoPrensa>(
-      opciones: pasos,
-      idDe: (p) => p.id,
-    );
-    final dibujo = math.min(ancho, 340.0);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Wrap(
+      spacing: 8,
       children: [
-        _instruccion(enunciado),
-        Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: SizedBox(
-              width: dibujo,
-              height: dibujo * .62,
-              child: Semantics(
-                image: true,
-                label: context
-                    .traducir('Pasos hechos: {0} de {1}')
-                    .replaceFirst('{0}', '${partida.prensados}')
-                    .replaceFirst('{1}', '${pasos.length}'),
-                child: CustomPaint(
-                  painter: PintorPrensa(
-                    etapa: partida.prensados,
-                    oscuro: colores.oscuro,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        for (final paso in ordenados)
+        for (final id in candidatos)
           Builder(
             builder: (context) {
-              final orden = pasos.indexOf(paso);
-              final hecho = orden < partida.prensados;
-              return TarjetaJuego(
-                claveAccion: Key('paso-${paso.id}'),
-                borde: hecho ? EstilosJuego.acierto : EstilosJuego.borde,
-                fondo: hecho ? const Color(0xFFEFFAF1) : Colors.white,
-                onTap: hecho ? null : () => _evaluar((p) => p.prensar(paso.id)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 30,
-                        height: 30,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colores.superficie(
-                            hecho
-                                ? EstilosJuego.acierto
-                                : const Color(0xFFF1F5F9),
+              final habitat = _herbario.habitat(id);
+              final descartado = partida.descartados.contains(id);
+              final elegido = partida.pendiente && id == reto.habitat;
+              return SizedBox(
+                width: lado,
+                child: Opacity(
+                  opacity: descartado ? .45 : 1,
+                  child: TarjetaJuego(
+                    claveAccion: Key('habitat-$id'),
+                    borde: elegido ? EstilosJuego.acierto : EstilosJuego.borde,
+                    destacada: elegido,
+                    onTap: descartado || partida.pendiente
+                        ? null
+                        : () => _evaluar((p) => p.elegirHabitat(id)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(16),
                           ),
-                        ),
-                        child: hecho
-                            ? Text(
-                                '${orden + 1}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              )
-                            : Icon(
-                                Icons.touch_app_rounded,
-                                size: 17,
-                                color: colores.contenido(
-                                  const Color(0xFF64748B),
+                          child: AspectRatio(
+                            aspectRatio: 100 / altoEscena,
+                            child: ExcludeSemantics(
+                              child: CustomPaint(
+                                painter: PintorSitio(
+                                  id,
+                                  oscuro: colores.oscuro,
                                 ),
                               ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Texto(
-                          paso.nombre,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Texto(
+                                habitat.nombre,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              Texto(
+                                habitat.descripcion,
+                                style: const TextStyle(fontSize: 12.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -1229,195 +1085,49 @@ class _HerbarioPageState extends State<HerbarioPage>
     );
   }
 
-  Widget _etiquetar(
-    PartidaHerbario partida,
-    double ancho, {
-    FaseEtiquetar? terminada,
-  }) {
-    final fase = terminada ?? partida.fase! as FaseEtiquetar;
-    final colores = context.coloresNaturales;
-    final usados = partida.etiqueta.values.toSet();
-    final ancha = ancho >= 520;
-    final pliego = SizedBox(
-      width: ancha ? 170 : math.min(ancho * .5, 150),
-      height: ancha ? 210 : math.min(ancho * .5, 150) * 1.24,
-      child: ExcludeSemantics(
-        child: CustomPaint(
-          painter: PintorPliegoTerminado(oscuro: colores.oscuro),
-        ),
-      ),
-    );
-    final etiqueta = _etiqueta(partida, fase);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _partes(PartidaHerbario partida, RetoMisterio reto, double ancho) {
+    final lado = ((ancho - 16) / 3).clamp(84.0, 140.0);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
       children: [
-        if (terminada == null) _instruccion(fase.enunciado),
-        if (ancha)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              pliego,
-              const SizedBox(width: 12),
-              Expanded(child: etiqueta),
-            ],
-          )
-        else ...[
-          Center(child: pliego),
-          const SizedBox(height: 10),
-          etiqueta,
-        ],
-        if (terminada == null) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final dato in fase.datos)
-                _dato(dato, usado: usados.contains(dato.id)),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _etiqueta(PartidaHerbario partida, FaseEtiquetar fase) {
-    final colores = context.coloresNaturales;
-    final activo = partida.campo?.id;
-    return Container(
-      key: const Key('herbario-etiqueta'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colores.superficie(const Color(0xFFF8F3E3)),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: colores.borde(const Color(0xFFB8A98A)),
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Texto(
-            'Herbario escolar · Pliego 1',
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              letterSpacing: .4,
-              color: colores.contenido(const Color(0xFF78350F)),
-            ),
-          ),
-          const Divider(height: 12),
-          for (final campo in fase.campos)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 104,
-                    child: Texto(
-                      campo.nombre,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        color: colores.contenido(const Color(0xFF57534E)),
+        for (final lugar in Herbario.lugares)
+          SizedBox(
+            width: lado,
+            child: TarjetaJuego(
+              claveAccion: Key('parte-$lugar'),
+              destacada: partida.ultimaParte == lugar,
+              borde: partida.ultimaParte == lugar
+                  ? (partida.pendiente
+                        ? EstilosJuego.acierto
+                        : const Color(0xFFF59E0B))
+                  : EstilosJuego.borde,
+              onTap: partida.pendiente
+                  ? null
+                  : () => _evaluar((p) => p.elegirParte(lugar)),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: lado - 30,
+                      height: (lado - 30) * .8,
+                      child: ExcludeSemantics(
+                        child: CustomPaint(painter: PintorParte(lugar)),
                       ),
                     ),
-                  ),
-                  Expanded(child: _valorCampo(partida, fase, campo, activo)),
-                ],
+                    const SizedBox(height: 4),
+                    Texto(
+                      _nombresLugar[lugar]!,
+                      style: const TextStyle(fontWeight: FontWeight.w900),
+                    ),
+                  ],
+                ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _valorCampo(
-    PartidaHerbario partida,
-    FaseEtiquetar fase,
-    CampoEtiqueta campo,
-    String? activo,
-  ) {
-    final colores = context.coloresNaturales;
-    final id = partida.etiqueta[campo.id];
-    if (id != null) {
-      final dato = fase.datos.firstWhere((d) => d.id == id);
-      return Texto(
-        dato.texto,
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          fontStyle: FontStyle.italic,
-          color: colores.contenido(const Color(0xFF1E3A8A)),
-        ),
-      );
-    }
-    final esActivo = campo.id == activo;
-    return Container(
-      height: 24,
-      decoration: BoxDecoration(
-        color: esActivo
-            ? colores.superficie(const Color(0xFFFEF3C7))
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        border: Border(
-          bottom: BorderSide(
-            color: colores.borde(
-              esActivo ? const Color(0xFFF59E0B) : const Color(0xFFD6CBB0),
-            ),
-            width: esActivo ? 2.5 : 1.2,
           ),
-        ),
-      ),
-      child: esActivo
-          ? Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Icon(
-                  Icons.edit_rounded,
-                  size: 15,
-                  color: colores.contenido(const Color(0xFFB45309)),
-                ),
-              ),
-            )
-          : null,
-    );
-  }
-
-  Widget _dato(DatoEtiqueta dato, {required bool usado}) {
-    final colores = context.coloresNaturales;
-    return Opacity(
-      opacity: usado ? .45 : 1,
-      child: TarjetaJuego(
-        claveAccion: Key('dato-${dato.id}'),
-        radio: 999,
-        borde: usado ? EstilosJuego.acierto : EstilosJuego.borde,
-        onTap: usado ? null : () => _evaluar((p) => p.etiquetar(dato.id)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (usado) ...[
-                Icon(
-                  Icons.check_rounded,
-                  size: 16,
-                  color: colores.contenido(EstilosJuego.acierto),
-                ),
-                const SizedBox(width: 4),
-              ],
-              Flexible(
-                child: Texto(
-                  dato.texto,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -1425,42 +1135,77 @@ class _HerbarioPageState extends State<HerbarioPage>
 
   Widget _repaso(PartidaHerbario partida, double ancho) {
     final colores = context.coloresNaturales;
-    final ultima = partida.nivel.fases.last;
-    return switch (ultima) {
-      FaseMontar(:final plantas) => Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final planta in plantas)
-            Column(
-              mainAxisSize: MainAxisSize.min,
+    final retos = partida.nivel.retos;
+    final lado = math.min(170.0, (ancho - 16) / 3);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final reto in retos)
+          SizedBox(
+            width: lado,
+            child: Column(
               children: [
-                SizedBox(
-                  width: math.min(120, (ancho - 16) / 3),
-                  height: math.min(120, (ancho - 16) / 3),
-                  child: ExcludeSemantics(
-                    child: CustomPaint(
-                      painter: PintorPliego(
-                        planta: planta.id,
-                        colocadas: Herbario.lugares.toSet(),
-                        oscuro: colores.oscuro,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: lado,
+                    height: reto is RetoMisterio
+                        ? lado
+                        : lado * altoEscena / 100,
+                    child: ExcludeSemantics(
+                      child: CustomPaint(
+                        painter: switch (reto) {
+                          RetoMisterio(:final planta) => PintorEjemplar(
+                            planta: planta,
+                            oscuro: colores.oscuro,
+                          ),
+                          RetoPrueba(:final fijas, :final eleccion) =>
+                            PintorEscena(
+                              habitat: reto.habitat,
+                              puestas: {
+                                for (final f in fijas) f.split('-').first: f,
+                                eleccion.lugar: eleccion.respuesta,
+                              },
+                              cambios: const {},
+                              lugares: const [],
+                              tiempo: 1,
+                              superada: true,
+                              oscuro: colores.oscuro,
+                            ),
+                          RetoDiseno(:final elecciones, :final planta) =>
+                            PintorEscena(
+                              habitat: reto.habitat,
+                              puestas: {
+                                for (final e in elecciones)
+                                  e.lugar: e.respuesta,
+                              },
+                              cambios: const {},
+                              lugares: const [],
+                              tiempo: 1,
+                              superada: true,
+                              flor: planta,
+                              oscuro: colores.oscuro,
+                            ),
+                        },
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Texto(
-                  planta.nombre,
+                  switch (reto) {
+                    RetoMisterio(:final nombre) => nombre,
+                    _ => _herbario.habitat(reto.habitat).nombre,
+                  },
+                  textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ],
             ),
-        ],
-      ),
-      FaseComparar() => _tabla(partida),
-      final FaseEtiquetar fase => _etiquetar(partida, ancho, terminada: fase),
-      _ => const SizedBox.shrink(),
-    };
+          ),
+      ],
+    );
   }
 }

@@ -7243,119 +7243,230 @@
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Un herbario guarda plantas de verdad, secas y con sus datos, para estudiarlas. Elige un nivel.",
+      "intro": "En este herbario las plantas se montan pieza a pieza. Cada raíz, tallo y hoja está hecha para un trabajo: ¡pruébalas y descubre cuál! Elige un nivel.",
       "herbario": {
+        "piezas": [
+          {
+            "id": "raiz-corta",
+            "lugar": "raiz",
+            "nombre": "Raíz pequeña"
+          },
+          {
+            "id": "raiz-larga",
+            "lugar": "raiz",
+            "nombre": "Raíz larga y fuerte"
+          },
+          {
+            "id": "raiz-ancha",
+            "lugar": "raiz",
+            "nombre": "Raíces anchas y poco hondas"
+          },
+          {
+            "id": "raiz-aire",
+            "lugar": "raiz",
+            "nombre": "Raíces esponjosas, con aire dentro"
+          },
+          {
+            "id": "tallo-liso",
+            "lugar": "tallo",
+            "nombre": "Tallo fino y liso"
+          },
+          {
+            "id": "tallo-pinchos",
+            "lugar": "tallo",
+            "nombre": "Tallo con pinchos"
+          },
+          {
+            "id": "tallo-gordo",
+            "lugar": "tallo",
+            "nombre": "Tallo gordo y jugoso"
+          },
+          {
+            "id": "tallo-largo",
+            "lugar": "tallo",
+            "nombre": "Tallo largo, blando y hueco"
+          },
+          {
+            "id": "tallo-cojin",
+            "lugar": "tallo",
+            "nombre": "Tallitos cortos y apretados"
+          },
+          {
+            "id": "hojas-pequenas",
+            "lugar": "hojas",
+            "nombre": "Hojas pequeñas"
+          },
+          {
+            "id": "hojas-grandes",
+            "lugar": "hojas",
+            "nombre": "Hojas grandes y finas"
+          },
+          {
+            "id": "hojas-espinas",
+            "lugar": "hojas",
+            "nombre": "Hojas en forma de espina"
+          },
+          {
+            "id": "hojas-flotantes",
+            "lugar": "hojas",
+            "nombre": "Hojas redondas con cera"
+          },
+          {
+            "id": "hojas-pelos",
+            "lugar": "hojas",
+            "nombre": "Hojas con pelillos blancos"
+          }
+        ],
+        "habitats": [
+          {
+            "id": "viento",
+            "nombre": "El monte del viento",
+            "descripcion": "Aquí arriba sopla un viento muy fuerte."
+          },
+          {
+            "id": "cabras",
+            "nombre": "El prado de las cabras",
+            "descripcion": "Por aquí pasan cabras con mucha hambre."
+          },
+          {
+            "id": "sombra",
+            "nombre": "El bosque oscuro",
+            "descripcion": "Los árboles altos tapan casi toda la luz del sol."
+          },
+          {
+            "id": "desierto",
+            "nombre": "El desierto",
+            "descripcion": "Arena encima y roca debajo. Llueve muy poco y el sol quema."
+          },
+          {
+            "id": "charca",
+            "nombre": "La charca",
+            "descripcion": "Agua dulce y tranquila sobre un barro blando y sin aire."
+          },
+          {
+            "id": "montana",
+            "nombre": "La alta montaña",
+            "descripcion": "Piedras con poca tierra, viento, heladas y un sol muy fuerte."
+          },
+          {
+            "id": "turbera",
+            "nombre": "La turbera",
+            "descripcion": "Suelo empapado y muy pobre en alimento."
+          },
+          {
+            "id": "marisma",
+            "nombre": "La marisma",
+            "descripcion": "Barro con agua salada que sube y baja con la marea."
+          },
+          {
+            "id": "monte-seco",
+            "nombre": "El monte seco",
+            "descripcion": "Suelo hondo y veranos muy largos sin lluvia."
+          }
+        ],
         "niveles": [
           {
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "titulo": "Arma cada planta",
-            "resumen": "Monta un pino, una amapola y un cactus con sus raíces, tallos y hojas. ¡Cada planta las tiene a su manera!",
-            "intro": "Pon cada pieza de esta planta en su hueco: fíjate en la forma de su sombra.",
-            "fases": [
+            "titulo": "Cada parte, un trabajo",
+            "resumen": "Prueba raíces, tallos y hojas contra el viento, una cabra y la sombra. ¿Para qué sirve cada parte?",
+            "intro": "Cada parte de la planta hace un trabajo. Ponle una pieza y ponla a prueba.",
+            "retos": [
               {
-                "tipo": "montar",
-                "plantas": [
+                "id": "viento",
+                "tipo": "prueba",
+                "habitat": "viento",
+                "lugar": "raiz",
+                "partes": [
+                  "tallo-liso",
+                  "hojas-pequenas"
+                ],
+                "boton": "¡Que sople el viento!",
+                "opciones": [
                   {
-                    "id": "pino",
-                    "nombre": "El pino",
-                    "dato": "El pino tiene hojas finas como agujas, que no se caen en invierno, y un tronco de madera que sostiene la copa muy alto.",
-                    "piezas": [
-                      {
-                        "id": "pino-raiz",
-                        "lugar": "raiz",
-                        "nombre": "Raíz gruesa y de madera",
-                        "frase": "Es la raíz: gruesa y de madera, sujeta al pino bien fuerte al suelo y toma el agua."
-                      },
-                      {
-                        "id": "pino-tallo",
-                        "lugar": "tallo",
-                        "nombre": "Tronco con corteza",
-                        "frase": "Es el tallo. En los árboles se llama tronco: es duro, de madera, y tiene corteza."
-                      },
-                      {
-                        "id": "pino-hoja",
-                        "lugar": "hoja",
-                        "nombre": "Ramita con agujas",
-                        "frase": "Son las hojas: en el pino parecen agujas, pero son hojas que fabrican su alimento."
-                      }
-                    ]
+                    "id": "raiz-corta",
+                    "frase": "Con una raíz tan pequeña, el viento ha tumbado la planta. La raíz tiene que agarrarla al suelo.",
+                    "cambio": "arranca"
                   },
                   {
-                    "id": "amapola",
-                    "nombre": "La amapola",
-                    "dato": "La amapola es una hierba: su tallo es verde, fino y blando, y sus hojas están muy recortadas.",
-                    "piezas": [
-                      {
-                        "id": "amapola-raiz",
-                        "lugar": "raiz",
-                        "nombre": "Raíz fina y clara",
-                        "frase": "Es la raíz: fina y clara, se mete bajo la tierra a buscar agua."
-                      },
-                      {
-                        "id": "amapola-tallo",
-                        "lugar": "tallo",
-                        "nombre": "Tallo verde con pelillos",
-                        "frase": "Es el tallo: verde, fino y con pelillos. En lo alto ya tiene su flor."
-                      },
-                      {
-                        "id": "amapola-hoja",
-                        "lugar": "hoja",
-                        "nombre": "Hojas verdes recortadas",
-                        "frase": "Son las hojas: verdes y muy recortadas, salen del tallo junto al suelo."
-                      }
-                    ]
-                  },
-                  {
-                    "id": "cactus",
-                    "nombre": "El cactus",
-                    "dato": "Las espinas del cactus son sus hojas: como son tan finas, pierde muy poca agua. Su tallo gordo y verde guarda el agua y fabrica el alimento.",
-                    "piezas": [
-                      {
-                        "id": "cactus-raiz",
-                        "lugar": "raiz",
-                        "nombre": "Raíces largas y poco hondas",
-                        "frase": "Es la raíz: se extiende cerca de la superficie para beber deprisa cuando llueve."
-                      },
-                      {
-                        "id": "cactus-tallo",
-                        "lugar": "tallo",
-                        "nombre": "Tallo gordo con surcos",
-                        "frase": "Es el tallo: gordo y verde, guarda mucha agua dentro. En lo alto le ha salido una flor."
-                      },
-                      {
-                        "id": "cactus-hoja",
-                        "lugar": "hoja",
-                        "nombre": "Espinas",
-                        "frase": "¡Son las hojas! Las espinas del cactus son hojas muy finas que casi no pierden agua y lo protegen."
-                      }
-                    ]
+                    "id": "raiz-larga",
+                    "frase": "¡Aguanta! La raíz larga se agarra fuerte a la tierra y sujeta la planta aunque sople el viento."
                   }
-                ]
+                ],
+                "respuesta": "raiz-larga",
+                "pista": "La raíz está bajo la tierra. ¿Cuál se agarra mejor al suelo?"
+              },
+              {
+                "id": "cabras",
+                "tipo": "prueba",
+                "habitat": "cabras",
+                "lugar": "tallo",
+                "partes": [
+                  "raiz-corta",
+                  "hojas-pequenas"
+                ],
+                "boton": "¡Que venga la cabra!",
+                "opciones": [
+                  {
+                    "id": "tallo-liso",
+                    "frase": "¡Ñam! La cabra se ha comido la planta: un tallo liso no la defiende.",
+                    "cambio": "come"
+                  },
+                  {
+                    "id": "tallo-pinchos",
+                    "frase": "¡Ay! La cabra se ha pinchado el hocico y se ha ido. Los pinchos defienden la planta de los animales."
+                  }
+                ],
+                "respuesta": "tallo-pinchos",
+                "pista": "Piensa en qué tallo no querría morder una cabra."
+              },
+              {
+                "id": "sombra",
+                "tipo": "prueba",
+                "habitat": "sombra",
+                "lugar": "hojas",
+                "partes": [
+                  "raiz-corta",
+                  "tallo-liso"
+                ],
+                "boton": "Que pasen unas semanas",
+                "opciones": [
+                  {
+                    "id": "hojas-pequenas",
+                    "frase": "Con hojas tan pequeñas, casi no recoge luz y se ha quedado pálida y débil. Las hojas atrapan la luz del sol.",
+                    "cambio": "palida"
+                  },
+                  {
+                    "id": "hojas-grandes",
+                    "frase": "¡Ha crecido verde y sana! Sus hojas grandes recogen la poca luz que llega al suelo del bosque."
+                  }
+                ],
+                "respuesta": "hojas-grandes",
+                "pista": "Las hojas atrapan la luz. ¿Cuáles recogen más?"
               }
             ],
             "pregunta": {
-              "enunciado": "¿Qué partes tienen las tres plantas?",
+              "enunciado": "La zarza tiene pinchos en sus tallos. ¿Para qué crees que le sirven?",
               "opciones": [
                 {
-                  "id": "todas",
-                  "nombre": "Raíz, tallo y hojas"
+                  "id": "defensa",
+                  "nombre": "Para que no se la coman"
                 },
                 {
-                  "id": "flores",
-                  "nombre": "Raíz y flores, sin tallo"
+                  "id": "sujetar",
+                  "nombre": "Para agarrarse al suelo"
                 },
                 {
-                  "id": "sin-raiz",
-                  "nombre": "Tallo y hojas, sin raíz"
+                  "id": "luz",
+                  "nombre": "Para recoger la luz del sol"
                 }
               ],
-              "respuesta": "todas",
+              "respuesta": "defensa",
               "frases": {
-                "todas": "¡Eso es! Las tres tienen raíz, tallo y hojas, aunque cada una a su manera: agujas, hojas recortadas o espinas.",
-                "flores": "Mira los pliegos: en las tres plantas, de la raíz sale un tallo que sostiene las hojas.",
-                "sin-raiz": "Fíjate en los pliegos: las tres plantas tenían su raíz bajo la tierra."
+                "defensa": "¡Eso es! Como el tallo de la prueba de la cabra, los pinchos de la zarza la defienden de los animales.",
+                "sujetar": "Lo que agarra la planta al suelo es la raíz, que está bajo la tierra.",
+                "luz": "La luz la recogen las hojas. Los pinchos sirven para otra cosa."
               }
             }
           },
@@ -7363,136 +7474,215 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "titulo": "Compara las partes",
-            "resumen": "Compara la raíz, los nervios de la hoja y la flor de cuatro plantas. Al final, descubre qué tienen en común y predice cómo será otra.",
-            "intro": "Mira cada muestra del herbario y ponla en su grupo. Si quieres, usa la lupa para verla de cerca. Lo que elijas se apunta en la tabla.",
-            "fases": [
+            "titulo": "Una planta para cada casa",
+            "resumen": "Inventa una planta para el desierto, una charca y la alta montaña: elige su raíz, su tallo y sus hojas, y deja pasar un año.",
+            "intro": "Elige una raíz, un tallo y unas hojas que sirvan en este sitio. Después deja pasar un año y mira qué pasa.",
+            "retos": [
               {
-                "tipo": "comparar",
-                "rondas": [
+                "id": "desierto",
+                "tipo": "diseno",
+                "habitat": "desierto",
+                "planta": "cactus",
+                "descubre": "¡Has inventado un cactus! Sus raíces anchas beben deprisa la poca lluvia, su tallo gordo guarda el agua y sus espinas casi no pierden agua.",
+                "pista": "Aquí casi nunca llueve: busca piezas que guarden agua o que no la gasten.",
+                "elige": [
                   {
-                    "id": "raiz",
-                    "nombre": "La raíz",
-                    "enunciado": "¿Cómo es su raíz?",
-                    "pista": "Busca si hay una raíz más gruesa que las demás o si todas son finas y parecidas.",
-                    "grupos": [
+                    "lugar": "raiz",
+                    "respuesta": "raiz-ancha",
+                    "opciones": [
                       {
-                        "id": "pivotante",
-                        "nombre": "Una raíz principal más gruesa"
+                        "id": "raiz-ancha",
+                        "frase": "Las raíces anchas y poco hondas recogen deprisa el agua de la lluvia antes de que se seque la arena."
                       },
                       {
-                        "id": "cabellera",
-                        "nombre": "Muchas raíces finas y parecidas"
-                      }
-                    ],
-                    "muestras": [
-                      {
-                        "id": "tulipan",
-                        "nombre": "Tulipán",
-                        "grupo": "cabellera",
-                        "frase": "Del bulbo del tulipán salen muchas raíces finas, todas parecidas: es una raíz en cabellera."
+                        "id": "raiz-larga",
+                        "frase": "La raíz larga choca con la roca de debajo y no llega a ningún agua.",
+                        "cambio": "seca"
                       },
                       {
-                        "id": "lirio",
-                        "nombre": "Lirio",
-                        "grupo": "cabellera",
-                        "frase": "Del tallo grueso del lirio, bajo tierra, salen muchas raíces finas: es una raíz en cabellera."
-                      },
-                      {
-                        "id": "amapola",
-                        "nombre": "Amapola",
-                        "grupo": "pivotante",
-                        "frase": "La amapola tiene una raíz principal más gruesa que baja recta, con raicillas a los lados: es una raíz pivotante."
-                      },
-                      {
-                        "id": "geranio",
-                        "nombre": "Geranio",
-                        "grupo": "pivotante",
-                        "frase": "El geranio tiene una raíz principal más gruesa de la que salen otras más finas: es una raíz pivotante."
+                        "id": "raiz-aire",
+                        "frase": "Estas raíces son para el barro mojado. En la arena seca no encuentran agua.",
+                        "cambio": "seca"
                       }
                     ]
                   },
                   {
-                    "id": "nervios",
-                    "nombre": "Los nervios",
-                    "enunciado": "¿Cómo son los nervios de su hoja?",
-                    "pista": "Sigue con el dedo las líneas de la hoja: ¿van todas juntas de abajo arriba o se separan en ramas?",
-                    "grupos": [
+                    "lugar": "tallo",
+                    "respuesta": "tallo-gordo",
+                    "opciones": [
                       {
-                        "id": "paralelos",
-                        "nombre": "Líneas rectas, una junto a otra"
+                        "id": "tallo-gordo",
+                        "frase": "El tallo gordo y jugoso guarda el agua como una cantimplora para los meses sin lluvia."
                       },
                       {
-                        "id": "red",
-                        "nombre": "Se ramifican como una red"
-                      }
-                    ],
-                    "muestras": [
-                      {
-                        "id": "tulipan",
-                        "nombre": "Tulipán",
-                        "grupo": "paralelos",
-                        "frase": "La hoja del tulipán es larga y sus nervios van rectos, uno junto a otro: son nervios paralelos."
+                        "id": "tallo-largo",
+                        "frase": "Un tallo blando y hueco no guarda agua: con este sol se arruga y se seca.",
+                        "cambio": "seca"
                       },
                       {
-                        "id": "lirio",
-                        "nombre": "Lirio",
-                        "grupo": "paralelos",
-                        "frase": "La hoja del lirio parece una espada y sus nervios van rectos de la base a la punta: son paralelos."
-                      },
-                      {
-                        "id": "amapola",
-                        "nombre": "Amapola",
-                        "grupo": "red",
-                        "frase": "Los nervios de la hoja de la amapola se separan en ramas cada vez más finas, como una red."
-                      },
-                      {
-                        "id": "geranio",
-                        "nombre": "Geranio",
-                        "grupo": "red",
-                        "frase": "En la hoja redonda del geranio, los nervios salen del centro y se ramifican como una red."
+                        "id": "tallo-liso",
+                        "frase": "Este tallo fino no guarda agua y la planta se seca antes de la siguiente lluvia.",
+                        "cambio": "seca"
                       }
                     ]
                   },
                   {
-                    "id": "flor",
-                    "nombre": "La flor",
-                    "enunciado": "¿Cuántos pétalos tiene su flor?",
-                    "pista": "Cuenta los pétalos uno a uno, desde arriba. Si son muchos, mira si se pueden agrupar de tres en tres.",
-                    "grupos": [
+                    "lugar": "hojas",
+                    "respuesta": "hojas-espinas",
+                    "opciones": [
                       {
-                        "id": "tres",
-                        "nombre": "De tres en tres: 3 o 6"
+                        "id": "hojas-espinas",
+                        "frase": "Por unas hojas tan finas como espinas casi no se escapa el agua. ¡Y además pinchan!"
                       },
                       {
-                        "id": "cinco",
-                        "nombre": "Cuatro o cinco"
+                        "id": "hojas-grandes",
+                        "frase": "Por unas hojas tan grandes y finas se escapa el agua con el calor, y se secan.",
+                        "cambio": "seca"
+                      },
+                      {
+                        "id": "hojas-flotantes",
+                        "frase": "Estas hojas están hechas para flotar en el agua. Aquí se queman con el sol.",
+                        "cambio": "seca"
                       }
-                    ],
-                    "muestras": [
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "charca",
+                "tipo": "diseno",
+                "habitat": "charca",
+                "planta": "nenufar",
+                "descubre": "¡Has inventado un nenúfar! Sus raíces con aire respiran en el barro, su tallo largo sube hasta arriba y sus hojas flotan al sol.",
+                "pista": "Piensa en el agua: ¿cómo respira la raíz en el barro y cómo llegan las hojas a la luz de arriba?",
+                "elige": [
+                  {
+                    "lugar": "raiz",
+                    "respuesta": "raiz-aire",
+                    "opciones": [
                       {
-                        "id": "tulipan",
-                        "nombre": "Tulipán",
-                        "grupo": "tres",
-                        "frase": "El tulipán tiene seis pétalos: tres por fuera y tres por dentro. Van de tres en tres."
+                        "id": "raiz-aire",
+                        "frase": "Estas raíces tienen huecos llenos de aire: así respiran aunque el barro no tenga."
                       },
                       {
-                        "id": "lirio",
-                        "nombre": "Lirio",
-                        "grupo": "tres",
-                        "frase": "El lirio tiene tres pétalos que caen hacia fuera y tres que suben: van de tres en tres."
+                        "id": "raiz-ancha",
+                        "frase": "En el barro sin aire estas raíces no pueden respirar y se pudren.",
+                        "cambio": "pudre"
                       },
                       {
-                        "id": "amapola",
-                        "nombre": "Amapola",
-                        "grupo": "cinco",
-                        "frase": "La amapola tiene cuatro pétalos rojos, arrugados como papel de seda."
+                        "id": "raiz-larga",
+                        "frase": "Cuanto más hondo, menos aire: la raíz se ahoga en el barro y se pudre.",
+                        "cambio": "pudre"
+                      }
+                    ]
+                  },
+                  {
+                    "lugar": "tallo",
+                    "respuesta": "tallo-largo",
+                    "opciones": [
+                      {
+                        "id": "tallo-largo",
+                        "frase": "El tallo largo y hueco sube hasta la superficie y se mueve con el agua sin romperse."
                       },
                       {
-                        "id": "geranio",
-                        "nombre": "Geranio",
-                        "grupo": "cinco",
-                        "frase": "La flor del geranio tiene cinco pétalos."
+                        "id": "tallo-gordo",
+                        "frase": "El tallo gordo es corto y pesado: las hojas se quedan en el fondo, sin luz.",
+                        "cambio": "hunde"
+                      },
+                      {
+                        "id": "tallo-cojin",
+                        "frase": "Con tallitos tan cortos las hojas no llegan arriba y se quedan a oscuras.",
+                        "cambio": "hunde"
+                      }
+                    ]
+                  },
+                  {
+                    "lugar": "hojas",
+                    "respuesta": "hojas-flotantes",
+                    "opciones": [
+                      {
+                        "id": "hojas-flotantes",
+                        "frase": "Las hojas redondas flotan y su cera hace resbalar el agua: así reciben el sol de lleno."
+                      },
+                      {
+                        "id": "hojas-grandes",
+                        "frase": "Estas hojas finas se empapan, se hunden y se pudren.",
+                        "cambio": "pudre"
+                      },
+                      {
+                        "id": "hojas-espinas",
+                        "frase": "Bajo el agua estas hojas casi no reciben luz y se pudren.",
+                        "cambio": "pudre"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "montana",
+                "tipo": "diseno",
+                "habitat": "montana",
+                "planta": "edelweiss",
+                "descubre": "¡Has inventado una flor de nieve! Su raíz se agarra entre las piedras, crece baja y apretada para que el viento no la rompa, y sus pelillos la abrigan.",
+                "pista": "Aquí arriba hay viento, frío y un sol muy fuerte: busca piezas que agarren, que no se rompan y que abriguen.",
+                "elige": [
+                  {
+                    "lugar": "raiz",
+                    "respuesta": "raiz-larga",
+                    "opciones": [
+                      {
+                        "id": "raiz-larga",
+                        "frase": "La raíz larga y fuerte se mete por las grietas de las piedras y nada la arranca."
+                      },
+                      {
+                        "id": "raiz-ancha",
+                        "frase": "Con tan poca tierra, estas raíces no se agarran y el viento se lleva la planta.",
+                        "cambio": "arranca"
+                      },
+                      {
+                        "id": "raiz-corta",
+                        "frase": "Una raíz tan pequeña no sujeta la planta entre las piedras: ¡el viento la arranca!",
+                        "cambio": "arranca"
+                      }
+                    ]
+                  },
+                  {
+                    "lugar": "tallo",
+                    "respuesta": "tallo-cojin",
+                    "opciones": [
+                      {
+                        "id": "tallo-cojin",
+                        "frase": "Los tallitos cortos y apretados forman un cojín pegado al suelo, donde sopla menos el viento y hace menos frío."
+                      },
+                      {
+                        "id": "tallo-largo",
+                        "frase": "El viento dobla y rompe un tallo tan largo y blando.",
+                        "cambio": "rompe"
+                      },
+                      {
+                        "id": "tallo-gordo",
+                        "frase": "El agua de este tallo jugoso se congela en las heladas y lo revienta.",
+                        "cambio": "hiela"
+                      }
+                    ]
+                  },
+                  {
+                    "lugar": "hojas",
+                    "respuesta": "hojas-pelos",
+                    "opciones": [
+                      {
+                        "id": "hojas-pelos",
+                        "frase": "Los pelillos blancos son como un abrigo: guardan el calor y frenan el sol fuerte."
+                      },
+                      {
+                        "id": "hojas-grandes",
+                        "frase": "Las hojas grandes y finas se hielan con las heladas de la noche.",
+                        "cambio": "hiela"
+                      },
+                      {
+                        "id": "hojas-flotantes",
+                        "frase": "Sin agua donde flotar, estas hojas se hielan y se estropean con el frío.",
+                        "cambio": "hiela"
                       }
                     ]
                   }
@@ -7500,26 +7690,26 @@
               }
             ],
             "pregunta": {
-              "enunciado": "Mira la tabla. El puerro tiene nervios paralelos y flores de seis pétalos. ¿Cómo crees que será su raíz?",
+              "enunciado": "Si llevaras el nenúfar al desierto, ¿qué le pasaría?",
               "opciones": [
                 {
-                  "id": "cabellera",
-                  "nombre": "En cabellera"
+                  "id": "secaria",
+                  "nombre": "Se secaría: sus hojas y raíces necesitan agua"
                 },
                 {
-                  "id": "pivotante",
-                  "nombre": "Pivotante"
+                  "id": "crece",
+                  "nombre": "Crecería más deprisa, con más sol"
                 },
                 {
-                  "id": "ninguna",
-                  "nombre": "No tiene"
+                  "id": "espinas",
+                  "nombre": "Le saldrían espinas para no perder agua"
                 }
               ],
-              "respuesta": "cabellera",
+              "respuesta": "secaria",
               "frases": {
-                "cabellera": "¡Bien pensado! Las plantas con nervios paralelos y flores de tres en tres, como el tulipán, el lirio o el puerro, tienen raíces en cabellera. Los científicos las llaman monocotiledóneas.",
-                "pivotante": "Mira la tabla: las plantas con nervios paralelos y flores de tres en tres, ¿qué raíz tenían?",
-                "ninguna": "Todas las plantas del herbario tienen raíz. Mira en la tabla cómo era la de las plantas con nervios paralelos."
+                "secaria": "¡Eso es! Cada planta está hecha para su casa: las hojas que flotan y las raíces con aire no sirven en la arena seca.",
+                "crece": "Más sol no le basta: sin agua, sus hojas y raíces se secarían.",
+                "espinas": "Una planta no cambia sus partes porque la muevas de sitio: se quedaría como es y se secaría."
               }
             }
           },
@@ -7527,160 +7717,134 @@
             "id": "dificil",
             "nombre": "Difícil",
             "curso": "5º-6º",
-            "titulo": "Prepara el pliego",
-            "resumen": "Haz un pliego de herbario como los científicos: elige qué se puede recoger, prénsalo paso a paso y escribe su etiqueta.",
-            "intro": "Vas a preparar un pliego de herbario de verdad: primero se recoge, después se prensa y por último se etiqueta.",
-            "fases": [
+            "titulo": "Plantas con truco",
+            "resumen": "Han llegado al herbario plantas de verdad muy raras. Descubre dónde vive cada una y qué parte es su truco para vivir allí.",
+            "intro": "Observa la planta (con la lupa, si quieres). ¿Dónde crees que vive? Después busca su truco.",
+            "retos": [
               {
-                "tipo": "recoger",
-                "enunciado": "Estás en el campo. Toca las plantas que puedes recoger para el herbario.",
-                "plantas": [
-                  {
-                    "id": "tomillo",
-                    "nombre": "Tomillo",
-                    "cartel": "Hay muchas matas",
-                    "recoger": true,
-                    "frase": "Hay muchas matas de tomillo: puedes cortar una ramita con flores o frutos, que ayudan a reconocerla, sin dañar la planta."
-                  },
-                  {
-                    "id": "orquidea",
-                    "nombre": "Orquídea",
-                    "cartel": "Especie protegida",
-                    "recoger": false,
-                    "frase": "Es una especie protegida y no se puede recoger. Hazle una foto y apunta dónde la has visto."
-                  },
-                  {
-                    "id": "romero",
-                    "nombre": "Romero",
-                    "cartel": "Hay muchas matas",
-                    "recoger": true,
-                    "frase": "Hay mucho romero: si cortas un trozo, la mata sigue creciendo."
-                  },
-                  {
-                    "id": "lavanda",
-                    "nombre": "Lavanda",
-                    "cartel": "Solo hay una",
-                    "recoger": false,
-                    "frase": "Solo hay una: si la cortas, puede que aquí no vuelva a haber más. Mejor deja que siga creciendo."
-                  }
-                ]
-              },
-              {
-                "tipo": "prensar",
-                "enunciado": "Vas a prensar el tomillo. Elige el paso que toca ahora.",
-                "pasos": [
-                  {
-                    "id": "extender",
-                    "nombre": "Extiende la ramita sobre papel de periódico, sin que se monten las hojas",
-                    "frase": "Bien colocada, se verán todas sus partes cuando esté seca.",
-                    "mal": "Todavía no hay nada que hacer con ese paso: la ramita ni siquiera está sobre el papel."
-                  },
-                  {
-                    "id": "prensa",
-                    "nombre": "Tápala con papel y cartón y apriétala bien entre dos tablas",
-                    "frase": "Al apretarla se queda plana y no se arruga.",
-                    "mal": "Antes de apretarla hay que colocarla bien: si una hoja queda doblada, se secará así para siempre."
-                  },
-                  {
-                    "id": "cambiar",
-                    "nombre": "Cambia el papel húmedo cada dos días",
-                    "frase": "El papel chupa el agua de la planta. Si no lo cambias, le sale moho y se pone negra.",
-                    "mal": "Aún no está en la prensa: ¿qué papel húmedo vas a cambiar?"
-                  },
-                  {
-                    "id": "montar",
-                    "nombre": "Cuando esté seca, pégala en una cartulina",
-                    "frase": "¡Ya es un pliego! Bien seco, un pliego de herbario puede durar cientos de años.",
-                    "mal": "Si la pegas antes de que esté bien seca, se pudre y le sale moho. Primero hay que secarla."
-                  }
-                ]
-              },
-              {
-                "tipo": "etiquetar",
-                "enunciado": "Completa la etiqueta del pliego. Toca el dato que va en el hueco que brilla.",
-                "campos": [
-                  {
-                    "id": "nombre",
-                    "nombre": "Nombre",
-                    "pista": "En el nombre va cómo se llama la planta, mejor con su nombre científico, que es igual en todos los idiomas."
-                  },
-                  {
-                    "id": "lugar",
-                    "nombre": "Lugar",
-                    "pista": "En el lugar va dónde se recogió, para que otra persona pueda volver a buscarla."
-                  },
-                  {
-                    "id": "fecha",
-                    "nombre": "Fecha",
-                    "pista": "En la fecha va el día en que se recogió: así se sabe en qué época florece."
-                  },
-                  {
-                    "id": "recolector",
-                    "nombre": "Recogida por",
-                    "pista": "Aquí va quién la recogió, por si alguien quiere preguntarle."
-                  }
+                "id": "drosera",
+                "tipo": "misterio",
+                "planta": "drosera",
+                "nombre": "La drosera",
+                "lupa": "Sus hojas tienen pelillos rojos con una gota pegajosa en la punta. En una hay un mosquito pegado.",
+                "pista": "Mira lo que les pasa a los insectos que se posan en sus hojas. ¿Dónde le haría falta conseguir alimento así?",
+                "candidatos": [
+                  "desierto",
+                  "monte-seco",
+                  "charca",
+                  "montana",
+                  "turbera",
+                  "marisma"
                 ],
-                "datos": [
-                  {
-                    "id": "tomillo",
-                    "texto": "Tomillo (Thymus vulgaris)",
-                    "lugar": "nombre",
-                    "frase": "El nombre científico, en latín, es igual en todo el mundo."
-                  },
-                  {
-                    "id": "bonita",
-                    "texto": "La más bonita del campo",
-                    "lugar": "",
-                    "frase": "Eso es una opinión. En la etiqueta solo van datos que cualquiera pueda comprobar."
-                  },
-                  {
-                    "id": "ladera",
-                    "texto": "Ladera junto al camino del pinar",
-                    "lugar": "lugar",
-                    "frase": "Con el lugar, otra persona podrá volver a encontrarla."
-                  },
-                  {
-                    "id": "mayo",
-                    "texto": "12 de mayo",
-                    "lugar": "fecha",
-                    "frase": "Con la fecha se sabe que en mayo el tomillo ya está en flor."
-                  },
-                  {
-                    "id": "huele",
-                    "texto": "Huele muy bien",
-                    "lugar": "",
-                    "frase": "Es verdad que huele bien, pero el olor no se conserva en el pliego ni todos lo notan igual. En la etiqueta van datos que se puedan comprobar."
-                  },
-                  {
-                    "id": "natu",
-                    "texto": "Natu y tú",
-                    "lugar": "recolector",
-                    "frase": "¡Vuestro primer pliego! Ya forma parte del herbario."
+                "respuesta": "turbera",
+                "frases": {
+                  "turbera": "¡Sí! En la turbera el suelo casi no tiene alimento. La drosera lo saca de los insectos que se pegan a sus hojas.",
+                  "desierto": "Sus hojas finas y mojadas se secarían en un día con este sol.",
+                  "monte-seco": "Con una raíz tan pequeña no llegaría al agua en un verano tan largo.",
+                  "charca": "No tiene nada para flotar ni para respirar bajo el agua: vive en el suelo, aunque esté muy mojado.",
+                  "montana": "No tiene pelillos que la abriguen ni una raíz para agarrarse entre las piedras.",
+                  "marisma": "No tiene nada para aguantar el agua salada."
+                },
+                "truco": {
+                  "enunciado": "¿Qué parte de la drosera consigue el alimento que le falta al suelo?",
+                  "respuesta": "hojas",
+                  "frases": {
+                    "hojas": "¡Eso es! Sus hojas pegajosas atrapan insectos y los deshacen poco a poco: así se alimenta en un suelo tan pobre.",
+                    "raiz": "Su raíz es pequeña y en un suelo tan pobre saca muy poco. El truco está en otra parte.",
+                    "tallo": "Casi no tiene tallo: sus hojas salen del suelo en corro. El truco está en otra parte."
                   }
-                ]
+                }
+              },
+              {
+                "id": "salicornia",
+                "tipo": "misterio",
+                "planta": "salicornia",
+                "nombre": "La salicornia",
+                "lupa": "Su tallo es gordo, jugoso y está hecho de trocitos. Entre sus raíces queda barro gris con costra blanca de sal.",
+                "pista": "Fíjate en el barro de sus raíces: esa costra blanca es sal. ¿Dónde hay barro con agua salada?",
+                "candidatos": [
+                  "desierto",
+                  "monte-seco",
+                  "charca",
+                  "montana",
+                  "turbera",
+                  "marisma"
+                ],
+                "respuesta": "marisma",
+                "frases": {
+                  "marisma": "¡Sí! La salicornia vive en el barro salado de las marismas, donde la marea la cubre y la descubre.",
+                  "desierto": "Su tallo jugoso parece de cactus, pero mira el barro de sus raíces: tiene sal. En la arena del desierto no hay barro.",
+                  "monte-seco": "No tiene una raíz larga para buscar agua honda, y el barro de sus raíces tiene sal.",
+                  "charca": "El agua de la charca es dulce, y el barro de sus raíces tiene sal.",
+                  "montana": "No tiene pelillos ni forma de cojín para el frío, y su barro tiene sal.",
+                  "turbera": "En la turbera no hay sal, y sus hojas no atrapan insectos."
+                },
+                "truco": {
+                  "enunciado": "¿Qué parte de la salicornia guarda agua y hace el trabajo de las hojas?",
+                  "respuesta": "tallo",
+                  "frases": {
+                    "tallo": "¡Eso es! Su tallo gordo y verde guarda mucha agua, que aguanta la sal que entra, y recoge la luz en lugar de las hojas.",
+                    "raiz": "Su raíz es corta: la sujeta en el barro, pero no guarda agua. Busca la parte gorda y verde.",
+                    "hojas": "Casi no tiene hojas: son escamitas diminutas pegadas al tallo."
+                  }
+                }
+              },
+              {
+                "id": "retama",
+                "tipo": "misterio",
+                "planta": "retama",
+                "nombre": "La retama",
+                "lupa": "Tiene ramas verdes, finas y largas, casi sin hojas. Su raíz baja muy, muy hondo.",
+                "pista": "Mira lo larga que es su raíz. ¿Dónde hace falta bajar tanto para encontrar agua, y dónde se puede?",
+                "candidatos": [
+                  "desierto",
+                  "monte-seco",
+                  "charca",
+                  "montana",
+                  "turbera",
+                  "marisma"
+                ],
+                "respuesta": "monte-seco",
+                "frases": {
+                  "monte-seco": "¡Sí! En el monte seco pasan meses sin llover. La retama encuentra agua muy abajo, en un suelo hondo, y casi no tiene hojas para no perderla.",
+                  "desierto": "En este desierto hay roca bajo la arena: una raíz tan larga no podría bajar.",
+                  "charca": "En el agua no le hace falta una raíz tan larga, y no tiene hojas para flotar.",
+                  "montana": "Entre piedras con poca tierra su raíz no podría bajar tanto.",
+                  "turbera": "En un suelo empapado no hace falta buscar el agua tan hondo.",
+                  "marisma": "No tiene nada para guardar agua dulce con tanta sal."
+                },
+                "truco": {
+                  "enunciado": "¿Qué parte de la retama encuentra agua aunque no llueva?",
+                  "respuesta": "raiz",
+                  "frases": {
+                    "raiz": "¡Eso es! Su raíz baja muchos metros hasta el agua que queda bajo tierra en verano.",
+                    "tallo": "Sus ramas verdes hacen el trabajo de las hojas, pero no consiguen agua. Busca la parte que llega hasta ella.",
+                    "hojas": "Casi no tiene hojas, y así pierde poca agua; pero el agua la consigue otra parte."
+                  }
+                }
               }
             ],
             "pregunta": {
-              "enunciado": "¿Para qué sirve un herbario?",
+              "enunciado": "En las dunas de la playa el viento mueve la arena y casi no hay agua dulce. ¿Qué planta podría vivir allí?",
               "opciones": [
                 {
-                  "id": "estudiar",
-                  "nombre": "Para estudiar y comparar plantas reales"
+                  "id": "barron",
+                  "nombre": "Una con raíces muy largas y hojas duras y enrolladas"
                 },
                 {
-                  "id": "vivas",
-                  "nombre": "Para que las plantas sigan vivas"
+                  "id": "flota",
+                  "nombre": "Una con raíces con aire y hojas que flotan"
                 },
                 {
-                  "id": "decorar",
-                  "nombre": "Para decorar con flores secas"
+                  "id": "grande",
+                  "nombre": "Una con tallo largo y blando y hojas grandes"
                 }
               ],
-              "respuesta": "estudiar",
+              "respuesta": "barron",
               "frases": {
-                "estudiar": "¡Exacto! Un herbario es una colección científica: gracias a las etiquetas, se pueden comparar plantas de distintos lugares y años. Algunos pliegos tienen más de 400 años.",
-                "vivas": "Las plantas del herbario están secas: se guardan para estudiarlas, no para que sigan creciendo.",
-                "decorar": "Pueden quedar bonitos, pero sus etiquetas con datos sirven para algo más: estudiar las plantas."
+                "barron": "¡Eso es! Así es el barrón de las dunas: sus raíces largas sujetan la arena y buscan agua, y sus hojas enrolladas pierden muy poca.",
+                "flota": "Esas piezas son para vivir en el agua. En la arena seca no le servirían.",
+                "grande": "El viento rompería un tallo tan blando, y las hojas grandes perderían mucha agua."
               }
             }
           }

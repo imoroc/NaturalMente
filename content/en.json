@@ -10279,6 +10279,10 @@
   "Plantas con truco": "Plants with a trick",
   "Han llegado al herbario plantas de verdad muy raras. Descubre dónde vive cada una y qué parte es su truco para vivir allí.": "Some very strange real plants have arrived at the herbarium. Find out where each one lives and which part is its trick for living there.",
   "Toca sus partes para mirarlas de cerca, si quieres, y compáralas con lo que pasa en cada sitio. ¿Dónde crees que vive? Después busca su truco.": "Tap its parts to look at them up close, if you like, and compare them with what happens in each place. Where do you think it lives? Then find its trick.",
+  "Elige una pieza de cada parte. Las que aguantan se quedan puestas.": "Choose one piece for each part. The ones that cope stay in place.",
+  "Elige una pieza: tócala o arrástrala a la planta.": "Choose a piece: tap it or drag it onto the plant.",
+  "Toca una parte para verla con la lupa.": "Tap a part to see it with the magnifying glass.",
+  "Toca otra parte o vuelve a mirar una.": "Tap another part or look at one again.",
   "La drosera": "The sundew",
   "Hojas redondas con pelillos rojos. En la punta de cada pelillo hay una gota pegajosa, y un mosquito se ha quedado pegado.": "Round leaves with red hairs. At the tip of each hair there is a sticky drop, and a mosquito has got stuck.",
   "Mira lo que les pasa a los insectos que se posan en sus hojas. ¿Dónde le haría falta conseguir alimento así?": "Look at what happens to insects that land on its leaves. Where would it need to get food like that?",
@@ -10313,7 +10317,6 @@
   "No se ven hojas: solo unas escamitas diminutas pegadas al tallo.": "You can't see any leaves: only tiny scales stuck to the stem.",
   "Ramas verdes, finas y largas. Son verdes como si fueran hojas.": "Long, thin green branches. They are green, as if they were leaves.",
   "Casi no tiene hojas: unas pocas, diminutas, que se caen pronto.": "It has hardly any leaves: a few tiny ones that soon fall off.",
-  "Lo que has visto": "What you have seen",
   "Mira de cerca:": "Look up close:",
   "Mirar la raíz de cerca": "Look at the root up close",
   "Mirar el tallo de cerca": "Look at the stem up close",
@@ -10373,7 +10376,5 @@
   "¿Dónde vive?": "Where does it live?",
   "¿Dónde crees que vive esta planta?": "Where do you think this plant lives?",
   "Una planta misteriosa": "A mystery plant",
-  "Que pase un año": "Let a year go by",
-  "Elige una raíz, un tallo y unas hojas, y deja pasar un año. Las piezas que aguantan se quedan puestas.": "Choose a root, a stem and some leaves, and let a year go by. The pieces that survive stay in place.",
-  "Elige una pieza: tócala o arrástrala a la planta, y ponla a prueba.": "Choose a piece: tap it or drag it onto the plant, then put it to the test."
+  "Que pase un año": "Let a year go by"
 }

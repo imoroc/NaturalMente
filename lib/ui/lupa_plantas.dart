@@ -337,32 +337,29 @@ extension _LupaPlantas on _L {
           Rect.fromCenter(center: o(.5, .42), width: s * .48, height: s * .16),
         );
       case 'polen':
-        fondo(const Color(0xFFFFE0B2));
-        // Pelos de la abeja, vistos muy de cerca.
-        final pelo = _t(const Color(0xFF8D6E63), s * .012);
-        for (var i = 0; i < 14; i++) {
-          final x = .05 + i * .07;
-          c.drawPath(
-            Path()
-              ..moveTo(s * x, s)
-              ..quadraticBezierTo(
-                s * (x + .06),
-                s * .55,
-                s * (x + .02),
-                s * .1,
-              ),
+        // La abeja de cerca, con los granos de polen pegados a su pelo.
+        fondo(const Color(0xFFFFF8E1));
+        _abeja(o(.44, .56), 1.8);
+        final pelo = _t(const Color(0xFF8D6E63), s * .006);
+        for (var i = 0; i < 28; i++) {
+          final a = i * math.pi / 14;
+          final borde =
+              o(.46, .54) +
+              Offset(math.cos(a) * s * .31, math.sin(a) * s * .18);
+          c.drawLine(
+            borde,
+            borde + Offset(math.cos(a), math.sin(a)) * s * .035,
             pelo,
           );
         }
         for (final (x, y) in const [
-          (.3, .3),
-          (.52, .42),
-          (.44, .62),
-          (.66, .28),
-          (.7, .6),
-          (.25, .55),
+          (.3, .46),
+          (.46, .42),
+          (.58, .62),
+          (.38, .66),
+          (.22, .56),
         ]) {
-          _granoPolen(o(x, y), .045);
+          _granoPolen(o(x, y), .03);
         }
       case 'estigma':
         degradado(const Color(0xFFF1F8E9), const Color(0xFFFFFFFF));
@@ -485,18 +482,15 @@ extension _LupaPlantas on _L {
         );
       case 'petalos':
         // Los pétalos se marchitan y caen al suelo.
-        c.drawRect(r(0, .86, 1, 1), _r(const Color(0xFFA5D6A7)));
-        for (final (x, y, g) in const [
-          (.2, .82, .6),
-          (.78, .86, -.4),
-          (.86, .7, 1.2),
-        ]) {
-          _petalo(o(x, y), .1, .04, g, const Color(0xFFBCAAA4));
+        c.drawRect(r(0, .88, 1, 1), _r(const Color(0xFFA5D6A7)));
+        const marchito = Color(0xFFD7A4A4);
+        for (final (x, y, g) in const [(.84, .4, .8), (.8, .66, -.6)]) {
+          _petalo(o(x, y), .12, .045, g, marchito);
         }
-        flecha(o(.86, .56), o(.86, .66), const Color(0xFF8D6E63));
-        _halo(
-          Rect.fromCenter(center: o(.52, .82), width: s * .82, height: s * .18),
-        );
+        flecha(o(.9, .46), o(.9, .58), const Color(0xFF8D6E63));
+        for (final (x, y, g) in const [(.22, .92, 1.4), (.66, .93, -1.5)]) {
+          _petalo(o(x, y), .12, .045, g, marchito);
+        }
       case 'estigma':
         c.drawLine(
           o(.5, .76),
@@ -535,30 +529,6 @@ extension _LupaPlantas on _L {
 
   /// El resultado de la prueba, arriba en la lupa: ✓ verde si la semilla
   /// viaja así, ✗ gris si no.
-  void _insignia(bool si) {
-    final centro = o(.5, .11);
-    c.drawCircle(
-      centro,
-      s * .075,
-      _r(si ? const Color(0xFF2E7D32) : const Color(0xFF90A4AE)),
-    );
-    c.drawCircle(centro, s * .075, _t(Colors.white, s * .012));
-    final trazo = _t(Colors.white, s * .018)..strokeCap = StrokeCap.round;
-    if (si) {
-      c.drawPath(
-        Path()
-          ..moveTo(centro.dx - s * .035, centro.dy)
-          ..lineTo(centro.dx - s * .008, centro.dy + s * .028)
-          ..lineTo(centro.dx + s * .038, centro.dy - s * .025),
-        trazo,
-      );
-    } else {
-      final d = s * .027;
-      c.drawLine(centro + Offset(-d, -d), centro + Offset(d, d), trazo);
-      c.drawLine(centro + Offset(d, -d), centro + Offset(-d, d), trazo);
-    }
-  }
-
   void semilla(String id, Offset centro, double t) {
     switch (id) {
       case 'diente-leon':
@@ -693,288 +663,340 @@ extension _LupaPlantas on _L {
     }
   }
 
-  /// Un zorro de perfil que pasa por el bosque.
-  void _zorro(Offset centro, double t) {
-    const naranja = Color(0xFFE67E22);
-    const oscuro = Color(0xFF8E4A12);
-    final u = s * t;
-    // Cola peluda con la punta blanca.
-    final cola = Path()
-      ..moveTo(centro.dx - u * .2, centro.dy - u * .02)
-      ..quadraticBezierTo(
-        centro.dx - u * .42,
-        centro.dy - u * .02,
-        centro.dx - u * .44,
-        centro.dy + u * .14,
-      )
-      ..quadraticBezierTo(
-        centro.dx - u * .32,
-        centro.dy + u * .1,
-        centro.dx - u * .2,
-        centro.dy + u * .06,
-      )
-      ..close();
-    c.drawPath(cola, _r(naranja));
-    c.drawCircle(
-      Offset(centro.dx - u * .42, centro.dy + u * .12),
-      u * .035,
-      _r(Colors.white),
-    );
-    // Patas.
-    for (final dx in [-.14, -.06, .08, .15]) {
-      c.drawLine(
-        centro + Offset(u * dx, u * .06),
-        centro + Offset(u * dx, u * .2),
-        _t(oscuro, u * .035)..strokeCap = StrokeCap.round,
-      );
-    }
-    // Cuerpo con su pelo.
-    final cuerpo = Rect.fromCenter(
-      center: centro,
-      width: u * .44,
-      height: u * .2,
-    );
-    c.drawOval(cuerpo, _r(naranja));
-    for (var i = 0; i < 9; i++) {
-      final x = centro.dx - u * .16 + i * u * .04;
-      c.drawLine(
-        Offset(x, centro.dy - u * .05),
-        Offset(x + u * .02, centro.dy - u * .01),
-        _t(oscuro.withValues(alpha: .5), u * .008),
-      );
-    }
-    // Cabeza, orejas, hocico y ojo.
-    final cabeza = centro + Offset(u * .25, -u * .08);
-    c.drawCircle(cabeza, u * .08, _r(naranja));
-    for (final dx in [-.04, .03]) {
-      c.drawPath(
-        Path()
-          ..moveTo(cabeza.dx + u * (dx - .025), cabeza.dy - u * .05)
-          ..lineTo(cabeza.dx + u * dx, cabeza.dy - u * .14)
-          ..lineTo(cabeza.dx + u * (dx + .03), cabeza.dy - u * .05)
-          ..close(),
-        _r(naranja),
-      );
-    }
-    c.drawPath(
-      Path()
-        ..moveTo(cabeza.dx + u * .05, cabeza.dy - u * .02)
-        ..lineTo(cabeza.dx + u * .15, cabeza.dy + u * .02)
-        ..lineTo(cabeza.dx + u * .04, cabeza.dy + u * .05)
-        ..close(),
-      _r(Colors.white),
-    );
-    c.drawCircle(
-      Offset(cabeza.dx + u * .15, cabeza.dy + u * .02),
-      u * .012,
-      _r(_tinta),
-    );
-    c.drawCircle(
-      Offset(cabeza.dx + u * .02, cabeza.dy - u * .015),
-      u * .012,
-      _r(_tinta),
-    );
-  }
+  // Tres vistas sin experimentos ni resultados: la semilla de cerca, la
+  // semilla cortada y el sitio donde crece la planta. La respuesta se razona
+  // a partir de lo que se ve; ningún dibujo la enseña.
 
   void viaje(String id, int modo) {
-    final como = viajeSemilla(id);
     switch (modo) {
       case 0:
-        _tunelViento(id, como == 'viento');
-        _insignia(como == 'viento');
+        _semillaLupa(id);
       case 1:
-        _cubetaAgua(id, como == 'agua');
-        _insignia(como == 'agua');
+        _semillaCortada(id);
       default:
-        _pruebaAnimal(id, como == 'animal');
-        _insignia(como == 'animal');
+        _dondeCrece(id);
     }
   }
 
-  void _tunelViento(String id, bool vuela) {
-    degradado(const Color(0xFFB3E5FC), const Color(0xFFE1F5FE));
-    c.drawRect(r(0, .84, 1, 1), _r(const Color(0xFF9CCC65)));
-    // El ventilador, sobre su pie.
-    final eje = o(.2, .5);
-    c.drawLine(eje, o(.2, .85), _t(const Color(0xFF607D8B), s * .025));
-    c.drawLine(o(.12, .85), o(.28, .85), _t(const Color(0xFF607D8B), s * .03));
-    c.drawCircle(eje, s * .13, _r(const Color(0xFFECEFF1)));
-    for (var i = 0; i < 3; i++) {
-      c.save();
-      c.translate(eje.dx, eje.dy);
-      c.rotate(i * 2 * math.pi / 3 + .4);
-      c.drawOval(
-        Rect.fromLTWH(0, -s * .03, s * .11, s * .06),
-        _r(const Color(0xFF90A4AE)),
-      );
-      c.restore();
-    }
-    c.drawCircle(eje, s * .13, _t(const Color(0xFF455A64), s * .014));
-    c.drawCircle(eje, s * .022, _r(const Color(0xFF455A64)));
-    // El aire que sopla.
-    final aire = _t(const Color(0xFF29B6F6), s * .014)
-      ..strokeCap = StrokeCap.round;
-    for (final y in [.36, .48, .6, .72]) {
-      c.drawPath(
-        Path()
-          ..moveTo(s * .36, s * y)
-          ..quadraticBezierTo(
-            s * .5,
-            s * (y - .04),
-            s * (vuela ? .62 : .5),
-            s * y,
-          ),
-        aire,
-      );
-    }
-    if (vuela) {
-      // Sale volando lejos: su camino, de puntos.
-      final camino = Path()
-        ..moveTo(s * .42, s * .82)
-        ..quadraticBezierTo(s * .48, s * .55, s * .66, s * .52);
-      for (final m in camino.computeMetrics()) {
-        for (var d = 0.0; d < m.length; d += s * .04) {
-          c.drawCircle(
-            m.getTangentForOffset(d)!.position,
-            s * .008,
-            _r(const Color(0xFF546E7A)),
+  void _semillaLupa(String id) {
+    fondo(const Color(0xFFFFFDF5));
+    ovalo(.5, .84, .5, .07, const Color(0x1A000000));
+    final t = switch (id) {
+      'diente-leon' => 1.9,
+      'samara-arce' => 1.5,
+      'coco-costa' => 2.0,
+      'nenufar-semilla' => 2.2,
+      'cereza-pajaro' => 2.6,
+      'cadillo-pelo' => 2.1,
+      _ => 2.4,
+    };
+    semilla(
+      id,
+      o(.5, switch (id) {
+        'diente-leon' => .58,
+        'samara-arce' => .6,
+        _ => .5,
+      }),
+      t,
+    );
+  }
+
+  void _semillaCortada(String id) {
+    fondo(const Color(0xFFFFFDF5));
+    switch (id) {
+      case 'diente-leon':
+        // Casi todo es paraguas: la semilla, abajo, es diminuta.
+        for (var i = 0; i <= 10; i++) {
+          final a = math.pi + .15 + i * (math.pi - .3) / 10;
+          c.drawLine(
+            o(.5, .3),
+            o(.5, .3) + Offset(math.cos(a), math.sin(a)) * s * .2,
+            _t(const Color(0xFFB0BEC5), s * .006),
           );
         }
-      }
-      semilla(id, o(.68, .52), 1.1);
-    } else {
-      // Pesa demasiado: el aire choca y se queda en el suelo.
-      semilla(id, o(.68, .74), id == 'coco-costa' ? .9 : 1.15);
-      for (final (x, y) in const [(.54, .66), (.55, .74), (.54, .82)]) {
         c.drawLine(
-          o(x, y - .03),
-          o(x + .03, y),
-          _t(const Color(0xFF29B6F6), s * .01),
+          o(.5, .3),
+          o(.5, .62),
+          _t(const Color(0xFFBDBDBD), s * .008),
         );
-      }
-    }
-  }
-
-  void _cubetaAgua(String id, bool flota) {
-    fondo(const Color(0xFFF5F5F5));
-    final cubeta = r(.16, .26, .84, .88);
-    final agua = Rect.fromLTRB(
-      cubeta.left,
-      s * .5,
-      cubeta.right,
-      cubeta.bottom,
-    );
-    c.drawRect(agua, _r(const Color(0xFF81D4FA)));
-    c.drawLine(
-      Offset(cubeta.left, s * .5),
-      Offset(cubeta.right, s * .5),
-      _t(const Color(0xFF29B6F6), s * .012),
-    );
-    c.drawRect(cubeta, _t(const Color(0xFF78909C), s * .02));
-    // Brillo del cristal.
-    c.drawLine(o(.22, .32), o(.22, .8), _t(const Color(0x99FFFFFF), s * .02));
-    if (flota) {
-      semilla(id, o(.52, id == 'coco-costa' ? .47 : .48), 1.35);
-      for (final w in [.36, .5]) {
-        c.drawOval(
-          Rect.fromCenter(center: o(.52, .52), width: s * w, height: s * .05),
-          _t(Colors.white, s * .01),
+        _ov(.5, .72, .09, .22, const Color(0xFF8D6E63));
+        _ov(.5, .72, .04, .14, const Color(0xFFFFE0B2));
+      case 'samara-arce':
+        // Una lámina fina como el papel y la semilla en la punta gordita.
+        final ala = Path()
+          ..moveTo(s * .3, s * .7)
+          ..quadraticBezierTo(s * .5, s * .26, s * .84, s * .22)
+          ..quadraticBezierTo(s * .74, s * .5, s * .42, s * .78)
+          ..close();
+        _f(ala, const Color(0xFFE6C9A0));
+        for (var k = 0; k < 5; k++) {
+          c.drawLine(
+            o(.36, .72),
+            o(.56 + k * .07, .3 + k * .05),
+            _t(const Color(0x668D6E63), s * .005),
+          );
+        }
+        _ov(.34, .72, .2, .16, const Color(0xFF8D6E63));
+        _ov(.34, .72, .13, .09, const Color(0xFFFFE0B2));
+      case 'coco-costa':
+        // Piel fina, fibras con aire, cáscara dura, pulpa blanca y agua.
+        _ov(.5, .52, .8, .76, const Color(0xFF6D4C41));
+        _ov(.5, .52, .74, .7, const Color(0xFFD7B98E));
+        final fibra = _t(const Color(0xFFA1887F), s * .006);
+        for (var i = 0; i < 24; i++) {
+          final a = i * math.pi / 12;
+          final u = Offset(math.cos(a), math.sin(a));
+          c.drawLine(
+            o(.5, .52) + Offset(u.dx * .25, u.dy * .23) * s,
+            o(.5, .52) + Offset(u.dx * .36, u.dy * .34) * s,
+            fibra,
+          );
+          c.drawCircle(
+            o(.5, .52) + Offset(u.dx * .3, u.dy * .28) * s,
+            s * .008,
+            _r(Colors.white),
+          );
+        }
+        _ov(.5, .52, .48, .44, const Color(0xFF4E342E));
+        _ov(.5, .52, .4, .36, Colors.white);
+        _ov(.5, .52, .28, .24, const Color(0xFFE1F5FE));
+      case 'nenufar-semilla':
+        // Una bolsita blanda llena de burbujitas alrededor de la semilla.
+        _ov(.5, .52, .66, .52, const Color(0xFFF1F8E9));
+        for (final (x, y, rr) in const [
+          (.3, .46, .04),
+          (.38, .64, .035),
+          (.62, .38, .04),
+          (.7, .56, .045),
+          (.58, .68, .03),
+          (.42, .36, .03),
+          (.26, .58, .03),
+        ]) {
+          c.drawCircle(o(x, y), s * rr, _r(Colors.white));
+          c.drawCircle(o(x, y), s * rr, _t(const Color(0xFF64B5F6), s * .006));
+        }
+        _ov(.5, .52, .16, .13, const Color(0xFF558B2F));
+      case 'cereza-pajaro':
+        // Piel roja, pulpa jugosa y un hueso duro con la semilla.
+        c.drawLine(o(.5, .2), o(.56, .04), _t(_verdeOscuro, s * .025));
+        _ov(.5, .54, .68, .64, const Color(0xFFC62828));
+        _ov(.5, .54, .6, .56, const Color(0xFFEF9A9A));
+        for (var i = 0; i < 8; i++) {
+          final a = i * math.pi / 4;
+          c.drawCircle(
+            o(.5 + math.cos(a) * .2, .54 + math.sin(a) * .18),
+            s * .012,
+            _r(const Color(0x66FFFFFF)),
+          );
+        }
+        _ov(.5, .54, .22, .26, const Color(0xFFFFE0B2));
+        _ov(.5, .54, .1, .14, const Color(0xFFBCAAA4));
+      case 'cadillo-pelo':
+        // Por fuera, pinchos con la punta doblada; dentro, semillas.
+        for (var i = 0; i < 16; i++) {
+          final a = i * math.pi / 8;
+          final u = Offset(math.cos(a), math.sin(a));
+          final p1 = o(.5, .52) + u * s * .24;
+          final p2 = o(.5, .52) + u * s * .38;
+          c.drawLine(p1, p2, _t(const Color(0xFF33691E), s * .014));
+          c.drawArc(
+            Rect.fromCircle(center: p2 - u * s * .02, radius: s * .022),
+            a - math.pi / 2,
+            math.pi * 1.2,
+            false,
+            _t(const Color(0xFF33691E), s * .012),
+          );
+        }
+        _ov(.5, .52, .5, .5, const Color(0xFF9CCC65));
+        _ov(.5, .52, .38, .38, const Color(0xFFF1F8E9));
+        for (final (x, y) in const [(.44, .48), (.56, .5), (.5, .6)]) {
+          _ov(x, y, .07, .1, const Color(0xFF6D4C41));
+        }
+      default:
+        // Bellota: cáscara dura y, dentro, una semilla grande y llena.
+        _f(
+          Path()..addArc(r(.26, .16, .74, .5), math.pi, math.pi),
+          const Color(0xFF6D4C41),
         );
-      }
-    } else {
-      semilla(id, o(.5, id == 'diente-leon' ? .72 : .78), 1.1);
-      for (final (x, y) in const [(.46, .64), (.55, .58), (.5, .54)]) {
-        c.drawCircle(o(x, y), s * .015, _t(Colors.white, s * .008));
-      }
-      flecha(o(.74, .56), o(.74, .8), const Color(0xFF0277BD));
+        for (var i = 0; i < 6; i++) {
+          c.drawCircle(
+            o(.32 + i * .07, .28),
+            s * .012,
+            _r(const Color(0xFF4E342E)),
+          );
+        }
+        _ov(.5, .58, .42, .56, const Color(0xFFA1887F));
+        _ov(.5, .6, .32, .46, const Color(0xFFFFE9C4));
+        c.drawLine(o(.5, .4), o(.5, .8), _t(const Color(0x55A1887F), s * .008));
     }
   }
 
-  void _pruebaAnimal(String id, bool viaja) {
-    if (viaja && id == 'cereza-pajaro') {
-      degradado(const Color(0xFFE1F5FE), const Color(0xFFF1F8E9));
-      c.drawRect(r(0, .82, 1, 1), _r(const Color(0xFF8D6E63)));
-      // Un mirlo se come la cereza y suelta el hueso lejos: de ahí sale
-      // un cerezo nuevo.
-      c.drawLine(o(.05, .5), o(.6, .44), _t(const Color(0xFF6D4C41), s * .03));
-      c.drawOval(
-        Rect.fromCenter(center: o(.32, .36), width: s * .3, height: s * .18),
-        _r(const Color(0xFF263238)),
-      );
-      c.drawPath(
-        Path()
-          ..moveTo(s * .2, s * .36)
-          ..lineTo(s * .06, s * .3)
-          ..lineTo(s * .1, s * .4)
-          ..close(),
-        _r(const Color(0xFF263238)),
-      );
-      c.drawCircle(o(.46, .28), s * .075, _r(const Color(0xFF263238)));
-      c.drawPath(
-        Path()
-          ..moveTo(s * .52, s * .27)
-          ..lineTo(s * .62, s * .3)
-          ..lineTo(s * .52, s * .32)
-          ..close(),
-        _r(const Color(0xFFFFA000)),
-      );
-      c.drawCircle(o(.48, .26), s * .014, _r(Colors.white));
-      semilla(id, o(.66, .34), .55);
-      flecha(o(.56, .52), o(.74, .74), const Color(0xFF8D6E63));
-      c.drawOval(
-        Rect.fromCenter(center: o(.78, .84), width: s * .07, height: s * .08),
-        _r(const Color(0xFFD7CCC8)),
-      );
-      hierba(o(.78, .82), .12);
-      return;
-    }
-    if (viaja && id == 'bellota-ardilla') {
-      degradado(const Color(0xFFFFF3E0), const Color(0xFFFFFFFF));
-      c.drawRect(r(0, .66, 1, 1), _r(const Color(0xFF8D6E63)));
-      // La ardilla entierra la bellota; de una olvidada sale una encina.
-      c.drawOval(
-        Rect.fromCenter(center: o(.3, .5), width: s * .22, height: s * .26),
-        _r(const Color(0xFFD84315)),
-      );
-      c.drawPath(
-        Path()
-          ..moveTo(s * .2, s * .58)
-          ..quadraticBezierTo(s * .02, s * .4, s * .16, s * .22)
-          ..quadraticBezierTo(s * .26, s * .3, s * .22, s * .5)
-          ..close(),
-        _r(const Color(0xFFE64A19)),
-      );
-      c.drawCircle(o(.4, .38), s * .07, _r(const Color(0xFFD84315)));
-      c.drawCircle(o(.43, .36), s * .012, _r(_tinta));
-      c.drawOval(
-        Rect.fromCenter(center: o(.5, .74), width: s * .16, height: s * .07),
-        _r(const Color(0xFF5D4037)),
-      );
-      bellota(o(.5, .74), .08);
-      flecha(o(.62, .74), o(.74, .74), _resalte);
-      c.drawLine(o(.82, .78), o(.82, .58), _t(_verdeOscuro, s * .018));
-      hoja(o(.86, .58), .1, -.6);
-      hoja(o(.78, .62), .1, .6);
-      bellota(o(.82, .86), .06);
-      return;
-    }
-    // Un zorro pasa rozando la planta.
-    degradado(const Color(0xFFE8F5E9), const Color(0xFFF1F8E9));
-    c.drawRect(r(0, .78, 1, 1), _r(const Color(0xFF9CCC65)));
-    _zorro(o(.34, .44), .9);
-    if (viaja) {
-      // Se queda enganchada en el pelo y viaja con él.
-      semilla(id, o(.3, .42), .8);
-      _halo(Rect.fromCenter(center: o(.3, .42), width: s * .18, height: s * .2));
-      flecha(o(.3, .9), o(.7, .9), const Color(0xFF6D4C41));
-    } else {
-      // Se cae enseguida al suelo.
-      semilla(id, o(.74, .84), id == 'coco-costa' ? .5 : .65);
-      flecha(o(.74, .56), o(.74, .7), const Color(0xFF6D4C41));
+  void _dondeCrece(String id) {
+    switch (id) {
+      case 'diente-leon':
+        // Un prado abierto y soleado.
+        degradado(const Color(0xFF81D4FA), const Color(0xFFE1F5FE));
+        c.drawCircle(o(.78, .2), s * .08, _r(_amarillo));
+        c.drawRect(r(0, .66, 1, 1), _r(const Color(0xFF9CCC65)));
+        c.drawLine(
+          o(.5, .92),
+          o(.5, .4),
+          _t(const Color(0xFF7CB342), s * .016),
+        );
+        for (final lado in [-1.0, 1.0]) {
+          _petalo(o(.5, .9), .2, .05, lado * 1.1, const Color(0xFF66BB6A));
+        }
+        for (var i = 0; i < 20; i++) {
+          final a = i * math.pi / 10;
+          final fin = o(.5, .32) + Offset(math.cos(a), math.sin(a)) * s * .11;
+          c.drawLine(o(.5, .32), fin, _t(const Color(0xFFCFD8DC), s * .005));
+          c.drawCircle(fin, s * .008, _r(Colors.white));
+        }
+      case 'samara-arce':
+        // Un árbol grande con los frutos colgando de las ramas altas.
+        degradado(const Color(0xFF90CAF9), const Color(0xFFE3F2FD));
+        c.drawRect(r(0, .86, 1, 1), _r(const Color(0xFF9CCC65)));
+        _rr(.45, .5, .55, .9, .02, const Color(0xFF6D4C41));
+        _ov(.5, .34, .84, .52, const Color(0xFF66BB6A));
+        for (final (x, y) in const [
+          (.26, .5),
+          (.5, .58),
+          (.72, .5),
+          (.38, .44),
+        ]) {
+          for (final lado in [-1.0, 1.0]) {
+            c.save();
+            c.translate(s * x, s * y);
+            c.rotate(lado * .5);
+            _f(
+              Path()..addOval(
+                Rect.fromCenter(
+                  center: Offset(0, s * .04),
+                  width: s * .035,
+                  height: s * .08,
+                ),
+              ),
+              const Color(0xFFE6C9A0),
+            );
+            c.restore();
+          }
+        }
+      case 'coco-costa':
+        // Una palmera en la arena, inclinada hacia el mar.
+        degradado(const Color(0xFF81D4FA), const Color(0xFFE1F5FE));
+        c.drawRect(r(0, .52, 1, .72), _r(const Color(0xFF29B6F6)));
+        c.drawPath(
+          Path()
+            ..moveTo(0, s * .66)
+            ..quadraticBezierTo(s * .5, s * .7, s, s * .84)
+            ..lineTo(s, s)
+            ..lineTo(0, s)
+            ..close(),
+          _r(const Color(0xFFFFE082)),
+        );
+        final tronco = Path()
+          ..moveTo(s * .22, s * .92)
+          ..quadraticBezierTo(s * .3, s * .5, s * .62, s * .3);
+        c.drawPath(tronco, _t(const Color(0xFF4E342E), s * .07));
+        c.drawPath(tronco, _t(const Color(0xFF8D6E63), s * .055));
+        for (final g in [-2.2, -1.5, -.8, -.1, .6]) {
+          _petalo(o(.62, .3), .3, .05, g, const Color(0xFF43A047));
+        }
+        for (final (x, y) in const [(.6, .35), (.66, .34)]) {
+          _ov(x, y, .07, .07, const Color(0xFF795548));
+        }
+      case 'nenufar-semilla':
+        // Una charca con las hojas apoyadas en el agua.
+        degradado(const Color(0xFF4FC3F7), const Color(0xFF0288D1));
+        for (final (x, y, w) in const [
+          (.3, .36, .3),
+          (.66, .6, .36),
+          (.32, .74, .24),
+        ]) {
+          _f(
+            Path()
+              ..moveTo(s * x, s * y)
+              ..arcTo(
+                Rect.fromCenter(
+                  center: o(x, y),
+                  width: s * w,
+                  height: s * w * .7,
+                ),
+                -.35,
+                math.pi * 2 - .7,
+                false,
+              )
+              ..close(),
+            const Color(0xFF43A047),
+          );
+        }
+        for (final g in [-1.2, -.4, .4, 1.2]) {
+          _petalo(o(.66, .56), .12, .04, g, Colors.white);
+        }
+        c.drawCircle(o(.66, .55), s * .02, _r(_amarillo));
+      case 'cereza-pajaro':
+        // Una rama del cerezo con las cerezas colgando.
+        degradado(const Color(0xFFB3E5FC), const Color(0xFFF1F8E9));
+        c.drawLine(
+          o(-.05, .3),
+          o(1.05, .2),
+          _t(const Color(0xFF5D4037), s * .05),
+        );
+        for (final (x, g) in const [(.2, .4), (.72, -.4)]) {
+          _petalo(o(x, .28), .2, .06, g, const Color(0xFF66BB6A));
+        }
+        for (final x in const [.36, .58]) {
+          for (final dx in const [-.05, .05]) {
+            c.drawLine(o(x, .26), o(x + dx, .6), _t(_verdeOscuro, s * .01));
+            _ov(x + dx, .64, .12, .12, const Color(0xFFC62828));
+          }
+        }
+      case 'cadillo-pelo':
+        // La planta al borde de un camino de tierra.
+        degradado(const Color(0xFF90CAF9), const Color(0xFFE3F2FD));
+        c.drawRect(r(0, .56, 1, 1), _r(const Color(0xFF9CCC65)));
+        c.drawPath(
+          Path()
+            ..moveTo(s * .55, s * .56)
+            ..lineTo(s * .62, s * .56)
+            ..lineTo(s * .95, s)
+            ..lineTo(s * .5, s)
+            ..close(),
+          _r(const Color(0xFFD7B98E)),
+        );
+        c.drawLine(o(.3, .9), o(.3, .34), _t(const Color(0xFF558B2F), s * .02));
+        for (final (y, g) in const [(.8, -1.1), (.78, 1.1), (.6, -.9)]) {
+          _petalo(o(.3, y), .22, .08, g, const Color(0xFF66BB6A));
+        }
+        for (final (x, y) in const [
+          (.24, .34),
+          (.34, .3),
+          (.3, .42),
+          (.38, .4),
+        ]) {
+          c.drawCircle(o(x, y), s * .035, _r(const Color(0xFF7CB342)));
+          for (var i = 0; i < 8; i++) {
+            final a = i * math.pi / 4;
+            c.drawLine(
+              o(x, y) + Offset(math.cos(a), math.sin(a)) * s * .035,
+              o(x, y) + Offset(math.cos(a), math.sin(a)) * s * .05,
+              _t(const Color(0xFF33691E), s * .006),
+            );
+          }
+        }
+      default:
+        // Una encina en el bosque; los frutos caen al suelo.
+        degradado(const Color(0xFF90CAF9), const Color(0xFFE8F5E9));
+        c.drawRect(r(0, .78, 1, 1), _r(const Color(0xFF8D9F5A)));
+        _rr(.45, .48, .55, .84, .02, const Color(0xFF5D4037));
+        _ov(.5, .34, .8, .48, const Color(0xFF2E7D32));
+        for (final x in const [.34, .56, .7]) {
+          bellota(o(x, .88), .06);
+        }
     }
   }
 
-  // ------------------------------------------------- Plantas (Difícil)
+  // ------------------------------------------------------ Plantas (Difícil)
 
   void planta(String id, int modo) {
     switch (modo) {
@@ -1056,58 +1078,59 @@ extension _LupaPlantas on _L {
         // La piña cortada a lo largo: el eje, las escamas de madera y, sobre
         // cada escama, sus semillas sin nada que las envuelva.
         fondo(const Color(0xFFFFF8E1));
-        const filas = 6;
-        for (var fila = 0; fila < filas; fila++) {
-          final y = .2 + fila * .12;
-          final ancho = .1 + .24 * math.sin(math.pi * (fila + .5) / filas);
+        final abeto = id == 'abeto-cono';
+        final silueta = Path()
+          ..addOval(
+            Rect.fromCenter(
+              center: o(.5, .52),
+              width: s * (abeto ? .44 : .6),
+              height: s * (abeto ? .8 : .7),
+            ),
+          );
+        _f(silueta, const Color(0xFF8D6E63));
+        c.save();
+        c.clipPath(silueta);
+        for (var fila = 0; fila < 9; fila++) {
+          final y = .12 + fila * .09;
           for (final lado in [-1.0, 1.0]) {
+            // Cada escama sale del eje hacia fuera y hacia arriba.
             final escama = Path()
-              ..moveTo(s * .5, s * (y + .05))
-              ..lineTo(s * (.5 + lado * ancho), s * (y - .02))
-              ..lineTo(s * (.5 + lado * (ancho + .02)), s * (y + .04))
+              ..moveTo(s * .5, s * (y + .06))
+              ..lineTo(s * (.5 + lado * .36), s * (y - .04))
+              ..lineTo(s * (.5 + lado * .36), s * (y + .02))
               ..lineTo(s * .5, s * (y + .1))
               ..close();
-            c.drawPath(escama, _r(const Color(0xFFA1887F)));
-            c.drawPath(escama, _t(const Color(0xFF4E342E), s * .008));
-            if (fila > 0 && fila < filas - 1) {
-              final semilla = o(.5 + lado * .085, y + .035);
-              if (id == 'abeto-cono') {
+            c.drawPath(escama, _r(const Color(0xFFBCAAA4)));
+            c.drawPath(escama, _t(const Color(0xFF5D4037), s * .008));
+            if (fila > 1 && fila < 8) {
+              final semilla = o(.5 + lado * .07, y + .045);
+              if (abeto) {
                 c.drawOval(
                   Rect.fromCenter(
-                    center: semilla + Offset(lado * s * .07, -s * .01),
+                    center: semilla + Offset(lado * s * .07, -s * .015),
                     width: s * .1,
-                    height: s * .045,
+                    height: s * .04,
                   ),
-                  _r(const Color(0xAAD7A86E)),
+                  _r(const Color(0xCCE6C9A0)),
                 );
               }
-              c.drawOval(
-                Rect.fromCenter(
-                  center: semilla,
-                  width: s * .06,
-                  height: s * .04,
+              _f(
+                Path()..addOval(
+                  Rect.fromCenter(
+                    center: semilla,
+                    width: s * .06,
+                    height: s * .035,
+                  ),
                 ),
-                _r(const Color(0xFFFFE0B2)),
-              );
-              c.drawOval(
-                Rect.fromCenter(
-                  center: semilla,
-                  width: s * .06,
-                  height: s * .04,
-                ),
-                _t(const Color(0xFF8D6E63), s * .006),
+                const Color(0xFFFFE0B2),
+                borde: .005,
               );
             }
           }
         }
-        c.drawLine(
-          o(.5, .16),
-          o(.5, .92),
-          _t(const Color(0xFF6D4C41), s * .03),
-        );
-        _halo(
-          Rect.fromCenter(center: o(.5, .51), width: s * .34, height: s * .14),
-        );
+        c.restore();
+        c.drawLine(o(.5, .16), o(.5, .9), _t(const Color(0xFF5D4037), s * .03));
+        c.drawPath(silueta, _t(const Color(0xFF4E342E), s * .012));
       case 'enebro-galbulo':
         // Parece una baya, pero dentro hay escamas carnosas soldadas.
         fondo(const Color(0xFFF3E5F5));
@@ -1254,10 +1277,6 @@ extension _LupaPlantas on _L {
               );
             }
           }
-          final aire = _t(const Color(0xFF81D4FA), s * .012);
-          for (final y in [.3, .5, .7]) {
-            c.drawLine(o(.72, y), o(.94, y - .04), aire);
-          }
           return;
         }
         // La flor del manzano cortada: los óvulos, encerrados en el ovario.
@@ -1388,16 +1407,16 @@ extension _LupaPlantas on _L {
               _t(const Color(0xFF4E342E), s * .012),
             );
           }
+          // La tapa, ya suelta, a un lado.
           c.save();
-          c.translate(s * .7, s * .26);
-          c.rotate(.6);
-          c.drawOval(
-            Rect.fromCenter(
-              center: Offset.zero,
-              width: s * .2,
-              height: s * .08,
-            ),
-            _r(const Color(0xFFBCAAA4)),
+          c.translate(s * .76, s * .3);
+          c.rotate(.5);
+          _f(
+            Path()
+              ..moveTo(-s * .07, s * .02)
+              ..quadraticBezierTo(0, -s * .1, s * .07, s * .02)
+              ..close(),
+            const Color(0xFFBCAAA4),
           );
           c.restore();
           for (var i = 0; i < 26; i++) {
@@ -1456,26 +1475,66 @@ extension _LupaPlantas on _L {
 
   void _habitat(String id) {
     switch (id) {
-      case 'helecho-soros' || 'musgo-capsula':
-        // Sombra húmeda del bosque.
-        degradado(const Color(0xFF81C784), const Color(0xFF2E7D32));
-        for (final (x, y) in const [
-          (.2, .2),
-          (.5, .12),
-          (.78, .24),
-          (.34, .36),
-        ]) {
+      case 'helecho-soros':
+        // Suelo húmedo a la sombra de los árboles.
+        degradado(const Color(0xFF2E7D32), const Color(0xFF1B5E20));
+        for (final x in const [.12, .86]) {
+          _rr(x - .05, 0, x + .05, .8, .02, const Color(0xFF4E342E));
+        }
+        c.drawRect(r(0, .8, 1, 1), _r(const Color(0xFF4E342E)));
+        for (final g in [-.8, 0.0, .8]) {
+          c.save();
+          c.translate(s * .5, s * .84);
+          c.rotate(g * .9);
+          c.drawLine(
+            Offset.zero,
+            Offset(0, -s * .5),
+            _t(_verdeOscuro, s * .012),
+          );
+          for (var k = 1; k < 9; k++) {
+            final y = -s * .055 * k;
+            final largo = s * (.1 - k * .009);
+            for (final lado in [-1.0, 1.0]) {
+              c.drawLine(
+                Offset(0, y),
+                Offset(lado * largo, y - s * .02),
+                _t(const Color(0xFF66BB6A), s * .014),
+              );
+            }
+          }
+          c.restore();
+        }
+        for (final (x, y) in const [(.24, .22), (.7, .14), (.8, .4)]) {
           c.drawOval(
-            Rect.fromCenter(center: o(x, y), width: s * .03, height: s * .05),
+            Rect.fromCenter(center: o(x, y), width: s * .025, height: s * .04),
             _r(const Color(0xFFB3E5FC)),
           );
         }
-        c.drawOval(r(.15, .62, .85, .96), _r(const Color(0xFF78909C)));
-        c.drawOval(r(.15, .6, .85, .78), _r(const Color(0xFF8BC34A)));
-        if (id == 'helecho-soros') {
-          for (final g in [-.6, 0.0, .6]) {
-            _petalo(o(.5, .66), .4, .08, g, const Color(0xFF43A047));
-          }
+      case 'musgo-capsula':
+        // Una piedra húmeda a la sombra, cubierta por una alfombra verde.
+        degradado(const Color(0xFF388E3C), const Color(0xFF1B5E20));
+        c.drawRect(r(0, .78, 1, 1), _r(const Color(0xFF4E342E)));
+        _ov(.5, .74, .8, .46, const Color(0xFF90A4AE));
+        c.drawPath(
+          Path()
+            ..moveTo(s * .14, s * .7)
+            ..quadraticBezierTo(s * .5, s * .38, s * .86, s * .7)
+            ..quadraticBezierTo(s * .5, s * .6, s * .14, s * .7)
+            ..close(),
+          _r(const Color(0xFF8BC34A)),
+        );
+        for (var i = 0; i < 6; i++) {
+          final x = .28 + i * .09;
+          final base = o(x, .6 - (i == 0 || i == 5 ? -.04 : 0));
+          final punta = base - Offset(-s * .01, s * .14);
+          c.drawLine(base, punta, _t(const Color(0xFF8D6E63), s * .006));
+          _ov(punta.dx / s, punta.dy / s, .02, .035, const Color(0xFF8D6E63));
+        }
+        for (final (x, y) in const [(.2, .2), (.5, .12), (.78, .26)]) {
+          c.drawOval(
+            Rect.fromCenter(center: o(x, y), width: s * .025, height: s * .04),
+            _r(const Color(0xFFB3E5FC)),
+          );
         }
       case 'trigo-espiga':
         degradado(const Color(0xFF90CAF9), const Color(0xFFFFF59D));
@@ -1553,14 +1612,19 @@ extension _LupaPlantas on _L {
           );
         }
         if (id == 'enebro-galbulo') {
-          c.drawOval(r(.3, .46, .7, .76), _r(const Color(0xFF558B2F)));
-          for (final (x, y) in const [
-            (.4, .56),
-            (.52, .52),
-            (.6, .62),
-            (.46, .66),
-          ]) {
-            c.drawCircle(o(x, y), s * .025, _r(const Color(0xFF5C6BC0)));
+          _f(
+            _poligono([(.5, .3), (.7, .76), (.3, .76)]),
+            const Color(0xFF558B2F),
+          );
+          final aguja = _t(const Color(0xFF33691E), s * .006);
+          for (var i = 0; i < 14; i++) {
+            final y = .38 + i * .027;
+            final ancho = (y - .3) * .4;
+            c.drawLine(o(.5 - ancho, y), o(.5 - ancho - .03, y - .02), aguja);
+            c.drawLine(o(.5 + ancho, y), o(.5 + ancho + .03, y - .02), aguja);
+          }
+          for (final (x, y) in const [(.46, .52), (.56, .64)]) {
+            c.drawCircle(o(x, y), s * .022, _r(const Color(0xFF5C6BC0)));
           }
         } else {
           c.drawRect(r(.47, .4, .53, .74), _r(const Color(0xFF6D4C41)));

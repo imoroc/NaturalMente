@@ -481,7 +481,7 @@ Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él.
 
 ## 30. Herbario de campo
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_herbario.dart`. Estilo de lámina de botánica: fondo papel, trazo limpio, sin texto, sin ✓/✗ y sin nada que diga a qué grupo pertenece cada muestra.
+Todo se dibuja hoy con código en `lib/ui/dibujos_herbario.dart`. Estilo de lámina de botánica: fondo papel, trazo limpio, sin texto, sin ✓/✗ y sin nada que diga a qué grupo pertenece cada muestra. La versión provisional ya tiene contorno, degradados y brillos (corteza en placas y copa de piñonero, hoja pinnatífida de la amapola, cactus con costillas y areolas, bulbo con túnica, prensa de rejilla con correas y calendario sin marcas de ✗); la ilustración final debería mantener esos rasgos de cada especie.
 
 - **Fácil, piezas sueltas (9)**: raíz, tallo y hojas de pino, amapola y cactus, cada una por separado sobre fondo transparente (`PintorPieza`). Raíz del pino gruesa y ramificada; tallo leñoso con corteza; ramillete de acículas. Raíz fina de la amapola; tallo verde con pelillos; hoja recortada. Raíz superficial y extendida del cactus; tallo carnoso con costillas; espinas (sus hojas). Las piezas tienen que encajar en el pliego con el suelo a la misma altura (`sueloPliego = .66`).
 - **Fácil, pliego (3)**: el pliego de papel con la línea del suelo y la sombra de cada pieza en su sitio (`PintorPliego`); con el tallo puesto, el pino lleva una piña y la amapola su flor.

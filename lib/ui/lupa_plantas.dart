@@ -533,26 +533,64 @@ extension _LupaPlantas on _L {
 
   // ---------------------------------------------------- Semillas (Medio)
 
+  /// El resultado de la prueba, arriba en la lupa: ✓ verde si la semilla
+  /// viaja así, ✗ gris si no.
+  void _insignia(bool si) {
+    final centro = o(.5, .11);
+    c.drawCircle(
+      centro,
+      s * .075,
+      _r(si ? const Color(0xFF2E7D32) : const Color(0xFF90A4AE)),
+    );
+    c.drawCircle(centro, s * .075, _t(Colors.white, s * .012));
+    final trazo = _t(Colors.white, s * .018)..strokeCap = StrokeCap.round;
+    if (si) {
+      c.drawPath(
+        Path()
+          ..moveTo(centro.dx - s * .035, centro.dy)
+          ..lineTo(centro.dx - s * .008, centro.dy + s * .028)
+          ..lineTo(centro.dx + s * .038, centro.dy - s * .025),
+        trazo,
+      );
+    } else {
+      final d = s * .027;
+      c.drawLine(centro + Offset(-d, -d), centro + Offset(d, d), trazo);
+      c.drawLine(centro + Offset(d, -d), centro + Offset(-d, d), trazo);
+    }
+  }
+
   void semilla(String id, Offset centro, double t) {
     switch (id) {
       case 'diente-leon':
-        c.drawLine(
-          centro,
-          centro + Offset(0, s * t * .18),
-          _t(const Color(0xFF6D4C41), s * t * .03),
+        // Vilano: la semilla abajo, el pico y el paraguas de pelitos arriba.
+        final arriba = centro - Offset(0, s * t * .1);
+        c.drawPath(
+          Path()..addArc(
+            Rect.fromCircle(center: arriba, radius: s * t * .17),
+            math.pi,
+            math.pi,
+          ),
+          _r(const Color(0x55FFFFFF)),
         );
-        c.drawLine(
-          centro,
-          centro - Offset(0, s * t * .16),
-          _t(const Color(0xFFBDBDBD), s * t * .01),
-        );
-        final arriba = centro - Offset(0, s * t * .16);
-        for (var i = 0; i <= 10; i++) {
-          final a = math.pi + i * math.pi / 10;
-          final fin = arriba + Offset(math.cos(a), math.sin(a)) * s * t * .2;
-          c.drawLine(arriba, fin, _t(const Color(0xFF90A4AE), s * t * .008));
-          c.drawCircle(fin, s * t * .01, _r(const Color(0xFFB0BEC5)));
+        for (var i = 0; i <= 12; i++) {
+          final a = math.pi + .1 + i * (math.pi - .2) / 12;
+          final fin = arriba + Offset(math.cos(a), math.sin(a)) * s * t * .17;
+          c.drawLine(arriba, fin, _t(const Color(0xFF78909C), s * t * .007));
+          c.drawCircle(fin, s * t * .009, _r(const Color(0xFFB0BEC5)));
         }
+        c.drawLine(
+          arriba,
+          centro + Offset(0, s * t * .08),
+          _t(const Color(0xFFBDBDBD), s * t * .009),
+        );
+        c.drawOval(
+          Rect.fromCenter(
+            center: centro + Offset(0, s * t * .13),
+            width: s * t * .035,
+            height: s * t * .1,
+          ),
+          _r(const Color(0xFF6D4C41)),
+        );
       case 'samara-arce':
         for (final lado in [-1, 1]) {
           c.save();
@@ -562,57 +600,66 @@ extension _LupaPlantas on _L {
             ..moveTo(0, 0)
             ..quadraticBezierTo(s * t * .1, -s * t * .2, 0, -s * t * .34)
             ..quadraticBezierTo(-s * t * .06, -s * t * .18, 0, 0);
-          c.drawPath(ala, _r(const Color(0xCCD7A86E)));
+          c.drawPath(ala, _r(const Color(0xDDD7A86E)));
           c.drawPath(ala, _t(const Color(0xFF8D6E63), s * t * .008));
+          for (var k = 1; k < 4; k++) {
+            c.drawLine(
+              Offset(0, -s * t * .02),
+              Offset(s * t * .02 * k, -s * t * .3 + s * t * .03 * k),
+              _t(const Color(0x668D6E63), s * t * .004),
+            );
+          }
           c.restore();
         }
         c.drawCircle(centro, s * t * .05, _r(const Color(0xFF8D6E63)));
       case 'coco-costa':
-        c.drawOval(
-          Rect.fromCenter(
-            center: centro,
-            width: s * t * .4,
-            height: s * t * .34,
-          ),
-          _r(const Color(0xFF8D6E63)),
+        final coco = Rect.fromCenter(
+          center: centro,
+          width: s * t * .34,
+          height: s * t * .3,
         );
-        for (var i = -2; i <= 2; i++) {
+        c.drawOval(coco, _r(const Color(0xFF8D6E63)));
+        c.save();
+        c.clipPath(Path()..addOval(coco));
+        for (var i = -4; i <= 4; i++) {
           c.drawLine(
-            centro + Offset(s * t * i * .05, -s * t * .15),
-            centro + Offset(s * t * i * .06, s * t * .15),
-            _t(const Color(0xFF6D4C41), s * t * .008),
+            centro + Offset(s * t * i * .04, -s * t * .16),
+            centro + Offset(s * t * i * .05, s * t * .16),
+            _t(const Color(0xFF6D4C41), s * t * .007),
           );
         }
-        for (final (dx, dy) in const [(-.04, -.05), (.04, -.05), (0.0, .02)]) {
+        c.restore();
+        c.drawOval(coco, _t(const Color(0xFF4E342E), s * t * .008));
+        for (final (dx, dy) in const [(-.035, -.04), (.035, -.04), (0.0, .0)]) {
           c.drawCircle(
             centro + Offset(s * t * dx, s * t * dy),
-            s * t * .018,
+            s * t * .016,
             _r(const Color(0xFF3E2723)),
           );
         }
       case 'nenufar-semilla':
-        // La semilla va envuelta en una capa esponjosa llena de aire.
-        c.drawOval(
-          Rect.fromCenter(
-            center: centro,
-            width: s * t * .32,
-            height: s * t * .24,
-          ),
-          _r(const Color(0x99E8F5E9)),
+        // La semilla va envuelta en una bolsita esponjosa llena de aire.
+        final bolsa = Rect.fromCenter(
+          center: centro,
+          width: s * t * .3,
+          height: s * t * .22,
         );
+        c.drawOval(bolsa, _r(const Color(0xCCF1F8E9)));
+        c.drawOval(bolsa, _t(const Color(0xFF9CCC65), s * t * .008));
         for (final (dx, dy) in const [
-          (-.08, -.04),
-          (.08, .03),
-          (-.02, .07),
-          (.06, -.06),
+          (-.08, -.03),
+          (.08, .02),
+          (-.03, .05),
+          (.05, -.05),
+          (.1, -.01),
         ]) {
           c.drawCircle(
             centro + Offset(s * t * dx, s * t * dy),
-            s * t * .022,
+            s * t * .018,
             _t(const Color(0xFF64B5F6), s * t * .006),
           );
         }
-        c.drawCircle(centro, s * t * .06, _r(const Color(0xFF558B2F)));
+        c.drawCircle(centro, s * t * .045, _r(const Color(0xFF558B2F)));
       case 'cereza-pajaro':
         c.drawLine(
           centro - Offset(0, s * t * .08),
@@ -627,16 +674,106 @@ extension _LupaPlantas on _L {
         );
       case 'cadillo-pelo':
         c.drawCircle(centro, s * t * .1, _r(const Color(0xFF7CB342)));
-        for (var i = 0; i < 12; i++) {
-          final a = i * math.pi / 6;
+        for (var i = 0; i < 14; i++) {
+          final a = i * math.pi / 7;
           final p1 = centro + Offset(math.cos(a), math.sin(a)) * s * t * .1;
           final p2 = centro + Offset(math.cos(a), math.sin(a)) * s * t * .17;
-          c.drawLine(p1, p2, _t(const Color(0xFF33691E), s * t * .014));
-          c.drawCircle(p2, s * t * .012, _r(const Color(0xFF33691E)));
+          c.drawLine(p1, p2, _t(const Color(0xFF33691E), s * t * .012));
+          // La punta en gancho, como el velcro.
+          c.drawArc(
+            Rect.fromCircle(center: p2, radius: s * t * .018),
+            a,
+            math.pi,
+            false,
+            _t(const Color(0xFF33691E), s * t * .01),
+          );
         }
       default:
         bellota(centro, t * .2);
     }
+  }
+
+  /// Un zorro de perfil que pasa por el bosque.
+  void _zorro(Offset centro, double t) {
+    const naranja = Color(0xFFE67E22);
+    const oscuro = Color(0xFF8E4A12);
+    final u = s * t;
+    // Cola peluda con la punta blanca.
+    final cola = Path()
+      ..moveTo(centro.dx - u * .2, centro.dy - u * .02)
+      ..quadraticBezierTo(
+        centro.dx - u * .42,
+        centro.dy - u * .02,
+        centro.dx - u * .44,
+        centro.dy + u * .14,
+      )
+      ..quadraticBezierTo(
+        centro.dx - u * .32,
+        centro.dy + u * .1,
+        centro.dx - u * .2,
+        centro.dy + u * .06,
+      )
+      ..close();
+    c.drawPath(cola, _r(naranja));
+    c.drawCircle(
+      Offset(centro.dx - u * .42, centro.dy + u * .12),
+      u * .035,
+      _r(Colors.white),
+    );
+    // Patas.
+    for (final dx in [-.14, -.06, .08, .15]) {
+      c.drawLine(
+        centro + Offset(u * dx, u * .06),
+        centro + Offset(u * dx, u * .2),
+        _t(oscuro, u * .035)..strokeCap = StrokeCap.round,
+      );
+    }
+    // Cuerpo con su pelo.
+    final cuerpo = Rect.fromCenter(
+      center: centro,
+      width: u * .44,
+      height: u * .2,
+    );
+    c.drawOval(cuerpo, _r(naranja));
+    for (var i = 0; i < 9; i++) {
+      final x = centro.dx - u * .16 + i * u * .04;
+      c.drawLine(
+        Offset(x, centro.dy - u * .05),
+        Offset(x + u * .02, centro.dy - u * .01),
+        _t(oscuro.withValues(alpha: .5), u * .008),
+      );
+    }
+    // Cabeza, orejas, hocico y ojo.
+    final cabeza = centro + Offset(u * .25, -u * .08);
+    c.drawCircle(cabeza, u * .08, _r(naranja));
+    for (final dx in [-.04, .03]) {
+      c.drawPath(
+        Path()
+          ..moveTo(cabeza.dx + u * (dx - .025), cabeza.dy - u * .05)
+          ..lineTo(cabeza.dx + u * dx, cabeza.dy - u * .14)
+          ..lineTo(cabeza.dx + u * (dx + .03), cabeza.dy - u * .05)
+          ..close(),
+        _r(naranja),
+      );
+    }
+    c.drawPath(
+      Path()
+        ..moveTo(cabeza.dx + u * .05, cabeza.dy - u * .02)
+        ..lineTo(cabeza.dx + u * .15, cabeza.dy + u * .02)
+        ..lineTo(cabeza.dx + u * .04, cabeza.dy + u * .05)
+        ..close(),
+      _r(Colors.white),
+    );
+    c.drawCircle(
+      Offset(cabeza.dx + u * .15, cabeza.dy + u * .02),
+      u * .012,
+      _r(_tinta),
+    );
+    c.drawCircle(
+      Offset(cabeza.dx + u * .02, cabeza.dy - u * .015),
+      u * .012,
+      _r(_tinta),
+    );
   }
 
   void viaje(String id, int modo) {
@@ -644,79 +781,112 @@ extension _LupaPlantas on _L {
     switch (modo) {
       case 0:
         _tunelViento(id, como == 'viento');
+        _insignia(como == 'viento');
       case 1:
         _cubetaAgua(id, como == 'agua');
+        _insignia(como == 'agua');
       default:
         _pruebaAnimal(id, como == 'animal');
+        _insignia(como == 'animal');
     }
   }
 
   void _tunelViento(String id, bool vuela) {
     degradado(const Color(0xFFB3E5FC), const Color(0xFFE1F5FE));
     c.drawRect(r(0, .84, 1, 1), _r(const Color(0xFF9CCC65)));
-    // El ventilador.
-    c.drawCircle(o(.14, .56), s * .1, _r(const Color(0xFFECEFF1)));
-    c.drawCircle(o(.14, .56), s * .1, _t(const Color(0xFF607D8B), s * .015));
+    // El ventilador, sobre su pie.
+    final eje = o(.2, .5);
+    c.drawLine(eje, o(.2, .85), _t(const Color(0xFF607D8B), s * .025));
+    c.drawLine(o(.12, .85), o(.28, .85), _t(const Color(0xFF607D8B), s * .03));
+    c.drawCircle(eje, s * .13, _r(const Color(0xFFECEFF1)));
     for (var i = 0; i < 3; i++) {
-      final a = i * 2 * math.pi / 3;
-      c.drawLine(
-        o(.14, .56),
-        o(.14, .56) + Offset(math.cos(a), math.sin(a)) * s * .08,
-        _t(const Color(0xFF90A4AE), s * .03),
+      c.save();
+      c.translate(eje.dx, eje.dy);
+      c.rotate(i * 2 * math.pi / 3 + .4);
+      c.drawOval(
+        Rect.fromLTWH(0, -s * .03, s * .11, s * .06),
+        _r(const Color(0xFF90A4AE)),
       );
+      c.restore();
     }
-    final aire = _t(const Color(0xFF4FC3F7), s * .012);
-    for (final y in [.46, .56, .66]) {
+    c.drawCircle(eje, s * .13, _t(const Color(0xFF455A64), s * .014));
+    c.drawCircle(eje, s * .022, _r(const Color(0xFF455A64)));
+    // El aire que sopla.
+    final aire = _t(const Color(0xFF29B6F6), s * .014)
+      ..strokeCap = StrokeCap.round;
+    for (final y in [.36, .48, .6, .72]) {
       c.drawPath(
         Path()
-          ..moveTo(s * .28, s * y)
-          ..quadraticBezierTo(s * .5, s * (y - .05), s * .7, s * y),
+          ..moveTo(s * .36, s * y)
+          ..quadraticBezierTo(
+            s * .5,
+            s * (y - .04),
+            s * (vuela ? .62 : .5),
+            s * y,
+          ),
         aire,
       );
     }
     if (vuela) {
+      // Sale volando lejos: su camino, de puntos.
       final camino = Path()
-        ..moveTo(s * .32, s * .78)
-        ..quadraticBezierTo(s * .5, s * .2, s * .76, s * .3);
+        ..moveTo(s * .42, s * .82)
+        ..quadraticBezierTo(s * .48, s * .55, s * .66, s * .52);
       for (final m in camino.computeMetrics()) {
-        for (var d = 0.0; d < m.length; d += s * .045) {
+        for (var d = 0.0; d < m.length; d += s * .04) {
           c.drawCircle(
             m.getTangentForOffset(d)!.position,
-            s * .007,
+            s * .008,
             _r(const Color(0xFF546E7A)),
           );
         }
       }
-      semilla(id, o(.76, .28), 1);
+      semilla(id, o(.68, .52), 1.1);
     } else {
-      semilla(id, o(.4, .8), 1);
-      // Se queda en el suelo: el aire pasa por encima.
-      c.drawLine(o(.3, .9), o(.5, .9), _t(const Color(0xFF8D6E63), s * .01));
+      // Pesa demasiado: el aire choca y se queda en el suelo.
+      semilla(id, o(.68, .74), id == 'coco-costa' ? .9 : 1.15);
+      for (final (x, y) in const [(.54, .66), (.55, .74), (.54, .82)]) {
+        c.drawLine(
+          o(x, y - .03),
+          o(x + .03, y),
+          _t(const Color(0xFF29B6F6), s * .01),
+        );
+      }
     }
   }
 
   void _cubetaAgua(String id, bool flota) {
     fondo(const Color(0xFFF5F5F5));
-    final cubeta = r(.12, .26, .88, .9);
-    c.drawRect(
-      Rect.fromLTRB(cubeta.left, s * .46, cubeta.right, cubeta.bottom),
-      _r(const Color(0xFF81D4FA)),
+    final cubeta = r(.16, .26, .84, .88);
+    final agua = Rect.fromLTRB(
+      cubeta.left,
+      s * .5,
+      cubeta.right,
+      cubeta.bottom,
     );
-    c.drawRect(cubeta, _t(const Color(0xFF90A4AE), s * .018));
+    c.drawRect(agua, _r(const Color(0xFF81D4FA)));
+    c.drawLine(
+      Offset(cubeta.left, s * .5),
+      Offset(cubeta.right, s * .5),
+      _t(const Color(0xFF29B6F6), s * .012),
+    );
+    c.drawRect(cubeta, _t(const Color(0xFF78909C), s * .02));
+    // Brillo del cristal.
+    c.drawLine(o(.22, .32), o(.22, .8), _t(const Color(0x99FFFFFF), s * .02));
     if (flota) {
-      semilla(id, o(.5, .44), 1);
-      for (final w in [.3, .44]) {
+      semilla(id, o(.52, id == 'coco-costa' ? .47 : .48), 1.35);
+      for (final w in [.36, .5]) {
         c.drawOval(
-          Rect.fromCenter(center: o(.5, .47), width: s * w, height: s * .05),
-          _t(const Color(0xFFE1F5FE), s * .01),
+          Rect.fromCenter(center: o(.52, .52), width: s * w, height: s * .05),
+          _t(Colors.white, s * .01),
         );
       }
     } else {
-      semilla(id, o(.5, .8), 1);
-      for (final (x, y) in const [(.46, .66), (.54, .58), (.5, .52)]) {
+      semilla(id, o(.5, id == 'diente-leon' ? .72 : .78), 1.1);
+      for (final (x, y) in const [(.46, .64), (.55, .58), (.5, .54)]) {
         c.drawCircle(o(x, y), s * .015, _t(Colors.white, s * .008));
       }
-      flecha(o(.72, .5), o(.72, .78), const Color(0xFF0277BD));
+      flecha(o(.74, .56), o(.74, .8), const Color(0xFF0277BD));
     }
   }
 
@@ -724,28 +894,38 @@ extension _LupaPlantas on _L {
     if (viaja && id == 'cereza-pajaro') {
       degradado(const Color(0xFFE1F5FE), const Color(0xFFF1F8E9));
       c.drawRect(r(0, .82, 1, 1), _r(const Color(0xFF8D6E63)));
-      // Un mirlo se come la cereza y suelta el hueso lejos.
+      // Un mirlo se come la cereza y suelta el hueso lejos: de ahí sale
+      // un cerezo nuevo.
+      c.drawLine(o(.05, .5), o(.6, .44), _t(const Color(0xFF6D4C41), s * .03));
       c.drawOval(
-        Rect.fromCenter(center: o(.3, .38), width: s * .3, height: s * .2),
+        Rect.fromCenter(center: o(.32, .36), width: s * .3, height: s * .18),
         _r(const Color(0xFF263238)),
       );
-      c.drawCircle(o(.44, .3), s * .07, _r(const Color(0xFF263238)));
       c.drawPath(
         Path()
-          ..moveTo(s * .5, s * .29)
-          ..lineTo(s * .58, s * .31)
-          ..lineTo(s * .5, s * .33)
+          ..moveTo(s * .2, s * .36)
+          ..lineTo(s * .06, s * .3)
+          ..lineTo(s * .1, s * .4)
+          ..close(),
+        _r(const Color(0xFF263238)),
+      );
+      c.drawCircle(o(.46, .28), s * .075, _r(const Color(0xFF263238)));
+      c.drawPath(
+        Path()
+          ..moveTo(s * .52, s * .27)
+          ..lineTo(s * .62, s * .3)
+          ..lineTo(s * .52, s * .32)
           ..close(),
         _r(const Color(0xFFFFA000)),
       );
-      c.drawCircle(o(.46, .28), s * .012, _r(Colors.white));
-      semilla(id, o(.62, .36), .7);
-      flecha(o(.5, .5), o(.74, .76), const Color(0xFF8D6E63));
+      c.drawCircle(o(.48, .26), s * .014, _r(Colors.white));
+      semilla(id, o(.66, .34), .55);
+      flecha(o(.56, .52), o(.74, .74), const Color(0xFF8D6E63));
       c.drawOval(
-        Rect.fromCenter(center: o(.78, .82), width: s * .06, height: s * .07),
+        Rect.fromCenter(center: o(.78, .84), width: s * .07, height: s * .08),
         _r(const Color(0xFFD7CCC8)),
       );
-      hierba(o(.78, .8), .1);
+      hierba(o(.78, .82), .12);
       return;
     }
     if (viaja && id == 'bellota-ardilla') {
@@ -778,25 +958,19 @@ extension _LupaPlantas on _L {
       bellota(o(.82, .86), .06);
       return;
     }
-    // El pelo de un animal que pasa rozando.
-    fondo(const Color(0xFFD7CCC8));
-    final pelo = _t(const Color(0xFF8D6E63), s * .014);
-    for (var i = 0; i < 16; i++) {
-      final x = i * .07;
-      c.drawPath(
-        Path()
-          ..moveTo(s * x, 0)
-          ..quadraticBezierTo(s * (x + .05), s * .25, s * (x + .02), s * .5),
-        pelo,
-      );
-    }
-    c.drawRect(r(0, .82, 1, 1), _r(const Color(0xFF9CCC65)));
+    // Un zorro pasa rozando la planta.
+    degradado(const Color(0xFFE8F5E9), const Color(0xFFF1F8E9));
+    c.drawRect(r(0, .78, 1, 1), _r(const Color(0xFF9CCC65)));
+    _zorro(o(.34, .44), .9);
     if (viaja) {
-      semilla(id, o(.5, .3), 1.3);
-      _halo(Rect.fromCenter(center: o(.5, .3), width: s * .4, height: s * .4));
+      // Se queda enganchada en el pelo y viaja con él.
+      semilla(id, o(.3, .42), .8);
+      _halo(Rect.fromCenter(center: o(.3, .42), width: s * .18, height: s * .2));
+      flecha(o(.3, .9), o(.7, .9), const Color(0xFF6D4C41));
     } else {
-      semilla(id, o(.5, .78), 1);
-      flecha(o(.5, .4), o(.5, .62), const Color(0xFF6D4C41));
+      // Se cae enseguida al suelo.
+      semilla(id, o(.74, .84), id == 'coco-costa' ? .5 : .65);
+      flecha(o(.74, .56), o(.74, .7), const Color(0xFF6D4C41));
     }
   }
 
@@ -811,19 +985,6 @@ extension _LupaPlantas on _L {
       default:
         _habitat(id);
     }
-  }
-
-  void _escama(Offset base, double largo, double giro, Color color) {
-    c.save();
-    c.translate(base.dx, base.dy);
-    c.rotate(giro);
-    final p = Path()
-      ..moveTo(-s * largo * .35, 0)
-      ..quadraticBezierTo(0, -s * largo * 1.2, s * largo * .35, 0)
-      ..close();
-    c.drawPath(p, _r(color));
-    c.drawPath(p, _t(const Color(0xFF4E342E), s * .008));
-    c.restore();
   }
 
   void _conifera(Offset base, double alto, Color color) {
@@ -845,18 +1006,6 @@ extension _LupaPlantas on _L {
           ..lineTo(base.dx, y - s * alto * .4)
           ..close(),
         _r(color),
-      );
-    }
-  }
-
-  void _esporas(Offset desde) {
-    for (var i = 0; i < 12; i++) {
-      final a = -math.pi / 2 + (i - 6) * .22;
-      final d = .08 + (i % 4) * .05;
-      c.drawCircle(
-        desde + Offset(math.cos(a), math.sin(a)) * s * d,
-        s * .008,
-        _r(const Color(0xFF8D6E63)),
       );
     }
   }
@@ -904,42 +1053,60 @@ extension _LupaPlantas on _L {
         c.drawLine(o(.5, .2), o(.5, .74), _t(const Color(0xFFE0C9A6), s * .01));
         _halo(grano);
       case 'pino-pina' || 'abeto-cono':
+        // La piña cortada a lo largo: el eje, las escamas de madera y, sobre
+        // cada escama, sus semillas sin nada que las envuelva.
         fondo(const Color(0xFFFFF8E1));
-        for (var fila = 0; fila < 4; fila++) {
-          for (final lado in [-1, 1]) {
-            _escama(
-              o(.5 + lado * .06, .82 - fila * .16),
-              .22,
-              lado * (1.1 - fila * .1),
-              const Color(0xFFA1887F),
-            );
+        const filas = 6;
+        for (var fila = 0; fila < filas; fila++) {
+          final y = .2 + fila * .12;
+          final ancho = .1 + .24 * math.sin(math.pi * (fila + .5) / filas);
+          for (final lado in [-1.0, 1.0]) {
+            final escama = Path()
+              ..moveTo(s * .5, s * (y + .05))
+              ..lineTo(s * (.5 + lado * ancho), s * (y - .02))
+              ..lineTo(s * (.5 + lado * (ancho + .02)), s * (y + .04))
+              ..lineTo(s * .5, s * (y + .1))
+              ..close();
+            c.drawPath(escama, _r(const Color(0xFFA1887F)));
+            c.drawPath(escama, _t(const Color(0xFF4E342E), s * .008));
+            if (fila > 0 && fila < filas - 1) {
+              final semilla = o(.5 + lado * .085, y + .035);
+              if (id == 'abeto-cono') {
+                c.drawOval(
+                  Rect.fromCenter(
+                    center: semilla + Offset(lado * s * .07, -s * .01),
+                    width: s * .1,
+                    height: s * .045,
+                  ),
+                  _r(const Color(0xAAD7A86E)),
+                );
+              }
+              c.drawOval(
+                Rect.fromCenter(
+                  center: semilla,
+                  width: s * .06,
+                  height: s * .04,
+                ),
+                _r(const Color(0xFFFFE0B2)),
+              );
+              c.drawOval(
+                Rect.fromCenter(
+                  center: semilla,
+                  width: s * .06,
+                  height: s * .04,
+                ),
+                _t(const Color(0xFF8D6E63), s * .006),
+              );
+            }
           }
         }
-        c.drawLine(o(.5, .9), o(.5, .26), _t(const Color(0xFF6D4C41), s * .03));
-        // Las semillas, desnudas sobre las escamas.
-        for (final (x, y) in const [
-          (.32, .58),
-          (.68, .58),
-          (.36, .42),
-          (.64, .42),
-        ]) {
-          c.drawOval(
-            Rect.fromCenter(center: o(x, y), width: s * .06, height: s * .09),
-            _r(const Color(0xFFFFE0B2)),
-          );
-          if (id == 'abeto-cono') {
-            c.drawOval(
-              Rect.fromCenter(
-                center: o(x + (x < .5 ? -.06 : .06), y - .03),
-                width: s * .08,
-                height: s * .05,
-              ),
-              _r(const Color(0x88D7A86E)),
-            );
-          }
-        }
+        c.drawLine(
+          o(.5, .16),
+          o(.5, .92),
+          _t(const Color(0xFF6D4C41), s * .03),
+        );
         _halo(
-          Rect.fromCenter(center: o(.5, .5), width: s * .5, height: s * .24),
+          Rect.fromCenter(center: o(.5, .51), width: s * .34, height: s * .14),
         );
       case 'enebro-galbulo':
         // Parece una baya, pero dentro hay escamas carnosas soldadas.
@@ -967,46 +1134,86 @@ extension _LupaPlantas on _L {
           Rect.fromCenter(center: o(.5, .52), width: s * .5, height: s * .5),
         );
       case 'helecho-soros':
+        // La hoja del helecho, por debajo: filas de puntitos marrones.
         degradado(const Color(0xFFE8F5E9), const Color(0xFFC8E6C9));
         c.drawLine(o(.5, .95), o(.5, .08), _t(_verdeOscuro, s * .02));
         for (var i = 0; i < 6; i++) {
           final y = .2 + i * .12;
-          for (final lado in [-1, 1]) {
-            final centro = o(.5 + lado * .16, y);
-            c.drawOval(
-              Rect.fromCenter(center: centro, width: s * .3, height: s * .08),
-              _r(const Color(0xFF66BB6A)),
-            );
-            for (final dx in [-.06, 0.0, .06]) {
+          final largo = .34 - (i - 2.5).abs() * .03;
+          for (final lado in [-1.0, 1.0]) {
+            final hojita = Path()
+              ..moveTo(s * .5, s * y)
+              ..quadraticBezierTo(
+                s * (.5 + lado * largo * .6),
+                s * (y - .06),
+                s * (.5 + lado * largo),
+                s * (y - .02),
+              )
+              ..quadraticBezierTo(
+                s * (.5 + lado * largo * .6),
+                s * (y + .05),
+                s * .5,
+                s * (y + .02),
+              )
+              ..close();
+            c.drawPath(hojita, _r(const Color(0xFF66BB6A)));
+            c.drawPath(hojita, _t(_verdeOscuro, s * .006));
+            for (var k = 1; k <= 3; k++) {
               c.drawCircle(
-                centro + Offset(s * dx, s * .01),
-                s * .012,
+                o(.5 + lado * largo * k * .24, y - .005),
+                s * .016,
                 _r(const Color(0xFF8D6E63)),
               );
             }
           }
         }
+        _halo(
+          Rect.fromCenter(center: o(.66, .43), width: s * .3, height: s * .1),
+        );
       default:
-        // Musgo con sus cápsulas en lo alto de unos pelitos.
+        // Musgo: una alfombra de plantitas con hojitas y, en lo alto de
+        // unos pelos, sus cápsulas de esporas.
         fondo(const Color(0xFFECEFF1));
-        c.drawOval(r(.05, .66, .95, 1.1), _r(const Color(0xFF7CB342)));
-        for (var i = 0; i < 5; i++) {
-          final x = .22 + i * .14;
-          final alto = .3 + (i % 2) * .08;
+        c.drawOval(r(-.05, .68, 1.05, 1.15), _r(const Color(0xFF8D6E63)));
+        for (var i = 0; i < 9; i++) {
+          final x = .1 + i * .1;
           c.drawLine(
-            o(x, .7),
-            o(x + .02, .7 - alto),
-            _t(const Color(0xFF8D6E63), s * .01),
+            o(x, .78),
+            o(x, .62),
+            _t(const Color(0xFF558B2F), s * .02),
+          );
+          for (var k = 0; k < 3; k++) {
+            final y = .64 + k * .05;
+            for (final lado in [-1.0, 1.0]) {
+              c.drawLine(
+                o(x, y),
+                o(x + lado * .035, y - .03),
+                _t(const Color(0xFF7CB342), s * .012),
+              );
+            }
+          }
+        }
+        for (var i = 0; i < 4; i++) {
+          final x = .24 + i * .17;
+          final alto = .3 + (i % 2) * .08;
+          final arriba = o(x + .03, .62 - alto);
+          c.drawLine(o(x, .62), arriba, _t(const Color(0xFFA1887F), s * .012));
+          c.drawOval(
+            Rect.fromCenter(center: arriba, width: s * .06, height: s * .1),
+            _r(const Color(0xFF8D6E63)),
           );
           c.drawOval(
             Rect.fromCenter(
-              center: o(x + .02, .66 - alto),
-              width: s * .04,
-              height: s * .08,
+              center: arriba - Offset(0, s * .055),
+              width: s * .05,
+              height: s * .03,
             ),
-            _r(const Color(0xFFA1887F)),
+            _r(const Color(0xFFBCAAA4)),
           );
         }
+        _halo(
+          Rect.fromCenter(center: o(.44, .24), width: s * .14, height: s * .2),
+        );
     }
   }
 
@@ -1075,78 +1282,174 @@ extension _LupaPlantas on _L {
         );
         _halo(ovario);
       case 'gimnosperma':
-        // Una escama de cerca, con sus semillas al descubierto.
+        if (id == 'enebro-galbulo') {
+          // El gálbulo entero: tres escamas blandas soldadas, que se notan
+          // por la costura en forma de Y.
+          fondo(const Color(0xFFF3E5F5));
+          final centro = o(.5, .52);
+          c.drawCircle(centro, s * .3, _r(const Color(0xFF5C6BC0)));
+          c.drawCircle(
+            centro - Offset(s * .1, s * .1),
+            s * .08,
+            _r(const Color(0x55FFFFFF)),
+          );
+          for (var i = 0; i < 3; i++) {
+            final a = -math.pi / 2 + i * 2 * math.pi / 3;
+            c.drawLine(
+              centro,
+              centro + Offset(math.cos(a), math.sin(a)) * s * .2,
+              _t(const Color(0xFF283593), s * .016),
+            );
+            final bulto =
+                centro +
+                Offset(math.cos(a + math.pi / 3), math.sin(a + math.pi / 3)) *
+                    s *
+                    .14;
+            c.drawCircle(bulto, s * .07, _r(const Color(0x225C6BC0)));
+          }
+          c.drawLine(
+            o(.5, .22),
+            o(.5, .12),
+            _t(const Color(0xFF6D4C41), s * .02),
+          );
+          for (final lado in [-1.0, 1.0]) {
+            c.drawLine(
+              o(.5, .16),
+              o(.5 + lado * .14, .08),
+              _t(const Color(0xFF2E7D32), s * .014),
+            );
+          }
+          _halo(Rect.fromCenter(center: centro, width: s * .3, height: s * .3));
+          return;
+        }
+        // Una escama de la piña, de cerca, con sus dos semillas encima, al
+        // descubierto (las del abeto, con su ala).
         fondo(const Color(0xFFFFF8E1));
-        final carnosa = id == 'enebro-galbulo';
-        _escama(
-          o(.5, .86),
-          .66,
-          0,
-          carnosa ? const Color(0xFF7986CB) : const Color(0xFFA1887F),
+        final escama = Path()
+          ..moveTo(s * .44, s * .9)
+          ..lineTo(s * .18, s * .36)
+          ..quadraticBezierTo(s * .5, s * .14, s * .82, s * .36)
+          ..lineTo(s * .56, s * .9)
+          ..close();
+        c.drawPath(escama, _r(const Color(0xFFA1887F)));
+        c.drawPath(escama, _t(const Color(0xFF4E342E), s * .012));
+        // El rombo de la punta, la parte que se ve desde fuera de la piña.
+        c.drawPath(
+          Path()
+            ..moveTo(s * .5, s * .22)
+            ..lineTo(s * .6, s * .29)
+            ..lineTo(s * .5, s * .36)
+            ..lineTo(s * .4, s * .29)
+            ..close(),
+          _r(const Color(0xFF8D6E63)),
         );
-        for (final dx in [-.1, .1]) {
+        for (final dx in [-.12, .12]) {
+          final semilla = o(.5 + dx, .56);
+          if (id == 'abeto-cono') {
+            c.drawOval(
+              Rect.fromCenter(
+                center: semilla + Offset(s * dx * .6, -s * .12),
+                width: s * .12,
+                height: s * .2,
+              ),
+              _r(const Color(0xBBD7A86E)),
+            );
+          }
           c.drawOval(
-            Rect.fromCenter(
-              center: o(.5 + dx, .5),
-              width: s * .12,
-              height: s * .18,
-            ),
+            Rect.fromCenter(center: semilla, width: s * .14, height: s * .2),
             _r(const Color(0xFFFFE0B2)),
           );
           c.drawOval(
-            Rect.fromCenter(
-              center: o(.5 + dx, .5),
-              width: s * .12,
-              height: s * .18,
-            ),
-            _t(const Color(0xFF8D6E63), s * .01),
+            Rect.fromCenter(center: semilla, width: s * .14, height: s * .2),
+            _t(const Color(0xFF6D4C41), s * .012),
           );
-          if (id == 'abeto-cono' || id == 'pino-pina') {
-            c.drawOval(
-              Rect.fromCenter(
-                center: o(.5 + dx * 2.6, .36),
-                width: s * .14,
-                height: s * .22,
-              ),
-              _r(const Color(0x66D7A86E)),
+        }
+        _halo(
+          Rect.fromCenter(center: o(.5, .56), width: s * .44, height: s * .26),
+        );
+      default:
+        if (id == 'musgo-capsula') {
+          // La cápsula del musgo, abierta: se le cae la tapa y salen las
+          // esporas como polvo.
+          fondo(const Color(0xFFF1F8E9));
+          c.drawLine(o(.5, 1), o(.5, .6), _t(const Color(0xFFA1887F), s * .03));
+          final capsula = Rect.fromCenter(
+            center: o(.5, .48),
+            width: s * .24,
+            height: s * .3,
+          );
+          c.drawOval(capsula, _r(const Color(0xFF8D6E63)));
+          c.drawOval(capsula, _t(const Color(0xFF4E342E), s * .012));
+          for (var i = 0; i < 7; i++) {
+            final x = .41 + i * .03;
+            c.drawLine(
+              o(x, .35),
+              o(x, .31),
+              _t(const Color(0xFF4E342E), s * .012),
+            );
+          }
+          c.save();
+          c.translate(s * .7, s * .26);
+          c.rotate(.6);
+          c.drawOval(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: s * .2,
+              height: s * .08,
+            ),
+            _r(const Color(0xFFBCAAA4)),
+          );
+          c.restore();
+          for (var i = 0; i < 26; i++) {
+            final a = -math.pi / 2 + (i - 13) * .09;
+            final d = .06 + (i * 7 % 5) * .035;
+            c.drawCircle(
+              o(.5, .32) + Offset(math.cos(a), math.sin(a)) * s * d,
+              s * .01,
+              _r(const Color(0xFF6D4C41)),
+            );
+          }
+          _halo(capsula);
+          return;
+        }
+        // Un trozo de hoja del helecho, de cerca: cada punto marrón es un
+        // montoncito de saquitos que sueltan esporas.
+        fondo(const Color(0xFFF1F8E9));
+        final hoja = Path()
+          ..moveTo(0, s * .95)
+          ..quadraticBezierTo(s * .1, s * .5, s * .5, s * .48)
+          ..quadraticBezierTo(s * .9, s * .5, s, s * .95)
+          ..close();
+        c.drawPath(hoja, _r(const Color(0xFF66BB6A)));
+        c.drawLine(o(.5, .5), o(.5, 1), _t(_verdeOscuro, s * .014));
+        for (final (x, y) in const [
+          (.28, .7),
+          (.72, .7),
+          (.4, .86),
+          (.6, .86),
+        ]) {
+          c.drawCircle(o(x, y), s * .07, _r(const Color(0xFF8D6E63)));
+          for (var i = 0; i < 7; i++) {
+            final a = i * 2 * math.pi / 7;
+            c.drawCircle(
+              o(x, y) + Offset(math.cos(a), math.sin(a)) * s * .045,
+              s * .018,
+              _r(const Color(0xFF5D4037)),
             );
           }
         }
-        _halo(
-          Rect.fromCenter(center: o(.5, .5), width: s * .4, height: s * .26),
-        );
-      default:
-        // Una cápsula de esporas que se abre.
-        fondo(const Color(0xFFF1F8E9));
-        final capsula = id == 'musgo-capsula';
-        if (capsula) {
-          c.drawLine(
-            o(.5, 1),
-            o(.5, .56),
-            _t(const Color(0xFF8D6E63), s * .025),
+        // Uno se abre y suelta sus esporas.
+        for (var i = 0; i < 22; i++) {
+          final a = -math.pi / 2 + (i - 11) * .1;
+          final d = .08 + (i * 7 % 5) * .05;
+          c.drawCircle(
+            o(.28, .62) + Offset(math.cos(a), math.sin(a)) * s * d,
+            s * .009,
+            _r(const Color(0xFF6D4C41)),
           );
-          c.drawOval(
-            Rect.fromCenter(center: o(.5, .44), width: s * .2, height: s * .3),
-            _r(const Color(0xFFA1887F)),
-          );
-          _esporas(o(.5, .28));
-        } else {
-          c.drawOval(r(0, .6, 1, 1.2), _r(const Color(0xFF66BB6A)));
-          for (final x in [.3, .5, .7]) {
-            c.drawCircle(o(x, .56), s * .08, _r(const Color(0xFFA1887F)));
-            for (var i = 0; i < 6; i++) {
-              final a = i * math.pi / 3;
-              c.drawCircle(
-                o(x, .56) + Offset(math.cos(a), math.sin(a)) * s * .05,
-                s * .02,
-                _r(const Color(0xFF6D4C41)),
-              );
-            }
-          }
-          _esporas(o(.5, .42));
         }
         _halo(
-          Rect.fromCenter(center: o(.5, .36), width: s * .5, height: s * .3),
+          Rect.fromCenter(center: o(.28, .7), width: s * .18, height: s * .18),
         );
     }
   }

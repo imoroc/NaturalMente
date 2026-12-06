@@ -566,6 +566,254 @@ class _InspectorInteractivoNuevoJuegoState
     }
   }
 
+  /// Un botón de herramienta del laboratorio.
+  Widget _botonHerramienta(
+    BuildContext context,
+    List<_HerramientaLab> herramientas,
+    int i,
+    int modoSeguro, {
+    bool grande = false,
+  }) {
+    final h = herramientas[i];
+    final activa = modoSeguro == i;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => _modoHerramienta = i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: EdgeInsets.symmetric(
+          horizontal: grande ? 10 : 8,
+          vertical: grande ? 9 : 5,
+        ),
+        decoration: BoxDecoration(
+          color: context.coloresNaturales.superficie(
+            activa ? h.color : Colors.white,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: context.coloresNaturales.borde(h.color),
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              h.icono,
+              size: grande ? 18 : 13,
+              color: context.coloresNaturales.contenido(
+                activa ? Colors.white : h.color,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                context.traducir(h.etiqueta),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: grande ? 13 : 11,
+                  fontWeight: FontWeight.w800,
+                  color: context.coloresNaturales.contenido(
+                    activa ? Colors.white : const Color(0xFF1E293B),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Laboratorio de los juegos con lupa: la lupa ocupa casi todo el panel y
+  /// el ejemplar se ve en pequeño en una esquina. En pantallas anchas, las
+  /// herramientas y lo que se observa van a la derecha; en las estrechas,
+  /// encima y debajo de la lupa.
+  Widget _laboratorioConLupa(
+    BuildContext context, {
+    required List<_HerramientaLab> herramientas,
+    required int modoSeguro,
+    required _HerramientaLab herramientaActiva,
+    required Reto retoActual,
+  }) {
+    final colores = context.coloresNaturales;
+    final lupa = GestureDetector(
+      onTap: () => setState(
+        () => _modoHerramienta = (_modoHerramienta + 1) % herramientas.length,
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: LupaLaboratorio(
+                  key: Key('lupa-${retoActual.id}-$modoSeguro'),
+                  actividadId: widget.actividadId,
+                  nivel: widget.nivel,
+                  retoId: retoActual.id,
+                  modo: modoSeguro,
+                  color: herramientaActiva.color,
+                ),
+              ),
+            ),
+          ),
+          // El ejemplar, en pequeño, para no perder de vista qué se mira.
+          Positioned(
+            left: 0,
+            top: 0,
+            child: Container(
+              width: 62,
+              height: 62,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: colores.superficie(Colors.white),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: colores.borde(
+                    herramientaActiva.color.withValues(alpha: 0.55),
+                  ),
+                  width: 2,
+                ),
+              ),
+              child: FittedBox(
+                child: DibujoNuevoJuego(id: retoActual.id, tamano: 120),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final observacion = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: colores.borde(herramientaActiva.color.withValues(alpha: 0.5)),
+          width: 1.5,
+        ),
+      ),
+      child: SingleChildScrollView(
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '${context.traducir(retoActual.nombre)} · ',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: colores.contenido(herramientaActiva.color),
+                ),
+              ),
+              TextSpan(
+                text: context.traducir(_observacionHerramienta(retoActual)),
+              ),
+            ],
+          ),
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            color: colores.contenido(const Color(0xFF334155)),
+          ),
+        ),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        if (restricciones.maxWidth >= 560) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 6, child: lupa),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < herramientas.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 6),
+                      _botonHerramienta(
+                        context,
+                        herramientas,
+                        i,
+                        modoSeguro,
+                        grande: true,
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Flexible(child: observacion),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
+        if (restricciones.maxHeight < 330) {
+          // Poca altura (móvil en horizontal o pantalla baja): lupa a un
+          // lado y herramientas con la observación al otro, con desplazamiento.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 5, child: lupa),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 6,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (var i = 0; i < herramientas.length; i++)
+                            _botonHerramienta(
+                              context,
+                              herramientas,
+                              i,
+                              modoSeguro,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      observacion,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (var i = 0; i < herramientas.length; i++)
+                  _botonHerramienta(context, herramientas, i, modoSeguro),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(child: lupa),
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 96),
+              child: observacion,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final retoActual = widget.retos.firstWhere(
@@ -684,7 +932,7 @@ class _InspectorInteractivoNuevoJuegoState
 
         // 2. Laboratorio visual interactivo (centro)
         Expanded(
-          flex: 6,
+          flex: LupaLaboratorio.tiene(widget.actividadId, widget.nivel) ? 8 : 6,
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -702,7 +950,15 @@ class _InspectorInteractivoNuevoJuegoState
                 width: 2,
               ),
             ),
-            child: Row(
+            child: LupaLaboratorio.tiene(widget.actividadId, widget.nivel)
+                ? _laboratorioConLupa(
+                    context,
+                    herramientas: herramientas,
+                    modoSeguro: modoSeguro,
+                    herramientaActiva: herramientaActiva,
+                    retoActual: retoActual,
+                  )
+                : Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Visor gráfico interactivo a la izquierda
@@ -733,39 +989,7 @@ class _InspectorInteractivoNuevoJuegoState
                           Positioned.fill(
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(10, 26, 10, 24),
-                              child:
-                                  LupaLaboratorio.tiene(
-                                    widget.actividadId,
-                                    widget.nivel,
-                                  )
-                                  ? Column(
-                                      children: [
-                                        Expanded(
-                                          flex: 4,
-                                          child: FittedBox(
-                                            child: DibujoNuevoJuego(
-                                              id: retoActual.id,
-                                              tamano: 120,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Expanded(
-                                          flex: 5,
-                                          child: LupaLaboratorio(
-                                            key: Key(
-                                              'lupa-${retoActual.id}-$modoSeguro',
-                                            ),
-                                            actividadId: widget.actividadId,
-                                            nivel: widget.nivel,
-                                            retoId: retoActual.id,
-                                            modo: modoSeguro,
-                                            color: herramientaActiva.color,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : CustomPaint(
+                              child: CustomPaint(
                                       painter: _PintorLaboratorioInteractivo(
                                         colores: context.coloresNaturales,
                                         actividadId: widget.actividadId,
@@ -980,7 +1204,7 @@ class _InspectorInteractivoNuevoJuegoState
 
         // 3. Tarjetas de clasificación inferior
         Expanded(
-          flex: 4,
+          flex: LupaLaboratorio.tiene(widget.actividadId, widget.nivel) ? 3 : 4,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

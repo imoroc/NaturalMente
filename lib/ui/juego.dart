@@ -19,6 +19,7 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/huerto_plantas.dart';
 import 'package:naturalmente/ui/laboratorio_temperatura.dart';
+import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/texto.dart';

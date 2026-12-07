@@ -396,6 +396,193 @@ void _piedra(Canvas c, Offset o, double w, double h, {int semilla = 0}) {
   c.drawPath(p, _t(const Color(0xFF4B5563), .35));
 }
 
+/// Puntitos de [colores] repartidos por [zona], para dar textura.
+void _grano(
+  Canvas c,
+  Rect zona,
+  List<Color> colores, {
+  int n = 60,
+  int semilla = 1,
+  double tam = .35,
+}) {
+  final rnd = math.Random(semilla);
+  for (var i = 0; i < n; i++) {
+    final q = Offset(
+      zona.left + rnd.nextDouble() * zona.width,
+      zona.top + rnd.nextDouble() * zona.height,
+    );
+    c.drawCircle(
+      q,
+      tam * (.6 + rnd.nextDouble() * .8),
+      _r(colores[i % colores.length]),
+    );
+  }
+}
+
+/// Capa de suelo de borde ondulado entre [arriba] y [abajo].
+void _capa(
+  Canvas c,
+  double arriba,
+  double abajo,
+  List<Color> colores, {
+  double ola = .6,
+}) {
+  final p = Path()..moveTo(0, arriba);
+  for (var x = 0.0; x <= 100; x += 4) {
+    p.lineTo(x, arriba + math.sin(x / 9) * ola);
+  }
+  p
+    ..lineTo(100, abajo)
+    ..lineTo(0, abajo)
+    ..close();
+  c.drawPath(p, _g(Rect.fromLTRB(0, arriba - ola, 100, abajo), colores));
+}
+
+/// Montículo de musgo esponjoso, hecho de cabecitas en estrella.
+void _musgo(Canvas c, Offset base, double ancho, double alto, Color color) {
+  final zona = Rect.fromCenter(center: base, width: ancho, height: alto * 2);
+  final loma = Path()
+    ..addArc(zona, _pi, _pi)
+    ..close();
+  c.drawPath(
+    loma,
+    _g(Rect.fromLTRB(zona.left, zona.top, zona.right, base.dy), [
+      Color.lerp(color, Colors.white, .25)!,
+      _osc(color, .2),
+    ]),
+  );
+  c.save();
+  c.clipPath(loma);
+  final rnd = math.Random(ancho.round() * 7 + alto.round());
+  final n = (ancho * alto * .9).round();
+  for (var i = 0; i < n; i++) {
+    final q = Offset(
+      zona.left + rnd.nextDouble() * ancho,
+      base.dy - rnd.nextDouble() * alto,
+    );
+    final tono = Color.lerp(
+      _osc(color, .18),
+      Color.lerp(color, const Color(0xFFE8E3A0), .35)!,
+      rnd.nextDouble(),
+    )!;
+    final p = _t(tono, .22);
+    for (var k = 0; k < 4; k++) {
+      final a = k * _pi / 4 + rnd.nextDouble();
+      c.drawLine(q - _polar(a, .55), q + _polar(a, .55), p);
+    }
+  }
+  c.restore();
+  c.drawPath(loma, _t(_osc(color, .35), .2));
+}
+
+/// Copo blanco de la hierba algodonera.
+void _copo(Canvas c, Offset o) {
+  for (final (dx, dy, r) in [
+    (0.0, 0.0, 1.3),
+    (-.9, .5, 1.0),
+    (.9, .4, 1.0),
+    (0.0, -.9, .9),
+  ]) {
+    c.drawCircle(o + Offset(dx, dy), r, _r(const Color(0xFFFFFFFF)));
+  }
+  c.drawCircle(o, 1.7, _t(const Color(0x33475569), .15));
+  final hebra = _t(const Color(0xCCFFFFFF), .12);
+  for (var k = 0; k < 6; k++) {
+    final a = -_pi / 2 + (k - 2.5) * .45;
+    c.drawLine(o + _polar(a, 1.2), o + _polar(a, 2.2), hebra);
+  }
+}
+
+/// Pez de colores; [e] es su tamaño.
+void _pez(Canvas c, Offset o, double e, {bool haciaDerecha = false}) {
+  c.save();
+  c.translate(o.dx, o.dy);
+  c.scale(haciaDerecha ? -e : e, e);
+  final cuerpo = Path()
+    ..moveTo(-3.4, 0)
+    ..quadraticBezierTo(-1, -2, 2.6, 0)
+    ..quadraticBezierTo(-1, 2, -3.4, 0)
+    ..close();
+  final cola = Path()
+    ..moveTo(2.2, 0)
+    ..lineTo(4.6, -1.6)
+    ..lineTo(4.2, 0)
+    ..lineTo(4.6, 1.6)
+    ..close();
+  c.drawPath(cola, _r(const Color(0xFFEA7C0C)));
+  c.drawPath(
+    cuerpo,
+    _g(const Rect.fromLTWH(-3.4, -1.4, 6, 2.8), const [
+      Color(0xFFFBBF24),
+      Color(0xFFEA7C0C),
+    ]),
+  );
+  c.drawPath(
+    Path()
+      ..moveTo(-.4, -1.2)
+      ..quadraticBezierTo(.4, -2.4, 1.2, -1),
+    _r(const Color(0xFFEA7C0C)),
+  );
+  c.drawCircle(const Offset(-2.2, -.3), .38, _r(const Color(0xFF1F2937)));
+  c.restore();
+}
+
+/// Libélula vista desde arriba.
+void _libelula(Canvas c, Offset o) {
+  final ala = _r(const Color(0x88E0F2FE));
+  final borde = _t(const Color(0x6694A3B8), .12);
+  for (final (a, l) in [(-.5, 4.2), (.5, 4.2), (-.25, 3.6), (.25, 3.6)]) {
+    for (final lado in [-1.0, 1.0]) {
+      c.save();
+      c.translate(o.dx, o.dy + (l < 4 ? .9 : 0));
+      c.rotate(lado * (_pi / 2 + a));
+      final zona = Rect.fromLTWH(0, -.6, l, 1.2);
+      c.drawOval(zona, ala);
+      c.drawOval(zona, borde);
+      c.restore();
+    }
+  }
+  c.drawLine(
+    o + const Offset(0, -1),
+    o + const Offset(0, 6),
+    _t(const Color(0xFF0E7490), .6),
+  );
+  c.drawCircle(o + const Offset(0, -1.4), .7, _r(const Color(0xFF155E75)));
+}
+
+/// Garceta blanca de pie en el barro.
+void _garceta(Canvas c, Offset pies) {
+  final pata = _t(const Color(0xFF27272A), .3);
+  c.drawLine(pies, pies + const Offset(.6, -4), pata);
+  c.drawLine(pies + const Offset(1.4, 0), pies + const Offset(1, -4), pata);
+  final cuerpo = Rect.fromCenter(
+    center: pies + const Offset(1, -5.4),
+    width: 5,
+    height: 2.8,
+  );
+  c.drawOval(cuerpo, _r(const Color(0xFFFFFFFF)));
+  c.drawOval(cuerpo, _t(const Color(0xFFCBD5E1), .2));
+  final cuello = Path()
+    ..moveTo(pies.dx - .8, pies.dy - 6)
+    ..quadraticBezierTo(
+      pies.dx - 2.6,
+      pies.dy - 8.4,
+      pies.dx - 1.4,
+      pies.dy - 10,
+    );
+  c.drawPath(cuello, _t(const Color(0xFFFFFFFF), .9));
+  c.drawCircle(
+    Offset(pies.dx - 1.4, pies.dy - 10.2),
+    .8,
+    _r(const Color(0xFFFFFFFF)),
+  );
+  c.drawLine(
+    Offset(pies.dx - 2, pies.dy - 10.2),
+    Offset(pies.dx - 4.4, pies.dy - 9.8),
+    _t(const Color(0xFF27272A), .35),
+  );
+}
+
 /// Fondo de cada sitio. [t] mueve el agua, el viento y la arena.
 void _fondo(Canvas c, String habitat) {
   switch (habitat) {
@@ -530,8 +717,35 @@ void _fondo(Canvas c, String habitat) {
         );
       }
     case 'desierto':
-      _cielo(c, const [Color(0xFFFCD98A), Color(0xFFFFF3D4)], 52);
+      _cielo(c, const [Color(0xFFF7C27A), Color(0xFFFFF2D6)], 52);
       _sol(c, const Offset(82, 12), 6.5);
+      // Mesetas de roca a lo lejos, con sus capas.
+      for (final (x0, x1, arriba, color) in [
+        (2.0, 26.0, 31.0, const Color(0xFFD69C72)),
+        (54.0, 72.0, 35.0, const Color(0xFFE2B48C)),
+      ]) {
+        final meseta = Path()
+          ..moveTo(x0, 46)
+          ..lineTo(x0 + 3, arriba + 1)
+          ..lineTo(x0 + 5, arriba)
+          ..lineTo(x1 - 4, arriba)
+          ..lineTo(x1 - 2, arriba + 1.5)
+          ..lineTo(x1, 46)
+          ..close();
+        c.drawPath(meseta, _r(color));
+        c.save();
+        c.clipPath(meseta);
+        final capa = _t(_osc(color, .12), .4);
+        for (var y = arriba + 3; y < 46; y += 3) {
+          c.drawLine(Offset(x0, y), Offset(x1, y + .4), capa);
+        }
+        c.drawRect(
+          Rect.fromLTRB((x0 + x1) / 2 + 2, arriba, x1, 46),
+          _r(const Color(0x1A7C2D12)),
+        );
+        c.restore();
+      }
+      // Dunas lejanas.
       c.drawPath(
         _cerrada(const [
           Offset(-10, 50),
@@ -542,8 +756,22 @@ void _fondo(Canvas c, String habitat) {
           Offset(110, 58),
           Offset(-10, 58),
         ]),
-        _r(const Color(0xFFF0CF8C)),
+        _g(const Rect.fromLTRB(0, 40, 100, 52), const [
+          Color(0xFFF3D69A),
+          Color(0xFFE8BF78),
+        ]),
       );
+      // El aire tiembla de calor.
+      final calor = _t(const Color(0x55FFFFFF), .35);
+      for (final (x, y) in [(10.0, 39.0), (36.0, 37.0), (64.0, 33.0)]) {
+        c.drawPath(
+          Path()
+            ..moveTo(x, y)
+            ..quadraticBezierTo(x + 2, y - 1, x + 4, y)
+            ..quadraticBezierTo(x + 6, y + 1, x + 8, y),
+          calor,
+        );
+      }
       _terreno(
         c,
         50,
@@ -551,7 +779,38 @@ void _fondo(Canvas c, String habitat) {
         ola: 1.4,
         fase: 1,
       );
-      // Roca bajo la arena.
+      // Ondas que deja el viento en la arena y granos sueltos.
+      final onda = _t(const Color(0x66B7793A), .35);
+      for (final (x, y) in [
+        (6.0, 53.0),
+        (20.0, 55.5),
+        (62.0, 53.5),
+        (80.0, 56.0),
+        (34.0, 58.5),
+        (88.0, 60.0),
+      ]) {
+        c.drawPath(
+          Path()
+            ..moveTo(x, y)
+            ..quadraticBezierTo(x + 3, y - 1, x + 7, y),
+          onda,
+        );
+      }
+      _grano(
+        c,
+        const Rect.fromLTRB(0, 51, 100, _rocaDesierto),
+        const [Color(0x66A86B2C), Color(0x99FFF6DC)],
+        n: 110,
+        semilla: 21,
+      );
+      _piedra(c, const Offset(28, 50.8), 1.8, 1, semilla: 8);
+      _piedra(c, const Offset(74, 50.4), 1.2, .7, semilla: 9);
+      // Huellas de lagartija.
+      for (var i = 0; i < 5; i++) {
+        final q = Offset(84 + i * 2.2, 52.2 + (i.isEven ? 0 : .7));
+        c.drawCircle(q, .28, _r(const Color(0x88A16A2C)));
+      }
+      // Roca bajo la arena, con capas y grietas.
       final roca = Path()..moveTo(0, _rocaDesierto + 1);
       for (var x = 0.0; x <= 100; x += 6) {
         roca.lineTo(x, _rocaDesierto + (x % 12 == 0 ? -.8 : .8));
@@ -563,68 +822,184 @@ void _fondo(Canvas c, String habitat) {
       final zonaRoca = Rect.fromLTRB(0, _rocaDesierto, 100, altoEscena);
       c.drawPath(
         roca,
-        _g(zonaRoca, const [Color(0xFFA3A3A8), Color(0xFF6B6B73)]),
+        _g(zonaRoca, const [Color(0xFFA8A29E), Color(0xFF6B6560)]),
       );
+      c.save();
+      c.clipPath(roca);
+      final estrato = _t(const Color(0x33FFFFFF), .4);
+      for (final y in [68.0, 73.5, 78.0]) {
+        c.drawPath(
+          Path()
+            ..moveTo(0, y)
+            ..quadraticBezierTo(30, y - 1.2, 55, y + .3)
+            ..quadraticBezierTo(80, y + 1.2, 100, y - .3),
+          estrato,
+        );
+      }
+      _grano(
+        c,
+        zonaRoca,
+        const [Color(0x33000000), Color(0x22FFFFFF)],
+        n: 70,
+        semilla: 22,
+        tam: .45,
+      );
+      c.restore();
       c.drawPath(roca, _t(const Color(0xFF52525B), .4));
-      final grieta = _t(const Color(0xFF4B4B53), .35);
+      final grieta = _t(const Color(0xFF44403C), .35);
       for (final x in [14.0, 38.0, 70.0, 90.0]) {
         c.drawPath(
           Path()
-            ..moveTo(x, _rocaDesierto + 3)
-            ..lineTo(x + 2, _rocaDesierto + 7)
-            ..lineTo(x + 1, _rocaDesierto + 11),
+            ..moveTo(x, _rocaDesierto + 1.5)
+            ..lineTo(x + 2, _rocaDesierto + 6)
+            ..lineTo(x + 1, _rocaDesierto + 11)
+            ..moveTo(x + 2, _rocaDesierto + 6)
+            ..lineTo(x + 4, _rocaDesierto + 8),
           grieta,
         );
       }
     case 'charca':
-      _cielo(c, const [Color(0xFFC3E6FA), Color(0xFFEFF9FF)], 24);
-      _nube(c, const Offset(64, 9), .8);
+      _cielo(c, const [Color(0xFFBEE3F8), Color(0xFFEFF9FF)], 24);
+      _nube(c, const Offset(64, 8), .8);
+      // Arboleda en la otra orilla.
+      final arboles = Path();
+      for (final (x, r) in [
+        (6.0, 6.0),
+        (14.0, 7.5),
+        (24.0, 5.0),
+        (80.0, 5.5),
+        (90.0, 7.0),
+        (99.0, 6.0),
+      ]) {
+        arboles.addOval(
+          Rect.fromCircle(center: Offset(x, 17 - r * .4), radius: r),
+        );
+      }
+      c.drawPath(arboles, _r(const Color(0xFF5E9450)));
       // Orillas con hierba.
       c.drawRect(
-        const Rect.fromLTWH(0, 18, 100, 5),
-        _r(const Color(0xFF7FB862)),
+        const Rect.fromLTWH(0, 17, 100, 6),
+        _g(const Rect.fromLTWH(0, 17, 100, 6), const [
+          Color(0xFF8CC46C),
+          Color(0xFF6FA552),
+        ]),
       );
+      for (var x = 2.0; x < 100; x += 6.5) {
+        _matojo(c, Offset(x, 19.5), const Color(0xFF4F8A3A), e: .6);
+      }
+      // El agua: clara arriba, más honda y oscura abajo.
       final agua = Rect.fromLTRB(0, _aguaCharca, 100, 61);
-      c.drawRect(agua, _g(agua, const [Color(0xFF86CDEB), Color(0xFF2B7AA3)]));
+      c.drawRect(
+        agua,
+        _g(agua, const [
+          Color(0xFF8FD3EE),
+          Color(0xFF3A8DB8),
+          Color(0xFF1F5F86),
+        ]),
+      );
+      // Reflejo de la nube.
+      c.drawOval(
+        const Rect.fromLTWH(56, 23.4, 18, 2.2),
+        _r(const Color(0x66FFFFFF)),
+      );
+      // Rayos de sol que entran en el agua.
+      for (final x in [30.0, 46.0, 66.0]) {
+        c.drawPath(
+          Path()
+            ..moveTo(x, _aguaCharca)
+            ..lineTo(x + 3, _aguaCharca)
+            ..lineTo(x + 9, 58)
+            ..lineTo(x + 5, 58)
+            ..close(),
+          _r(const Color(0x1AFFFFFF)),
+        );
+      }
       _terreno(c, 60, const [Color(0xFF5A4532), Color(0xFF34281D)], ola: .8);
-      // Juncos en la orilla.
-      for (final x in [4.0, 7.0, 93.0, 96.5]) {
-        c.drawLine(
-          Offset(x, 60),
-          Offset(x + .6, 12),
+      // Cantos rodados en el fondo.
+      for (final (x, w, s) in [
+        (16.0, 2.4, 11),
+        (30.0, 1.6, 12),
+        (72.0, 2.8, 13),
+        (86.0, 1.8, 14),
+      ]) {
+        _piedra(c, Offset(x, 60.2), w, w * .55, semilla: s);
+      }
+      // Juncos en las orillas, con su espiga.
+      for (final x in [3.0, 5.5, 8.0, 92.0, 94.5, 97.0]) {
+        final alto = 12.0 + (x * 7) % 4;
+        c.drawPath(
+          Path()
+            ..moveTo(x, 60)
+            ..quadraticBezierTo(x + .2, 36, x + .6, alto),
           _t(const Color(0xFF4F8A3A), .7),
+        );
+        c.drawPath(
+          Path()
+            ..moveTo(x, 40)
+            ..quadraticBezierTo(x - 2, 30, x - 3.2, 24),
+          _t(const Color(0xFF5E9A43), .45),
         );
         c.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset(x + .5, 15), width: 1.6, height: 5),
-            const Radius.circular(.8),
+            Rect.fromCenter(
+              center: Offset(x + .55, alto + 3),
+              width: 1.7,
+              height: 5,
+            ),
+            const Radius.circular(.85),
           ),
           _r(const Color(0xFF7A4A2A)),
         );
       }
-      // Un pececillo.
-      final pez = Path()
-        ..addOval(
-          Rect.fromCenter(center: const Offset(78, 44), width: 6, height: 2.6),
-        )
-        ..moveTo(81, 44)
-        ..lineTo(83.4, 42.6)
-        ..lineTo(83.4, 45.4)
-        ..close();
-      c.drawPath(pez, _r(const Color(0xFFF59E0B)));
-      c.drawCircle(const Offset(76.3, 43.6), .35, _r(const Color(0xFF1F2937)));
-      // Ondas de la superficie.
-      final onda = _t(const Color(0x99FFFFFF), .4);
-      for (final x in [20.0, 60.0, 84.0]) {
+      // Peces y burbujas.
+      _pez(c, const Offset(78, 44), 1);
+      _pez(c, const Offset(24, 50), .7, haciaDerecha: true);
+      for (final (x, y, r) in [
+        (74.0, 40.0, .5),
+        (73.4, 37.0, .4),
+        (74.2, 34.0, .3),
+      ]) {
+        c.drawCircle(Offset(x, y), r, _t(const Color(0xAAFFFFFF), .2));
+      }
+      // Ondas en la superficie.
+      final ondaAgua = _t(const Color(0x99FFFFFF), .35);
+      for (final x in [20.0, 84.0]) {
         c.drawLine(
           Offset(x, _aguaCharca + 1.2),
           Offset(x + 6, _aguaCharca + 1.2),
-          onda,
+          ondaAgua,
         );
       }
+      for (final w in [4.0, 7.0]) {
+        c.drawOval(
+          Rect.fromCenter(
+            center: const Offset(40, _aguaCharca + 1.6),
+            width: w,
+            height: w * .22,
+          ),
+          ondaAgua,
+        );
+      }
+      // Una libélula sobre el agua.
+      _libelula(c, const Offset(38, 13));
     case 'montana':
-      _cielo(c, const [Color(0xFF8EC2EC), Color(0xFFDDEEFA)], 56);
-      // Picos con nieve.
+      _cielo(c, const [Color(0xFF7DB6E6), Color(0xFFDDEEFA)], 56);
+      // Sierras lejanas, azuladas por la distancia.
+      c.drawPath(
+        _cerrada(const [
+          Offset(-10, 44),
+          Offset(8, 32),
+          Offset(30, 38),
+          Offset(44, 28),
+          Offset(70, 36),
+          Offset(88, 27),
+          Offset(110, 38),
+          Offset(110, 56),
+          Offset(-10, 56),
+        ]),
+        _r(const Color(0xFFB4C6DA)),
+      );
+      // Picos con nieve, con su cara en sombra.
       for (final (x, h) in [(18.0, 28.0), (56.0, 36.0), (90.0, 26.0)]) {
         final pico = Path()
           ..moveTo(x - 24, 54)
@@ -632,6 +1007,15 @@ void _fondo(Canvas c, String habitat) {
           ..lineTo(x + 24, 54)
           ..close();
         c.drawPath(pico, _r(const Color(0xFF8B95A5)));
+        c.drawPath(
+          Path()
+            ..moveTo(x, 54 - h)
+            ..lineTo(x + 24, 54)
+            ..lineTo(x + 6, 54)
+            ..lineTo(x + 3, 54 - h * .5)
+            ..close(),
+          _r(const Color(0xFF6E7787)),
+        );
         final nieve = Path()
           ..moveTo(x - 7, 54 - h * .72)
           ..lineTo(x, 54 - h)
@@ -641,10 +1025,45 @@ void _fondo(Canvas c, String habitat) {
           ..lineTo(x - 3, 54 - h * .78)
           ..close();
         c.drawPath(nieve, _r(const Color(0xFFF8FAFC)));
+        c.drawPath(
+          Path()
+            ..moveTo(x, 54 - h)
+            ..lineTo(x + 7, 54 - h * .72)
+            ..lineTo(x + 3, 54 - h * .78)
+            ..lineTo(x + 1, 54 - h * .74)
+            ..close(),
+          _r(const Color(0xFFD6DEE8)),
+        );
       }
-      // Debajo, roca con una grieta con algo de tierra.
+      // Un águila planeando.
+      c.drawPath(
+        Path()
+          ..moveTo(36, 14)
+          ..quadraticBezierTo(39, 11.6, 42, 13.4)
+          ..quadraticBezierTo(45, 11.6, 48, 14),
+        _t(const Color(0xFF3F3F46), .7),
+      );
+      // Debajo, roca con capas y una grieta con algo de tierra.
       final zona = const Rect.fromLTRB(0, 52, 100, altoEscena);
-      c.drawRect(zona, _g(zona, const [Color(0xFF9AA1AB), Color(0xFF6B7280)]));
+      c.drawRect(zona, _g(zona, const [Color(0xFF9AA1AB), Color(0xFF5F6670)]));
+      final capaRoca = _t(const Color(0x22FFFFFF), .5);
+      for (final y in [60.0, 67.0, 74.0]) {
+        c.drawPath(
+          Path()
+            ..moveTo(0, y)
+            ..quadraticBezierTo(25, y + 1.5, 50, y)
+            ..quadraticBezierTo(75, y - 1.5, 100, y + .5),
+          capaRoca,
+        );
+      }
+      _grano(
+        c,
+        zona,
+        const [Color(0x33000000), Color(0x22FFFFFF)],
+        n: 70,
+        semilla: 31,
+        tam: .5,
+      );
       c.drawPath(
         _cinta(
           const [
@@ -658,17 +1077,19 @@ void _fondo(Canvas c, String habitat) {
         ),
         _r(const Color(0xFF7A5A3A)),
       );
-      final grieta = _t(const Color(0xFF4B5563), .35);
+      final grieta = _t(const Color(0xFF3F4652), .4);
       for (final x in [12.0, 30.0, 70.0, 86.0]) {
         c.drawPath(
           Path()
-            ..moveTo(x, 58)
-            ..lineTo(x + 2, 64)
-            ..lineTo(x - 1, 72),
+            ..moveTo(x, 56)
+            ..lineTo(x + 2, 63)
+            ..lineTo(x - 1, 72)
+            ..moveTo(x + 2, 63)
+            ..lineTo(x + 4.5, 66),
           grieta,
         );
       }
-      // Piedras encima, con poca tierra entre ellas.
+      // Piedras encima, con poca tierra entre ellas y líquenes.
       c.drawRect(
         const Rect.fromLTWH(0, 51, 100, 2),
         _r(const Color(0xFF8A6A48)),
@@ -681,137 +1102,328 @@ void _fondo(Canvas c, String habitat) {
         (84.0, 10.0, 4.4, 5),
       ]) {
         _piedra(c, Offset(x, 51.5), w, h, semilla: s);
+        c.drawCircle(
+          Offset(x - w * .3, 51.5 - h * .45),
+          w * .12,
+          _r(const Color(0xCCE2A13A)),
+        );
+        c.drawCircle(
+          Offset(x + w * .25, 51.5 - h * .2),
+          w * .08,
+          _r(const Color(0xAAB6C46A)),
+        );
+      }
+      for (final x in [18.0, 46.0, 76.0]) {
+        _matojo(c, Offset(x, 51.4), const Color(0xFF7FA650), e: .6);
       }
       for (final x in [20.0, 76.0]) {
         c.drawOval(
-          Rect.fromCenter(center: Offset(x, 50.6), width: 7, height: 1.6),
+          Rect.fromCenter(center: Offset(x, 49.8), width: 6, height: 1.4),
           _r(const Color(0xFFF1F5F9)),
         );
       }
     case 'turbera':
-      _cielo(c, const [Color(0xFFBFCBD6), Color(0xFFE5EBF0)], 52);
+      _cielo(c, const [Color(0xFFB3C1CD), Color(0xFFE3E9EE)], 52);
       _nube(c, const Offset(24, 12), 1.1);
       _nube(c, const Offset(70, 16), 1.2);
-      _terreno(c, 50, const [Color(0xFF4A3A2A), Color(0xFF2B2118)]);
-      // Charquitos oscuros y musgo en montículos.
-      for (final (x, w) in [(22.0, 14.0), (70.0, 18.0)]) {
+      // Lomas bajas a lo lejos y niebla.
+      c.drawPath(
+        _cerrada(const [
+          Offset(-10, 48),
+          Offset(18, 40),
+          Offset(46, 44),
+          Offset(78, 38),
+          Offset(110, 45),
+          Offset(110, 54),
+          Offset(-10, 54),
+        ]),
+        _r(const Color(0xFF8E9C7E)),
+      );
+      for (final (x, y, w) in [(20.0, 44.0, 40.0), (74.0, 42.0, 46.0)]) {
         c.drawOval(
-          Rect.fromCenter(center: Offset(x, 50.5), width: w, height: 2.6),
-          _r(const Color(0xFF34453C)),
+          Rect.fromCenter(center: Offset(x, y), width: w, height: 3),
+          _r(const Color(0x40F1F5F9)),
         );
       }
-      final rnd = math.Random(11);
-      for (var i = 0; i < 16; i++) {
-        final q = Offset(rnd.nextDouble() * 100, 49 + rnd.nextDouble() * 1.5);
-        c.drawCircle(
-          q,
-          1.6 + rnd.nextDouble(),
-          _r(i % 3 == 0 ? const Color(0xFFB8664E) : const Color(0xFF8DBA4E)),
+      // La turba: capas de musgo viejo que no se pudre, empapadas.
+      _terreno(c, 50, const [Color(0xFF5A4632), Color(0xFF2B2118)]);
+      for (final (y, color) in [
+        (57.0, const Color(0x33C08A4A)),
+        (64.0, const Color(0x26C08A4A)),
+        (71.0, const Color(0x1FC08A4A)),
+      ]) {
+        c.drawPath(
+          Path()
+            ..moveTo(0, y)
+            ..quadraticBezierTo(30, y + 1, 60, y - .5)
+            ..quadraticBezierTo(85, y - 1.2, 100, y + .5)
+            ..lineTo(100, y + 3)
+            ..quadraticBezierTo(50, y + 4, 0, y + 3)
+            ..close(),
+          _r(color),
         );
       }
-      // Agua que empapa la turba.
+      final fibra = _t(const Color(0x66A97A48), .3);
+      final rndF = math.Random(17);
+      for (var i = 0; i < 40; i++) {
+        final q = Offset(rndF.nextDouble() * 100, 53 + rndF.nextDouble() * 25);
+        final a = rndF.nextDouble() * .8 - .4;
+        c.drawLine(q, q + _polar(a, 1.5 + rndF.nextDouble() * 1.5), fibra);
+      }
       final agua = _t(const Color(0x667FB8D8), .5);
       for (var y = 56.0; y < 78; y += 5) {
-        c.drawLine(Offset(6, y), Offset(94, y + 1), agua);
-      }
-      // Hierba algodonera.
-      for (final x in [12.0, 40.0, 56.0, 86.0]) {
-        c.drawLine(
-          Offset(x, 49),
-          Offset(x + .5, 41),
-          _t(const Color(0xFF6B8E4E), .4),
-        );
-        c.drawCircle(Offset(x + .5, 40.5), 1.3, _r(const Color(0xFFFFFFFF)));
-      }
-    case 'marisma':
-      _cielo(c, const [Color(0xFFCDE8F6), Color(0xFFF5FBFF)], 50);
-      // El mar al fondo.
-      c.drawRect(
-        const Rect.fromLTWH(0, 38, 100, 8),
-        _g(const Rect.fromLTWH(0, 38, 100, 8), const [
-          Color(0xFF3B8FC0),
-          Color(0xFF7CC0E0),
-        ]),
-      );
-      _terreno(c, 46, const [Color(0xFF8A7F70), Color(0xFF5E5549)], ola: .8);
-      // Caños de agua salada que entran con la marea.
-      for (final (x, w) in [(30.0, 26.0), (76.0, 20.0)]) {
         c.drawPath(
-          _cerrada([
-            Offset(x - w / 2, 48),
-            Offset(x, 47),
-            Offset(x + w / 2, 48.5),
-            Offset(x, 50),
-          ]),
-          _r(const Color(0xFF6FA6C4)),
+          Path()
+            ..moveTo(4, y)
+            ..quadraticBezierTo(50, y + 1.4, 96, y + .6),
+          agua,
         );
       }
-      // Costra de sal blanca.
-      final rnd = math.Random(13);
-      for (var i = 0; i < 12; i++) {
-        final q = Offset(rnd.nextDouble() * 100, 51 + rnd.nextDouble() * 4);
+      for (final (x, y) in [(20.0, 60.0), (66.0, 66.0), (40.0, 74.0)]) {
+        c.drawCircle(Offset(x, y), .6, _r(const Color(0xAA7FB8D8)));
+      }
+      // Charquitos oscuros que reflejan el cielo.
+      for (final (x, w) in [(22.0, 14.0), (78.0, 16.0)]) {
+        final charco = Rect.fromCenter(
+          center: Offset(x, 50.6),
+          width: w,
+          height: 2.8,
+        );
+        c.drawOval(charco, _r(const Color(0xFF2E3B36)));
         c.drawOval(
           Rect.fromCenter(
-            center: q,
-            width: 3 + rnd.nextDouble() * 3,
-            height: .9,
+            center: Offset(x - w * .1, 50.3),
+            width: w * .6,
+            height: .8,
           ),
-          _r(const Color(0xDDFFFFFF)),
+          _r(const Color(0x66C9D6DF)),
         );
       }
-      // Gaviota.
-      c.drawPath(
-        Path()
-          ..moveTo(58, 18)
-          ..quadraticBezierTo(60, 16, 62, 18)
-          ..quadraticBezierTo(64, 16, 66, 18),
-        _t(const Color(0xFF475569), .55),
-      );
+      // Montículos de musgo esponjoso.
+      for (final (x, w, h, color) in [
+        (6.0, 14.0, 3.6, const Color(0xFF8DB04E)),
+        (36.0, 11.0, 3.0, const Color(0xFFA7B45A)),
+        (62.0, 10.0, 2.8, const Color(0xFF7FA648)),
+        (93.0, 15.0, 4.0, const Color(0xFF9DB356)),
+      ]) {
+        _musgo(c, Offset(x, 50.8), w, h, color);
+      }
+      // Hierba algodonera, con sus copos blancos.
+      for (final (x, alto) in [
+        (14.0, 9.0),
+        (29.0, 7.0),
+        (44.0, 8.0),
+        (70.0, 10.0),
+        (86.0, 7.5),
+      ]) {
+        final tallo = _t(const Color(0xFF6B8E4E), .4);
+        c.drawPath(
+          Path()
+            ..moveTo(x, 50)
+            ..quadraticBezierTo(x + .3, 50 - alto * .5, x + .8, 50 - alto),
+          tallo,
+        );
+        c.drawLine(
+          Offset(x - .3, 50),
+          Offset(x - 1.6, 50 - alto * .45),
+          _t(const Color(0xFF7D9A55), .35),
+        );
+        _copo(c, Offset(x + .8, 50 - alto - 1));
+      }
+    case 'marisma':
+      _cielo(c, const [Color(0xFFC6E4F5), Color(0xFFF5FBFF)], 50);
+      _nube(c, const Offset(22, 12), .9);
+      // El mar al fondo, con olas.
+      const mar = Rect.fromLTWH(0, 38, 100, 8);
+      c.drawRect(mar, _g(mar, const [Color(0xFF2F7FB0), Color(0xFF7CC0E0)]));
+      final ola = _t(const Color(0xBBFFFFFF), .35);
+      for (final (x, y) in [
+        (8.0, 40.0),
+        (30.0, 41.5),
+        (52.0, 39.6),
+        (74.0, 42.0),
+        (90.0, 40.4),
+      ]) {
+        c.drawPath(
+          Path()
+            ..moveTo(x, y)
+            ..quadraticBezierTo(x + 2, y - .8, x + 4, y),
+          ola,
+        );
+      }
+      // Barro gris, por capas, con conchas.
+      _terreno(c, 46, const [Color(0xFF8D8475), Color(0xFF555046)], ola: .8);
+      for (final y in [58.0, 67.0, 75.0]) {
+        c.drawPath(
+          Path()
+            ..moveTo(0, y)
+            ..quadraticBezierTo(40, y + 1.4, 100, y - .6),
+          _t(const Color(0x22000000), .6),
+        );
+      }
+      for (final (x, y, a) in [
+        (12.0, 61.0, .3),
+        (46.0, 70.0, -.4),
+        (82.0, 63.0, .8),
+        (64.0, 76.0, 0.0),
+      ]) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(a);
+        final concha = const Rect.fromLTWH(-1.2, -1, 2.4, 2);
+        c.drawArc(concha, _pi, _pi, true, _r(const Color(0xFFF3E4D7)));
+        c.drawArc(concha, _pi, _pi, true, _t(const Color(0xFFB59A86), .2));
+        c.restore();
+      }
+      // Caños por donde entra el agua salada con la marea.
+      for (final (x, w) in [(30.0, 26.0), (76.0, 20.0)]) {
+        final cano = _cerrada([
+          Offset(x - w / 2, 48.2),
+          Offset(x - w / 4, 47.2),
+          Offset(x + w / 4, 47.6),
+          Offset(x + w / 2, 48.6),
+          Offset(x + w / 5, 50),
+          Offset(x - w / 4, 49.6),
+        ]);
+        c.drawPath(cano, _r(const Color(0xFF5E9CBE)));
+        c.drawLine(
+          Offset(x - w / 4, 48),
+          Offset(x + w / 6, 48.2),
+          _t(const Color(0x88FFFFFF), .3),
+        );
+      }
+      // Hasta dónde llegó la marea: una raya de algas.
+      for (var x = 2.0; x < 100; x += 2.6) {
+        c.drawCircle(
+          Offset(x, 46.9 + math.sin(x) * .3),
+          .35,
+          _r(const Color(0xFF6B5B2E)),
+        );
+      }
+      // Costra de sal blanca, cuarteada.
+      final rnd = math.Random(13);
+      for (var i = 0; i < 11; i++) {
+        final q = Offset(rnd.nextDouble() * 100, 51 + rnd.nextDouble() * 4);
+        final w = 3 + rnd.nextDouble() * 3.5;
+        final placa = _cerrada([
+          q + Offset(-w / 2, 0),
+          q + Offset(-w / 4, -.6),
+          q + Offset(w / 3, -.5),
+          q + Offset(w / 2, .1),
+          q + Offset(w / 5, .6),
+          q + Offset(-w / 3, .5),
+        ]);
+        c.drawPath(placa, _r(const Color(0xEEFFFFFF)));
+        c.drawLine(
+          q + Offset(-w * .1, -.5),
+          q + Offset(w * .05, .5),
+          _t(const Color(0x66A8A29E), .15),
+        );
+      }
+      // Gaviotas y una garceta buscando comida en el barro.
+      for (final (x, y, e) in [(58.0, 18.0, 1.0), (70.0, 24.0, .7)]) {
+        c.drawPath(
+          Path()
+            ..moveTo(x, y)
+            ..quadraticBezierTo(x + 2 * e, y - 2 * e, x + 4 * e, y)
+            ..quadraticBezierTo(x + 6 * e, y - 2 * e, x + 8 * e, y),
+          _t(const Color(0xFF475569), .55),
+        );
+      }
+      _garceta(c, const Offset(88, 48));
     case 'monte-seco':
-      _cielo(c, const [Color(0xFFB4DAF2), Color(0xFFFFF1D2)], 54);
+      _cielo(c, const [Color(0xFFA9D3F0), Color(0xFFFFEFCB)], 54);
       _sol(c, const Offset(16, 11), 5);
+      // Lomas secas a lo lejos.
+      c.drawPath(
+        _cerrada(const [
+          Offset(-10, 50),
+          Offset(22, 42),
+          Offset(50, 46),
+          Offset(82, 40),
+          Offset(110, 46),
+          Offset(110, 56),
+          Offset(-10, 56),
+        ]),
+        _r(const Color(0xFFE2C48A)),
+      );
       _terreno(
         c,
         52,
-        const [Color(0xFFB57D4A), Color(0xFF8A5A33)],
+        const [Color(0xFFC08A55), Color(0xFF9A6A3E)],
         hierba: const Color(0xFFD7B260),
         ola: .6,
       );
-      // Encinas a lo lejos.
+      // Capa de arcilla roja y, muy abajo, el agua que queda en verano.
+      _capa(c, 63, 75, const [Color(0xFFA2593A), Color(0xFF7E412A)]);
+      _grano(
+        c,
+        const Rect.fromLTRB(0, 64, 100, 75),
+        const [Color(0x44000000), Color(0x33FFD7B0)],
+        n: 60,
+        semilla: 41,
+        tam: .4,
+      );
+      for (final (x, y, w, s) in [
+        (12.0, 69.0, 1.8, 42),
+        (40.0, 66.0, 1.2, 43),
+        (78.0, 70.0, 2.0, 44),
+      ]) {
+        _piedra(c, Offset(x, y), w, w * .6, semilla: s);
+      }
+      _capa(c, 75, altoEscena, const [
+        Color(0xCC5FA4D3),
+        Color(0xFF2F6FA0),
+      ], ola: .4);
+      c.drawPath(
+        Path()
+          ..moveTo(0, 75.6)
+          ..quadraticBezierTo(50, 76.6, 100, 75.4),
+        _t(const Color(0x88FFFFFF), .35),
+      );
+      // Encinas a lo lejos, con su sombra.
       for (final (x, r) in [(76.0, 7.0), (92.0, 5.0)]) {
-        c.drawLine(
-          Offset(x, 52),
-          Offset(x, 52 - r),
-          _t(const Color(0xFF5B3A22), 1.4),
-        );
         c.drawOval(
           Rect.fromCenter(
-            center: Offset(x, 52 - r * 1.6),
-            width: r * 2.6,
-            height: r * 1.7,
+            center: Offset(x + r * .4, 52.4),
+            width: r * 2.4,
+            height: 1.4,
           ),
-          _r(const Color(0xFF4D6B3A)),
+          _r(const Color(0x335B3A22)),
         );
+        _rama(
+          c,
+          [Offset(x, 52.4), Offset(x - .3, 52 - r * .6), Offset(x, 52 - r)],
+          r * .26,
+          r * .18,
+          const Color(0xFF5B3A22),
+          brillo: false,
+        );
+        for (final (dx, dy, k, color) in [
+          (-r * .5, -r * 1.4, .7, const Color(0xFF3F5C30)),
+          (r * .5, -r * 1.5, .75, const Color(0xFF3F5C30)),
+          (0.0, -r * 1.85, .8, const Color(0xFF4D6B3A)),
+          (-r * .2, -r * 1.55, .55, const Color(0xFF5E7E46)),
+        ]) {
+          c.drawCircle(Offset(x + dx, 52 + dy), r * k, _r(color));
+        }
       }
       for (final x in [10.0, 30.0, 62.0]) {
         _matojo(c, Offset(x, 52.3), const Color(0xFFC59A45));
       }
-      // Grietas del suelo seco y, muy abajo, el agua que queda en verano.
+      // El suelo de arriba, seco y cuarteado.
       final grieta = _t(const Color(0xFF6B4423), .35);
-      for (final x in [20.0, 44.0, 80.0]) {
+      for (final x in [20.0, 44.0, 80.0, 6.0, 56.0]) {
         c.drawPath(
           Path()
             ..moveTo(x, 53)
             ..lineTo(x + 1.5, 56)
-            ..lineTo(x + .5, 59),
+            ..lineTo(x + .5, 59)
+            ..moveTo(x + 1.5, 56)
+            ..lineTo(x + 3.4, 57.4),
           grieta,
         );
       }
-      final freatico = const Rect.fromLTRB(0, 75, 100, altoEscena);
-      c.drawRect(
-        freatico,
-        _g(freatico, const [Color(0x8860A5D0), Color(0xCC3B82B6)]),
-      );
   }
 }
 
@@ -2533,7 +3145,8 @@ class PintorEjemplar extends CustomPainter {
     c.save();
     c.translate((size.width - lado) / 2, (size.height - lado) / 2);
     c.scale(lado / 100);
-    // El pliego.
+    // El pliego: papel grueso con fibras, alguna mancha de los años y su
+    // etiqueta en una esquina.
     final hoja = RRect.fromRectAndRadius(
       const Rect.fromLTWH(3, 2, 94, 96),
       const Radius.circular(2.5),
@@ -2541,9 +3154,34 @@ class PintorEjemplar extends CustomPainter {
     c.drawRRect(hoja.shift(const Offset(.8, 1)), _r(const Color(0x33000000)));
     c.drawRRect(
       hoja,
-      _r(oscuro ? const Color(0xFFE9E1CC) : const Color(0xFFFBF6E9)),
+      _g(
+        hoja.outerRect,
+        oscuro
+            ? const [Color(0xFFEDE5D0), Color(0xFFDCD2B8)]
+            : const [Color(0xFFFDF9EE), Color(0xFFF3EAD3)],
+        desde: Alignment.topLeft,
+        hasta: Alignment.bottomRight,
+      ),
     );
+    final rnd = math.Random(planta.length * 31);
+    final fibra = _t(const Color(0x14806A3F), .25);
+    for (var i = 0; i < 46; i++) {
+      final q = Offset(5 + rnd.nextDouble() * 90, 4 + rnd.nextDouble() * 92);
+      c.drawLine(
+        q,
+        q + _polar(rnd.nextDouble() * _pi, 1.5 + rnd.nextDouble() * 2),
+        fibra,
+      );
+    }
+    for (final (q, r) in [
+      (const Offset(12, 90), 1.6),
+      (const Offset(88, 12), 1.1),
+      (const Offset(20, 10), .8),
+    ]) {
+      c.drawCircle(q, r, _r(const Color(0x14A16207)));
+    }
     c.drawRRect(hoja, _t(const Color(0xFFD6CBB0), .5));
+    _etiqueta(c);
     switch (planta) {
       case 'drosera':
         _drosera(c);
@@ -2582,6 +3220,25 @@ class PintorEjemplar extends CustomPainter {
     c.restore();
   }
 
+  /// Etiqueta del pliego, con renglones (sin texto que dé pistas).
+  void _etiqueta(Canvas c) {
+    const zona = Rect.fromLTWH(68, 85, 25, 10);
+    c.drawRect(zona.shift(const Offset(.4, .5)), _r(const Color(0x22000000)));
+    c.drawRect(zona, _r(const Color(0xFFFFFDF7)));
+    c.drawRect(zona, _t(const Color(0xFF9C8B6A), .3));
+    c.drawLine(
+      const Offset(68, 88),
+      const Offset(93, 88),
+      _t(const Color(0xFF9C8B6A), .25),
+    );
+    final renglon = _t(const Color(0x667C6A4A), .45);
+    for (final (y, largo) in [(86.6, 14.0), (90.0, 20.0), (92.8, 12.0)]) {
+      c.drawLine(Offset(70, y), Offset(70 + largo, y), renglon);
+    }
+  }
+
+  /// Hoja de drosera: un rabillo y una cuchara cubierta de pelillos con
+  /// gotas pegajosas.
   void _hojaDrosera(
     Canvas c,
     Offset base,
@@ -2589,35 +3246,65 @@ class PintorEjemplar extends CustomPainter {
     double largo, {
     bool mosquito = false,
   }) {
-    final punta = base + _polar(ang, largo);
-    c.drawLine(base, punta, _t(const Color(0xFF8FB04A), .8));
-    final centro = base + _polar(ang, largo + 3);
-    // Pelillos rojos con gotas.
-    for (var i = 0; i < 14; i++) {
-      final a = i * _pi / 7;
-      final fin = centro + _polar(a, 4.6);
-      c.drawLine(
-        centro + _polar(a, 2.6),
-        fin,
-        _t(const Color(0xFFDC2626), .35),
-      );
-      c.drawCircle(fin, .55, _r(const Color(0xCCE0F2FE)));
+    final cuello = base + _polar(ang, largo);
+    _rama(
+      c,
+      [
+        base,
+        base + _polar(ang, largo * .5) + _polar(ang + _pi / 2, .4),
+        cuello,
+      ],
+      .9,
+      .6,
+      const Color(0xFF9DB45A),
+      brillo: false,
+    );
+    c.save();
+    c.translate(cuello.dx, cuello.dy);
+    c.rotate(ang);
+    const centro = Offset(2.6, 0);
+    // Pelillos del borde, largos, con su gota en la punta.
+    for (var i = 0; i < 18; i++) {
+      final a = -_pi * .85 + i * (_pi * 1.7) / 17;
+      final borde = centro + Offset(math.cos(a) * 3, math.sin(a) * 2.3);
+      final fin = borde + _polar(a, 1.6 + (i % 2) * .5);
+      c.drawLine(borde, fin, _t(const Color(0xFFC81E1E), .3));
+      c.drawCircle(fin, .5, _r(const Color(0xCCDFF3FF)));
+      c.drawCircle(fin, .5, _t(const Color(0x669AC7E6), .1));
       c.drawCircle(
-        fin - const Offset(.18, .18),
-        .18,
+        fin - const Offset(.16, .16),
+        .16,
         _r(const Color(0xFFFFFFFF)),
       );
     }
-    c.drawCircle(
-      centro,
-      3,
-      _g(Rect.fromCircle(center: centro, radius: 3), const [
-        Color(0xFFB8C960),
-        Color(0xFFC2412D),
-      ]),
+    // La cuchara.
+    final cuchara = Rect.fromCenter(center: centro, width: 6.2, height: 4.8);
+    c.drawOval(
+      cuchara,
+      _g(
+        cuchara,
+        const [Color(0xFFB9C862), Color(0xFFD0603A), Color(0xFFA8281E)],
+        desde: Alignment.centerLeft,
+        hasta: Alignment.centerRight,
+      ),
     );
-    c.drawCircle(centro, 3, _t(const Color(0xFF7F1D1D), .25));
-    if (mosquito) _mosquito(c, centro + const Offset(.4, -.4), 1);
+    c.drawOval(cuchara, _t(const Color(0xFF7F1D1D), .2));
+    // Pelillos cortos por encima de la cuchara.
+    for (final (dx, dy) in [
+      (1.4, -1.0),
+      (2.6, -1.4),
+      (3.8, -.8),
+      (1.6, .9),
+      (2.8, 1.2),
+      (3.9, .5),
+      (2.4, 0.0),
+    ]) {
+      final q = Offset(dx, dy);
+      c.drawCircle(q, .38, _r(const Color(0xFFB91C1C)));
+      c.drawCircle(q, .26, _r(const Color(0xCCE0F2FE)));
+    }
+    c.restore();
+    if (mosquito) _mosquito(c, cuello + _polar(ang, 2.8), .9);
   }
 
   void _mosquito(Canvas c, Offset o, double e) {
@@ -2644,80 +3331,146 @@ class PintorEjemplar extends CustomPainter {
     c.restore();
   }
 
+  /// Florecilla de cinco pétalos.
+  void _florecilla(Canvas c, Offset o, double r, Color color) {
+    for (var i = 0; i < 5; i++) {
+      final p = o + _polar(i * 1.257 - _pi / 2, r * .9);
+      c.drawCircle(p, r * .75, _r(color));
+      c.drawCircle(p, r * .75, _t(const Color(0x33A8A29E), .12));
+    }
+    c.drawCircle(o, r * .45, _r(const Color(0xFFFDE68A)));
+  }
+
   void _drosera(Canvas c) {
     const base = Offset(50, 62);
     c.save();
     c.translate(base.dx, base.dy);
     c.scale(1.6);
     c.translate(-base.dx, -base.dy);
-    // Musgo empapado alrededor de la base.
-    for (final (dx, r) in [(-8.0, 3.2), (-3.0, 3.8), (3.0, 3.6), (8.0, 3.0)]) {
-      c.drawCircle(base + Offset(dx, 2.6), r, _r(const Color(0xFF9BBF5A)));
-    }
-    // Raíces finas y cortas.
-    for (final dx in [-5.0, -2.0, 1.0, 4.0]) {
+    // Un poco del musgo empapado en el que vivía.
+    _musgo(c, base + const Offset(0, 5.4), 22, 3.4, const Color(0xFF93B552));
+    // Raíces cortas, finas y oscuras.
+    for (final (dx, largo) in [
+      (-5.0, 12.0),
+      (-2.4, 15.0),
+      (.6, 13.0),
+      (3.4, 15.0),
+      (6.0, 11.0),
+    ]) {
       _rama(
         c,
         [
           base + const Offset(0, 3),
-          base + Offset(dx * .5, 9),
-          base + Offset(dx, 15),
+          base + Offset(dx * .4, largo * .55),
+          base + Offset(dx, largo),
         ],
-        .9,
-        .3,
-        const Color(0xFF6B4A2E),
+        .7,
+        .25,
+        const Color(0xFF5B3A22),
         brillo: false,
       );
     }
-    // Tallito de la flor.
+    // Tallito de la flor, que se enrolla en la punta.
     _rama(
       c,
-      [base, base + const Offset(1, -12), base + const Offset(3, -26)],
+      [
+        base,
+        base + const Offset(1, -12),
+        base + const Offset(3, -23),
+        base + const Offset(5.4, -26),
+      ],
       1,
-      .7,
-      const Color(0xFF8FB04A),
+      .6,
+      const Color(0xFF9DB45A),
     );
-    for (final (dx, dy) in [(3.0, -26.0), (2.2, -22.0), (1.8, -18.5)]) {
+    for (final (dx, dy, abierta) in [
+      (1.6, -15.5, true),
+      (2.2, -19.5, true),
+      (3.4, -23.4, false),
+      (5.4, -26.2, false),
+    ]) {
       final o = base + Offset(dx, dy);
-      for (var i = 0; i < 5; i++) {
-        c.drawCircle(o + _polar(i * 1.26, 1), .9, _r(const Color(0xFFFFFFFF)));
+      if (abierta) {
+        _florecilla(c, o + const Offset(1.3, 0), 1, const Color(0xFFFFF5F7));
+      } else {
+        c.drawOval(
+          Rect.fromCenter(
+            center: o + const Offset(.8, 0),
+            width: 1.4,
+            height: 1.9,
+          ),
+          _r(const Color(0xFFC3D08E)),
+        );
       }
-      c.drawCircle(o, .5, _r(const Color(0xFFFDE68A)));
     }
-    // Las hojas en corro.
-    for (var i = 0; i < 7; i++) {
-      final ang = -_pi + .25 + i * (_pi - .5) / 6;
-      _hojaDrosera(c, base, ang, 8 + (i % 2) * 3, mosquito: i == 5);
+    // Las hojas en corro, extendidas sobre el papel.
+    for (var i = 0; i < 9; i++) {
+      final ang = -_pi + .2 + i * (_pi - .4) / 8;
+      _hojaDrosera(c, base, ang, 7 + (i % 2) * 3.4, mosquito: i == 6);
     }
-    _hojaDrosera(c, base, .5, 7);
-    _hojaDrosera(c, base, _pi - .5, 7);
-    _celo(c, base + const Offset(0, 6), .1);
+    _hojaDrosera(c, base, .45, 6.4);
+    _hojaDrosera(c, base, _pi - .45, 6.4);
+    _celo(c, base + const Offset(0, 7), .1);
     c.restore();
   }
 
+  /// Trocito carnoso de salicornia, de [a] a [b] y de grosor [g].
+  void _artejo(Canvas c, Offset a, Offset b, double g, Color color) {
+    final eje = b - a;
+    final largo = eje.distance;
+    c.save();
+    c.translate(a.dx, a.dy);
+    c.rotate(math.atan2(eje.dy, eje.dx) + _pi / 2);
+    // Ahora el trozo va de (0, 0) hacia arriba, a (0, -largo).
+    final cuerpo = Path()
+      ..moveTo(-g * .42, 0)
+      ..cubicTo(-g * .62, -largo * .3, -g * .62, -largo * .7, -g * .5, -largo)
+      ..lineTo(g * .5, -largo)
+      ..cubicTo(g * .62, -largo * .7, g * .62, -largo * .3, g * .42, 0)
+      ..close();
+    c.drawPath(
+      cuerpo,
+      _g(
+        Rect.fromLTRB(-g * .6, -largo, g * .6, 0),
+        [Color.lerp(color, Colors.white, .3)!, color, _osc(color, .25)],
+        desde: Alignment.centerLeft,
+        hasta: Alignment.centerRight,
+      ),
+    );
+    c.drawPath(cuerpo, _t(_osc(color, .45), .2));
+    // Brillo de algo lleno de agua.
+    c.drawLine(
+      Offset(-g * .28, -largo * .2),
+      Offset(-g * .3, -largo * .75),
+      _t(const Color(0x77FFFFFF), g * .14),
+    );
+    // Junta con dos escamitas: lo que queda de sus hojas.
+    final junta = _osc(color, .35);
+    c.drawLine(Offset(-g * .5, -largo), Offset(g * .5, -largo), _t(junta, .3));
+    for (final d in [-1.0, 1.0]) {
+      c.drawPath(
+        Path()
+          ..moveTo(d * g * .5, -largo + .2)
+          ..lineTo(d * (g * .5 + .7), -largo - .9)
+          ..lineTo(d * g * .3, -largo - .2)
+          ..close(),
+        _r(junta),
+      );
+    }
+    c.restore();
+  }
+
+  /// Rama de salicornia hecha de artejos que se afinan.
   void _segmentos(Canvas c, List<Offset> pts, double g0, double g1) {
     for (var i = 0; i < pts.length - 1; i++) {
-      final a = pts[i], b = pts[i + 1];
       final t = i / (pts.length - 1);
       final g = g0 + (g1 - g0) * t;
       final color = Color.lerp(
-        const Color(0xFFB4533C),
-        const Color(0xFF6DB54A),
+        const Color(0xFFA8473A),
+        t > .6 ? const Color(0xFF8CC255) : const Color(0xFF6DB54A),
         math.min(1, t * 2.2),
       )!;
-      _rama(c, [a, Offset.lerp(a, b, .5)!, b], g, g * .85, color, brillo: true);
-      // Juntas y escamitas.
-      c.drawLine(
-        b + Offset(-g * .55, 0),
-        b + Offset(g * .55, 0),
-        _t(_osc(color, .45), .3),
-      );
-      final escama = Path()
-        ..moveTo(b.dx - g * .5, b.dy)
-        ..lineTo(b.dx - g * .5 - .9, b.dy - 1.2)
-        ..lineTo(b.dx - g * .5 + .2, b.dy - .4)
-        ..close();
-      c.drawPath(escama, _r(_osc(color, .25)));
+      _artejo(c, pts[i], pts[i + 1], g, color);
     }
   }
 
@@ -2726,28 +3479,43 @@ class PintorEjemplar extends CustomPainter {
     // Barro con costra de sal entre las raíces.
     final barro = Rect.fromCenter(
       center: base + const Offset(0, 9),
-      width: 30,
+      width: 32,
       height: 15,
     );
-    c.drawOval(barro, _g(barro, const [Color(0xFF8A8478), Color(0xFF5F5A50)]));
+    c.drawOval(barro, _g(barro, const [Color(0xFF8A8478), Color(0xFF55504A)]));
+    _grano(
+      c,
+      barro.deflate(3),
+      const [Color(0x33000000), Color(0x22FFFFFF)],
+      n: 30,
+      semilla: 61,
+      tam: .3,
+    );
     for (final (dx, dy, w) in [
-      (-8.0, 5.0, 7.0),
-      (5.0, 4.0, 9.0),
+      (-8.0, 4.0, 7.0),
+      (5.0, 3.4, 9.0),
       (-2.0, 12.0, 6.0),
-      (8.0, 11.0, 5.0),
+      (9.0, 10.0, 5.0),
     ]) {
-      c.drawOval(
-        Rect.fromCenter(center: base + Offset(dx, dy), width: w, height: 1.6),
+      final q = base + Offset(dx, dy);
+      c.drawPath(
+        _cerrada([
+          q + Offset(-w / 2, 0),
+          q + Offset(-w / 5, -.8),
+          q + Offset(w / 3, -.6),
+          q + Offset(w / 2, .2),
+          q + Offset(0, .8),
+        ]),
         _r(const Color(0xEEFFFFFF)),
       );
     }
-    for (final dx in [-6.0, -2.0, 2.0, 6.0]) {
+    for (final dx in [-7.0, -3.0, 1.0, 4.0, 7.0]) {
       _rama(
         c,
         [base, base + Offset(dx * .5, 6), base + Offset(dx, 13)],
         1,
-        .4,
-        const Color(0xFFD9B98A),
+        .35,
+        _colorRaiz,
         borde: _bordeRaiz,
         brillo: false,
       );
@@ -2757,12 +3525,12 @@ class PintorEjemplar extends CustomPainter {
       for (var i = 0; i <= 9; i++)
         base + Offset(math.sin(i * .5) * .8, -i * 5.4),
     ];
-    _segmentos(c, principal, 4.4, 2.6);
     for (final (desde, lado, n) in [
       (2, -1.0, 5),
       (3, 1.0, 5),
       (5, -1.0, 4),
       (6, 1.0, 3),
+      (7, -1.0, 2),
     ]) {
       final o = principal[desde];
       final pts = [
@@ -2773,14 +3541,15 @@ class PintorEjemplar extends CustomPainter {
                 -i * 3.6 - math.max(0, i - 1) * .8,
               ),
       ];
-      _segmentos(c, pts, 3.4, 2.2);
+      _segmentos(c, pts, 3.4, 2.1);
     }
+    _segmentos(c, principal, 4.6, 2.6);
     _celo(c, base + const Offset(0, -12), -.15);
   }
 
   void _retama(Canvas c) {
     const base = Offset(50, 42);
-    // Raíz muy larga que sigue fuera del pliego.
+    // Raíz muy larga, con raicillas, que sigue fuera del pliego.
     _rama(
       c,
       [
@@ -2789,74 +3558,111 @@ class PintorEjemplar extends CustomPainter {
         base + const Offset(-.6, 38),
         base + const Offset(.3, 55),
       ],
-      3,
-      1.4,
+      3.2,
+      1.2,
       _colorRaiz,
       borde: _bordeRaiz,
     );
     for (final (y, dx) in [
-      (8.0, -5.0),
-      (14.0, 5.0),
-      (24.0, -4.0),
-      (34.0, 4.0),
+      (6.0, -6.0),
+      (11.0, 5.0),
+      (19.0, -5.0),
+      (27.0, 4.0),
+      (36.0, -3.5),
+      (45.0, 3.0),
     ]) {
       final o = base + Offset(0, y);
       _rama(
         c,
-        [o, o + Offset(dx * .5, 1.5), o + Offset(dx, 3)],
+        [o, o + Offset(dx * .5, 1.6), o + Offset(dx, 3.6)],
         .9,
-        .3,
+        .25,
         _colorRaiz,
         borde: _bordeRaiz,
         brillo: false,
       );
+      final pelo = _t(const Color(0x88A0805A), .12);
+      for (var k = 1; k <= 3; k++) {
+        final q = o + Offset(dx * k / 4, 1.6 * k / 2);
+        c.drawLine(q, q + Offset(0, .9), pelo);
+      }
     }
-    // Ramas finas, verdes y largas.
-    for (var i = 0; i < 9; i++) {
-      final a = -_pi / 2 + (i - 4) * .2;
-      final fin = base + _polar(a, 36 - (i - 4).abs() * 2.5);
-      final medio = Offset.lerp(base, fin, .55)! + Offset((i - 4) * .8, 0);
-      _rama(
-        c,
-        [base, medio, fin],
-        1.3,
-        .6,
+    // Cepa leñosa.
+    _rama(
+      c,
+      [base + const Offset(0, 2), base + const Offset(.3, -3)],
+      3.6,
+      3,
+      const Color(0xFF7C5A3A),
+      brillo: false,
+    );
+    // Varas finas, verdes y largas, con estrías.
+    for (var i = 0; i < 13; i++) {
+      final k = (i - 6) / 6;
+      final a = -_pi / 2 + k * .62;
+      final largo = 37 - k.abs() * 9;
+      final fin = base + _polar(a, largo) + Offset(k * 3, k.abs() * 4);
+      final medio = base + _polar(a, largo * .55) + Offset(k * .6, 0);
+      final inicio = base + const Offset(0, -2.6);
+      final verde = Color.lerp(
         const Color(0xFF7FA650),
-        brillo: false,
-      );
-      // Alguna hojita diminuta y florecillas blancas.
-      if (i.isOdd) {
-        final q = Offset.lerp(base, fin, .5)!;
+        const Color(0xFF94B865),
+        (i % 3) / 2,
+      )!;
+      _rama(c, [inicio, medio, fin], 1.3, .5, verde, brillo: false);
+      c.drawPath(_linea([inicio, medio, fin]), _t(_osc(verde, .3), .15));
+      // Alguna hojita diminuta y racimos de flores blancas.
+      if (i % 4 == 1) {
+        final q = Offset.lerp(medio, fin, .2)!;
         c.drawOval(
           Rect.fromCenter(
             center: q + const Offset(1, 0),
             width: 1.8,
-            height: .9,
+            height: .8,
           ),
           _r(const Color(0xFF8DBF5E)),
         );
       }
-      if (i % 3 == 0) {
-        final q = Offset.lerp(base, fin, .78)!;
-        c.drawCircle(q + const Offset(.8, 0), 1, _r(const Color(0xFFFFFFFF)));
-        c.drawCircle(
-          q + const Offset(.8, 0),
-          1,
-          _t(const Color(0xFFCBD5E1), .2),
-        );
+      if (i.isEven) {
+        for (final f in [.62, .78]) {
+          final q = Offset.lerp(medio, fin, f)!;
+          _florRetama(c, q + Offset(k >= 0 ? .9 : -.9, 0), k >= 0);
+        }
       }
     }
-    _celo(c, base + const Offset(0, -8), .2);
+    _celo(c, base + const Offset(0, -10), .2);
     // Doblez: la raíz sigue más abajo.
-    final sigue = _t(const Color(0xFF8A6A3F), .5);
     _discontinua(
       c,
       Path()
         ..moveTo(50.3, 96)
         ..lineTo(50.3, 99),
-      sigue,
+      _t(const Color(0xFF8A6A3F), .5),
       raya: .8,
     );
+  }
+
+  /// Flor de retama: blanca, con forma de mariposa.
+  void _florRetama(Canvas c, Offset o, bool derecha) {
+    final d = derecha ? 1.0 : -1.0;
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.scale(1.5);
+    c.translate(-o.dx, -o.dy);
+    c.drawCircle(o + Offset(-d * .5, .2), .45, _r(const Color(0xFF8A6A3F)));
+    c.drawOval(
+      Rect.fromCenter(center: o + Offset(d * .2, -.4), width: 1.6, height: 1.8),
+      _r(const Color(0xFFFFFFFF)),
+    );
+    c.drawOval(
+      Rect.fromCenter(center: o + Offset(d * .6, .4), width: 1.6, height: .9),
+      _r(const Color(0xFFF5F5F4)),
+    );
+    c.drawOval(
+      Rect.fromCenter(center: o + Offset(d * .2, -.4), width: 1.6, height: 1.8),
+      _t(const Color(0x55A8A29E), .12),
+    );
+    c.restore();
   }
 
   /// Dónde se pone la lupa y qué punto de la planta mira, para cada parte.
@@ -2932,37 +3738,36 @@ class PintorEjemplar extends CustomPainter {
   // ── Vistas de cerca (centradas en 0,0, radio r) ──────────────────────────
 
   void _cercaRaizDrosera(Canvas c, double r) {
-    // Musgo empapado: bolitas verdes con agua brillando entre ellas.
-    c.drawCircle(Offset.zero, r, _r(const Color(0xFF4E7A35)));
+    // Musgo empapado: cabecitas en estrella con agua brillando entre ellas.
+    c.drawCircle(Offset.zero, r, _r(const Color(0xFF3F6A2C)));
     final rnd = math.Random(4);
-    for (var i = 0; i < 34; i++) {
-      final q = Offset(rnd.nextDouble() * 34 - 17, rnd.nextDouble() * 34 - 17);
-      final rr = 1.6 + rnd.nextDouble() * 1.8;
-      c.drawCircle(
-        q,
-        rr,
-        _r(
-          Color.lerp(
-            const Color(0xFF7FA84A),
-            const Color(0xFFA9C964),
-            rnd.nextDouble(),
-          )!,
-        ),
-      );
-      c.drawCircle(
-        q - Offset(rr * .3, rr * .3),
-        rr * .3,
-        _r(const Color(0x55FFFFFF)),
-      );
+    for (var i = 0; i < 26; i++) {
+      final q = Offset(rnd.nextDouble() * 36 - 18, rnd.nextDouble() * 36 - 18);
+      final rr = 2.2 + rnd.nextDouble() * 1.6;
+      final tono = Color.lerp(
+        const Color(0xFF7FA84A),
+        const Color(0xFFC2CF72),
+        rnd.nextDouble(),
+      )!;
+      for (var k = 0; k < 6; k++) {
+        final a = k * _pi / 3 + rnd.nextDouble() * .3;
+        c.drawPath(
+          _lanza(q, q + _polar(a, rr), rr * .28),
+          _r(k.isEven ? tono : _osc(tono, .12)),
+        );
+      }
+      c.drawCircle(q, rr * .25, _r(_osc(tono, .25)));
     }
     for (final (q, rr) in [
-      (const Offset(-7, 6), 1.4),
-      (const Offset(5, -2), 1.1),
-      (const Offset(9, 9), 1.3),
+      (const Offset(-7, 6), 1.5),
+      (const Offset(5, -2), 1.2),
+      (const Offset(9, 9), 1.4),
       (const Offset(-2, 12), 1.0),
-      (const Offset(-10, -6), 1.0),
+      (const Offset(-10, -6), 1.1),
+      (const Offset(2, 4), .9),
     ]) {
       c.drawCircle(q, rr, _r(const Color(0xCC7DD3FC)));
+      c.drawCircle(q, rr, _t(const Color(0x880284C7), .15));
       c.drawCircle(
         q - Offset(rr * .35, rr * .35),
         rr * .3,
@@ -2976,7 +3781,7 @@ class PintorEjemplar extends CustomPainter {
         [Offset(dx * .3, -r), Offset(dx * .7, -6), Offset(dx, 3)],
         .9,
         .3,
-        const Color(0xFF6B4A2E),
+        const Color(0xFF5B3A22),
         brillo: false,
       );
     }
@@ -3017,28 +3822,49 @@ class PintorEjemplar extends CustomPainter {
 
   void _cercaHojaDrosera(Canvas c, double r) {
     c.drawCircle(Offset.zero, r, _r(const Color(0xFFEFF6E4)));
-    c.scale(2.4);
-    c.translate(0, 1.5);
-    for (var i = 0; i < 16; i++) {
-      final a = i * _pi / 8;
-      final fin = _polar(a, 6.2);
-      c.drawLine(_polar(a, 2.6), fin, _t(const Color(0xFFDC2626), .35));
-      c.drawCircle(fin, .8, _r(const Color(0xCCBAE6FD)));
-      c.drawCircle(
-        fin - const Offset(.25, .25),
-        .25,
-        _r(const Color(0xFFFFFFFF)),
-      );
+    c.scale(2.3);
+    c.translate(-.6, 1);
+    // El rabillo que llega desde abajo.
+    _rama(
+      c,
+      const [Offset(-4, 9), Offset(-2.4, 5), Offset(-1.4, 2.6)],
+      1.1,
+      .9,
+      const Color(0xFF9DB45A),
+      brillo: false,
+    );
+    const centro = Offset(.4, -.6);
+    // Pelillos largos: los de cerca del mosquito se doblan hacia él.
+    for (var i = 0; i < 20; i++) {
+      final a = i * _pi / 10;
+      final borde = centro + Offset(math.cos(a) * 3.4, math.sin(a) * 2.8);
+      final fuera = borde + _polar(a, 2.6);
+      final cerca = (a - 5.2).abs() < 1.1 || (a - 5.2 + 2 * _pi).abs() < 1.1;
+      final fin = cerca ? Offset.lerp(fuera, centro, .55)! : fuera;
+      final pelo = Path()
+        ..moveTo(borde.dx, borde.dy)
+        ..quadraticBezierTo(fuera.dx, fuera.dy, fin.dx, fin.dy);
+      c.drawPath(pelo, _t(const Color(0xFFC81E1E), .32));
+      c.drawCircle(fin, .62, _r(const Color(0xCCDFF3FF)));
+      c.drawCircle(fin, .62, _t(const Color(0x669AC7E6), .1));
+      c.drawCircle(fin - const Offset(.2, .2), .2, _r(const Color(0xFFFFFFFF)));
     }
-    c.drawCircle(
-      Offset.zero,
-      3,
-      _g(Rect.fromCircle(center: Offset.zero, radius: 3), const [
-        Color(0xFFB8C960),
-        Color(0xFFC2412D),
+    final cuchara = Rect.fromCenter(center: centro, width: 7, height: 5.8);
+    c.drawOval(
+      cuchara,
+      _g(cuchara, const [
+        Color(0xFFB9C862),
+        Color(0xFFD0603A),
+        Color(0xFFA8281E),
       ]),
     );
-    _mosquito(c, const Offset(.5, -.5), 1.3);
+    c.drawOval(cuchara, _t(const Color(0xFF7F1D1D), .15));
+    for (var i = 0; i < 9; i++) {
+      final q = centro + _polar(i * 2.4, 1 + (i % 3) * .7);
+      c.drawCircle(q, .34, _r(const Color(0xFFB91C1C)));
+      c.drawCircle(q, .22, _r(const Color(0xCCE0F2FE)));
+    }
+    _mosquito(c, centro + const Offset(1.2, -1), 1.1);
   }
 
   void _cercaRaizSalicornia(Canvas c, double r) {

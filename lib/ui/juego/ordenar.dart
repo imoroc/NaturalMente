@@ -813,10 +813,14 @@ class _Miniatura extends StatelessWidget {
     this.tamano = 64,
     this.huerto = false,
     this.porte = false,
+    this.oculta = false,
   });
 
   final String id;
   final double tamano;
+
+  /// Un órgano todavía sin descubrir (Difícil de «Cada pieza en su sitio»).
+  final bool oculta;
 
   /// En «Del huerto a la mesa» se dibuja lo que va a la mesa, no la planta.
   final bool huerto;
@@ -826,6 +830,7 @@ class _Miniatura extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (oculta) return _OrganoMisterio(tamano: tamano);
     return SizedBox(
       width: tamano,
       height: tamano,

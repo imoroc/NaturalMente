@@ -19,6 +19,7 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -1331,7 +1332,31 @@ class _CirculacionPageState extends State<CirculacionPage>
         idDe: (o) => o.id,
       );
 
-  Widget _pregunta(PartidaSangre p) => Column(
+  /// El dibujo que acompaña a cada pregunta: el órgano del que se habla,
+  /// sin nada que delate la respuesta.
+  CustomPainter _dibujoPregunta(PasoSangre paso) => switch (paso.id) {
+    'sin-rinones' => const PintorParada(lugar: 'rinon', vejiga: .5),
+    'sudor' => const PintorParada(lugar: 'musculo'),
+    'por-que-deprisa' => const PintorLatido(golpes: 8),
+    _ when paso.lugar.isNotEmpty => PintorParada(lugar: paso.lugar),
+    _ => const PintorLatido(golpes: 4),
+  };
+
+  Widget _pregunta(PartidaSangre p) => PreguntaPrimero(
+    altoDisponible: _altoCentro,
+    altoMinimo: 120,
+    pregunta: _opcionesPregunta(p),
+    dibujo: (context, alto) => Center(
+      child: SizedBox(
+        key: const Key('sangre-dibujo-pregunta'),
+        width: math.min(alto, 220.0),
+        height: math.min(alto, 220.0),
+        child: CustomPaint(painter: _dibujoPregunta(p.paso)),
+      ),
+    ),
+  );
+
+  Widget _opcionesPregunta(PartidaSangre p) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final o in _barajadas(p.paso))

@@ -1081,9 +1081,21 @@ class _CuidadosPageState extends State<CuidadosPage>
     final colores = context.coloresNaturales;
     // Las tarjetas no salen en el orden en que se hacen.
     final visibles = [...reto.pasos.skip(1), reto.pasos.first];
+    final anchoEscena = math.min(ancho, 360.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Center(
+          child: SizedBox(
+            key: const Key('escena-emergencia'),
+            width: anchoEscena,
+            height: anchoEscena * .5,
+            child: CustomPaint(
+              painter: PintorEscenaDefensa(escena: reto.escena ?? 'tobogan'),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         Texto(
           'Toca en orden lo que hay que hacer',
           textAlign: TextAlign.center,

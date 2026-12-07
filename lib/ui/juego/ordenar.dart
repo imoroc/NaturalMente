@@ -441,15 +441,26 @@ class _OrdenState extends State<_Orden> {
           const SizedBox(height: 4),
           if (widget.mostrarPreguntaFinal && finalActual != null)
             Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  child: _TarjetaPreguntaExtra(
+              child: LayoutBuilder(
+                // Debajo, la historia que se acaba de ordenar, solo con
+                // dibujos, para repasarla antes de contestar.
+                builder: (context, c) => PreguntaPrimero(
+                  pregunta: _TarjetaPreguntaExtra(
                     etiquetaSuperior: '✓ Ciclo ordenado',
                     subtituloDerecho: '¡Pregunta extra!',
                     pregunta: finalActual,
                     elegida: widget.preguntaFinalElegida,
                     prefijoKey: 'final-${actividad.id}',
                     onResponder: widget.onResponderFinal,
+                  ),
+                  altoDisponible: c.maxHeight,
+                  altoMinimo: 90,
+                  dibujo: (context, alto) => _HistoriaOrdenada(
+                    key: const Key('dibujo-pregunta-extra'),
+                    pasos: orden.isNotEmpty
+                        ? orden
+                        : [for (final p in pasosNivel) p.id],
+                    alto: math.min(alto, 150.0),
                   ),
                 ),
               ),
@@ -841,4 +852,55 @@ class _Miniatura extends StatelessWidget {
           : FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),
     );
   }
+}
+
+
+/// Los pasos de la historia en orden, solo con sus dibujos y unidos por
+/// flechas, para la pregunta final.
+class _HistoriaOrdenada extends StatelessWidget {
+  const _HistoriaOrdenada({
+    required this.pasos,
+    required this.alto,
+    super.key,
+  });
+
+  final List<String> pasos;
+  final double alto;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      height: alto,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: context.coloresNaturales.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: context.coloresNaturales.borde(const Color(0xFFE2DEC9)),
+          width: 2,
+        ),
+      ),
+      child: FittedBox(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < pasos.length; i++) ...[
+              if (i > 0)
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 22,
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF94A3B8),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: DibujoPasoVida(id: pasos[i], tamano: 72),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -362,7 +362,174 @@ class PintorEscenaDefensa extends CustomPainter {
         _rodilla(canvas, size, costra: escena == 'costra');
       case 'vacuna':
         _vacuna(canvas, size);
+      case 'tobogan':
+        _tobogan(canvas, size);
     }
+  }
+
+  /// El parque: un niño tumbado al pie del tobogán, con los ojos cerrados,
+  /// y un amigo que llega corriendo. No dice qué hay que hacer primero.
+  void _tobogan(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final suelo = h * .8;
+    // Cielo y césped.
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, 0, w, suelo, Radius.circular(w * .05)),
+      _relleno(const Color(0xFFE0F2FE)),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, suelo, w, h - suelo),
+      _relleno(const Color(0xFF86EFAC)),
+    );
+    canvas.drawCircle(
+      Offset(w * .9, h * .16),
+      h * .08,
+      _relleno(const Color(0xFFFCD34D)),
+    );
+    // Un árbol al fondo.
+    canvas.drawRect(
+      Rect.fromLTWH(w * .05, h * .38, w * .03, suelo - h * .38),
+      _relleno(const Color(0xFF92400E)),
+    );
+    canvas.drawCircle(
+      Offset(w * .065, h * .32),
+      h * .14,
+      _relleno(const Color(0xFF4ADE80)),
+    );
+    // El tobogán: escalera, plataforma y rampa.
+    final pie = Paint()
+      ..color = const Color(0xFF64748B)
+      ..strokeWidth = w * .012
+      ..strokeCap = StrokeCap.round;
+    final xEsc = w * .2;
+    final arriba = h * .25;
+    canvas.drawLine(Offset(xEsc, suelo), Offset(xEsc, arriba), pie);
+    canvas.drawLine(
+      Offset(xEsc + w * .07, suelo),
+      Offset(xEsc + w * .07, arriba),
+      pie,
+    );
+    for (var i = 1; i < 5; i++) {
+      final y = suelo - (suelo - arriba) * i / 5;
+      canvas.drawLine(Offset(xEsc, y), Offset(xEsc + w * .07, y), pie);
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(xEsc - w * .01, arriba - h * .03, w * .09, h * .04),
+      _relleno(const Color(0xFFEF4444)),
+    );
+    final rampa = Path()
+      ..moveTo(xEsc + w * .08, arriba - h * .02)
+      ..quadraticBezierTo(w * .36, h * .45, w * .46, suelo - h * .02)
+      ..lineTo(w * .46, suelo + h * .02)
+      ..quadraticBezierTo(w * .34, h * .52, xEsc + w * .08, arriba + h * .03)
+      ..close();
+    canvas.drawPath(rampa, _relleno(const Color(0xFFFBBF24)));
+    canvas.drawPath(rampa, _trazo(1.6));
+    // El niño tumbado en el suelo, al pie de la rampa.
+    final r = h * .085;
+    final cabeza = Offset(w * .53, suelo - r * .7);
+    final cuerpo = RRect.fromRectAndRadius(
+      Rect.fromLTWH(cabeza.dx + r * .8, suelo - r * 1.15, w * .16, r * .95),
+      Radius.circular(r * .45),
+    );
+    canvas.drawRRect(cuerpo, _relleno(const Color(0xFF3B82F6)));
+    canvas.drawRRect(cuerpo, _trazo(1.6));
+    final pierna = Paint()
+      ..color = const Color(0xFF1E3A8A)
+      ..strokeWidth = r * .5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(cuerpo.right - r * .2, suelo - r * .85),
+      Offset(cuerpo.right + w * .08, suelo - r * .45),
+      pierna,
+    );
+    canvas.drawLine(
+      Offset(cuerpo.right - r * .2, suelo - r * .5),
+      Offset(cuerpo.right + w * .07, suelo - r * .15),
+      pierna,
+    );
+    canvas.drawCircle(cabeza, r, _relleno(const Color(0xFFF2C29B)));
+    canvas.drawCircle(cabeza, r, _trazo(1.6));
+    canvas.drawArc(
+      Rect.fromCircle(center: cabeza, radius: r),
+      math.pi * .5,
+      math.pi,
+      true,
+      _relleno(const Color(0xFF6B4423)),
+    );
+    // Ojos cerrados: dos rayitas.
+    final ojo = _trazo(1.4);
+    canvas.drawLine(
+      cabeza + Offset(r * .15, -r * .45),
+      cabeza + Offset(r * .15, -r * .1),
+      ojo,
+    );
+    canvas.drawLine(
+      cabeza + Offset(r * .15, r * .15),
+      cabeza + Offset(r * .15, r * .5),
+      ojo,
+    );
+    // Un chichón y unas estrellitas del golpe.
+    canvas.drawCircle(
+      cabeza + Offset(-r * .2, -r * .95),
+      r * .22,
+      _relleno(const Color(0xFFFCA5A5)),
+    );
+    for (var i = 0; i < 3; i++) {
+      final a = -math.pi / 2 + (i - 1) * .7;
+      _estrellita(
+        canvas,
+        cabeza + Offset(math.cos(a) * r * 1.9, math.sin(a) * r * 1.6),
+        r * .28,
+      );
+    }
+    // El amigo que llega corriendo.
+    final amigo = Offset(w * .88, h * .42);
+    final ra = r * .9;
+    final camiseta = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: amigo + Offset(0, ra * 2),
+        width: ra * 1.5,
+        height: ra * 2,
+      ),
+      Radius.circular(ra * .4),
+    );
+    final piernaAmigo = Paint()
+      ..color = const Color(0xFF374151)
+      ..strokeWidth = ra * .45
+      ..strokeCap = StrokeCap.round;
+    final cadera = amigo + Offset(0, ra * 2.9);
+    canvas.drawLine(cadera, Offset(amigo.dx - ra * .9, suelo - 2), piernaAmigo);
+    canvas.drawLine(
+      cadera,
+      Offset(amigo.dx + ra * .8, suelo - ra * .3),
+      piernaAmigo,
+    );
+    canvas.drawRRect(camiseta, _relleno(const Color(0xFF22C55E)));
+    canvas.drawRRect(camiseta, _trazo(1.6));
+    _cabeza(canvas, amigo, ra);
+    // Rayas de velocidad.
+    final raya = _trazo(1.6, const Color(0xFF94A3B8));
+    for (var i = 0; i < 3; i++) {
+      final y = amigo.dy + ra * (1.2 + i * .7);
+      canvas.drawLine(
+        Offset(amigo.dx + ra * 1.2, y),
+        Offset(amigo.dx + ra * 2.1, y),
+        raya,
+      );
+    }
+  }
+
+  void _estrellita(Canvas canvas, Offset c, double r) {
+    final camino = Path();
+    for (var i = 0; i < 10; i++) {
+      final a = -math.pi / 2 + i * math.pi / 5;
+      final d = i.isEven ? r : r * .45;
+      final p = c + Offset(math.cos(a) * d, math.sin(a) * d);
+      i == 0 ? camino.moveTo(p.dx, p.dy) : camino.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(camino..close(), _relleno(const Color(0xFFFACC15)));
   }
 
   void _cabeza(Canvas canvas, Offset c, double r) {

@@ -514,8 +514,40 @@ class _Lugar extends StatelessWidget {
                 },
               );
             }
-            if (usarAlturaFija) return tarjeta;
-            return Center(child: SingleChildScrollView(child: tarjeta));
+            // El resto de juegos enseña, bajo la pregunta, el dibujo del
+            // reto que se acaba de colocar: ayuda a pensar y no da la
+            // respuesta.
+            Widget dibujoReto(BuildContext context, double alto) => Center(
+              child: Container(
+                key: const Key('dibujo-pregunta-extra'),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: context.coloresNaturales.superficie(Colors.white),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: context.coloresNaturales.borde(
+                      const Color(0xFFE2DEC9),
+                    ),
+                    width: 2,
+                  ),
+                ),
+                child: _Miniatura(
+                  id: reto.id,
+                  tamano: math.max(60.0, math.min(alto - 24, 220.0)),
+                  huerto: actividad.id == 'huerta',
+                ),
+              ),
+            );
+            return LayoutBuilder(
+              builder: (context, c) => PreguntaPrimero(
+                pregunta: tarjeta,
+                altoDisponible: usarAlturaFija || !c.hasBoundedHeight
+                    ? null
+                    : c.maxHeight,
+                altoMinimo: 120,
+                dibujo: dibujoReto,
+              ),
+            );
           }
 
           if (actividad.id == 'sentidos') {

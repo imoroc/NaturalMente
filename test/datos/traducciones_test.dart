@@ -161,7 +161,7 @@ void main() {
     }
   });
 
-  test('las 101 fichas tienen traducción para todos los campos enciclopédicos visibles', () {
+  test('las fichas tienen traducción para todos los campos enciclopédicos visibles', () {
     final traducciones = jsonDecode(
       File('content/en.json').readAsStringSync(),
     ) as Map<String, dynamic>;

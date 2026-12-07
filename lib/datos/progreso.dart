@@ -258,20 +258,6 @@ class Progreso extends ChangeNotifier {
     if (fichaId == 'celula' && hecho('vida/dificil/completo')) {
       return true;
     }
-    if (const {'raiz', 'tallo', 'hoja'}.contains(fichaId) &&
-        (hecho('herbario/facil/completo') ||
-            hecho('herbario/medio/completo') ||
-            hecho('herbario/dificil/completo'))) {
-      return true;
-    }
-    if (fichaId == 'flor' &&
-        (hecho('herbario/medio/completo') ||
-            hecho('herbario/dificil/completo'))) {
-      return true;
-    }
-    if (fichaId == 'fruto' && hecho('herbario/dificil/completo')) {
-      return true;
-    }
     // En los juegos con un cromo por nivel, superar un nivel más alto
     // también da los cromos de los anteriores.
     for (final MapEntry(key: juego, value: niveles)
@@ -288,6 +274,7 @@ class Progreso extends ChangeNotifier {
 
   static const _nivelesConCromo = {
     'nacimiento': ['facil', 'medio', 'dificil'],
+    'herbario': ['facil', 'medio', 'dificil'],
     'digestion': ['facil', 'medio', 'dificil'],
     'plantas': ['facil', 'medio', 'dificil'],
     'porte-planta': ['facil', 'medio', 'dificil'],
@@ -328,8 +315,8 @@ class Progreso extends ChangeNotifier {
       ('germinacion', 'medio') => const ['huerto'],
       ('germinacion', 'dificil') => const ['fotosintesis'],
       ('herbario', 'facil') => const ['raiz', 'tallo', 'hoja'],
-      ('herbario', 'medio') => const ['flor'],
-      ('herbario', 'dificil') => const ['fruto'],
+      ('herbario', 'medio') => const ['planta-adaptada'],
+      ('herbario', 'dificil') => const ['plantas-con-truco'],
       ('piezas', 'facil') => const [
         'corazon',
         'cerebro',
@@ -361,9 +348,9 @@ class Progreso extends ChangeNotifier {
 
 
 
-      ('plantas' || 'porte-planta', 'facil') => const ['encina'],
+      ('plantas' || 'porte-planta', 'facil') => const ['encina', 'trigo'],
       ('plantas' || 'porte-planta', 'medio') => const ['romero'],
-      ('plantas' || 'porte-planta', 'dificil') => const ['trigo'],
+      ('plantas' || 'porte-planta', 'dificil') => const ['platanera'],
 
       ('sentidos', 'facil') => const ['sentidos'],
       ('sentidos', 'medio') => const ['avisos'],
@@ -402,8 +389,8 @@ class Progreso extends ChangeNotifier {
       ('emociones', 'medio') => const ['nombrar-emociones'],
       ('emociones', 'dificil') => const ['empatia'],
       ('memoria-plantas', 'facil') => const ['cada-parte-su-trabajo'],
-      ('memoria-plantas', 'medio') => const ['asi-vive-una-planta'],
-      ('memoria-plantas', 'dificil') => const ['la-flor-por-dentro'],
+      ('memoria-plantas', 'medio') => const ['flor'],
+      ('memoria-plantas', 'dificil') => const ['fruto'],
       ('quien-soy', 'facil') => const ['pelo-plumas-escamas'],
       ('quien-soy', 'medio') => const ['como-viven-animales'],
       ('quien-soy', 'dificil') => const ['vertebrados-invertebrados'],
@@ -451,9 +438,9 @@ class Progreso extends ChangeNotifier {
       'tallo' ||
       'hoja' =>
         'Se consigue en «Herbario desmontable» desde el nivel Fácil (1º-2º).',
-      'flor' =>
+      'planta-adaptada' =>
         'Se consigue en «Herbario desmontable» a partir del nivel Medio (3º-4º).',
-      'fruto' =>
+      'plantas-con-truco' =>
         'Se consigue en «Herbario desmontable» en el nivel Difícil (5º-6º).',
       'corazon' ||
       'cerebro' ||
@@ -500,11 +487,12 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Un día con Natu» a partir del nivel Medio (3º-4º).',
       'cuidar-sentidos' =>
         'Se consigue en «Un día con Natu» en el nivel Difícil (5º-6º).',
-      'encina' =>
+      'encina' ||
+      'trigo' =>
         'Se consigue en «Árbol, arbusto o hierba» desde el nivel Fácil (1º-2º).',
       'romero' =>
         'Se consigue en «Árbol, arbusto o hierba» a partir del nivel Medio (3º-4º).',
-      'trigo' =>
+      'platanera' =>
         'Se consigue en «Árbol, arbusto o hierba» en el nivel Difícil (5º-6º).',
       'sentidos' =>
         'Se consigue en «Los cinco sentidos» desde el nivel Fácil (1º-2º).',
@@ -584,9 +572,9 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «¿Cómo me siento?» en el nivel Difícil (5º-6º).',
       'cada-parte-su-trabajo' =>
         'Se consigue en «Memoria de las plantas» desde el nivel Fácil (1º-2º).',
-      'asi-vive-una-planta' =>
+      'flor' =>
         'Se consigue en «Memoria de las plantas» a partir del nivel Medio (3º-4º).',
-      'la-flor-por-dentro' =>
+      'fruto' =>
         'Se consigue en «Memoria de las plantas» en el nivel Difícil (5º-6º).',
       'pelo-plumas-escamas' =>
         'Se consigue en «¿Quién soy?» desde el nivel Fácil (1º-2º).',

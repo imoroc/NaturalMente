@@ -107,11 +107,25 @@ class _MemoriaPageState extends State<MemoriaPage>
         resumen: nivel.resumen,
         curiosidad: nivel.curiosidad,
         muestras: [
-          for (final pareja in nivel.parejas.take(2))
+          for (final pareja in _parejasPropias(nivel).take(2))
             DibujoCartaMemoria(carta: pareja.a, tamano: 38),
         ],
       ),
   ];
+
+  /// Las parejas que solo salen en [nivel] (para que cada tarjeta del
+  /// selector enseñe algo suyo) y, detrás, las demás.
+  List<ParejaMemoria> _parejasPropias(NivelMemoria nivel) {
+    final otras = {
+      for (final n in _memoria.niveles)
+        if (n.id != nivel.id)
+          for (final p in n.parejas) p.a.dibujo,
+    };
+    return [
+      ...nivel.parejas.where((p) => !otras.contains(p.a.dibujo)),
+      ...nivel.parejas.where((p) => otras.contains(p.a.dibujo)),
+    ];
+  }
 
   @override
   String? get nivelActual => _partida?.nivel.id;

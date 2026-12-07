@@ -35,8 +35,8 @@ void main() {
       for (final acabado in AcabadoCromo.values)
         acabado: catalogo.fichas.where((ficha) => ficha.acabado == acabado).length,
     }, {
-      AcabadoCromo.comun: 51,
-      AcabadoCromo.especial: 27,
+      AcabadoCromo.comun: 50,
+      AcabadoCromo.especial: 29,
       AcabadoCromo.epica: 17,
       AcabadoCromo.legendaria: 6,
     });
@@ -281,10 +281,10 @@ void main() {
     }
   });
 
-  test('el álbum tiene 101 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
-    expect(catalogo.fichas.length, 101);
+  test('el álbum tiene 102 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
+    expect(catalogo.fichas.length, 102);
     expect(catalogo.fichasDe('reserva').length, 34);
-    expect(catalogo.fichasDe('invernadero').length, 33);
+    expect(catalogo.fichasDe('invernadero').length, 34);
     expect(catalogo.fichasDe('cuerpo').length, 34);
 
     SharedPreferences.setMockInitialValues({});
@@ -310,15 +310,18 @@ void main() {
 
     await progreso.marcarNivelHerbario(herbario, 'facil');
     expect(progreso.fichaDesbloqueada('raiz'), isTrue);
-    expect(progreso.fichaDesbloqueada('flor'), isFalse);
-    expect(progreso.fichaDesbloqueada('fruto'), isFalse);
+    expect(progreso.fichaDesbloqueada('planta-adaptada'), isFalse);
+    expect(progreso.fichaDesbloqueada('plantas-con-truco'), isFalse);
 
     await progreso.marcarNivelHerbario(herbario, 'medio');
-    expect(progreso.fichaDesbloqueada('flor'), isTrue);
-    expect(progreso.fichaDesbloqueada('fruto'), isFalse);
+    expect(progreso.fichaDesbloqueada('planta-adaptada'), isTrue);
+    expect(progreso.fichaDesbloqueada('plantas-con-truco'), isFalse);
 
     await progreso.marcarNivelHerbario(herbario, 'dificil');
-    expect(progreso.fichaDesbloqueada('fruto'), isTrue);
+    expect(progreso.fichaDesbloqueada('plantas-con-truco'), isTrue);
+    // La flor y el fruto se consiguen en «Memoria de las plantas».
+    expect(progreso.fichaDesbloqueada('flor'), isFalse);
+    expect(progreso.fichaDesbloqueada('fruto'), isFalse);
 
     final piezas = catalogo.actividades.firstWhere((a) => a.id == 'piezas');
 
@@ -402,7 +405,7 @@ void main() {
     expect(progreso.fichaDesbloqueada('cuidar-sentidos'), isTrue);
 
     for (final (juegoId, cromos) in const [
-      ('memoria-plantas', ['cada-parte-su-trabajo', 'asi-vive-una-planta', 'la-flor-por-dentro']),
+      ('memoria-plantas', ['cada-parte-su-trabajo', 'flor', 'fruto']),
       ('quien-soy', ['pelo-plumas-escamas', 'como-viven-animales', 'vertebrados-invertebrados']),
       ('carrera', ['vuela-nada-anda', 'formas-de-moverse', 'cuerpo-movimiento']),
       ('linterna', ['partes-del-cuerpo', 'huesos-articulaciones', 'partes-de-la-celula']),
@@ -448,12 +451,13 @@ void main() {
     );
     await progreso.marcarNivelLugar(plantas, 'facil');
     expect(progreso.fichaDesbloqueada('encina'), isTrue);
+    expect(progreso.fichaDesbloqueada('trigo'), isTrue);
     expect(progreso.fichaDesbloqueada('romero'), isFalse);
     await progreso.marcarNivelLugar(plantas, 'medio');
     expect(progreso.fichaDesbloqueada('romero'), isTrue);
-    expect(progreso.fichaDesbloqueada('trigo'), isFalse);
+    expect(progreso.fichaDesbloqueada('platanera'), isFalse);
     await progreso.marcarNivelLugar(plantas, 'dificil');
-    expect(progreso.fichaDesbloqueada('trigo'), isTrue);
+    expect(progreso.fichaDesbloqueada('platanera'), isTrue);
     final sentidos = catalogo.actividades.firstWhere((a) => a.id == 'sentidos');
     await progreso.marcarNivelLugar(sentidos, 'facil');
     expect(progreso.fichaDesbloqueada('sentidos'), isTrue);

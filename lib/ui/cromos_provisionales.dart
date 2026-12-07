@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_defensas.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
+import 'package:naturalmente/ui/dibujos_herbario.dart';
 import 'package:naturalmente/ui/dibujos_pelicula.dart';
+import 'package:naturalmente/ui/dibujos_porte.dart';
 import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/escena_ecosistema.dart';
@@ -23,7 +25,9 @@ const cromosConArtePendiente = {
   'fotosintesis',
   'vertebrados-invertebrados',
   'fotosintesis-hoja',
-  'la-flor-por-dentro',
+  'planta-adaptada',
+  'plantas-con-truco',
+  'platanera',
   'celula',
   'necesidades-seres-vivos',
   'especie-invasora',
@@ -52,9 +56,24 @@ Widget? cromoProvisional(String id, double tamano) {
         t: 1,
       ),
     ),
-    'la-flor-por-dentro' => DibujoNuevoJuego(
-      id: 'flor-estambres',
-      tamano: tamano,
+    'planta-adaptada' => pintor(
+      const PintorEscena(
+        habitat: 'desierto',
+        puestas: {
+          'raiz': 'raiz-ancha',
+          'tallo': 'tallo-gordo',
+          'hojas': 'hojas-espinas',
+        },
+        cambios: {},
+        lugares: [],
+        tiempo: 1,
+        superada: true,
+        flor: 'cactus',
+      ),
+    ),
+    'plantas-con-truco' => pintor(const PintorEjemplar(planta: 'drosera')),
+    'platanera' => pintor(
+      const PintorPortePlanta(id: 'platanera', retrato: true),
     ),
     'celula' => DibujoPasoVida(id: 'division', tamano: tamano, sinFondo: true),
     'necesidades-seres-vivos' => SizedBox.square(

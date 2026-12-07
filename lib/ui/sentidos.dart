@@ -18,6 +18,7 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -405,11 +406,6 @@ class _SentidosPageState extends State<SentidosPage>
     final progreso = alcance.progreso;
     final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
     final colores = context.coloresNaturales;
-    const iconos = {
-      'facil': Icons.visibility_off_rounded,
-      'medio': Icons.notifications_active_rounded,
-      'dificil': Icons.bolt_rounded,
-    };
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -472,12 +468,19 @@ class _SentidosPageState extends State<SentidosPage>
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(
-                              iconos[nivel.id],
-                              size: 40,
-                              color: colores.contenido(const Color(0xFF3B5BDB)),
-                            ),
-                            const SizedBox(width: 8),
+                            for (final (pintor, alto) in _muestrasNivel(
+                              nivel.id,
+                            )) ...[
+                              MiniaturaPintor(
+                                pintor: pintor,
+                                alto: alto,
+                                tamano: 40,
+                                fondo: const Color(0xFFEEF2FF),
+                                borde: const Color(0xFFC7D2FE),
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            const SizedBox(width: 4),
                             Expanded(child: Texto(nivel.resumen)),
                           ],
                         ),
@@ -1559,3 +1562,20 @@ class _SentidosPageState extends State<SentidosPage>
     children: [for (final o in _barajadas(p.paso)) _tarjetaTexto(p, o)],
   );
 }
+
+/// Dibujos de cada nivel para la tarjeta del selector: la cabeza con el
+/// antifaz, la nariz tapada y el compás, y la regla que cae.
+List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
+    switch (nivelId) {
+      'facil' => const [(PintorCabeza(antifaz: true), PintorCabeza.alto)],
+      'medio' => const [
+        (PintorCabeza(antifaz: true, pinza: true), PintorCabeza.alto),
+        (PintorCompas(milimetros: 20), 53.0),
+      ],
+      _ => const [
+        (
+          PintorRegla(caida: 0, cerrados: false, soltada: false),
+          PintorRegla.alto,
+        ),
+      ],
+    };

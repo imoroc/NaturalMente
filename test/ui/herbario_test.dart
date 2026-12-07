@@ -215,7 +215,7 @@ void main() {
     expect(find.byType(FinJuego), findsOneWidget);
     expect(progreso.nivelHerbarioHecho(actividad(), 'facil'), isTrue);
     expect(progreso.fichaDesbloqueada('raiz'), isTrue);
-    expect(progreso.fichaDesbloqueada('flor'), isFalse);
+    expect(progreso.fichaDesbloqueada('planta-adaptada'), isFalse);
     expect(progreso.medallaConseguida(catalogo.actividades), isFalse);
   });
 
@@ -355,8 +355,8 @@ void main() {
     await seguirExplorando(tester);
     expect(avance(tester), 1);
     expect(progreso.nivelHerbarioHecho(actividad(), 'dificil'), isTrue);
-    expect(progreso.fichaDesbloqueada('fruto'), isTrue);
-    expect(progreso.fichaDesbloqueada('flor'), isTrue);
+    expect(progreso.fichaDesbloqueada('plantas-con-truco'), isTrue);
+    expect(progreso.fichaDesbloqueada('planta-adaptada'), isTrue);
   });
 
   testWidgets('permite salir de una partida sin registrar un nivel completo', (

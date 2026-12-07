@@ -427,7 +427,17 @@ class _PeliculaPageState extends State<PeliculaPage>
     required Map<String, String> fichasCatalogo,
   }) {
     final colores = context.coloresNaturales;
-    final rollo = nivel.rollos.first;
+    // Un rollo con una planta que no sale en los otros niveles, para que
+    // cada tarjeta enseñe algo suyo.
+    final otras = {
+      for (final n in _pelicula.niveles)
+        if (n.id != nivel.id)
+          for (final r in n.rollos) r.planta,
+    };
+    final rollo = nivel.rollos.firstWhere(
+      (r) => !otras.contains(r.planta),
+      orElse: () => nivel.rollos.first,
+    );
     return TarjetaJuego(
       claveAccion: Key('nivel-${nivel.id}'),
       borde: colores.borde(

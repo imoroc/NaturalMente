@@ -34,7 +34,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 
 **El invernadero (plantas)**
 
-- [ ] **Cromos con dibujo provisional (5):** `huerto`, `fotosintesis`, `fotosintesis-hoja`, `la-flor-por-dentro`, `de-semilla-a-semilla` (sección 18).
+- [ ] **Cromos con dibujo provisional (7):** `huerto`, `fotosintesis`, `fotosintesis-hoja`, `de-semilla-a-semilla`, y los nuevos `planta-adaptada`, `plantas-con-truco` y `platanera` (sección 18).
 - [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `transpiracion` (sección 13). Y rehacer `recursos-plantas` (sección 19).
 - [ ] **El laboratorio de la luz** (sección 10), **Laboratorio de germinación** (sección 11), **El viaje de la savia** (sección 13), **Plantas sin semillas** (sección 15), **Del huerto a la mesa** (sección 19) y **La película de la planta** (sección 25).
 - [ ] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
@@ -330,7 +330,7 @@ Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de r
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
 
-## 18. Cromos que han cambiado o son nuevos (14)
+## 18. Cromos que han cambiado o son nuevos (16)
 
 Estos cromos han cambiado de contenido para que encajen con lo que enseña su nivel, o son nuevos. Se ha quitado su ilustración anterior y, mientras tanto, se ven con un dibujo provisional hecho con código (`lib/ui/cromos_provisionales.dart`). Conservan su id para no perder el progreso guardado.
 
@@ -348,7 +348,9 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `artropodo` | Grupos de animales, Difícil | Sangre caliente y sangre fría | Una mañana fría en el campo: un zorro (o un oso) con el aliento echando vaho y, a su lado, una lagartija sobre una piedra tomando el primer sol. Encima de cada uno, un termómetro: el del zorro, alto y rojo; el de la lagartija, bajo y azul. |
 | `vertebrados-invertebrados` | ¿Quién soy?, Difícil | La clave dicotómica | Un cuaderno abierto con un camino de flechas que se divide en dos, y otra vez en dos, hasta llegar al dibujo de un caracol. |
 | `fotosintesis-hoja` | El viaje de la savia, Difícil | La planta también respira | Una hoja grande de noche, con la luna, y dos flechas: una de oxígeno que entra y otra de dióxido de carbono que sale. |
-| `la-flor-por-dentro` | Memoria de las plantas, Difícil | Del pistilo al fruto | Una flor abierta por la mitad con el pistilo en el centro y, al lado, un tomate cortado con sus semillas. |
+| `planta-adaptada` | Herbario desmontable, Medio | Cada planta, su casa | Tres plantas en fila, cada una en su sitio: un cactus de tallo gordo en la arena, un nenúfar con hojas anchas flotando en una charca y una planta en cojín pegada a las piedras de la alta montaña. (El provisional es el cactus del juego en su desierto.) |
+| `plantas-con-truco` | Herbario desmontable, Difícil | Plantas con truco | Una drosera en primer plano, con sus hojas en cuchara llenas de gotitas pegajosas y un mosquito atrapado; detrás, más pequeñas, una salicornia en el barro salado y una retama de varas verdes. (El provisional es el pliego de la drosera.) |
+| `platanera` | Árbol, arbusto o hierba, Difícil | Platanera | Una platanera muy alta junto a un niño, con su «tronco» de vainas enrolladas, hojas enormes rasgadas por el viento y un racimo de plátanos verdes con la flor morada colgando. (El provisional es la platanera del juego.) |
 | `celula` | Así empieza una vida, Difícil | De una célula a billones | Una célula redonda que se divide en dos, en cuatro y en ocho, en fila de izquierda a derecha. |
 | `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |

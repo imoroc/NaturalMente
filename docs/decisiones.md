@@ -150,3 +150,7 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 **En una pregunta de test, primero la pregunta.** Cuando una pregunta de test lleva un dibujo de apoyo (la planta que se acaba de clasificar o el repaso del nivel), la pregunta y todas sus respuestas salen primero y enteras, y el dibujo va debajo con el alto que sobre (`PreguntaPrimero`, en `lib/ui/pregunta_primero.dart`). Si no cabe todo, lo que se queda fuera es el dibujo, que no hace falta para contestar. En pantallas anchas, la pregunta a la izquierda y el dibujo a la derecha, los dos desde arriba.
 
 **Las pistas son voluntarias.** Lo que ayuda a pensar (abrir un alimento para mirarlo por dentro, acercar la lupa) se ofrece, pero no se exige antes de contestar: quien ya sabe la respuesta puede darla sin pasos de más.
+
+## 7 de diciembre de 2026
+
+**El juego del medio se encoge antes de desplazarse.** Si el contenido de la franja central no cabe, `CentroAjustable` (`lib/ui/centro_ajustable.dart`) lo mide y lo dibuja más pequeño, sin bajar de `escalaMinimaCentro` (un 80 %). Solo lo que sigue sin caber se desplaza. `MarcoJuego`, el clasificar y el ordenar de `juego.dart` lo usan sin hacer nada más; para cambiar cuánto se puede encoger el juego en toda la app basta con tocar esa constante. Un juego cuya escena ya llena el hueco a propósito (la linterna) lo desactiva con `MarcoJuego(ajustarCentro: false)`.

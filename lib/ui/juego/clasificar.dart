@@ -987,20 +987,40 @@ class _Lugar extends StatelessWidget {
                 if (r.maxHeight >= minimoCentro) {
                   return zonaCentral(usarAlturaFija: false);
                 }
+                // Si no llega a su alto mínimo, el centro se encoge (hasta
+                // escalaMinimaCentro) y solo se desplaza si ni así cabe.
+                final escala = math.max(
+                  escalaMinimaCentro,
+                  r.maxHeight / minimoCentro,
+                );
+                final encogido = SizedBox(
+                  width: r.maxWidth,
+                  height: minimoCentro * escala,
+                  child: FittedBox(
+                    child: SizedBox(
+                      width: r.maxWidth / escala,
+                      height: minimoCentro,
+                      child: zonaCentral(usarAlturaFija: false),
+                    ),
+                  ),
+                );
+                if (minimoCentro * escala <= r.maxHeight + .5) return encogido;
                 return SingleChildScrollView(
                   key: const Key('centro-juego'),
-                  child: SizedBox(
-                    height: minimoCentro,
-                    child: zonaCentral(usarAlturaFija: false),
-                  ),
+                  child: encogido,
                 );
               },
             );
           }
           if (centroConDesplazamiento && !adaptacionVisible) {
-            return SingleChildScrollView(
-              key: const Key('centro-juego'),
-              child: zonaCentral(usarAlturaFija: true),
+            return LayoutBuilder(
+              builder: (context, r) => SingleChildScrollView(
+                key: const Key('centro-juego'),
+                child: CentroAjustable(
+                  altoDisponible: r.maxHeight,
+                  builder: (context, _, _) => zonaCentral(usarAlturaFija: true),
+                ),
+              ),
             );
           }
           return zonaCentral(usarAlturaFija: false);

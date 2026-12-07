@@ -461,149 +461,159 @@ class _OrdenState extends State<_Orden> {
               child: Scrollbar(
                 controller: _scrollController,
                 thumbVisibility: true,
-                child: ListView(
-                  controller: _scrollController,
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
-                  padding: const EdgeInsets.only(right: 6, bottom: 8),
-                  children: [
-                    EscenaVidaInteractiva(
-                      etapaActiva: etapaActiva,
-                      nivelId: nivelActual?.id ?? 'facil',
-                      onSeleccionarEtapa: (id) {
-                        context.sonidoSeleccion();
-                        setState(() => _etapaFoco = id);
-                      },
+                // Si la lista no cabe, se encoge un poco antes de
+                // desplazarse (ver CentroAjustable).
+                child: LayoutBuilder(
+                  builder: (context, r) => SingleChildScrollView(
+                    controller: _scrollController,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
                     ),
-                    const SizedBox(height: 6),
-                    if (orden.length == totalPasos)
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: context.coloresNaturales.superficie(
-                            widget.baseCompletada
-                                ? const Color(0xFFF0FDF4)
-                                : Colors.white,
+                    padding: const EdgeInsets.only(right: 6, bottom: 8),
+                    child: CentroAjustable(
+                      altoDisponible: r.maxHeight - 8,
+                      builder: (context, _, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          EscenaVidaInteractiva(
+                            etapaActiva: etapaActiva,
+                            nivelId: nivelActual?.id ?? 'facil',
+                            onSeleccionarEtapa: (id) {
+                              context.sonidoSeleccion();
+                              setState(() => _etapaFoco = id);
+                            },
                           ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: context.coloresNaturales.borde(
-                              widget.baseCompletada
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFBAE6FD),
-                            ),
-                            width: 2,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Texto(
-                              widget.baseCompletada
-                                  ? '✓ ¡Historia de la vida completada! Toca cualquier viñeta o pestaña superior para explorar.'
-                                  : '¡Las $totalPasos viñetas están colocadas! Pulsa «${actividad.boton}» o toca una viñeta si quieres cambiarla.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                color: context.coloresNaturales.contenido(
-                                  Color(0xFF1E293B),
+                          const SizedBox(height: 6),
+                          if (orden.length == totalPasos)
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: context.coloresNaturales.superficie(
+                                  widget.baseCompletada
+                                      ? const Color(0xFFF0FDF4)
+                                      : Colors.white,
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: context.coloresNaturales.borde(
+                                    widget.baseCompletada
+                                        ? const Color(0xFF10B981)
+                                        : const Color(0xFFBAE6FD),
+                                  ),
+                                  width: 2,
                                 ),
                               ),
-                            ),
-                            if (widget.baseCompletada &&
-                                widget.onCuriosidad != null) ...[
-                              const SizedBox(height: 6),
-                              OutlinedButton.icon(
-                                key: const Key('curiosidad-vida'),
-                                onPressed: widget.onCuriosidad,
-                                icon: const Icon(
-                                  Icons.auto_awesome_rounded,
-                                  size: 16,
-                                ),
-                                label: const Texto('Ver curiosidad'),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Texto(
+                                    widget.baseCompletada
+                                        ? '✓ ¡Historia de la vida completada! Toca cualquier viñeta o pestaña superior para explorar.'
+                                        : '¡Las $totalPasos viñetas están colocadas! Pulsa «${actividad.boton}» o toca una viñeta si quieres cambiarla.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: context.coloresNaturales.contenido(
+                                        Color(0xFF1E293B),
+                                      ),
+                                    ),
+                                  ),
+                                  if (widget.baseCompletada &&
+                                      widget.onCuriosidad != null) ...[
+                                    const SizedBox(height: 6),
+                                    OutlinedButton.icon(
+                                      key: const Key('curiosidad-vida'),
+                                      onPressed: widget.onCuriosidad,
+                                      icon: const Icon(
+                                        Icons.auto_awesome_rounded,
+                                        size: 16,
+                                      ),
+                                      label: const Texto('Ver curiosidad'),
+                                    ),
+                                  ],
+                                ],
                               ),
-                            ],
-                          ],
-                        ),
-                      )
-                    else ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.swipe_vertical_rounded,
-                              size: 14,
-                              color: context.coloresNaturales.contenido(
-                                Color(0xFF0284C7),
+                            )
+                          else ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.swipe_vertical_rounded,
+                                    size: 14,
+                                    color: context.coloresNaturales.contenido(
+                                      Color(0xFF0284C7),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Texto(
+                                      'Desliza para ver todas las viñetas (${widget.pasosDisponibles.length - orden.length} por colocar)',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: context.coloresNaturales.contenido(
+                                          Color(0xFF0369A1),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Texto(
-                                'Desliza para ver todas las viñetas (${widget.pasosDisponibles.length - orden.length} por colocar)',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: context.coloresNaturales.contenido(
-                                    Color(0xFF0369A1),
+                            for (final paso in widget.pasosDisponibles)
+                              if (!orden.contains(paso.id)) ...[
+                                LongPressDraggable<String>(
+                                  data: paso.id,
+                                  delay: const Duration(milliseconds: 220),
+                                  dragAnchorStrategy: pointerDragAnchorStrategy,
+                                  onDragStarted: () => context.sonidoSeleccion(),
+                                  feedback: Material(
+                                    color: context.coloresNaturales.superficie(
+                                      Colors.transparent,
+                                    ),
+                                    child: DibujoPasoVida(id: paso.id, tamano: 52),
+                                  ),
+                                  childWhenDragging: Opacity(
+                                    opacity: 0.4,
+                                    child: _TarjetaPasoVida(
+                                      paso: paso,
+                                      numeroDestino: orden.length + 1,
+                                      explicacion: _explicacionPasoVida(
+                                        paso.id,
+                                        nivelActual?.id,
+                                      ),
+                                      onTap: () {
+                                        setState(() => _etapaFoco = paso.id);
+                                        widget.onAnadir(paso.id);
+                                      },
+                                    ),
+                                  ),
+                                  child: _TarjetaPasoVida(
+                                    key: Key('paso-${paso.id}'),
+                                    paso: paso,
+                                    numeroDestino: orden.length + 1,
+                                    explicacion: _explicacionPasoVida(
+                                      paso.id,
+                                      nivelActual?.id,
+                                    ),
+                                    onTap: () {
+                                      setState(() => _etapaFoco = paso.id);
+                                      widget.onAnadir(paso.id);
+                                    },
                                   ),
                                 ),
-                              ),
-                            ),
+                                const SizedBox(height: 5),
+                              ],
                           ],
-                        ),
-                      ),
-                      for (final paso in widget.pasosDisponibles)
-                        if (!orden.contains(paso.id)) ...[
-                          LongPressDraggable<String>(
-                            data: paso.id,
-                            delay: const Duration(milliseconds: 220),
-                            dragAnchorStrategy: pointerDragAnchorStrategy,
-                            onDragStarted: () => context.sonidoSeleccion(),
-                            feedback: Material(
-                              color: context.coloresNaturales.superficie(
-                                Colors.transparent,
-                              ),
-                              child: DibujoPasoVida(id: paso.id, tamano: 52),
-                            ),
-                            childWhenDragging: Opacity(
-                              opacity: 0.4,
-                              child: _TarjetaPasoVida(
-                                paso: paso,
-                                numeroDestino: orden.length + 1,
-                                explicacion: _explicacionPasoVida(
-                                  paso.id,
-                                  nivelActual?.id,
-                                ),
-                                onTap: () {
-                                  setState(() => _etapaFoco = paso.id);
-                                  widget.onAnadir(paso.id);
-                                },
-                              ),
-                            ),
-                            child: _TarjetaPasoVida(
-                              key: Key('paso-${paso.id}'),
-                              paso: paso,
-                              numeroDestino: orden.length + 1,
-                              explicacion: _explicacionPasoVida(
-                                paso.id,
-                                nivelActual?.id,
-                              ),
-                              onTap: () {
-                                setState(() => _etapaFoco = paso.id);
-                                widget.onAnadir(paso.id);
-                              },
-                            ),
-                          ),
-                          const SizedBox(height: 5),
                         ],
-                    ],
-                  ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

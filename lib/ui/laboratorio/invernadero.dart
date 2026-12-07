@@ -1,8 +1,43 @@
 part of '../laboratorio_zona.dart';
 
 // ============================================================================
-// 2. INVERNADERO BOTÁNICO: REACTOR DE FOTOSÍNTESIS Y MICROSCOPIO DE ESTOMAS
+// 2. INVERNADERO: LA FÁBRICA DE LA HOJA (SIMULADOR DE FOTOSÍNTESIS)
 // ============================================================================
+//
+// Una planta bajo una campana de cristal y, al lado, su hoja vista por
+// dentro. Se reparten tres ingredientes (luz, agua y dióxido de carbono) y se
+// ve cuántas burbujas de oxígeno suelta por minuto. El que menos hay es el que
+// frena la fábrica: se señala como «lo que falta». Cada resultado se puede
+// anotar para comparar experimentos en una gráfica.
+
+const _nivelesLuz = [
+  ('apagada', 'Oscuridad', Icons.dark_mode_rounded, 0.0),
+  ('baja', 'Nublado', Icons.cloud_rounded, .3),
+  ('media', 'Sol suave', Icons.wb_cloudy_rounded, .65),
+  ('intensa', 'Sol fuerte', Icons.wb_sunny_rounded, 1.0),
+];
+
+const _nivelesAgua = [
+  ('seco', 'Tierra seca', Icons.grain_rounded, .15),
+  ('optimo', 'Riego justo', Icons.water_drop_rounded, 1.0),
+  ('exceso', 'Encharcada', Icons.tsunami_rounded, .5),
+];
+
+const _nivelesCo2 = [
+  ('poco', 'Poco CO₂', Icons.air_rounded, .35),
+  ('normal', 'CO₂ normal', Icons.cloud_queue_rounded, .8),
+  ('mucho', 'Mucho CO₂', Icons.cloud_upload_rounded, 1.0),
+];
+
+/// Un experimento anotado en el cuaderno.
+class _Anotacion {
+  const _Anotacion(this.luz, this.agua, this.co2, this.burbujas);
+
+  final int luz;
+  final int agua;
+  final int co2;
+  final int burbujas;
+}
 
 class _SimuladorFotosintesis extends StatefulWidget {
   const _SimuladorFotosintesis();
@@ -13,362 +48,242 @@ class _SimuladorFotosintesis extends StatefulWidget {
 
 class _SimuladorFotosintesisState extends State<_SimuladorFotosintesis>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _reactorCtrl;
-  String _nivelLuz = 'intensa'; // 'apagada', 'media', 'intensa'
-  String _nivelAgua = 'optimo'; // 'seco', 'optimo', 'exceso'
+  late final AnimationController _vida = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  );
+  int _luz = 3;
+  int _agua = 1;
+  int _co2 = 1;
   bool _verSavia = true;
+  final _anotaciones = <_Anotacion>[];
 
   @override
-  void initState() {
-    super.initState();
-    _reactorCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    )..repeat();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _vida.stop();
+    } else if (!_vida.isAnimating) {
+      _vida.repeat();
+    }
   }
 
   @override
   void dispose() {
-    _reactorCtrl.dispose();
+    _vida.dispose();
     super.dispose();
   }
 
-  int get _rendimientoFotosintesis {
-    if (_nivelLuz == 'apagada' || _nivelAgua == 'seco') return 0;
-    if (_nivelAgua == 'exceso') return 35;
-    if (_nivelLuz == 'media') return 65;
-    return 100;
+  double get _factorLuz => _nivelesLuz[_luz].$4;
+  double get _factorAgua => _nivelesAgua[_agua].$4;
+  double get _factorCo2 => _nivelesCo2[_co2].$4;
+
+  /// Lo rápido que trabaja la hoja, de 0 a 1: manda el ingrediente que menos
+  /// hay.
+  double get _ritmo => math.min(_factorLuz, math.min(_factorAgua, _factorCo2));
+
+  int get _burbujas => (_ritmo * 30).round();
+
+  /// El ingrediente que frena la fábrica, o `null` si va a tope.
+  String? get _limitante {
+    if (_ritmo >= 1) return null;
+    if (_factorLuz <= _factorAgua && _factorLuz <= _factorCo2) return 'luz';
+    if (_factorAgua <= _factorCo2) return 'agua';
+    return 'co2';
   }
 
-  String get _diagnosticoBotanico {
-    if (_nivelLuz == 'apagada') {
-      return 'Sin luz, la hoja no dispone de la energía luminosa que necesita para realizar la fotosíntesis y fabricar azúcares.';
+  String get _explicacion {
+    if (_luz == 0) {
+      return 'Sin luz la hoja no tiene energía: no fabrica azúcar ni suelta oxígeno. Solo respira y gasta un poco del azúcar que guardó.';
     }
-    if (_nivelAgua == 'seco') {
-      return 'La tierra está seca: las raíces no absorben suficiente agua y sales minerales. La planta puede cerrar los estomas para reducir la pérdida de agua, y la fotosíntesis disminuye.';
-    }
-    if (_nivelAgua == 'exceso') {
-      return 'Demasiada agua encharca la tierra y desplaza el aire de sus huecos; las raíces reciben menos oxígeno y la fotosíntesis puede disminuir.';
-    }
-    if (_nivelLuz == 'media') {
-      return 'Con luz moderada, la fotosíntesis ocurre a un ritmo menor. El agua y las sales minerales ascienden por el xilema y las hojas liberan oxígeno.';
-    }
-    return '¡Fotosíntesis en marcha! Las raíces absorben agua y sales minerales; el dióxido de carbono entra por los estomas y, con la energía de la luz, las hojas fabrican azúcares y liberan oxígeno.';
+    return switch (_limitante) {
+      'agua' when _agua == 0 => 'Con la tierra seca, la planta cierra los estomas para no perder agua. Así casi no entra CO₂ y la fábrica va muy lenta.',
+      'agua' => 'La tierra encharcada no deja aire a las raíces: la planta sufre y la fábrica va más lenta.',
+      'luz' => 'La luz es lo que falta: con más luz, la hoja tendría más energía para fabricar azúcar.',
+      'co2' => 'Hay luz y agua de sobra; ahora lo que falta es dióxido de carbono. Por eso en algunos invernaderos añaden CO₂ al aire.',
+      _ => '¡La fábrica va a tope! Con luz, agua y CO₂, la hoja fabrica azúcar y suelta muchas burbujas de oxígeno.',
+    };
+  }
+
+  void _anotar() {
+    context.sonidoToque();
+    setState(() {
+      _anotaciones.add(_Anotacion(_luz, _agua, _co2, _burbujas));
+      if (_anotaciones.length > 6) _anotaciones.removeAt(0);
+    });
+  }
+
+  void _cambiar(VoidCallback cambio) {
+    context.sonidoSeleccion();
+    setState(cambio);
   }
 
   @override
   Widget build(BuildContext context) {
-    final rendimiento = _rendimientoFotosintesis;
-
+    final colores = context.coloresNaturales;
+    final limitante = _limitante;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(Colors.white),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFF86EFAC)),
-                width: 2.2,
-              ),
-            ),
-            child: Row(
-              children: [
-                DibujoMascota(
-                  gesto: rendimiento == 100 ? 'feliz' : 'pista',
-                  tamano: 54,
-                  traje: 'botanico',
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              context.tr(
-                                'Laboratorio Vascular y Microscopio de Hoja',
-                              ),
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w900,
-                                color: context.coloresNaturales.contenido(
-                                  Color(0xFF14532D),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.coloresNaturales.superficie(
-                                rendimiento >= 65
-                                    ? const Color(0xFFDCFCE7)
-                                    : const Color(0xFFFEF3C7),
-                              ),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              context.tr('O₂: $rendimiento %'),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: context.coloresNaturales.contenido(
-                                  rendimiento >= 65
-                                      ? const Color(0xFF166534)
-                                      : const Color(0xFF92400E),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        context.tr(_diagnosticoBotanico),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF334155),
-                          ),
-                          height: 1.22,
-                        ),
-                      ),
-                    ],
+          _GuiaFabrica(ritmo: _ritmo, luz: _luz),
+          const SizedBox(height: 10),
+          _RecetaFotosintesis(ritmo: _ritmo),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, restricciones) {
+              final ancho = restricciones.maxWidth;
+              final alto = (ancho * .8).clamp(280.0, 460.0);
+              return Container(
+                key: const Key('visor-fotosintesis'),
+                height: alto,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: colores.borde(const Color(0xFF22C55E)),
+                    width: 2.6,
                   ),
                 ),
-              ],
-            ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: AnimatedBuilder(
+                    animation: _vida,
+                    builder: (context, _) => CustomPaint(
+                      painter: _PintorFabricaHoja(
+                        luz: _factorLuz,
+                        agua: _agua,
+                        co2: _factorCo2,
+                        ritmo: _ritmo,
+                        verSavia: _verSavia,
+                        fase: _vida.value,
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          _MedidoresFabrica(
+            burbujas: _burbujas,
+            ritmo: _ritmo,
+            limitante: limitante,
+            explicacion: _explicacion,
+            onAnotar: _anotar,
+            aguaSeca: _agua == 0,
           ),
           const SizedBox(height: 12),
-
-          Container(
-            key: const Key('visor-fotosintesis'),
-            height: 325,
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(Colors.white),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFF22C55E)),
-                width: 3,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: context.coloresNaturales.sombra(Color(0x2215803D)),
-                  offset: Offset(0, 5),
-                  blurRadius: 0,
+          _PanelIngredientes(
+            titulo: 'Luz',
+            icono: Icons.wb_sunny_rounded,
+            color: const Color(0xFFEAB308),
+            prefijo: 'luz-invernadero',
+            niveles: [for (final n in _nivelesLuz) (n.$1, n.$2, n.$3)],
+            elegido: _luz,
+            frena: limitante == 'luz',
+            onElegir: (i) => _cambiar(() => _luz = i),
+          ),
+          const SizedBox(height: 8),
+          _PanelIngredientes(
+            titulo: 'Agua en la tierra',
+            icono: Icons.water_drop_rounded,
+            color: const Color(0xFF0284C7),
+            prefijo: 'riego-invernadero',
+            niveles: [for (final n in _nivelesAgua) (n.$1, n.$2, n.$3)],
+            elegido: _agua,
+            frena: limitante == 'agua',
+            onElegir: (i) => _cambiar(() => _agua = i),
+          ),
+          const SizedBox(height: 8),
+          _PanelIngredientes(
+            titulo: 'Dióxido de carbono (CO₂)',
+            icono: Icons.bubble_chart_rounded,
+            color: const Color(0xFF64748B),
+            prefijo: 'co2-invernadero',
+            niveles: [for (final n in _nivelesCo2) (n.$1, n.$2, n.$3)],
+            elegido: _co2,
+            frena: limitante == 'co2',
+            onElegir: (i) => _cambiar(() => _co2 = i),
+          ),
+          const SizedBox(height: 4),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile(
+              key: const Key('switch-lupa-savia'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              dense: true,
+              title: Texto(
+                'Ver los vasos del tallo: savia bruta (sube) y elaborada (baja)',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: colores.tinta,
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(21),
-              child: AnimatedBuilder(
-                animation: _reactorCtrl,
-                builder: (context, _) {
-                  return CustomPaint(
-                    painter: _PintorReactorFotosintesis(
-                      colores: context.coloresNaturales,
-                      nivelLuz: _nivelLuz,
-                      nivelAgua: _nivelAgua,
-                      verSavia: _verSavia,
-                      rendimiento: rendimiento,
-                      fase: _reactorCtrl.value,
-                    ),
-                    child: const SizedBox.expand(),
-                  );
-                },
               ),
+              value: _verSavia,
+              onChanged: (v) => _cambiar(() => _verSavia = v),
             ),
           ),
-          const SizedBox(height: 12),
-
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: [
-              _EtiquetaLeyendaBotanica(
-                color: const Color(0xFF0284C7),
-                texto: context.tr('↑ Savia bruta (Xilema: Agua + Sales)'),
-              ),
-              _EtiquetaLeyendaBotanica(
-                color: const Color(0xFFF59E0B),
-                texto: context.tr('↓ Savia elaborada (Floema: Alimento)'),
-              ),
-              _EtiquetaLeyendaBotanica(
-                color: const Color(0xFF64748B),
-                texto: context.tr('→ Entrada de CO₂ (Estomas)'),
-              ),
-              _EtiquetaLeyendaBotanica(
-                color: const Color(0xFF06B6D4),
-                texto: context.tr('↑ Burbujas de Oxígeno (O₂)'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(Colors.white),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFFBBF7D0)),
-                width: 2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.tr('1. Energía Luminosa (Sol)'),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF14532D),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (final (id, label, icon) in [
-                      ('apagada', 'Sin luz', Icons.nightlight_round),
-                      ('media', 'Sol suave', Icons.wb_cloudy_rounded),
-                      ('intensa', 'Sol radiante', Icons.wb_sunny_rounded),
-                    ])
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: _BotonControlLaboratorio(
-                            key: Key('luz-invernadero-$id'),
-                            icono: icon,
-                            etiqueta: context.tr(label),
-                            activo: _nivelLuz == id,
-                            colorActivo: const Color(0xFFEAB308),
-                            alPulsar: () => setState(() => _nivelLuz = id),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  context.tr(
-                    '2. Absorción en la Raíz (Agua y Sales Minerales)',
-                  ),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF14532D),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (final (id, label, icon) in [
-                      ('seco', 'Suelo seco', Icons.grain_rounded),
-                      ('optimo', 'Humedad ideal', Icons.water_drop_rounded),
-                      ('exceso', 'Encharcado', Icons.tsunami_rounded),
-                    ])
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: _BotonControlLaboratorio(
-                            key: Key('riego-invernadero-$id'),
-                            icono: icon,
-                            etiqueta: context.tr(label),
-                            activo: _nivelAgua == id,
-                            colorActivo: const Color(0xFF0284C7),
-                            alPulsar: () => setState(() => _nivelAgua = id),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Material(
-                  color: Colors.transparent,
-                  child: SwitchListTile(
-                    key: const Key('switch-lupa-savia'),
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    activeThumbColor: Theme.of(context).colorScheme.primary,
-                    title: Text(
-                      context.tr(
-                        'Activar Rayos X de vasos conductores (Savia bruta y elaborada)',
-                      ),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                        color: context.coloresNaturales.contenido(
-                          Color(0xFF1E293B),
-                        ),
-                      ),
-                    ),
-                    value: _verSavia,
-                    onChanged: (v) => setState(() => _verSavia = v),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const SizedBox(height: 8),
+          _CuadernoFotosintesis(anotaciones: _anotaciones),
         ],
       ),
     );
   }
 }
 
-class _EtiquetaLeyendaBotanica extends StatelessWidget {
-  const _EtiquetaLeyendaBotanica({required this.color, required this.texto});
+class _GuiaFabrica extends StatelessWidget {
+  const _GuiaFabrica({required this.ritmo, required this.luz});
 
-  final Color color;
-  final String texto;
+  final double ritmo;
+  final int luz;
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
       decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(Colors.white),
-        borderRadius: BorderRadius.circular(999),
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: context.coloresNaturales.borde(color.withValues(alpha: 0.6)),
-          width: 1.5,
+          color: colores.borde(const Color(0xFF86EFAC)),
+          width: 2,
         ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 9,
-            height: 9,
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(color),
-              shape: BoxShape.circle,
-            ),
+          DibujoMascota(
+            gesto: ritmo >= 1 ? 'feliz' : 'pista',
+            tamano: 50,
+            traje: 'botanico',
           ),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              texto,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: context.coloresNaturales.contenido(Color(0xFF1E293B)),
-              ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Texto(
+                  'La fábrica de la hoja',
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w900,
+                    color: colores.contenido(const Color(0xFF14532D)),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Texto(
+                  'Reparte luz, agua y CO₂ y cuenta las burbujas de oxígeno. ¿Qué ingrediente frena la fábrica?',
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: colores.tenue,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -377,697 +292,999 @@ class _EtiquetaLeyendaBotanica extends StatelessWidget {
   }
 }
 
-class _PintorReactorFotosintesis extends CustomPainter {
-  final ColoresNaturales colores;
-  const _PintorReactorFotosintesis({
-    required this.colores,
-    required this.nivelLuz,
-    required this.nivelAgua,
+/// La receta de la fotosíntesis con dibujos: lo que entra y lo que sale.
+class _RecetaFotosintesis extends StatelessWidget {
+  const _RecetaFotosintesis({required this.ritmo});
+
+  final double ritmo;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    Widget pieza(
+      IconData icono,
+      Color color,
+      String texto, {
+      bool sale = false,
+    }) {
+      final apagada = sale && ritmo == 0;
+      return Opacity(
+        opacity: apagada ? .35 : 1,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colores.superficie(color.withValues(alpha: .16)),
+                border: Border.all(color: colores.borde(color), width: 1.6),
+              ),
+              child: Icon(icono, size: 19, color: colores.contenido(color)),
+            ),
+            const SizedBox(height: 2),
+            Texto(
+              texto,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w900,
+                color: colores.tinta,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget signo(String s) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Text(
+        s,
+        style: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w900,
+          color: colores.tenue,
+        ),
+      ),
+    );
+
+    return Container(
+      key: const Key('receta-fotosintesis'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFF0FDF4)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            pieza(Icons.water_drop_rounded, const Color(0xFF0284C7), 'Agua'),
+            signo('+'),
+            pieza(Icons.bubble_chart_rounded, const Color(0xFF64748B), 'CO₂'),
+            signo('+'),
+            pieza(Icons.wb_sunny_rounded, const Color(0xFFEAB308), 'Luz'),
+            const SizedBox(width: 4),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Icon(
+                Icons.arrow_forward_rounded,
+                color: colores.contenido(const Color(0xFF16A34A)),
+              ),
+            ),
+            const SizedBox(width: 4),
+            pieza(
+              Icons.hexagon_rounded,
+              const Color(0xFFF59E0B),
+              'Azúcar',
+              sale: true,
+            ),
+            signo('+'),
+            pieza(
+              Icons.bubble_chart_outlined,
+              const Color(0xFF06B6D4),
+              'Oxígeno',
+              sale: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Burbujas por minuto, azúcar fabricado y qué ingrediente frena.
+class _MedidoresFabrica extends StatelessWidget {
+  const _MedidoresFabrica({
+    required this.burbujas,
+    required this.ritmo,
+    required this.limitante,
+    required this.explicacion,
+    required this.onAnotar,
+    required this.aguaSeca,
+  });
+
+  final bool aguaSeca;
+  final int burbujas;
+  final double ritmo;
+  final String? limitante;
+  final String explicacion;
+  final VoidCallback onAnotar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    final (nombreFalta, iconoFalta, colorFalta) = switch (limitante) {
+      'luz' => ('Falta luz', Icons.wb_sunny_rounded, const Color(0xFFEAB308)),
+      'agua' => (
+        aguaSeca ? 'Falta agua' : 'Sobra agua',
+        Icons.water_drop_rounded,
+        const Color(0xFF0284C7),
+      ),
+      'co2' => (
+        'Falta CO₂',
+        Icons.bubble_chart_rounded,
+        const Color(0xFF64748B),
+      ),
+      _ => ('¡A tope!', Icons.check_circle_rounded, const Color(0xFF16A34A)),
+    };
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFBBF7D0)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '$burbujas',
+                          key: const Key('burbujas-fotosintesis'),
+                          style: TextStyle(
+                            fontSize: 32,
+                            height: 1,
+                            fontWeight: FontWeight.w900,
+                            color: colores.contenido(const Color(0xFF0891B2)),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Texto(
+                            'burbujas de oxígeno por minuto',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: colores.tenue,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.hexagon_rounded,
+                          size: 16,
+                          color: colores.contenido(const Color(0xFFF59E0B)),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: ritmo,
+                              minHeight: 10,
+                              backgroundColor: colores.superficie(
+                                const Color(0xFFFEF3C7),
+                              ),
+                              color: colores.contenido(const Color(0xFFF59E0B)),
+                              semanticsLabel: context.tr('Azúcar fabricado'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                key: const Key('limitante-fotosintesis'),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                constraints: const BoxConstraints(maxWidth: 130),
+                decoration: BoxDecoration(
+                  color: colores.superficie(colorFalta.withValues(alpha: .14)),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: colores.borde(colorFalta),
+                    width: 1.6,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      iconoFalta,
+                      size: 18,
+                      color: colores.contenido(colorFalta),
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Texto(
+                        nombreFalta,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: colores.tinta,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Texto(
+            explicacion,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: colores.tinta,
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('anotar-fotosintesis'),
+            onPressed: onAnotar,
+            icon: const Icon(Icons.edit_note_rounded),
+            label: Texto(
+              'Anotar este resultado',
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Botones de un ingrediente, con aviso si es el que frena la fábrica.
+class _PanelIngredientes extends StatelessWidget {
+  const _PanelIngredientes({
+    required this.titulo,
+    required this.icono,
+    required this.color,
+    required this.prefijo,
+    required this.niveles,
+    required this.elegido,
+    required this.frena,
+    required this.onElegir,
+  });
+
+  final String titulo;
+  final IconData icono;
+  final Color color;
+  final String prefijo;
+  final List<(String, String, IconData)> niveles;
+  final int elegido;
+  final bool frena;
+  final ValueChanged<int> onElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colores.borde(
+            frena ? const Color(0xFFF97316) : const Color(0xFFE2E8F0),
+          ),
+          width: frena ? 2.2 : 1.4,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icono, size: 17, color: colores.contenido(color)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Texto(
+                  titulo,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: colores.tinta,
+                  ),
+                ),
+              ),
+              if (frena)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colores.superficie(const Color(0xFFFFEDD5)),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Texto(
+                    'Frena la fábrica',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: colores.contenido(const Color(0xFFC2410C)),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (final (i, (id, etiqueta, ic)) in niveles.indexed)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: _BotonControlLaboratorio(
+                      key: Key('$prefijo-$id'),
+                      icono: ic,
+                      etiqueta: context.tr(etiqueta),
+                      activo: elegido == i,
+                      colorActivo: color,
+                      alPulsar: () => onElegir(i),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Los resultados anotados, como barras de burbujas por minuto.
+class _CuadernoFotosintesis extends StatelessWidget {
+  const _CuadernoFotosintesis({required this.anotaciones});
+
+  final List<_Anotacion> anotaciones;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    final lucesDistintas = anotaciones.map((a) => a.luz).toSet().length;
+    return Container(
+      key: const Key('cuaderno-fotosintesis'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFFFBEB)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFFCD34D)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.menu_book_rounded,
+                color: colores.contenido(const Color(0xFFB45309)),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Texto(
+                  'Cuaderno del experimento',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: colores.tinta,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (anotaciones.isEmpty)
+            Texto(
+              'Cambia un solo ingrediente cada vez y anota el resultado. Así sabrás qué hace cada uno.',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: colores.tenue,
+              ),
+            )
+          else
+            SizedBox(
+              height: 150,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (i, a) in anotaciones.indexed)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              '${a.burbujas}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: colores.contenido(
+                                  const Color(0xFF0891B2),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Container(
+                              key: Key('anotacion-$i'),
+                              height: 4 + a.burbujas / 30 * 70,
+                              decoration: BoxDecoration(
+                                color: colores.superficie(
+                                  const Color(0xFF67E8F9),
+                                ),
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(6),
+                                ),
+                                border: Border.all(
+                                  color: colores.borde(const Color(0xFF0891B2)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Icon(
+                              _nivelesLuz[a.luz].$3,
+                              size: 15,
+                              color: colores.contenido(const Color(0xFFCA8A04)),
+                            ),
+                            Icon(
+                              _nivelesAgua[a.agua].$3,
+                              size: 15,
+                              color: colores.contenido(const Color(0xFF0284C7)),
+                            ),
+                            Icon(
+                              _nivelesCo2[a.co2].$3,
+                              size: 15,
+                              color: colores.contenido(const Color(0xFF64748B)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (lucesDistintas >= 3) ...[
+            const SizedBox(height: 8),
+            Container(
+              key: const Key('conclusion-fotosintesis'),
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: colores.superficie(Colors.white),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.lightbulb_rounded,
+                    size: 18,
+                    color: colores.contenido(const Color(0xFFF59E0B)),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Texto(
+                      'Compara tus barras: con más luz hay más burbujas, pero solo hasta que se acaba otro ingrediente.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: colores.tinta,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// La planta bajo su campana de cristal y, a la derecha, la hoja por dentro.
+class _PintorFabricaHoja extends CustomPainter {
+  const _PintorFabricaHoja({
+    required this.luz,
+    required this.agua,
+    required this.co2,
+    required this.ritmo,
     required this.verSavia,
-    required this.rendimiento,
     required this.fase,
   });
 
-  final String nivelLuz;
-  final String nivelAgua;
+  final double luz;
+  final int agua;
+  final double co2;
+  final double ritmo;
   final bool verSavia;
-  final int rendimiento;
   final double fase;
 
-  void _dibujarEtiquetaQuimica(
-    Canvas canvas,
-    String texto,
-    Offset centro,
-    Color fondo,
-    Color colorTexto,
-  ) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: texto,
-        style: TextStyle(
-          fontSize: 8.5,
-          fontWeight: FontWeight.w900,
-          color: colores.contenido(colorTexto),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final r = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: centro,
-        width: tp.width + 8,
-        height: tp.height + 3,
-      ),
-      const Radius.circular(999),
-    );
-    canvas.drawRRect(r, Paint()..color = colores.superficie(fondo));
-    tp.paint(
-      canvas,
-      Offset(centro.dx - tp.width / 2, centro.dy - tp.height / 2),
-    );
-  }
+  static const _verde = Color(0xFF16A34A);
+  static const _verdeOscuro = Color(0xFF166534);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final sueloY = h * 0.70;
-    final plantaX = w * 0.28;
+    _fondo(canvas, w, h);
+    _sol(canvas, w, h);
+    final suelo = h * .84;
+    _mesa(canvas, w, h, suelo);
+    _planta(canvas, w, h, suelo);
+    _campana(canvas, w, h, suelo);
+    _zoom(canvas, w, h);
+  }
 
-    // 1. Cielo dinámico según nivel de luz
-    final gradCielo = switch (nivelLuz) {
-      'apagada' => const [Color(0xFF0F172A), Color(0xFF1E293B)],
-      'media' => const [Color(0xFFBAE6FD), Color(0xFFE0F2FE)],
-      _ => const [Color(0xFF7DD3FC), Color(0xFFFEF9C3)],
-    };
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, w, sueloY),
+  void _fondo(Canvas c, double w, double h) {
+    final colores = [
+      Color.lerp(const Color(0xFF0F172A), const Color(0xFF7DD3FC), luz)!,
+      Color.lerp(const Color(0xFF1E293B), const Color(0xFFF0F9FF), luz)!,
+    ];
+    final r = Rect.fromLTWH(0, 0, w, h);
+    c.drawRect(
+      r,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: gradCielo,
-        ).createShader(Rect.fromLTWH(0, 0, w, sueloY)),
+          colors: colores,
+        ).createShader(r),
     );
+  }
 
-    // 2. Sol, nubes o luna + haces de fotones hacia las hojas
-    final solPos = Offset(w * 0.10, h * 0.14);
-    if (nivelLuz == 'apagada') {
-      // Luna y estrellas cuando no hay luz solar
-      canvas.drawCircle(solPos, 16, Paint()..color = const Color(0xFFFEF08A));
-      canvas.drawCircle(
-        solPos.translate(6, -4),
-        14,
-        Paint()..color = const Color(0xFF0F172A),
+  void _sol(Canvas c, double w, double h) {
+    final centro = Offset(w * .1, h * .12);
+    final radio = math.min(w, h) * .065;
+    if (luz == 0) {
+      c.drawCircle(
+        centro,
+        radio * .8,
+        Paint()..color = const Color(0xFFFEF9C3),
       );
-      for (final (sx, sy) in [(0.22, 0.09), (0.38, 0.08), (0.52, 0.12)]) {
-        canvas.drawCircle(
-          Offset(w * sx, h * sy),
-          2.0,
-          Paint()..color = Colors.white70,
-        );
-      }
-    } else {
-      final esIntensa = nivelLuz == 'intensa';
-      final radioSol = esIntensa ? 24.0 : 18.0;
-      // Haz diagonal de energía solar sobre la planta
-      final hazLuz = Path()
-        ..moveTo(solPos.dx, solPos.dy)
-        ..lineTo(plantaX - 80, h * 0.56)
-        ..lineTo(plantaX + 85, h * 0.36)
-        ..close();
-      canvas.drawPath(
-        hazLuz,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFFFDE047)
-                  .withValues(alpha: esIntensa ? 0.32 : 0.15),
-              const Color(0xFFFDE047).withValues(alpha: 0.0),
-            ],
-          ).createShader(Rect.fromLTWH(0, 0, w * 0.55, sueloY)),
+      c.drawCircle(
+        centro + Offset(radio * .4, -radio * .2),
+        radio * .7,
+        Paint()..color = const Color(0xFF16203A),
       );
-      canvas.drawCircle(
-        solPos,
-        radioSol * 1.45,
-        Paint()..color = const Color(0xFFFDE047).withValues(alpha: 0.35),
-      );
-      canvas.drawCircle(
-        solPos,
-        radioSol,
-        Paint()..color = const Color(0xFFFACC15),
-      );
-      if (!esIntensa) {
-        // Nube tamizando el sol en modo luz media
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: solPos.translate(14, 10),
-              width: 44,
-              height: 18,
-            ),
-            const Radius.circular(10),
-          ),
-          Paint()..color = Colors.white.withValues(alpha: 0.90),
-        );
-      }
-      // Fotones animados viajando del sol a los cloroplastos de las hojas
-      for (var i = 0; i < (esIntensa ? 5 : 3); i++) {
-        final t = (fase + i * 0.20) % 1.0;
-        final fx = solPos.dx + (plantaX - 28 - solPos.dx) * t;
-        final fy = solPos.dy + (h * 0.42 - solPos.dy) * t;
-        canvas.drawCircle(
-          Offset(fx, fy),
-          4.0,
-          Paint()..color = const Color(0xFFF59E0B),
-        );
-      }
+      return;
     }
-
-    // 3. Corte estratificado del suelo (mantillo, humus y subsuelo mineral)
-    final coloresSuelo = switch (nivelAgua) {
-      'seco' => const [Color(0xFFB45309), Color(0xFF92400E)],
-      'exceso' => const [Color(0xFF1E3A8A), Color(0xFF172554)],
-      _ => const [Color(0xFF5C3A21), Color(0xFF3E2723)],
-    };
-    canvas.drawRect(
-      Rect.fromLTWH(0, sueloY, w, h - sueloY),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: coloresSuelo,
-        ).createShader(Rect.fromLTWH(0, sueloY, w, h - sueloY)),
-    );
-    // Franja de césped superficial
-    canvas.drawRect(
-      Rect.fromLTWH(0, sueloY - 4, w, 8),
-      Paint()
-        ..color = nivelAgua == 'seco'
-            ? const Color(0xFFA16207)
-            : const Color(0xFF16A34A),
-    );
-
-    if (nivelAgua == 'seco') {
-      // Grietas de sequía en el terreno
-      final pGrieta = Paint()
-        ..color = const Color(0xFF451A03)
-        ..strokeWidth = 2.0
-        ..style = PaintingStyle.stroke;
-      for (final gx in [0.08, 0.44, 0.78]) {
-        final g = Path()
-          ..moveTo(w * gx, sueloY + 4)
-          ..lineTo(w * gx - 8, sueloY + 26)
-          ..lineTo(w * gx + 5, sueloY + 48);
-        canvas.drawPath(g, pGrieta);
-      }
-    } else if (nivelAgua == 'exceso') {
-      // Nivel freático encharcado cubriendo las raíces
-      canvas.drawRect(
-        Rect.fromLTWH(0, sueloY + 2, w, h - sueloY),
-        Paint()..color = const Color(0xFF0284C7).withValues(alpha: 0.45),
-      );
-    }
-
-    // 4. Sistema radicular ramificado con pelos absorbentes
-    final pRaiz = Paint()
-      ..color = const Color(0xFFFDE68A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.2
+    // Rayos hacia la planta: más y más largos con más luz.
+    final rayos = (luz * 7).round();
+    final pintura = Paint()
+      ..color = const Color(0xFFFDE047).withValues(alpha: .55)
+      ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
-    final pPeloAbsorbente = Paint()
-      ..color = const Color(0xFFFEF08A).withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-
-    for (final (dx, dy) in [
-      (-62.0, 56.0),
-      (-32.0, 76.0),
-      (0.0, 82.0),
-      (34.0, 74.0),
-      (64.0, 54.0),
-    ]) {
-      final finX = plantaX + dx;
-      final finY = sueloY + dy;
-      final ctrlX = plantaX + dx * 0.48;
-      final ctrlY = sueloY + dy * 0.55;
-      final path = Path()
-        ..moveTo(plantaX, sueloY)
-        ..quadraticBezierTo(ctrlX, ctrlY, finX, finY);
-      canvas.drawPath(path, pRaiz);
-      // Pelos absorbentes finos a los lados de cada raíz
-      canvas.drawLine(
-        Offset(ctrlX, ctrlY),
-        Offset(ctrlX + (dx < 0 ? -10 : 10), ctrlY + 8),
-        pPeloAbsorbente,
-      );
-      canvas.drawLine(
-        Offset(finX * 0.85 + plantaX * 0.15, finY * 0.85 + sueloY * 0.15),
-        Offset(finX + (dx < 0 ? -8 : 8), finY - 4),
-        pPeloAbsorbente,
+    for (var i = 0; i < rayos; i++) {
+      final a = .15 + i * .16;
+      final avance = (fase + i * .13) % 1;
+      final inicio = centro + Offset(math.cos(a), math.sin(a)) * radio * 1.4;
+      final largo = radio * (1.2 + luz * 2.2);
+      final p1 = inicio + Offset(math.cos(a), math.sin(a)) * largo * avance;
+      final p2 =
+          inicio + Offset(math.cos(a), math.sin(a)) * largo * (avance + .25);
+      c.drawLine(p1, p2, pintura);
+    }
+    for (var i = 3; i > 0; i--) {
+      c.drawCircle(
+        centro,
+        radio * (1 + i * .35 * luz),
+        Paint()..color = const Color(0xFFFACC15).withValues(alpha: .12),
       );
     }
-
-    // Gotas de agua (H2O) y sales minerales entrando hacia la raíz
-    if (nivelAgua != 'seco') {
-      for (var i = 0; i < 6; i++) {
-        final t = (fase + i * 0.16) % 1.0;
-        final ang = (i / 5.0) * math.pi;
-        final dist = (1.0 - t) * 68.0;
-        final gx = plantaX + math.cos(ang) * dist;
-        final gy = sueloY + 12 + math.sin(ang) * dist * 0.85;
-        canvas.drawCircle(
-          Offset(gx, gy),
-          3.8,
-          Paint()..color = const Color(0xFF38BDF8),
-        );
-      }
-      _dibujarEtiquetaQuimica(
-        canvas,
-        'H₂O + Sales',
-        Offset(plantaX, h * 0.93),
-        const Color(0xFF0284C7),
-        Colors.white,
-      );
-    }
-
-    // 5. Hojas botánicas con pecíolo, nervio central y nervios secundarios
-    final decaimiento = nivelAgua == 'seco' ? 18.0 : 0.0;
-    final colorHoja = rendimiento == 0
-        ? const Color(0xFF84CC16)
-        : const Color(0xFF16A34A);
-
-    void pintarHojaBotanica({
-      required double yUnion,
-      required double dir, // -1 izquierda, 1 derecha
-      required double escala,
-    }) {
-      final xUnion = plantaX + dir * 9;
-      final xPunta = plantaX + dir * (98 * escala);
-      final yPunta = yUnion - (16 * escala) + decaimiento;
-      final hojaPath = Path()
-        ..moveTo(xUnion, yUnion)
-        ..cubicTo(
-          xUnion + dir * (38 * escala),
-          yUnion - (42 * escala) + decaimiento * 0.4,
-          xPunta - dir * (16 * escala),
-          yPunta - (24 * escala),
-          xPunta,
-          yPunta,
-        )
-        ..cubicTo(
-          xPunta - dir * (18 * escala),
-          yPunta + (28 * escala),
-          xUnion + dir * (34 * escala),
-          yUnion + (26 * escala) + decaimiento * 0.5,
-          xUnion,
-          yUnion + 5,
-        )
-        ..close();
-
-      canvas.drawPath(hojaPath, Paint()..color = colorHoja);
-      canvas.drawPath(
-        hojaPath,
-        Paint()
-          ..color = const Color(0xFF14532D)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.0,
-      );
-      // Nervio central y nervaduras secundarias
-      final pNervio = Paint()
-        ..color = const Color(0xFFBBF7D0).withValues(alpha: 0.85)
-        ..strokeWidth = 1.8
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(
-        Offset(xUnion, yUnion + 2),
-        Offset(xPunta - dir * 8, yPunta),
-        pNervio,
-      );
-      for (final f in [0.35, 0.62]) {
-        final nx = xUnion + (xPunta - xUnion) * f;
-        final ny = yUnion + (yPunta - yUnion) * f;
-        canvas.drawLine(
-          Offset(nx, ny),
-          Offset(nx + dir * 12 * escala, ny - 10 * escala),
-          pNervio,
-        );
-        canvas.drawLine(
-          Offset(nx, ny),
-          Offset(nx + dir * 10 * escala, ny + 9 * escala),
-          pNervio,
-        );
+    c.drawCircle(centro, radio, Paint()..color = const Color(0xFFFACC15));
+    if (luz < .5) {
+      // Nubes que tapan parte del sol.
+      final nube = Paint()..color = const Color(0xFFE2E8F0);
+      for (final (dx, dy, r) in const [
+        (.3, .3, .7),
+        (1.0, .4, .6),
+        (-.4, .5, .55),
+      ]) {
+        c.drawCircle(centro + Offset(dx * radio, dy * radio), r * radio, nube);
       }
     }
+  }
 
-    // 2 pares de hojas (inferiores grandes y superiores medianas, dejando espacio amplio a la gran flor apical)
-    pintarHojaBotanica(yUnion: h * 0.55, dir: -1, escala: 1.0);
-    pintarHojaBotanica(yUnion: h * 0.52, dir: 1, escala: 1.0);
-    pintarHojaBotanica(yUnion: h * 0.39, dir: -1, escala: 0.78);
-    pintarHojaBotanica(yUnion: h * 0.37, dir: 1, escala: 0.78);
+  void _mesa(Canvas c, double w, double h, double suelo) {
+    c.drawRect(
+      Rect.fromLTWH(0, suelo, w, h - suelo),
+      Paint()..color = const Color(0xFFD6A77A),
+    );
+    c.drawRect(
+      Rect.fromLTWH(0, suelo, w, 4),
+      Paint()..color = const Color(0xFFB07B4E),
+    );
+  }
 
-    // 6. Tallo botánico estilizado con corte anatómico de Xilema y Floema
-    final talloPath = Path()
-      ..moveTo(plantaX - 9.5, sueloY)
-      ..quadraticBezierTo(plantaX - 7.5, h * 0.48, plantaX - 6.0, h * 0.20)
-      ..lineTo(plantaX + 6.0, h * 0.20)
-      ..quadraticBezierTo(plantaX + 7.5, h * 0.48, plantaX + 9.5, sueloY)
+  void _planta(Canvas c, double w, double h, double suelo) {
+    final cx = w * .3;
+    final maceta = Path()
+      ..moveTo(cx - w * .1, suelo - h * .17)
+      ..lineTo(cx + w * .1, suelo - h * .17)
+      ..lineTo(cx + w * .075, suelo)
+      ..lineTo(cx - w * .075, suelo)
       ..close();
-    canvas.drawPath(
-      talloPath,
-      Paint()
-        ..shader =
-            const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Color(0xFF15803D), Color(0xFF22C55E), Color(0xFF166534)],
-            ).createShader(
-              Rect.fromLTWH(plantaX - 10, h * 0.20, 20, sueloY - h * 0.20),
-            ),
+    c.drawPath(maceta, Paint()..color = const Color(0xFFC2410C));
+    // Tierra vista en corte, con sus raíces.
+    final tierra = Rect.fromLTRB(
+      cx - w * .085,
+      suelo - h * .165,
+      cx + w * .085,
+      suelo - h * .02,
     );
-    canvas.drawPath(
-      talloPath,
+    c.drawRect(
+      tierra,
       Paint()
-        ..color = const Color(0xFF14532D)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
+        ..color = switch (agua) {
+          0 => const Color(0xFFD6B58B),
+          2 => const Color(0xFF3F2A1D),
+          _ => const Color(0xFF6B4423),
+        },
     );
+    if (agua == 2) {
+      c.drawRect(
+        Rect.fromLTWH(tierra.left, tierra.top, tierra.width, h * .025),
+        Paint()..color = const Color(0xFF38BDF8).withValues(alpha: .8),
+      );
+    }
+    if (agua == 0) {
+      final grieta = Paint()
+        ..color = const Color(0xFF92400E)
+        ..strokeWidth = 1.2
+        ..style = PaintingStyle.stroke;
+      for (var i = 0; i < 3; i++) {
+        final x = tierra.left + tierra.width * (.2 + i * .3);
+        c.drawPath(
+          Path()
+            ..moveTo(x, tierra.top + 3)
+            ..lineTo(x + 4, tierra.top + 10)
+            ..lineTo(x - 2, tierra.top + 18),
+          grieta,
+        );
+      }
+    }
+    final raiz = Paint()
+      ..color = const Color(0xFFFDE68A)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    for (final dx in const [-.06, -.03, 0.0, .03, .06]) {
+      c.drawPath(
+        Path()
+          ..moveTo(cx, tierra.top + 4)
+          ..quadraticBezierTo(
+            cx + w * dx * .6,
+            tierra.center.dy,
+            cx + w * dx,
+            tierra.bottom - 4,
+          ),
+        raiz,
+      );
+    }
+
+    // Tallo y hojas. Con la tierra seca las hojas se caen; si la fábrica
+    // trabaja, brillan un poco más.
+    final arriba = suelo - h * .66;
+    final tallo = Paint()
+      ..color = _verdeOscuro
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(Offset(cx, tierra.top + 2), Offset(cx, arriba), tallo);
+    final caida = agua == 0 ? .55 : (agua == 2 ? .25 : 0.0);
+    final hoja = Color.lerp(
+      agua == 2 ? const Color(0xFF84CC16) : const Color(0xFF15803D),
+      const Color(0xFF22C55E),
+      ritmo,
+    )!;
+    for (final (i, (y, lado)) in const [
+      (.78, -1.0),
+      (.62, 1.0),
+      (.46, -1.0),
+      (.32, 1.0),
+    ].indexed) {
+      final base = Offset(cx, tierra.top - (tierra.top - arriba) * (1 - y));
+      final mecer = math.sin(fase * 2 * math.pi + i) * .04;
+      _hoja(c, base, w * .13, lado, -.45 + caida + mecer, hoja);
+    }
+    // Brote de arriba.
+    _hoja(c, Offset(cx, arriba), w * .07, 1, -1.35 + caida * .5, hoja);
 
     if (verSavia) {
-      // Conductos paralelos visibles en Rayos X: Xilema (izq, azul) y Floema (der, ámbar)
-      canvas.drawLine(
-        Offset(plantaX - 3.2, sueloY - 4),
-        Offset(plantaX - 2.6, h * 0.22),
-        Paint()
-          ..color = const Color(0xFF0284C7).withValues(alpha: 0.55)
-          ..strokeWidth = 3.6
-          ..strokeCap = StrokeCap.round,
+      final altura = tierra.bottom - arriba;
+      final xilema = Paint()
+        ..color = const Color(0xFF0284C7)
+        ..strokeWidth = 2;
+      final floema = Paint()
+        ..color = const Color(0xFFF59E0B)
+        ..strokeWidth = 2;
+      c.drawLine(
+        Offset(cx - 2, tierra.bottom - 6),
+        Offset(cx - 2, arriba),
+        xilema,
       );
-      canvas.drawLine(
-        Offset(plantaX + 3.2, sueloY - 4),
-        Offset(plantaX + 2.6, h * 0.22),
-        Paint()
-          ..color = const Color(0xFFF59E0B).withValues(alpha: 0.55)
-          ..strokeWidth = 3.6
-          ..strokeCap = StrokeCap.round,
-      );
-
-      if (nivelAgua != 'seco') {
-        for (var i = 0; i < 6; i++) {
-          final tSubida = (fase + i * 0.16) % 1.0;
-          final ySubida = sueloY - tSubida * (sueloY - h * 0.22);
-          canvas.drawCircle(
-            Offset(plantaX - 3.0, ySubida),
-            3.2,
-            Paint()..color = const Color(0xFF38BDF8),
-          );
-
-          if (rendimiento > 0) {
-            final tBajada = (fase + i * 0.16) % 1.0;
-            final yBajada = h * 0.22 + tBajada * (sueloY - h * 0.22);
-            canvas.drawCircle(
-              Offset(plantaX + 3.0, yBajada),
-              3.2,
-              Paint()..color = const Color(0xFFFBBF24),
-            );
-          }
-        }
+      c.drawLine(Offset(cx + 2, arriba), Offset(cx + 2, tierra.top), floema);
+      // Agua que sube (si hay) y azúcar que baja (si se fabrica).
+      final gotas = agua == 0 ? 2 : 5;
+      for (var i = 0; i < gotas; i++) {
+        final t = (fase + i / gotas) % 1;
+        c.drawCircle(
+          Offset(cx - 2, tierra.bottom - 6 - altura * t),
+          2.6,
+          Paint()..color = const Color(0xFF7DD3FC),
+        );
       }
-    }
-
-    // 7. Gran flor botánica apical proporcionada (~76 px de diámetro) con cáliz verde, doble corola y disco floral
-    final florCentro = Offset(plantaX, h * 0.165);
-    final aperturaFlor = rendimiento > 0 ? 1.0 : 0.80;
-    final balanceo = math.sin(fase * math.pi * 2) * 0.04;
-
-    // Sépalos verdes amplios del cáliz abrazando la base de la flor
-    for (final dir in [-1.0, 1.0]) {
-      final sepalo = Path()
-        ..moveTo(florCentro.dx, florCentro.dy + 12)
-        ..quadraticBezierTo(
-          florCentro.dx + dir * 24,
-          florCentro.dy + 26,
-          florCentro.dx + dir * 36,
-          florCentro.dy + 8,
-        )
-        ..quadraticBezierTo(
-          florCentro.dx + dir * 18,
-          florCentro.dy + 2,
-          florCentro.dx,
-          florCentro.dy + 12,
-        );
-      canvas.drawPath(sepalo, Paint()..color = const Color(0xFF15803D));
-      canvas.drawPath(
-        sepalo,
-        Paint()
-          ..color = const Color(0xFF14532D)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6,
-      );
-    }
-
-    // Corola exterior (8 grandes pétalos en rosa carmín) e interior (8 pétalos en rosa coral luminoso)
-    for (var capa = 0; capa < 2; capa++) {
-      const numPetalos = 8;
-      final desfase = capa == 0 ? 0.0 : math.pi / numPetalos;
-      final largoPetalo = (capa == 0 ? 31.0 : 26.0) * aperturaFlor;
-      final anchoPetalo = (capa == 0 ? 17.5 : 14.5) * aperturaFlor;
-      final colorPetalo = capa == 0
-          ? const Color(0xFFE11D48)
-          : const Color(0xFFFB7185);
-
-      for (var i = 0; i < numPetalos; i++) {
-        final ang = i * (math.pi * 2 / numPetalos) + desfase + balanceo;
-        canvas.save();
-        canvas.translate(florCentro.dx, florCentro.dy);
-        canvas.rotate(ang);
-        final rectPetalo = Rect.fromCenter(
-          center: Offset(largoPetalo * 0.72, 0),
-          width: largoPetalo,
-          height: anchoPetalo,
-        );
-        canvas.drawOval(rectPetalo, Paint()..color = colorPetalo);
-        canvas.drawOval(
-          rectPetalo,
-          Paint()
-            ..color = const Color(0xFF881337)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
-        );
-        // Nervadura central luminosa del pétalo
-        canvas.drawLine(
-          Offset(largoPetalo * 0.35, 0),
-          Offset(largoPetalo * 0.98, 0),
-          Paint()
-            ..color = const Color(0xFFFFE4E6).withValues(alpha: 0.70)
-            ..strokeWidth = 1.5
-            ..strokeCap = StrokeCap.round,
-        );
-        canvas.restore();
-      }
-    }
-
-    // Corona de 12 estambres de polen y gran botón floral dorado central
-    for (var i = 0; i < 12; i++) {
-      final ang = i * (math.pi / 6) + balanceo;
-      final pEstambre =
-          florCentro + Offset(math.cos(ang) * 17.5, math.sin(ang) * 17.5);
-      canvas.drawLine(
-        florCentro + Offset(math.cos(ang) * 12.0, math.sin(ang) * 12.0),
-        pEstambre,
-        Paint()
-          ..color = const Color(0xFFB45309)
-          ..strokeWidth = 1.5,
-      );
-      canvas.drawCircle(
-        pEstambre,
-        2.6,
-        Paint()..color = const Color(0xFFFEF08A),
-      );
-    }
-    canvas.drawCircle(
-      florCentro,
-      14.5,
-      Paint()..color = const Color(0xFFF59E0B),
-    );
-    canvas.drawCircle(
-      florCentro,
-      10.0,
-      Paint()..color = const Color(0xFFFEF08A),
-    );
-    for (final off in [
-      const Offset(-4, -3),
-      const Offset(4, -3),
-      const Offset(0, 4),
-      const Offset(-4, 3),
-      const Offset(4, 3),
-      Offset.zero,
-    ]) {
-      canvas.drawCircle(
-        florCentro + off,
-        1.4,
-        Paint()..color = const Color(0xFFD97706),
-      );
-    }
-    canvas.drawCircle(
-      florCentro,
-      14.5,
-      Paint()
-        ..color = const Color(0xFFB45309)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
-    );
-
-    // 8. LUPA MICROSCÓPICA CELULAR A LA DERECHA (Tejido epidérmico, Cloroplastos, Estoma, CO2 y O2)
-    final lupaCentro = Offset(w * 0.73, h * 0.37);
-    final lupaRadio = math.min(w * 0.21, h * 0.31);
-
-    // Cono óptico desde la hoja derecha hacia el microscopio
-    final conoLupa = Path()
-      ..moveTo(plantaX + 56, h * 0.44)
-      ..lineTo(
-        lupaCentro.dx - lupaRadio * 0.65,
-        lupaCentro.dy - lupaRadio * 0.75,
-      )
-      ..lineTo(
-        lupaCentro.dx - lupaRadio * 0.65,
-        lupaCentro.dy + lupaRadio * 0.75,
-      )
-      ..close();
-    canvas.drawPath(
-      conoLupa,
-      Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.20),
-    );
-
-    canvas.save();
-    canvas.clipPath(
-      Path()..addOval(Rect.fromCircle(center: lupaCentro, radius: lupaRadio)),
-    );
-
-    // Fondo celular vegetal
-    canvas.drawCircle(
-      lupaCentro,
-      lupaRadio,
-      Paint()..color = const Color(0xFFDCFCE7),
-    );
-
-    // Paredes celulares hexagonales del tejido de la hoja
-    final pParedCelular = Paint()
-      ..color = const Color(0xFF86EFAC)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    for (var dy = -lupaRadio; dy <= lupaRadio; dy += 28) {
-      for (var dx = -lupaRadio; dx <= lupaRadio; dx += 32) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: lupaCentro.translate(dx, dy),
-              width: 28,
-              height: 24,
-            ),
-            const Radius.circular(6),
-          ),
-          pParedCelular,
+      final azucar = (ritmo * 5).round();
+      for (var i = 0; i < azucar; i++) {
+        final t = (fase + i / math.max(azucar, 1)) % 1;
+        c.drawCircle(
+          Offset(cx + 2, arriba + (tierra.top - arriba) * t),
+          2.6,
+          Paint()..color = const Color(0xFFFCD34D),
         );
       }
     }
 
-    // Cloroplastos con discos de tilacoides (grana) ricos en clorofila
-    for (final (dx, dy) in [
-      (-0.48, -0.36),
-      (0.46, -0.34),
-      (-0.50, 0.34),
-      (0.44, 0.36),
-      (0.0, -0.56),
-      (0.0, 0.56),
-    ]) {
-      final cPos = Offset(
-        lupaCentro.dx + lupaRadio * dx,
-        lupaCentro.dy + lupaRadio * dy,
+    // CO₂ que entra en las hojas y burbujas de O₂ que salen.
+    final moleculas = (co2 * 7).round();
+    for (var i = 0; i < moleculas; i++) {
+      final t = (fase * .8 + i / moleculas) % 1;
+      final desde = Offset(w * (.05 + (i % 3) * .03), h * (.3 + i * .07));
+      final hasta = Offset(cx - w * .05, h * (.35 + (i % 4) * .08));
+      final p = Offset.lerp(desde, hasta, t)!;
+      c.drawCircle(p, 3.6, Paint()..color = const Color(0xFF94A3B8));
+      c.drawCircle(
+        p + const Offset(-4, 0),
+        2.4,
+        Paint()..color = const Color(0xFFEF4444),
       );
-      canvas.drawOval(
-        Rect.fromCenter(center: cPos, width: 26, height: 15),
-        Paint()..color = const Color(0xFF16A34A),
+      c.drawCircle(
+        p + const Offset(4, 0),
+        2.4,
+        Paint()..color = const Color(0xFFEF4444),
       );
-      canvas.drawOval(
-        Rect.fromCenter(center: cPos, width: 26, height: 15),
+    }
+    final burbujas = (ritmo * 12).round();
+    for (var i = 0; i < burbujas; i++) {
+      final t = (fase * 1.3 + i / burbujas) % 1;
+      final x0 = cx + w * (i.isEven ? .09 : -.09) * (1 + (i % 3) * .2);
+      final y0 = h * (.32 + (i % 4) * .1);
+      final p = Offset(x0 + math.sin(t * 6 + i) * 4, y0 - t * h * .3);
+      final r = 3.0 + (i % 3);
+      c.drawCircle(
+        p,
+        r,
+        Paint()..color = const Color(0xFFCFFAFE).withValues(alpha: 1 - t * .7),
+      );
+      c.drawCircle(
+        p,
+        r,
         Paint()
-          ..color = const Color(0xFF14532D)
+          ..color = const Color(0xFF06B6D4).withValues(alpha: 1 - t * .7)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
-      // Discos de clorofila dentro del cloroplasto
-      for (final gx in [-5.0, 0.0, 5.0]) {
-        canvas.drawCircle(
-          cPos.translate(gx, 0),
-          2.6,
-          Paint()..color = const Color(0xFF86EFAC),
-        );
-      }
     }
+  }
 
-    // Estoma central (células oclusivas arriñonadas + ostiolo)
-    final estomaAbierto = rendimiento > 0;
-    final apertura = estomaAbierto ? 11.0 : 2.2;
-    final pCelulaOclusiva = Paint()..color = const Color(0xFF15803D);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(lupaCentro.dx - apertura, lupaCentro.dy),
-        width: 18,
-        height: 42,
-      ),
-      pCelulaOclusiva,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(lupaCentro.dx + apertura, lupaCentro.dy),
-        width: 18,
-        height: 42,
-      ),
-      pCelulaOclusiva,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: lupaCentro, width: apertura * 1.35, height: 26),
-      Paint()..color = const Color(0xFF052E16),
-    );
-
-    canvas.restore();
-
-    // Moléculas etiquetadas de CO2 (entrando) y O2 (saliendo) cuando el estoma está abierto
-    if (estomaAbierto) {
-      for (var i = 0; i < 3; i++) {
-        final t = (fase + i * 0.33) % 1.0;
-        final co2Pos = Offset(
-          lupaCentro.dx - lupaRadio * 0.90 * (1 - t),
-          lupaCentro.dy + 10 * math.sin(t * math.pi),
-        );
-        _dibujarEtiquetaQuimica(
-          canvas,
-          'CO₂',
-          co2Pos,
-          const Color(0xFF475569),
-          Colors.white,
-        );
-
-        final o2Pos = Offset(
-          lupaCentro.dx + 16 * math.cos(t * 2 * math.pi + i),
-          lupaCentro.dy - lupaRadio * 0.95 * t,
-        );
-        _dibujarEtiquetaQuimica(
-          canvas,
-          'O₂',
-          o2Pos,
-          const Color(0xFF0891B2),
-          Colors.white,
-        );
-      }
-    }
-
-    // Marco metálico del microscopio + etiqueta de estado del estoma
-    canvas.drawCircle(
-      lupaCentro,
-      lupaRadio,
+  void _hoja(
+    Canvas c,
+    Offset base,
+    double largo,
+    double lado,
+    double angulo,
+    Color color,
+  ) {
+    c.save();
+    c.translate(base.dx, base.dy);
+    c.scale(lado, 1);
+    c.rotate(angulo);
+    final path = Path()
+      ..moveTo(0, 0)
+      ..quadraticBezierTo(largo * .5, -largo * .42, largo, 0)
+      ..quadraticBezierTo(largo * .5, largo * .42, 0, 0);
+    c.drawPath(path, Paint()..color = color);
+    c.drawLine(
+      Offset.zero,
+      Offset(largo * .9, 0),
       Paint()
-        ..color = const Color(0xFF0F172A)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.5,
+        ..color = _verdeOscuro.withValues(alpha: .6)
+        ..strokeWidth = 1.4,
     );
-    _dibujarEtiquetaQuimica(
-      canvas,
-      estomaAbierto ? 'ESTOMA ABIERTO' : 'ESTOMA CERRADO',
-      Offset(lupaCentro.dx, lupaCentro.dy + lupaRadio + 12),
-      estomaAbierto ? const Color(0xFF15803D) : const Color(0xFFB45309),
-      Colors.white,
+    c.restore();
+  }
+
+  void _campana(Canvas c, double w, double h, double suelo) {
+    final r = Rect.fromLTRB(w * .06, h * .2, w * .54, suelo);
+    final path = Path()
+      ..moveTo(r.left, r.bottom)
+      ..lineTo(r.left, r.top + r.width * .4)
+      ..arcToPoint(
+        Offset(r.right, r.top + r.width * .4),
+        radius: Radius.circular(r.width / 2),
+      )
+      ..lineTo(r.right, r.bottom);
+    c.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFE0F2FE).withValues(alpha: .18)
+        ..style = PaintingStyle.fill,
+    );
+    c.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: .7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4,
+    );
+    c.drawArc(
+      Rect.fromLTWH(r.left + 10, r.top + 10, r.width - 20, r.width * .8),
+      math.pi * 1.1,
+      math.pi * .3,
+      false,
+      Paint()
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: .6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  /// La hoja por dentro: células con cloroplastos que se encienden con el
+  /// ritmo de la fábrica.
+  void _zoom(Canvas c, double w, double h) {
+    final centro = Offset(w * .77, h * .44);
+    final radio = math.min(w * .21, h * .34);
+    // Línea de la lupa hasta una hoja.
+    c.drawLine(
+      Offset(w * .42, h * .4),
+      centro - Offset(radio * .95, 0),
+      Paint()
+        ..color = const Color(0xFF334155).withValues(alpha: .6)
+        ..strokeWidth = 2,
+    );
+    c.save();
+    c.clipPath(Path()..addOval(Rect.fromCircle(center: centro, radius: radio)));
+    c.drawCircle(centro, radio, Paint()..color = const Color(0xFFDCFCE7));
+    final celda = radio * .52;
+    for (var fila = -2; fila <= 2; fila++) {
+      for (var col = -2; col <= 2; col++) {
+        final o =
+            centro +
+            Offset(
+              col * celda + (fila.isOdd ? celda / 2 : 0),
+              fila * celda * .86,
+            );
+        final rr = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: o, width: celda * .92, height: celda * .8),
+          Radius.circular(celda * .25),
+        );
+        c.drawRRect(rr, Paint()..color = const Color(0xFFBBF7D0));
+        c.drawRRect(
+          rr,
+          Paint()
+            ..color = _verde.withValues(alpha: .6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4,
+        );
+        for (final (dx, dy) in const [(-.22, -.15), (.2, -.12), (0.0, .18)]) {
+          final p = o + Offset(dx * celda, dy * celda);
+          if (ritmo > 0) {
+            c.drawCircle(
+              p,
+              celda * .2,
+              Paint()
+                ..color = const Color(0xFFFDE047).withValues(
+                  alpha:
+                      .35 *
+                      ritmo *
+                      (.6 + .4 * math.sin(fase * 2 * math.pi * 2 + fila + col)),
+                ),
+            );
+          }
+          c.drawOval(
+            Rect.fromCenter(center: p, width: celda * .26, height: celda * .16),
+            Paint()
+              ..color = Color.lerp(const Color(0xFF166534), _verde, ritmo)!,
+          );
+        }
+      }
+    }
+    // Azúcar fabricado: hexágonos que salen de las células.
+    final azucares = (ritmo * 6).round();
+    for (var i = 0; i < azucares; i++) {
+      final t = (fase + i / math.max(azucares, 1)) % 1;
+      final a = i * 1.1;
+      final p =
+          centro + Offset(math.cos(a), math.sin(a)) * radio * (.2 + t * .7);
+      _hexagono(c, p, 5.5, const Color(0xFFF59E0B));
+    }
+    c.restore();
+    c.drawCircle(
+      centro,
+      radio,
+      Paint()
+        ..color = const Color(0xFF334155)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5,
+    );
+    // Mango de la lupa.
+    final mango = centro + Offset(radio * .72, radio * .72);
+    c.drawLine(
+      mango,
+      mango + Offset(radio * .38, radio * .38),
+      Paint()
+        ..color = const Color(0xFF334155)
+        ..strokeWidth = 9
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  void _hexagono(Canvas c, Offset o, double r, Color color) {
+    final path = Path();
+    for (var i = 0; i < 6; i++) {
+      final a = math.pi / 6 + i * math.pi / 3;
+      final p = o + Offset(math.cos(a), math.sin(a)) * r;
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    path.close();
+    c.drawPath(path, Paint()..color = color);
+    c.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF92400E)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _PintorReactorFotosintesis oldDelegate) =>
-      oldDelegate.colores != colores ||
-      oldDelegate.nivelLuz != nivelLuz ||
-      oldDelegate.nivelAgua != nivelAgua ||
-      oldDelegate.verSavia != verSavia ||
-      oldDelegate.fase != fase;
+  bool shouldRepaint(_PintorFabricaHoja old) =>
+      old.luz != luz ||
+      old.agua != agua ||
+      old.co2 != co2 ||
+      old.ritmo != ritmo ||
+      old.verSavia != verSavia ||
+      old.fase != fase;
 }

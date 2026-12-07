@@ -202,7 +202,8 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                       ),
                     ),
                     SizedBox(width: 6),
-                    Expanded(
+                    Flexible(
+                      flex: 2,
                       child: Texto(
                         '¿Quién soy?',
                         style: TextStyle(
@@ -214,7 +215,14 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                         ),
                       ),
                     ),
-                    OutlinedButton.icon(
+                    const SizedBox(width: 8),
+                    // En pantallas estrechas el texto del botón baja a dos
+                    // líneas en vez de salirse.
+                    Expanded(
+                      flex: 3,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: OutlinedButton.icon(
                       key: const Key('otra-pista'),
                       style: OutlinedButton.styleFrom(
                         visualDensity: VisualDensity.compact,
@@ -224,6 +232,9 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                       icon: const Icon(Icons.lightbulb_rounded, size: 18),
                       label: Texto(
                         'Otra pista (${partida.pistasVistas} de ${ronda.pistas.length})',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                       ),
                     ),
                   ],

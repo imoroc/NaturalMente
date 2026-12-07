@@ -934,7 +934,11 @@ class _PeliculaPageState extends State<PeliculaPage>
             color: _cinta,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
+          // Si el sitio real es menor que [ancho], la cinta se encoge en
+          // lugar de salirse.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               _perforaciones(total, lado, separacion),
@@ -958,6 +962,7 @@ class _PeliculaPageState extends State<PeliculaPage>
               const SizedBox(height: 4),
               _perforaciones(total, lado, separacion),
             ],
+          ),
           ),
         ),
       ],

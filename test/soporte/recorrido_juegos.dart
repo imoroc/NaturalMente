@@ -37,6 +37,11 @@ import 'package:naturalmente/ui/memoria.dart';
 /// mirar lo que hay en pantalla en ese momento.
 void Function(WidgetTester tester, String clave)? antesDeTocar;
 
+/// Se llama justo después de pulsar cada clave, antes de dejar que terminen
+/// las animaciones; la prueba de parpadeos lo usa para mirar fotograma a
+/// fotograma.
+Future<void> Function(WidgetTester tester, String clave)? trasTocar;
+
 Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'herbario' => HerbarioPage(actividad: actividad),
   'nacimiento' => NacimientoPage(actividad: actividad),
@@ -74,6 +79,7 @@ Future<void> tocarClave(WidgetTester tester, String clave) async {
   await tester.pumpAndSettle();
   antesDeTocar?.call(tester, clave);
   await tester.tap(finder);
+  await trasTocar?.call(tester, clave);
   await tester.pumpAndSettle();
 }
 

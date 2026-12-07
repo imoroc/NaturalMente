@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/germinacion.dart';
@@ -13,12 +12,11 @@ import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
-import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Laboratorio de germinación»: en Fácil se abre una judía para encontrar
 /// la plantita que lleva dentro, en Medio se investiga por qué no germinan
@@ -313,8 +311,6 @@ class _GerminacionPageState extends State<GerminacionPage>
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -327,93 +323,16 @@ class _GerminacionPageState extends State<GerminacionPage>
           ),
           const SizedBox(height: 16),
           for (final (i, nivel) in _laboratorio.niveles.indexed) ...[
-            Builder(
-              builder: (context) {
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                final cromos = Progreso.fichasDeNivel(
-                  widget.actividad.id,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF84CC16),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF4D7C0F),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            ExcludeSemantics(child: _miniatura(nivel.id)),
-                            const SizedBox(width: 10),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        for (final fichaId in cromos)
-                          Texto(
-                            'Cromo: ${fichas[fichaId] ?? fichaId}',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              color: colores.contenido(
-                                progreso.fichaDesbloqueada(fichaId)
-                                    ? const Color(0xFF92400E)
-                                    : const Color(0xFF64748B),
-                              ),
-                            ),
-                          ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: nivel.id,
+              nombre: nivel.nombre,
+              curso: nivel.curso,
+              resumen: nivel.resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(widget.actividad, nivel.id),
+              muestras: _muestras(nivel.id),
+              onTap: () => _empezar(nivel),
             ),
             const SizedBox(height: 12),
           ],
@@ -422,27 +341,34 @@ class _GerminacionPageState extends State<GerminacionPage>
     );
   }
 
-  Widget _miniatura(String nivel) {
-    const alto = 54.0;
-    final (pintor, aspecto) = switch (nivel) {
-      'facil' => (
-        const PintorJudia(abierto: 1, piel: true) as CustomPainter,
-        aspectoJudia,
-      ),
-      'medio' => (
-        const PintorMaceta(problema: 'pajaro', lupa: true),
-        1 / aspectoMaceta,
-      ),
-      _ => (const PintorGerminador(giro: 90, crecido: 1), 1.0),
+  /// Dos dibujos del propio laboratorio para la tarjeta de cada nivel.
+  List<Widget> _muestras(String nivel) {
+    final dibujos = switch (nivel) {
+      'facil' => [
+        (const PintorJudia() as CustomPainter, aspectoJudia),
+        (const PintorJudia(pelado: 1, abierto: 1, piel: true), aspectoJudia),
+      ],
+      'medio' => [
+        (const PintorMaceta(problema: 'pajaro', lupa: true), 1 / aspectoMaceta),
+        (const PintorDesierto() as CustomPainter, 100 / 62),
+      ],
+      _ => [
+        (const PintorGerminador(giro: 90, crecido: 1) as CustomPainter, 1.0),
+        (const PintorPlantula(cotiledones: 2, altura: 3), 1 / aspectoPlantula),
+      ],
     };
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        width: alto * aspecto,
-        height: alto,
-        child: CustomPaint(painter: pintor),
-      ),
-    );
+    const alto = TarjetaNivel.ladoMuestra;
+    return [
+      for (final (pintor, aspecto) in dibujos)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            width: alto * aspecto,
+            height: alto,
+            child: CustomPaint(painter: pintor),
+          ),
+        ),
+    ];
   }
 
   // --- Partida ---

@@ -671,6 +671,8 @@ class _LinternaPageState extends State<LinternaPage>
     final escena = partida.escenaActual;
     final buscado = partida.buscado;
     return MarcoJuego(
+      // La escena ya llena el hueco y la lista de lo que queda va debajo.
+      ajustarCentro: false,
       anchoMaximo: 640,
       claveDesplazamiento: ValueKey('${nivel.id}-$_vuelta'),
       // Arriba, lo que hay que buscar; abajo, Natu. Siempre a la vista.

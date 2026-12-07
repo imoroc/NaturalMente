@@ -462,7 +462,8 @@ class _Lugar extends StatelessWidget {
               return LayoutBuilder(
                 builder: (context, c) {
                   if (c.maxWidth >= 700) {
-                    // Pantalla ancha: la planta y la pregunta, lado a lado.
+                    // Pantalla ancha: primero la pregunta y, a su lado, la
+                    // planta. Las dos empiezan arriba, sin huecos.
                     final alto = usarAlturaFija || !c.hasBoundedHeight
                         ? 420.0
                         : c.maxHeight;
@@ -471,36 +472,27 @@ class _Lugar extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(child: planta(alto)),
-                          const SizedBox(width: 12),
                           Expanded(
-                            child: Center(
+                            child: Align(
+                              alignment: Alignment.topCenter,
                               child: SingleChildScrollView(child: tarjeta),
                             ),
                           ),
+                          const SizedBox(width: 12),
+                          Expanded(child: planta(alto)),
                         ],
                       ),
                     );
                   }
-                  if (usarAlturaFija || !c.hasBoundedHeight) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        planta(250),
-                        const SizedBox(height: 8),
-                        tarjeta,
-                      ],
-                    );
-                  }
-                  return SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        planta((c.maxHeight * .48).clamp(200.0, 340.0)),
-                        const SizedBox(height: 8),
-                        tarjeta,
-                      ],
-                    ),
+                  // En el móvil, la pregunta y sus respuestas primero y
+                  // enteras; la planta debajo, con el alto que sobre.
+                  return PreguntaPrimero(
+                    pregunta: tarjeta,
+                    altoDisponible: usarAlturaFija || !c.hasBoundedHeight
+                        ? null
+                        : c.maxHeight,
+                    altoMinimo: 200,
+                    dibujo: (context, alto) => planta(math.min(alto, 340.0)),
                   );
                 },
               );

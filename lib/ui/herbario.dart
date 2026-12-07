@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -615,7 +616,27 @@ class _HerbarioPageState extends State<HerbarioPage>
       centro: (context, ancho, alto) => switch (partida.reto) {
         final RetoMisterio reto => _misterio(partida, reto, ancho, alto),
         final RetoHerbario reto => _taller(partida, reto, ancho, alto),
-        null => _repaso(partida, ancho),
+        // La pregunta final y sus respuestas, primero y enteras; debajo, las
+        // plantas del nivel con el alto que sobre.
+        null => PreguntaPrimero(
+          altoDisponible: alto,
+          altoMinimo: 100,
+          pregunta: PreguntaTest(
+            key: ValueKey('pregunta-final-${identityHashCode(partida)}'),
+            etiqueta: 'Pregunta final',
+            enunciado: nivel.pregunta.enunciado,
+            claveEnunciado: const Key('pregunta-herbario'),
+            opciones: [
+              for (final opcion in _opcionesFinal)
+                OpcionTest(id: opcion.id, texto: opcion.nombre),
+            ],
+            respuesta: nivel.pregunta.respuesta,
+            elegida: partida.elegida,
+            claveOpcion: (id) => Key('final-herbario-$id'),
+            onResponder: (opcion) => _evaluar((p) => p.responder(opcion)),
+          ),
+          dibujo: (context, altoDibujo) => _repaso(partida, ancho, altoDibujo),
+        ),
       },
       abajo: [
         Column(
@@ -626,28 +647,15 @@ class _HerbarioPageState extends State<HerbarioPage>
               anunciar: true,
               child: Burbuja(
                 quien: widget.actividad.quien,
-                frase: resultado?.frase ?? nivel.intro,
+                frase:
+                    resultado?.frase ??
+                    (partida.reto == null
+                        ? 'Piensa en las plantas que has visto y elige una respuesta.'
+                        : nivel.intro),
                 gesto: resultado?.gesto ?? 'hola',
                 compacta: true,
               ),
             ),
-            if (partida.reto == null) ...[
-              const SizedBox(height: 12),
-              PreguntaTest(
-                key: ValueKey('pregunta-final-${identityHashCode(partida)}'),
-                etiqueta: 'Pregunta final',
-                enunciado: nivel.pregunta.enunciado,
-                claveEnunciado: const Key('pregunta-herbario'),
-                opciones: [
-                  for (final opcion in _opcionesFinal)
-                    OpcionTest(id: opcion.id, texto: opcion.nombre),
-                ],
-                respuesta: nivel.pregunta.respuesta,
-                elegida: partida.elegida,
-                claveOpcion: (id) => Key('final-herbario-$id'),
-                onResponder: (opcion) => _evaluar((p) => p.responder(opcion)),
-              ),
-            ],
           ],
         ),
       ],
@@ -1517,10 +1525,16 @@ class _HerbarioPageState extends State<HerbarioPage>
 
   // ── Repaso antes de la pregunta final ──────────────────────────────────
 
-  Widget _repaso(PartidaHerbario partida, double ancho) {
+  /// Las tres plantas del nivel, de recuerdo, debajo de la pregunta final:
+  /// usan el [alto] que deje la pregunta.
+  Widget _repaso(PartidaHerbario partida, double ancho, double alto) {
     final colores = context.coloresNaturales;
     final retos = partida.nivel.retos;
-    final lado = math.min(170.0, (ancho - 16) / 3);
+    final proporcion = retos.first is RetoMisterio ? 1.0 : altoEscena / 100;
+    final lado = math.min(
+      math.min(170.0, (ancho - 16) / 3),
+      math.max(70.0, (alto - 30) / proporcion),
+    );
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,

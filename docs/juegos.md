@@ -334,7 +334,7 @@ Mezclan bloques. Pueden tener nivel fijo o el mismo selector.
 - **Prioridad**: Extra.
 - **Estado**: implementado en El invernadero como «Memoria de las plantas» (`memoria-plantas`, tipo `memoria`), con los tres niveles, el cierre común, cromos por nivel (Cada parte, su trabajo; Así vive una planta; Del pistilo al fruto, que conserva el id `la-flor-por-dentro`) y textos en español e inglés. Modelo en `lib/modelo/memoria.dart`, reglas en `lib/reglas/memoria.dart` y pantalla en `lib/ui/memoria.dart`. Cada carta tiene su dibujo en `lib/ui/dibujos_memoria.dart` (también el dorso), y ninguno se parece al de su pareja.
 - **Mecánica**: parejas de cartas boca abajo: un dibujo y lo que hace. Si dos no van juntas, se quedan a la vista hasta tocar otra.
-- **Racha**: no levantar una pareja solo cuenta como fallo, y corta la racha, si la pareja de la primera carta ya había salido antes. Mientras se exploran cartas nuevas, Natu anima a recordarlas y la racha se mantiene, así que no depende de la suerte.
+- **Racha**: no levantar una pareja solo cuenta como fallo, y corta la racha, si ya se habían visto antes las dos cartas. Mientras se destapan cartas nuevas, Natu anima a recordarlas y la racha se mantiene, así que no depende de la suerte.
 - **Niveles**: Fácil, 6 cartas (partes de la planta y su trabajo, 1º). Medio, 10 cartas (polinización, savia, hoja caduca, 3º). Difícil, 12 cartas (fotosíntesis, estambres, pistilo, cultivadas y silvestres, 5º).
 
 ### Verdadero o falso

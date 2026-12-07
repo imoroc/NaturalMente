@@ -580,8 +580,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     // El claro se ajusta al hueco para que quepan debajo las cosas que se
     // le dan, sin bajar de 220.
     final alto = math.min(
-      math.min(ancho * .64, 380.0),
-      disponible == null ? 380.0 : math.max(190.0, disponible * .4),
+      math.min(ancho * .56, 340.0),
+      disponible == null ? 340.0 : math.max(180.0, disponible * .36),
     );
     final visita = p.visitaActual;
     final tamano = math.max(64.0, math.min(104.0, ancho / 4.6));
@@ -621,7 +621,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           ),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       Texto(
         esperando
             ? 'Toca lo que le falta o arrástralo hasta él.'
@@ -629,16 +629,16 @@ class _EcosistemaPageState extends State<EcosistemaPage>
         textAlign: TextAlign.center,
         style: const TextStyle(fontWeight: FontWeight.w800),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 6),
       Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: 6,
+        runSpacing: 6,
         alignment: WrapAlignment.center,
         children: [
           for (final recurso in p.nivel.recursos) _recurso(p, recurso, ancho),
         ],
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 10),
       _cuaderno(p),
     ];
   }
@@ -756,8 +756,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     final fallo = p.resultado?.acierto == false && _ultimoRecurso == recurso.id;
     final tarjeta = AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      width: math.min(104, (ancho - 32) / 4),
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+      width: math.min(104, (ancho - 18) / 4),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(
           dado ? const Color(0xFFDCFCE7) : Colors.white,
@@ -786,7 +786,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           Stack(
             clipBehavior: Clip.none,
             children: [
-              _DibujoRecurso(id: recurso.id, tamano: ancho < 420 ? 38 : 48),
+              _DibujoRecurso(id: recurso.id, tamano: ancho < 420 ? 32 : 44),
               if (dado)
                 Positioned(
                   right: -6,
@@ -860,7 +860,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     }
     return Container(
       key: const Key('eco-cuaderno'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(const Color(0xFFFFFBEB)),
         borderRadius: BorderRadius.circular(20),
@@ -876,7 +876,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             children: [
               Icon(
                 Icons.menu_book_rounded,
-                size: 20,
+                size: 18,
                 color: context.coloresNaturales.contenido(
                   const Color(0xFFB45309),
                 ),
@@ -890,13 +890,17 @@ class _EcosistemaPageState extends State<EcosistemaPage>
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          const SizedBox(height: 6),
+          // Las cuatro hojas en una fila, para que el cuaderno ocupe poco.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (id, nombre) in _categorias)
-                _hojaCuaderno(nombre, descubierto[id] ?? const []),
+              for (final (i, (id, nombre)) in _categorias.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: _hojaCuaderno(nombre, descubierto[id] ?? const []),
+                ),
+              ],
             ],
           ),
         ],
@@ -907,8 +911,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
   Widget _hojaCuaderno(String nombre, List<(String, String)> quien) {
     final lleno = quien.isNotEmpty;
     return Container(
-      width: 136,
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(
           lleno ? Colors.white : const Color(0xFFFEF3C7),
@@ -926,27 +929,40 @@ class _EcosistemaPageState extends State<EcosistemaPage>
         children: [
           Texto(
             nombre,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
+          // Quién lo necesita: cada ser vivo con lo que le dieron.
           SizedBox(
-            height: 34,
+            height: 24,
             child: lleno
-                ? Row(
-                    children: [
-                      for (final (ser, recurso) in quien) ...[
-                        _DibujoSer(
-                          dibujo: _ecosistema.ser(ser).dibujo,
-                          tamano: 30,
-                        ),
-                        _DibujoRecurso(id: recurso, tamano: 22),
-                        const SizedBox(width: 4),
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        for (final (ser, recurso) in quien) ...[
+                          _DibujoSer(
+                            dibujo: _ecosistema.ser(ser).dibujo,
+                            tamano: 24,
+                          ),
+                          _DibujoRecurso(id: recurso, tamano: 16),
+                          const SizedBox(width: 2),
+                        ],
                       ],
-                    ],
+                    ),
                   )
-                : Texto(
-                    '¿Quién lo necesita?',
-                    style: Theme.of(context).textTheme.bodySmall,
+                : Semantics(
+                    label: context.traducir('¿Quién lo necesita?'),
+                    child: Icon(
+                      Icons.help_outline_rounded,
+                      size: 20,
+                      color: context.coloresNaturales.contenido(
+                        const Color(0xFFD6B656),
+                      ),
+                    ),
                   ),
           ),
         ],
@@ -1417,39 +1433,9 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     ];
     final prediccion = p.prediccionActual;
     final predichas = {for (final a in p.acertadas) a.ser: a.respuesta};
+    // El suceso va en la propia escena (dibujo y nombre); su descripción la
+    // dice Natu arriba y, al simular, queda escrita debajo del claro.
     return [
-      Container(
-        key: ValueKey('suceso-${suceso.id}'),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.coloresNaturales.superficie(const Color(0xFFFFF7ED)),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: context.coloresNaturales.borde(const Color(0xFFFB923C)),
-            width: 2.5,
-          ),
-        ),
-        child: Row(
-          children: [
-            _IconoSuceso(id: suceso.id, tamano: 48),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Texto(
-                    suceso.nombre,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  // Antes de simular, la descripción ya la dice Natu arriba.
-                  if (p.viendo) Texto(suceso.descripcion),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
       AnimatedBuilder(
         animation: _tiempo,
         builder: (context, _) {
@@ -1479,7 +1465,15 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                 // En el móvil, más bajo: la predicción tiene que verse.
                 altoMaximo: disponible == null ? null : disponible * .36,
               ),
-              const SizedBox(height: 8),
+              if (p.viendo) ...[
+                const SizedBox(height: 4),
+                Texto(
+                  suceso.descripcion,
+                  key: ValueKey('suceso-${suceso.id}'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+              const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -1564,7 +1558,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           );
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       if (prediccion != null) _panelPrediccion(suceso, prediccion),
       if (p.viendo) ...[
         const SizedBox(height: 4),
@@ -1758,7 +1752,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     final elegida = _elegidas[clave];
     return Container(
       key: ValueKey('pregunta-test-$clave-$_vuelta'),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(Colors.white),
         borderRadius: BorderRadius.circular(22),
@@ -1789,21 +1783,21 @@ class _EcosistemaPageState extends State<EcosistemaPage>
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             children: [
-              _DibujoSer(dibujo: datos.dibujo, tamano: 52),
-              const SizedBox(width: 10),
+              _DibujoSer(dibujo: datos.dibujo, tamano: 40),
+              const SizedBox(width: 8),
               Expanded(
                 child: Texto(
                   _preguntaPrediccion(prediccion.ser),
                   key: ValueKey('pregunta-$clave'),
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1888,17 +1882,17 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             key: Key('tendencia-$tendencia'),
             onTap: fallida ? null : alTocar,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
               child: Column(
                 children: [
                   SizedBox(
-                    height: 30,
+                    height: 24,
                     child: FittedBox(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           for (var k = 0; k < cuantos; k++)
-                            _DibujoSer(dibujo: dibujo, tamano: 28),
+                            _DibujoSer(dibujo: dibujo, tamano: 24),
                         ],
                       ),
                     ),
@@ -1909,11 +1903,11 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                       'baja' => Icons.arrow_downward_rounded,
                       _ => Icons.drag_handle_rounded,
                     },
-                    size: 30,
+                    size: 24,
                     color: context.coloresNaturales.contenido(color),
                   ),
                   SizedBox(
-                    height: 36,
+                    height: 34,
                     child: Center(
                       child: Texto(
                         _nombreTendencia(tendencia),
@@ -1922,6 +1916,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
+                          fontSize: 13.5,
+                          height: 1.1,
                           color: context.coloresNaturales.contenido(color),
                         ),
                       ),
@@ -2067,10 +2063,20 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _IconoSuceso(id: suceso.id, tamano: 26),
-                      // Antes de simular basta el dibujo del suceso: su
-                      // nombre ya está en la tarjeta de arriba.
-                      if (estacion != null) ...[
-                        const SizedBox(width: 6),
+                      const SizedBox(width: 6),
+                      // Antes de simular, el nombre del suceso; después, la
+                      // estación que se está viendo.
+                      if (estacion == null)
+                        Flexible(
+                          child: Texto(
+                            suceso.nombre,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        )
+                      else
                         Flexible(
                           child: Texto(
                             'Año ${estacion ~/ 4 + 1} · '
@@ -2082,7 +2088,6 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                 ),

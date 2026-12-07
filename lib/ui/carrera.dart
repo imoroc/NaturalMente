@@ -364,10 +364,7 @@ class _CarreraPageState extends State<CarreraPage>
                       ),
                     ),
                   )
-                : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 640),
-                        ),
+                : _juego(partida),
           ),
         ),
       ),
@@ -556,7 +553,7 @@ class _CarreraPageState extends State<CarreraPage>
 
   // --- La carrera ---
 
-  Widget _juego(PartidaCarrera partida, double ancho) {
+  Widget _juego(PartidaCarrera partida) {
     final nivel = partida.nivel;
     final ronda = partida.rondaActual;
     final String frase;
@@ -621,7 +618,9 @@ class _CarreraPageState extends State<CarreraPage>
           ),
         ),
       ],
-      centro: (context, _, _) => Column(
+      // La pista se reparte en el ancho que recibe el centro: si el centro se
+      // encoge para caber, ese ancho es mayor que el de la pantalla.
+      centro: (context, ancho, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
         if (ronda != null) ...[
@@ -630,9 +629,9 @@ class _CarreraPageState extends State<CarreraPage>
             const SizedBox(height: 10),
             _podio(partida),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _salida(partida, ronda),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           FilledButton.icon(
             key: const Key('carrera-ya'),
             style: EstilosJuego.accion,
@@ -1198,19 +1197,29 @@ class _CarreraPageState extends State<CarreraPage>
                 ),
               )
             else
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final id in orden)
-                    if (enSalida[id] case final corredor?)
-                      _arrastrable(
-                        partida,
-                        corredor,
-                        _tarjetaCorredor(partida, corredor),
-                      ),
-                ],
+              LayoutBuilder(
+                builder: (context, c) {
+                  // Todos los corredores en una fila si caben; si no, en dos.
+                  final n = ronda.corredores.length;
+                  final enFila = (c.maxWidth - 6 * (n - 1)) / n;
+                  final ancho = enFila >= 60
+                      ? math.min(enFila, 88.0)
+                      : math.min((c.maxWidth - 6 * 2) / 3, 88.0);
+                  return Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final id in orden)
+                        if (enSalida[id] case final corredor?)
+                          _arrastrable(
+                            partida,
+                            corredor,
+                            _tarjetaCorredor(partida, corredor, ancho),
+                          ),
+                    ],
+                  );
+                },
               ),
           ],
         ),
@@ -1254,13 +1263,20 @@ class _CarreraPageState extends State<CarreraPage>
     return DibujoCorredor(id: corredor.dibujo, tamano: t);
   }
 
-  Widget _tarjetaCorredor(PartidaCarrera partida, CorredorCarrera corredor) {
+  Widget _tarjetaCorredor(
+    PartidaCarrera partida,
+    CorredorCarrera corredor,
+    double ancho,
+  ) {
     final elegido = partida.seleccionado == corredor.id;
     final atascado = partida.fallados.contains(corredor.id);
     final colores = context.coloresNaturales;
     final nombre = _nombreVisible(partida, corredor.id);
-    // Caben tres por fila en el móvil.
-    final ancho = 88.0;
+    final estilo = TextStyle(
+      fontWeight: FontWeight.w900,
+      fontSize: partida.nivel.lupa || ancho < 72 ? 10.5 : 12,
+      height: 1.1,
+    );
     return Semantics(
       button: true,
       selected: elegido,
@@ -1272,7 +1288,7 @@ class _CarreraPageState extends State<CarreraPage>
         child: AnimatedContainer(
           duration: duracionSeleccionPaso(context),
           width: ancho,
-          padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+          padding: const EdgeInsets.fromLTRB(3, 5, 3, 5),
           decoration: BoxDecoration(
             color: colores.superficie(
               elegido ? const Color(0xFFECFDF3) : Colors.white,
@@ -1298,19 +1314,26 @@ class _CarreraPageState extends State<CarreraPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _figura(partida, corredor, partida.nivel.lupa ? 46 : 52),
-              const SizedBox(height: 2),
-              Texto(
-                nombre,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: partida.nivel.lupa ? 11.5 : 12.5,
-                  height: 1.1,
-                ),
+              _figura(
+                partida,
+                corredor,
+                math.min(ancho - 14, partida.nivel.lupa ? 44.0 : 48.0),
               ),
+              const SizedBox(height: 2),
+              // Una sola palabra no se parte: se encoge un poco si no cabe.
+              if (!context.traducir(nombre).contains(' '))
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Texto(nombre, maxLines: 1, style: estilo),
+                )
+              else
+                Texto(
+                  nombre,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: estilo,
+                ),
             ],
           ),
         ),

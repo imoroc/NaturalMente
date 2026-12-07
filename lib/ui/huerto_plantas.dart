@@ -211,7 +211,7 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
                         : _medio
                         ? .38
                         : .46))
-                .clamp(150.0, tope)
+                .clamp(_medio ? 120.0 : 150.0, tope)
           : tope;
       final contenido = _contenido(context, altoPlanta);
       return c.hasBoundedHeight
@@ -252,14 +252,6 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
         ),
         const SizedBox(height: 8),
         if (_dificil) ...[_Producto(reto: reto), const SizedBox(height: 8)],
-        if (_medio) ...[
-          _PorDentro(
-            reto: reto,
-            abierto: _abierto,
-            alAbrir: () => setState(() => _abiertos.add(reto.id)),
-          ),
-          const SizedBox(height: 8),
-        ],
         if (_plantaALaVista)
           Center(
             child: ConstrainedBox(
@@ -320,7 +312,7 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 6,
             alignment: WrapAlignment.center,
             children: [
               for (final o in widget.opciones)
@@ -332,6 +324,16 @@ class _HuertoPlantasState extends State<HuertoPlantas> {
                   alTocar: () => _nombrar(o.id),
                 ),
             ],
+          ),
+        ],
+        // Abrir el alimento es voluntario: va al final, para que la planta
+        // y los nombres quepan juntos arriba.
+        if (_medio) ...[
+          const SizedBox(height: 10),
+          _PorDentro(
+            reto: reto,
+            abierto: _abierto,
+            alAbrir: () => setState(() => _abiertos.add(reto.id)),
           ),
         ],
         if (widget.nivel == 'facil' && widget.respuestas.isNotEmpty) ...[
@@ -470,7 +472,7 @@ class _Etiqueta extends StatelessWidget {
     final colores = context.coloresNaturales;
     Widget tarjeta({bool flotando = false}) => SizedBox(
       width: 98,
-      height: 50,
+      height: 44,
       child: TarjetaJuego(
         claveAccion: flotando ? null : Key('sitio-${opcion.id}'),
         onTap: bloqueada ? null : alTocar,
@@ -529,7 +531,7 @@ class _PorDentro extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
       decoration: BoxDecoration(
         color: colores.superficie(const Color(0xFFFFF7ED)),
         borderRadius: BorderRadius.circular(14),
@@ -541,8 +543,8 @@ class _PorDentro extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: abierto ? 112 : 52,
-            height: abierto ? 70 : 52,
+            width: abierto ? 104 : 40,
+            height: abierto ? 64 : 40,
             child: abierto && alimentosPorDentro.contains(reto.id)
                 ? CustomPaint(painter: PintorPorDentroHuerto(reto.id))
                 : CustomPaint(painter: PintorAlimentoHuerto(reto.id)),
@@ -553,15 +555,16 @@ class _PorDentro extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  context.traducir(reto.nombre),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: colores.contenido(const Color(0xFF7C2D12)),
+                // Cerrado, basta la invitación: el nombre ya está arriba.
+                if (abierto)
+                  Text(
+                    context.traducir(reto.nombre),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: colores.contenido(const Color(0xFF7C2D12)),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
                 Text(
                   context.traducir(
                     abierto

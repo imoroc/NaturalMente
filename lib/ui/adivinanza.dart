@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/tema.dart';
 
@@ -149,8 +151,10 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
     final nivel = partida.nivel;
     final ronda = partida.ronda;
     if (nivel.conClave) return _juegoClave(partida);
-    // Con seis animales, tres columnas para que todos quepan sin bajar.
-    final columnas = ancho >= 560 || (ronda?.opciones.length ?? 0) > 4 ? 3 : 2;
+    // Todos los animales en una fila si son cuatro o menos; con más, en
+    // filas de tres. Así caben sin bajar también en el móvil.
+    final opciones = ronda?.opciones.length ?? 0;
+    final columnas = opciones <= 4 ? math.max(opciones, 2) : 3;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -170,10 +174,10 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
             semanticsLabel: context.traducir('Progreso de ¿Quién soy?'),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         if (ronda != null) ...[
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.fromLTRB(12, 8, 8, 10),
             decoration: BoxDecoration(
               color: context.coloresNaturales.superficie(
                 const Color(0xFFF0FDF4),
@@ -187,28 +191,55 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // El título y el botón de otra pista en la misma fila.
                 Row(
                   children: [
                     Icon(
                       Icons.help_rounded,
+                      size: 20,
                       color: context.coloresNaturales.contenido(
                         Color(0xFF15803D),
                       ),
                     ),
                     SizedBox(width: 6),
-                    Texto(
-                      '¿Quién soy?',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 18,
-                        color: context.coloresNaturales.contenido(
-                          Color(0xFF15803D),
+                    Flexible(
+                      flex: 2,
+                      child: Texto(
+                        '¿Quién soy?',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                          color: context.coloresNaturales.contenido(
+                            Color(0xFF15803D),
+                          ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // En pantallas estrechas el texto del botón baja a dos
+                    // líneas en vez de salirse.
+                    Expanded(
+                      flex: 3,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: OutlinedButton.icon(
+                      key: const Key('otra-pista'),
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      onPressed: partida.quedanPistas ? _otraPista : null,
+                      icon: const Icon(Icons.lightbulb_rounded, size: 18),
+                      label: Texto(
+                        'Otra pista (${partida.pistasVistas} de ${ronda.pistas.length})',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 for (var i = 0; i < partida.pistasVistas; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -248,26 +279,21 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                       ],
                     ),
                   ),
-                const SizedBox(height: 4),
-                OutlinedButton.icon(
-                  key: const Key('otra-pista'),
-                  onPressed: partida.quedanPistas ? _otraPista : null,
-                  icon: const Icon(Icons.lightbulb_rounded),
-                  label: Texto(
-                    'Otra pista (${partida.pistasVistas} de ${ronda.pistas.length})',
-                  ),
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: columnas,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: columnas == 3 ? .9 : 1,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            // Las tarjetas no crecen más de lo necesario en pantallas anchas.
+            childAspectRatio: math.max(
+              .78,
+              (ancho - 8 * (columnas - 1)) / columnas / 150,
+            ),
             children: [
               for (final id in _opciones[ronda.id] ?? ronda.opciones)
                 _OpcionAnimal(
@@ -282,13 +308,14 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
             ],
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
             quien: actividad.quien,
             frase: partida.resultado?.frase ?? nivel.intro,
             gesto: partida.resultado?.gesto ?? 'hola',
+            compacta: true,
           ),
         ),
       ],
@@ -328,10 +355,10 @@ extension on _AdivinanzaPageState {
             semanticsLabel: context.traducir('Progreso de ¿Quién soy?'),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         if (ronda != null) ...[
           _fichaAnimal(partida, _adivinanza.animal(ronda.respuesta)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Row(
             children: [
               Icon(Icons.account_tree_rounded, color: verde, size: 20),
@@ -346,20 +373,21 @@ extension on _AdivinanzaPageState {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           for (final (hecha, lado) in partida.elegidas)
             _FraseElegida(pareja: hecha, lado: lado),
           if (pareja != null) _parejaActual(partida, pareja),
           if (partida.resuelta)
             _GrupoAlcanzado(nombre: nivel.nombreGrupo(ronda.grupo)),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         AnuncioPaso(
           anunciar: true,
           child: Burbuja(
             quien: actividad.quien,
             frase: frase ?? nivel.intro,
             gesto: partida.resultado?.gesto ?? 'hola',
+            compacta: true,
           ),
         ),
       ],
@@ -369,10 +397,10 @@ extension on _AdivinanzaPageState {
   Widget _fichaAnimal(PartidaAdivinanza partida, AnimalAdivinanza animal) {
     final colores = context.coloresNaturales;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
       decoration: BoxDecoration(
         color: colores.superficie(const Color(0xFFF0FDF4)),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: colores.borde(const Color(0xFF4ADE80)),
           width: 2.5,
@@ -381,9 +409,9 @@ extension on _AdivinanzaPageState {
       child: Row(
         children: [
           ExcludeSemantics(
-            child: DibujoNuevoJuego(id: animal.dibujo, tamano: 96),
+            child: DibujoNuevoJuego(id: animal.dibujo, tamano: 64),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,21 +420,20 @@ extension on _AdivinanzaPageState {
                   '¿Qué soy?',
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    fontSize: 18,
+                    fontSize: 14,
                     color: colores.contenido(const Color(0xFF15803D)),
                   ),
                 ),
-                const SizedBox(height: 2),
                 Texto(
                   animal.nombre,
                   key: const Key('animal-clave'),
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    fontSize: 20,
+                    fontSize: 19,
+                    height: 1.15,
                     color: colores.contenido(const Color(0xFF14532D)),
                   ),
                 ),
-                const SizedBox(height: 2),
                 Texto(
                   'Elige en cada pareja la frase que me describe.',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -423,7 +450,7 @@ extension on _AdivinanzaPageState {
     final nivel = partida.nivel;
     return Container(
       key: Key('pareja-${pareja.id}'),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(const Color(0xFFFFFBEB)),
         borderRadius: BorderRadius.circular(18),
@@ -439,7 +466,7 @@ extension on _AdivinanzaPageState {
             context.traducir('Pareja {0}').replaceFirst('{0}', pareja.id),
             style: const TextStyle(fontWeight: FontWeight.w900),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           for (final lado in const ['a', 'b']) ...[
             _OpcionRama(
               id: '${pareja.id}$lado',
@@ -454,7 +481,7 @@ extension on _AdivinanzaPageState {
               fallo: partida.ladoFallado == lado,
               onTap: () => _elegirRama(lado),
             ),
-            if (lado == 'a') const SizedBox(height: 8),
+            if (lado == 'a') const SizedBox(height: 6),
           ],
         ],
       ),
@@ -498,11 +525,11 @@ class _OpcionRama extends StatelessWidget {
         fondo: colores.superficie(Colors.white),
         destacada: fallo,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
             children: [
               CircleAvatar(
-                radius: 15,
+                radius: 14,
                 backgroundColor: colores.superficie(const Color(0xFF16A34A)),
                 child: Text(
                   id,
@@ -522,10 +549,11 @@ class _OpcionRama extends StatelessWidget {
                       rama.texto,
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                        fontSize: 14.5,
+                        height: 1.2,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -538,7 +566,7 @@ class _OpcionRama extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
-                            vertical: 4,
+                            vertical: 2,
                           ),
                           decoration: BoxDecoration(
                             color: colores.superficie(
@@ -695,7 +723,7 @@ class _OpcionAnimal extends StatelessWidget {
           child: AsentamientoPaso(
             confirmado: acertado,
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               child: Column(
                 children: [
                   Expanded(
@@ -709,16 +737,19 @@ class _OpcionAnimal extends StatelessWidget {
                     ),
                   ),
                   if (acertado) const Icon(Icons.check_circle_rounded),
-                  Texto(
-                    animal.nombre,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      color: context.coloresNaturales.contenido(
-                        Color(0xFF1E293B),
+                  // El nombre entero, aunque haya que encogerlo un poco.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Texto(
+                      animal.nombre,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13.5,
+                        color: context.coloresNaturales.contenido(
+                          Color(0xFF1E293B),
+                        ),
                       ),
                     ),
                   ),

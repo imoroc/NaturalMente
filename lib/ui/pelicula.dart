@@ -490,17 +490,19 @@ class _PeliculaPageState extends State<PeliculaPage>
                                     trozo: rollo.respuesta,
                                     tamano: 40,
                                   )
-                                : DibujoPelicula(
-                                    planta: rollo.planta,
-                                    fase: rollo
-                                        .carta(
-                                          (fase == 'primero'
-                                                  ? rollo.fotogramas.first
-                                                  : rollo.fotogramas.last)
-                                              .id,
-                                        )!
-                                        .fase,
-                                    tamano: 40,
+                                : Builder(
+                                    builder: (context) {
+                                      final dibujo = rollo.dibujo(
+                                        fase == 'primero'
+                                            ? 0
+                                            : rollo.fotogramas.length - 1,
+                                      );
+                                      return DibujoPelicula(
+                                        planta: dibujo.planta,
+                                        fase: dibujo.fase,
+                                        tamano: 40,
+                                      );
+                                    },
                                   ),
                           ),
                           if (fase == 'primero') const SizedBox(width: 3),
@@ -717,8 +719,8 @@ class _PeliculaPageState extends State<PeliculaPage>
   /// película entera de uno en uno.
   Widget _pantalla(PartidaPelicula partida, RolloPelicula rollo, double ancho) {
     final alto = ancho * .62;
-    final puestas = partida.puestas;
     final hueco = partida.hueco;
+    final enPantalla = partida.enPantalla;
     Widget contenido;
     if (partida.proyectando) {
       final total = _fotogramasProyeccion(rollo);
@@ -729,7 +731,7 @@ class _PeliculaPageState extends State<PeliculaPage>
           if (rollo.vivero) return _imagenVivero(rollo, i, alto);
           return _imagenPantalla(
             rollo,
-            rollo.fotogramas[i].id,
+            i,
             alto,
             etiqueta: '${i + 1} / $total',
           );
@@ -745,8 +747,8 @@ class _PeliculaPageState extends State<PeliculaPage>
           tamano: alto - 20,
         ),
       );
-    } else if (puestas.isNotEmpty) {
-      contenido = _imagenPantalla(rollo, puestas.last, alto);
+    } else if (enPantalla != null) {
+      contenido = _imagenPantalla(rollo, enPantalla, alto);
     } else {
       contenido = const SizedBox.shrink();
     }
@@ -817,7 +819,7 @@ class _PeliculaPageState extends State<PeliculaPage>
                   ),
                 ),
               ),
-            if (puestas.isEmpty && !partida.proyectando && !rollo.vivero)
+            if (enPantalla == null && !partida.proyectando && !rollo.vivero)
               const Positioned.fill(
                 child: Center(
                   child: Icon(
@@ -835,19 +837,19 @@ class _PeliculaPageState extends State<PeliculaPage>
 
   Widget _imagenPantalla(
     RolloPelicula rollo,
-    String cartaId,
+    int indice,
     double alto, {
     String? etiqueta,
   }) {
-    final carta = rollo.carta(cartaId)!;
+    final dibujo = rollo.dibujo(indice);
     return Stack(
       alignment: Alignment.topRight,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: DibujoPelicula(
-            planta: rollo.planta,
-            fase: carta.fase,
+            planta: dibujo.planta,
+            fase: dibujo.fase,
             tamano: alto - 20,
           ),
         ),
@@ -876,6 +878,27 @@ class _PeliculaPageState extends State<PeliculaPage>
 
   /// La cinta de fotogramas. Solo el que toca acepta cartas.
   Widget _tira(PartidaPelicula partida, RolloPelicula rollo, double ancho) {
+    // Se mide el sitio de verdad: el marco del juego puede dejar menos que
+    // [ancho], y con seis fotogramas la tira se saldría.
+    // Cada rollo estrena su tira: si no, los fotogramas animarían su tamaño
+    // desde el rollo anterior y, al pasar de cinco a seis, se saldrían.
+    return KeyedSubtree(
+      key: ValueKey('tira-${rollo.id}'),
+      child: LayoutBuilder(
+        builder: (context, restricciones) => _cintaFotogramas(
+          partida,
+          rollo,
+          math.min(ancho, restricciones.maxWidth),
+        ),
+      ),
+    );
+  }
+
+  Widget _cintaFotogramas(
+    PartidaPelicula partida,
+    RolloPelicula rollo,
+    double ancho,
+  ) {
     final total = rollo.fotogramas.length;
     const separacion = 5.0;
     final lado = math.min(
@@ -883,7 +906,6 @@ class _PeliculaPageState extends State<PeliculaPage>
       (ancho - 20 - separacion * (total - 1)) / total,
     );
     final hueco = partida.hueco;
-    final puestas = partida.puestas;
     return Column(
       children: [
         Container(
@@ -906,7 +928,7 @@ class _PeliculaPageState extends State<PeliculaPage>
                       rollo,
                       i,
                       lado,
-                      puesta: i < puestas.length ? puestas[i] : null,
+                      lleno: partida.lleno(i),
                       actual: i == hueco,
                     ),
                     if (i < total - 1) const SizedBox(width: separacion),
@@ -952,15 +974,21 @@ class _PeliculaPageState extends State<PeliculaPage>
     RolloPelicula rollo,
     int indice,
     double lado, {
-    required String? puesta,
+    required bool lleno,
     required bool actual,
   }) {
-    final carta = puesta == null ? null : rollo.carta(puesta);
+    final fotograma = rollo.fotogramas[indice];
+    final carta = lleno && !fotograma.dado ? rollo.carta(fotograma.id) : null;
+    final dibujo = lleno ? rollo.dibujo(indice) : null;
     final etiqueta = carta != null
         ? context
               .traducir('Fotograma {0}: {1}')
               .replaceFirst('{0}', '${indice + 1}')
               .replaceFirst('{1}', context.traducir(carta.nombre))
+        : lleno
+        ? context
+              .traducir('Fotograma {0}, ya puesto')
+              .replaceFirst('{0}', '${indice + 1}')
         : actual
         ? context
               .traducir('Fotograma {0}, el que toca ahora')
@@ -982,7 +1010,7 @@ class _PeliculaPageState extends State<PeliculaPage>
             width: lado,
             height: lado,
             decoration: BoxDecoration(
-              color: carta != null
+              color: lleno
                   ? Colors.white
                   : actual
                   ? (encima ? const Color(0xFFFEF08A) : const Color(0xFF4B5563))
@@ -993,15 +1021,18 @@ class _PeliculaPageState extends State<PeliculaPage>
                     ? const Color(0xFFFACC15)
                     : carta != null
                     ? EstilosJuego.acierto
+                    // Un fotograma que ya venía puesto: borde claro.
+                    : lleno
+                    ? const Color(0xFFD1D5DB)
                     : _cintaClara,
                 width: actual ? 3 : 1.5,
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: carta != null
+            child: dibujo != null
                 ? DibujoPelicula(
-                    planta: rollo.planta,
-                    fase: carta.fase,
+                    planta: dibujo.planta,
+                    fase: dibujo.fase,
                     tamano: lado,
                   )
                 : Center(
@@ -1132,7 +1163,7 @@ class _PeliculaPageState extends State<PeliculaPage>
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: DibujoPelicula(
-              planta: rollo.planta,
+              planta: rollo.plantaDe(carta),
               fase: carta.fase,
               tamano: lado - 10,
             ),

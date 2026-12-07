@@ -49,15 +49,119 @@ void main() {
 
   test('la carta buena no cae siempre en el mismo sitio de la bandeja', () {
     for (final n in pelicula.niveles.where((n) => n.id != 'dificil')) {
-      final total = n.rollos.first.fotogramas.length;
-      for (var i = 0; i < total; i++) {
-        final sitios = {
-          for (final rollo in n.rollos)
-            rollo.bandeja.indexWhere((c) => c.id == rollo.fotogramas[i].id),
-        };
-        expect(sitios.length, greaterThan(1), reason: '${n.id}: fotograma $i');
+      // Para cada momento que se repite en varios rollos, dónde está su
+      // carta en cada uno.
+      final sitios = <String, Set<int>>{};
+      for (final rollo in n.rollos) {
+        for (final fotograma in rollo.porLlenar) {
+          sitios
+              .putIfAbsent(fotograma.id, () => {})
+              .add(rollo.bandeja.indexWhere((c) => c.id == fotograma.id));
+        }
+      }
+      for (final MapEntry(:key, :value) in sitios.entries) {
+        final veces = n.rollos
+            .where((r) => r.porLlenar.any((f) => f.id == key))
+            .length;
+        if (veces < 2) continue;
+        expect(value.length, greaterThan(1), reason: '${n.id}: $key');
       }
     }
+  });
+
+  test('los rollos no son todos iguales: empiezan o acaban en otro momento '
+      'y traen cartas de otras plantas', () {
+    for (final n in pelicula.niveles.where((n) => n.id != 'dificil')) {
+      expect(
+        n.rollos.where((r) => r.fotogramas.any((f) => f.dado)),
+        isNotEmpty,
+        reason: n.id,
+      );
+    }
+    expect(
+      nivel('facil').rollos.expand((r) => r.bandeja).map((c) => c.planta),
+      containsAll(['tomatera', 'judia', 'girasol']),
+    );
+    expect(
+      nivel('medio').rollos.expand((r) => r.bandeja).map((c) => c.fase),
+      contains('poliniza'),
+    );
+  });
+
+  test('un fotograma ya puesto se salta y se ve en la pantalla', () {
+    final partida = PartidaPelicula(nivel: nivel('facil'));
+    final girasol = partida.nivel.rollos[1];
+    expect(girasol.fotogramas.first.dado, isTrue);
+    for (final f in partida.nivel.rollos.first.porLlenar) {
+      partida.poner(f.id);
+    }
+    partida.siguiente();
+    expect(partida.rolloActual, same(girasol));
+    // El primer fotograma ya está: toca el segundo y la pantalla enseña
+    // la pipa.
+    expect(partida.hueco, 1);
+    expect(partida.lleno(0), isTrue);
+    expect(partida.enPantalla, 0);
+    expect(girasol.dibujo(0), (planta: 'girasol', fase: 'semilla'));
+    // Una carta de otra planta es un fallo que se explica.
+    expect(partida.poner('brote'), JugadaPelicula.acierto);
+    expect(partida.poner('tomatera'), JugadaPelicula.fallo);
+    expect(
+      partida.resultado!.frase,
+      girasol.carta('tomatera')!.aviso,
+    );
+    expect(partida.poner('planta'), JugadaPelicula.acierto);
+    expect(partida.proyectando, isTrue);
+
+    // En la encina el final viene dado: se ve antes de empezar.
+    partida.siguiente();
+    final encina = partida.rolloActual!;
+    expect(encina.fotogramas.last.dado, isTrue);
+    expect(partida.hueco, 0);
+    expect(partida.enPantalla, encina.fotogramas.length - 1);
+    expect(partida.completaria('semilla'), isFalse);
+    expect(partida.poner('pipa'), JugadaPelicula.fallo);
+    expect(partida.poner('semilla'), JugadaPelicula.acierto);
+    expect(partida.enPantalla, 0);
+    expect(partida.completaria('brote'), isTrue);
+    expect(partida.poner('brote'), JugadaPelicula.acierto);
+    expect(partida.completa, isTrue);
+    expect(partida.progreso, 1);
+  });
+
+  test('rechaza un fotograma ya puesto que no se sabe dibujar', () {
+    final rollo = {
+      'id': 'r',
+      'planta': 'judia',
+      'titulo': 'T',
+      'bien': 'B.',
+      'fotogramas': [
+        {'id': 'x', 'dado': true, 'fase': 'nada'},
+        {'id': 'semilla', 'como': 'C.', 'pista': 'P.'},
+        {'id': 'brote', 'como': 'C.', 'pista': 'P.'},
+      ],
+      'bandeja': [
+        {'id': 'semilla', 'nombre': 'S', 'fase': 'semilla', 'aviso': 'A.'},
+        {'id': 'brote', 'nombre': 'B', 'fase': 'brote', 'aviso': 'A.'},
+      ],
+    };
+    expect(
+      () => Pelicula.desdeMapa({
+        'niveles': [
+          for (final id in ['facil', 'medio', 'dificil'])
+            {
+              'id': id,
+              'nombre': 'N',
+              'curso': '1º-2º',
+              'intro': 'I.',
+              'curiosidad': 'C.',
+              'despedida': 'D.',
+              'rollos': [rollo],
+            },
+        ],
+      }),
+      throwsArgumentError,
+    );
   });
 
   test('en el vivero, un trozo que no crece se explica y a la segunda da la '
@@ -145,7 +249,7 @@ void main() {
     final partida = PartidaPelicula(nivel: nivel('medio'));
     for (final rollo in partida.nivel.rollos) {
       expect(partida.rolloActual, same(rollo));
-      for (final fotograma in rollo.fotogramas) {
+      for (final fotograma in rollo.porLlenar) {
         expect(partida.proyectando, isFalse);
         expect(partida.poner(fotograma.id), JugadaPelicula.acierto);
       }

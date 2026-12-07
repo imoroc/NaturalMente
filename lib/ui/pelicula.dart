@@ -427,7 +427,17 @@ class _PeliculaPageState extends State<PeliculaPage>
     required Map<String, String> fichasCatalogo,
   }) {
     final colores = context.coloresNaturales;
-    final rollo = nivel.rollos.first;
+    // Un rollo con una planta que no sale en los otros niveles, para que
+    // cada tarjeta enseñe algo suyo.
+    final otras = {
+      for (final n in _pelicula.niveles)
+        if (n.id != nivel.id)
+          for (final r in n.rollos) r.planta,
+    };
+    final rollo = nivel.rollos.firstWhere(
+      (r) => !otras.contains(r.planta),
+      orElse: () => nivel.rollos.first,
+    );
     return TarjetaJuego(
       claveAccion: Key('nivel-${nivel.id}'),
       borde: colores.borde(
@@ -627,56 +637,69 @@ class _PeliculaPageState extends State<PeliculaPage>
         ),
         const SizedBox(height: 10),
       ],
-      centro: (context, _, altoCentro) => Column(
+      // Con el ancho que recibe el centro, que es mayor si se encoge.
+      centro: (context, ancho, altoCentro) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
         Row(
           children: [
-            Expanded(
-              child: Texto(
-                'Rollos: ${partida.rollosHechos} de ${nivel.rollos.length}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
+            Texto(
+              'Rollos: ${partida.rollosHechos} de ${nivel.rollos.length}',
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-            if (rollo != null) ...[
-              Icon(
-                Icons.movie_creation_rounded,
-                size: 18,
-                color: context.coloresNaturales.contenido(
-                  const Color(0xFFB45309),
+            const SizedBox(width: 12),
+            // El título va a la derecha y se acorta si no cabe.
+            if (rollo != null)
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Icon(
+                      Icons.movie_creation_rounded,
+                      size: 18,
+                      color: context.coloresNaturales.contenido(
+                        const Color(0xFFB45309),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Texto(
+                        rollo.titulo,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 4),
-              Texto(
-                rollo.titulo,
-                style: const TextStyle(fontWeight: FontWeight.w900),
-              ),
-            ],
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (rollo != null) ...[
-          // La pantalla deja sitio a la tira y a las opciones.
+          // La pantalla deja sitio a la tira y a las cartas.
           Center(
             child: _pantalla(
               partida,
               rollo,
               math.min(
-                math.min(ancho, 360),
+                math.min(ancho, 320),
                 altoCentro == null
                     ? double.infinity
-                    : math.max(200.0, altoCentro * .3 / .62),
+                    : math.max(180.0, altoCentro * .25 / .62),
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          if (rollo.vivero) ...[
-            _tiraVivero(partida, rollo, ancho),
-            const SizedBox(height: 14),
-            _vivero(partida, rollo),
-          ] else ...[
+          const SizedBox(height: 8),
+          // En el vivero, la tira solo hace falta mientras se proyecta: antes
+          // se eligen los trozos.
+          if (rollo.vivero && partida.proyectando)
+            _tiraVivero(partida, rollo, ancho)
+          else if (rollo.vivero)
+            _vivero(partida, rollo)
+          else ...[
             _tira(partida, rollo, ancho),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
             _bandeja(partida, rollo, ancho),
           ],
         ] else if (partida.enPregunta)
@@ -738,6 +761,7 @@ class _PeliculaPageState extends State<PeliculaPage>
         },
       );
     } else if (rollo.vivero) {
+      // Se puede soltar aquí un trozo para plantarlo.
       contenido = ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: DibujoVivero(
@@ -769,67 +793,73 @@ class _PeliculaPageState extends State<PeliculaPage>
       container: true,
       liveRegion: true,
       label: leyenda,
-      child: Container(
-        key: const Key('pelicula-pantalla'),
-        width: ancho,
-        height: alto,
-        decoration: BoxDecoration(
-          color: _cinta,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: partida.proyectando ? const Color(0xFFFACC15) : _cintaClara,
-            width: 4,
+      child: DragTarget<String>(
+        onWillAcceptWithDetails: (_) => rollo.vivero && !_quieta,
+        onAcceptWithDetails: (d) => _poner(d.data),
+        builder: (context, candidatas, _) => Container(
+          key: const Key('pelicula-pantalla'),
+          width: ancho,
+          height: alto,
+          decoration: BoxDecoration(
+            color: _cinta,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: partida.proyectando || candidatas.isNotEmpty
+                  ? const Color(0xFFFACC15)
+                  : _cintaClara,
+              width: 4,
+            ),
+            boxShadow: [
+              if (partida.proyectando)
+                const BoxShadow(color: Color(0x66FACC15), blurRadius: 18),
+            ],
           ),
-          boxShadow: [
-            if (partida.proyectando)
-              const BoxShadow(color: Color(0x66FACC15), blurRadius: 18),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned.fill(child: Center(child: contenido)),
-            if (!partida.proyectando && (hueco != null || rollo.vivero))
-              Positioned(
-                left: 0,
-                right: 0,
-                // En el vivero, abajo está el vaso: el rótulo va arriba.
-                top: rollo.vivero ? 8 : null,
-                bottom: rollo.vivero ? null : 8,
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: .55),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        leyenda,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              Positioned.fill(child: Center(child: contenido)),
+              if (!partida.proyectando && (hueco != null || rollo.vivero))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  // En el vivero, abajo está el vaso: el rótulo va arriba.
+                  top: rollo.vivero ? 8 : null,
+                  bottom: rollo.vivero ? null : 8,
+                  child: ExcludeSemantics(
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .55),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          leyenda,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            if (enPantalla == null && !partida.proyectando && !rollo.vivero)
-              const Positioned.fill(
-                child: Center(
-                  child: Icon(
-                    Icons.movie_filter_rounded,
-                    size: 56,
-                    color: Color(0xFF6B7280),
+              if (enPantalla == null && !partida.proyectando && !rollo.vivero)
+                const Positioned.fill(
+                  child: Center(
+                    child: Icon(
+                      Icons.movie_filter_rounded,
+                      size: 48,
+                      color: Color(0xFF6B7280),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -914,7 +944,11 @@ class _PeliculaPageState extends State<PeliculaPage>
             color: _cinta,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
+          // Si el sitio real es menor que [ancho], la cinta se encoge en
+          // lugar de salirse.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               _perforaciones(total, lado, separacion),
@@ -938,6 +972,7 @@ class _PeliculaPageState extends State<PeliculaPage>
               const SizedBox(height: 4),
               _perforaciones(total, lado, separacion),
             ],
+          ),
           ),
         ),
       ],
@@ -1056,12 +1091,17 @@ class _PeliculaPageState extends State<PeliculaPage>
   /// Las cartas en su sitio fijo. Una carta puesta deja su hueco vacío.
   Widget _bandeja(PartidaPelicula partida, RolloPelicula rollo, double ancho) {
     final total = rollo.bandeja.length;
-    final columnas = total <= 3 ? 3 : (total <= 6 ? 3 : 4);
     const separacion = 8.0;
+    // Todas las cartas en una fila si caben con un tamaño cómodo; si no, en
+    // filas de tres o de cuatro.
+    final enFila = (ancho - 24 - separacion * (total - 1)) / total;
+    final columnas = total <= 3 || enFila >= 58
+        ? math.max(total, 3)
+        : (total <= 6 ? 3 : 4);
     final lado = (ancho - separacion * (columnas - 1)) / columnas;
     final colores = context.coloresNaturales;
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
       decoration: BoxDecoration(
         color: colores.superficie(const Color(0xFFF8F5EC)),
         borderRadius: BorderRadius.circular(EstilosJuego.radio),
@@ -1099,7 +1139,7 @@ class _PeliculaPageState extends State<PeliculaPage>
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Wrap(
                 spacing: separacion,
                 runSpacing: separacion,
@@ -1171,17 +1211,30 @@ class _PeliculaPageState extends State<PeliculaPage>
           const SizedBox(height: 3),
           Expanded(
             child: Center(
-              child: Texto(
-                carta.nombre,
-                textAlign: TextAlign.center,
-                maxLines: lineas,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  height: 1.1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              // Una sola palabra no se parte: se encoge si no cabe.
+              child: context.traducir(carta.nombre).contains(' ')
+                  ? Texto(
+                      carta.nombre,
+                      textAlign: TextAlign.center,
+                      maxLines: lineas,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Texto(
+                        carta.nombre,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
             ),
           ),
         ],
@@ -1379,11 +1432,12 @@ class _PeliculaPageState extends State<PeliculaPage>
     );
   }
 
-  /// Los trozos de la madre y la maceta donde se plantan.
+  /// Los trozos de la madre: se toca el que se plantaría, o se lleva a la
+  /// pantalla.
   Widget _vivero(PartidaPelicula partida, RolloPelicula rollo) {
     final colores = context.coloresNaturales;
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       decoration: BoxDecoration(
         color: colores.superficie(const Color(0xFFF8F5EC)),
         borderRadius: BorderRadius.circular(EstilosJuego.radio),
@@ -1399,12 +1453,12 @@ class _PeliculaPageState extends State<PeliculaPage>
             rollo.pregunta,
             style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Texto(
-            'Lleva a la maceta un trozo de la planta, o tócalo.',
+            'Toca el trozo que plantarías, o arrástralo a la pantalla.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1414,60 +1468,7 @@ class _PeliculaPageState extends State<PeliculaPage>
               ],
             ],
           ),
-          const SizedBox(height: 10),
-          Center(child: _maceta(partida, rollo)),
         ],
-      ),
-    );
-  }
-
-  Widget _maceta(PartidaPelicula partida, RolloPelicula rollo) {
-    final colores = context.coloresNaturales;
-    return Semantics(
-      label: context.traducir('Maceta'),
-      child: DragTarget<String>(
-        onWillAcceptWithDetails: (_) => !_quieta,
-        onAcceptWithDetails: (d) => _poner(d.data),
-        builder: (context, candidatas, _) {
-          final encima = candidatas.isNotEmpty;
-          return AnimatedContainer(
-            key: const Key('maceta'),
-            duration: duracionSeleccionPaso(context),
-            width: 150,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-            decoration: BoxDecoration(
-              color: colores.superficie(
-                encima ? const Color(0xFFFEF08A) : const Color(0xFFFFF7ED),
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: colores.borde(
-                  encima ? const Color(0xFFFACC15) : const Color(0xFFC2410C),
-                ),
-                width: encima ? 3 : 2,
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(
-                  child: CustomPaint(
-                    size: const Size(56, 44),
-                    painter: _PintorMaceta(),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Texto(
-                  'Maceta',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: colores.contenido(const Color(0xFF9A3412)),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
       ),
     );
   }
@@ -1504,7 +1505,7 @@ class _PeliculaPageState extends State<PeliculaPage>
                   planta: rollo.planta,
                   fase: 'pieza',
                   trozo: trozo.id,
-                  tamano: lado - 12,
+                  tamano: math.min(lado - 12, 96),
                 ),
               ),
               const SizedBox(height: 3),
@@ -1610,31 +1611,4 @@ class _PeliculaPageState extends State<PeliculaPage>
       ],
     );
   }
-}
-
-/// Una maceta de barro, para el sitio donde se plantan los trozos.
-class _PintorMaceta extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final maceta = Path()
-      ..moveTo(w * .12, h * .3)
-      ..lineTo(w * .88, h * .3)
-      ..lineTo(w * .76, h)
-      ..lineTo(w * .24, h)
-      ..close();
-    canvas.drawPath(maceta, Paint()..color = const Color(0xFFC2410C));
-    canvas.drawRect(
-      Rect.fromLTWH(0, h * .18, w, h * .2),
-      Paint()..color = const Color(0xFFEA580C),
-    );
-    canvas.drawOval(
-      Rect.fromLTWH(w * .1, h * .1, w * .8, h * .16),
-      Paint()..color = const Color(0xFF6B4423),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PintorMaceta old) => false;
 }

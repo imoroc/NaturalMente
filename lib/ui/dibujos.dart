@@ -4382,10 +4382,6 @@ class IlustracionFicha extends StatelessWidget {
     switch (id) {
       case 'cada-parte-su-trabajo':
         return IconoParte(id: 'raiz', size: alto);
-      case 'asi-vive-una-planta':
-        return DibujoNuevoJuego(id: 'abeja-polen', tamano: alto);
-      case 'la-flor-por-dentro':
-        return DibujoNuevoJuego(id: 'flor-estambres', tamano: alto);
       case 'pelo-plumas-escamas':
         return DibujoNuevoJuego(id: 'conejo-prado', tamano: alto);
       case 'como-viven-animales':

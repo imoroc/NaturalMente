@@ -84,7 +84,7 @@
       "id": "rana",
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Anfibio" },
-        { "etiqueta": "Parte", "valor": "Piel húmeda" }
+        { "etiqueta": "Hábitat", "valor": "Charca" }
       ],
       "zona": "reserva",
       "acabado": "especial",
@@ -92,8 +92,8 @@
       "curso": "3º-4º",
       "juego": "Cada uno a su hogar",
       "titulo": "Rana",
-      "frase": "Es un anfibio. Su piel fina y húmeda le ayuda a respirar y suele vivir cerca del agua, donde se reproduce.",
-      "curiosidad": "De pequeña nace en el agua como renacuajo con cola y al crecer le salen las patas."
+      "frase": "Vive en charcas, ríos y prados húmedos: necesita el agua cerca para no secarse y para poner allí sus huevos.",
+      "curiosidad": "En invierno se entierra en el barro del fondo de la charca y pasa el frío casi sin moverse."
     },
     {
       "id": "tucan",
@@ -122,8 +122,8 @@
       "curso": "5º-6º",
       "juego": "Cada uno a su hogar",
       "titulo": "Pulpo",
-      "frase": "Es un molusco marino invertebrado: no tiene columna vertebral y tiene ocho brazos con ventosas.",
-      "curiosidad": "Tiene tres corazones, cambia el color de su piel para camuflarse entre las rocas del mar y lanza tinta para escapar."
+      "frase": "Vive en el fondo del mar, entre rocas y arrecifes: con sus ocho brazos se cuela en las grietas y cambia de color para pasar desapercibido.",
+      "curiosidad": "Es un molusco sin huesos: puede colarse por cualquier agujero por el que quepa su pico. Si lo descubren, lanza tinta para escapar."
     },
     {
       "id": "huevo",
@@ -249,7 +249,7 @@
       "id": "hoja",
       "resumenCromo": [
         { "etiqueta": "Parte", "valor": "Órgano vegetal" },
-        { "etiqueta": "Función", "valor": "Fabricar alimento" }
+        { "etiqueta": "Función", "valor": "Recoger la luz" }
       ],
       "zona": "invernadero",
       "acabado": "comun",
@@ -257,38 +257,38 @@
       "curso": "1º-2º",
       "juego": "Herbario desmontable",
       "titulo": "Hoja",
-      "frase": "La hoja fabrica alimento para toda la planta utilizando la luz, el agua y el dióxido de carbono del aire.",
+      "frase": "La hoja recoge la luz del sol, que la planta necesita para fabricar su alimento. Por eso las plantas de sombra tienen hojas grandes y anchas.",
       "curiosidad": "Hay hojas muy anchas y otras finas como agujas, como las que tienen los pinos."
     },
     {
-      "id": "flor",
+      "id": "planta-adaptada",
       "resumenCromo": [
-        { "etiqueta": "Parte", "valor": "Órgano vegetal" },
-        { "etiqueta": "Proceso", "valor": "Reproducción" }
+        { "etiqueta": "Proceso", "valor": "Adaptación" },
+        { "etiqueta": "Ejemplo", "valor": "Cactus" }
       ],
       "zona": "invernadero",
       "acabado": "especial",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "3º-4º",
       "juego": "Herbario desmontable",
-      "titulo": "Flor",
-      "frase": "La flor participa en la reproducción de muchas plantas; de ella puede formarse un fruto.",
-      "curiosidad": "Con sus colores y aromas, muchas flores atraen a insectos que transportan el polen."
+      "titulo": "Cada planta, su casa",
+      "frase": "La raíz, el tallo y las hojas de cada planta están hechos para el sitio donde vive: el cactus guarda agua en su tallo gordo y el nenúfar flota con hojas anchas.",
+      "curiosidad": "En la alta montaña las plantas crecen bajitas y pegadas al suelo, como un cojín, para aguantar el viento y el frío."
     },
     {
-      "id": "fruto",
+      "id": "plantas-con-truco",
       "resumenCromo": [
-        { "etiqueta": "Parte", "valor": "Órgano vegetal" },
-        { "etiqueta": "Función", "valor": "Proteger semillas" }
+        { "etiqueta": "Proceso", "valor": "Adaptación" },
+        { "etiqueta": "Ejemplo", "valor": "Hojas que cazan" }
       ],
       "zona": "invernadero",
-      "acabado": "especial",
-      "arteCromo": true,
+      "acabado": "epica",
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Herbario desmontable",
-      "titulo": "Fruto",
-      "frase": "El fruto protege las semillas en su interior y ayuda a que lleguen a otros lugares.",
-      "curiosidad": "Un tomate o una manzana son frutos: si los abres con cuidado verás sus semillas dentro."
+      "titulo": "Plantas con truco",
+      "frase": "Algunas plantas viven en sitios muy difíciles gracias a un truco en su raíz, su tallo o sus hojas: hay hojas que cazan insectos y tallos que guardan agua junto al mar.",
+      "curiosidad": "Cada truco resuelve lo que le falta al sitio: alimento en un suelo pobre, agua dulce en un barro salado o sombra bajo un sol muy fuerte."
     },
     {
       "id": "encina",
@@ -306,6 +306,21 @@
       "curiosidad": "Una encina puede vivir cientos de años y dar sombra a todo un rebaño."
     },
     {
+      "id": "trigo",
+      "resumenCromo": [
+        { "etiqueta": "Tipo", "valor": "Cereal" },
+        { "etiqueta": "Lugar", "valor": "Campos de cultivo" }
+      ],
+      "zona": "invernadero",
+      "acabado": "comun",
+      "arteCromo": true,
+      "curso": "1º-2º",
+      "juego": "Árbol, arbusto o hierba",
+      "titulo": "Trigo",
+      "frase": "Es una hierba cultivada: los agricultores la siembran cada año y de su grano sale la harina.",
+      "curiosidad": "El trigo se cultiva desde hace unos 10.000 años: fue una de las primeras plantas que sembraron las personas."
+    },
+    {
       "id": "romero",
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Arbusto" },
@@ -321,19 +336,19 @@
       "curiosidad": "Sus hojas son estrechas y duras para perder poca agua en los veranos secos."
     },
     {
-      "id": "trigo",
+      "id": "platanera",
       "resumenCromo": [
-        { "etiqueta": "Tipo", "valor": "Cereal" },
-        { "etiqueta": "Lugar", "valor": "Campos de cultivo" }
+        { "etiqueta": "Tipo", "valor": "Hierba gigante" },
+        { "etiqueta": "Lugar", "valor": "Campos de Canarias" }
       ],
       "zona": "invernadero",
-      "acabado": "comun",
-      "arteCromo": true,
+      "acabado": "especial",
+      "arteCromo": false,
       "curso": "5º-6º",
       "juego": "Árbol, arbusto o hierba",
-      "titulo": "Trigo",
-      "frase": "Es una hierba cultivada: los agricultores la siembran cada año y de su grano sale la harina.",
-      "curiosidad": "El trigo se cultiva desde hace unos 10.000 años: fue una de las primeras plantas que sembraron las personas."
+      "titulo": "Platanera",
+      "frase": "Parece un árbol, pero es una hierba gigante: su «tronco» no es de madera, son hojas enrolladas unas sobre otras.",
+      "curiosidad": "Algunas plataneras pasan de los seis metros. Después de dar su racimo de plátanos, ese tallo se seca y brota otro desde abajo."
     },
     {
       "id": "corazon",
@@ -1068,21 +1083,6 @@
       "curiosidad": "Los tallos y troncos tienen tubitos muy finos por los que sube y baja la savia."
     },
     {
-      "id": "fotosintesis-hoja",
-      "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Respiración" },
-        { "etiqueta": "Ejemplo", "valor": "De noche" }
-      ],
-      "zona": "invernadero",
-      "acabado": "comun",
-      "arteCromo": false,
-      "curso": "3º-4º",
-      "juego": "El viaje de la savia",
-      "titulo": "La planta también respira",
-      "frase": "De día, la hoja toma dióxido de carbono y suelta oxígeno. De noche, sin luz, solo respira: toma oxígeno y suelta dióxido de carbono.",
-      "curiosidad": "Una planta en el dormitorio respira tan poco que no le quita el aire a nadie."
-    },
-    {
       "id": "transpiracion",
       "resumenCromo": [
         {
@@ -1117,6 +1117,21 @@
       "titulo": "La savia elaborada",
       "frase": "Las hojas mandan el alimento que fabrican hacia el tallo y las raíces por unos tubitos llamados floema.",
       "curiosidad": "La savia bruta sube por el xilema y la elaborada se reparte por el floema: son dos caminos distintos."
+    },
+    {
+      "id": "fotosintesis-hoja",
+      "resumenCromo": [
+        { "etiqueta": "Proceso", "valor": "Respiración" },
+        { "etiqueta": "Ejemplo", "valor": "De noche" }
+      ],
+      "zona": "invernadero",
+      "acabado": "comun",
+      "arteCromo": false,
+      "curso": "5º-6º",
+      "juego": "El viaje de la savia",
+      "titulo": "La planta también respira",
+      "frase": "De día, la hoja toma dióxido de carbono y suelta oxígeno. De noche, sin luz, solo respira: toma oxígeno y suelta dióxido de carbono.",
+      "curiosidad": "Una planta en el dormitorio respira tan poco que no le quita el aire a nadie."
     },
     {
       "id": "aparato-circulatorio",
@@ -1318,47 +1333,47 @@
     {
       "id": "cada-parte-su-trabajo",
       "resumenCromo": [
-        { "etiqueta": "Parte", "valor": "Raíz" },
-        { "etiqueta": "Función", "valor": "Absorber agua" }
+        { "etiqueta": "Parte", "valor": "Toda la planta" },
+        { "etiqueta": "Función", "valor": "Trabajar en equipo" }
       ],
       "zona": "invernadero",
       "acabado": "comun",
       "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Memoria de las plantas",
-      "titulo": "Cada parte, su trabajo",
-      "frase": "La raíz bebe agua, la hoja recoge la luz y el fruto guarda las semillas.",
+      "titulo": "Una planta en equipo",
+      "frase": "Cada parte ayuda a las demás: la raíz bebe agua para las hojas, y las hojas dan alimento al tallo, a las flores y al fruto.",
       "curiosidad": "Hay plantas que guardan agua y alimento en la raíz, como la zanahoria."
     },
     {
-      "id": "asi-vive-una-planta",
+      "id": "flor",
       "resumenCromo": [
-        { "etiqueta": "Proceso", "valor": "Polinización" },
-        { "etiqueta": "Ejemplo", "valor": "Abeja" }
+        { "etiqueta": "Parte", "valor": "Órgano vegetal" },
+        { "etiqueta": "Proceso", "valor": "Reproducción" }
       ],
       "zona": "invernadero",
-      "acabado": "comun",
+      "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Memoria de las plantas",
-      "titulo": "Así vive una planta",
-      "frase": "Las abejas pueden transportar el polen entre flores. Tras la fecundación, el ovario puede formar el fruto y el tallo transporta la savia.",
-      "curiosidad": "Sin abejas y otros insectos, muchas plantas no podrían dar fruto."
+      "titulo": "Flor",
+      "frase": "La flor participa en la reproducción de muchas plantas; de ella puede formarse un fruto.",
+      "curiosidad": "Con sus colores y aromas, muchas flores atraen a insectos que transportan el polen."
     },
     {
-      "id": "la-flor-por-dentro",
+      "id": "fruto",
       "resumenCromo": [
-        { "etiqueta": "Parte", "valor": "Pistilo" },
-        { "etiqueta": "Función", "valor": "Formar el fruto" }
+        { "etiqueta": "Parte", "valor": "Órgano vegetal" },
+        { "etiqueta": "Función", "valor": "Proteger semillas" }
       ],
       "zona": "invernadero",
-      "acabado": "epica",
-      "arteCromo": false,
+      "acabado": "especial",
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Memoria de las plantas",
-      "titulo": "Del pistilo al fruto",
-      "frase": "El pistilo recibe el polen. Después, su ovario crece y se convierte en el fruto, con las semillas dentro.",
-      "curiosidad": "Al abrir un tomate o un pimiento se ven las semillas justo donde estaban los óvulos de la flor."
+      "titulo": "Fruto",
+      "frase": "Cuando el pistilo de la flor recibe el polen, su ovario crece y se convierte en el fruto, que protege las semillas y las ayuda a viajar.",
+      "curiosidad": "Un tomate o una manzana son frutos: si los abres con cuidado verás sus semillas dentro."
     },
     {
       "id": "semilla-brote-planta",
@@ -16318,7 +16333,7 @@
             "nombre": "Plantas sin semillas",
             "curso": "5º-6º",
             "resumen": "Cuatro plantas que tienen hijas sin semillas: elige el trozo que crece y mira su película.",
-            "intro": "Algunas plantas no necesitan semillas: un trozo de la madre puede ser una planta nueva. Lleva a la maceta el trozo que crecerá.",
+            "intro": "Algunas plantas no necesitan semillas: un trozo de la madre puede ser una planta nueva. Elige el trozo que crecerá.",
             "curiosidad": "Casi todos los plátanos que comes vienen de plataneras sin semillas: los agricultores las multiplican con los hijos que les salen junto al tronco.",
             "despedida": "¡Fin! Tubérculos, estolones, bulbos y esquejes: un trozo de la madre basta para tener una planta nueva igual a ella.",
             "rollos": [

@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -397,11 +398,6 @@ class _SaviaPageState extends State<SaviaPage>
     final progreso = alcance.progreso;
     final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
     final colores = context.coloresNaturales;
-    const iconos = {
-      'facil': Icons.water_drop_rounded,
-      'medio': Icons.science_rounded,
-      'dificil': Icons.eco_rounded,
-    };
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -464,12 +460,17 @@ class _SaviaPageState extends State<SaviaPage>
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(
-                              iconos[nivel.id],
-                              size: 40,
-                              color: colores.contenido(const Color(0xFF2E7D32)),
-                            ),
-                            const SizedBox(width: 8),
+                            for (final (pintor, alto) in _muestrasNivel(
+                              nivel.id,
+                            )) ...[
+                              MiniaturaPintor(
+                                pintor: pintor,
+                                alto: alto,
+                                tamano: 40,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            const SizedBox(width: 4),
                             Expanded(child: Texto(nivel.resumen)),
                           ],
                         ),
@@ -1514,3 +1515,29 @@ class _SaviaPageState extends State<SaviaPage>
 
 double _tramoUi(double t, double a, double b) =>
     ((t - a) / (b - a)).clamp(0.0, 1.0);
+
+/// Dos dibujos de lo que se hace en cada nivel, para la tarjeta del
+/// selector: la planta mustia y la regadera, el clavel y el apio teñidos, y
+/// el corte de la rama y la hoja que respira.
+List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
+    switch (nivelId) {
+      'facil' => const [
+        (PintorPlantaMaceta(mustia: .7), 120.0),
+        (PintorRegadera(), 100.0),
+      ],
+      'medio' => [
+        (
+          PintorClavel(
+            escena: 'clavel',
+            color: colorantesSavia.values.first,
+            resultado: 'tenido',
+          ),
+          112.0,
+        ),
+        (const PintorApio(), 90.0),
+      ],
+      _ => const [
+        (PintorCorteRama(), PintorCorteRama.alto),
+        (PintorHojaGases(momento: 'dia'), PintorHojaGases.alto),
+      ],
+    };

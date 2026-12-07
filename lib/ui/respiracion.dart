@@ -289,13 +289,10 @@ class _RespiracionPageState extends State<RespiracionPage>
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            for (final forma in nivel.formas.take(3))
+                            for (final id in _muestrasNivel(nivel.id))
                               Padding(
                                 padding: const EdgeInsets.only(right: 4),
-                                child: IconoFormaRespira(
-                                  forma: forma.id,
-                                  tamano: 30,
-                                ),
+                                child: DibujoAnimalRespira(id: id, tamano: 38),
                               ),
                             const SizedBox(width: 6),
                             Expanded(child: Texto(nivel.resumen)),
@@ -628,3 +625,10 @@ class _RespiracionPageState extends State<RespiracionPage>
     );
   }
 }
+
+/// Dos animales que solo salen en cada nivel, para la tarjeta del selector.
+List<String> _muestrasNivel(String nivelId) => switch (nivelId) {
+  'facil' => const ['ballena', 'sardina-banco'],
+  'medio' => const ['abeja-colmena', 'cangrejo-playa'],
+  _ => const ['rana-charca', 'medusa-mar'],
+};

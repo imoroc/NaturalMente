@@ -31,18 +31,19 @@ El juego principal de la zona es «Cada uno a su hogar».
 
 | Tema | Curso | Título nuestro | Juego; cromos |
 | --- | --- | --- | --- |
-| Partes de la planta | 1º-2º | Herbario desmontable: raíz, tallo y hoja; flor y fruto en Medio | herbario; raiz, tallo, hoja, flor, fruto |
+| Partes de la planta y adaptaciones | 1º-6º | Herbario desmontable: raíz, tallo y hoja (Fácil), plantas adaptadas a su sitio (Medio) y plantas con truco (Difícil) | herbario; raiz, tallo, hoja, planta-adaptada, plantas-con-truco |
 | La semilla y qué necesita para germinar | 1º-4º | Laboratorio de germinación: qué hay dentro (Fácil) y el huerto detective (Medio) | germinacion; semilla, huerto |
 | Cómo crece la plántula | 5º-6º | Laboratorio de germinación (Difícil): la raíz hacia abajo y los cotiledones | germinacion; fotosintesis |
-| Árbol, arbusto y hierba | 1º-2º | Árbol, arbusto o hierba | plantas; encina, romero |
-| Cultivadas y silvestres | 3º-4º | Árbol, arbusto o hierba (Difícil) | plantas; trigo |
+| Árbol, arbusto y hierba | 1º-2º | Árbol, arbusto o hierba | plantas; encina, trigo, romero |
+| Cultivadas y silvestres | 3º-6º | Árbol, arbusto o hierba (el trigo, en Fácil) y Memoria de las plantas (Difícil: trigo y amapola) | plantas, memoria-plantas; trigo |
+| Casos que engañan | 5º-6º | Árbol, arbusto o hierba (Difícil) | plantas; platanera |
 | Huerto | 1º-6º | Del huerto a la mesa: la cosecha (Fácil), el puesto del mercado (Medio) y de la planta al producto (Difícil) | huerta; huerta-organos, partes-comestibles, recursos-plantas |
 | La luz y el alimento de la planta | 3º-4º | El laboratorio de la luz: dos macetas con luz y sin luz (Fácil), la caja laberinto (Medio), las burbujas de la elodea y lo que entra y sale de la hoja (Difícil) | oscuras; planta-y-luz, crece-hacia-la-luz, hoja-fabrica |
 | Cómo viajan el agua y el alimento | 1º-6º | El viaje de la savia: la planta tiene sed (Fácil), el apio y la bolsa (Medio), xilema, floema y los gases de día y de noche (Difícil) | savia; savia-planta, transpiracion, savia-elaborada, fotosintesis-hoja |
 | Hojas distintas | 3º-4º | Los árboles y las estaciones | estaciones; hoja-caduca, formas-hoja, bosque-clima |
 | La flor, el polen y las semillas | 1º-6º | Polen y semillas viajeras (partes de la flor, cómo viajan las semillas, plantas con flores, piñas o esporas) | polinizacion; abeja-polen, semilla-viajera, helecho-espora |
 | El ciclo de la planta y la reproducción sin semillas | 1º-6º | La película de la planta: semilla, brote y planta (Fácil), el ciclo hasta el fruto (Medio), plantas que salen de un trozo de su madre (Difícil) | pelicula; semilla-brote-planta, ciclo-de-la-planta, de-semilla-a-semilla |
-| Repaso de partes y funciones | 1º-6º | Memoria de las plantas | memoria-plantas; cada-parte-su-trabajo, asi-vive-una-planta, la-flor-por-dentro |
+| Repaso de partes y funciones | 1º-6º | Memoria de las plantas | memoria-plantas; cada-parte-su-trabajo, flor, fruto |
 
 El juego principal es «Laboratorio de germinación».
 

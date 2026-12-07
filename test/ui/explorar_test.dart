@@ -180,6 +180,12 @@ void main() {
     expect(find.text('Inside the body'), findsOneWidget);
     await tocar(tester, find.byKey(const Key('habitante-corazon')));
     expect(find.text('Who could it be?'), findsOneWidget);
-    expect(find.textContaining('Chest ·'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('detalle-habitante')),
+        matching: find.text('Chest'),
+      ),
+      findsOneWidget,
+    );
   });
 }

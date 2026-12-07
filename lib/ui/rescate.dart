@@ -533,11 +533,11 @@ class _RescatePageState extends State<RescatePage>
       // Los dibujos miden su alto con el ancho de la pantalla y colocan las
       // cosas con su ancho real (ver LayoutBuilder), que es mayor si el
       // centro se encoge.
-      centro: (context, _, _) => Column(
+      centro: (context, _, alto) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
         if (nivel.esEscena) ..._escena(partida, ancho),
-        if (nivel.esContenedores) ..._contenedores(partida, ancho),
+        if (nivel.esContenedores) ..._contenedores(partida, alto),
         if (nivel.esEspecies) ..._especies(partida, ancho),
         const SizedBox(height: 12),
         if (partida.completa) ...[
@@ -650,7 +650,7 @@ class _RescatePageState extends State<RescatePage>
 
   // --- Medio: los contenedores ---
 
-  List<Widget> _contenedores(PartidaRescate partida, double ancho) {
+  List<Widget> _contenedores(PartidaRescate partida, double? alto) {
     final nivel = partida.nivel;
     final residuo = partida.residuoActual;
     return [
@@ -679,18 +679,58 @@ class _RescatePageState extends State<RescatePage>
           ),
         ),
       const SizedBox(height: 10),
-      // Los cuatro contenedores en una fila, también en el móvil.
-      GridView.count(
-        crossAxisCount: 4,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: ancho < 420 ? .72 : .9,
-        children: [
-          for (final contenedor in nivel.contenedores)
-            _botonContenedor(partida, contenedor),
-        ],
+      // Los contenedores en dos filas que ocupan el hueco que deja el
+      // residuo, sin pasarse del alto que hay para que no se corte la fila
+      // de abajo.
+      LayoutBuilder(
+        builder: (context, c) {
+          const separacion = 8.0;
+          // Si no hay alto para dos filas (un móvil en horizontal), van
+          // todos en una.
+          final filas = alto == null
+              ? (c.maxWidth < 600 ? 2 : 1)
+              : ((alto - 150 - separacion) / 2 >= 96 || c.maxWidth < 480
+                    ? 2
+                    : 1);
+          final porFila = (nivel.contenedores.length / filas).ceil();
+          final anchoCelda =
+              (c.maxWidth - separacion * (porFila - 1)) / porFila;
+          final altoCelda = math.min(
+            alto == null
+                ? 150.0
+                : ((alto - 150 - separacion * (filas - 1)) / filas).clamp(
+                    96.0,
+                    260.0,
+                  ),
+            anchoCelda * 1.1,
+          );
+          return Column(
+            children: [
+              for (var fila = 0; fila < filas; fila++) ...[
+                if (fila > 0) const SizedBox(height: separacion),
+                SizedBox(
+                  height: altoCelda,
+                  child: Row(
+                    children: [
+                      for (var i = fila * porFila;
+                          i < math.min((fila + 1) * porFila, nivel.contenedores.length);
+                          i++) ...[
+                        if (i > fila * porFila) const SizedBox(width: separacion),
+                        Expanded(
+                          child: _botonContenedor(
+                            partida,
+                            nivel.contenedores[i],
+                            math.max(90, altoCelda - 44),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     ];
   }
@@ -729,7 +769,11 @@ class _RescatePageState extends State<RescatePage>
     );
   }
 
-  Widget _botonContenedor(PartidaRescate partida, Opcion contenedor) {
+  Widget _botonContenedor(
+    PartidaRescate partida,
+    Opcion contenedor,
+    double lado,
+  ) {
     final fallo =
         partida.resultado?.acierto == false &&
         partida.ultimaEleccion == contenedor.id;
@@ -761,7 +805,7 @@ class _RescatePageState extends State<RescatePage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
-                    child: DibujoContenedor(id: contenedor.id, tamano: 90),
+                    child: DibujoContenedor(id: contenedor.id, tamano: lado),
                   ),
                   Texto(
                     contenedor.nombre,

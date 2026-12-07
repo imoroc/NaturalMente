@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/herbario.dart';
@@ -15,11 +14,11 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Herbario desmontable»: plantas que se montan pieza a pieza para descubrir
 /// para qué sirve cada raíz, tallo y hoja. Fácil pone a prueba una parte cada
@@ -388,10 +387,6 @@ class _HerbarioPageState extends State<HerbarioPage>
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final colores = context.coloresNaturales;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
     final niveles = _herbario.niveles;
     return ListenableBuilder(
       listenable: progreso,
@@ -405,90 +400,20 @@ class _HerbarioPageState extends State<HerbarioPage>
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = niveles[i];
-                final hecho = progreso.nivelHerbarioHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF38BDF8),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF0284C7),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 8),
-                        Texto(
-                          nivel.titulo,
-                          style: const TextStyle(fontWeight: FontWeight.w900),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(nivel.resumen),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              _pastillaCromo(
-                                fichasCatalogo[fichaId] ?? fichaId,
-                                progreso.fichaDesbloqueada(fichaId),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: niveles[i].nombre,
+              curso: niveles[i].curso,
+              titulo: niveles[i].titulo,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelHerbarioHecho(
+                widget.actividad,
+                niveles[i].id,
+              ),
+              muestras: _muestras(niveles[i].id),
+              onTap: () => _empezar(niveles[i]),
             ),
             const SizedBox(height: EstilosJuego.separacion + 4),
           ],
@@ -497,55 +422,35 @@ class _HerbarioPageState extends State<HerbarioPage>
     );
   }
 
-  Widget _pastillaCromo(String titulo, bool desbloqueado) {
-    final colores = context.coloresNaturales;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: colores.superficie(
-          desbloqueado ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: colores.borde(
-            desbloqueado ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            desbloqueado
-                ? Icons.auto_stories_rounded
-                : Icons.lock_outline_rounded,
-            size: 13,
-            color: colores.contenido(
-              desbloqueado ? const Color(0xFFB45309) : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              context
-                  .traducir('Cromo: {0}')
-                  .replaceFirst('{0}', context.traducir(titulo)),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: colores.contenido(
-                  desbloqueado
-                      ? const Color(0xFF92400E)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-          ),
-        ],
+  /// Dos dibujos del propio herbario para la tarjeta de cada nivel.
+  List<Widget> _muestras(String nivel) {
+    final oscuro = context.coloresNaturales.oscuro;
+    const alto = TarjetaNivel.ladoMuestra;
+    Widget sitio(String id) => ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox(
+        width: alto * 100 / altoEscena,
+        height: alto,
+        child: CustomPaint(painter: PintorSitio(id, oscuro: oscuro)),
       ),
     );
+    Widget planta(String id) => SizedBox.square(
+      dimension: alto,
+      child: CustomPaint(
+        painter: PintorEjemplar(planta: id, oscuro: oscuro),
+      ),
+    );
+    return switch (nivel) {
+      'facil' => [
+        for (final lugar in const ['raiz', 'hojas'])
+          SizedBox.square(
+            dimension: alto,
+            child: CustomPaint(painter: PintorParte(lugar)),
+          ),
+      ],
+      'medio' => [sitio('desierto'), sitio('charca')],
+      _ => [planta('drosera'), planta('retama')],
+    };
   }
 
   // ── Partida ────────────────────────────────────────────────────────────

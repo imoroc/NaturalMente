@@ -17,9 +17,9 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/laboratorio_vivo.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 IconData _iconoIngrediente(String id) => switch (id) {
   'tierra' => Icons.terrain_rounded,
@@ -310,8 +310,6 @@ class _OscurasPageState extends State<OscurasPage>
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -324,105 +322,46 @@ class _OscurasPageState extends State<OscurasPage>
           ),
           const SizedBox(height: 16),
           for (final (i, nivel) in _oscuras.niveles.indexed) ...[
-            Builder(
-              builder: (context) {
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                final cromos = Progreso.fichasDeNivel(
-                  widget.actividad.id,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFFF59E0B),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFFB45309),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            if (cromos.isNotEmpty)
-                              ExcludeSemantics(
-                                child: MiniaturaOscuras(
-                                  cromo: cromos.first,
-                                  alto: 54,
-                                ),
-                              ),
-                            const SizedBox(width: 10),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        for (final fichaId in cromos)
-                          Texto(
-                            'Cromo: ${fichas[fichaId] ?? fichaId}',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              color: colores.contenido(
-                                progreso.fichaDesbloqueada(fichaId)
-                                    ? const Color(0xFF92400E)
-                                    : const Color(0xFF64748B),
-                              ),
-                            ),
-                          ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: nivel.id,
+              nombre: nivel.nombre,
+              curso: nivel.curso,
+              resumen: nivel.resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(widget.actividad, nivel.id),
+              muestras: _muestras(nivel.id),
+              onTap: () => _empezar(nivel),
             ),
             const SizedBox(height: 12),
           ],
         ],
       ),
     );
+  }
+
+  /// Dos dibujos del propio laboratorio para la tarjeta de cada nivel: el
+  /// de su cromo y otro de sus experimentos.
+  List<Widget> _muestras(String nivel) {
+    const alto = TarjetaNivel.ladoMuestra;
+    Widget escena(CustomPainter pintor, double ancho) => ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox(
+        width: alto * ancho,
+        height: alto,
+        child: CustomPaint(painter: pintor),
+      ),
+    );
+    return [
+      for (final cromo in Progreso.fichasDeNivel(widget.actividad.id, nivel))
+        if (cromosOscuras.containsKey(cromo))
+          MiniaturaOscuras(cromo: cromo, alto: alto),
+      switch (nivel) {
+        'facil' => escena(const PintorVentana(palidez: 1), 100 / 75),
+        'medio' => escena(const PintorVentana(), 100 / 75),
+        _ => escena(const PintorLago(), 100 / 60),
+      },
+    ];
   }
 
   // --- Partida ---

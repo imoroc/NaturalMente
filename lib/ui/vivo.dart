@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/vivo.dart';
@@ -18,9 +17,9 @@ import 'package:naturalmente/ui/escenas_vivo.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «¿Vivo o no vivo?»: un detective de la vida que hace pruebas antes de
 /// decidir.
@@ -258,8 +257,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -272,106 +269,27 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < _vivo.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _vivo.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF4ADE80),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF15803D),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            DibujoVivo(
-                              id: switch (nivel.id) {
-                                'facil' => 'vivo-mariquita',
-                                'medio' => 'vivo-semilla',
-                                _ => 'vivo-paramecio',
-                              },
-                              tamano: 40,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: _vivo.niveles[i].id,
+              nombre: _vivo.niveles[i].nombre,
+              curso: _vivo.niveles[i].curso,
+              resumen: _vivo.niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(
+                widget.actividad,
+                _vivo.niveles[i].id,
+              ),
+              // Dos cosas que solo salen en ese nivel.
+              muestras: [
+                for (final id in const [
+                  ['vivo-gato', 'vivo-arbol'],
+                  ['vivo-fuego', 'vivo-coral'],
+                  ['vivo-paramecio', 'vivo-bacteria'],
+                ][i.clamp(0, 2)])
+                  DibujoVivo(id: id, tamano: TarjetaNivel.ladoMuestra),
+              ],
+              onTap: () => _empezar(_vivo.niveles[i]),
             ),
             const SizedBox(height: 12),
           ],

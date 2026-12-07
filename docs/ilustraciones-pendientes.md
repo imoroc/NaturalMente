@@ -220,7 +220,7 @@ Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habi
 
 ## 10. El laboratorio de la luz
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`. Para cambiarlo por ilustraciones:
+Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`, ya con volumen (degradados, luces y sombras): el cuarto con suelo de tablas, la ventana con cortinas y paisaje, el armario con su percha, la caja de cartón con un haz de luz, el flexo articulado con su cono de luz, el vaso de precipitados y el lago con orilla, montes y piedras. Para cambiarlo por ilustraciones:
 
 | id | Qué dibujar |
 | --- | --- |

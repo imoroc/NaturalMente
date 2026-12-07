@@ -6108,7 +6108,7 @@
           "id": "dificil",
           "nombre": "Difícil",
           "curso": "5º-6º",
-          "resumen": "Identifica cada órgano por su función y relaciónalo con su aparato o sistema.",
+          "resumen": "Ocho órganos sin su nombre: descúbrelos por lo que hacen, ponlos en su sitio y relaciónalos con su aparato.",
           "preguntaAdaptacion": true,
           "opciones": [
             {
@@ -6348,6 +6348,80 @@
                   "absorber": "¡Sobresaliente! En el intestino delgado los nutrientes pasan a la sangre y en el intestino grueso se absorbe el agua antes de eliminar los desechos.",
                   "inspirar": "Eso ocurre en el estómago. En los intestinos los nutrientes pasan a la sangre y se recupera el agua.",
                   "impulso": "Los intestinos no guardan comida: aprovechan los nutrientes y el agua, y el resto sale como heces."
+                }
+              }
+            },
+            {
+              "id": "higado",
+              "nombre": "El hígado",
+              "pregunta": "El órgano interno más grande: pesa más de un kilo y es de color rojo oscuro. ¿Dónde está?",
+              "respuesta": "barriga",
+              "pista": "Está justo debajo del diafragma, en la parte derecha del abdomen, protegido por las últimas costillas.",
+              "curiosidad": "El hígado puede volver a crecer: aunque se quite un trozo, lo que queda es capaz de recuperar su tamaño.",
+              "frases": {
+                "barriga": "¡Muy bien! El hígado está en la parte de arriba del abdomen, a la derecha, debajo del diafragma. Vamos con su reto.",
+                "cabeza": "En la cabeza está el cerebro. El hígado trabaja más abajo, en el abdomen, junto al estómago.",
+                "pecho": "Casi: está justo debajo del pecho. El diafragma lo separa de los pulmones y queda en el abdomen.",
+                "extremidades": "Las extremidades se mueven con huesos y músculos. El hígado está en el abdomen, junto al estómago."
+              },
+              "adaptacion": {
+                "enunciado": "¿Cómo ayuda el hígado al aparato digestivo?",
+                "opciones": [
+                  {
+                    "id": "papilla",
+                    "nombre": "Mezcla la comida con jugos ácidos hasta convertirla en papilla"
+                  },
+                  {
+                    "id": "bilis",
+                    "nombre": "Fabrica la bilis, que deshace las grasas, y limpia la sangre de sustancias dañinas"
+                  },
+                  {
+                    "id": "agua",
+                    "nombre": "Recupera el agua de los restos de comida antes de expulsarlos"
+                  }
+                ],
+                "respuesta": "bilis",
+                "frases": {
+                  "bilis": "¡Exacto! El hígado fabrica la bilis, que ayuda a digerir las grasas en el intestino, y además limpia la sangre.",
+                  "papilla": "Eso lo hace el estómago. El hígado fabrica la bilis, que ayuda a deshacer las grasas.",
+                  "agua": "Eso lo hace el intestino grueso. El hígado fabrica la bilis y limpia la sangre."
+                }
+              }
+            },
+            {
+              "id": "rinones",
+              "nombre": "Los riñones",
+              "pregunta": "Dos órganos con forma de alubia, pegados a la espalda, uno a cada lado de la columna. ¿Dónde se encuentran?",
+              "respuesta": "barriga",
+              "pista": "Están en la parte de atrás del abdomen, uno a cada lado de la columna, a la altura de la cintura.",
+              "curiosidad": "Los riñones filtran toda tu sangre muchas veces al día. Cada uno es más o menos del tamaño de tu puño.",
+              "frases": {
+                "barriga": "¡Eso es! Los riñones están en el abdomen, pegados a la espalda, uno a cada lado de la columna. Vamos con su reto.",
+                "cabeza": "En la cabeza está el cerebro. Los riñones están mucho más abajo, en el abdomen, cerca de la espalda.",
+                "pecho": "En el pecho están el corazón y los pulmones. Los riñones quedan más abajo, a la altura de la cintura.",
+                "extremidades": "Por las extremidades pasa la sangre, pero se limpia en los riñones, que están en el abdomen."
+              },
+              "adaptacion": {
+                "enunciado": "¿A qué aparato pertenecen los riñones y qué hacen?",
+                "opciones": [
+                  {
+                    "id": "digestivo",
+                    "nombre": "Al digestivo: terminan de deshacer la comida que deja el estómago"
+                  },
+                  {
+                    "id": "circulatorio",
+                    "nombre": "Al circulatorio: bombean la sangre hasta las piernas"
+                  },
+                  {
+                    "id": "excretor",
+                    "nombre": "Al excretor: filtran la sangre y fabrican la orina, que se guarda en la vejiga"
+                  }
+                ],
+                "respuesta": "excretor",
+                "frases": {
+                  "excretor": "¡Muy bien! Los riñones forman parte del aparato excretor: limpian la sangre y la orina baja por los uréteres hasta la vejiga.",
+                  "digestivo": "La comida se digiere en el estómago y los intestinos. Los riñones limpian la sangre y fabrican la orina.",
+                  "circulatorio": "La sangre la bombea el corazón. Los riñones la filtran y fabrican la orina: son del aparato excretor."
                 }
               }
             }

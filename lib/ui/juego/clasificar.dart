@@ -184,6 +184,10 @@ class _Lugar extends StatelessWidget {
         final centroConDesplazamiento = alto < 540 || escalaTexto > 1.25;
         // Móvil en vertical: cabecera y Natu más bajas.
         final compacto = outerConstraints.maxWidth < 560 && alto < 900;
+        // En Difícil los órganos no llevan nombre ni dibujo hasta que se
+        // ponen en su sitio: hay que reconocerlos por lo que hacen.
+        final misterio = esCuerpo && nivelActual?.id == 'dificil';
+        final ocultarActual = misterio && !lugarAcertado && !retoCompleto;
         final conLupa =
             esJuegoInspector &&
             LupaLaboratorio.tiene(actividad.id, nivelActual?.id ?? 'facil');
@@ -260,6 +264,7 @@ class _Lugar extends StatelessWidget {
                       ),
                       child: _Miniatura(
                         id: reto.id,
+                        oculta: ocultarActual,
                         huerto: actividad.id == 'huerta',
                         porte: esPortePlanta,
                       ),
@@ -268,6 +273,7 @@ class _Lugar extends StatelessWidget {
                       opacity: 0.35,
                       child: _Miniatura(
                         id: reto.id,
+                        oculta: ocultarActual,
                         tamano: 48,
                         huerto: actividad.id == 'huerta',
                         porte: esPortePlanta,
@@ -292,6 +298,7 @@ class _Lugar extends StatelessWidget {
                       ),
                       child: _Miniatura(
                         id: reto.id,
+                        oculta: ocultarActual,
                         tamano: compacto ? 40 : 48,
                         huerto: actividad.id == 'huerta',
                         porte: esPortePlanta,
@@ -325,7 +332,7 @@ class _Lugar extends StatelessWidget {
                                 key: Key('reto-actual-${reto.id}'),
                                 retoCompleto
                                     ? '✓ ¡Muy bien! · ${reto.nombre}'
-                                    : '$etiquetaTipo ${indice + 1} de $total · ${reto.nombre}',
+                                    : '$etiquetaTipo ${indice + 1} de $total · ${ocultarActual ? 'Órgano misterioso' : reto.nombre}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w900,
@@ -440,10 +447,20 @@ class _Lugar extends StatelessWidget {
                   : 'adaptacion${pasoAdaptacion + 1}-${reto.id}',
               onResponder: onResponderAdaptacion,
             );
-            if (esPortePlanta) {
-              // La planta sigue a la vista, con sus herramientas, para
-              // poder mirarla otra vez antes de contestar.
-              Widget planta(double alto) => SizedBox(
+            if (esPortePlanta || esCuerpo) {
+              // La planta (o el cuerpo, con el órgano ya en su sitio) sigue
+              // a la vista para poder mirarla otra vez antes de contestar.
+              Widget planta(double alto) => esCuerpo
+                  ? SizedBox(
+                      height: alto,
+                      child: _CuerpoDePregunta(
+                        organosNivel: [for (final r in retosNivel) r.id],
+                        colocados: {...organosColocados, reto.id},
+                        organo: reto.id,
+                        zona: reto.respuesta,
+                      ),
+                    )
+                  : SizedBox(
                 height: alto,
                 child: _InspectorPorteBotanico(
                   reto: reto,
@@ -788,6 +805,7 @@ class _Lugar extends StatelessWidget {
               retosNivel: retosNivel,
               organosColocados: organosColocados,
               organoActual: reto.id,
+              misterio: misterio,
               sitioElegido: sitioElegido,
               lugarAcertado: lugarAcertado,
               bloqueado: lugarAcertado && !retoCompleto,
@@ -1078,12 +1096,14 @@ class _TableroCuerpoHerbario extends StatelessWidget {
     required this.bloqueado,
     required this.onElegirSitio,
     this.onSeleccionarOrgano,
+    this.misterio = false,
   });
 
   final List<Opcion> opciones;
   final List<Reto> retosNivel;
   final Set<String> organosColocados;
   final String organoActual;
+  final bool misterio;
   final String? sitioElegido;
   final bool lugarAcertado;
   final bool bloqueado;
@@ -1120,7 +1140,6 @@ class _TableroCuerpoHerbario extends StatelessWidget {
               child: CuerpoHerbario(
                 organosNivel: idsOrganos,
                 colocados: organosColocados,
-                organoActual: organoActual,
                 zonaDestacada: sitioElegido,
                 aciertoZona: lugarAcertado,
                 opciones: opciones,
@@ -1186,6 +1205,10 @@ class _TableroCuerpoHerbario extends StatelessWidget {
                             colocado: organosColocados.contains(r.id),
                             activo: r.id == organoActual,
                             bloqueado: bloqueado,
+                            oculto: misterio &&
+                                !organosColocados.contains(r.id) &&
+                                !(r.id == organoActual && bloqueado),
+                            numero: retosNivel.indexOf(r) + 1,
                             onTap: () => onSeleccionarOrgano?.call(r.id),
                           ),
                           const SizedBox(width: 6),
@@ -1210,12 +1233,18 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
     required this.activo,
     required this.bloqueado,
     this.onTap,
+    this.oculto = false,
+    this.numero = 1,
   });
 
   final Reto reto;
   final bool colocado;
   final bool activo;
   final bool bloqueado;
+
+  /// En Difícil, sin nombre ni dibujo hasta ponerlo en su sitio.
+  final bool oculto;
+  final int numero;
   final VoidCallback? onTap;
 
   @override
@@ -1259,10 +1288,12 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconoOrgano(id: reto.id, size: 24),
+              oculto
+                  ? const _OrganoMisterio(tamano: 24)
+                  : IconoOrgano(id: reto.id, size: 24),
               const SizedBox(width: 5),
               Texto(
-                reto.nombre,
+                oculto ? 'Pieza $numero' : reto.nombre,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
@@ -1327,10 +1358,12 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconoOrgano(id: reto.id, size: 40),
+              oculto
+                  ? const _OrganoMisterio(tamano: 40)
+                  : IconoOrgano(id: reto.id, size: 40),
               const SizedBox(width: 6),
               Texto(
-                reto.nombre,
+                oculto ? 'Pieza $numero' : reto.nombre,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -1518,6 +1551,85 @@ class _ContenidoSitio extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Un órgano que aún no se ha descubierto: una silueta con interrogación.
+class _OrganoMisterio extends StatelessWidget {
+  const _OrganoMisterio({required this.tamano});
+
+  final double tamano;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      width: tamano,
+      height: tamano,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colores.superficie(const Color(0xFFEDE9FE)),
+        border: Border.all(
+          color: colores.borde(const Color(0xFF8B5CF6)),
+          width: tamano > 30 ? 2.2 : 1.4,
+        ),
+      ),
+      child: Text(
+        '?',
+        style: TextStyle(
+          fontSize: tamano * .55,
+          height: 1,
+          fontWeight: FontWeight.w900,
+          color: colores.contenido(const Color(0xFF6D28D9)),
+        ),
+      ),
+    );
+  }
+}
+
+/// El cuerpo, solo para mirar, mientras se contesta la pregunta de un
+/// órgano: con él ya puesto y resaltado.
+class _CuerpoDePregunta extends StatelessWidget {
+  const _CuerpoDePregunta({
+    required this.organosNivel,
+    required this.colocados,
+    required this.organo,
+    required this.zona,
+  });
+
+  final List<String> organosNivel;
+  final Set<String> colocados;
+  final String organo;
+  final String zona;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      key: const Key('cuerpo-pregunta'),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFDFBF6)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFD6CBB5)),
+          width: 2.5,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: CuerpoHerbario(
+          organosNivel: organosNivel,
+          colocados: colocados,
+          zonaDestacada: null,
+          aciertoZona: true,
+          bloqueado: true,
+          etiquetas: false,
+          resaltado: organo,
+          enfoque: zona,
+        ),
+      ),
     );
   }
 }

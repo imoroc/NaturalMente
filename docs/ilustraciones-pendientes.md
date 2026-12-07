@@ -49,6 +49,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `aparato-excretor` (sección 12).
 - [ ] **Las defensas del cuerpo** (sección 8), **Un día con Natu** (sección 9), **El viaje de la sangre** (sección 12), **Los cinco sentidos** (sección 14), **El brazo por dentro** (sección 16) y **Explora el cuerpo** (sección 24).
 - [ ] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
+- [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
 
 Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
@@ -516,3 +517,12 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_memoria.dart`. Cada carta es c
 - **Partes y plantas (12)**: raíz en un corte de tierra con raicillas y pelillos y un brote arriba; hoja grande con nervios y una gota de rocío; manzana roja con rabito y hoja; tallo con nudos, hojas y una yema; flor rosa de cinco pétalos con estambres; hoja de roble lobulada que pasa de verde a rojo; encina de copa redonda verde oscuro, sin bellotas; abeja con los cestillos de polen junto a una flor morada; flor cortada por la mitad con los estambres resaltados, y la misma con el pistilo resaltado (ovario con óvulos y polen en el estigma); espigas de trigo; amapola con capullo, tallo peludo y centro negro.
 - **Lo que hacen o lo que dan (11)**: lluvia que empapa la tierra; sol; judías, pipas y una bellota; granos de polen muy aumentados; día de otoño con nube de lluvia, árbol casi pelado, hojarasca y setas; dos corrientes, el agua que sube y el alimento que baja; tres bellotas; saco de harina abierto con un cacito y una barra de pan; ribazo con hierbas, flores silvestres y una abeja (sin amapolas); luz, agua y aire que entran y salen azúcar y burbujas de oxígeno; tierra con agua y cristalitos de sales.
 - **Dorso**: verde con hojitas en diagonal y un brote en un medallón blanco; también en verde oscuro para el modo oscuro.
+
+## 33. Cada pieza en su sitio
+
+El atlas del cuerpo está en `lib/ui/cuerpo_atlas.dart`. El corazón, los pulmones, el estómago, los intestinos y el cerebro ya se ponen dentro del cuerpo con sus webp de `assets/cromos/`. Lo demás se dibuja hoy con código. Cada órgano se coloca en su recuadro de `_sitiosOrgano` (lienzo de 400 × 440), así que sus webp deben tener fondo transparente y el órgano centrado, sin texto, con el mismo trazo marrón y colores suaves que los cromos de órganos.
+
+- **El niño del atlas** (`cuerpo-atlas`): de frente, de pie, brazos un poco separados, pelo castaño y cara sonriente. El tronco y la parte de arriba de la cabeza, abiertos como una lámina: dentro, un fondo crema con las costillas y la columna muy suaves y la línea del diafragma. Sin órganos dentro.
+- **El hígado** (`higado`): grande, rojo oscuro, con el lóbulo derecho más grande (a la izquierda del dibujo) que se estrecha hacia el otro lado, y la vesícula biliar verde asomando por debajo.
+- **Los riñones** (`rinones`): dos riñones con forma de alubia, la muesca hacia el centro, los uréteres que bajan y la vejiga amarilla abajo. Sin cuerpo alrededor (el cromo `aparato-excretor` sí lo lleva).
+- **Huesos y músculos de las extremidades** (`extremidades`): los cuatro miembros por dentro, para ponerlos encima de brazos y piernas: hueso del brazo, los dos del antebrazo, fémur, rótula, tibia y peroné, con los músculos rojos detrás.

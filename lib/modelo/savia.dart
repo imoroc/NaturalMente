@@ -5,10 +5,11 @@ import 'package:naturalmente/modelo/actividad.dart';
 //
 // - Fácil: regar una planta mustia, seguir al agua de la raíz a las hojas y
 //   predecir qué le pasa a un clavel blanco en agua con colorante.
-// - Medio: cortar un apio teñido, partir el tallo de un clavel en dos
-//   colores y descubrir la transpiración con bolsas en las hojas.
-// - Difícil: la savia bruta y la elaborada por sus vasos, el anillado de una
-//   rama y los gases que entran y salen de la hoja de día y de noche.
+// - Medio: ver subir el colorante por un apio y cortarlo, partir el tallo de
+//   un clavel en dos colores y descubrir la transpiración con bolsas.
+// - Difícil: buscar en el corte de una rama los vasos leñosos y los
+//   liberianos, llevar por ellos la savia bruta y la elaborada, anillar una
+//   rama y ver los gases que entran y salen de la hoja de día y de noche.
 
 /// Dónde se puede regar la planta mustia.
 const zonasRiego = ['hojas', 'tallo', 'tierra'];
@@ -21,6 +22,12 @@ const plantasBolsa = ['sol', 'sombra', 'sin-hojas'];
 
 /// Los dos tipos de vasos de la planta.
 const vasosPlanta = ['xilema', 'floema'];
+
+/// Las partes del corte de una rama, de fuera adentro.
+const partesTallo = ['corteza', 'madera', 'medula'];
+
+/// Dónde está cada tipo de vaso en el corte de una rama.
+const tejidoDeVaso = {'xilema': 'madera', 'floema': 'corteza'};
 
 /// Los sitios entre los que viaja la savia en un paso `vasos`.
 const sitiosSavia = ['raiz', 'hojas', 'fruto', 'brote'];
@@ -36,7 +43,12 @@ const resultadosPrediccion = {
   'clavel': ['sin-cambios', 'tenido', 'marchito'],
   'partido': ['separados', 'mezclado', 'uno'],
   'anillado': ['abultada', 'seca', 'igual'],
+  'solo-hojas': ['seca', 'crece', 'igual'],
 };
+
+/// Los dibujos que pueden acompañar a una `pregunta`: lo que se acaba de
+/// hacer, para contestar mirándolo.
+const escenasPregunta = {'clavel', 'bolsa', 'tiron', 'estomas', 'dormitorio'};
 
 const tiposPasoSavia = {
   'regar',
@@ -44,6 +56,7 @@ const tiposPasoSavia = {
   'prediccion',
   'corte',
   'bolsas',
+  'tejido',
   'vasos',
   'gases',
   'pregunta',
@@ -58,15 +71,19 @@ const tiposPasoSavia = {
 /// - `prediccion`: se predice cómo acabará el experimento de [escena]
 ///   eligiendo uno de sus dibujos ([opciones], con los ids de
 ///   [resultadosPrediccion]).
-/// - `corte`: se corta un tallo de apio teñido con el dedo y, al verlo por
-///   dentro, se contesta una pregunta ([opciones]).
+/// - `corte`: se mete un apio en agua con colorante, se espera a ver cómo
+///   sube y, al cortarlo y verlo por dentro, se contesta una pregunta
+///   ([opciones]).
 /// - `bolsas`: en qué planta se empañará más la bolsa
 ///   ([respuesta] es una de [plantasBolsa]).
+/// - `tejido`: en el corte de una rama se toca dónde están los vasos que
+///   lleva [carga] ([respuesta] es una de [partesTallo]).
 /// - `vasos`: por qué vasos viaja [carga] desde [desde] hasta [hacia]
 ///   ([respuesta] es uno de [vasosPlanta]).
 /// - `gases`: de día o de noche ([momento]), se tocan los gases que entran
 ///   y salen de la hoja ([orden] son ids de [gasesHoja], en cualquier orden).
-/// - `pregunta`: una pregunta para razonar.
+/// - `pregunta`: una pregunta para razonar, con el dibujo de [escena] (uno
+///   de [escenasPregunta]) si lo que se acaba de hacer ayuda a contestar.
 class PasoSavia {
   const PasoSavia({
     required this.id,
@@ -133,6 +150,7 @@ class PasoSavia {
     'camino' => partesPlanta,
     'bolsas' => plantasBolsa,
     'vasos' => vasosPlanta,
+    'tejido' => partesTallo,
     'gases' => gasesHoja,
     _ => [for (final o in opciones) o.id],
   };
@@ -270,6 +288,13 @@ class LaboratorioSavia {
                   validas.every(dibujos.contains),
               'los dibujos de $donde no son los de su escena',
             );
+          case 'tejido':
+            exigir(cargasSavia.contains(p.carga), 'carga de $donde');
+            exigir(
+              p.respuesta ==
+                  tejidoDeVaso[p.carga == 'agua' ? 'xilema' : 'floema'],
+              'en $donde los vasos no están donde se toca',
+            );
           case 'vasos':
             exigir(
               cargasSavia.contains(p.carga) &&
@@ -299,6 +324,12 @@ class LaboratorioSavia {
             exigir(
               p.opciones.every((o) => o.nombre.isNotEmpty),
               'opciones sin texto en $donde',
+            );
+            exigir(
+              p.tipo == 'corte' ||
+                  p.escena.isEmpty ||
+                  escenasPregunta.contains(p.escena),
+              'dibujo de $donde',
             );
         }
       }

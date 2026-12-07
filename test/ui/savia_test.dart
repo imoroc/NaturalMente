@@ -112,12 +112,21 @@ void main() {
     expect(dice(facil.pasos[3].pregunta), findsOneWidget);
   });
 
-  testWidgets('Medio: el apio se corta deslizando el dedo y entonces '
-      'aparecen las respuestas', (tester) async {
+  testWidgets('Medio: primero se ve subir el color, después el apio se '
+      'corta deslizando el dedo y entonces aparecen las respuestas', (
+    tester,
+  ) async {
     await abrir(tester);
     await tocar(tester, 'nivel-medio');
     final apio = niveles[1].pasos[0];
     expect(find.byKey(const Key('opcion-tubos')), findsNothing);
+    expect(
+      find.byKey(const Key('cortar')),
+      findsNothing,
+      reason: 'Antes hay que esperar a que suba el color',
+    );
+    await tocar(tester, 'esperar');
+    expect(dice(apio.pregunta), findsOneWidget, reason: 'Esperar no se evalúa');
 
     final tallo = find.byKey(const ValueKey('apio'));
     await tester.ensureVisible(tallo);
@@ -131,24 +140,39 @@ void main() {
     expect(dice(niveles[1].pasos[1].pregunta), findsOneWidget);
   });
 
-  testWidgets('Difícil: la gota de agua se arrastra a los vasos del tallo', (
-    tester,
-  ) async {
+  testWidgets('Difícil: los vasos se buscan tocando el corte de la rama y '
+      'la gota de agua se arrastra a los del tallo', (tester) async {
     await abrir(tester);
     await tocar(tester, 'nivel-dificil');
     final dificil = niveles[2];
+
+    // Se puede tocar el propio dibujo: el centro es la médula.
+    final corte = find.byKey(const Key('corte-rama'));
+    await tester.ensureVisible(corte);
+    await tester.pumpAndSettle();
+    final zona = tester.getRect(corte);
+    await tester.tapAt(
+      zona.topLeft + Offset(zona.width * .3, zona.width * .31),
+    );
+    await tester.pumpAndSettle();
+    expect(dice(dificil.pasos[0].frases['medula']!), findsOneWidget);
+    await tocar(tester, 'tejido-madera');
+    expect(dice(dificil.pasos[1].pregunta), findsOneWidget);
+    await tocar(tester, 'tejido-corteza');
+    final agua = dificil.pasos[2];
+    expect(dice(agua.pregunta), findsOneWidget);
 
     await arrastrar(
       tester,
       find.byKey(const ValueKey('gota-savia')),
       find.byKey(const Key('vaso-floema')),
     );
-    expect(dice(dificil.pasos[0].frases['floema']!), findsOneWidget);
+    expect(dice(agua.frases['floema']!), findsOneWidget);
     await arrastrar(
       tester,
       find.byKey(const ValueKey('gota-savia')),
       find.byKey(const Key('vaso-xilema')),
     );
-    expect(dice(dificil.pasos[1].pregunta), findsOneWidget);
+    expect(dice(dificil.pasos[3].pregunta), findsOneWidget);
   });
 }

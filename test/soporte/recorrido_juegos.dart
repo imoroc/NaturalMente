@@ -595,6 +595,7 @@ Future<void> jugarNivel(
               await tocarClave(tester, 'gas-$gas');
             }
           case 'corte':
+            await tocarClave(tester, 'esperar');
             await tocarClave(tester, 'cortar');
             await tocarClave(tester, 'opcion-${paso.respuesta}');
           default:
@@ -603,6 +604,7 @@ Future<void> jugarNivel(
               'prediccion' => 'prediccion',
               'bolsas' => 'bolsa',
               'vasos' => 'vaso',
+              'tejido' => 'tejido',
               _ => 'opcion',
             };
             await tocarClave(tester, '$prefijo-${paso.respuesta}');

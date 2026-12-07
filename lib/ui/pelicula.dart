@@ -1289,8 +1289,9 @@ class _PeliculaPageState extends State<PeliculaPage>
         ),
       );
     }
-    // La pantalla mide alto / .62 de ancho: caben las dos y el «=».
-    final lado = math.min(alto - 60, (alto / .62 - 76) / 2);
+    // La pantalla mide alto / .62 de ancho: caben las dos y el «=». Debajo
+    // van dos rótulos y el hueco de la propia imagen (unos 70 en total).
+    final lado = math.min(alto - 72, (alto / .62 - 76) / 2);
     Widget columna(String rotulo, String fase) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [

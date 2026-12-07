@@ -18,8 +18,8 @@ const escalaMinimaCentro = 0.8;
 ///
 /// [builder] recibe el ancho y el alto «de diseño» (ya divididos por la
 /// escala), igual que si la pantalla fuera más grande.
-class CentroAjustable extends StatelessWidget {
-  CentroAjustable({
+class CentroAjustable extends StatefulWidget {
+  const CentroAjustable({
     required this.altoDisponible,
     required this.builder,
     this.escalaMinima = escalaMinimaCentro,
@@ -31,19 +31,32 @@ class CentroAjustable extends StatelessWidget {
   final Widget Function(BuildContext context, double ancho, double alto)
   builder;
 
+  @override
+  State<CentroAjustable> createState() => _CentroAjustableState();
+}
+
+class _CentroAjustableState extends State<CentroAjustable> {
   /// El alto de diseño de la pasada en curso; lo fija el render antes de
-  /// cada pasada.
+  /// cada pasada. Vive en el estado: si se creara de nuevo en cada
+  /// reconstrucción, empezaría en 0 y, en los fotogramas en que el render no
+  /// vuelve a medir, el juego se dibujaría con alto 0 y al siguiente con el
+  /// bueno: la pantalla parpadearía entre los dos tamaños.
   final _medida = _Medida();
 
   @override
-  Widget build(BuildContext context) => _Ajuste(
-    altoDisponible: altoDisponible,
-    escalaMinima: escalaMinima,
-    medida: _medida,
-    child: LayoutBuilder(
-      builder: (context, c) => builder(context, c.maxWidth, _medida.alto),
-    ),
-  );
+  Widget build(BuildContext context) {
+    // Antes de la primera medida, el alto disponible sin encoger.
+    if (_medida.alto == 0) _medida.alto = widget.altoDisponible;
+    return _Ajuste(
+      altoDisponible: widget.altoDisponible,
+      escalaMinima: widget.escalaMinima,
+      medida: _medida,
+      child: LayoutBuilder(
+        builder: (context, c) =>
+            widget.builder(context, c.maxWidth, _medida.alto),
+      ),
+    );
+  }
 }
 
 class _Medida {
@@ -85,6 +98,11 @@ class _RenderAjuste extends RenderProxyBox {
   /// vuelve a empezar desde el tamaño normal.
   Size? _referencia;
 
+  /// Si agrandar ya falló con esta referencia: el contenido no se lleva
+  /// bien con el cambio de escala y no se vuelve a intentar hasta que cambie
+  /// la pantalla. Así nunca va y viene entre dos tamaños.
+  bool _fija = false;
+
   double _alto;
   set altoDisponible(double v) {
     if (v == _alto) return;
@@ -123,17 +141,28 @@ class _RenderAjuste extends RenderProxyBox {
     if (referencia != _referencia) {
       _referencia = referencia;
       _escala = 1;
+      _fija = false;
     }
     var ocupa = _medir(ancho, _escala);
     // Una sola corrección: hacia abajo si no cabe; hacia arriba si sobra
     // mucho sitio (por ejemplo, al pasar a una fase más corta).
     final deseada = (_escala * _alto / math.max(ocupa, 1)).clamp(_minima, 1.0);
-    final corrige = ocupa > _alto + .5
-        ? deseada < _escala - .005
-        : _escala < 1 && ocupa < _alto * .9;
-    if (corrige) {
+    final encoge = ocupa > _alto + .5 && deseada < _escala - .005;
+    final agranda = !encoge && !_fija && _escala < 1 && ocupa < _alto * .9;
+    if (encoge) {
       _escala = deseada;
       ocupa = _medir(ancho, _escala);
+    } else if (agranda) {
+      // Se prueba en esta misma pasada: si agrandado ya no cabe, se vuelve
+      // a la escala de antes sin llegar a dibujar el intento.
+      final anterior = _escala;
+      _escala = deseada;
+      ocupa = _medir(ancho, _escala);
+      if (ocupa > _alto + .5) {
+        _fija = true;
+        _escala = anterior;
+        ocupa = _medir(ancho, _escala);
+      }
     }
     size = constraints.constrain(Size(ancho, ocupa));
   }

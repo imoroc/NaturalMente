@@ -50,6 +50,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Las defensas del cuerpo** (sección 8), **Un día con Natu** (sección 9), **El viaje de la sangre** (sección 12), **Los cinco sentidos** (sección 14), **El brazo por dentro** (sección 16) y **Explora el cuerpo** (sección 24).
 - [ ] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
 - [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
+- [ ] **El viaje de la comida:** el niño abierto, el hígado, el esófago y el duodeno en su sitio, y los bocados `nutrientes` y `restos` (sección 34).
 
 Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
@@ -526,3 +527,15 @@ El atlas del cuerpo está en `lib/ui/cuerpo_atlas.dart`. El corazón, los pulmon
 - **El hígado** (`higado`): grande, rojo oscuro, con el lóbulo derecho más grande (a la izquierda del dibujo) que se estrecha hacia el otro lado, y la vesícula biliar verde asomando por debajo.
 - **Los riñones** (`rinones`): dos riñones con forma de alubia, la muesca hacia el centro, los uréteres que bajan y la vejiga amarilla abajo. Sin cuerpo alrededor (el cromo `aparato-excretor` sí lo lleva).
 - **Huesos y músculos de las extremidades** (`extremidades`): los cuatro miembros por dentro, para ponerlos encima de brazos y piernas: hueso del brazo, los dos del antebrazo, fémur, rótula, tibia y peroné, con los músculos rojos detrás.
+
+## 34. El viaje de la comida
+
+El cuerpo está en `lib/ui/dibujos_digestion.dart`, en un lienzo de 300 × 400. La boca, los pulmones, el corazón, el estómago y los dos intestinos ya se ponen dentro con sus webp (`assets/ilustraciones/paradas/` y `assets/cromos/`), en los recuadros `_sitio…` del archivo. Lo demás se dibuja hoy con código. Sin texto, sin flechas que marquen el camino y con el mismo trazo marrón y colores suaves que las paradas.
+
+- **El niño abierto** (`viaje-cuerpo`): de frente, hasta la cintura, con pelo castaño con flequillo, cejas, mofletes y la boca sin dibujar (va la de `paradas/boca.webp`). Los brazos caen pegados al cuerpo. El tronco está abierto como una lámina, con un fondo crema rosado, las costillas apenas marcadas a los lados y la línea del diafragma. Sin órganos dentro.
+- **El hígado** (`viaje-higado`): rojo oscuro y apagado, para que no compita con las paradas. Ocupa la parte alta de la barriga, a la izquierda del dibujo, bajo el pulmón, con la vesícula verde asomando.
+- **El esófago en su sitio** (`viaje-esofago`): el tubo rosado con anillos de músculo, desde la garganta y entre los pulmones, curvándose al final hasta la entrada del estómago. Hacen falta dos versiones, la viva y la apagada.
+- **El duodeno** (`viaje-duodeno`): el tubo corto que va de la salida del estómago al principio del intestino delgado. También en versión viva y apagada.
+- **Bocados** → `assets/ilustraciones/bocados/<id>.webp`:
+  - `nutrientes`: bolitas de colores brillantes, como cuentas, con un halo suave;
+  - `restos`: tres grumos pardos, sin nada que dé asco.

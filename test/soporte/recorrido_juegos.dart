@@ -431,7 +431,8 @@ Future<void> jugarNivel(
           expect(find.byType(FinJuego), findsNothing);
           await tocarClave(tester, 'trozo-${rollo.respuesta}');
         }
-        for (final fotograma in rollo.fotogramas) {
+        // Los fotogramas que vienen ya puestos no se llenan.
+        for (final fotograma in rollo.porLlenar) {
           expect(find.byType(FinJuego), findsNothing);
           await tocarClave(tester, 'carta-${fotograma.id}');
         }

@@ -40,6 +40,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
 - [ ] **Herbario desmontable:** las piezas de las tres plantas, las muestras para comparar, las plantas del campo, la prensa y el pliego terminado (sección 30).
 - [ ] **Árbol, arbusto o hierba:** las 16 plantas a su tamaño, sus primeros planos y la platanera un año después (sección 31).
+- [ ] **Memoria de las plantas:** los 23 dibujos de las cartas y el dorso (sección 32).
 - [ ] **Polen y semillas viajeras:** los ejemplares nuevos `bellota-ardilla`, `trigo-espiga` y `enebro-galbulo` → `assets/ilustraciones/retos/<id>.webp`, y los primeros planos de la lupa (sección 28).
 
 **Dentro de mí (cuerpo humano)**
@@ -505,3 +506,11 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_porte.dart` y `lib/ui/dibujos_
 - **Difícil**: girasol (2,3 m), platanera (4,6 m, «tronco» de vainas con manchas, hojas enormes rasgadas, racimo y flor morada), bonsái (45 cm con la maceta: tronco en S, raíces que asoman y copa en almohadillas) y boj podado en bola (1,1 m).
 - **Primeros planos** (cuadrados, para la lupa redonda): la corteza o el tallo de cada planta de Fácil y Medio; la base de las de Medio y Difícil (un tronco, muchos tallos de madera o tallos verdes; el bonsái con el borde de la maceta y la platanera con su «tronco» de vainas); y el corte de las de Difícil: médula blanda del girasol, capas de hojas enrolladas de la platanera, unos 30 anillos en el bonsái y 12 en el boj.
 - **Un año después**: la platanera con su «tronco» viejo seco y una platanera nueva brotando de la base.
+
+## 32. Memoria de las plantas
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_memoria.dart`. Cada carta es cuadrada, sin texto, y su dibujo no puede parecerse al de su pareja ni mostrarla (nada de raíces en la del agua, hojas en la de la fotosíntesis, espigas en la de la harina ni bellotas en la encina).
+
+- **Partes y plantas (12)**: raíz en un corte de tierra con raicillas y pelillos y un brote arriba; hoja grande con nervios y una gota de rocío; manzana roja con rabito y hoja; tallo con nudos, hojas y una yema; flor rosa de cinco pétalos con estambres; hoja de roble lobulada que pasa de verde a rojo; encina de copa redonda verde oscuro, sin bellotas; abeja con los cestillos de polen junto a una flor morada; flor cortada por la mitad con los estambres resaltados, y la misma con el pistilo resaltado (ovario con óvulos y polen en el estigma); espigas de trigo; amapola con capullo, tallo peludo y centro negro.
+- **Lo que hacen o lo que dan (11)**: lluvia que empapa la tierra; sol; judías, pipas y una bellota; granos de polen muy aumentados; día de otoño con nube de lluvia, árbol casi pelado, hojarasca y setas; dos corrientes, el agua que sube y el alimento que baja; tres bellotas; saco de harina abierto con un cacito y una barra de pan; ribazo con hierbas, flores silvestres y una abeja (sin amapolas); luz, agua y aire que entran y salen azúcar y burbujas de oxígeno; tierra con agua y cristalitos de sales.
+- **Dorso**: verde con hojitas en diagonal y un brote en un medallón blanco; también en verde oscuro para el modo oscuro.

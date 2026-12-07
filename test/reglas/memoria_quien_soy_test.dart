@@ -28,8 +28,12 @@ void main() {
       isFalse,
       reason: 'una carta sola no se evalúa',
     );
-    expect(partida.tocar('${p2.id}-b'), isTrue);
-    expect(partida.resultado!.acierto, isFalse);
+    expect(
+      partida.tocar('${p2.id}-b'),
+      isFalse,
+      reason: 'sin haber visto la pareja de la primera, es explorar',
+    );
+    expect(partida.resultado!.estado, 'explorando');
     expect(partida.visible('${p1.id}-a'), isTrue);
 
     partida.tocar('${p1.id}-b');
@@ -38,6 +42,31 @@ void main() {
     expect(partida.tocar('${p1.id}-a'), isTrue);
     expect(partida.resultado!.acierto, isTrue);
     expect(partida.encontrada(p1.id), isTrue);
+  });
+
+  test('Memoria: solo es un fallo no ir a por una pareja que ya había '
+      'salido', () {
+    final nivel = memoria.niveles.first;
+    final partida = PartidaMemoria(nivel: nivel);
+    final [p1, p2, p3, ...] = nivel.parejas;
+
+    // Se ven p1-a y p2-a: explorar.
+    partida.tocar('${p1.id}-a');
+    expect(partida.tocar('${p2.id}-a'), isFalse);
+    // Sale p3-a, cuya pareja nunca se ha visto, con p1-a ya conocida:
+    // tampoco se podía saber.
+    partida.tocar('${p3.id}-a');
+    expect(partida.tocar('${p1.id}-a'), isFalse);
+    expect(partida.resultado!.estado, 'explorando');
+    // Sale p2-b: su pareja (p2-a) ya había salido. Elegir otra es un fallo.
+    partida.tocar('${p2.id}-b');
+    expect(partida.tocar('${p3.id}-a'), isTrue);
+    expect(partida.resultado!.acierto, isFalse);
+    expect(partida.resultado!.estado, 'noPareja');
+    // Y acertar después sí cuenta.
+    partida.tocar('${p2.id}-b');
+    expect(partida.tocar('${p2.id}-a'), isTrue);
+    expect(partida.resultado!.acierto, isTrue);
   });
 
   test('Memoria: al encontrar todas las parejas el nivel se completa', () {

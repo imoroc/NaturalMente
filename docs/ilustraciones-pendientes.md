@@ -304,7 +304,7 @@ Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela
 
 ## 15. Plantas sin semillas («La película de la planta», Difícil)
 
-Hoy se dibujan con código en `lib/ui/dibujos_vivero.dart`. Cada planta necesita la madre entera, con la tierra cortada para ver lo que hay debajo, y sus tres trozos sueltos sobre fondo claro. Para la película: el trozo bueno en un vaso transparente con tierra, el mismo con raíces, con un brote y la planta hija ya crecida en el vaso. Para los trozos que no crecen: cada uno seco o podrido en el vaso.
+Hoy se dibujan con código en `lib/ui/dibujos_vivero.dart`, ya con volumen (degradados, luces y sombras): hojas dentadas en la fresera, la banda oscura de las hojas del geranio, las capas del bulbo, un bulbo hijo junto a la madre y un vaso de cristal con brillos sobre una mesa. Ya no hay maceta aparte: el trozo se toca o se lleva a la pantalla. Cada planta necesita la madre entera, con la tierra cortada para ver lo que hay debajo, y sus tres trozos sueltos sobre fondo claro. Para la película: el trozo bueno en un vaso transparente con tierra, el mismo con raíces, con un brote y la planta hija ya crecida en el vaso. Para los trozos que no crecen: cada uno seco o podrido en el vaso.
 
 | id | Qué dibujar |
 | --- | --- |

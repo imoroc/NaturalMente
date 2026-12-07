@@ -227,8 +227,8 @@ void main() {
     expect(find.byKey(const Key('masticar')), findsOneWidget);
     await masticarTodo(tester);
     expect(find.byKey(const Key('pregunta-boca')), findsOneWidget);
-    await tocar(tester, 'destino-esofago');
-    expect(find.textContaining('responde qué pasa'), findsOneWidget);
+    // Con la pregunta abierta, las paradas esperan: no se puede seguir.
+    expect(find.byKey(const Key('destino-esofago')), findsNothing);
     await tocar(tester, 'respuesta-boca-nutrientes');
     expect(find.textContaining('nota los sabores'), findsOneWidget);
     await tocar(tester, 'respuesta-boca-masticar');

@@ -5,7 +5,8 @@ import 'package:naturalmente/reglas/resolver.dart';
 ///
 /// Casi todos los pasos se evalúan al elegir una opción. En `camino` y
 /// `gases` se tocan varias cosas: cada toque bueno queda hecho y el acierto
-/// llega con el último. En `corte`, antes hay que cortar el tallo.
+/// llega con el último. En `corte`, antes hay que esperar a que suba el
+/// colorante y cortar el tallo.
 class PartidaSavia {
   PartidaSavia({required this.nivel});
 
@@ -14,6 +15,7 @@ class PartidaSavia {
   var _indice = 0;
   var _fallos = 0;
   bool _hecho = false;
+  bool _esperado = false;
   bool _cortado = false;
   final List<String> _tocadas = [];
   Resultado? resultado;
@@ -38,9 +40,20 @@ class PartidaSavia {
   /// Si el tallo del paso `corte` ya está cortado y se ve por dentro.
   bool get cortado => _cortado;
 
-  /// Corta el tallo en un paso `corte`. Cortar no se evalúa: solo deja ver.
+  /// Si en el paso `corte` ya ha pasado la noche y el colorante ha subido.
+  bool get esperado => _esperado;
+
+  /// Deja pasar la noche en un paso `corte`. No se evalúa: solo deja ver.
+  bool esperar() {
+    if (paso.tipo != 'corte' || _esperado) return false;
+    _esperado = true;
+    return true;
+  }
+
+  /// Corta el tallo en un paso `corte`, después de esperar. Cortar no se
+  /// evalúa: solo deja ver.
   bool cortar() {
-    if (paso.tipo != 'corte' || _cortado) return false;
+    if (paso.tipo != 'corte' || !_esperado || _cortado) return false;
     _cortado = true;
     return true;
   }
@@ -120,6 +133,7 @@ class PartidaSavia {
     _hecho = false;
     _indice++;
     _fallos = 0;
+    _esperado = false;
     _cortado = false;
     _tocadas.clear();
     ultimaEleccion = null;

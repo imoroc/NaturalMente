@@ -15,7 +15,10 @@ void main() {
 
   /// Resuelve el paso actual con la respuesta buena.
   void acertar(PartidaSavia p) {
-    if (p.paso.tipo == 'corte') p.cortar();
+    if (p.paso.tipo == 'corte') {
+      p.esperar();
+      p.cortar();
+    }
     if (p.paso.porPartes) {
       for (final o in p.paso.orden) {
         p.responder(o);
@@ -42,8 +45,17 @@ void main() {
     expect(tipos('medio'), containsAll(['corte', 'prediccion', 'bolsas']));
     expect(
       tipos('dificil'),
-      containsAll(['vasos', 'prediccion', 'gases', 'pregunta']),
+      containsAll(['tejido', 'vasos', 'prediccion', 'gases', 'pregunta']),
     );
+  });
+
+  test('las preguntas de texto se contestan mirando lo que se acaba de '
+      'hacer', () {
+    for (final n in niveles) {
+      for (final p in n.pasos.where((p) => p.tipo == 'pregunta')) {
+        expect(escenasPregunta, contains(p.escena), reason: p.id);
+      }
+    }
   });
 
   group('Fácil: la planta tiene sed', () {
@@ -95,9 +107,14 @@ void main() {
   });
 
   group('Medio: detectives del agua', () {
-    test('no se contesta hasta cortar el apio, y cortar no se evalúa', () {
+    test('primero se espera a que suba el color, luego se corta el apio y '
+        'solo entonces se contesta; nada de eso se evalúa', () {
       final p = PartidaSavia(nivel: nivel('medio'));
       expect(p.paso.tipo, 'corte');
+      expect(p.responder('tubos'), isNull, reason: 'Todavía no se ve el corte');
+      expect(p.cortar(), isFalse, reason: 'Aún no ha subido el color');
+      expect(p.esperar(), isTrue);
+      expect(p.esperar(), isFalse, reason: 'Ya ha pasado la noche');
       expect(p.responder('tubos'), isNull, reason: 'Todavía no se ve el corte');
       expect(p.cortado, isFalse);
       expect(p.cortar(), isTrue);
@@ -107,6 +124,7 @@ void main() {
       expect(p.responder('tubos')!.acierto, isTrue);
       p.siguiente();
       expect(p.cortado, isFalse, reason: 'Cada paso empieza de nuevo');
+      expect(p.esperado, isFalse);
     });
 
     test('la bolsa al sol es la que más se empaña', () {
@@ -118,9 +136,26 @@ void main() {
   });
 
   group('Difícil: dos savias, dos caminos', () {
+    test('en el corte de la rama, el agua va por la madera y el azúcar, por '
+        'la corteza', () {
+      final p = PartidaSavia(nivel: nivel('dificil'));
+      expect(p.paso.tipo, 'tejido');
+      expect(p.paso.carga, 'agua');
+      final medula = p.responder('medula')!;
+      expect(medula.acierto, isFalse);
+      expect(medula.frase, p.paso.frases['medula']);
+      expect(p.completaria('madera'), isTrue);
+      expect(p.responder('madera')!.acierto, isTrue);
+      p.siguiente();
+      expect(p.paso.carga, 'azucar');
+      expect(p.responder('madera')!.acierto, isFalse);
+      expect(p.responder('corteza')!.acierto, isTrue);
+    });
+
     test('el agua sube por los vasos leñosos y el azúcar, por los '
         'liberianos', () {
       final p = PartidaSavia(nivel: nivel('dificil'));
+      avanzarHasta(p, 'vasos');
       for (final paso in nivel(
         'dificil',
       ).pasos.where((x) => x.tipo == 'vasos')) {
@@ -163,7 +198,7 @@ void main() {
 
   test('una savia que va por vasos que no son los suyos no se carga', () {
     final dificil = nivel('dificil');
-    final vasos = dificil.pasos.first;
+    final vasos = dificil.pasos.firstWhere((p) => p.tipo == 'vasos');
     expect(
       () => LaboratorioSavia(
         niveles: [
@@ -189,7 +224,7 @@ void main() {
                 hacia: 'hojas',
                 respuesta: 'floema',
               ),
-              ...dificil.pasos.skip(1),
+              ...dificil.pasos.where((p) => p.id != vasos.id),
             ],
           ),
         ],

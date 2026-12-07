@@ -278,11 +278,16 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_savia.dart`, con contorno, deg
 | `planta-maceta` | Una planta en maceta en dos versiones: mustia (hojas caídas, tierra seca y clara) y sana (hojas firmes, tierra oscura y húmeda). Debajo de la tierra se ven las raíces, como en un corte de la maceta. |
 | `regadera` | Una regadera infantil de colores, de perfil, derecha e inclinada echando agua. |
 | `claveles` | Un vaso con agua de color y un clavel blanco, en tres resultados: igual de blanco, con los pétalos teñidos del color y marchito. Y el clavel con el tallo partido en dos vasos (azul y rojo) con la flor mitad azul y mitad roja. |
-| `apio-corte` | Un tallo de apio en un vaso de agua roja, un cuchillo infantil sin punta y el corte visto de cerca, con los puntitos rojos de los tubos. |
+| `apio-corte` | Un tallo de apio con sus hojas en un vaso de agua roja, en dos momentos: recién metido y al día siguiente, con rayitas rojas que suben por el tallo y los nervios de las hojas teñidos. Un cuchillo infantil sin punta y el corte visto de cerca, con los puntitos rojos de los tubos. |
 | `bolsas-transpiracion` | Tres plantas iguales con una bolsa transparente atada: una al sol (bolsa muy empañada, con gotas), una a la sombra (poco empañada) y una sin hojas (sin empañar). |
-| `vasos-planta` | Una planta con su tallo por dentro, como una ventana: los vasos leñosos (xilema, azules) y los liberianos (floema, dorados), con una gota de agua y un grano de azúcar que viajan por ellos entre la raíz, las hojas, el fruto y un brote. |
+| `vasos-planta` | Una planta con su tallo por dentro, como una ventana: los vasos leñosos (en la madera, con anillos) y los liberianos (en la corteza, con cribas), los dos de colores neutros parecidos para que no se distingan por el color, con una gota de agua y un grano de azúcar que viajan por ellos entre la raíz, las hojas, el fruto y un brote, y volutas de vapor saliendo de las hojas. |
+| `corte-rama` | El corte de una rama visto de frente: corteza agrietada por fuera y, por dentro, la capa de vasos liberianos; la madera con anillos y los poros de los vasos; la médula blanda en el centro. Y dos lupas: tubos huecos con refuerzos en espiral y agua subiendo, y filas de células vivas con tabiques agujereados y granos de azúcar. |
+| `solo-hojas` | La planta en maceta con gotas en las hojas y la tierra seca, en tres resultados: mustia y seca, más grande e igual de sana. |
+| `tiron-agua` | Una planta con el tallo abierto para ver un vaso lleno de agua, volutas de vapor saliendo de las hojas y agua entre la tierra, junto a las raíces. |
+| `estomas-calor` | Una planta al sol fuerte en tierra cuarteada y una lupa sobre la piel de su hoja con dos estomas, abiertos soltando vapor y cerrados. |
+| `dormitorio-noche` | Una habitación de noche: un niño dormido en la cama, una planta en la mesilla y la luna por la ventana. |
 | `rama-anillada` | Una rama a la que se ha quitado un anillo de corteza, en tres resultados: abultada por encima del corte, seca e igual que antes. |
-| `hoja-dia-noche` | Una hoja grande con un estoma abierto, de día (con sol) y de noche (con luna), y los iconos de oxígeno y dióxido de carbono entrando o saliendo. |
+| `hoja-dia-noche` | El corte de una hoja, de día (con sol y rayos) y de noche (con luna): piel de arriba, células en empalizada con cloroplastos, células esponjosas con huecos de aire y piel de abajo con un estoma. Moléculas de oxígeno (dos bolas rojas) y de dióxido de carbono (una negra entre dos rojas) entrando o saliendo por el estoma. |
 
 ## 14. Los cinco sentidos
 

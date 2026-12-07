@@ -11710,21 +11710,22 @@
               },
               {
                 "id": "solo-hojas",
-                "tipo": "pregunta",
+                "tipo": "prediccion",
+                "escena": "solo-hojas",
                 "respuesta": "seca",
-                "pregunta": "Si solo mojaras las hojas de una planta y nunca su tierra, ¿qué le pasaría?",
+                "pregunta": "Ahora le mojamos solo las hojas, todos los días, y nunca la tierra. ¿Cómo estará dentro de una semana?",
                 "opciones": [
                   {
                     "id": "seca",
-                    "nombre": "Se secaría"
+                    "nombre": "Mustia y seca"
                   },
                   {
                     "id": "crece",
-                    "nombre": "Crecería más deprisa"
+                    "nombre": "Más grande"
                   },
                   {
                     "id": "igual",
-                    "nombre": "Estaría igual de bien"
+                    "nombre": "Igual de sana"
                   }
                 ],
                 "frases": {
@@ -11733,34 +11734,35 @@
                 },
                 "mal": "Piensa en por dónde bebe la planta.",
                 "pista": "Acuérdate de la planta mustia del principio.",
-                "bien": "¡Muy bien! La raíz se quedaría sin agua y la planta se secaría."
+                "bien": "¡Muy bien! El agua resbala por las hojas y cae. La raíz, en la tierra seca, no tiene nada que beber, y la planta se seca."
               },
               {
-                "id": "para-que",
+                "id": "tallo-roto",
                 "tipo": "pregunta",
-                "respuesta": "alimento",
-                "pregunta": "¿Para qué necesita la planta que el agua llegue hasta las hojas?",
+                "escena": "clavel",
+                "respuesta": "mustio",
+                "pregunta": "Al clavel teñido se le rompe el tallo por abajo y ya no toca el agua. ¿Qué les pasará a sus pétalos?",
                 "opciones": [
                   {
-                    "id": "alimento",
-                    "nombre": "Para fabricar su comida"
+                    "id": "mustio",
+                    "nombre": "Se pondrán mustios"
                   },
                   {
-                    "id": "pesar",
-                    "nombre": "Para que pesen más"
+                    "id": "mas",
+                    "nombre": "Se teñirán todavía más"
                   },
                   {
-                    "id": "lavar",
-                    "nombre": "Para lavarse el polvo"
+                    "id": "igual",
+                    "nombre": "Seguirán frescos siempre"
                   }
                 ],
                 "frases": {
-                  "pesar": "A la planta no le sirve tener hojas pesadas: el agua tiene un trabajo más importante.",
-                  "lavar": "El polvo se lo quita la lluvia por fuera; el agua de dentro tiene otro trabajo."
+                  "mas": "El colorante sube con el agua. Si ya no le llega agua, tampoco le llega más color.",
+                  "igual": "Los pétalos necesitan agua todo el tiempo, y les llegaba desde abajo."
                 },
-                "mal": "Piensa en lo que hacen las hojas verdes con la luz.",
-                "pista": "Las plantas no comen como nosotros: se fabrican su propia comida.",
-                "bien": "¡Eso es! Con el agua, el aire y la luz del sol, las hojas fabrican la comida de la planta."
+                "mal": "Piensa por dónde le llegaba el agua a la flor.",
+                "pista": "Acuérdate del camino del agua: de abajo arriba, por el tallo.",
+                "bien": "¡Eso es! Sin tallo que la suba, el agua ya no llega a los pétalos y se ponen mustios. Por eso el agua tiene que viajar siempre, de abajo arriba."
               }
             ]
           },
@@ -11768,7 +11770,7 @@
             "id": "medio",
             "nombre": "Detectives del agua",
             "curso": "3º-4º",
-            "resumen": "Corta un apio teñido, parte un clavel en dos colores y descubre por qué las hojas sudan.",
+            "resumen": "Mira subir el colorante por un apio y córtalo, parte un clavel en dos colores y descubre por qué las hojas sudan.",
             "intro": "Por dentro del tallo hay algo que no se ve a simple vista. Con tres experimentos vas a descubrir cómo sube el agua.",
             "despedida": "El agua sube por unos tubos finísimos y las hojas la sueltan por sus poros: eso tira del agua hacia arriba, como al sorber con una pajita.",
             "pasos": [
@@ -11776,7 +11778,7 @@
                 "id": "apio",
                 "tipo": "corte",
                 "respuesta": "tubos",
-                "pregunta": "Este apio ha pasado la noche en agua con colorante. Córtalo y mira el corte. ¿Por qué sale el color así?",
+                "pregunta": "Metemos un apio con sus hojas en agua con colorante. Espera a mañana, córtalo y mira el corte: ¿por qué sale el color en puntitos?",
                 "opciones": [
                   {
                     "id": "tubos",
@@ -11792,12 +11794,12 @@
                   }
                 ],
                 "frases": {
-                  "gastado": "Si se hubiera gastado, no habría nada de color. Fíjate en dónde está.",
+                  "gastado": "Si se hubiera gastado, no habría llegado color a las hojas. Fíjate en dónde está.",
                   "sucio": "La tierra no forma puntitos ordenados en fila. Fíjate en dónde está el color."
                 },
                 "mal": "Fíjate bien: el color no está por todo el tallo.",
-                "pista": "Cada puntito es la boca de algo que recorre el tallo de arriba abajo.",
-                "bien": "¡Eso es! Cada puntito es un tubo finísimo por el que sube el agua desde abajo. Los tallos están llenos de ellos."
+                "pista": "Fíjate en cómo subía el color: en rayitas finas, desde el agua hasta las hojas.",
+                "bien": "¡Eso es! Cada puntito es un vaso: un tubo finísimo que recorre el tallo de abajo arriba. Por los vasos sube el agua hasta las hojas; en una planta con raíz, sube desde la raíz."
               },
               {
                 "id": "clavel-partido",
@@ -11865,7 +11867,8 @@
                 },
                 "mal": "Piensa en qué parte de la planta quedaba dentro de la bolsa.",
                 "pista": "La planta sin hojas casi no empañó su bolsa.",
-                "bien": "¡Muy bien! Las hojas tienen poros diminutos, los estomas. Por ellos sale el vapor de agua y entra el aire."
+                "bien": "¡Muy bien! Las hojas tienen poros diminutos, los estomas. Por ellos sale el vapor de agua y entra el aire.",
+                "escena": "bolsa"
               },
               {
                 "id": "pajita",
@@ -11892,7 +11895,8 @@
                 },
                 "mal": "Piensa en qué pasa con el zumo cuando sorbes por una pajita.",
                 "pista": "Lo que sale arriba deja un hueco que hay que llenar.",
-                "bien": "¡Eso es! Lo que sale por las hojas tira del agua de abajo, que sube por los tubos del tallo."
+                "bien": "¡Eso es! El vapor que sale por las hojas tira del agua que queda en los vasos, y esa, de la de abajo: sube como el zumo al sorber con una pajita.",
+                "escena": "tiron"
               },
               {
                 "id": "calor",
@@ -11919,7 +11923,8 @@
                 },
                 "mal": "Piensa en por dónde pierde agua la planta.",
                 "pista": "Si se escapa el agua por una puerta, se puede cerrar.",
-                "bien": "¡Muy bien! Cierra los estomas para guardar el agua, aunque así entra menos aire y fabrica menos alimento."
+                "bien": "¡Muy bien! Cierra los estomas para guardar el agua, aunque así entra menos aire y fabrica menos alimento.",
+                "escena": "estomas"
               }
             ]
           },
@@ -11927,10 +11932,38 @@
             "id": "dificil",
             "nombre": "Dos savias, dos caminos",
             "curso": "5º-6º",
-            "resumen": "Lleva cada savia por sus vasos, predice qué pasa al anillar una rama y descubre qué respira la hoja de día y de noche.",
-            "intro": "La planta tiene dos redes de vasos: una lleva agua y sales, y otra, el alimento que fabrican las hojas. ¡Vamos a seguirlas!",
+            "resumen": "Busca los vasos en el corte de una rama, lleva cada savia por los suyos, predice qué pasa al anillar una rama y descubre qué respira la hoja de día y de noche.",
+            "intro": "La planta tiene dos redes de vasos: una lleva agua y sales, y otra, el alimento que fabrican las hojas. ¡Vamos a buscarlas en una rama y a seguirlas!",
             "despedida": "La savia bruta sube por los vasos leñosos, la elaborada se reparte por los liberianos y la planta respira siempre, de día y de noche.",
             "pasos": [
+              {
+                "id": "donde-agua",
+                "tipo": "tejido",
+                "carga": "agua",
+                "respuesta": "madera",
+                "pregunta": "Este es el corte de una rama. Toca dónde están los vasos que suben el agua y las sales desde la raíz.",
+                "frases": {
+                  "corteza": "En la corteza van otros vasos: los que reparten el alimento.",
+                  "medula": "La médula, en el centro, es un relleno blando: no lleva savia de un sitio a otro."
+                },
+                "mal": "Ahí no están esos vasos.",
+                "pista": "Son tubos duros y forman lo más grueso de la rama.",
+                "bien": "¡Eso es! En la madera están los vasos leñosos: tubos huecos, hechos de células muertas puestas en fila y sin tabiques, como una cañería. Por ellos sube la savia bruta: agua con sales."
+              },
+              {
+                "id": "donde-azucar",
+                "tipo": "tejido",
+                "carga": "azucar",
+                "respuesta": "corteza",
+                "pregunta": "Ahora toca dónde están los vasos que reparten el azúcar que fabrican las hojas.",
+                "frases": {
+                  "madera": "Por la madera sube el agua. El azúcar va por otro sitio.",
+                  "medula": "La médula, en el centro, es un relleno blando: no lleva savia de un sitio a otro."
+                },
+                "mal": "Ahí no están esos vasos.",
+                "pista": "Están justo por dentro de la piel de la rama.",
+                "bien": "¡Muy bien! Por dentro de la corteza están los vasos liberianos: filas de células vivas con tabiques agujereados, como coladores. Por ellos viaja la savia elaborada, con el azúcar."
+              },
               {
                 "id": "agua-sube",
                 "tipo": "vasos",
@@ -11938,13 +11971,13 @@
                 "desde": "raiz",
                 "hacia": "hojas",
                 "respuesta": "xilema",
-                "pregunta": "El agua y las sales minerales acaban de entrar por la raíz. Llévalas hasta las hojas: ¿por qué vasos viajan?",
+                "pregunta": "El agua y las sales acaban de entrar por la raíz. Llévalas hasta las hojas: ¿por qué vasos suben?",
                 "frases": {
                   "floema": "Esos vasos llevan el alimento que fabrican las hojas, no el agua que entra por la raíz."
                 },
                 "mal": "Por esos vasos no viaja el agua.",
                 "pista": "El agua con sales forma la savia bruta.",
-                "bien": "¡Eso es! La savia bruta, agua con sales, sube por los vasos leñosos desde la raíz hasta las hojas."
+                "bien": "¡Eso es! La savia bruta sube por los vasos leñosos. Arriba, el agua se evapora por los estomas y tira de la que hay en los tubos, que sube como por una pajita."
               },
               {
                 "id": "azucar-fruto",
@@ -11959,7 +11992,7 @@
                 },
                 "mal": "Por esos vasos no viaja el azúcar.",
                 "pista": "El agua y el azúcar no comparten camino.",
-                "bien": "¡Muy bien! El azúcar disuelto forma la savia elaborada, que viaja por los vasos liberianos hasta el fruto."
+                "bien": "¡Muy bien! Las hojas meten el azúcar en los vasos liberianos y detrás entra agua, que empuja la savia elaborada hasta donde se gasta o se guarda, como este fruto."
               },
               {
                 "id": "azucar-raiz",
@@ -11974,34 +12007,7 @@
                 },
                 "mal": "Por esos vasos no baja el alimento.",
                 "pista": "Uno de los dos caminos solo sube.",
-                "bien": "¡Eso es! La savia elaborada baja por los vasos liberianos y alimenta también a la raíz."
-              },
-              {
-                "id": "nombre-savia",
-                "tipo": "pregunta",
-                "respuesta": "elaborada",
-                "pregunta": "¿Cómo se llama la savia que lleva el azúcar desde las hojas a toda la planta?",
-                "opciones": [
-                  {
-                    "id": "elaborada",
-                    "nombre": "Savia elaborada"
-                  },
-                  {
-                    "id": "bruta",
-                    "nombre": "Savia bruta"
-                  },
-                  {
-                    "id": "clorofila",
-                    "nombre": "Clorofila"
-                  }
-                ],
-                "frases": {
-                  "bruta": "La savia bruta es el agua con sales que sube desde la raíz.",
-                  "clorofila": "La clorofila es el pigmento verde que capta la luz; no viaja por los vasos."
-                },
-                "mal": "Ese no es su nombre.",
-                "pista": "Se llama así porque las hojas la han preparado.",
-                "bien": "¡Muy bien! Es la savia elaborada: las hojas la preparan con el azúcar que fabrican."
+                "bien": "¡Eso es! Por los vasos liberianos la savia elaborada va hacia arriba o hacia abajo, adonde haga falta. Por los leñosos, el agua solo sube."
               },
               {
                 "id": "anillado",
@@ -12092,7 +12098,8 @@
                 },
                 "mal": "Acuérdate de lo que hace la hoja de noche.",
                 "pista": "De noche respira, pero ¿cuánto?",
-                "bien": "¡Muy bien! No es peligroso: de noche respira, pero muy poco. Una persona dormida gasta mucho más oxígeno que una planta."
+                "bien": "¡Muy bien! No es peligroso: de noche respira, pero muy poco. Una persona dormida gasta mucho más oxígeno que una planta.",
+                "escena": "dormitorio"
               }
             ]
           }

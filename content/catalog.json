@@ -15952,7 +15952,7 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Tres fotogramas: semilla, brote y planta.",
+            "resumen": "Tres fotogramas: semilla, brote y planta. Cada semilla da su planta.",
             "intro": "Toca la carta que va en el fotograma que brilla, o arrástrala hasta él.",
             "curiosidad": "Dentro de cada semilla hay una plantita dormida y comida para cuando despierte.",
             "despedida": "¡Fin! Ya sabes cómo una semilla se hace planta.",
@@ -16003,13 +16003,13 @@
               {
                 "id": "facil-girasol",
                 "planta": "girasol",
-                "titulo": "El girasol",
-                "bien": "¡Acción! La pipa se ha hecho un girasol.",
+                "titulo": "¿Qué sale de una pipa?",
+                "bien": "¡Acción! La pipa se ha hecho un girasol: cada semilla da su propia planta.",
                 "fotogramas": [
                   {
-                    "id": "semilla",
-                    "como": "¡Eso es! Primero, la pipa en la tierra.",
-                    "pista": "Busca la carta más pequeña: lo que se planta en la tierra."
+                    "id": "pipa",
+                    "dado": true,
+                    "fase": "semilla"
                   },
                   {
                     "id": "brote",
@@ -16018,71 +16018,80 @@
                   },
                   {
                     "id": "planta",
-                    "como": "¡Muy bien! El brote crece y crece hasta hacerse un girasol.",
-                    "pista": "Ahora va la planta grande, con muchas hojas."
+                    "como": "¡Muy bien! De la pipa sale un girasol, con su tallo gordo y peludo.",
+                    "pista": "De una pipa solo puede salir un girasol: busca su planta."
                   }
                 ],
                 "bandeja": [
                   {
                     "id": "planta",
-                    "nombre": "Planta",
+                    "nombre": "Girasol",
                     "fase": "planta",
                     "aviso": "La planta crece del brote: aún es pronto para ella."
+                  },
+                  {
+                    "id": "tomatera",
+                    "nombre": "Tomatera",
+                    "fase": "planta",
+                    "planta": "tomatera",
+                    "aviso": "Esa es una tomatera: sale de una semilla de tomate, no de una pipa."
                   },
                   {
                     "id": "brote",
                     "nombre": "Brote",
                     "fase": "brote",
                     "aviso": "El brote sale de la semilla: primero tiene que estar la semilla."
-                  },
-                  {
-                    "id": "semilla",
-                    "nombre": "Semilla",
-                    "fase": "semilla",
-                    "aviso": "La semilla va al principio: de ella sale todo."
                   }
                 ]
               },
               {
-                "id": "facil-tomatera",
-                "planta": "tomatera",
-                "titulo": "La tomatera",
-                "bien": "¡Acción! La semilla se ha hecho una tomatera.",
+                "id": "facil-encina",
+                "planta": "encina",
+                "titulo": "¿De dónde sale una encina?",
+                "bien": "¡Acción! La bellota se ha hecho una encina: los árboles también salen de una semilla.",
                 "fotogramas": [
                   {
                     "id": "semilla",
-                    "como": "¡Eso es! Primero, la semilla de tomate en la tierra.",
-                    "pista": "Busca la carta más pequeña: lo que se planta en la tierra."
+                    "como": "¡Eso es! La encina sale de una bellota enterrada.",
+                    "pista": "Mira el final de la película y piensa qué semilla da ese árbol."
                   },
                   {
                     "id": "brote",
-                    "como": "¡Bien! Asoma un brote verde.",
-                    "pista": "Busca la plantita que acaba de asomar con dos hojitas."
+                    "como": "¡Bien! De la bellota sale un brote con hojitas. La bellota se queda bajo tierra y le da de comer.",
+                    "pista": "Ahora va la plantita que acaba de asomar."
                   },
                   {
-                    "id": "planta",
-                    "como": "¡Muy bien! El brote se ha hecho una tomatera.",
-                    "pista": "Ahora va la planta grande, con muchas hojas."
+                    "id": "encina",
+                    "dado": true,
+                    "fase": "planta"
                   }
                 ],
                 "bandeja": [
                   {
-                    "id": "semilla",
-                    "nombre": "Semilla",
+                    "id": "judia",
+                    "nombre": "Judía",
                     "fase": "semilla",
-                    "aviso": "La semilla va al principio: de ella sale todo."
-                  },
-                  {
-                    "id": "planta",
-                    "nombre": "Planta",
-                    "fase": "planta",
-                    "aviso": "La planta crece del brote: aún es pronto para ella."
+                    "planta": "judia",
+                    "aviso": "De una judía sale una planta de judías, no una encina."
                   },
                   {
                     "id": "brote",
                     "nombre": "Brote",
                     "fase": "brote",
                     "aviso": "El brote sale de la semilla: primero tiene que estar la semilla."
+                  },
+                  {
+                    "id": "pipa",
+                    "nombre": "Pipa",
+                    "fase": "semilla",
+                    "planta": "girasol",
+                    "aviso": "De una pipa sale un girasol, no una encina."
+                  },
+                  {
+                    "id": "semilla",
+                    "nombre": "Bellota",
+                    "fase": "semilla",
+                    "aviso": "La bellota va al principio: de ella sale la encina."
                   }
                 ]
               }
@@ -16092,7 +16101,7 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Cinco fotogramas: la semilla germina, crece, florece y da fruto.",
+            "resumen": "La semilla germina, crece, florece y da fruto, y el ciclo vuelve a empezar.",
             "intro": "Llena la tira en orden. Si dudas, piensa qué tiene que pasar antes.",
             "curiosidad": "Una sola tomatera puede dar más de cien tomates en un verano, y cada tomate lleva dentro muchas semillas.",
             "despedida": "¡Fin! Ya sabes el ciclo de una planta con flor.",
@@ -16165,13 +16174,18 @@
               {
                 "id": "medio-tomatera",
                 "planta": "tomatera",
-                "titulo": "La tomatera",
-                "bien": "¡Acción! Dentro de cada tomate hay semillas para otra tomatera.",
+                "titulo": "La tomatera: vuelta a empezar",
+                "bien": "¡Acción! Del tomate salió una tomatera que vuelve a dar tomates: es un ciclo.",
                 "fotogramas": [
                   {
+                    "id": "tomate",
+                    "dado": true,
+                    "fase": "fruto"
+                  },
+                  {
                     "id": "semilla",
-                    "como": "La semilla de tomate está en la tierra húmeda.",
-                    "pista": "Empieza por lo más pequeño: lo que se mete en la tierra."
+                    "como": "Dentro del tomate había semillas: una cae en la tierra húmeda.",
+                    "pista": "Mira el primer fotograma: el tomate guarda algo dentro."
                   },
                   {
                     "id": "germina",
@@ -16190,7 +16204,7 @@
                   },
                   {
                     "id": "fruto",
-                    "como": "Las flores se hacen tomates llenos de semillas.",
+                    "como": "Las flores se hacen tomates nuevos, llenos de semillas.",
                     "pista": "Lo último es lo que guarda las semillas nuevas."
                   }
                 ],
@@ -16231,12 +16245,12 @@
                 "id": "medio-girasol",
                 "planta": "girasol",
                 "titulo": "El girasol",
-                "bien": "¡Acción! Cada pipa nueva puede ser otro girasol.",
+                "bien": "¡Acción! Sin polen no hay pipas: cada pipa nueva puede ser otro girasol.",
                 "fotogramas": [
                   {
-                    "id": "semilla",
-                    "como": "La pipa es la semilla del girasol.",
-                    "pista": "Empieza por lo más pequeño: lo que se mete en la tierra."
+                    "id": "pipa",
+                    "dado": true,
+                    "fase": "semilla"
                   },
                   {
                     "id": "germina",
@@ -16252,6 +16266,11 @@
                     "id": "flor",
                     "como": "Se abre una flor amarilla enorme.",
                     "pista": "Antes del fruto tiene que haber una flor."
+                  },
+                  {
+                    "id": "poliniza",
+                    "como": "Una abeja lleva el polen de una flor a otra.",
+                    "pista": "Antes de que se formen las pipas, el polen tiene que llegar a la flor."
                   },
                   {
                     "id": "fruto",
@@ -16273,6 +16292,12 @@
                     "aviso": "El fruto llega al final: crece donde antes había una flor."
                   },
                   {
+                    "id": "poliniza",
+                    "nombre": "La abeja lleva polen",
+                    "fase": "poliniza",
+                    "aviso": "La abeja solo puede llevar polen cuando ya hay flores."
+                  },
+                  {
                     "id": "brote",
                     "nombre": "Brote",
                     "fase": "brote",
@@ -16283,12 +16308,6 @@
                     "nombre": "Flor",
                     "fase": "flor",
                     "aviso": "La flor sale cuando la planta ya es grande y fuerte."
-                  },
-                  {
-                    "id": "semilla",
-                    "nombre": "Semilla",
-                    "fase": "semilla",
-                    "aviso": "La semilla es el principio de todo: va la primera."
                   }
                 ]
               }

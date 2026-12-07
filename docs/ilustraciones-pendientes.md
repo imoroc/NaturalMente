@@ -439,7 +439,7 @@ Los fotogramas se dibujan con código en `lib/ui/dibujos_pelicula.dart` (`Pintor
 
 | id | Qué dibujar |
 | --- | --- |
-| `pelicula-<planta>-<fase>` | Tres plantas (`judia` con su tutor de caña, `girasol` y `tomatera`) en seis momentos cada una: `semilla` en la tierra, `germina` (con la raíz), `brote`, `planta`, `flor` y `fruto`. Mismo encuadre y mismo suelo en los dieciocho, para que al pasarlos parezcan una película. |
+| `pelicula-<planta>-<fase>` | Cuatro plantas en siete momentos cada una. Las plantas son `judia` (trepa por una caña, con hojas de tres hojuelas, flores blancas y lilas y vainas), `girasol` (tallo gordo y peludo, hojas grandes), `tomatera` (atada a un tutor, con hojas recortadas, ramilletes de flores amarillas y tomates) y `encina` (árbol joven de copa redonda y verde oscuro). Los momentos son: `semilla` en su hoyito bajo tierra; `germina`, con lluvia, la semilla abierta, la raíz con pelillos y el tallito en gancho; `brote`, con los cotiledones de cada planta (la bellota se queda bajo tierra); `planta`; `flor` (en la encina, amentos que cuelgan); `poliniza`, con una abeja visitando las flores (en la encina, el viento que se lleva el polen); y `fruto`, con un fruto abierto en el suelo para ver las semillas: una vaina con judías, pipas caídas, medio tomate y bellotas. Mismo encuadre en los 28: cielo con sol y lomas, y la tierra cortada desde un poco por debajo de la mitad, con las raíces a la vista. |
 
 ## 26. Paisajes de Explorar
 

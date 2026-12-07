@@ -147,4 +147,6 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 **La pregunta y Natu, siempre a la vista.** En el móvil, la pantalla de un juego se reparte en tres franjas: arriba la pregunta, abajo lo que dice Natu y, en medio, el juego, que se adapta al hueco que queda (la lupa, la escena o la gráfica se encogen hasta un mínimo). Si aun así no cabe, solo se desplaza la franja del medio: nunca hay que bajar para leer la respuesta de Natu ni subir para volver a leer la pregunta. Solo en pantallas muy bajas (el móvil en horizontal) se desplaza la página entera.
 
+**En una pregunta de test, primero la pregunta.** Cuando una pregunta de test lleva un dibujo de apoyo (la planta que se acaba de clasificar o el repaso del nivel), la pregunta y todas sus respuestas salen primero y enteras, y el dibujo va debajo con el alto que sobre (`PreguntaPrimero`, en `lib/ui/pregunta_primero.dart`). Si no cabe todo, lo que se queda fuera es el dibujo, que no hace falta para contestar. En pantallas anchas, la pregunta a la izquierda y el dibujo a la derecha, los dos desde arriba.
+
 **Las pistas son voluntarias.** Lo que ayuda a pensar (abrir un alimento para mirarlo por dentro, acercar la lupa) se ofrece, pero no se exige antes de contestar: quien ya sabe la respuesta puede darla sin pasos de más.

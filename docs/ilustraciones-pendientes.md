@@ -207,6 +207,7 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_defensas.dart`. Para cambiarlo
 | `corte-piel` | Corte de la piel por dentro (capas de piel, un vaso sanguíneo debajo y un corte en V). |
 | `globulo-rojo`, `globulo-blanco`, `plaqueta`, `microbio`, `celula-piel` | Las piezas de la sangre y un microbio simpático, en el mismo estilo, para usar sueltas. |
 | `alumno-sano`, `alumno-enfermo`, `alumno-curado`, `alumno-vacunado` | Un niño en su mesa, de frente, en cuatro versiones. |
+| `emergencia-tobogan` | Un parque con un tobogán y un árbol; al pie de la rampa, un niño tumbado boca arriba con los ojos cerrados y un chichón, y otro niño que llega corriendo. Apaisado (2:1), sin teléfono ni nada que diga qué hacer primero. |
 
 Los cromos de este juego están en la sección 18.
 
@@ -298,10 +299,13 @@ Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela
 
 | id | Qué dibujar |
 | --- | --- |
-| `cabeza-sentidos` | Un niño o una niña de frente, de los hombros para arriba, con una mano levantada y la palma hacia delante, en tres versiones: normal, con un antifaz de juego y con antifaz y una pinza de tender en la nariz. Las tarjetas de los cinco sentidos reutilizan los dibujos de ojos, oreja, nariz, boca y mano de `assets/ilustraciones/sentidos/`. |
-| `trozos-iguales` | Dos dados iguales de fruta pelada de color crema (manzana y patata cruda), uno entero y otro con un mordisco. |
+| `cabeza-sentidos` | Un niño o una niña de frente, de los hombros para arriba (camiseta, cuello y una mano levantada con la palma hacia delante), en cinco versiones: normal; con un antifaz de dormir con estrellitas; con el antifaz y la boca abierta mordiendo; con el antifaz y una pinza de tender de madera cerrada sobre la nariz; y con el antifaz, la pinza y la boca abierta. Las tarjetas de los cinco sentidos reutilizan los dibujos de ojos, oreja, nariz, boca y mano de `assets/ilustraciones/sentidos/`. |
+| `trozos-iguales` | Un platito con un trozo redondeado de color crema pálido, igual para la manzana pelada y la patata cruda (no se tiene que notar cuál es), entero y con un mordisco. |
+| `sabor-manzana`, `sabor-patata`, `sabor-duda` | Lo que se piensa al morder, para un bocadillo de pensamiento: una manzana roja con hoja, una patata con sus ojitos y una nube con un signo de interrogación. |
+| `pinza-tender` | Una pinza de tender de madera sola, abierta y cerrada, con su muelle. |
+| `mano-cazuela` | Un antebrazo con manga y una mano que baja a tocar algo, vista desde un lado (acompaña a la cazuela en la pregunta del dolor). |
 | `regla-dedos` | Una regla amarilla de 30 cm, vertical, sujeta por arriba entre el pulgar y el índice de la mano de otra persona; abajo, junto al cero, el pulgar y el índice abiertos de tu mano, de lado. Aparte, tu mano con los dedos cerrados sobre la regla. |
-| `compas-piel` | Un compás de puntas romas y un niño o una niña de espaldas, sin camiseta, con un brazo estirado hacia un lado y la palma hacia arriba, para tocarle la espalda, el antebrazo, la palma y la yema de un dedo. |
+| `compas-piel` | Un compás de puntas romas abierto 1 cm, con su regla, y un niño o una niña de espaldas, sin camiseta, con un brazo estirado hacia un lado y la palma hacia arriba, para tocarle la espalda, el antebrazo, la palma y la yema de un dedo. |
 | `sistema-nervioso` | Un niño de perfil o de frente, con el brazo extendido, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
 
 ## 15. Plantas sin semillas («La película de la planta», Difícil)

@@ -198,17 +198,20 @@ Las cajas (`PintorFormaRespira`) dibujan cada forma de respirar: pulmones con la
 
 ## 8. Las defensas del cuerpo
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_defensas.dart`. Para cambiarlo por ilustraciones:
+Todo se dibuja hoy con código en `lib/ui/dibujos_defensas.dart`, con volumen y animaciones cortas (las manos se frotan, el agua corre, las plaquetas bajan al corte, el glóbulo blanco sale del capilar y se traga al microbio). Al cambiarlo por ilustraciones, esas animaciones se siguen haciendo con código encima. Los microbios son bacterias sin cara (bacilos con flagelos y cocos en racimo) y el virus es una esfera con espículas. Para cambiarlo por ilustraciones:
 
 | id | Qué dibujar |
 | --- | --- |
 | `manos`, `pomo`, `panuelo`, `balon`, `manzana`, `toalla` | Las seis cosas de la escena del recreo, cada una sola y sin microbios: unas manos manchadas de jugar, el pomo de una puerta de clase, un pañuelo de papel arrugado, un balón algo sucio, una manzana con gotas de agua y una toalla doblada. Los microbios se pintan encima con código. |
-| `lavabo` | Un lavabo con el grifo abierto, visto de frente, con sitio para unas manos en el centro. |
-| `estornudo` | Un niño de perfil a punto de estornudar y dos compañeros sentados al lado. Sin gotitas: se animan con código. |
+| `fondo-recreo` | La pared y el suelo de baldosas de un pasillo del cole, sin nada encima, de fondo para las seis cosas. |
+| `lavabo` | Un lavabo con el grifo abierto, visto de frente, con pared de azulejos y una jabonera, con sitio para unas manos en el centro. |
+| `estornudo` | En clase: un niño de perfil a punto de estornudar y dos compañeros sentados al lado, con la pizarra al fondo. Sin gotitas: se animan con código. |
+| `panuelo-mesa`, `vacuna` | Un pañuelo usado en una mesa de clase, y un vial con una jeringa. |
 | `herida`, `costra` | Una rodilla doblada con un rasguño con tierra, y la misma rodilla con una costra. |
 | `corte-piel` | Corte de la piel por dentro (capas de piel, un vaso sanguíneo debajo y un corte en V). |
-| `globulo-rojo`, `globulo-blanco`, `plaqueta`, `microbio`, `celula-piel` | Las piezas de la sangre y un microbio simpático, en el mismo estilo, para usar sueltas. |
-| `alumno-sano`, `alumno-enfermo`, `alumno-curado`, `alumno-vacunado` | Un niño en su mesa, de frente, en cuatro versiones. |
+| `globulo-rojo`, `globulo-blanco`, `plaqueta`, `microbio`, `virus`, `celula-piel` | Las piezas de la sangre, una bacteria y un virus, en el mismo estilo, para usar sueltas. Sin caras. |
+| `tejido` | El tejido bajo la piel visto al microscopio, con un capilar abajo a la izquierda, de fondo para cazar microbios. |
+| `alumno-sano`, `alumno-enfermo`, `alumno-curado`, `alumno-vacunado` | Un niño en su mesa, de frente, en cuatro versiones, y con varios peinados, tonos de piel y camisetas para que la clase no sea de clones. |
 | `emergencia-tobogan` | Un parque con un tobogán y un árbol; al pie de la rampa, un niño tumbado boca arriba con los ojos cerrados y un chichón, y otro niño que llega corriendo. Apaisado (2:1), sin teléfono ni nada que diga qué hacer primero. |
 
 Los cromos de este juego están en la sección 18.

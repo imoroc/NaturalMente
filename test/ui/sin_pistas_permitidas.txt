@@ -25,8 +25,16 @@ plato dificil adaptacion-plato-galletitas-tostadas eco añadi,tosta
 plato dificil adaptacion-plato-lentejas-bote-solas eco grasa,lente
 plato dificil adaptacion-plato-patatas-palomitas eco grasa,palom
 plato dificil adaptacion-plato-yogur-etiqueta-natural eco natur
+plato dificil fila-azucares eco azuca
+plato dificil fila-grasas eco grasa
+plato dificil fila-saturadas eco satur
+plato facil opcion-azucar eco azuca
+plato medio opcion-verduras eco verdu
 polinizacion dificil adaptacion-helecho-soros-esporas eco espor,repro
 polinizacion dificil adaptacion-manzano-flor-fruto eco fruto
 polinizacion dificil adaptacion-musgo-capsula-sinflor eco espor,flore,media,repro
 polinizacion dificil adaptacion-pino-pina-pina eco escam,piñas
+vida dificil grupo-al-bebe eco oxige
+vida dificil grupo-ovulo eco cuerp
+vida dificil grupo-ovulo eco forma,ovari,ovulo
 vivo dificil reino-no-vivo eco vivo

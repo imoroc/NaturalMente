@@ -564,7 +564,7 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_vida.dart` (`PintorVida`, `Pin
 | `sonrie`, `sentado`, `gatea` | El bebé que sonríe, el que se sienta solo con un sonajero y el que gatea. |
 | `infancia`, `adolescencia`, `adulto`, `vejez` | Cuatro personas de pie, cada vez más altas y con otra ropa: una niña con coletas y mochila, un adolescente, una adulta y un anciano con gafas y bastón. |
 | `dilatacion` | El útero con el bebé cabeza abajo y flechas de contracción alrededor. |
-| `alumbramiento` | La placenta con el cordón pinzado y las tijeras. |
+| `alumbramiento` | El mismo útero que en `dilatacion`, ya vacío y más pequeño, con flechas de contracción alrededor; la placenta despegada sale por el cuello del útero y el cordón cuelga fuera, con su pinza azul, y una flecha hacia abajo. |
 | `ombligo` | La barriga con el ombligo y un dedo que lo señala. |
 | `cromosomas`, `lupa-celulas` | Dos células con un rótulo «23» cada una; una lupa sobre un tejido de muchas células. |
 

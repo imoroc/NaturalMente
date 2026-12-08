@@ -1449,56 +1449,55 @@ void _ombligo(Canvas canvas) {
   _pintarPiel(canvas, mano);
 }
 
-/// El parto termina: el cordón, pinzado y cortado, y la placenta.
+/// El parto termina: el bebé ya ha salido, el útero se encoge y la
+/// placenta sale por el mismo camino, con el cordón ya pinzado.
 void _alumbramiento(Canvas canvas) {
-  // La placenta, como un disco con sus vasos.
-  final placenta = _ovalo(const Offset(32, 62), 40, 30);
+  const c = Offset(50, 37);
+  const r = 25.0;
+  _paredesUtero(canvas, c, r, cuello: .36);
+  // El útero aprieta para despegar la placenta.
+  for (final a in const [math.pi, -2.3, -.84, 0.0]) {
+    _flecha(
+      canvas,
+      c + Offset.fromDirection(a, r * 1.44),
+      c + Offset.fromDirection(a, r * 1.16),
+      const Color(0xFF9F1239),
+    );
+  }
+  // La placenta, despegada, pasando por el cuello del útero.
+  const sitio = Offset(50, 65);
+  final placenta = _ovalo(sitio, 27, 15);
   _pintar(
     canvas,
     placenta,
-    _rad(placenta.getBounds(), const [Color(0xFFF87171), Color(0xFF9F1239)]),
+    _rad(placenta.getBounds(), const [Color(0xFFF472B6), Color(0xFF9D174D)]),
+    borde: const Color(0xFF831843),
+    grosor: 1.1,
   );
-  for (final a in const [-2.6, -1.9, -1.1, -.4, .4, 1.2, 2.0, 2.8]) {
-    final fin =
-        const Offset(32, 62) + Offset(math.cos(a) * 16, math.sin(a) * 11);
-    canvas.drawPath(
-      Path()
-        ..moveTo(36, 60)
-        ..quadraticBezierTo(
-          (36 + fin.dx) / 2 + 2,
-          (60 + fin.dy) / 2 - 2,
-          fin.dx,
-          fin.dy,
-        ),
-      _t(const Color(0xFF7F1D1D), 1),
+  // Sus vasos sanguíneos, que salen del cordón.
+  for (final a in const [-2.8, -2.2, -1.57, -.94, -.34, .5, 2.6]) {
+    final fin = sitio + Offset(math.cos(a) * 11, math.sin(a) * 5.6);
+    canvas.drawLine(
+      sitio + const Offset(0, 2.6),
+      fin,
+      _t(const Color(0xFF831843), .9),
     );
   }
-  // El cordón, retorcido, hasta la pinza.
+  // El cordón cuelga fuera, pinzado y cortado.
   final cordon = Path()
-    ..moveTo(36, 60)
-    ..cubicTo(44, 40, 60, 66, 70, 42);
-  canvas.drawPath(cordon, _t(const Color(0xFF6D28D9), 6));
-  canvas.drawPath(cordon, _t(const Color(0xFFC4B5FD), 3.4));
-  for (final m in cordon.computeMetrics()) {
-    for (var d = 3.0; d < m.length; d += 4.5) {
-      final p = m.getTangentForOffset(d)!;
-      canvas.drawLine(
-        p.position + Offset.fromDirection(p.angle * -1 + math.pi / 2.6, 2.4),
-        p.position - Offset.fromDirection(p.angle * -1 + math.pi / 2.6, 2.4),
-        _t(const Color(0xFF7C3AED), .7),
-      );
-    }
-  }
-  // La pinza de plástico.
+    ..moveTo(50, 67.6)
+    ..cubicTo(58, 74, 42, 80, 50, 93);
+  canvas.drawPath(cordon, _t(const Color(0xFF6D28D9), 6.4));
+  canvas.drawPath(cordon, _t(const Color(0xFFC4B5FD), 4));
   final pinza = _colocar(
     Path()..addRRect(
       RRect.fromRectAndRadius(
-        const Rect.fromLTWH(-7, -2.4, 14, 4.8),
+        const Rect.fromLTWH(-8, -2.6, 16, 5.2),
         const Radius.circular(2),
       ),
     ),
-    const Offset(70, 40),
-    -.9,
+    const Offset(49.4, 86.6),
+    -.1,
   );
   _pintar(
     canvas,
@@ -1506,29 +1505,14 @@ void _alumbramiento(Canvas canvas) {
     _r(const Color(0xFF38BDF8)),
     borde: const Color(0xFF0369A1),
   );
-  // Las tijeras, abiertas.
-  canvas.save();
-  canvas.translate(78, 26);
-  canvas.rotate(.6);
-  for (final s in const [-1.0, 1.0]) {
-    canvas.save();
-    canvas.rotate(s * .28);
-    canvas.drawLine(
-      Offset.zero,
-      const Offset(-14, 0),
-      _t(const Color(0xFF94A3B8), 2.4),
-    );
-    _pintar(
-      canvas,
-      _circulo(const Offset(5, 0), 3.4),
-      _r(Colors.transparent),
-      borde: const Color(0xFFF97316),
-      grosor: 2,
-    );
-    canvas.restore();
-  }
-  canvas.drawCircle(Offset.zero, 1.2, _r(_tinta));
-  canvas.restore();
+  // Hacia fuera.
+  _flecha(
+    canvas,
+    const Offset(74, 62),
+    const Offset(74, 80),
+    const Color(0xFF7C3AED),
+    grosor: 2.6,
+  );
 }
 
 /// Una lupa sobre la piel: dentro se ven las células.
@@ -1678,41 +1662,44 @@ double _alturaFeto(double mes) {
 /// músculo, el líquido amniótico, la placenta, el cordón y el bebé. El útero
 /// crece con el bebé. Con [contracciones], el músculo aprieta y la salida
 /// empieza a abrirse.
-void pintarUtero(Canvas canvas, double mes, {bool contracciones = false}) {
-  final m = mes.clamp(1.0, 9.0);
-  final r = 21 + (m - 1) * 2.9;
-  const c = Offset(50, 48);
+/// El contorno del útero, con su cuello abajo; [cuello] es lo abierto que
+/// está, en proporción a [r].
+Path _formaUtero(Offset c, double r, {required double cuello}) {
+  final arriba = c.dy - r;
+  final abajo = c.dy + r * 1.06;
+  final boca = r * cuello;
+  return Path()
+    ..moveTo(c.dx, arriba)
+    ..cubicTo(
+      c.dx + r * 1.2,
+      arriba,
+      c.dx + r * 1.08,
+      c.dy + r * .58,
+      c.dx + r * .3,
+      c.dy + r * .93,
+    )
+    ..lineTo(c.dx + boca, abajo)
+    ..lineTo(c.dx - boca, abajo)
+    ..lineTo(c.dx - r * .3, c.dy + r * .93)
+    ..cubicTo(
+      c.dx - r * 1.08,
+      c.dy + r * .58,
+      c.dx - r * 1.2,
+      arriba,
+      c.dx,
+      arriba,
+    )
+    ..close();
+}
 
-  Path forma(double k) {
-    final rr = r * k;
-    final arriba = c.dy - rr;
-    final abajo = c.dy + rr * 1.06;
-    final cuello = contracciones ? rr * .3 : rr * .17;
-    return Path()
-      ..moveTo(c.dx, arriba)
-      ..cubicTo(
-        c.dx + rr * 1.2,
-        arriba,
-        c.dx + rr * 1.08,
-        c.dy + rr * .58,
-        c.dx + rr * .3,
-        c.dy + rr * .93,
-      )
-      ..lineTo(c.dx + cuello, abajo)
-      ..lineTo(c.dx - cuello, abajo)
-      ..lineTo(c.dx - rr * .3, c.dy + rr * .93)
-      ..cubicTo(
-        c.dx - rr * 1.08,
-        c.dy + rr * .58,
-        c.dx - rr * 1.2,
-        arriba,
-        c.dx,
-        arriba,
-      )
-      ..close();
-  }
-
-  final fuera = forma(1);
+/// Las paredes del útero: el músculo por fuera y el hueco por dentro.
+void _paredesUtero(
+  Canvas canvas,
+  Offset c,
+  double r, {
+  required double cuello,
+}) {
+  final fuera = _formaUtero(c, r, cuello: cuello);
   _pintar(
     canvas,
     fuera,
@@ -1735,7 +1722,11 @@ void pintarUtero(Canvas canvas, double mes, {bool contracciones = false}) {
       _t(const Color(0x66881337), .9),
     );
   }
-  final interior = forma(.84).shift(Offset(0, r * .04));
+  final interior = _formaUtero(
+    c,
+    r * .84,
+    cuello: cuello,
+  ).shift(Offset(0, r * .04));
   _pintar(
     canvas,
     interior,
@@ -1746,6 +1737,14 @@ void pintarUtero(Canvas canvas, double mes, {bool contracciones = false}) {
     borde: const Color(0xFFBE123C),
     grosor: .9,
   );
+}
+
+void pintarUtero(Canvas canvas, double mes, {bool contracciones = false}) {
+  final m = mes.clamp(1.0, 9.0);
+  final r = 21 + (m - 1) * 2.9;
+  const c = Offset(50, 48);
+
+  _paredesUtero(canvas, c, r, cuello: contracciones ? .3 : .17);
   // La placenta, pegada a la pared de arriba a la derecha.
   final sitioPlacenta = c + Offset(r * .42, -r * .6);
   final placenta = _colocar(

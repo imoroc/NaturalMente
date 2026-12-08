@@ -9,6 +9,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/vida.dart';
+import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/vida.dart';
 import 'package:naturalmente/ui/dibujos_vida.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -47,8 +48,8 @@ void main() {
           expect(p.colocar(e.id), isTrue);
         }
       case 'meses':
-        for (final pr in reto.preguntas) {
-          p.mirarMes(pr.respuesta);
+        for (var i = 0; i < reto.preguntas.length; i++) {
+          p.mirarMes(p.preguntaMes.respuesta);
           expect(p.responderMes(), isTrue);
         }
       case 'elegir':
@@ -56,12 +57,17 @@ void main() {
           expect(p.elegir(o.id), isTrue);
         }
       case 'clasificar':
-        for (final e in reto.elementos) {
-          expect(p.clasificar(e.grupo), isTrue);
+        for (var i = 0; i < reto.elementos.length; i++) {
+          expect(p.clasificar(p.elemento!.grupo), isTrue);
         }
       case 'dividir':
-        for (var i = 0; i < reto.pasos.length; i++) {
-          expect(p.predecir(p.celulas * 2), isTrue);
+        expect(p.predecir(p.celulas * 2), isTrue);
+        while (p.faseDivision == FaseDivision.mirar) {
+          p.pasarDia();
+        }
+        expect(p.predecir(p.celulas * 2), isTrue);
+        if (reto.preguntaFinal.isNotEmpty) {
+          expect(p.responderDivision(reto.respuesta), isTrue);
         }
       case 'pregunta':
         expect(p.responder(reto.respuesta), isTrue);
@@ -152,20 +158,76 @@ void main() {
       expect(p.reto.tipo, 'elegir');
     });
 
-    test('la división celular duplica las células', () {
+    test('la división: se predice, se mira y se termina con una pregunta', () {
       expect(celulasTras(0), 1);
       expect(celulasTras(3), 8);
       expect(prediccionesDivision(1), [2, 3, 4]);
-      expect(prediccionesDivision(4), containsAll([5, 8, 12]));
+      expect(prediccionesDivision(8), [12, 16, 24]);
       final p = partida('dificil');
       while (p.reto.tipo != 'dividir') {
         resolverReto(p);
         p.avanzar();
       }
+      final reto = p.reto;
+      expect(p.faseDivision, FaseDivision.predecir);
+      expect(() => p.pasarDia(), throwsStateError);
       expect(p.predecir(3), isFalse);
-      expect(p.resultado!.frase, p.reto.pista);
+      expect(p.resultado!.frase, reto.pista);
       expect(p.predecir(2), isTrue);
       expect(p.celulas, 2);
+      // Los días de en medio se miran sin evaluarse.
+      expect(p.faseDivision, FaseDivision.mirar);
+      expect(() => p.predecir(4), throwsStateError);
+      p.pasarDia();
+      expect(p.buenas, 1);
+      expect(p.resultado!.frase, reto.pasos[1]);
+      while (p.faseDivision == FaseDivision.mirar) {
+        p.pasarDia();
+      }
+      expect(p.celulas, celulasTras(reto.pasos.length - 1));
+      expect(p.predecir(p.celulas * 2), isTrue);
+      expect(p.faseDivision, FaseDivision.pregunta);
+      final mala = reto.opciones.firstWhere((o) => o.id != reto.respuesta);
+      expect(p.responderDivision(mala.id), isFalse);
+      expect(p.responderDivision(reto.respuesta), isTrue);
+      expect(p.retoCompleto, isTrue);
+    });
+
+    test('lo que se ordena se baraja en cada partida, pero no se mueve '
+        'mientras se juega', () {
+      BarajadorOpciones.barajarPreguntas = true;
+      addTearDown(() => BarajadorOpciones.barajarPreguntas = false);
+      BarajadorOpciones.fijarSemilla(7);
+      for (final n in lab().niveles) {
+        final p = partida(n.id);
+        while (true) {
+          final reto = p.reto;
+          final orden = List.of(p.ordenTarjetas);
+          if (reto.tipo == 'linea') {
+            expect(orden, isNot([for (final e in reto.etapas) e.id]));
+          }
+          resolverReto(p);
+          expect(p.ordenTarjetas, orden);
+          if (p.esUltimo) break;
+          p.avanzar();
+        }
+      }
+      // Los logros del primer año no salen siempre en el orden de la edad.
+      final ordenes = <String>{};
+      for (var i = 0; i < 6; i++) {
+        final p = partida('medio');
+        while (p.reto.id != 'primer-ano') {
+          resolverReto(p);
+          p.avanzar();
+        }
+        final ids = <String>[];
+        while (!p.retoCompleto) {
+          ids.add(p.elemento!.id);
+          p.clasificar(p.elemento!.grupo);
+        }
+        ordenes.add(ids.join(','));
+      }
+      expect(ordenes.length, greaterThan(1));
     });
 
     test('los meses dicen cuándo pasa cada cosa', () {
@@ -179,6 +241,28 @@ void main() {
       expect(p.responderMes(), isFalse);
       expect(p.resultado!.frase, pregunta.pista);
       expect(() => p.mirarMes(10), throwsRangeError);
+    });
+
+    test('en Medio y Difícil lo que pasa cada mes se descubre al acertar', () {
+      final facil = partida('facil');
+      while (facil.reto.tipo != 'meses') {
+        resolverReto(facil);
+        facil.avanzar();
+      }
+      expect(facil.datoVisible(3), isTrue);
+      for (final id in ['medio', 'dificil']) {
+        final p = partida(id);
+        while (p.reto.tipo != 'meses') {
+          resolverReto(p);
+          p.avanzar();
+        }
+        final pregunta = p.preguntaMes;
+        expect(p.datoVisible(pregunta.respuesta), isFalse, reason: id);
+        // La pregunta da la pista para deducirlo: no se lee del mes.
+        p.mirarMes(pregunta.respuesta);
+        expect(p.responderMes(), isTrue);
+        expect(p.datoVisible(pregunta.respuesta), isTrue);
+      }
     });
   });
 
@@ -314,11 +398,36 @@ void main() {
       primeros: 1,
     );
     expect(find.byKey(const Key('vida-division')), findsOneWidget);
-    expect(find.text('Ahora hay 1 célula: el cigoto.'), findsOneWidget);
+    expect(find.text('Día 0: hay 1 célula, el cigoto.'), findsOneWidget);
     await tocar(tester, 'dividir-3');
     expect(find.text(retos[division].pista), findsOneWidget);
     await tocar(tester, 'dividir-2');
-    expect(find.text('Ahora hay 2 células.'), findsOneWidget);
+    expect(find.text('Día 1: hay 2 células.'), findsOneWidget);
+    // El día siguiente se mira sin responder nada.
+    expect(find.byKey(const Key('dividir-4')), findsNothing);
+    await tocar(tester, 'dividir-dia');
+    expect(find.text('Día 2: hay 4 células.'), findsOneWidget);
+    expect(find.text(retos[division].pasos[1]), findsOneWidget);
+  });
+
+  testWidgets('Medio: el dato de un mes se lee solo después de acertarlo', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await abrir(tester);
+    await tocar(tester, 'nivel-medio');
+    final retos = nivel('medio').retos;
+    final meses = retos.indexWhere((r) => r.tipo == 'meses');
+    await jugarNivelDesde(tester, nivel('medio'), 0, hasta: meses);
+    final primera = retos[meses].preguntas.first;
+    await tocar(tester, 'mes-${primera.respuesta}');
+    expect(
+      find.byKey(Key('vida-dato-oculto-${primera.respuesta}')),
+      findsOneWidget,
+    );
+    await tocar(tester, 'mes-responder');
+    expect(find.byKey(Key('vida-dato-${primera.respuesta}')), findsOneWidget);
   });
 
   testWidgets('se juega en inglés', (tester) async {
@@ -386,8 +495,11 @@ Future<void> jugarNivelDesde(
         for (final e in reto.elementos) ['grupo-${e.grupo}'],
       ],
       'dividir' => [
-        for (var k = 0; k < reto.pasos.length; k++)
-          ['dividir-${celulasTras(k + 1)}'],
+        ['dividir-${celulasTras(1)}'],
+        for (var k = 2; k < reto.pasos.length; k++) ['dividir-dia'],
+        ['dividir-${celulasTras(reto.pasos.length)}'],
+        if (reto.preguntaFinal.isNotEmpty)
+          ['pregunta-${reto.id}-${reto.respuesta}'],
       ],
       _ => [
         ['pregunta-${reto.id}-${reto.respuesta}'],

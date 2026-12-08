@@ -686,12 +686,51 @@ class VistaColeccionNatu extends StatelessWidget {
     await progreso.alternarTraje(objeto.id);
   }
 
+  Widget _cuadricula(List<ObjetoNatu> lista) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 150,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.82,
+      ),
+      itemCount: lista.length,
+      itemBuilder: (context, i) {
+        final objeto = lista[i];
+        final lo = _loTiene(objeto);
+        final esAccesorio = objeto.tipo == TipoObjetoNatu.accesorio;
+        final equipado = progreso.trajeEstaEquipado(
+          esAccesorio ? objeto.id : trajeIdDeDisfraz(objeto.id),
+        );
+        return _TarjetaObjeto(
+          key: Key('coleccion-natu-${objeto.clave.replaceAll('/', '-')}'),
+          objeto: objeto,
+          estado: !lo
+              ? (objeto.porLogro
+                    ? _EstadoObjeto.logro
+                    : (objeto.disponible
+                          ? _EstadoObjeto.bloqueado
+                          : _EstadoObjeto.proximamente))
+              : (equipado ? _EstadoObjeto.puesto : _EstadoObjeto.tengo),
+          alPulsar: lo ? () => _alPulsar(objeto) : null,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     final tiene = [for (final o in objetosNatu) if (_loTiene(o)) o];
-    final faltan = [for (final o in objetosNatu) if (!_loTiene(o)) o];
-    final todos = [...tiene, ...faltan];
+    // Accesorios primero y después los disfraces por grupos.
+    final todos = [
+      for (var i = 0; i < objetosNatu.length; i++) (objetosNatu[i], i),
+    ]..sort((a, b) {
+        final porGrupo = a.$1.ordenColeccion.compareTo(b.$1.ordenColeccion);
+        return porGrupo != 0 ? porGrupo : a.$2.compareTo(b.$2);
+      });
     return ListView(
       key: const PageStorageKey('armario-coleccion'),
       shrinkWrap: true,
@@ -723,37 +762,7 @@ class VistaColeccionNatu extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 150,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.82,
-          ),
-          itemCount: todos.length,
-          itemBuilder: (context, i) {
-            final objeto = todos[i];
-            final lo = _loTiene(objeto);
-            final esAccesorio = objeto.tipo == TipoObjetoNatu.accesorio;
-            final equipado = progreso.trajeEstaEquipado(
-              esAccesorio ? objeto.id : trajeIdDeDisfraz(objeto.id),
-            );
-            return _TarjetaObjeto(
-              key: Key('coleccion-natu-${objeto.clave.replaceAll('/', '-')}'),
-              objeto: objeto,
-              estado: !lo
-                  ? (objeto.porLogro
-                        ? _EstadoObjeto.logro
-                        : (objeto.disponible
-                              ? _EstadoObjeto.bloqueado
-                              : _EstadoObjeto.proximamente))
-                  : (equipado ? _EstadoObjeto.puesto : _EstadoObjeto.tengo),
-              alPulsar: lo ? () => _alPulsar(objeto) : null,
-            );
-          },
-        ),
+        _cuadricula([for (final (o, _) in todos) o]),
       ],
     );
   }

@@ -5,8 +5,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 // - `linea`: se colocan las etapas en la línea de la vida, de la primera a la
 //   última; cada una se comprueba al colocarla.
 // - `meses`: se recorren los nueve meses del embarazo y se busca en cuál pasa
-//   algo. Con `descubrir`, lo que pasa cada mes no se lee hasta acertarlo:
-//   se deduce con las pistas de la pregunta y las medidas.
+//   algo.
 // - `elegir`: se tocan todas las opciones buenas de un grupo de dibujos.
 // - `clasificar`: cada elemento se lleva a su grupo, de uno en uno.
 // - `dividir`: el cigoto se divide. Se predice la primera división, se miran
@@ -190,7 +189,6 @@ class RetoVida {
     this.pasos = const [],
     this.respuesta = '',
     this.frases = const {},
-    this.descubrir = false,
     this.preguntaFinal = '',
   });
 
@@ -226,9 +224,6 @@ class RetoVida {
 
   /// Lo que dice Natu de cada opción de una `pregunta`.
   final Map<String, String> frases;
-
-  /// En `meses`, lo que pasa cada mes se descubre al acertarlo.
-  final bool descubrir;
 
   /// La pregunta que cierra `dividir`, con [opciones], [respuesta] y
   /// [frases].
@@ -266,7 +261,6 @@ class RetoVida {
       pasos: [for (final p in lista('pasos', (p) => p)) p['bien'] as String],
       respuesta: m['respuesta'] as String? ?? '',
       frases: (m['frases'] as Map? ?? {}).cast<String, String>(),
-      descubrir: m['descubrir'] as bool? ?? false,
       preguntaFinal: m['preguntaFinal'] as String? ?? '',
     );
   }
@@ -388,7 +382,9 @@ class LaboratorioVida {
                 'mes de ${p.id} en $donde',
               );
               exigir(
-                p.pregunta.isNotEmpty && p.bien.isNotEmpty && p.pista.isNotEmpty,
+                p.pregunta.isNotEmpty &&
+                    p.bien.isNotEmpty &&
+                    p.pista.isNotEmpty,
                 'textos de ${p.id} en $donde',
               );
             }

@@ -11275,14 +11275,13 @@
                       "higiene": 20
                     },
                     "mejor": true,
-                    "dibujo": "lavar-manos"
+                    "dibujo": "lavar-cara"
                   },
                   {
                     "id": "remolonear",
                     "nombre": "Quedarse en la cama un rato más",
                     "frase": "Al final se le hace tarde y sale corriendo, sin tiempo para nada.",
                     "efectos": {
-                      "descanso": 5,
                       "energia": -10,
                       "higiene": -10
                     },
@@ -11294,7 +11293,6 @@
                     "frase": "Se le pasa el tiempo sin darse cuenta y llega al cole sin lavarse.",
                     "efectos": {
                       "animo": 5,
-                      "energia": -5,
                       "higiene": -10
                     },
                     "dibujo": "pantalla-cerca"
@@ -11333,7 +11331,7 @@
                     "nombre": "Un refresco y unas galletas",
                     "frase": "Le da un subidón, pero enseguida se le pasa y el azúcar se queda en los dientes.",
                     "efectos": {
-                      "energia": 10,
+                      "energia": 5,
                       "higiene": -10
                     },
                     "dibujo": "refresco-azucar"
@@ -11354,7 +11352,7 @@
                     "nombre": "Comprar chuches en el quiosco",
                     "frase": "Están ricas, pero el azúcar se queda pegado en los dientes toda la mañana.",
                     "efectos": {
-                      "energia": 5,
+                      "animo": 5,
                       "higiene": -15
                     },
                     "dibujo": "solo-chuches"
@@ -11364,18 +11362,17 @@
                     "nombre": "Sentarse en un rincón",
                     "frase": "No pasa nada malo, pero el cuerpo se queda con ganas de moverse.",
                     "efectos": {
-                      "animo": -5
+                      "cuerpo": -5
                     },
-                    "dibujo": "espalda-recta"
+                    "dibujo": "rincon-patio"
                   },
                   {
                     "id": "jugar-parque",
                     "nombre": "Correr y jugar con los amigos",
-                    "frase": "¡Qué bien! Se mueve, se ríe y vuelve a clase con las pilas cargadas.",
+                    "frase": "¡Qué bien! Se mueve, se ríe y vuelve a clase con la cabeza despejada.",
                     "efectos": {
-                      "cuerpo": 25,
-                      "animo": 20,
-                      "energia": 5
+                      "cuerpo": 20,
+                      "animo": 20
                     },
                     "mejor": true
                   }
@@ -11412,9 +11409,9 @@
                   {
                     "id": "correr",
                     "nombre": "Salir corriendo a jugar",
-                    "frase": "Jugar está bien, pero los restos de comida se quedan toda la tarde en la boca.",
+                    "frase": "Se divierte, pero los restos de comida se quedan toda la tarde en la boca.",
                     "efectos": {
-                      "cuerpo": 5,
+                      "animo": 5,
                       "higiene": -10
                     },
                     "dibujo": "jugar-parque"
@@ -11436,10 +11433,8 @@
                     "frase": "Se lo pasa bien, pero al final le pican los ojos y el cuerpo no se ha movido nada.",
                     "efectos": {
                       "animo": 5,
-                      "cuerpo": -10,
-                      "descanso": -5
-                    },
-                    "dibujo": "pantalla-cerca"
+                      "cuerpo": -10
+                    }
                   },
                   {
                     "id": "bici",
@@ -11449,8 +11444,7 @@
                       "cuerpo": 20,
                       "animo": 15
                     },
-                    "mejor": true,
-                    "dibujo": "calentar-deporte"
+                    "mejor": true
                   },
                   {
                     "id": "sofa",
@@ -11460,7 +11454,7 @@
                       "cuerpo": -10,
                       "descanso": -5
                     },
-                    "dibujo": "pantalla-cama"
+                    "dibujo": "sofa-tele"
                   }
                 ]
               },
@@ -11491,17 +11485,17 @@
                       "descanso": 30
                     },
                     "mejor": true,
-                    "dibujo": "ducha-diaria"
+                    "dibujo": "cuento-noche"
                   },
                   {
                     "id": "pillar",
                     "nombre": "Jugar a pillar por toda la casa",
                     "frase": "Se activa tanto que luego no hay manera de dormirse.",
                     "efectos": {
-                      "descanso": -10,
-                      "cuerpo": 5
+                      "animo": 5,
+                      "descanso": -10
                     },
-                    "dibujo": "gritar-enfado"
+                    "dibujo": "pillar-casa"
                   }
                 ]
               },
@@ -11583,7 +11577,7 @@
                     "minutos": 30,
                     "tipo": "pantalla",
                     "efectos": {
-                      "animo": 3
+                      "animo": 5
                     }
                   },
                   {
@@ -11645,8 +11639,7 @@
                       "energia": 5,
                       "descanso": 15
                     },
-                    "mejor": true,
-                    "dibujo": "fruta-agua"
+                    "mejor": true
                   },
                   {
                     "id": "cena-enorme",
@@ -11664,7 +11657,7 @@
                       "descanso": -10,
                       "energia": -5
                     },
-                    "dibujo": "solo-chuches"
+                    "dibujo": "picar-tele"
                   }
                 ]
               },
@@ -11684,7 +11677,7 @@
                     "efectos": {
                       "descanso": -20
                     },
-                    "dibujo": "pantalla-cama"
+                    "dibujo": "movil-cama"
                   },
                   {
                     "id": "musica",
@@ -11702,8 +11695,7 @@
                     "efectos": {
                       "descanso": 20
                     },
-                    "mejor": true,
-                    "dibujo": "dormir-examen"
+                    "mejor": true
                   }
                 ]
               },

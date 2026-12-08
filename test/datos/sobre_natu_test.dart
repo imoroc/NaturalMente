@@ -290,6 +290,10 @@ void main() {
         yaTiene: const {},
         azar: Random(3),
         sobresSinLegendario: 50,
+        catalogo: [
+          for (final o in objetosNatu)
+            if (o.rareza != RarezaNatu.legendario) o,
+        ],
       );
       expect(
         premios.any((p) => p.objeto.rareza == RarezaNatu.legendario),
@@ -355,13 +359,21 @@ void main() {
       );
     });
 
-    test('sin legendarios en los sobres el contador no avanza', () async {
+    test('el contador cuenta los sobres sin legendario y nunca pasa de la garantía', () async {
       final progreso = await Progreso.abrir();
-      await progreso.sumarSemillas(1000);
-      for (var i = 0; i < 5; i++) {
-        await progreso.abrirSobre(azar: Random(i));
+      await progreso.sumarSemillas(100000);
+      final azar = Random(1);
+      var esperado = 0;
+      for (var i = 0; i < 60; i++) {
+        final resultado = await progreso.abrirSobre(azar: azar);
+        expect(resultado, isNotNull);
+        esperado = resultado!.traeLegendario ? 0 : esperado + 1;
+        expect(progreso.sobresSinLegendario, esperado);
+        expect(
+          progreso.sobresSinLegendario,
+          lessThan(configSobreNatu.garantiaLegendario),
+        );
       }
-      expect(progreso.sobresSinLegendario, 0);
     });
 
     test('un accesorio comprado cuenta como ya conseguido', () async {

@@ -54,12 +54,26 @@ void main() {
       expect(salioDisfraz, isTrue);
     });
 
-    test('hay 20 disfraces, todos épicos por ahora', () {
+    test('hay 33 disfraces: 21 épicos y 12 legendarios', () {
       final disfraces = objetosNatu.where(
         (o) => o.tipo == TipoObjetoNatu.disfraz,
       );
-      expect(disfraces.length, 20);
-      expect(disfraces.every((o) => o.rareza == RarezaNatu.epico), isTrue);
+      expect(disfraces.length, 33);
+      expect(disfraces.where((o) => o.rareza == RarezaNatu.epico).length, 21);
+      expect(
+        disfraces.where((o) => o.rareza == RarezaNatu.legendario).length,
+        12,
+      );
+    });
+
+    test('cada disfraz tiene grupo y hay 11 en cada uno', () {
+      final disfraces = objetosNatu.where(
+        (o) => o.tipo == TipoObjetoNatu.disfraz,
+      );
+      expect(disfraces.every((o) => o.grupo != null), isTrue);
+      for (final grupo in GrupoDisfrazNatu.values) {
+        expect(disfraces.where((o) => o.grupo == grupo).length, 11);
+      }
     });
 
     test('un accesorio y un disfraz con el mismo nombre no se confunden', () {

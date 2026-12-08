@@ -567,19 +567,19 @@ class _SentidosPageState extends State<SentidosPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-        KeyedSubtree(
-          key: ValueKey('sentidos-paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'organo' => _organo(p, ancho),
-            'camino' => _camino(p, ancho),
-            'experimento' => _experimento(p, ancho),
-            _ => _pregunta(p),
-          },
-        ),
-        ],
-      );
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeyedSubtree(
+              key: ValueKey('sentidos-paso-${paso.id}'),
+              child: switch (paso.tipo) {
+                'organo' => _organo(p, ancho),
+                'camino' => _camino(p, ancho),
+                'experimento' => _experimento(p, ancho),
+                _ => _pregunta(p),
+              },
+            ),
+          ],
+        );
       },
       abajo: const [],
     );
@@ -693,13 +693,11 @@ class _SentidosPageState extends State<SentidosPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => CustomPaint(
-                      painter: PintorCabeza(
-                        antifaz: paso.antifaz,
-                        encendida: organoDeSentido[elegido],
-                        t: _visto(p),
-                      ),
-                    ),
+                    () => PintorCabeza(
+                      antifaz: paso.antifaz,
+                      encendida: organoDeSentido[elegido],
+                      t: _visto(p),
+                    ).construirEscena(),
                   ),
                 ),
                 // Cada sentido se elige en su parte del cuerpo.
@@ -859,14 +857,12 @@ class _SentidosPageState extends State<SentidosPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => CustomPaint(
-                      painter: PintorNervios(
-                        encendidos: p.hecho ? paso.orden : encendidos,
-                        orden: paso.orden,
-                        t: _visto(p),
-                        estimulo: paso.estimulo,
-                      ),
-                    ),
+                    () => PintorNervios(
+                      encendidos: p.hecho ? paso.orden : encendidos,
+                      orden: paso.orden,
+                      t: _visto(p),
+                      estimulo: paso.estimulo,
+                    ).construirEscena(),
                   ),
                 ),
                 for (final id in nodosNervios)
@@ -1011,7 +1007,14 @@ class _SentidosPageState extends State<SentidosPage>
               children: [
                 SizedBox.square(
                   dimension: 56,
-                  child: CustomPaint(painter: PintorTrozo(mordido: mordido)),
+                  child: IlustracionEstatica(
+                    grupo: 'sentidos',
+                    id: mordido ? 'trozo-mordido' : 'trozo',
+                    ajuste: BoxFit.contain,
+                    respaldo: CustomPaint(
+                      painter: PintorTrozo(mordido: mordido),
+                    ),
+                  ),
                 ),
                 Texto(
                   'Trozo $id',
@@ -1074,9 +1077,7 @@ class _SentidosPageState extends State<SentidosPage>
           child: SizedBox(
             width: lado,
             height: PintorCabeza.alto * lado / 100,
-            child: CustomPaint(
-              painter: PintorCabeza(antifaz: true, pinza: _pinza),
-            ),
+            child: PintorCabeza(antifaz: true, pinza: _pinza).construirEscena(),
           ),
         ),
         const SizedBox(height: 8),
@@ -1091,7 +1092,12 @@ class _SentidosPageState extends State<SentidosPage>
                   },
             icon: const SizedBox.square(
               dimension: 26,
-              child: CustomPaint(painter: PintorPinza()),
+              child: IlustracionEstatica(
+                grupo: 'sentidos',
+                id: 'pinza',
+                ajuste: BoxFit.contain,
+                respaldo: CustomPaint(painter: PintorPinza()),
+              ),
             ),
             label: Texto(_pinza ? 'Quitar la pinza' : 'Poner la pinza'),
           ),
@@ -1119,10 +1125,11 @@ class _SentidosPageState extends State<SentidosPage>
     final lado = math.min(ancho, 420.0);
     final s = lado / 100;
     final colores = context.coloresNaturales;
-    const compas = SizedBox(
+    final compas = SizedBox(
       width: 64,
       height: 34,
-      child: CustomPaint(painter: PintorCompas(milimetros: _milimetros * 2.0)),
+      child: const PintorCompas(milimetros: _milimetros * 2.0)
+          .construirEscena(),
     );
 
     /// Uno o dos puntos rojos: lo que se nota.
@@ -1156,11 +1163,8 @@ class _SentidosPageState extends State<SentidosPage>
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: CustomPaint(
-                    painter: PintorEspalda(
-                      probados: _pruebasCompas.keys.toSet(),
-                    ),
-                  ),
+                  child: PintorEspalda(probados: _pruebasCompas.keys.toSet())
+                      .construirEscena(),
                 ),
                 for (final MapEntry(key: zona, value: c)
                     in sitiosCompas.entries) ...[
@@ -1229,11 +1233,8 @@ class _SentidosPageState extends State<SentidosPage>
                   key: const ValueKey('compas'),
                   data: 'compas',
                   onDragStarted: context.sonidoSeleccion,
-                  feedback: const Material(
-                    color: Colors.transparent,
-                    child: compas,
-                  ),
-                  childWhenDragging: const Opacity(opacity: .3, child: compas),
+                  feedback: Material(color: Colors.transparent, child: compas),
+                  childWhenDragging: Opacity(opacity: .3, child: compas),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -1356,7 +1357,9 @@ class _SentidosPageState extends State<SentidosPage>
     final lado = math.min(
       math.min(ancho * .55, 220.0),
       // Debajo van el botón para atraparla, el de empezar y el mensaje.
-      alto == null ? 220.0 : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
+      alto == null
+          ? 220.0
+          : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
     );
     final enMarcha =
         _estadoRegla == _EstadoRegla.esperando ||
@@ -1403,16 +1406,14 @@ class _SentidosPageState extends State<SentidosPage>
                 SizedBox(
                   width: lado,
                   height: PintorRegla.alto * lado / 100,
-                  child: CustomPaint(
-                    painter: PintorRegla(
-                      caida: _caida,
-                      cerrados: _estadoRegla == _EstadoRegla.atrapada,
-                      soltada:
-                          _estadoRegla != _EstadoRegla.quieta &&
-                          _estadoRegla != _EstadoRegla.esperando &&
-                          _estadoRegla != _EstadoRegla.adelantada,
-                    ),
-                  ),
+                  child: PintorRegla(
+                    caida: _caida,
+                    cerrados: _estadoRegla == _EstadoRegla.atrapada,
+                    soltada:
+                        _estadoRegla != _EstadoRegla.quieta &&
+                        _estadoRegla != _EstadoRegla.esperando &&
+                        _estadoRegla != _EstadoRegla.adelantada,
+                  ).construirEscena(),
                 ),
                 AnimatedOpacity(
                   opacity: enMarcha ? 1 : .35,

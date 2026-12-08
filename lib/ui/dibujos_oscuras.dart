@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 
+import 'ilustracion_estatica.dart';
+
 // Dibujos de «El laboratorio de la luz» (antes «La planta a oscuras»). La escena se pinta sobre un lienzo de
 // 100 × 75. El cuarto tiene la ventana a la izquierda y el armario a la
 // derecha; la caja tiene tres sitios posibles para el agujero.
@@ -511,6 +513,7 @@ void pintarJudia(
   double palidez = 0,
   double escala = 1,
   String? etiqueta,
+  bool conMaceta = true,
 }) {
   final verde = Color.lerp(verdeJudia, palidaJudia, palidez)!;
   final grosor = (2.4 - 1.3 * palidez) * escala;
@@ -530,7 +533,7 @@ void pintarJudia(
   }
   _hoja(canvas, punta, -math.pi / 2 - .5, largo * .75, verde);
   _hoja(canvas, punta, -math.pi / 2 + .5, largo * .75, verde);
-  _macetaSola(canvas, base, escala, etiqueta);
+  if (conMaceta) _macetaSola(canvas, base, escala, etiqueta);
 }
 
 void _macetaSola(Canvas canvas, Offset base, double escala, String? etiqueta) {
@@ -657,10 +660,12 @@ class PintorCuarto extends CustomPainter {
     this.regadas = const {},
     this.humedad = const {},
     this.oculta,
+    this.conFondo = true,
   });
 
   final Map<String, String?> sitios;
   final String? seleccionada;
+  final bool conFondo;
 
   /// La maceta que se está arrastrando: no se dibuja en su sitio.
   final String? oculta;
@@ -676,11 +681,13 @@ class PintorCuarto extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 100, size.height / 75);
     canvas.clipRect(const Rect.fromLTWH(0, 0, 100, 75));
-    canvas.drawRect(const Rect.fromLTWH(0, 0, 100, 75), _relleno(_pared));
-    canvas.drawRect(const Rect.fromLTWH(0, 66, 100, 9), _relleno(_suelo));
-    _ventana(canvas, const Rect.fromLTWH(5, 6, 34, 36));
-    canvas.drawRect(const Rect.fromLTWH(2, 46, 40, 3), _relleno(_madera));
-    _armario(canvas, const Rect.fromLTWH(62, 4, 34, 62));
+    if (conFondo) {
+      canvas.drawRect(const Rect.fromLTWH(0, 0, 100, 75), _relleno(_pared));
+      canvas.drawRect(const Rect.fromLTWH(0, 66, 100, 9), _relleno(_suelo));
+      _ventana(canvas, const Rect.fromLTWH(5, 6, 34, 36));
+      canvas.drawRect(const Rect.fromLTWH(2, 46, 40, 3), _relleno(_madera));
+      _armario(canvas, const Rect.fromLTWH(62, 4, 34, 62));
+    }
     // Los huecos donde se pone una maceta, si están libres.
     for (final sitio in sitiosLuz) {
       if (sitios.values.contains(sitio)) continue;
@@ -768,6 +775,7 @@ class PintorCuarto extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorCuarto old) =>
+      old.conFondo != conFondo ||
       old.sitios.toString() != sitios.toString() ||
       old.seleccionada != seleccionada ||
       old.oculta != oculta ||
@@ -778,13 +786,68 @@ class PintorCuarto extends CustomPainter {
 /// Las dos plantas en su sitio, con una regla en medio. [plantas] lleva, en
 /// orden, la etiqueta, el sitio, lo que mide en centímetros y su palidez.
 class PintorBanco extends CustomPainter {
-  const PintorBanco({required this.plantas, this.maximo = 16});
+  const PintorBanco({
+    required this.plantas,
+    this.maximo = 16,
+    this.conTallos = true,
+  });
 
   final List<(String, String, double, double)> plantas;
   final int maximo;
+  final bool conTallos;
 
   static const _abajo = 68.0;
   static const _porCm = 3.4;
+
+  Widget construirEscena(int dia) {
+    final fase = switch (dia) {
+      >= 10 => 10,
+      >= 8 => 8,
+      >= 5 => 5,
+      >= 2 => 2,
+      _ => null,
+    };
+    if (fase == null) return CustomPaint(painter: this);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final sx = c.maxWidth / 100;
+        final sy = c.maxHeight / 75;
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(
+                painter: PintorBanco(
+                  plantas: plantas,
+                  maximo: maximo,
+                  conTallos: false,
+                ),
+              ),
+              for (final (i, (_, sitio, cm, palidez)) in plantas.indexed)
+                Positioned(
+                  left: (i == 0 ? 11 : 61) * sx,
+                  top: (_abajo - cm * _porCm) * sy,
+                  width: 28 * sx,
+                  height: math.max(1, cm * _porCm - 2) * sy,
+                  child: IlustracionEstatica(
+                    grupo: 'luz',
+                    id: 'judia-${sitio == 'armario' ? 'oscuras' : 'luz'}-$fase',
+                    respaldo: CustomPaint(
+                      painter: _PintorTalloBanco(
+                        escala: sx,
+                        escalaVertical: sy,
+                        centimetros: cm,
+                        palidez: palidez,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -870,21 +933,66 @@ class PintorBanco extends CustomPainter {
           punteado,
         );
       }
-      pintarJudia(
-        canvas,
-        Offset(x, _abajo),
-        alto,
-        palidez: palidez,
-        escala: .9,
-        etiqueta: etiqueta,
-      );
+      final base = Offset(x, _abajo);
+      if (conTallos) {
+        pintarJudia(
+          canvas,
+          base,
+          alto,
+          palidez: palidez,
+          escala: .9,
+          etiqueta: etiqueta,
+        );
+      } else {
+        _macetaSola(canvas, base, .9, etiqueta);
+      }
     }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(PintorBanco old) =>
-      old.plantas.toString() != plantas.toString() || old.maximo != maximo;
+      old.plantas.toString() != plantas.toString() ||
+      old.maximo != maximo ||
+      old.conTallos != conTallos;
+}
+
+class _PintorTalloBanco extends CustomPainter {
+  const _PintorTalloBanco({
+    required this.escala,
+    required this.escalaVertical,
+    required this.centimetros,
+    required this.palidez,
+  });
+
+  final double escala;
+  final double escalaVertical;
+  final double centimetros;
+  final double palidez;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final alto = centimetros * PintorBanco._porCm;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.scale(escala, escalaVertical);
+    pintarJudia(
+      canvas,
+      Offset(14, alto),
+      alto,
+      palidez: palidez,
+      escala: .9,
+      conMaceta: false,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PintorTalloBanco old) =>
+      escala != old.escala ||
+      escalaVertical != old.escalaVertical ||
+      centimetros != old.centimetros ||
+      palidez != old.palidez;
 }
 
 /// Geometría de la caja laberinto dentro de un lienzo de [size].
@@ -939,15 +1047,38 @@ class PintorCaja extends CustomPainter {
   final double t;
   final bool cerrada;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final g = GeometriaCaja(caja.columnas, caja.filas, c.biggest);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: _pared),
+          Positioned.fromRect(
+            rect: g.caja.inflate(g.celda * .12),
+            child: const IlustracionEstatica(
+              grupo: 'luz',
+              id: 'caja-laberinto',
+              respaldo: ColoredBox(
+                color: _cartonOscuro,
+                child: Padding(
+                  padding: EdgeInsets.all(4),
+                  child: ColoredBox(color: Color(0xFF3B2A1A)),
+                ),
+              ),
+            ),
+          ),
+          CustomPaint(painter: this),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final g = GeometriaCaja(caja.columnas, caja.filas, size);
     final r = g.caja;
     final grosor = g.celda * .12;
-    canvas.drawRect(Offset.zero & size, _relleno(_pared));
-    canvas.drawRect(r.inflate(grosor), _relleno(_cartonOscuro));
-    canvas.drawRect(r, _relleno(const Color(0xFF3B2A1A)));
-
     // El agujero y la luz que entra.
     if (!cerrada) {
       final (fila, col) = caja.salida;
@@ -1097,6 +1228,8 @@ Path _caminoSuave(List<Offset> puntos) {
   return camino;
 }
 
+enum _CapaElodea { fondo, lampara, vaso, burbujas }
+
 /// La elodea en un vaso de agua con una lámpara a [distancia] cm (de 10 a
 /// 50). Las burbujas suben según [fase] (de 0 a 1); [cuantas] es cuántas se
 /// ven a la vez.
@@ -1107,31 +1240,101 @@ class PintorElodea extends CustomPainter {
     this.fase = 0,
     this.cuantas = 0,
     this.burbujas,
+  }) : _capa = null;
+
+  const PintorElodea._(
+    this._capa, {
+    required this.distancia,
+    required this.encendida,
+    required this.fase,
+    required this.cuantas,
+    required this.burbujas,
   });
 
   final int distancia;
   final bool encendida;
   final double fase;
   final int cuantas;
+  final _CapaElodea? _capa;
 
   /// Dónde está cada burbuja que sube, si se anima desde fuera. Si no, se
   /// reparten [cuantas] según [fase].
   final List<Offset>? burbujas;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final x = 62 - distancia * 1.1;
+      Widget pintar(_CapaElodea capa) => CustomPaint(
+        painter: PintorElodea._(
+          capa,
+          distancia: distancia,
+          encendida: encendida,
+          fase: fase,
+          cuantas: cuantas,
+          burbujas: burbujas,
+        ),
+      );
+      final sx = c.maxWidth / 100;
+      final sy = c.maxHeight / 60;
+      Widget pieza(String id, _CapaElodea capa, Rect area) => Positioned(
+        left: area.left * sx,
+        top: area.top * sy,
+        width: area.width * sx,
+        height: area.height * sy,
+        child: IlustracionEstatica(
+          grupo: 'luz',
+          id: id,
+          respaldo: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: -area.left * sx,
+                top: -area.top * sy,
+                width: c.maxWidth,
+                height: c.maxHeight,
+                child: pintar(capa),
+              ),
+            ],
+          ),
+        ),
+      );
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          pintar(_CapaElodea.fondo),
+          pieza(
+            'lampara',
+            _CapaElodea.lampara,
+            Rect.fromLTWH(x - 9, 17, 15, 35),
+          ),
+          pieza(
+            'elodea',
+            _CapaElodea.vaso,
+            const Rect.fromLTWH(66, 14, 26, 38),
+          ),
+          pintar(_CapaElodea.burbujas),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
+    final capa = _capa;
     canvas.save();
     canvas.scale(size.width / 100, size.height / 60);
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 0, 100, 60),
-      _relleno(encendida ? _pared : const Color(0xFF334155)),
-    );
-    canvas.drawRect(const Rect.fromLTWH(0, 52, 100, 8), _relleno(_madera));
-
     // La lámpara, más lejos cuanto mayor es la distancia.
     final x = 62 - distancia * 1.1;
     final cabeza = Offset(x, 22);
-    if (encendida) {
+    final fondo = capa == null || capa == _CapaElodea.fondo;
+    if (fondo) {
+      canvas.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 60),
+        _relleno(encendida ? _pared : const Color(0xFF334155)),
+      );
+      canvas.drawRect(const Rect.fromLTWH(0, 52, 100, 8), _relleno(_madera));
+    }
+    if (fondo && encendida) {
       final intensidad = (10 / distancia).clamp(0.0, 1.0);
       final cono = Path()
         ..moveTo(cabeza.dx + 4, cabeza.dy - 3)
@@ -1144,66 +1347,72 @@ class PintorElodea extends CustomPainter {
         _relleno(_luz.withValues(alpha: .15 + .45 * intensidad)),
       );
     }
-    canvas.drawLine(
-      Offset(x - 4, 52),
-      Offset(x - 4, 26),
-      _trazo(const Color(0xFF475569), 1.6),
-    );
-    canvas.drawLine(
-      Offset(x - 4, 26),
-      cabeza,
-      _trazo(const Color(0xFF475569), 1.6),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(x - 9, 50, 10, 2.5),
-      _relleno(const Color(0xFF475569)),
-    );
-    final pantalla = Path()
-      ..moveTo(cabeza.dx - 2, cabeza.dy - 5)
-      ..lineTo(cabeza.dx + 5, cabeza.dy - 3)
-      ..lineTo(cabeza.dx + 5, cabeza.dy + 3)
-      ..lineTo(cabeza.dx - 2, cabeza.dy + 5)
-      ..close();
-    canvas.drawPath(pantalla, _relleno(const Color(0xFF0EA5E9)));
-    canvas.drawCircle(
-      cabeza.translate(5.5, 0),
-      2,
-      _relleno(encendida ? _luz : const Color(0xFF94A3B8)),
-    );
+    if (capa == null || capa == _CapaElodea.lampara) {
+      canvas.drawLine(
+        Offset(x - 4, 52),
+        Offset(x - 4, 26),
+        _trazo(const Color(0xFF475569), 1.6),
+      );
+      canvas.drawLine(
+        Offset(x - 4, 26),
+        cabeza,
+        _trazo(const Color(0xFF475569), 1.6),
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(x - 9, 50, 10, 2.5),
+        _relleno(const Color(0xFF475569)),
+      );
+      final pantalla = Path()
+        ..moveTo(cabeza.dx - 2, cabeza.dy - 5)
+        ..lineTo(cabeza.dx + 5, cabeza.dy - 3)
+        ..lineTo(cabeza.dx + 5, cabeza.dy + 3)
+        ..lineTo(cabeza.dx - 2, cabeza.dy + 5)
+        ..close();
+      canvas.drawPath(pantalla, _relleno(const Color(0xFF0EA5E9)));
+      canvas.drawCircle(
+        cabeza.translate(5.5, 0),
+        2,
+        _relleno(encendida ? _luz : const Color(0xFF94A3B8)),
+      );
+    }
 
     // El vaso con agua.
-    const vaso = Rect.fromLTWH(66, 14, 26, 38);
-    canvas.drawRect(
-      Rect.fromLTWH(vaso.left, vaso.top + 5, vaso.width, vaso.height - 5),
-      _relleno(const Color(0x6638BDF8)),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(vaso.left, vaso.top)
-        ..lineTo(vaso.left, vaso.bottom)
-        ..lineTo(vaso.right, vaso.bottom)
-        ..lineTo(vaso.right, vaso.top),
-      _trazo(const Color(0xFF64748B), 1),
-    );
-    // La elodea: un tallo con hojitas en verticilo.
-    const tallo = Offset(79, 50);
-    canvas.drawLine(
-      tallo,
-      const Offset(79, 24),
-      _trazo(const Color(0xFF166534), 1),
-    );
-    for (var y = 48.0; y > 25; y -= 3.2) {
-      for (final a in const [-1.0, -.4, .4, 1.0]) {
-        _hoja(canvas, Offset(79, y), -math.pi / 2 + a * 1.3, 3.4, verdeJudia);
+    if (capa == null || capa == _CapaElodea.vaso) {
+      const vaso = Rect.fromLTWH(66, 14, 26, 38);
+      canvas.drawRect(
+        Rect.fromLTWH(vaso.left, vaso.top + 5, vaso.width, vaso.height - 5),
+        _relleno(const Color(0x6638BDF8)),
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(vaso.left, vaso.top)
+          ..lineTo(vaso.left, vaso.bottom)
+          ..lineTo(vaso.right, vaso.bottom)
+          ..lineTo(vaso.right, vaso.top),
+        _trazo(const Color(0xFF64748B), 1),
+      );
+      // La elodea: un tallo con hojitas en verticilo.
+      const tallo = Offset(79, 50);
+      canvas.drawLine(
+        tallo,
+        const Offset(79, 24),
+        _trazo(const Color(0xFF166534), 1),
+      );
+      for (var y = 48.0; y > 25; y -= 3.2) {
+        for (final a in const [-1.0, -.4, .4, 1.0]) {
+          _hoja(canvas, Offset(79, y), -math.pi / 2 + a * 1.3, 3.4, verdeJudia);
+        }
       }
     }
     // Las burbujas suben desde las hojas hasta la superficie.
     final sueltas = burbujas;
-    if (encendida && sueltas != null) {
+    final dibujarBurbujas =
+        (capa == null || capa == _CapaElodea.burbujas) && encendida;
+    if (dibujarBurbujas && sueltas != null) {
       for (final b in sueltas) {
         canvas.drawCircle(b, 1.1, _trazo(Colors.white, .5));
       }
-    } else if (encendida && cuantas > 0) {
+    } else if (dibujarBurbujas && cuantas > 0) {
       final azar = math.Random(3);
       for (var i = 0; i < cuantas; i++) {
         final desfase = azar.nextDouble();
@@ -1222,6 +1431,7 @@ class PintorElodea extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorElodea old) =>
+      old._capa != _capa ||
       old.distancia != distancia ||
       old.encendida != encendida ||
       old.fase != fase ||
@@ -1331,6 +1541,7 @@ class PintorVentana extends CustomPainter {
     this.palidez = 0,
     this.girada = false,
     this.solo = false,
+    this.conTallo = true,
   });
 
   final double curva;
@@ -1339,6 +1550,52 @@ class PintorVentana extends CustomPainter {
 
   /// Sin habitación: solo la planta y el sol, para las opciones.
   final bool solo;
+  final bool conTallo;
+
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final sx = c.maxWidth / 100;
+      final sy = c.maxHeight / 75;
+      final alto = solo ? 44.0 : 40.0;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(
+            painter: PintorVentana(
+              curva: curva,
+              palidez: palidez,
+              girada: girada,
+              solo: solo,
+              conTallo: false,
+            ),
+          ),
+          Positioned(
+            left: 44 * sx,
+            top: (60 - alto) * sy,
+            width: 28 * sx,
+            height: alto * sy,
+            child: Transform.rotate(
+              angle: curva * .57,
+              alignment: Alignment.bottomCenter,
+              child: IlustracionEstatica(
+                grupo: 'luz',
+                id: 'judia-luz-10',
+                tinte: const Color(0xBCDFD880).withValues(alpha: .75 * palidez),
+                respaldo: CustomPaint(
+                  painter: _PintorTalloBanco(
+                    escala: sx,
+                    escalaVertical: sy,
+                    centimetros: alto / PintorBanco._porCm,
+                    palidez: palidez,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1366,16 +1623,18 @@ class PintorVentana extends CustomPainter {
     final tallo = Path()
       ..moveTo(base.dx, base.dy)
       ..quadraticBezierTo(control.dx, control.dy, punta.dx, punta.dy);
-    canvas.drawPath(
-      tallo,
-      _trazo(Color.lerp(verde, Colors.black, .12)!, 2.6 - palidez),
-    );
-    final medida = tallo.computeMetrics().first;
-    for (final f in const [.35, .6, .85]) {
-      final tg = medida.getTangentForOffset(medida.length * f)!;
-      final a = -tg.angle;
-      _hoja(canvas, tg.position, a - 1.2, 8 - 3 * palidez, verde);
-      _hoja(canvas, tg.position, a + 1.2, 8 - 3 * palidez, verde);
+    if (conTallo) {
+      canvas.drawPath(
+        tallo,
+        _trazo(Color.lerp(verde, Colors.black, .12)!, 2.6 - palidez),
+      );
+      final medida = tallo.computeMetrics().first;
+      for (final f in const [.35, .6, .85]) {
+        final tg = medida.getTangentForOffset(medida.length * f)!;
+        final a = -tg.angle;
+        _hoja(canvas, tg.position, a - 1.2, 8 - 3 * palidez, verde);
+        _hoja(canvas, tg.position, a + 1.2, 8 - 3 * palidez, verde);
+      }
     }
     _macetaSola(canvas, base, 1.1, null);
     if (girada) {
@@ -1409,6 +1668,7 @@ class PintorVentana extends CustomPainter {
       old.curva != curva ||
       old.palidez != palidez ||
       old.girada != girada ||
+      old.conTallo != conTallo ||
       old.solo != solo;
 }
 
@@ -1425,6 +1685,7 @@ void pintarRegadera(
   Offset centro,
   double angulo, {
   bool elegida = false,
+  bool soloSeleccion = false,
 }) {
   const verde = Color(0xFF16A34A);
   const oscuro = Color(0xFF14532D);
@@ -1433,6 +1694,10 @@ void pintarRegadera(
   if (elegida) {
     canvas.drawCircle(Offset.zero, 10, _relleno(const Color(0x33F59E0B)));
     canvas.drawCircle(Offset.zero, 10, _trazo(const Color(0xFFF59E0B), 1.2));
+  }
+  if (soloSeleccion) {
+    canvas.restore();
+    return;
   }
   canvas.rotate(angulo);
   // El caño y la alcachofa.
@@ -1523,10 +1788,31 @@ class PintorRiego extends CustomPainter {
         pintura,
       );
     }
-    pintarRegadera(canvas, regadera, angulo, elegida: elegida);
+    pintarRegadera(
+      canvas,
+      regadera,
+      angulo,
+      elegida: elegida,
+      soloSeleccion: true,
+    );
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(PintorRiego old) => true;
+}
+
+class PintorRegadera extends CustomPainter {
+  const PintorRegadera();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 23, size.height / 11.5);
+    pintarRegadera(canvas, const Offset(13, 7), 0);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorRegadera oldDelegate) => false;
 }

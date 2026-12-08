@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos del «Laboratorio de germinación». Son provisionales, hechos con
 // formas simples: la judía que se pela y se abre, los sitios donde pasa la
@@ -175,21 +176,28 @@ const zonasSemilla = {
 
 const aspectoJudia = 100 / 62.5;
 
-/// La judía de Fácil, en grande: [pelado] va de 0 (con toda la piel) a 1, y
-/// [abierto] de 0 (cerrada) a 1 (las dos mitades separadas).
-class PintorJudia extends CustomPainter {
-  const PintorJudia({
-    this.hinchada = true,
-    this.pelado = 0,
-    this.abierto = 0,
-    this.piel = false,
-  });
+class PintorCotiledon extends CustomPainter {
+  const PintorCotiledon({required this.embrion});
 
-  final bool hinchada;
-  final double pelado;
-  final double abierto;
+  final bool embrion;
 
-  /// Si se ve la piel quitada, en el plato.
+  @override
+  void paint(Canvas canvas, Size size) => _pintarMitad(
+    canvas,
+    size.center(Offset.zero),
+    size.width / 44,
+    conEmbrion: embrion,
+  );
+
+  @override
+  bool shouldRepaint(PintorCotiledon oldDelegate) =>
+      oldDelegate.embrion != embrion;
+}
+
+/// El plato de la judía. Conserva la piel al abrir las dos mitades.
+class PintorPlatoJudia extends CustomPainter {
+  const PintorPlatoJudia({this.piel = false});
+
   final bool piel;
 
   @override
@@ -205,56 +213,7 @@ class PintorJudia extends CustomPainter {
       Rect.fromLTWH(4 * s, 8 * s, 92 * s, 52 * s),
       _trazo(const Color(0xFFCBD5E1), 1.2 * s),
     );
-    if (piel || abierto > 0) _pintarPiel(canvas, Offset(50 * s, 54 * s), s);
-    final c = Offset(50 * s, 31 * s);
-    if (abierto <= 0) {
-      if (pelado <= 0) {
-        pintarGrano(canvas, c, s * 1.9, hinchada: hinchada);
-        return;
-      }
-      // Por dentro, la judía pelada con la raya donde se separan las mitades.
-      final w = 46 * 1.9 * s;
-      final h = 30 * 1.9 * s;
-      final forma = rinon(c, w, h);
-      canvas.drawPath(forma, _relleno(_carneJudia));
-      canvas.drawPath(forma, _trazo(_bordeCarne, 1.4 * s));
-      canvas.drawLine(
-        c + Offset(0, -h * .32),
-        c + Offset(0, h * .5),
-        _trazo(_bordeCarne, 1.2 * s),
-      );
-      // La piel que queda, a trozos, de derecha a izquierda.
-      canvas.save();
-      canvas.clipPath(forma);
-      final queda = Rect.fromLTRB(
-        c.dx - w / 2 + w * pelado,
-        c.dy - h,
-        c.dx + w / 2 + 1,
-        c.dy + h,
-      );
-      final borde = Path()..moveTo(queda.left, queda.top);
-      for (var i = 0; i <= 12; i++) {
-        final y = queda.top + queda.height * i / 12;
-        borde.lineTo(queda.left + (i.isEven ? 0 : 3.5 * s), y);
-      }
-      borde
-        ..lineTo(queda.right, queda.bottom)
-        ..lineTo(queda.right, queda.top)
-        ..close();
-      canvas.drawPath(borde, _relleno(_pielHinchada));
-      canvas.restore();
-      canvas.drawPath(forma, _trazo(const Color(0xFF5B1F14), 1.2 * s));
-      return;
-    }
-    final a = abierto.clamp(0.0, 1.0);
-    final izquierda = Offset(c.dx - 22 * s * a, c.dy);
-    final derecha = Offset(c.dx + 22 * s * a, c.dy);
-    _pintarMitad(canvas, izquierda, s, conEmbrion: true);
-    canvas.save();
-    canvas.translate(derecha.dx, derecha.dy);
-    canvas.rotate(.15 * (1 - a));
-    _pintarMitad(canvas, Offset.zero, s);
-    canvas.restore();
+    if (piel) _pintarPiel(canvas, Offset(50 * s, 54 * s), s);
   }
 
   void _pintarPiel(Canvas canvas, Offset c, double s) {
@@ -279,11 +238,7 @@ class PintorJudia extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorJudia old) =>
-      old.hinchada != hinchada ||
-      old.pelado != pelado ||
-      old.abierto != abierto ||
-      old.piel != piel;
+  bool shouldRepaint(PintorPlatoJudia old) => old.piel != piel;
 }
 
 /// Un sitio donde puede pasar la noche la judía: `agua` (un vaso), `sol` (la
@@ -462,6 +417,30 @@ class PintorFichaSemilla extends CustomPainter {
   final String semilla;
   final double tamano;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final ancho = tamano * (c.maxWidth - 12) / 2;
+      final alto = math.max(4.0, ancho * .6);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(painter: this),
+          Positioned(
+            left: 6,
+            bottom: 20,
+            width: ancho,
+            height: alto,
+            child: IlustracionEstatica(
+              grupo: 'germinacion',
+              id: 'semilla-$semilla',
+              respaldo: CustomPaint(painter: _PintorSemillaMedida(semilla)),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final cm = (size.width - 12) / 2;
@@ -497,13 +476,23 @@ class PintorFichaSemilla extends CustomPainter {
         ),
       );
     }
-    // La semilla, apoyada en la regla desde el cero.
-    final w = tamano * cm;
-    final h = w * (semilla == 'judia' ? .65 : .6);
+  }
+
+  @override
+  bool shouldRepaint(PintorFichaSemilla old) => false;
+}
+
+class _PintorSemillaMedida extends CustomPainter {
+  const _PintorSemillaMedida(this.semilla);
+
+  final String semilla;
+
+  @override
+  void paint(Canvas canvas, Size size) {
     pintarSemillaDe(
       canvas,
-      Offset(6 + w / 2, base - math.max(h, 4) / 2 - 2),
-      w,
+      size.center(Offset.zero),
+      size.width,
       semilla,
       colorSemilla(semilla),
       1,
@@ -511,8 +500,7 @@ class PintorFichaSemilla extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorFichaSemilla old) =>
-      old.semilla != semilla || old.tamano != tamano;
+  bool shouldRepaint(_PintorSemillaMedida old) => old.semilla != semilla;
 }
 
 /// Píxeles del lienzo (de 100 de ancho) por centímetro de tierra.
@@ -834,6 +822,7 @@ class PintorMaceta extends CustomPainter {
     this.herramienta,
     this.arregla = false,
     this.t = 0,
+    this.conEscena = true,
   });
 
   final String problema;
@@ -841,13 +830,181 @@ class PintorMaceta extends CustomPainter {
   final String? herramienta;
   final bool arregla;
   final double t;
+  final bool conEscena;
+
+  double get _arreglo => arregla ? ((t - .3) / .35).clamp(0.0, 1.0) : 0.0;
+
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      final maceta = problema == 'honda' ? 'bien' : problema;
+      final verCorte = lupa && (!arregla || t <= .3 || t >= 1);
+      return IlustracionEstatica(
+        grupo: 'germinacion',
+        id: 'maceta-$maceta',
+        respaldo: CustomPaint(painter: this),
+        sobreImagen: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_arreglo > 0 && maceta != 'bien')
+              Opacity(
+                opacity: _arreglo,
+                child: const IlustracionEstatica(
+                  grupo: 'germinacion',
+                  id: 'maceta-bien',
+                  respaldo: SizedBox.expand(),
+                ),
+              ),
+            CustomPaint(
+              painter: PintorMaceta(
+                problema: problema,
+                lupa: lupa,
+                herramienta: herramienta,
+                arregla: arregla,
+                t: t,
+                conEscena: false,
+              ),
+            ),
+            if (verCorte)
+              Positioned(
+                left: 34.15 * s,
+                top: 54.15 * s,
+                width: 31.7 * s,
+                height: 31.7 * s,
+                child: ClipOval(
+                  child: IlustracionEstatica(
+                    grupo: 'germinacion',
+                    id: 'lupa-${arregla && t >= 1 ? 'bien' : problema}',
+                    respaldo: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     // Cuánto se ha ido el problema y cuánto ha crecido la plantita.
-    final arreglo = arregla ? ((t - .3) / .35).clamp(0.0, 1.0) : 0.0;
+    final arreglo = _arreglo;
     final brote = arregla ? ((t - .6) / .4).clamp(0.0, 1.0) : 0.0;
+    if (conEscena) _pintarBase(canvas, size, s, arreglo);
+
+    // La lámpara, detrás de la maceta.
+    final uso = (t / .3).clamp(0.0, 1.0);
+    if (herramienta == 'luz') {
+      final pie = _trazo(const Color(0xFF475569), 1.8 * s);
+      canvas.drawLine(Offset(8 * s, 88 * s), Offset(8 * s, 22 * s), pie);
+      canvas.drawLine(Offset(8 * s, 22 * s), Offset(22 * s, 26 * s), pie);
+      canvas.drawCircle(
+        Offset(26 * s, 32 * s),
+        16 * s * uso,
+        _relleno(const Color(0xFFFDE047).withValues(alpha: .45)),
+      );
+      final pantalla = Path()
+        ..moveTo(18 * s, 22 * s)
+        ..lineTo(32 * s, 28 * s)
+        ..lineTo(24 * s, 34 * s)
+        ..close();
+      canvas.drawPath(pantalla, _relleno(const Color(0xFF334155)));
+    }
+
+    // Lo que hace cada herramienta.
+    switch (herramienta) {
+      case 'regar' when t < .4:
+        final gota = _relleno(_azulAgua);
+        for (var i = 0; i < 6; i++) {
+          canvas.drawOval(
+            Rect.fromCenter(
+              center: Offset(
+                (35 + i * 6) * s,
+                (18 + (i % 2) * 5 + uso * 24) * s,
+              ),
+              width: 2 * s,
+              height: 3.2 * s,
+            ),
+            gota,
+          );
+        }
+      case 'drenar':
+        final agujero = _relleno(const Color(0xFF431407));
+        for (final x in [42.0, 50.0, 58.0]) {
+          canvas.drawCircle(Offset(x * s, 84 * s), 1.4 * s * uso, agujero);
+          if (problema == 'charco' && t < .7) {
+            canvas.drawOval(
+              Rect.fromCenter(
+                center: Offset(x * s, (88 + uso * 6) * s),
+                width: 1.6 * s,
+                height: 2.6 * s,
+              ),
+              _relleno(_azulAgua),
+            );
+          }
+        }
+      case 'tapar' when t < .4:
+        final grano = _relleno(_tierraOscura);
+        for (var i = 0; i < 7; i++) {
+          canvas.drawCircle(
+            Offset((38 + i * 4) * s, (24 + (i % 3) * 3 + uso * 20) * s),
+            1.3 * s,
+            grano,
+          );
+        }
+      case 'subir' when t < .45:
+        // Una pala de jardín.
+        canvas.save();
+        canvas.translate(70 * s, 32 * s);
+        canvas.rotate(.6);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(-2 * s, -14 * s, 4 * s, 10 * s),
+            Radius.circular(1.5 * s),
+          ),
+          _relleno(const Color(0xFF92400E)),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(-4 * s, -4 * s)
+            ..lineTo(4 * s, -4 * s)
+            ..lineTo(0, 8 * s)
+            ..close(),
+          _relleno(const Color(0xFF94A3B8)),
+        );
+        canvas.restore();
+    }
+
+    // La plantita que sale.
+    if (brote > 0) {
+      final punta = Offset(50 * s, (46 - 20 * brote) * s);
+      canvas.drawLine(Offset(50 * s, 46.5 * s), punta, _trazo(_tallo, 2.4 * s));
+      _pintarHojitas(canvas, punta, 9 * brote * s, const Color(0xFF22A05A));
+    }
+
+    // La campana que abriga la maceta.
+    if (herramienta == 'abrigar') {
+      final campana = Path()
+        ..moveTo(16 * s, 88 * s)
+        ..lineTo(16 * s, 40 * s)
+        ..quadraticBezierTo(16 * s, 14 * s, 50 * s, 14 * s)
+        ..quadraticBezierTo(84 * s, 14 * s, 84 * s, 40 * s)
+        ..lineTo(84 * s, 88 * s);
+      canvas.drawPath(
+        campana,
+        _relleno(Colors.white.withValues(alpha: .25 * uso)),
+      );
+      canvas.drawPath(
+        campana,
+        _trazo(Colors.white.withValues(alpha: .9 * uso), 1.6 * s),
+      );
+    }
+
+    if (lupa) _pintarLupa(canvas, s, arreglo, brote);
+  }
+
+  void _pintarBase(Canvas canvas, Size size, double s, double arreglo) {
     final queda = 1 - arreglo;
 
     // El cielo y el tiempo que hace.
@@ -899,25 +1056,6 @@ class PintorMaceta extends CustomPainter {
           7 * s,
           _relleno(const Color(0xFFFACC15)),
         );
-    }
-
-    // La lámpara, detrás de la maceta.
-    final uso = (t / .3).clamp(0.0, 1.0);
-    if (herramienta == 'luz') {
-      final pie = _trazo(const Color(0xFF475569), 1.8 * s);
-      canvas.drawLine(Offset(8 * s, 88 * s), Offset(8 * s, 22 * s), pie);
-      canvas.drawLine(Offset(8 * s, 22 * s), Offset(22 * s, 26 * s), pie);
-      canvas.drawCircle(
-        Offset(26 * s, 32 * s),
-        16 * s * uso,
-        _relleno(const Color(0xFFFDE047).withValues(alpha: .45)),
-      );
-      final pantalla = Path()
-        ..moveTo(18 * s, 22 * s)
-        ..lineTo(32 * s, 28 * s)
-        ..lineTo(24 * s, 34 * s)
-        ..close();
-      canvas.drawPath(pantalla, _relleno(const Color(0xFF334155)));
     }
 
     // La mesa y la maceta.
@@ -1021,97 +1159,6 @@ class PintorMaceta extends CustomPainter {
         }
         _pintarPajaro(canvas, Offset(30 * s, 39 * s), s);
     }
-
-    // Lo que hace cada herramienta.
-    switch (herramienta) {
-      case 'regar' when t < .4:
-        final gota = _relleno(_azulAgua);
-        for (var i = 0; i < 6; i++) {
-          canvas.drawOval(
-            Rect.fromCenter(
-              center: Offset(
-                (35 + i * 6) * s,
-                (18 + (i % 2) * 5 + uso * 24) * s,
-              ),
-              width: 2 * s,
-              height: 3.2 * s,
-            ),
-            gota,
-          );
-        }
-      case 'drenar':
-        final agujero = _relleno(const Color(0xFF431407));
-        for (final x in [42.0, 50.0, 58.0]) {
-          canvas.drawCircle(Offset(x * s, 84 * s), 1.4 * s * uso, agujero);
-          if (problema == 'charco' && t < .7) {
-            canvas.drawOval(
-              Rect.fromCenter(
-                center: Offset(x * s, (88 + uso * 6) * s),
-                width: 1.6 * s,
-                height: 2.6 * s,
-              ),
-              _relleno(_azulAgua),
-            );
-          }
-        }
-      case 'tapar' when t < .4:
-        final grano = _relleno(_tierraOscura);
-        for (var i = 0; i < 7; i++) {
-          canvas.drawCircle(
-            Offset((38 + i * 4) * s, (24 + (i % 3) * 3 + uso * 20) * s),
-            1.3 * s,
-            grano,
-          );
-        }
-      case 'subir' when t < .45:
-        // Una pala de jardín.
-        canvas.save();
-        canvas.translate(70 * s, 32 * s);
-        canvas.rotate(.6);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(-2 * s, -14 * s, 4 * s, 10 * s),
-            Radius.circular(1.5 * s),
-          ),
-          _relleno(const Color(0xFF92400E)),
-        );
-        canvas.drawPath(
-          Path()
-            ..moveTo(-4 * s, -4 * s)
-            ..lineTo(4 * s, -4 * s)
-            ..lineTo(0, 8 * s)
-            ..close(),
-          _relleno(const Color(0xFF94A3B8)),
-        );
-        canvas.restore();
-    }
-
-    // La plantita que sale.
-    if (brote > 0) {
-      final punta = Offset(50 * s, (46 - 20 * brote) * s);
-      canvas.drawLine(Offset(50 * s, 46.5 * s), punta, _trazo(_tallo, 2.4 * s));
-      _pintarHojitas(canvas, punta, 9 * brote * s, const Color(0xFF22A05A));
-    }
-
-    // La campana que abriga la maceta.
-    if (herramienta == 'abrigar') {
-      final campana = Path()
-        ..moveTo(16 * s, 88 * s)
-        ..lineTo(16 * s, 40 * s)
-        ..quadraticBezierTo(16 * s, 14 * s, 50 * s, 14 * s)
-        ..quadraticBezierTo(84 * s, 14 * s, 84 * s, 40 * s)
-        ..lineTo(84 * s, 88 * s);
-      canvas.drawPath(
-        campana,
-        _relleno(Colors.white.withValues(alpha: .25 * uso)),
-      );
-      canvas.drawPath(
-        campana,
-        _trazo(Colors.white.withValues(alpha: .9 * uso), 1.6 * s),
-      );
-    }
-
-    if (lupa) _pintarLupa(canvas, s, arreglo, brote);
   }
 
   void _pintarPajaro(Canvas canvas, Offset c, double s) {
@@ -1309,6 +1356,7 @@ class PintorMaceta extends CustomPainter {
       old.lupa != lupa ||
       old.herramienta != herramienta ||
       old.arregla != arregla ||
+      old.conEscena != conEscena ||
       old.t != t;
 }
 
@@ -1322,44 +1370,62 @@ class PintorGerminador extends CustomPainter {
   final int giro;
   final double crecido;
 
+  Widget construirEscena(Widget semilla) => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Color(0xFFF1F5F9)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 8 * s,
+            child: const ColoredBox(color: Color(0xFFD6D3D1)),
+          ),
+          Positioned(
+            left: 24 * s,
+            top: 10 * s,
+            width: 52 * s,
+            height: 76 * s,
+            child: Transform.rotate(
+              angle: giro * math.pi / 180,
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: IlustracionEstatica(
+                      grupo: 'germinacion',
+                      id: 'germinador',
+                      ajuste: BoxFit.contain,
+                      respaldo: CustomPaint(painter: _PintorBote()),
+                    ),
+                  ),
+                  Positioned(
+                    left: 17 * s,
+                    top: 26.5 * s,
+                    width: 18 * s,
+                    height: 11 * s,
+                    child: semilla,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          CustomPaint(painter: this),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final centro = Offset(50 * s, 48 * s);
     final angulo = giro * math.pi / 180;
-    canvas.drawRect(Offset.zero & size, _relleno(const Color(0xFFF1F5F9)));
-    // El suelo de la habitación: siempre abajo.
-    canvas.drawRect(
-      Rect.fromLTWH(0, 92 * s, size.width, size.height - 92 * s),
-      _relleno(const Color(0xFFD6D3D1)),
-    );
-
     canvas.save();
     canvas.translate(centro.dx, centro.dy);
     canvas.rotate(angulo);
-    final vidrio = RRect.fromRectAndRadius(
-      Rect.fromLTWH(-24 * s, -32 * s, 48 * s, 66 * s),
-      Radius.circular(6 * s),
-    );
-    canvas.drawRRect(vidrio, _relleno(Colors.white.withValues(alpha: .7)));
-    canvas.drawRect(
-      Rect.fromLTWH(-20 * s, -28 * s, 40 * s, 58 * s),
-      _relleno(const Color(0xFFFFFBEB)),
-    );
-    // Gotas en el papel secante mojado.
-    final gota = _relleno(const Color(0xFF93C5FD));
-    for (final (dx, dy) in [(-14.0, 20.0), (12.0, 14.0), (-8.0, -20.0)]) {
-      canvas.drawCircle(Offset(dx * s, dy * s), 1.2 * s, gota);
-    }
-    canvas.drawRRect(vidrio, _trazo(const Color(0xFF64748B), 2 * s));
-    // La tapa, para ver cómo está girado.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(-26 * s, -38 * s, 52 * s, 7 * s),
-        Radius.circular(2 * s),
-      ),
-      _relleno(const Color(0xFF0F766E)),
-    );
     _pintarRaiz(
       canvas,
       Path()
@@ -1367,7 +1433,6 @@ class PintorGerminador extends CustomPainter {
         ..lineTo(0, 13 * s),
       s,
     );
-    pintarGrano(canvas, Offset(0, -6 * s), .4 * s, hinchada: true);
     canvas.restore();
 
     if (crecido <= 0) return;
@@ -1416,6 +1481,45 @@ class PintorGerminador extends CustomPainter {
       old.giro != giro || old.crecido != crecido;
 }
 
+class _PintorBote extends CustomPainter {
+  const _PintorBote();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 52;
+    final centro = size.center(Offset.zero);
+    canvas.save();
+    canvas.translate(centro.dx, centro.dy);
+    final vidrio = RRect.fromRectAndRadius(
+      Rect.fromLTWH(-24 * s, -32 * s, 48 * s, 66 * s),
+      Radius.circular(6 * s),
+    );
+    canvas.drawRRect(vidrio, _relleno(Colors.white.withValues(alpha: .7)));
+    canvas.drawRect(
+      Rect.fromLTWH(-20 * s, -28 * s, 40 * s, 58 * s),
+      _relleno(const Color(0xFFFFFBEB)),
+    );
+    // Gotas en el papel secante mojado.
+    final gota = _relleno(const Color(0xFF93C5FD));
+    for (final (dx, dy) in [(-14.0, 20.0), (12.0, 14.0), (-8.0, -20.0)]) {
+      canvas.drawCircle(Offset(dx * s, dy * s), 1.2 * s, gota);
+    }
+    canvas.drawRRect(vidrio, _trazo(const Color(0xFF64748B), 2 * s));
+    // La tapa, para ver cómo está girado.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(-26 * s, -38 * s, 52 * s, 7 * s),
+        Radius.circular(2 * s),
+      ),
+      _relleno(const Color(0xFF0F766E)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PintorBote old) => false;
+}
+
 /// Aspecto (alto / ancho) de una plantita del experimento de los cotiledones.
 const aspectoPlantula = 1.9;
 
@@ -1436,6 +1540,51 @@ class PintorPlantula extends CustomPainter {
   final int cotiledones;
   final double altura;
   final int? prediccion;
+
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      final alto = math.max(14.0, altura * 28) * s;
+      final ancho = (16 + 6 * altura) * s;
+      final lleno = 1 - altura / 7;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(painter: this),
+          Positioned(
+            left: (c.maxWidth - ancho) / 2,
+            top: alturaEnPlantula(0) * s - alto,
+            width: ancho,
+            height: alto,
+            child: const IlustracionEstatica(
+              grupo: 'germinacion',
+              id: 'plantula',
+              respaldo: CustomPaint(painter: _PintorTalloPlantula()),
+            ),
+          ),
+          for (final lado in [-1, 1].take(cotiledones))
+            Positioned(
+              left: (50 + lado * 10 - 9 * lleno) * s,
+              top: (alturaEnPlantula(0) - 8 - 5.5 * lleno) * s,
+              width: 18 * lleno * s,
+              height: 11 * lleno * s,
+              child: const IlustracionEstatica(
+                grupo: 'germinacion',
+                id: 'cotiledon-derecho',
+                respaldo: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: _carneJudia,
+                    borderRadius: BorderRadius.all(Radius.elliptical(8, 5)),
+                  ),
+                ),
+              ),
+            ),
+          if (prediccion case final n?)
+            CustomPaint(painter: _PintorMarcaPlantula(n)),
+        ],
+      );
+    },
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1463,50 +1612,52 @@ class PintorPlantula extends CustomPainter {
       ),
       s,
     );
-    final punta = Offset(
-      50 * s,
-      math.min(alturaEnPlantula(altura) * s, suelo - 14 * s),
-    );
-    canvas.drawLine(Offset(50 * s, suelo), punta, _trazo(_tallo, 3 * s));
-    _pintarHojitas(
-      canvas,
-      punta,
-      (6 + altura * 3.5) * s,
-      const Color(0xFF22A05A),
-    );
-    // Los cotiledones, pegados abajo del tallo: se van vaciando.
-    final lleno = 1 - altura / 7;
-    for (final lado in [-1.0, 1.0].take(cotiledones)) {
-      final forma = Path()
-        ..addOval(
-          Rect.fromCenter(
-            center: Offset(50 * s + lado * 10 * s, suelo - 8 * s),
-            width: 18 * lleno * s,
-            height: 11 * lleno * s,
-          ),
-        );
-      canvas.drawPath(forma, _relleno(_carneJudia));
-      canvas.drawPath(forma, _trazo(_bordeCarne, 1.2 * s));
-    }
-    if (prediccion case final n?) {
-      final y = alturaEnPlantula(n.toDouble()) * s;
-      final marca = _trazo(const Color(0xFF7C3AED), 2.2 * s);
-      for (var x = 4.0; x < 86; x += 10) {
-        canvas.drawLine(Offset(x * s, y), Offset((x + 6) * s, y), marca);
-      }
-      canvas.drawCircle(
-        Offset(92 * s, y),
-        4 * s,
-        _relleno(const Color(0xFF7C3AED)),
-      );
-    }
   }
 
   @override
-  bool shouldRepaint(PintorPlantula old) =>
-      old.cotiledones != cotiledones ||
-      old.altura != altura ||
-      old.prediccion != prediccion;
+  bool shouldRepaint(PintorPlantula old) => old.altura != altura;
+}
+
+class _PintorTalloPlantula extends CustomPainter {
+  const _PintorTalloPlantula();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final punta = Offset(size.width / 2, size.height * .18);
+    canvas.drawLine(
+      Offset(size.width / 2, size.height),
+      punta,
+      _trazo(_tallo, size.width * .08),
+    );
+    _pintarHojitas(canvas, punta, size.width * .44, const Color(0xFF22A05A));
+  }
+
+  @override
+  bool shouldRepaint(_PintorTalloPlantula old) => false;
+}
+
+class _PintorMarcaPlantula extends CustomPainter {
+  const _PintorMarcaPlantula(this.n);
+
+  final int n;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final y = alturaEnPlantula(n.toDouble()) * s;
+    final marca = _trazo(const Color(0xFF7C3AED), 2.2 * s);
+    for (var x = 4.0; x < 86; x += 10) {
+      canvas.drawLine(Offset(x * s, y), Offset((x + 6) * s, y), marca);
+    }
+    canvas.drawCircle(
+      Offset(92 * s, y),
+      4 * s,
+      _relleno(const Color(0xFF7C3AED)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorMarcaPlantula old) => old.n != n;
 }
 
 /// Un surco recién sembrado: cada judía ha caído a su manera.

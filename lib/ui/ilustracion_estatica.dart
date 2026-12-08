@@ -8,12 +8,18 @@ class IlustracionEstatica extends StatelessWidget {
     required this.grupo,
     required this.id,
     required this.respaldo,
+    this.tinte,
+    this.sobreImagen,
+    this.ajuste = BoxFit.fill,
     super.key,
   });
 
   final String grupo;
   final String id;
   final Widget respaldo;
+  final Color? tinte;
+  final Widget? sobreImagen;
+  final BoxFit ajuste;
 
   static final _recursosPorBundle = Expando<Future<Set<String>>>();
 
@@ -33,10 +39,22 @@ class IlustracionEstatica extends StatelessWidget {
         return Image.asset(
           ruta,
           bundle: bundle,
-          fit: BoxFit.fill,
+          fit: ajuste,
+          color: tinte,
+          colorBlendMode: BlendMode.srcATop,
           excludeFromSemantics: true,
-          frameBuilder: (context, imagen, fotograma, _) =>
-              fotograma == null ? respaldo : imagen,
+          frameBuilder: (context, imagen, fotograma, _) {
+            if (fotograma == null) return respaldo;
+            final capa = sobreImagen;
+            if (capa == null) return imagen;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                imagen,
+                IgnorePointer(child: capa),
+              ],
+            );
+          },
           errorBuilder: (context, error, stackTrace) => respaldo,
         );
       },

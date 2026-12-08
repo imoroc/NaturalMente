@@ -10,8 +10,7 @@ import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-// Piezas visuales de «Un día con Natu». Las escenas de cada momento son
-// provisionales (cielo, icono y hora); ver docs/ilustraciones-pendientes.md.
+// Piezas visuales de «Un día con Natu»: fondos WebP, horas y reloj.
 
 const _contorno = Color(0xFF4A3426);
 
@@ -68,6 +67,10 @@ const _inicialesDia = {
     icono: Icons.free_breakfast_rounded,
     cielo: const [Color(0xFFFDE68A), Color(0xFFFFFBEB)],
   ),
+  'cole' => (
+    icono: Icons.school_rounded,
+    cielo: const [Color(0xFF93C5FD), Color(0xFFE0F2FE)],
+  ),
   'recreo' => (
     icono: Icons.sports_soccer_rounded,
     cielo: const [Color(0xFF7DD3FC), Color(0xFFE0F2FE)],
@@ -104,6 +107,7 @@ class IconoMomentoDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = _momento(momento);
+    final respaldo = Icon(m.icono, size: tamano * .55, color: _contorno);
     return Container(
       width: tamano,
       height: tamano,
@@ -116,7 +120,20 @@ class IconoMomentoDia extends StatelessWidget {
         ),
         border: Border.all(color: _contorno, width: 2),
       ),
-      child: Icon(m.icono, size: tamano * .55, color: _contorno),
+      clipBehavior: Clip.antiAlias,
+      child: momento == 'semana'
+          ? Image.asset(
+              'assets/cromos/cuidar-sentidos.webp',
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+              errorBuilder: (context, error, stackTrace) => respaldo,
+            )
+          : IlustracionEstatica(
+              grupo: 'habitos',
+              id: 'escena-$momento',
+              ajuste: BoxFit.cover,
+              respaldo: respaldo,
+            ),
     );
   }
 }
@@ -143,51 +160,74 @@ class EscenaMomento extends StatelessWidget {
     bool noche, {
     required bool movil,
   }) {
+    final borde = BorderRadius.circular(18);
     return Container(
       height: movil ? 60 : 86,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: m.cielo,
-        ),
+        borderRadius: borde,
         border: Border.all(color: _contorno.withValues(alpha: .5), width: 2),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Icon(
-            m.icono,
-            size: movil ? 34 : 46,
-            color: noche ? Colors.white : _contorno,
-          ),
-          const Spacer(),
-          if (hora.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          IlustracionEstatica(
+            grupo: 'habitos',
+            id: 'escena-$momento',
+            ajuste: BoxFit.cover,
+            respaldo: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .85),
-                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: m.cielo,
+                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.schedule_rounded,
-                    size: 20,
-                    color: _contorno,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Icon(
+                    m.icono,
+                    size: movil ? 34 : 46,
+                    color: noche ? Colors.white : _contorno,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    hora,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+          if (hora.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                margin: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .94),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 20,
                       color: _contorno,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    Text(
+                      hora,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: _contorno,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -422,6 +462,41 @@ IconData iconoBloque(String tipo, String id) => switch (tipo) {
   _ => id == 'ducha' ? Icons.shower_rounded : Icons.auto_stories_rounded,
 };
 
+class DibujoBloqueHabito extends StatelessWidget {
+  const DibujoBloqueHabito({
+    required this.tipo,
+    required this.id,
+    required this.tamano,
+    this.color,
+    super.key,
+  });
+
+  final String tipo;
+  final String id;
+  final double tamano;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final arte = switch (id) {
+      'parque' => 'jugar-parque',
+      'merienda' => 'fruta-agua',
+      'ducha' => 'ducha-diaria',
+      _ => 'bloque-$id',
+    };
+    final respaldo = Icon(iconoBloque(tipo, id), size: tamano, color: color);
+    return SizedBox.square(
+      dimension: tamano,
+      child: IlustracionEstatica(
+        grupo: 'habitos',
+        id: arte,
+        tinte: arte.startsWith('bloque-') ? color : null,
+        respaldo: respaldo,
+      ),
+    );
+  }
+}
+
 /// Un reloj de doce horas con la hora de acostarse (luna) y la del
 /// despertador (sol), y el arco de horas dormidas.
 class RelojDormir extends StatelessWidget {
@@ -438,18 +513,34 @@ class RelojDormir extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: SizedBox.square(
       dimension: 190,
-      child: CustomPaint(
-        painter: _PintorReloj(acostarse: acostarse, despertar: despertar),
+      child: IlustracionEstatica(
+        grupo: 'habitos',
+        id: 'reloj-dormir',
+        respaldo: CustomPaint(
+          painter: _PintorReloj(acostarse: acostarse, despertar: despertar),
+        ),
+        sobreImagen: CustomPaint(
+          painter: _PintorReloj(
+            acostarse: acostarse,
+            despertar: despertar,
+            soloIndicadores: true,
+          ),
+        ),
       ),
     ),
   );
 }
 
 class _PintorReloj extends CustomPainter {
-  _PintorReloj({required this.acostarse, required this.despertar});
+  _PintorReloj({
+    required this.acostarse,
+    required this.despertar,
+    this.soloIndicadores = false,
+  });
 
   final double acostarse;
   final double despertar;
+  final bool soloIndicadores;
 
   Offset _punto(Offset c, double r, double hora) {
     final a = (hora % 12) / 12 * 2 * math.pi - math.pi / 2;
@@ -460,15 +551,17 @@ class _PintorReloj extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2 - 8;
-    canvas.drawCircle(c, r, Paint()..color = const Color(0xFF312E81));
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..color = _contorno,
-    );
+    if (!soloIndicadores) {
+      canvas.drawCircle(c, r, Paint()..color = const Color(0xFF312E81));
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = _contorno,
+      );
+    }
     // Arco de las horas dormidas (dos vueltas si pasa de 12 h).
     final horas = 24 - acostarse + despertar;
     final inicio = (acostarse % 12) / 12 * 2 * math.pi - math.pi / 2;
@@ -502,10 +595,10 @@ class _PintorReloj extends CustomPainter {
       final texto = TextPainter(
         text: TextSpan(
           text: '$h',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: soloIndicadores ? _contorno : Colors.white,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -518,11 +611,15 @@ class _PintorReloj extends CustomPainter {
     }
     // Luna (acostarse) y sol (despertar).
     final luna = _punto(c, r - 14, acostarse);
-    canvas.drawCircle(luna, 13, Paint()..color = const Color(0xFFFDE68A));
-    canvas.drawCircle(
-      luna + const Offset(5, -4),
-      10,
-      Paint()..color = const Color(0xFF312E81),
+    canvas.drawPath(
+      Path.combine(
+        PathOperation.difference,
+        Path()..addOval(Rect.fromCircle(center: luna, radius: 13)),
+        Path()..addOval(
+          Rect.fromCircle(center: luna + const Offset(5, -4), radius: 10),
+        ),
+      ),
+      Paint()..color = const Color(0xFFF59E0B),
     );
     final sol = _punto(c, r - 14, despertar);
     canvas.drawCircle(sol, 12, Paint()..color = const Color(0xFFF59E0B));
@@ -541,7 +638,9 @@ class _PintorReloj extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorReloj old) =>
-      old.acostarse != acostarse || old.despertar != despertar;
+      old.acostarse != acostarse ||
+      old.despertar != despertar ||
+      old.soloIndicadores != soloIndicadores;
 }
 
 /// Barras de los siete días de la semana. Con [meta] se dibuja la línea a

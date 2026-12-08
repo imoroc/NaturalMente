@@ -289,7 +289,9 @@ class _RespiracionPageState extends State<RespiracionPage>
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            for (final forma in nivel.formas.take(3))
+                            for (final forma in nivel.formas.skip(
+                              math.max(0, nivel.formas.length - 3),
+                            ))
                               Padding(
                                 padding: const EdgeInsets.only(right: 4),
                                 child: IconoFormaRespira(

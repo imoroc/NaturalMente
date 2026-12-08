@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos provisionales de «El viaje de la savia», hechos con código.
 // Todos se dibujan en un cuadro de 100 de ancho; `s` es lo que mide una
@@ -86,6 +87,7 @@ class PintorPlantaMaceta extends CustomPainter {
     this.mojada = 0,
     this.riego = 0,
     this.encendidas = const {},
+    this.conFondo = true,
   });
 
   final double mustia;
@@ -93,6 +95,41 @@ class PintorPlantaMaceta extends CustomPainter {
   final double mojada;
   final double riego;
   final Set<String> encendidas;
+  final bool conFondo;
+
+  Widget construirEscena() => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (mustia < 1)
+        Opacity(
+          opacity: 1 - mustia,
+          child: IlustracionEstatica(
+            grupo: 'savia',
+            id: 'maceta-sana',
+            respaldo: CustomPaint(painter: this),
+          ),
+        ),
+      if (mustia > 0)
+        Opacity(
+          opacity: mustia,
+          child: IlustracionEstatica(
+            grupo: 'savia',
+            id: 'maceta-mustia',
+            respaldo: CustomPaint(painter: this),
+          ),
+        ),
+      CustomPaint(
+        painter: PintorPlantaMaceta(
+          mustia: mustia,
+          agua: agua,
+          mojada: mojada,
+          riego: riego,
+          encendidas: encendidas,
+          conFondo: false,
+        ),
+      ),
+    ],
+  );
 
   /// Alto del dibujo, en unidades.
   static const alto = 120.0;
@@ -119,21 +156,23 @@ class PintorPlantaMaceta extends CustomPainter {
       ..lineTo(68 * s, 114 * s)
       ..lineTo(32 * s, 114 * s)
       ..close();
-    canvas.drawPath(maceta, _relleno(_barro));
+    if (conFondo) canvas.drawPath(maceta, _relleno(_barro));
     final tierra = Path()
       ..moveTo(29 * s, 82 * s)
       ..lineTo(71 * s, 82 * s)
       ..lineTo(66 * s, 111 * s)
       ..lineTo(34 * s, 111 * s)
       ..close();
-    canvas.drawPath(
-      tierra,
-      _relleno(Color.lerp(_tierra, _tierraMojada, mojada)!),
-    );
-    canvas.drawRRect(
-      RRect.fromLTRBR(23 * s, 77 * s, 77 * s, 83 * s, Radius.circular(2 * s)),
-      _relleno(_barroOscuro),
-    );
+    if (conFondo) {
+      canvas.drawPath(
+        tierra,
+        _relleno(Color.lerp(_tierra, _tierraMojada, mojada)!),
+      );
+      canvas.drawRRect(
+        RRect.fromLTRBR(23 * s, 77 * s, 77 * s, 83 * s, Radius.circular(2 * s)),
+        _relleno(_barroOscuro),
+      );
+    }
 
     // La raíz.
     final raiz = Path()
@@ -148,7 +187,9 @@ class PintorPlantaMaceta extends CustomPainter {
     final colorRaiz = encendidas.contains('raiz')
         ? _agua
         : const Color(0xFFEAD7B7);
-    canvas.drawPath(raiz, _trazo(colorRaiz, 2.2 * s));
+    if (conFondo || encendidas.contains('raiz')) {
+      canvas.drawPath(raiz, _trazo(colorRaiz, 2.2 * s));
+    }
 
     // El tallo se dobla cuando está mustia.
     final m = _ease(mustia);
@@ -156,7 +197,7 @@ class PintorPlantaMaceta extends CustomPainter {
     final tallo = Path()
       ..moveTo(50 * s, 82 * s)
       ..quadraticBezierTo(50 * s, 58 * s, arriba.dx, arriba.dy);
-    canvas.drawPath(tallo, _trazo(_tallo, 3.6 * s));
+    if (conFondo) canvas.drawPath(tallo, _trazo(_tallo, 3.6 * s));
 
     // El agua sube por dentro: raíz (0–1/3), tallo (1/3–2/3), hojas.
     final subeRaiz = _tramo(agua, 0, 1 / 3);
@@ -193,23 +234,35 @@ class PintorPlantaMaceta extends CustomPainter {
       // Hacia arriba y afuera sana; colgando, mustia.
       final sana = lado < 0 ? math.pi + .55 : -.55;
       final caida = lado < 0 ? math.pi - .75 : .75;
+      final angulo = sana + (caida - sana) * m;
+      final origen = enTallo(f);
+      if (conFondo) {
+        _hoja(
+          canvas,
+          origen,
+          largo * s,
+          angulo,
+          color: colorHoja,
+          nervio: nervio,
+        );
+      } else if (aguaHojas > 0) {
+        canvas.drawLine(
+          origen,
+          origen + Offset.fromDirection(angulo, largo * .62 * s),
+          _trazo(_agua.withValues(alpha: .8 * aguaHojas), 1.6 * s),
+        );
+      }
+    }
+    if (conFondo) {
       _hoja(
         canvas,
-        enTallo(f),
-        largo * s,
-        sana + (caida - sana) * m,
+        arriba,
+        14 * s,
+        -math.pi / 2 + 1.2 * m,
         color: colorHoja,
         nervio: nervio,
       );
     }
-    _hoja(
-      canvas,
-      arriba,
-      14 * s,
-      -math.pi / 2 + 1.2 * m,
-      color: colorHoja,
-      nervio: nervio,
-    );
 
     // Las gotas de la regadera caen sobre la tierra.
     if (riego > 0 && riego < 1) {
@@ -228,6 +281,7 @@ class PintorPlantaMaceta extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorPlantaMaceta old) =>
+      old.conFondo != conFondo ||
       old.mustia != mustia ||
       old.agua != agua ||
       old.mojada != mojada ||
@@ -241,6 +295,22 @@ class PintorRegadera extends CustomPainter {
 
   /// De 0 (de pie) a 1 (echando agua).
   final double inclinada;
+
+  Widget construirEscena() => Transform.rotate(
+    angle: .5 * inclinada,
+    child: Transform.flip(
+      flipX: true,
+      child: IlustracionEstatica(
+        grupo: 'luz',
+        id: 'regadera',
+        ajuste: BoxFit.contain,
+        respaldo: Transform.flip(
+          flipX: true,
+          child: const CustomPaint(painter: PintorRegadera()),
+        ),
+      ),
+    ),
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -299,15 +369,86 @@ class PintorClavel extends CustomPainter {
     this.color = const Color(0xFF2563EB),
     this.resultado,
     this.progreso = 1,
+    this.conCorola = true,
   });
 
   final String escena;
   final Color color;
   final String? resultado;
   final double progreso;
+  final bool conCorola;
 
   static const _azul = Color(0xFF2563EB);
   static const _rojo = Color(0xFFDC2626);
+
+  double get _t => resultado == null ? 0.0 : _ease(progreso);
+  double get _marchito => resultado == 'marchito' ? _t : 0.0;
+  double get _tinte => switch (resultado) {
+    'tenido' || 'separados' || 'mezclado' || 'uno' => _t,
+    _ => 0.0,
+  };
+  (Color, Color) get _colores => switch (resultado) {
+    'separados' => (_azul, _rojo),
+    'mezclado' => (const Color(0xFF7C3AED), const Color(0xFF7C3AED)),
+    'uno' => (_azul, _azul),
+    _ => (color, color),
+  };
+
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      final (izq, der) = _colores;
+      final pinta = _tramo(_tinte, .45, 1) * .75;
+      final Color a;
+      final Color b;
+      if (_marchito > 0) {
+        a = b = const Color(0xFFC0A071).withValues(alpha: .67 * _marchito);
+      } else {
+        a = izq.withValues(alpha: pinta);
+        b = der.withValues(alpha: pinta);
+      }
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(
+            painter: PintorClavel(
+              escena: escena,
+              color: color,
+              resultado: resultado,
+              progreso: progreso,
+              conCorola: false,
+            ),
+          ),
+          Positioned(
+            left: (31 + 16 * _marchito) * s,
+            top: (11 + 12 * _marchito) * s,
+            width: 38 * s,
+            height: 23 * s,
+            child: Transform.rotate(
+              angle: 1.1 * _marchito,
+              alignment: Alignment.bottomCenter,
+              child: ShaderMask(
+                blendMode: BlendMode.srcATop,
+                shaderCallback: (area) => LinearGradient(
+                  colors: [a, a, b, b],
+                  stops: const [0, .5, .5, 1],
+                ).createShader(area),
+                child: const IlustracionEstatica(
+                  grupo: 'savia',
+                  id: 'clavel-corola',
+                  ajuste: BoxFit.contain,
+                  respaldo: Icon(
+                    Icons.local_florist_rounded,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -315,8 +456,7 @@ class PintorClavel extends CustomPainter {
     Offset p(double x, double y) => Offset(x * s, y * s);
     final partido = escena == 'partido';
     final r = resultado;
-    final t = r == null ? 0.0 : _ease(progreso);
-    final marchito = r == 'marchito' ? t : 0.0;
+    final marchito = _marchito;
 
     // Los vasos.
     void vaso(double x, double ancho, Color agua) {
@@ -374,16 +514,8 @@ class PintorClavel extends CustomPainter {
     _hoja(canvas, p(50.5, 50), 11 * s, -.5 + 1.2 * marchito);
 
     // De qué color queda cada mitad de la flor.
-    final tinte = switch (r) {
-      'tenido' || 'separados' || 'mezclado' || 'uno' => t,
-      _ => 0.0,
-    };
-    final (izq, der) = switch (r) {
-      'separados' => (_azul, _rojo),
-      'mezclado' => (const Color(0xFF7C3AED), const Color(0xFF7C3AED)),
-      'uno' => (_azul, _azul),
-      _ => (color, color),
-    };
+    final tinte = _tinte;
+    final (izq, der) = _colores;
     // El color sube por el tallo antes de llegar a los pétalos.
     if (tinte > 0) {
       final m = tallo.computeMetrics().first;
@@ -402,6 +534,7 @@ class PintorClavel extends CustomPainter {
         canvas.drawPath(tramo, _trazo(izq.withValues(alpha: .8), 1.2 * s));
       }
     }
+    if (!conCorola) return;
     final pinta = _tramo(tinte, .45, 1);
 
     // La flor: pétalos dentados en abanico.
@@ -442,7 +575,8 @@ class PintorClavel extends CustomPainter {
       old.escena != escena ||
       old.color != color ||
       old.resultado != resultado ||
-      old.progreso != progreso;
+      old.progreso != progreso ||
+      old.conCorola != conCorola;
 }
 
 // --- Medio: el apio ---
@@ -458,64 +592,126 @@ class PintorApio extends CustomPainter {
     this.color = const Color(0xFFDC2626),
     this.cortado = 0,
     this.cuchillo,
+    this.conDibujo = true,
   });
 
   final Color color;
   final double cortado;
   final double? cuchillo;
+  final bool conDibujo;
 
   /// La altura del corte, en unidades (el dibujo mide 100 × 90).
   static const yCorte = 40.0;
+
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      final t = _ease(cortado);
+      Widget trozo({required bool arriba}) => ClipRect(
+        clipper: _TrozoApio(arriba: arriba),
+        child: IlustracionEstatica(
+          grupo: 'savia',
+          id: 'apio-vaso',
+          respaldo: CustomPaint(painter: PintorApio(color: color)),
+        ),
+      );
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          trozo(arriba: false),
+          Transform.translate(
+            offset: Offset(-4 * s * t, -6 * s * t),
+            child: trozo(arriba: true),
+          ),
+          CustomPaint(
+            painter: PintorApio(
+              color: color,
+              cortado: cortado,
+              cuchillo: cuchillo,
+              conDibujo: false,
+            ),
+          ),
+          if (cuchillo case final avance? when t == 0)
+            Positioned(
+              left: (18 + 24 * avance - 24) * s,
+              top: (yCorte - 8) * s,
+              width: 24 * s,
+              height: 8 * s,
+              child: const IlustracionEstatica(
+                grupo: 'savia',
+                id: 'cuchillo',
+                ajuste: BoxFit.contain,
+                respaldo: SizedBox.expand(),
+              ),
+            ),
+          if (t > 0)
+            Positioned(
+              left: (73 - 20 * t) * s,
+              top: (46 - 16 * t) * s,
+              width: 40 * t * s,
+              height: 32 * t * s,
+              child: const IlustracionEstatica(
+                grupo: 'savia',
+                id: 'apio-corte',
+                ajuste: BoxFit.contain,
+                respaldo: SizedBox.expand(),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     Offset p(double x, double y) => Offset(x * s, y * s);
     final c = _ease(cortado);
-    // El vaso, a la izquierda.
-    canvas.drawRRect(
-      RRect.fromLTRBR(14 * s, 58 * s, 46 * s, 88 * s, Radius.circular(4 * s)),
-      _relleno(color.withValues(alpha: .45)),
-    );
-    canvas.drawRRect(
-      RRect.fromLTRBR(13 * s, 50 * s, 47 * s, 89 * s, Radius.circular(4 * s)),
-      _trazo(const Color(0xFF94A3B8), 1.2 * s),
-    );
-    // El tallo, en dos trozos: el de arriba se levanta al cortarlo.
-    const apio = Color(0xFF9CCC65);
     const raya = Color(0xFF7CB342);
-    void trozo(double y0, double y1, Offset mover) {
-      final r = RRect.fromLTRBR(
-        24 * s + mover.dx,
-        y0 * s + mover.dy,
-        36 * s + mover.dx,
-        y1 * s + mover.dy,
-        Radius.circular(3 * s),
+    if (conDibujo) {
+      // El vaso, a la izquierda.
+      canvas.drawRRect(
+        RRect.fromLTRBR(14 * s, 58 * s, 46 * s, 88 * s, Radius.circular(4 * s)),
+        _relleno(color.withValues(alpha: .45)),
       );
-      canvas.drawRRect(r, _relleno(apio));
-      for (final x in [27.0, 30.0, 33.0]) {
-        canvas.drawLine(
-          Offset(x * s + mover.dx, (y0 + 1) * s + mover.dy),
-          Offset(x * s + mover.dx, (y1 - 1) * s + mover.dy),
-          _trazo(raya, .8 * s),
+      canvas.drawRRect(
+        RRect.fromLTRBR(13 * s, 50 * s, 47 * s, 89 * s, Radius.circular(4 * s)),
+        _trazo(const Color(0xFF94A3B8), 1.2 * s),
+      );
+      // El tallo, en dos trozos: el de arriba se levanta al cortarlo.
+      const apio = Color(0xFF9CCC65);
+      void trozo(double y0, double y1, Offset mover) {
+        final r = RRect.fromLTRBR(
+          24 * s + mover.dx,
+          y0 * s + mover.dy,
+          36 * s + mover.dx,
+          y1 * s + mover.dy,
+          Radius.circular(3 * s),
         );
+        canvas.drawRRect(r, _relleno(apio));
+        for (final x in [27.0, 30.0, 33.0]) {
+          canvas.drawLine(
+            Offset(x * s + mover.dx, (y0 + 1) * s + mover.dy),
+            Offset(x * s + mover.dx, (y1 - 1) * s + mover.dy),
+            _trazo(raya, .8 * s),
+          );
+        }
+        // Las vetas de color que suben por dentro.
+        for (final x in [26.0, 30.0, 34.0]) {
+          canvas.drawLine(
+            Offset(x * s + mover.dx, (y0 + 2) * s + mover.dy),
+            Offset(x * s + mover.dx, (y1 - 1) * s + mover.dy),
+            _trazo(color.withValues(alpha: .35), .7 * s),
+          );
+        }
       }
-      // Las vetas de color que suben por dentro.
-      for (final x in [26.0, 30.0, 34.0]) {
-        canvas.drawLine(
-          Offset(x * s + mover.dx, (y0 + 2) * s + mover.dy),
-          Offset(x * s + mover.dx, (y1 - 1) * s + mover.dy),
-          _trazo(color.withValues(alpha: .35), .7 * s),
-        );
-      }
+
+      trozo(yCorte, 86, Offset.zero);
+      trozo(6, yCorte, Offset(-4 * s * c, -6 * s * c));
+      // Unas hojitas en la punta.
+      _hoja(canvas, p(30 - 4 * c, 6 - 6 * c), 10 * s, -math.pi / 2 - .5);
+      _hoja(canvas, p(30 - 4 * c, 6 - 6 * c), 9 * s, -math.pi / 2 + .5);
     }
-
-    trozo(yCorte, 86, Offset.zero);
-    trozo(6, yCorte, Offset(-4 * s * c, -6 * s * c));
-    // Unas hojitas en la punta.
-    _hoja(canvas, p(30 - 4 * c, 6 - 6 * c), 10 * s, -math.pi / 2 - .5);
-    _hoja(canvas, p(30 - 4 * c, 6 - 6 * c), 9 * s, -math.pi / 2 + .5);
-
     // La línea del corte mientras el dedo la recorre.
     final k = cuchillo;
     if (k != null && c == 0) {
@@ -546,46 +742,71 @@ class PintorApio extends CustomPainter {
       _trazo(const Color(0xFF94A3B8), .8 * s),
     );
     canvas.drawCircle(centro, radio, _relleno(Colors.white));
-    canvas.save();
-    canvas.clipPath(
-      Path()..addOval(Rect.fromCircle(center: centro, radius: radio)),
-    );
-    // El corte de un apio tiene forma de media luna.
-    final media = Path()
-      ..moveTo(centro.dx - 19 * s * c, centro.dy - 4 * s * c)
-      ..quadraticBezierTo(
-        centro.dx,
-        centro.dy + 26 * s * c,
-        centro.dx + 19 * s * c,
-        centro.dy - 4 * s * c,
-      )
-      ..quadraticBezierTo(
-        centro.dx,
-        centro.dy + 6 * s * c,
-        centro.dx - 19 * s * c,
-        centro.dy - 4 * s * c,
-      )
-      ..close();
-    canvas.drawPath(media, _relleno(const Color(0xFFDCEDC8)));
-    canvas.drawPath(media, _trazo(raya, 1.2 * s));
-    // Los tubos: puntitos de color en fila cerca del borde.
-    for (var i = 0; i < 7; i++) {
-      final f = (i + .5) / 7;
-      final x = -16 + 32 * f;
-      final y = -2 + 15 * (1 - math.pow(2 * f - 1, 2));
-      canvas.drawCircle(
-        centro + Offset(x * s * c, y * s * c),
-        1.7 * s * c,
-        _relleno(color),
+    if (conDibujo) {
+      canvas.save();
+      canvas.clipPath(
+        Path()..addOval(Rect.fromCircle(center: centro, radius: radio)),
       );
+      // El corte de un apio tiene forma de media luna.
+      final media = Path()
+        ..moveTo(centro.dx - 19 * s * c, centro.dy - 4 * s * c)
+        ..quadraticBezierTo(
+          centro.dx,
+          centro.dy + 26 * s * c,
+          centro.dx + 19 * s * c,
+          centro.dy - 4 * s * c,
+        )
+        ..quadraticBezierTo(
+          centro.dx,
+          centro.dy + 6 * s * c,
+          centro.dx - 19 * s * c,
+          centro.dy - 4 * s * c,
+        )
+        ..close();
+      canvas.drawPath(media, _relleno(const Color(0xFFDCEDC8)));
+      canvas.drawPath(media, _trazo(raya, 1.2 * s));
+      // Los tubos: puntitos de color en fila cerca del borde.
+      for (var i = 0; i < 7; i++) {
+        final f = (i + .5) / 7;
+        final x = -16 + 32 * f;
+        final y = -2 + 15 * (1 - math.pow(2 * f - 1, 2));
+        canvas.drawCircle(
+          centro + Offset(x * s * c, y * s * c),
+          1.7 * s * c,
+          _relleno(color),
+        );
+      }
+      canvas.restore();
     }
-    canvas.restore();
     canvas.drawCircle(centro, radio, _trazo(const Color(0xFF475569), 1.6 * s));
   }
 
   @override
   bool shouldRepaint(PintorApio old) =>
-      old.color != color || old.cortado != cortado || old.cuchillo != cuchillo;
+      old.conDibujo != conDibujo ||
+      old.color != color ||
+      old.cortado != cortado ||
+      old.cuchillo != cuchillo;
+}
+
+class _TrozoApio extends CustomClipper<Rect> {
+  const _TrozoApio({required this.arriba});
+
+  final bool arriba;
+
+  @override
+  Rect getClip(Size size) {
+    final corte = PintorApio.yCorte * size.width / 100;
+    return Rect.fromLTRB(
+      0,
+      arriba ? 0 : corte,
+      size.width,
+      arriba ? corte : size.height,
+    );
+  }
+
+  @override
+  bool shouldReclip(_TrozoApio oldClipper) => oldClipper.arriba != arriba;
 }
 
 // --- Medio: las bolsas ---
@@ -593,7 +814,11 @@ class PintorApio extends CustomPainter {
 /// Una planta con una bolsa transparente. [gotas] va de 0 a 1 con el paso
 /// de las horas; cada planta empaña la bolsa a su ritmo.
 class PintorBolsa extends CustomPainter {
-  const PintorBolsa({required this.planta, this.gotas = 0});
+  const PintorBolsa({
+    required this.planta,
+    this.gotas = 0,
+    this.conFondo = true,
+  });
 
   final String planta;
   final double gotas;
@@ -601,71 +826,90 @@ class PintorBolsa extends CustomPainter {
   /// Cuánta agua suelta cada planta, de 0 a 1.
   static const transpira = {'sol': 1.0, 'sombra': .3, 'sin-hojas': .04};
 
+  final bool conFondo;
+
+  Widget construirEscena() => IlustracionEstatica(
+    grupo: 'savia',
+    id: 'bolsa-$planta',
+    respaldo: CustomPaint(painter: this),
+    sobreImagen: CustomPaint(
+      painter: PintorBolsa(planta: planta, gotas: gotas, conFondo: false),
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     Offset p(double x, double y) => Offset(x * s, y * s);
-    final sol = planta != 'sombra';
-    // El cielo y el sol, o la sombra de un árbol.
-    final marco = RRect.fromLTRBR(
-      0,
-      0,
-      100 * s,
-      130 * s,
-      Radius.circular(10 * s),
-    );
-    canvas.clipRRect(marco);
-    canvas.drawRRect(
-      marco,
-      _relleno(sol ? const Color(0xFFFFF4C2) : const Color(0xFFCBD5E1)),
-    );
-    if (sol) {
-      canvas.drawCircle(p(82, 16), 10 * s, _relleno(const Color(0xFFFBBF24)));
-      for (var i = 0; i < 8; i++) {
-        final a = i * math.pi / 4;
-        canvas.drawLine(
-          p(82, 16) + Offset(math.cos(a), math.sin(a)) * 13 * s,
-          p(82, 16) + Offset(math.cos(a), math.sin(a)) * 17 * s,
-          _trazo(const Color(0xFFFBBF24), 2 * s),
-        );
+    if (conFondo) {
+      final sol = planta != 'sombra';
+      // El cielo y el sol, o la sombra de un árbol.
+      final marco = RRect.fromLTRBR(
+        0,
+        0,
+        100 * s,
+        130 * s,
+        Radius.circular(10 * s),
+      );
+      canvas.clipRRect(marco);
+      canvas.drawRRect(
+        marco,
+        _relleno(sol ? const Color(0xFFFFF4C2) : const Color(0xFFCBD5E1)),
+      );
+      if (sol) {
+        canvas.drawCircle(p(82, 16), 10 * s, _relleno(const Color(0xFFFBBF24)));
+        for (var i = 0; i < 8; i++) {
+          final a = i * math.pi / 4;
+          canvas.drawLine(
+            p(82, 16) + Offset(math.cos(a), math.sin(a)) * 13 * s,
+            p(82, 16) + Offset(math.cos(a), math.sin(a)) * 17 * s,
+            _trazo(const Color(0xFFFBBF24), 2 * s),
+          );
+        }
+      } else {
+        // La copa de un árbol que da sombra.
+        for (final (x, y, r) in const [
+          (20.0, 8.0, 18.0),
+          (48.0, 2.0, 20.0),
+          (78.0, 8.0, 18.0),
+        ]) {
+          canvas.drawCircle(p(x, y), r * s, _relleno(const Color(0xFF64748B)));
+        }
       }
-    } else {
-      // La copa de un árbol que da sombra.
-      for (final (x, y, r) in const [
-        (20.0, 8.0, 18.0),
-        (48.0, 2.0, 20.0),
-        (78.0, 8.0, 18.0),
-      ]) {
-        canvas.drawCircle(p(x, y), r * s, _relleno(const Color(0xFF64748B)));
-      }
-    }
-    // La maceta.
-    final maceta = Path()
-      ..moveTo(30 * s, 100 * s)
-      ..lineTo(70 * s, 100 * s)
-      ..lineTo(65 * s, 124 * s)
-      ..lineTo(35 * s, 124 * s)
-      ..close();
-    canvas.drawPath(maceta, _relleno(_barro));
-    canvas.drawRRect(
-      RRect.fromLTRBR(27 * s, 96 * s, 73 * s, 102 * s, Radius.circular(2 * s)),
-      _relleno(_barroOscuro),
-    );
-    // La planta: con hojas o un palito pelado.
-    canvas.drawLine(p(50, 98), p(50, 44), _trazo(_tallo, 3 * s));
-    if (planta == 'sin-hojas') {
-      canvas.drawLine(p(50, 70), p(40, 60), _trazo(_tallo, 2 * s));
-      canvas.drawLine(p(50, 60), p(60, 50), _trazo(_tallo, 2 * s));
-    } else {
-      for (final (y, lado) in const [
-        (84.0, -1.0),
-        (78.0, 1.0),
-        (68.0, -1.0),
-        (62.0, 1.0),
-        (52.0, -1.0),
-        (47.0, 1.0),
-      ]) {
-        _hoja(canvas, p(50, y), 16 * s, lado < 0 ? math.pi + .5 : -.5);
+      // La maceta.
+      final maceta = Path()
+        ..moveTo(30 * s, 100 * s)
+        ..lineTo(70 * s, 100 * s)
+        ..lineTo(65 * s, 124 * s)
+        ..lineTo(35 * s, 124 * s)
+        ..close();
+      canvas.drawPath(maceta, _relleno(_barro));
+      canvas.drawRRect(
+        RRect.fromLTRBR(
+          27 * s,
+          96 * s,
+          73 * s,
+          102 * s,
+          Radius.circular(2 * s),
+        ),
+        _relleno(_barroOscuro),
+      );
+      // La planta: con hojas o un palito pelado.
+      canvas.drawLine(p(50, 98), p(50, 44), _trazo(_tallo, 3 * s));
+      if (planta == 'sin-hojas') {
+        canvas.drawLine(p(50, 70), p(40, 60), _trazo(_tallo, 2 * s));
+        canvas.drawLine(p(50, 60), p(60, 50), _trazo(_tallo, 2 * s));
+      } else {
+        for (final (y, lado) in const [
+          (84.0, -1.0),
+          (78.0, 1.0),
+          (68.0, -1.0),
+          (62.0, 1.0),
+          (52.0, -1.0),
+          (47.0, 1.0),
+        ]) {
+          _hoja(canvas, p(50, y), 16 * s, lado < 0 ? math.pi + .5 : -.5);
+        }
       }
     }
     // La bolsa, atada al tallo por abajo.
@@ -679,14 +923,18 @@ class PintorBolsa extends CustomPainter {
     final vaho = (transpira[planta] ?? 0) * gotas.clamp(0.0, 1.0);
     canvas.drawPath(
       bolsa,
-      _relleno(Colors.white.withValues(alpha: .25 + .35 * vaho)),
+      _relleno(
+        Colors.white.withValues(alpha: (conFondo ? .25 : 0) + .35 * vaho),
+      ),
     );
-    canvas.drawPath(bolsa, _trazo(const Color(0xFF94A3B8), 1.2 * s));
-    canvas.drawLine(
-      p(46, 95),
-      p(54, 95),
-      _trazo(const Color(0xFFE11D48), 2 * s),
-    );
+    if (conFondo) {
+      canvas.drawPath(bolsa, _trazo(const Color(0xFF94A3B8), 1.2 * s));
+      canvas.drawLine(
+        p(46, 95),
+        p(54, 95),
+        _trazo(const Color(0xFFE11D48), 2 * s),
+      );
+    }
     // Las gotas que se forman dentro de la bolsa.
     final rnd = math.Random(11);
     final cuantas = (vaho * 22).round();
@@ -703,7 +951,7 @@ class PintorBolsa extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorBolsa old) =>
-      old.planta != planta || old.gotas != gotas;
+      old.conFondo != conFondo || old.planta != planta || old.gotas != gotas;
 }
 
 // --- Difícil: los dos vasos ---
@@ -739,6 +987,7 @@ class PintorVasos extends CustomPainter {
     required this.hacia,
     this.vaso,
     this.t = 0,
+    this.conFondo = true,
   });
 
   final String carga;
@@ -747,37 +996,57 @@ class PintorVasos extends CustomPainter {
   final String? vaso;
   final double t;
 
+  final bool conFondo;
+
+  Widget construirEscena() => IlustracionEstatica(
+    grupo: 'savia',
+    id: 'vasos',
+    respaldo: CustomPaint(painter: this),
+    sobreImagen: CustomPaint(
+      painter: PintorVasos(
+        carga: carga,
+        desde: desde,
+        hacia: hacia,
+        vaso: vaso,
+        t: t,
+        conFondo: false,
+      ),
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     Offset p(double x, double y) => Offset(x * s, y * s);
-    // El suelo.
-    canvas.drawRect(
-      Rect.fromLTRB(0, 92 * s, 100 * s, 110 * s),
-      _relleno(const Color(0xFFD7B98E)),
-    );
-    // Raíces, tallo y ramas.
-    for (final (a, b) in [
-      (p(50, 96), p(50, 106)),
-      (p(50, 98), p(40, 108)),
-      (p(50, 98), p(60, 108)),
-    ]) {
-      canvas.drawLine(a, b, _trazo(const Color(0xFFB08968), 2.4 * s));
+    if (conFondo) {
+      // El suelo.
+      canvas.drawRect(
+        Rect.fromLTRB(0, 92 * s, 100 * s, 110 * s),
+        _relleno(const Color(0xFFD7B98E)),
+      );
+      // Raíces, tallo y ramas.
+      for (final (a, b) in [
+        (p(50, 96), p(50, 106)),
+        (p(50, 98), p(40, 108)),
+        (p(50, 98), p(60, 108)),
+      ]) {
+        canvas.drawLine(a, b, _trazo(const Color(0xFFB08968), 2.4 * s));
+      }
+      canvas.drawRRect(
+        RRect.fromLTRBR(45 * s, 12 * s, 55 * s, 98 * s, Radius.circular(4 * s)),
+        _relleno(const Color(0xFF8DB86B)),
+      );
+      canvas.drawLine(
+        p(50, 40),
+        p(28, 36),
+        _trazo(const Color(0xFF8DB86B), 5 * s),
+      );
+      canvas.drawLine(
+        p(50, 58),
+        p(72, 60),
+        _trazo(const Color(0xFF8DB86B), 5 * s),
+      );
     }
-    canvas.drawRRect(
-      RRect.fromLTRBR(45 * s, 12 * s, 55 * s, 98 * s, Radius.circular(4 * s)),
-      _relleno(const Color(0xFF8DB86B)),
-    );
-    canvas.drawLine(
-      p(50, 40),
-      p(28, 36),
-      _trazo(const Color(0xFF8DB86B), 5 * s),
-    );
-    canvas.drawLine(
-      p(50, 58),
-      p(72, 60),
-      _trazo(const Color(0xFF8DB86B), 5 * s),
-    );
     // Los dos vasos por todo el tallo.
     for (final (x, color) in [(47.4, colorXilema), (52.6, colorFloema)]) {
       canvas.drawLine(
@@ -798,35 +1067,36 @@ class PintorVasos extends CustomPainter {
         _trazo(color.withValues(alpha: .7), 1 * s),
       );
     }
-    // Hojas, fruto y brote.
-    for (final (x, y, a) in const [
-      (26.0, 36.0, math.pi + .3),
-      (26.0, 36.0, math.pi - .6),
-      (30.0, 37.0, math.pi + 1.1),
-    ]) {
-      _hoja(canvas, p(x, y), 18 * s, a);
+    if (conFondo) {
+      // Hojas, fruto y brote.
+      for (final (x, y, a) in const [
+        (26.0, 36.0, math.pi + .3),
+        (26.0, 36.0, math.pi - .6),
+        (30.0, 37.0, math.pi + 1.1),
+      ]) {
+        _hoja(canvas, p(x, y), 18 * s, a);
+      }
+      canvas.drawCircle(p(76, 66), 7 * s, _relleno(const Color(0xFFE53935)));
+      canvas.drawCircle(
+        p(74, 64),
+        1.8 * s,
+        _relleno(Colors.white.withValues(alpha: .6)),
+      );
+      _hoja(
+        canvas,
+        p(50, 12),
+        8 * s,
+        -math.pi / 2 - .4,
+        color: const Color(0xFF9CCC65),
+      );
+      _hoja(
+        canvas,
+        p(50, 12),
+        8 * s,
+        -math.pi / 2 + .4,
+        color: const Color(0xFF9CCC65),
+      );
     }
-    canvas.drawCircle(p(76, 66), 7 * s, _relleno(const Color(0xFFE53935)));
-    canvas.drawCircle(
-      p(74, 64),
-      1.8 * s,
-      _relleno(Colors.white.withValues(alpha: .6)),
-    );
-    _hoja(
-      canvas,
-      p(50, 12),
-      8 * s,
-      -math.pi / 2 - .4,
-      color: const Color(0xFF9CCC65),
-    );
-    _hoja(
-      canvas,
-      p(50, 12),
-      8 * s,
-      -math.pi / 2 + .4,
-      color: const Color(0xFF9CCC65),
-    );
-
     // La gota de savia.
     final color = carga == 'agua' ? _agua : _azucar;
     final v = vaso;
@@ -853,6 +1123,7 @@ class PintorVasos extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorVasos old) =>
+      old.conFondo != conFondo ||
       old.carga != carga ||
       old.desde != desde ||
       old.hacia != hacia ||
@@ -871,6 +1142,36 @@ class PintorAnillado extends CustomPainter {
 
   final String? resultado;
   final double progreso;
+
+  Widget construirEscena() {
+    final resultado = this.resultado;
+    final t = resultado == null || resultado == 'igual' ? 0.0 : _ease(progreso);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (t < 1)
+          Opacity(
+            opacity: 1 - t,
+            child: const IlustracionEstatica(
+              grupo: 'savia',
+              id: 'anillado-igual',
+              ajuste: BoxFit.contain,
+              respaldo: CustomPaint(painter: PintorAnillado()),
+            ),
+          ),
+        if (t > 0)
+          Opacity(
+            opacity: t,
+            child: IlustracionEstatica(
+              grupo: 'savia',
+              id: 'anillado-$resultado',
+              ajuste: BoxFit.contain,
+              respaldo: CustomPaint(painter: this),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -958,6 +1259,7 @@ class PintorHojaGases extends CustomPainter {
     this.gases = const {},
     this.nuevo,
     this.t = 0,
+    this.conFondo = true,
   });
 
   final String momento;
@@ -965,43 +1267,62 @@ class PintorHojaGases extends CustomPainter {
   final String? nuevo;
   final double t;
 
+  final bool conFondo;
+
+  Widget construirEscena() => IlustracionEstatica(
+    grupo: 'savia',
+    id: 'hoja-$momento',
+    respaldo: CustomPaint(painter: this),
+    sobreImagen: CustomPaint(
+      painter: PintorHojaGases(
+        momento: momento,
+        gases: gases,
+        nuevo: nuevo,
+        t: t,
+        conFondo: false,
+      ),
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     Offset p(double x, double y) => Offset(x * s, y * s);
     final dia = momento == 'dia';
-    canvas.drawRRect(
-      RRect.fromLTRBR(0, 0, 100 * s, 70 * s, Radius.circular(10 * s)),
-      _relleno(dia ? const Color(0xFFBFE3FF) : const Color(0xFF1E293B)),
-    );
-    if (dia) {
-      canvas.drawCircle(p(86, 14), 8 * s, _relleno(const Color(0xFFFBBF24)));
-    } else {
-      canvas.drawCircle(p(86, 14), 7 * s, _relleno(const Color(0xFFF1F5F9)));
-      canvas.drawCircle(p(89, 11), 6 * s, _relleno(const Color(0xFF1E293B)));
-      for (final (x, y) in const [
-        (12.0, 10.0),
-        (30.0, 6.0),
-        (64.0, 9.0),
-        (74.0, 24.0),
-      ]) {
-        canvas.drawCircle(p(x, y), .8 * s, _relleno(Colors.white));
-      }
-    }
-    // La hoja con sus estomas.
-    _hoja(
-      canvas,
-      p(14, 40),
-      72 * s,
-      0,
-      color: dia ? _verde : const Color(0xFF2F6B3A),
-      nervio: _verdeOscuro,
-    );
-    for (final (x, y) in const [(36.0, 36.0), (50.0, 44.0), (62.0, 37.0)]) {
-      canvas.drawOval(
-        Rect.fromCenter(center: p(x, y), width: 4 * s, height: 2.4 * s),
-        _relleno(const Color(0xFF1B5E20)),
+    if (conFondo) {
+      canvas.drawRRect(
+        RRect.fromLTRBR(0, 0, 100 * s, 70 * s, Radius.circular(10 * s)),
+        _relleno(dia ? const Color(0xFFBFE3FF) : const Color(0xFF1E293B)),
       );
+      if (dia) {
+        canvas.drawCircle(p(86, 14), 8 * s, _relleno(const Color(0xFFFBBF24)));
+      } else {
+        canvas.drawCircle(p(86, 14), 7 * s, _relleno(const Color(0xFFF1F5F9)));
+        canvas.drawCircle(p(89, 11), 6 * s, _relleno(const Color(0xFF1E293B)));
+        for (final (x, y) in const [
+          (12.0, 10.0),
+          (30.0, 6.0),
+          (64.0, 9.0),
+          (74.0, 24.0),
+        ]) {
+          canvas.drawCircle(p(x, y), .8 * s, _relleno(Colors.white));
+        }
+      }
+      // La hoja con sus estomas.
+      _hoja(
+        canvas,
+        p(14, 40),
+        72 * s,
+        0,
+        color: dia ? _verde : const Color(0xFF2F6B3A),
+        nervio: _verdeOscuro,
+      );
+      for (final (x, y) in const [(36.0, 36.0), (50.0, 44.0), (62.0, 37.0)]) {
+        canvas.drawOval(
+          Rect.fromCenter(center: p(x, y), width: 4 * s, height: 2.4 * s),
+          _relleno(const Color(0xFF1B5E20)),
+        );
+      }
     }
     // Las flechas: las de entrar por arriba, las de salir por abajo.
     void flecha(String gas, double aparece) {
@@ -1048,6 +1369,7 @@ class PintorHojaGases extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorHojaGases old) =>
+      old.conFondo != conFondo ||
       old.momento != momento ||
       old.gases.length != gases.length ||
       old.nuevo != nuevo ||

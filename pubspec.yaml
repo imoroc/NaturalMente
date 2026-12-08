@@ -56,17 +56,30 @@ flutter:
     - assets/ilustraciones/animales/
     - assets/ilustraciones/animales-sin-fondo/
     - assets/ilustraciones/bocados/
+    - assets/ilustraciones/carrera/
+    - assets/ilustraciones/claro/
     - assets/ilustraciones/contenedores/
+    - assets/ilustraciones/cuerpo/
+    - assets/ilustraciones/defensas/
     - assets/ilustraciones/emociones/
+    - assets/ilustraciones/explorar/
+    - assets/ilustraciones/germinacion/
     - assets/ilustraciones/habitats/
     - assets/ilustraciones/habitos/
+    - assets/ilustraciones/lupa/
+    - assets/ilustraciones/luz/
     - assets/ilustraciones/nacimiento/
     - assets/ilustraciones/paradas/
+    - assets/ilustraciones/pelicula/
     - assets/ilustraciones/plantas/
     - assets/ilustraciones/plato/
     - assets/ilustraciones/residuos/
+    - assets/ilustraciones/reserva/
+    - assets/ilustraciones/sangre/
+    - assets/ilustraciones/savia/
     - assets/ilustraciones/retos/
     - assets/ilustraciones/sentidos/
+    - assets/ilustraciones/vivero/
     - assets/ilustraciones/vivo/
     - assets/fuentes/Nunito-OFL.txt
   fonts:

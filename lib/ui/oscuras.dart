@@ -16,7 +16,9 @@ import 'package:naturalmente/ui/dibujos_oscuras.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/laboratorio_vivo.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -375,18 +377,32 @@ class _OscurasPageState extends State<OscurasPage>
                         ),
                         EtiquetaRecomendado(nivelId: nivel.id),
                         const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            if (cromos.isNotEmpty)
-                              ExcludeSemantics(
-                                child: MiniaturaOscuras(
-                                  cromo: cromos.first,
-                                  alto: 54,
+                        MuestrasYResumen(
+                          muestras: [
+                            ExcludeSemantics(
+                              child: SizedBox(
+                                width: 72,
+                                height: 54,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: IlustracionEstatica(
+                                    grupo: 'luz',
+                                    id: switch (nivel.id) {
+                                      'medio' => 'caja-laberinto',
+                                      'dificil' => 'elodea',
+                                      _ => 'cuarto',
+                                    },
+                                    ajuste: BoxFit.contain,
+                                    respaldo: MiniaturaOscuras(
+                                      cromo: cromos.firstOrNull ?? '',
+                                      alto: 54,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            const SizedBox(width: 10),
-                            Expanded(child: Texto(nivel.resumen)),
+                            ),
                           ],
+                          resumen: Texto(nivel.resumen),
                         ),
                         const SizedBox(height: 8),
                         for (final fichaId in cromos)
@@ -465,31 +481,38 @@ class _OscurasPageState extends State<OscurasPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        KeyedSubtree(
-          key: ValueKey('reto-${reto.id}'),
-          child: switch (reto.tipo) {
-            'colocar' => _colocar(p),
-            'crecer' => _crecer(p),
-            'camino' => _camino(p, ancho),
-            'elodea' => _elodea(p),
-            'fotosintesis' => _fabrica(p),
-            _ => _pregunta(p),
-          },
-        ),
+          KeyedSubtree(
+            key: ValueKey('reto-${reto.id}'),
+            child: switch (reto.tipo) {
+              'colocar' => _colocar(p),
+              'crecer' => _crecer(p),
+              'camino' => _camino(p, ancho),
+              'elodea' => _elodea(p),
+              'fotosintesis' => _fabrica(p),
+              _ => _pregunta(p),
+            },
+          ),
         ],
       ),
       abajo: const [],
     );
   }
 
-  Widget _escena(CustomPainter pintor, {double aspecto = .75}) => ClipRRect(
+  Widget _escena(Widget dibujo, {double aspecto = .75}) => ClipRRect(
     borderRadius: BorderRadius.circular(16),
-    child: AspectRatio(
-      aspectRatio: 1 / aspecto,
-      child: CustomPaint(painter: pintor),
-    ),
+    child: AspectRatio(aspectRatio: 1 / aspecto, child: dibujo),
   );
 
+  Widget _hoja({required bool encendida, required double aspecto}) => _escena(
+    IlustracionEstatica(
+      grupo: 'luz',
+      id: 'fabrica-hoja',
+      ajuste: BoxFit.contain,
+      tinte: encendida ? const Color(0x33FDE047) : null,
+      respaldo: CustomPaint(painter: PintorHojaFabrica(encendida: encendida)),
+    ),
+    aspecto: aspecto,
+  );
   Widget _boton({
     required Key clave,
     required String texto,
@@ -597,18 +620,25 @@ class _OscurasPageState extends State<OscurasPage>
                   r.width * s,
                   r.height * s,
                 );
+                Widget pintarCuarto({required bool conFondo}) => CustomPaint(
+                  painter: PintorCuarto(
+                    sitios: p.sitios,
+                    seleccionada: _elegida,
+                    regadas: p.regadas,
+                    humedad: _humedad,
+                    oculta: _arrastrando,
+                    conFondo: conFondo,
+                  ),
+                );
                 return Stack(
                   children: [
                     Positioned.fill(
                       child: ExcludeSemantics(
-                        child: CustomPaint(
-                          painter: PintorCuarto(
-                            sitios: p.sitios,
-                            seleccionada: _elegida,
-                            regadas: p.regadas,
-                            humedad: _humedad,
-                            oculta: _arrastrando,
-                          ),
+                        child: IlustracionEstatica(
+                          grupo: 'luz',
+                          id: 'cuarto',
+                          respaldo: pintarCuarto(conFondo: true),
+                          sobreImagen: pintarCuarto(conFondo: false),
                         ),
                       ),
                     ),
@@ -802,8 +832,14 @@ class _OscurasPageState extends State<OscurasPage>
     ];
   }
 
-  Widget _banco(PartidaOscuras p) =>
-      ExcludeSemantics(child: _escena(PintorBanco(plantas: _plantas(p))));
+  Widget _banco(PartidaOscuras p) {
+    final dia = p.reto.tipo == 'crecer'
+        ? p.dia
+        : p.nivel.retos.firstWhere((r) => r.tipo == 'crecer').dias;
+    return ExcludeSemantics(
+      child: _escena(PintorBanco(plantas: _plantas(p)).construirEscena(dia)),
+    );
+  }
 
   Widget _crecer(PartidaOscuras p) {
     final reto = p.reto;
@@ -885,7 +921,7 @@ class _OscurasPageState extends State<OscurasPage>
           child: _animada(
             p.hecho ? 0 : 1,
             inicio: 1,
-            (v) => _escena(PintorVentana(palidez: v)),
+            (v) => _escena(PintorVentana(palidez: v).construirEscena()),
           ),
         );
       case 'girar':
@@ -893,7 +929,9 @@ class _OscurasPageState extends State<OscurasPage>
           child: _animada(
             p.hecho ? -1 : 1,
             inicio: 1,
-            (v) => _escena(PintorVentana(curva: v, girada: true)),
+            (v) => _escena(
+              PintorVentana(curva: v, girada: true).construirEscena(),
+            ),
           ),
         );
       case 'caja' || 'caja-cerrada':
@@ -906,14 +944,12 @@ class _OscurasPageState extends State<OscurasPage>
         return ExcludeSemantics(
           child: SizedBox(
             height: 220,
-            child: CustomPaint(
-              painter: PintorCaja(
-                caja: _dibujoDe(caja),
-                camino: cerrada ? const [] : caminoDelTallo(caja).camino,
-                t: cerrada ? (p.hecho ? 1 : 0) : 1,
-                cerrada: cerrada,
-              ),
-            ),
+            child: PintorCaja(
+              caja: _dibujoDe(caja),
+              camino: cerrada ? const [] : caminoDelTallo(caja).camino,
+              t: cerrada ? (p.hecho ? 1 : 0) : 1,
+              cerrada: cerrada,
+            ).construirEscena(),
           ),
         );
       case 'elodea' || 'elodea-apagada':
@@ -928,12 +964,17 @@ class _OscurasPageState extends State<OscurasPage>
         );
       case 'lago':
         return ExcludeSemantics(
-          child: _escena(const PintorLago(), aspecto: .6),
+          child: _escena(
+            const IlustracionEstatica(
+              grupo: 'luz',
+              id: 'lago',
+              respaldo: CustomPaint(painter: PintorLago()),
+            ),
+            aspecto: .6,
+          ),
         );
       default:
-        return ExcludeSemantics(
-          child: _escena(const PintorHojaFabrica(encendida: true), aspecto: .6),
-        );
+        return ExcludeSemantics(child: _hoja(encendida: true, aspecto: .6));
     }
   }
 
@@ -951,7 +992,7 @@ class _OscurasPageState extends State<OscurasPage>
         child: SizedBox(
           width: 72,
           height: 54,
-          child: CustomPaint(painter: PintorVentana(curva: curva, solo: true)),
+          child: PintorVentana(curva: curva, solo: true).construirEscena(),
         ),
       ),
     );
@@ -1074,15 +1115,13 @@ class _OscurasPageState extends State<OscurasPage>
                         tween: Tween(begin: p.tallo && !rapido ? 0 : 1, end: 1),
                         duration: Duration(milliseconds: rapido ? 0 : 1100),
                         curve: Curves.easeInOut,
-                        builder: (context, t, _) => CustomPaint(
-                          painter: PintorCaja(
-                            caja: dibujo,
-                            elegidos: p.huecos,
-                            camino: camino,
-                            t: t,
-                            trazo: p.tallo ? const [] : _trazo,
-                          ),
-                        ),
+                        builder: (context, t, _) => PintorCaja(
+                          caja: dibujo,
+                          elegidos: p.huecos,
+                          camino: camino,
+                          t: t,
+                          trazo: p.tallo ? const [] : _trazo,
+                        ).construirEscena(),
                       ),
                     ),
                     for (final tabique in caja.tabiques)
@@ -1293,9 +1332,7 @@ class _OscurasPageState extends State<OscurasPage>
       children: [
         _filaRanuras(p, 'entra'),
         const SizedBox(height: 8),
-        ExcludeSemantics(
-          child: _escena(PintorHojaFabrica(encendida: completa), aspecto: .45),
-        ),
+        ExcludeSemantics(child: _hoja(encendida: completa, aspecto: .45)),
         const SizedBox(height: 8),
         _filaRanuras(p, 'sale'),
         const SizedBox(height: 14),

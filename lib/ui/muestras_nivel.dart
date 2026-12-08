@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_habitats.dart';
 
-/// Dibujos de la tarjeta de cada nivel en los juegos de tipo `lugar`
-/// (clave `actividad/nivel`): un animal del nivel y lo que se hace con él
-/// (su hábitat, su dieta, su huella o su grupo). Los niveles que no están
-/// aquí enseñan solo el resumen.
+/// Dibujos de las tarjetas de nivel de `JuegoPage`
+/// (clave `actividad/nivel`). La muestra puede ser un identificador de
+/// criatura u opción, o una ruta de WebP relativa a `assets/`.
 const muestrasNivelLugar = <String, List<String>>{
   'hogar/facil': ['camello', 'desierto'],
   'hogar/medio': ['tucan', 'selva'],
@@ -16,6 +15,33 @@ const muestrasNivelLugar = <String, List<String>>{
   'grupos/facil': ['caballo-prado', 'grupo-vertebrado'],
   'grupos/medio': ['lagartija-sol', 'vert-reptil-anfibio'],
   'grupos/dificil': ['lagartija-sol', 'temp-sangre'],
+  'polinizacion/facil': ['ilustraciones/retos/sepalo-verde'],
+  'polinizacion/medio': ['ilustraciones/retos/viaje-viento'],
+  'polinizacion/dificil': ['ilustraciones/retos/enebro-galbulo'],
+  'estaciones/facil': ['ilustraciones/retos/haya-otono'],
+  'estaciones/medio': ['ilustraciones/retos/roble-lobulada'],
+  'estaciones/dificil': ['ilustraciones/retos/hayedo-niebla'],
+  'huerta/facil': ['ilustraciones/retos/zanahoria-raiz'],
+  'huerta/medio': ['ilustraciones/retos/tomate-fruto'],
+  'huerta/dificil': ['ilustraciones/retos/trigo-harina'],
+  'piezas/facil': ['cromos/partes-del-cuerpo'],
+  'piezas/medio': ['cromos/aparato-respiratorio'],
+  'piezas/dificil': ['cromos/aparato-circulatorio'],
+  'plantas/facil': [
+    'ilustraciones/plantas/arbol',
+    'ilustraciones/plantas/hierba',
+  ],
+  'plantas/medio': ['ilustraciones/plantas/arbusto'],
+  'plantas/dificil': ['ilustraciones/plantas/tomatera'],
+  'plato/facil': ['ilustraciones/plato/plato-manzana'],
+  'plato/medio': ['ilustraciones/plato/mitad-verdura'],
+  'plato/dificil': ['ilustraciones/plato/plato-yogur-etiqueta'],
+  'emociones/facil': ['ilustraciones/emociones/columpio'],
+  'emociones/medio': ['ilustraciones/emociones/libros-suelo'],
+  'emociones/dificil': ['ilustraciones/emociones/equipo-solo'],
+  'vida/facil': ['cromos/una-vida'],
+  'vida/medio': ['cromos/partes-de-la-celula'],
+  'vida/dificil': ['cromos/etapas-vida'],
 };
 
 /// Un dibujo pequeño de [muestrasNivelLugar]: un hábitat, un icono de opción
@@ -28,6 +54,18 @@ class MuestraNivelLugar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (id.contains('/')) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(7),
+        child: Image.asset(
+          'assets/$id.webp',
+          width: tamano,
+          height: tamano,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        ),
+      );
+    }
     if (idsHabitats.contains(id)) return EscenaHabitat(id: id, tamano: tamano);
     if (idsNuevosJuegos.contains(id) && !_animal(id)) {
       return DibujoNuevoJuego(id: id, tamano: tamano);

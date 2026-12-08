@@ -8,7 +8,6 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
-import 'package:naturalmente/ui/cromos_provisionales.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -43,17 +42,11 @@ void main() {
     final recursos = (await AssetManifest.loadFromAssetBundle(rootBundle))
         .listAssets()
         .toSet();
-    // Los cromos que han cambiado de contenido o son nuevos llevan un dibujo
-    // provisional hasta que llegue su ilustración (docs/ilustraciones-pendientes.md).
     for (final ficha in catalogo.fichas) {
-      final pendiente = cromosConArtePendiente.contains(ficha.id);
-      expect(ficha.arteCromo, !pendiente, reason: ficha.id);
-      expect(hayCromoWebp(ficha.id), !pendiente, reason: ficha.id);
+      expect(ficha.arteCromo, isTrue, reason: ficha.id);
+      expect(hayCromoWebp(ficha.id), isTrue, reason: ficha.id);
       final ruta = 'assets/cromos/${ficha.id}.webp';
-      expect(recursos.contains(ruta), !pendiente, reason: ruta);
-      if (pendiente) {
-        expect(cromoProvisional(ficha.id, 60), isNotNull, reason: ficha.id);
-      }
+      expect(recursos, contains(ruta));
       expect(ficha.resumenCromo, hasLength(inInclusiveRange(1, 2)));
     }
     final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');

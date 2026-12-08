@@ -7,12 +7,14 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     required this.efectoActivo,
     required this.modoAmbiente,
     this.conexiones = const [],
+    this.soloDetalles = false,
   });
 
   final String zonaId;
   final double progresoAnim;
   final bool efectoActivo;
   final int modoAmbiente;
+  final bool soloDetalles;
 
   /// En el cuerpo, las líneas entre cada panel y su parte del cuerpo, con
   /// coordenadas de 0 a 1: (sitio del panel, punto del cuerpo).
@@ -25,11 +27,14 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     final rect = Offset.zero & size;
 
     if (zonaId == 'reserva') {
-      _pintarSantuarioReserva(canvas, w, h, rect);
+      if (!soloDetalles) _pintarSantuarioReserva(canvas, w, h, rect);
+      _pintarDetallesReserva(canvas, w, h);
     } else if (zonaId == 'invernadero') {
-      _pintarMapaBotanicoTerrenos(canvas, w, h, rect);
+      if (!soloDetalles) _pintarMapaBotanicoTerrenos(canvas, w, h, rect);
+      _pintarDetallesBotanicos(canvas, w, h);
     } else {
-      _pintarEstacionAnatomicaCuerpo(canvas, w, h, rect);
+      if (!soloDetalles) _pintarEstacionAnatomicaCuerpo(canvas, w, h, rect);
+      _pintarConexionesCuerpo(canvas, w, h);
     }
   }
 
@@ -246,23 +251,6 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
           colors: [Color(0xFF0EA5E9), Color(0xFF0369A1), Color(0xFF1E3A8A)],
         ).createShader(Rect.fromLTWH(0, h * 0.66, w, h * 0.34)),
     );
-    final pOla = Paint()
-      ..color = Colors.white.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4;
-    final olaPath = Path();
-    for (var i = 0; i <= 24; i++) {
-      final ox = (i / 24.0) * w;
-      final oy =
-          h * 0.71 + math.sin((i * 0.6) + progresoAnim * 2 * math.pi) * 3.2;
-      if (i == 0) {
-        olaPath.moveTo(ox, oy);
-      } else {
-        olaPath.lineTo(ox, oy);
-      }
-    }
-    canvas.drawPath(olaPath, pOla);
-
     // Arrecife de coral, algas marinas y cueva submarina del pulpo
     canvas.drawOval(
       Rect.fromCenter(
@@ -290,6 +278,26 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
+
+  }
+
+  void _pintarDetallesReserva(Canvas canvas, double w, double h) {
+    final pOla = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+    final olaPath = Path();
+    for (var i = 0; i <= 24; i++) {
+      final ox = (i / 24.0) * w;
+      final oy =
+          h * (soloDetalles ? 0.80 : 0.71) + math.sin((i * 0.6) + progresoAnim * 2 * math.pi) * 3.2;
+      if (i == 0) {
+        olaPath.moveTo(ox, oy);
+      } else {
+        olaPath.lineTo(ox, oy);
+      }
+    }
+    canvas.drawPath(olaPath, pOla);
 
     // Acción «Alimentar»: comida reconocible en cada bioma (bayas, bellotas, hojas, pececillos) y corazones ♥
     if (efectoActivo) {
@@ -642,6 +650,9 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
       pVenaAgua,
     );
 
+  }
+
+  void _pintarDetallesBotanicos(Canvas canvas, double w, double h) {
     // 9. ELEMENTOS DINÁMICOS DEL ECOSISTEMA BOTÁNICO (Viento suave, abejas polinizadoras y mariposa)
     final ang = progresoAnim * 2 * math.pi;
     final pBrisa = Paint()
@@ -886,6 +897,9 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
+  }
+
+  void _pintarConexionesCuerpo(Canvas canvas, double w, double h) {
     // 4. Líneas guía entre cada panel y su parte del cuerpo. Las de la
     // izquierda llevan avisos al cuerpo; las de la derecha salen de él.
     Offset aPx(Offset o) => Offset(o.dx * w, o.dy * h);
@@ -936,7 +950,7 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     // 5. Acción «Impulso»: impulsos nerviosos dorados y señales vitales viajando por cada línea anatómica
     if (efectoActivo) {
       final t = progresoAnim;
-      final cCorazon = Offset(cx + w * 0.09, h * 0.45);
+      final cCorazon = Offset(w * 0.59, h * 0.45);
       for (var i = 0; i < 3; i++) {
         final faseOnda = (t + i / 3.0) % 1.0;
         canvas.drawCircle(
@@ -1068,6 +1082,8 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     return oldDelegate.progresoAnim != progresoAnim ||
         oldDelegate.efectoActivo != efectoActivo ||
         oldDelegate.modoAmbiente != modoAmbiente ||
-        oldDelegate.zonaId != zonaId;
+        oldDelegate.zonaId != zonaId ||
+        oldDelegate.soloDetalles != soloDetalles ||
+        oldDelegate.conexiones != conexiones;
   }
 }

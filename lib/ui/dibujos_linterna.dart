@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/ui/dibujos_brazo.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de «Explora el cuerpo»: las escenas y la forma de cada parte que
 // se busca. Todas las escenas se dibujan sobre
@@ -715,20 +716,32 @@ class MiniaturaLinterna extends StatelessWidget {
     child: SizedBox(
       width: alto / aspectoEscenaLinterna,
       height: alto,
-      child: CustomPaint(painter: EscenaLinternaPintor(dibujo)),
+      child: DibujoEscenaLinterna(dibujo),
     ),
   );
+}
+
+/// La escena que comparten el tablero, las miniaturas y el visor ampliado.
+class DibujoEscenaLinterna extends StatelessWidget {
+  const DibujoEscenaLinterna(this.dibujo, {super.key});
+
+  final String dibujo;
+
+  @override
+  Widget build(BuildContext context) => dibujo == 'brazo'
+      ? const PintorBrazo(codo: 0).construirEscena()
+      : IlustracionEstatica(
+          grupo: 'cuerpo',
+          id: dibujo,
+          respaldo: CustomPaint(painter: EscenaLinternaPintor(dibujo)),
+        );
 }
 
 /// Forma de cada parte que se busca, con las mismas medidas que su dibujo
 /// (300 × 400 puntos). Se toca la parte de verdad, no un círculo aproximado.
 /// Devuelve `null` si esa parte no tiene forma propia. En el brazo, la forma
 /// depende de cuánto esté doblado el [codo].
-Path? formaObjetivoLinterna(
-  String dibujo,
-  String objetivo, {
-  double codo = 0,
-}) {
+Path? formaObjetivoLinterna(String dibujo, String objetivo, {double codo = 0}) {
   if (dibujo == 'brazo') return formaParteBrazo(objetivo, codo);
   // En «Huesos que protegen» se tocan los mismos huesos del esqueleto.
   if (dibujo == 'protege') return formaObjetivoLinterna('esqueleto', objetivo);

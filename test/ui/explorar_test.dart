@@ -109,6 +109,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('mundo-explorar')));
     await tester.pumpAndSettle();
+    final fondo = AssetImage('assets/ilustraciones/explorar/$zona.webp');
+    final contexto = tester.element(find.byKey(Key('explorar-$zona')));
+    await tester.runAsync(() => precacheImage(fondo, contexto));
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName == fondo.assetName,
+      ),
+      findsOneWidget,
+    );
   }
 
   Future<void> tocar(WidgetTester tester, Finder finder) async {

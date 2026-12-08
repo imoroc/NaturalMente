@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de «El viaje de la sangre». Son provisionales, hechos con código
 // (ver docs/ilustraciones-pendientes.md). Casi todos se dibujan en unidades
@@ -128,19 +129,38 @@ class PintorFonendo extends CustomPainter {
     'piernas': Rect.fromLTRB(100, 250, 200, 384),
   };
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final pulso = escalaLatido(fase, 3);
+      final radio = c.maxWidth * .1;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          if (corazon)
+            Positioned(
+              left: c.maxWidth * (158 / 300) - radio,
+              top: c.maxHeight * (181 / 400) - radio,
+              child: Transform.scale(
+                scale: pulso,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFFECDD3).withValues(alpha: .7),
+                  ),
+                  child: IconoLugarSangre(lugar: 'corazon', tamano: radio * 2),
+                ),
+              ),
+            ),
+          CustomPaint(painter: this),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 300, size.height / 400);
-    if (corazon) {
-      final escala = escalaLatido(fase, 3);
-      canvas.drawCircle(
-        const Offset(158, 180),
-        30 * escala,
-        _relleno(const Color(0xFFFECDD3).withValues(alpha: .7)),
-      );
-      _corazon(canvas, const Offset(158, 182), 34, escala: escala);
-    }
     final z = zona;
     if (z != null) {
       final punto =
@@ -165,8 +185,7 @@ class PintorFonendo extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorFonendo old) =>
-      old.zona != zona || old.corazon != corazon || old.fase != fase;
+  bool shouldRepaint(PintorFonendo old) => old.zona != zona;
 }
 
 /// Un corazón que late y, debajo, la tira de sus latidos.
@@ -181,16 +200,30 @@ class PintorLatido extends CustomPainter {
   /// El color de la tira; por defecto, rojo.
   final Color? color;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final lado = c.maxWidth * .42;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(painter: this),
+          Positioned(
+            left: (c.maxWidth - lado) / 2,
+            top: c.maxHeight * .32 - lado / 2,
+            child: Transform.scale(
+              scale: escalaLatido(fase, golpes),
+              child: IconoLugarSangre(lugar: 'corazon', tamano: lado),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final alto = size.height / s;
-    _corazon(
-      canvas,
-      Offset(50 * s, alto * .32 * s),
-      34 * s,
-      escala: escalaLatido(fase, golpes),
-    );
     // La tira: una línea con un pico por latido.
     final base = alto * .8 * s;
     final linea = Path()..moveTo(6 * s, base);
@@ -299,6 +332,48 @@ class PintorCircuito extends CustomPainter {
   /// De 0 (oscuro) a 1 (rojo vivo).
   final double oxigeno;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      final donde = _posicionGlobulo(s);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(painter: this),
+          for (final (id, tamano) in const [
+            ('pulmones', 30.0),
+            ('corazon', 21.0),
+            ('musculo', 25.0),
+          ])
+            Positioned(
+              left: (sitiosCircuito[id]!.dx - tamano / 2) * s,
+              top: (sitiosCircuito[id]!.dy - tamano / 2) * s,
+              child: IconoLugarSangre(lugar: id, tamano: tamano * s),
+            ),
+          if (donde != null)
+            Positioned(
+              left: donde.dx - 7 * s,
+              top: donde.dy - 7 * s,
+              child: SizedBox.square(
+                dimension: 14 * s,
+                child: DibujoGlobuloSangre(oxigeno: oxigeno),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  Offset? _posicionGlobulo(double s) {
+    final d = destino;
+    if (d != null && t > 0) {
+      final m = tuboCircuito(lugar, d, s).computeMetrics().first;
+      return m.getTangentForOffset(m.length * t.clamp(0, 1))!.position;
+    }
+    if (!conGlobulo) return null;
+    return (sitiosCircuito[lugar]! + const Offset(9, -6)) * s;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
@@ -334,33 +409,10 @@ class PintorCircuito extends CustomPainter {
         _relleno(Colors.white),
       );
     }
-    _pulmones(canvas, sitiosCircuito['pulmones']! * s, 30 * s);
-    _musculoPierna(canvas, sitiosCircuito['musculo']! * s, 26 * s);
-    _corazon(canvas, sitiosCircuito['corazon']! * s, 20 * s);
-
-    var donde = sitiosCircuito[lugar]! * s;
-    final d = destino;
-    if (d != null && t > 0) {
-      final m = tuboCircuito(lugar, d, s).computeMetrics().first;
-      donde = m.getTangentForOffset(m.length * t.clamp(0, 1))!.position;
-    } else if (!conGlobulo) {
-      return;
-    }
-    globuloRojo(
-      canvas,
-      donde + Offset(9 * s, -6 * s) * (d == null ? 1 : 0),
-      6 * s,
-      colorSangre(oxigeno),
-    );
   }
 
   @override
-  bool shouldRepaint(PintorCircuito old) =>
-      old.lugar != lugar ||
-      old.destino != destino ||
-      old.t != t ||
-      old.oxigeno != oxigeno ||
-      old.conGlobulo != conGlobulo;
+  bool shouldRepaint(PintorCircuito old) => false;
 }
 
 void _pulmones(Canvas canvas, Offset c, double a, {double llenado = 1}) {
@@ -582,11 +634,114 @@ class PintorIntercambio extends CustomPainter {
   /// En el riñón, lo llena que está la vejiga.
   final double vejiga;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final w = c.maxWidth;
+      final h = c.maxHeight;
+      final r = math.min(w * .05, h * .045);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: h * .47,
+            child: IlustracionEstatica(
+              grupo: 'sangre',
+              id: 'intercambio-$lugar',
+              ajuste: BoxFit.cover,
+              respaldo: CustomPaint(painter: _PintorFondoIntercambio(lugar)),
+            ),
+          ),
+          Positioned.fill(
+            top: h * .47,
+            child: const IlustracionEstatica(
+              grupo: 'sangre',
+              id: 'capilar',
+              ajuste: BoxFit.cover,
+              respaldo: ColoredBox(color: Color(0xFFFFE4E6)),
+            ),
+          ),
+          CustomPaint(painter: this),
+          for (var i = 0; i < 4; i++)
+            Positioned(
+              left: (w + 4 * r) * ((i / 4 + t * .5) % 1) - 3 * r,
+              top: h - r * 2.6,
+              child: SizedBox.square(
+                dimension: 2 * r,
+                child: DibujoGlobuloSangre(oxigeno: oxigeno),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final pared = h * .47;
+    if (lugar == 'rinon') _pintarVejiga(canvas, w, pared);
+    // La pared: una membrana ondulada con poros por los que se pasa.
+    final membrana = Path()..moveTo(0, pared);
+    for (var x = 0.0; x <= w; x += w / 24) {
+      membrana.lineTo(x, pared + math.sin(x / w * math.pi * 8) * h * .008);
+    }
+    canvas.drawPath(membrana, _trazo(const Color(0xFFDB2777), h * .018));
+    for (var i = 1; i < 8; i++) {
+      canvas.drawCircle(
+        Offset(w * i / 8, pared),
+        h * .012,
+        _relleno(Colors.white),
+      );
+    }
+  }
+
+  void _pintarVejiga(Canvas canvas, double w, double pared) {
+    // El tubito donde se forma la orina, que baja a la vejiga.
+    final tubo = Path()
+      ..moveTo(w * .05, pared * .55)
+      ..cubicTo(w * .4, pared * .2, w * .6, pared * .9, w * .86, pared * .5);
+    canvas.drawPath(tubo, _trazo(const Color(0xFFFDE68A), w * .05));
+    canvas.drawPath(tubo, _trazo(const Color(0xFFCA8A04), w * .008));
+    final bolsa = Rect.fromCenter(
+      center: Offset(w * .9, pared * .28),
+      width: w * .14,
+      height: w * .11,
+    );
+    canvas.drawOval(bolsa, _relleno(const Color(0xFFFEF3C7)));
+    canvas.save();
+    canvas.clipPath(Path()..addOval(bolsa));
+    canvas.drawRect(
+      Rect.fromLTRB(
+        bolsa.left,
+        bolsa.bottom - bolsa.height * vejiga.clamp(0, 1),
+        bolsa.right,
+        bolsa.bottom,
+      ),
+      _relleno(const Color(0xFFFACC15)),
+    );
+    canvas.restore();
+    canvas.drawOval(bolsa, _trazo(const Color(0xFFCA8A04), w * .008));
+  }
+
+  @override
+  bool shouldRepaint(PintorIntercambio old) =>
+      old.lugar != lugar || old.vejiga != vejiga;
+}
+
+class _PintorFondoIntercambio extends CustomPainter {
+  const _PintorFondoIntercambio(this.lugar);
+
+  final String lugar;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final pared = size.height;
+    final h = pared / .47;
     // El órgano, arriba.
     final arriba = Rect.fromLTRB(0, 0, w, pared);
     switch (lugar) {
@@ -618,38 +773,6 @@ class PintorIntercambio extends CustomPainter {
         }
       case 'rinon':
         canvas.drawRect(arriba, _relleno(const Color(0xFFFFEDD5)));
-        // El tubito donde se forma la orina, que baja a la vejiga.
-        final tubo = Path()
-          ..moveTo(w * .05, pared * .55)
-          ..cubicTo(
-            w * .4,
-            pared * .2,
-            w * .6,
-            pared * .9,
-            w * .86,
-            pared * .5,
-          );
-        canvas.drawPath(tubo, _trazo(const Color(0xFFFDE68A), w * .05));
-        canvas.drawPath(tubo, _trazo(const Color(0xFFCA8A04), w * .008));
-        final bolsa = Rect.fromCenter(
-          center: Offset(w * .9, pared * .28),
-          width: w * .14,
-          height: w * .11,
-        );
-        canvas.drawOval(bolsa, _relleno(const Color(0xFFFEF3C7)));
-        canvas.save();
-        canvas.clipPath(Path()..addOval(bolsa));
-        canvas.drawRect(
-          Rect.fromLTRB(
-            bolsa.left,
-            bolsa.bottom - bolsa.height * vejiga.clamp(0, 1),
-            bolsa.right,
-            bolsa.bottom,
-          ),
-          _relleno(const Color(0xFFFACC15)),
-        );
-        canvas.restore();
-        canvas.drawOval(bolsa, _trazo(const Color(0xFFCA8A04), w * .008));
       default:
         canvas.drawRect(arriba, _relleno(const Color(0xFFF3D3C4)));
         // Fibras del músculo, largas y rayadas.
@@ -658,36 +781,10 @@ class PintorIntercambio extends CustomPainter {
           canvas.drawLine(Offset(0, y), Offset(w, y), fibra);
         }
     }
-    // La sangre, abajo.
-    final abajo = Rect.fromLTRB(0, pared, w, h);
-    canvas.drawRect(abajo, _relleno(const Color(0xFFFFE4E6)));
-    // La pared: una membrana ondulada con poros por los que se pasa.
-    final membrana = Path()..moveTo(0, pared);
-    for (var x = 0.0; x <= w; x += w / 24) {
-      membrana.lineTo(x, pared + math.sin(x / w * math.pi * 8) * h * .008);
-    }
-    canvas.drawPath(membrana, _trazo(const Color(0xFFDB2777), h * .018));
-    for (var i = 1; i < 8; i++) {
-      canvas.drawCircle(
-        Offset(w * i / 8, pared),
-        h * .012,
-        _relleno(Colors.white),
-      );
-    }
-    // Glóbulos rojos que pasan por el fondo del vaso.
-    final r = math.min(w * .05, h * .045);
-    for (var i = 0; i < 4; i++) {
-      final x = (w + 4 * r) * ((i / 4 + t * .5) % 1) - 2 * r;
-      globuloRojo(canvas, Offset(x, h - r * 1.6), r, colorSangre(oxigeno));
-    }
   }
 
   @override
-  bool shouldRepaint(PintorIntercambio old) =>
-      old.lugar != lugar ||
-      old.oxigeno != oxigeno ||
-      old.t != t ||
-      old.vejiga != vejiga;
+  bool shouldRepaint(_PintorFondoIntercambio old) => old.lugar != lugar;
 }
 
 // --- Respirar con el diafragma ---
@@ -713,33 +810,34 @@ class PintorDiafragma extends CustomPainter {
   /// Si el aire entra (1), sale (-1) o está quieto (0), para las flechas.
   final int aire;
 
+  Widget construirEscena() => LayoutBuilder(
+    builder: (context, c) {
+      final l = llenado.clamp(0.0, 1.0);
+      final s = c.maxWidth / 100;
+      final ancho = (54 + 12 * l) * s;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          IlustracionEstatica(
+            grupo: 'sangre',
+            id: 'tronco-respiracion',
+            respaldo: CustomPaint(painter: _PintorTroncoRespiracion(l)),
+          ),
+          Positioned(
+            left: (c.maxWidth - ancho) / 2,
+            top: (52 + 3 * l) * s - ancho / 2,
+            child: IconoLugarSangre(lugar: 'pulmones', tamano: ancho),
+          ),
+          CustomPaint(painter: this),
+        ],
+      );
+    },
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     final l = llenado.clamp(0.0, 1.0);
-    // El tronco.
-    final tronco = RRect.fromLTRBR(
-      (14 - 4 * l) * s,
-      22 * s,
-      (86 + 4 * l) * s,
-      100 * s,
-      Radius.circular(22 * s),
-    );
-    canvas.drawRRect(tronco, _relleno(_piel.withValues(alpha: .45)));
-    canvas.drawRRect(tronco, _trazo(const Color(0xFFD9A07A), 1.5 * s));
-    // Cabeza y nariz arriba.
-    canvas.drawCircle(Offset(50 * s, 9 * s), 9 * s, _relleno(_piel));
-    canvas.drawCircle(
-      Offset(50 * s, 11 * s),
-      1.6 * s,
-      _relleno(const Color(0xFFD9A07A)),
-    );
-    _pulmones(
-      canvas,
-      Offset(50 * s, (52 + 3 * l) * s),
-      (54 + 12 * l) * s,
-      llenado: l,
-    );
     // El diafragma: una cúpula bajo los pulmones que baja al coger aire.
     final y = (78 + 10 * l + desplazamiento * 100) * s;
     final cupula = Path()
@@ -783,16 +881,93 @@ class PintorDiafragma extends CustomPainter {
       old.asa != asa;
 }
 
+class _PintorTroncoRespiracion extends CustomPainter {
+  const _PintorTroncoRespiracion(this.llenado);
+
+  final double llenado;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    final tronco = RRect.fromLTRBR(
+      (14 - 4 * llenado) * s,
+      22 * s,
+      (86 + 4 * llenado) * s,
+      100 * s,
+      Radius.circular(22 * s),
+    );
+    canvas.drawRRect(tronco, _relleno(_piel.withValues(alpha: .45)));
+    canvas.drawRRect(tronco, _trazo(const Color(0xFFD9A07A), 1.5 * s));
+    canvas.drawCircle(Offset(50 * s, 9 * s), 9 * s, _relleno(_piel));
+    canvas.drawCircle(
+      Offset(50 * s, 11 * s),
+      1.6 * s,
+      _relleno(const Color(0xFFD9A07A)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorTroncoRespiracion old) => old.llenado != llenado;
+}
+
 /// Un dibujo pequeño de un sitio del cuerpo, para los botones.
 class IconoLugarSangre extends StatelessWidget {
-  const IconoLugarSangre({required this.lugar, this.tamano = 40, super.key});
+  const IconoLugarSangre({
+    required this.lugar,
+    this.tamano = 40,
+    this.vejiga = 0,
+    super.key,
+  });
 
   final String lugar;
   final double tamano;
+  final double vejiga;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
-    child: CustomPaint(painter: PintorParada(lugar: lugar)),
+    child: IlustracionEstatica(
+      grupo: 'sangre',
+      id: lugar,
+      ajuste: BoxFit.contain,
+      respaldo: CustomPaint(
+        painter: PintorParada(
+          lugar: lugar == 'fonendo' ? 'corazon' : lugar,
+          vejiga: vejiga,
+        ),
+      ),
+    ),
   );
+}
+
+class DibujoGlobuloSangre extends StatelessWidget {
+  const DibujoGlobuloSangre({required this.oxigeno, super.key});
+
+  final double oxigeno;
+
+  @override
+  Widget build(BuildContext context) => IlustracionEstatica(
+    grupo: 'sangre',
+    id: 'globulo-rojo',
+    ajuste: BoxFit.contain,
+    tinte: const Color(0xFF701529).withValues(alpha: .55 * (1 - oxigeno)),
+    respaldo: CustomPaint(painter: _PintorGlobulo(oxigeno)),
+  );
+}
+
+class _PintorGlobulo extends CustomPainter {
+  const _PintorGlobulo(this.oxigeno);
+
+  final double oxigeno;
+
+  @override
+  void paint(Canvas canvas, Size size) => globuloRojo(
+    canvas,
+    size.center(Offset.zero),
+    size.width * .42,
+    colorSangre(oxigeno),
+  );
+
+  @override
+  bool shouldRepaint(_PintorGlobulo old) => old.oxigeno != oxigeno;
 }

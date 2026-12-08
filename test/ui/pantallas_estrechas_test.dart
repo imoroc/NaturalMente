@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/main.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Abre los mundos y el principio de cada nivel en un móvil de 320 px, en
@@ -17,8 +18,9 @@ void main() {
   Future<List<String>> recorrer(
     WidgetTester tester,
     String idioma,
-    List<Key> toques,
-  ) async {
+    List<Key> toques, {
+    bool comprobarMuestra = false,
+  }) async {
     final errores = <String>[];
     final anterior = FlutterError.onError;
     FlutterError.onError = (d) => errores.add(d.exceptionAsString());
@@ -39,6 +41,15 @@ void main() {
     for (final clave in toques) {
       final destino = find.byKey(clave);
       expect(destino, findsOneWidget, reason: '$clave');
+      if (comprobarMuestra && clave == toques.last) {
+        expect(
+          find.descendant(
+            of: destino,
+            matching: find.byType(MuestraNivelLugar),
+          ),
+          findsWidgets,
+        );
+      }
       await tester.ensureVisible(destino);
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(destino, warnIfMissed: false);
@@ -65,11 +76,20 @@ void main() {
     for (final actividad in catalogo.actividades) {
       for (final nivel in ['facil', 'medio', 'dificil']) {
         testWidgets('${actividad.id} $nivel ($idioma)', (tester) async {
-          final errores = await recorrer(tester, idioma, [
-            Key('zona-${actividad.zona}'),
-            Key('juego-${actividad.id}'),
-            Key('nivel-$nivel'),
-          ]);
+          final errores = await recorrer(
+            tester,
+            idioma,
+            [
+              Key('zona-${actividad.zona}'),
+              Key('juego-${actividad.id}'),
+              Key('nivel-$nivel'),
+            ],
+            comprobarMuestra: const [
+              'lugar',
+              'orden',
+              'herbario',
+            ].contains(actividad.tipo),
+          );
           expect(errores, isEmpty);
         });
       }

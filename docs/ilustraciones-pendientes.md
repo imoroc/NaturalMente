@@ -1,6 +1,6 @@
 # Ilustraciones de los juegos
 
-Las 11 ilustraciones de cromos de la sección 1 y las 14 situaciones de «¿Cómo me siento?» de esta lista ya están en la app. También tienen WebP los seis hábitats de «Cada uno a su hogar» y las cuatro portadas que se habían compuesto con dibujos de Flutter. La lista conserva las referencias para futuras ilustraciones. Los 14 cromos de la sección 18 todavía se ven con un dibujo provisional.
+El inventario conserva las referencias de estilo y contenido. Los 14 cromos de la sección 18, los siete animales de «Cada uno a su hogar», las cinco portadas señaladas para rehacer y los cinco fondos de «Cuida la reserva» ya tienen WebP. También se completaron las fases de «¿Huevo o barriga?», con el saltamontes adulto reutilizado, y los ejemplares nuevos de «Polen y semillas viajeras».
 
 ## Estilo común
 
@@ -14,40 +14,47 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 ## Lo que falta por generar
 
-Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada línea dice dónde va el fichero y en qué sección está la descripción. Mientras no estén, la app usa un dibujo provisional hecho con código, así que se pueden ir añadiendo de uno en uno.
+Estado de los WebP revisado contra `assets/` y el código. Las secciones indicadas conservan las descripciones. Los recursos pendientes se siguen dibujando con código.
+
+Las 27 tarjetas de dificultad que faltaban en los selectores de «Polen y semillas viajeras», «Los árboles y las estaciones», «Del huerto a la mesa», «Cada pieza en su sitio», «Árbol, arbusto o hierba», «Un plato que cuida», «¿Cómo me siento?», «Así empieza una vida» y «Herbario desmontable» reutilizan ilustraciones existentes.
 
 **La reserva (animales)**
 
-- [ ] **Cromos con dibujo provisional (4):** `necesidades-seres-vivos`, `especie-invasora`, `artropodo` y `vertebrados-invertebrados` → `assets/cromos/<id>.webp` (sección 18).
-- [ ] **Cromos que conviene rehacer (2):** `herbivoro` y `pico-garra`, porque salen animales que no están en su nivel → `assets/cromos/<id>.webp` (sección 22).
-- [ ] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 3).
-- [ ] **Guardas de la reserva:** 4 mapas `mapa-monte`, `mapa-bosque`, `mapa-dehesa`, `mapa-rio` y el fondo `bosque-rio` → `assets/ilustraciones/reserva/` (nueva carpeta, hay que declararla en `pubspec.yaml`); y las 16 fichas del mapa con sus 12 medidas (sección 4).
-- [ ] **Monta el ecosistema:** fondo del claro, escenas de la red y del equilibrio, 8 recursos, seres de la red, 5 sucesos y el visón americano (sección 5).
-- [ ] **¿Vivo o no vivo?:** `vivo-alga` → `assets/ilustraciones/vivo/vivo-alga.webp`; y, si se quiere, el parque, las vistas al microscopio y los emblemas de los reinos (sección 6).
-- [ ] **¿Cómo respira?:** `ballena` y `tortuga-marina`, las 21 vistas de la lupa y las 6 cajas (sección 7).
-- [ ] **¿Huevo o barriga?:** `pollito`, `gallina`, `cachorro`, `perro`, `huevo-gallina`, `huevos-saltamontes`, `ninfa`, `saltamontes`, `tiburon`, `ovoviviparo` → `assets/ilustraciones/nacimiento/<id>.webp` (sección 20).
-- [ ] **Picos, dientes y huellas y Grupos de animales:** los primeros planos de la lupa y la escena de las temperaturas (sección 21).
-- [ ] **Carrera de relevos:** los seis tramos de la pista, la calle del rival y la meta (sección 23).
-- [ ] **Explorar, «La reserva viva»:** el paisaje de fondo (sección 26).
-- [ ] **Tarjetas de dificultad:** el icono `temp-sangre` → `assets/ilustraciones/retos/temp-sangre.webp`; las de «Monta el ecosistema» salen de la sección 5 (sección 27).
-- [ ] **Portadas:** rehacer `assets/mundos/hogar.webp` (sección 3), `assets/mundos/grupos.webp` (sección 21), y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 17).
+- [x] **Cromos rehechos (2):** `herbivoro` y `pico-garra` (sección 22).
+- [x] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 3).
+- [x] **Guardas de la reserva:** los cuatro mapas, las 16 fichas, las 12 medidas y los fondos y dibujos de los estados resueltos ya usan WebP (sección 4).
+- [x] **Monta el ecosistema:** fondo del claro, escenas de la red y del equilibrio, 8 recursos, seres de la red, 5 sucesos y el visón americano (sección 5).
+- [ ] **¿Vivo o no vivo?:** el parque, las vistas al microscopio y los emblemas de los reinos son opcionales. `vivo-alga` ya tiene WebP (sección 6).
+- [x] **¿Cómo respira?:** los animales, las seis cajas y las 21 vistas de la lupa usan WebP (sección 7).
+- [x] **¿Huevo o barriga?:** `pollito`, `gallina`, `cachorro`, `perro`, `huevo-gallina`, `huevos-saltamontes`, `ninfa`, `tiburon`, `ovoviviparo` → `assets/ilustraciones/nacimiento/<id>.webp`. El saltamontes adulto reutiliza `assets/ilustraciones/retos/saltamontes-prado.webp` (sección 20).
+- [ ] **Picos, dientes y huellas y Grupos de animales:** ya tienen los seis picos o dientes de Medio y las seis vistas de rayos X de Fácil, respectivamente. Quedan las demás vistas y las escenas de temperaturas (sección 21).
+- [x] **Carrera de relevos:** los seis tramos, la calle del rival y el arco de meta tienen WebP (sección 23).
+- [x] **Explorar, «La reserva viva»:** el paisaje de fondo (sección 26).
+- [x] **Tarjetas de dificultad de la Reserva:** las de «Monta el ecosistema» salen de la sección 5. `temp-sangre` ya tiene WebP (sección 27).
+- [x] **Portadas rehechas:** `assets/mundos/hogar.webp` (sección 3), `assets/mundos/grupos.webp` (sección 21), y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 17).
 
 **El invernadero (plantas)**
 
-- [ ] **Cromos con dibujo provisional (5):** `huerto`, `fotosintesis`, `fotosintesis-hoja`, `la-flor-por-dentro`, `de-semilla-a-semilla` (sección 18).
-- [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `transpiracion` (sección 13). Y rehacer `recursos-plantas` (sección 19).
-- [ ] **El laboratorio de la luz** (sección 10), **Laboratorio de germinación** (sección 11), **El viaje de la savia** (sección 13), **Plantas sin semillas** (sección 15), **Del huerto a la mesa** (sección 19) y **La película de la planta** (sección 25).
-- [ ] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
-- [ ] **Polen y semillas viajeras:** los ejemplares nuevos `bellota-ardilla`, `trigo-espiga` y `enebro-galbulo` → `assets/ilustraciones/retos/<id>.webp`, y los primeros planos de la lupa (sección 28).
+- [x] **Cromos rehechos (2):** `transpiracion` (sección 13) y `recursos-plantas` (sección 19).
+- [x] **El laboratorio de la luz:** 15 WebP para los tres niveles y sus tarjetas de dificultad (sección 10).
+- [x] **Laboratorio de germinación:** 31 WebP para los tres niveles y sus tarjetas de dificultad (sección 11).
+- [x] **El viaje de la savia:** 15 WebP para los tres niveles y sus tarjetas de dificultad (sección 13).
+- [ ] **Del huerto a la mesa** (sección 19).
+- [x] **La película de la planta:** 18 fotogramas para Fácil y Medio (sección 25), y cuatro madres, doce piezas y cuatro hijas para el vivero de Difícil (sección 15).
+- [x] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
+- [ ] **Polen y semillas viajeras:** primeros planos de la lupa. Los ejemplares `bellota-ardilla`, `trigo-espiga` y `enebro-galbulo` ya tienen WebP (sección 28).
 
 **Dentro de mí (cuerpo humano)**
 
-- [ ] **Cromos con dibujo provisional (5):** `fruta-verdura`, `respirar-hondo`, `moverse-cada-dia`, `cuidar-sentidos`, `celula` (sección 18).
-- [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `aparato-excretor` (sección 12).
-- [ ] **Las defensas del cuerpo** (sección 8), **Un día con Natu** (sección 9), **El viaje de la sangre** (sección 12), **Los cinco sentidos** (sección 14), **El brazo por dentro** (sección 16) y **Explora el cuerpo** (sección 24).
-- [ ] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
+- [x] **Cromo rehecho:** `aparato-excretor` (sección 12).
+- [x] **Explora el cuerpo:** 7 escenas y 4 piezas del brazo articulado (secciones 16 y 24).
+- [x] **Las defensas del cuerpo:** 17 WebP para sus objetos, escenas y alumnos (sección 8).
+- [x] **Los cinco sentidos:** 13 WebP nuevos para los experimentos y el recorrido nervioso (sección 14).
+- [x] **El viaje de la sangre:** 21 WebP de juego y la portada rehecha (sección 12).
+- [x] **Un día con Natu:** ocho escenas, cuatro iconos nuevos, tres reutilizados y la esfera del reloj (sección 9).
+- [x] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
 
-Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
+También están hechos los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
 ## 1. Cromos (11)
 
@@ -95,7 +102,7 @@ Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las
 
 Las tarjetas cargan el desierto, el mar, el polo, el bosque, la selva y el río desde `assets/ilustraciones/habitats/`. Los paisajes llenan el recuadro y representan el entorno sin dibujar a los animales que hay que colocar.
 
-**Animales nuevos (7).** Cada nivel tiene ahora sus propios animales. Estos se ven con un dibujo provisional hecho con código (`lib/ui/dibujos_nuevos_juegos/pintor_hogar.dart`); la ilustración va en `assets/ilustraciones/retos/<id>.webp`, de 100 × 100 y sin el hábitat detrás (salvo lo que se indica), para no dar la respuesta:
+**Animales nuevos (7).** Cada nivel tiene ahora sus propios animales. Los siete ya tienen ilustración en `assets/ilustraciones/retos/<id>.webp`, de 100 × 100 y sin paisaje de fondo, para no dar la respuesta. Los pintores de `lib/ui/dibujos_nuevos_juegos/pintor_hogar.dart` se usan como respaldo:
 
 | Id | Nivel | Qué dibujar |
 | --- | --- | --- |
@@ -109,13 +116,13 @@ Las tarjetas cargan el desierto, el mar, el polo, el bosque, la selva y el río 
 
 Los demás animales nuevos (`caballito-mar`, `ciervo-bellota`, `castor-ribera`, `salamandra-musgo`, `garza-charca` y `medusa-mar`) ya tienen ilustración.
 
-**Portada (`assets/mundos/hogar.webp`).** La actual muestra un cervatillo con una flecha hacia una madriguera, pero los ciervos no viven en madrigueras y en el juego no hay un ciervo que vaya a una. Conviene rehacerla con el mismo formato de libro abierto: por ejemplo, un zorro entrando en su madriguera al pie de una ladera del bosque y, en la otra página, un pingüino junto al hielo y un camello en las dunas, con flechas suaves de cada animal a su hogar.
+**Portada (`assets/mundos/hogar.webp`).** El libro abierto muestra un zorro entrando en su madriguera, un pingüino junto al hielo y un camello en las dunas.
 
 ## 4. Guardas de la reserva (4 mapas y 28 fichas)
 
-Mientras no estén, el juego pinta con código (`lib/ui/dibujos_guardas.dart`) un paisaje para cada hábitat y un dibujo para cada ficha: cómo está la amenaza y cómo queda con su medida (la carretera con el túnel del paso de fauna, las madrigueras con conejos, la presa con su escala…).
+Cada hábitat y cada ficha usan WebP. Las fichas y medidas propias se guardan en `assets/ilustraciones/reserva/guarda-<id>.webp` (320 × 240 px). La encina, el hayedo y los conejos se toman de la biblioteca de animales y retos. `lib/ui/dibujos_guardas.dart` conserva el pintor de respaldo.
 
-- **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima. Al añadir la carpeta hay que declararla en `pubspec.yaml`.
+- **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima. La carpeta está declarada en `pubspec.yaml`.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -124,30 +131,31 @@ Mientras no estén, el juego pinta con código (`lib/ui/dibujos_guardas.dart`) u
 | `mapa-dehesa` | Dehesa: pradera amarilla con encinas sueltas de copa redonda. |
 | `mapa-rio` | Río de montaña de agua clara que baja entre orillas verdes. |
 
-- **Fichas del mapa** (hoy son dibujos hechos con código; cada una sola, apaisada, para una ficha de 160 × 120 px, y una segunda versión con la medida ya puesta). Las amenazas y lo sano deben tener el mismo estilo: el niño tiene que reconocerlas por lo que son, no por el color.
+- **Fichas del mapa** (apaisadas y con fondo transparente). Las amenazas y los elementos sanos comparten el mismo estilo para que el niño pueda reconocerlos por lo que representan.
   - Lince: carretera, madrigueras vacías, matorral, encina.
   - Oso: incendio, bolsas de basura abiertas, arándanos, hayedo.
   - Águila: cebo envenenado (un trozo de carne con un frasco), poste de la luz, conejos, árbol alto con nido.
   - Trucha: presa, tubería de aguas sucias, piedras del fondo, árboles de la orilla.
 - **Medidas** (mismo formato): paso de fauna bajo una carretera, conejos sanos, zoo, vigilancia y cortafuegos, contenedor cerrado, comida en el monte, guarda con perro detector, fundas aislantes en un poste, árbol talado, escala para peces, depuradora, truchas de criadero.
+- **Estados resueltos:** se reutilizan las ilustraciones de las medidas sobre las amenazas que las admiten. Se superponen los conejos existentes a las madrigueras y se muestran dos escenas específicas, `guarda-presa-escala.webp` y `guarda-vertido-depuradora.webp`, para que el niño vea qué ha cambiado en el río.
 
-- **Fondo de «Cuida la reserva», Fácil** (`assets/ilustraciones/reserva/bosque-rio.webp`, 1200 × 860 px), hoy con código (`PintorBosqueRio`): un bosque con montañas al fondo, una encina grande a la izquierda, un pino a la derecha, un arbusto en el centro derecha y un río con orillas de arena y juncos que cruza la parte de abajo. Sin basura ni animales, que se colocan encima.
+- **Fondo de «Cuida la reserva», Fácil** (`assets/ilustraciones/reserva/bosque-rio.webp`, 1200 × 860 px), con `PintorBosqueRio` como respaldo: un bosque con montañas al fondo, una encina grande a la izquierda, un pino a la derecha, un arbusto en el centro derecha y un río con orillas de arena y juncos que cruza la parte de abajo. Sin basura ni animales, que se colocan encima.
 
 ## 5. Monta el ecosistema
 
-Hoy el claro y los recursos se pintan con código y con iconos.
+Los fondos y recursos usan WebP. La encina, la hierba verde, la piedra y los animales conocidos reutilizan imágenes de la app. Las fichas de sucesos de zorros se componen con el zorro existente. Se dibujan por separado las flechas de la red, los seres que cambian de cantidad y los efectos del clima.
 
 - **Fondo del claro** (`assets/ilustraciones/claro/fondo.webp`, 1200 × 750 px): pradera con unos árboles al fondo, sin animales, sin sol ni charca (se añaden encima cuando el niño los da).
-- **Escena de la red (Medio)**, hoy con código (`_PintorEscenaRed`): el claro en vertical (4 : 5) con un hábitat para cada ser, sin los animales: ladera arriba a la izquierda que baja suave hasta la pradera, con la madriguera del zorro excavada en ella, una encina grande a la derecha con una rama para el búho, la madriguera del conejo en la pradera, el agujero del ratón entre las raíces de la encina, matas de hierba alta, hojarasca sobre el suelo, un tocón junto a las setas y, abajo, el suelo cortado con tierra, piedras, una lombriz y los hilos blancos y finos del micelio que salen de las setas y se ramifican hacia la hojarasca.
-- **Escena del equilibrio (Difícil)**, hoy con código (`_PintorEscenaEquilibrio`): el claro en horizontal con la ladera y la madriguera de los zorros a la izquierda y un río a la derecha, en cuatro estaciones y en versión de sequía (cielo anaranjado, tierra agrietada y hierba seca). La hierba conviene por matas sueltas, para poder poner más o menos.
+- **Escena de la red (Medio)** (`assets/ilustraciones/claro/red.webp`): el claro en vertical (4 : 5) con un hábitat para cada ser, sin los animales: ladera arriba a la izquierda que baja suave hasta la pradera, con la madriguera del zorro excavada en ella, una encina grande a la derecha con una rama para el búho, la madriguera del conejo en la pradera, el agujero del ratón entre las raíces de la encina, matas de hierba alta, hojarasca sobre el suelo, un tocón junto a las setas y, abajo, el suelo cortado con tierra, piedras, una lombriz y los hilos blancos y finos del micelio que salen de las setas y se ramifican hacia la hojarasca.
+- **Escena del equilibrio (Difícil)** (`assets/ilustraciones/claro/equilibrio*.webp`): el claro en horizontal con la ladera y la madriguera de los zorros a la izquierda y un río a la derecha, en cuatro estaciones y en versión de sequía (cielo anaranjado, tierra agrietada y hierba seca). La hierba conviene por matas sueltas, para poder poner más o menos.
 - **Recursos** (cuadrados, 240 × 240 px): sol, nube de lluvia, charca, mata de hierba, conejo, madriguera, piedra, bolsa de patatas fritas.
 - **Seres de la red**: hierba verde y hierba pálida, encina con bellotas, hojas caídas y setas sobre la hojarasca. Los animales ya existen; el búho debe ser un búho real (orejas de plumas, ojos naranjas).
 - **Sucesos** (para la tarjeta de cada uno; hoy se componen con los dibujos de los animales y una insignia, y la sequía con código): campo seco por la sequía, conejo enfermo (sin sangre ni sufrimiento), grupo de zorros llegando, zorro marchándose del claro, y una jaula de granja abierta con visones saliendo (especie invasora).
-- **Visón americano** (`claro:vison`, hoy dibujado con código en `lib/ui/ecosistema.dart`): de perfil, cuerpo alargado marrón muy oscuro, patas cortas, cola larga y una mancha blanca en la barbilla. Mejor como animal detallado (`animal:vison`), con el mismo estilo que el conejo y el zorro.
+- **Visón americano** (`assets/ilustraciones/claro/vison.webp`): de perfil, cuerpo alargado marrón muy oscuro, patas cortas, cola larga y una mancha blanca en la barbilla.
 
 ## 6. ¿Vivo o no vivo?
 
-Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, salvo una:
+Las cosas y muestras tienen ilustración en `assets/ilustraciones/vivo/`, incluida esta:
 
 | id | Qué dibujar |
 | --- | --- |
@@ -163,20 +171,20 @@ Hoy se dibujan con código en `lib/ui/escenas_vivo.dart`:
 
 ## 7. ¿Cómo respira?
 
-Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`PintorAnimalMarino` en `lib/ui/lupa_respiracion.dart`):
+Los animales usan los dibujos que ya hay. Estos dos tienen WebP en `assets/ilustraciones/retos/`, con `PintorAnimalMarino` como respaldo:
 
 | id | Qué dibujar |
 | --- | --- |
 | `ballena` | Una ballena azul de perfil nadando, con el vientre claro con surcos, la aleta y un chorro saliendo de los dos agujeros de la cabeza. |
 | `tortuga-marina` | Una tortuga marina de perfil, nadando, con el caparazón marrón de placas, la cabeza verde y las aletas delanteras largas. |
 
-Las vistas de la lupa se dibujan con código (`PintorLupaRespira`) porque se mueven una vez al aparecer; si llegan como ilustración, conviene que sean redondas, una por animal, con las flechas del aire o del agua en azul:
+La lupa usa 20 ilustraciones redondas en `assets/ilustraciones/lupa/respira-<animal>.webp`. La trucha reutiliza `assets/ilustraciones/retos/resp-branquias.webp` con las dos flechas del agua dibujadas encima. Se mantiene una animación de entrada, que se omite con movimiento reducido, y `PintorLupaRespira` sirve de respaldo:
 
 - **Delfín y ballena:** el lomo asomando del agua con el agujero de la cabeza (dos en la ballena) y el chorro (en V en la ballena).
 - **Tortuga marina:** la cabeza con escamas asomando del agua y el aire entrando por los dos agujeritos de la nariz.
 - **Pingüino:** la cabeza y el pico con su agujerito, con vaho saliendo en el aire frío.
 - **Murciélago:** la cara con las orejas grandes y la nariz, y el pecho peludo que sube y baja.
-- **Peces (sardina, salmón, trucha, atún):** la cabeza bajo el agua, con la tapa de las branquias abierta y las láminas rojas; el agua entra por la boca y sale por detrás de la tapa.
+- **Peces (sardina, trucha y atún):** la cabeza bajo el agua, con la tapa de las branquias abierta y las láminas rojas; el agua entra por la boca y sale por detrás de la tapa.
 - **Caballito de mar:** la cabeza con el hocico en tubo, la abertura detrás de la cabeza y el agua que entra y sale.
 - **Pulpo:** el cuerpo blando con una ventana a la branquia en forma de pluma y el chorro que sale por el sifón.
 - **Renacuajo:** la cabeza con los penachos de branquias a los lados.
@@ -187,116 +195,114 @@ Las vistas de la lupa se dibujan con código (`PintorLupaRespira`) porque se mue
 - **Medusa y coral:** el cuerpo finísimo y transparente (los pólipos del coral, con sus tentáculos) y el oxígeno del agua entrando por todos lados.
 - **Caracol:** el borde de la concha con el agujero redondo abierto.
 
-Las cajas (`PintorFormaRespira`) dibujan cada forma de respirar: pulmones con la tráquea, arcos de branquias con su peine rojo y el agua que pasa, un agujerito con tubos con anillos (tráqueas), piel fina con un vaso de sangre debajo, piel y pulmones, y una medusa con el oxígeno entrando por todos lados.
+Las seis cajas ya usan WebP. La de pulmones reutiliza `assets/ilustraciones/retos/resp-pulmones.webp`; las otras cinco usan `forma-<id>.webp` de la misma carpeta. El pintor de respaldo representa: pulmones con la tráquea, arcos de branquias con su peine rojo y el agua que pasa, un agujerito con tubos con anillos (tráqueas), piel fina con un vaso de sangre debajo, piel y pulmones, y una medusa con el oxígeno entrando por todos lados.
 
 ## 8. Las defensas del cuerpo
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_defensas.dart`. Para cambiarlo por ilustraciones:
+Los 17 WebP están en `assets/ilustraciones/defensas/`. Las gotas, los microbios de la lupa y los efectos del juego se muestran por separado.
 
-| id | Qué dibujar |
+| id | Uso |
 | --- | --- |
-| `manos`, `pomo`, `panuelo`, `balon`, `manzana`, `toalla` | Las seis cosas de la escena del recreo, cada una sola y sin microbios: unas manos manchadas de jugar, el pomo de una puerta de clase, un pañuelo de papel arrugado, un balón algo sucio, una manzana con gotas de agua y una toalla doblada. Los microbios se pintan encima con código. |
-| `lavabo` | Un lavabo con el grifo abierto, visto de frente, con sitio para unas manos en el centro. |
-| `estornudo` | Un niño de perfil a punto de estornudar y dos compañeros sentados al lado. Sin gotitas: se animan con código. |
-| `herida`, `costra` | Una rodilla doblada con un rasguño con tierra, y la misma rodilla con una costra. |
-| `corte-piel` | Corte de la piel por dentro (capas de piel, un vaso sanguíneo debajo y un corte en V). |
-| `globulo-rojo`, `globulo-blanco`, `plaqueta`, `microbio`, `celula-piel` | Las piezas de la sangre y un microbio simpático, en el mismo estilo, para usar sueltas. |
-| `alumno-sano`, `alumno-enfermo`, `alumno-curado`, `alumno-vacunado` | Un niño en su mesa, de frente, en cuatro versiones. |
+| `manos`, `pomo`, `panuelo`, `balon`, `toalla` | Cinco objetos del recreo. La manzana reutiliza `plato-manzana.webp`. |
+| `lavabo` | El grifo, las manos, el agua y la espuma se combinan en la escena de lavado. |
+| `estornudo` | Niño de perfil y dos compañeros. Las gotas cambian según lo que se elige. |
+| `herida`, `costra`, `vacuna` | Escenas de las preguntas sobre el rasguño, la costra y las vacunas. |
+| `corte-piel` | Corte de la piel sobre el que se colocan las plaquetas. |
+| `blanco`, `plaqueta`, `microbio`, `piel` | Piezas del juego. El glóbulo rojo y el capilar se reutilizan de «El viaje de la sangre». |
+| `alumno-sano`, `alumno-enfermo` | Dos WebP. Los estados de curación, vacunación y caso inicial se distinguen con un símbolo superpuesto. |
 
 Los cromos de este juego están en la sección 18.
 
 ## 9. Un día con Natu
 
-Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habitos/`). El resto se dibuja con código en `lib/ui/dibujos_dia_natu.dart`.
+Las 13 ilustraciones nuevas viven en `assets/ilustraciones/habitos/`. Las opciones siguen usando los dibujos de hábitos de esa carpeta.
 
-| id | Qué dibujar |
+| Archivos WebP | Uso |
 | --- | --- |
-| `despertar`, `desayuno`, `cole`, `recreo`, `comida`, `tarde`, `cena`, `noche` | Escenas apaisadas de cada momento del día, con el cielo de esa hora (amanecer, mañana, tarde, anochecer, noche) y sin personajes, para poner la hora encima. |
-| `deberes`, `parque`, `merienda`, `videojuego`, `tele`, `leer`, `ducha` | Iconos cuadrados de los bloques de la tarde, de un solo color plano para ir sobre el color del bloque. |
-| `reloj-dormir` | Esfera de reloj de 12 horas con una luna y un sol pequeños, sin agujas (se pintan con código). |
+| `escena-{despertar,desayuno,cole,recreo,comida,tarde,cena,noche}.webp` | Ocho escenas con la hora superpuesta. `escena-cole.webp` abre el horario de la tarde en Medio. |
+| `bloque-{deberes,videojuego,tele,leer}.webp` | Cuatro iconos de actividades. Parque, merienda y ducha reutilizan `jugar-parque.webp`, `fruta-agua.webp` y `ducha-diaria.webp`. |
+| `reloj-dormir.webp` | Esfera de 12 horas. Los números y los marcadores de la hora elegida se dibujan en `lib/ui/dibujos_dia_natu.dart`. |
 
 ## 10. El laboratorio de la luz
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_oscuras.dart`. Para cambiarlo por ilustraciones:
+Las 15 ilustraciones viven en `assets/ilustraciones/luz/`. Las tarjetas de dificultad reutilizan el cuarto, la caja y el vaso de elodea. Los elementos interactivos se dibujan en `lib/ui/dibujos_oscuras.dart`.
 
-| id | Qué dibujar |
+| id | Estado o qué dibujar |
 | --- | --- |
-| `cuarto` | Un cuarto visto de frente con una ventana soleada a la izquierda (con alféizar) y un armario abierto y oscuro a la derecha, sin macetas. |
-| `judia-luz`, `judia-oscuras` | Una judía en su maceta en cuatro fases (2, 5, 8 y 10 días): con luz, verde y con hojas grandes; a oscuras, más larga, fina, amarilla y con hojas pequeñas. |
-| `caja-laberinto` | Una caja de cartón abierta por delante, vista de frente, sin tabiques (se pintan con código). |
-| `elodea` | Un vaso de agua con una ramita de elodea y una lámpara de flexo a un lado, por separado para poder moverla. |
-| `hueco-maceta` | El sitio vacío donde se pone una maceta: un contorno punteado y redondeado con la sombra de una maceta, en versión clara (alféizar) y oscura (armario). |
-| `regadera` | Una regadera pequeña, vista de lado con el caño a la izquierda, en una balda; se gira con código para inclinarla, así que el centro del dibujo debe estar en el cuerpo. |
-| `lago` | Un lago visto de lado: orilla poco honda con plantas a la izquierda y fondo hondo sin plantas a la derecha, con el agua del mismo color en todas partes. |
-| `judia-ventana` | Una judía en su maceta sobre un alféizar, en tres versiones: doblada hacia el cristal, doblada hacia dentro y recta; y otra pálida que se va poniendo verde. |
-| `fabrica-hoja` | Una hoja grande vista de frente con cinco huecos marcados alrededor: sol arriba, raíces abajo por el tallo, poros en el envés, el resto de la planta y el aire. |
+| `cuarto` | WebP. Las macetas, los huecos y las gotas se superponen al cuarto. |
+| `judia-luz-{2,5,8,10}`, `judia-oscuras-{2,5,8,10}` | Ocho WebP. La regla y la altura de cada planta siguen los datos del experimento. |
+| `caja-laberinto` | WebP. Los tabiques, los huecos y el tallo se dibujan según el reto. |
+| `elodea`, `lampara` | Dos WebP separados. El haz y las burbujas cambian al mover la lámpara. |
+| Huecos de maceta | Las siluetas y el borde punteado se dibujan sobre el cuarto y se resaltan al seleccionar una maceta. |
+| `regadera` | WebP. La regadera se puede arrastrar e inclinar y las gotas caen desde el caño. |
+| `lago` | WebP. Orilla poco honda con plantas y fondo profundo sin plantas, con el mismo color de agua. |
+| Judía de la ventana | Reutiliza `judia-luz-10.webp`. La inclinación hacia la ventana y la recuperación del color están animadas. |
+| `fabrica-hoja` | WebP. Las ranuras y las fichas de la fotosíntesis se dibujan alrededor de la hoja. |
 
 ## 11. Laboratorio de germinación
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_germinacion.dart`. Para cambiarlo por ilustraciones:
+Las 31 ilustraciones se guardan en `assets/ilustraciones/germinacion/`. El gesto de pelar, el crecimiento de las raíces y las reglas de medir se dibujan en `lib/ui/dibujos_germinacion.dart`.
 
-| id | Qué dibujar |
+| id | Estado o qué dibujar |
 | --- | --- |
-| `judia-seca`, `judia-hinchada` | Una judía roja vista de lado: seca, pequeña y arrugada; hinchada, más grande y lisa. |
-| `judia-pelada` | La misma judía sin piel, color crema, con la raya donde se separan las dos mitades. Mejor en capas: la piel por trozos para quitarla poco a poco. |
-| `judia-abierta` | Las dos mitades (cotiledones) vistas por dentro, separadas en un plato. La plantita (embrión) pegada al borde de una mitad, pequeña pero reconocible: raicita y dos hojitas. La piel quitada a un lado. |
-| `sitios-remojo` | Tres viñetas cuadradas: un vaso de agua, una ventana con sol y alféizar, y el interior de una nevera con baldas. Sin la judía, que se pinta encima. |
-| `macetas-huerto` | Una maceta de barro vista de frente en una mesa, con la tierra a la vista. Variantes de lo que la rodea: tierra reseca y agrietada con un sol fuerte; una judía encima de la tierra, picotazos y un pájaro en el borde; escarcha, carámbanos y copos; un charco con burbujas y nubes grises. Además, una plantita recién salida. |
-| `lupa-tierra` | Una lupa con un corte redondo de tierra y, dentro, cinco variantes: judía arrugada en tierra seca, hoyo vacío, judía con cristales de hielo, judía oscura y podrida en tierra encharcada, y judía muy honda con un brote pálido en gancho que no llega arriba. |
-| `herramientas-huerto` | Seis iconos: regadera, maceta con agujeros que escurre, campana de cristal para abrigar, puñado de tierra, pala de jardín y lámpara. |
-| `germinador` | Un bote de cristal con tapa, papel secante mojado y una judía apretada contra el cristal con una raicita. Por separado, la raíz y el tallo en tiras para curvarlos. |
-| `plantulas-cotiledones` | Tres plantitas de judía recién germinadas en tierra: con sus dos cotiledones, con uno y sin ninguno. Cada una en cinco alturas, con los cotiledones cada vez más arrugados. |
-| `escenas-semilla` | Un surco con judías caídas de cualquier manera; un desierto con un cactus y semillas en la arena; la pipa de calabaza y la semilla de zanahoria sobre una regla. |
-| `corte-tierra` | Un corte de tierra visto de lado, con cielo y sol arriba, una judía y un brote con hojas que acaba de salir. |
-| `ficha-semilla` | Una tarjeta de ficha técnica con hueco para la semilla sobre una regla de 2 cm. |
+| `judia-seca`, `judia-hinchada` | Dos WebP. La judía cambia al remojarse. |
+| `judia-pelada` | WebP. A medida que se frota, se retira la capa roja y se revela la judía crema. |
+| `cotiledon-izquierdo`, `cotiledon-derecho` | Dos WebP que se separan al arrastrar. La mitad izquierda muestra el embrión dentro de la semilla. |
+| `sitio-agua`, `sitio-sol`, `sitio-nevera` | Tres WebP. La judía se superpone al vaso al acertar. |
+| `maceta-{bien,seca,pajaro,helada,charco}` | Cinco WebP. La semilla demasiado honda comparte la maceta sana y se distingue al mirar por la lupa. Las herramientas y el brote se animan sobre la escena. |
+| `lupa-{bien,seca,pajaro,helada,charco,honda}` | Seis WebP con el corte de tierra. La reparación y el crecimiento se animan dentro de la lupa. |
+| `herramienta-{drenar,abrigar,tapar,subir}` | Cuatro WebP. La regadera y la lámpara reutilizan las ilustraciones de la sección 10. |
+| `germinador` | WebP. El bote y la judía giran juntos. La raíz y el tallo crecen según la gravedad sobre la ilustración. |
+| `plantula` | WebP. Se ajusta a la altura de cada plantita y reutiliza el cotiledón limpio para mostrar cero, uno o dos. |
+| `surco`, `desierto` | Dos WebP para las preguntas sobre orientación y reposo de las semillas. |
+| `corte-tierra`, `mitad-sembrada` | Dos WebP con el brote que sale a la luz y con la mitad de la judía que se sembró sin embrión. |
+| `semilla-calabaza`, `semilla-zanahoria` | Dos WebP sobre una regla de 2 cm. El ancho se calcula con la longitud de cada semilla. |
 
 ## 12. El viaje de la sangre
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart` (el niño de la escena del fonendo es el de Explora el cuerpo). El cromo `aparato-excretor` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
+Las 21 ilustraciones del juego están en `assets/ilustraciones/sangre/`. La portada es `assets/mundos/organos.webp`. El cromo del aparato excretor y las animaciones del juego tienen sus propios recursos.
 
-| id | Qué dibujar |
+| id | Uso |
 | --- | --- |
 | `aparato-excretor` (cromo, `assets/cromos/aparato-excretor.webp`) | Como el cromo del aparato circulatorio: la silueta de un niño de frente y, dentro, los dos riñones con forma de judía, los dos tubitos (uréteres) que bajan y la vejiga con un poco de orina amarilla. |
-| `fonendo` | Un fonendo infantil de colores, con la campana redonda y los dos auriculares. |
-| `latidos` | Un corazón simpático en tres versiones (tranquilo, normal, acelerado con gotitas de sudor) y una pantallita negra con la línea verde del latido. |
-| `nino-actividades` | El mismo niño del fonendo durmiendo con una luna, andando con la mochila y corriendo (no Natu: el juego habla del cuerpo del jugador). |
-| `circuito-sangre` | Un esquema amable del cuerpo con los pulmones arriba, el corazón en medio y un músculo de la pierna abajo, unidos por dos circuitos de tubos rojos y azules con flechas. |
-| `globulo-rojo` | Un glóbulo rojo con cara, en dos colores: rojo oscuro (sin oxígeno) y rojo vivo (con oxígeno). |
-| `paradas-sangre` | Cuatro órganos grandes (pulmones con alvéolos, intestino delgado con vellosidades, riñón con uréter y vejiga vacía y llena, músculo con fibras) y, para cada uno, un fondo de intercambio en dos franjas: arriba el interior del órgano (aire del alvéolo, comida digerida, riñón, músculo), en medio una pared fina con poros y abajo un capilar con sangre roja. |
-| `sustancias` | Cuatro iconos: oxígeno (burbujita azul), dióxido de carbono (nube gris), nutrientes (granitos dorados) y desechos (motitas verdes). |
-| `diafragma` | El tronco por dentro de frente: nariz, tráquea, bronquios, pulmones y el diafragma como una cúpula debajo, en dos posiciones (arriba con los pulmones vacíos y abajo con los pulmones llenos). |
+| `fonendo`, `nino` | Fonendo en la tarjeta de Fácil y niño de frente para encontrar el latido. La campana sigue la zona que se toca. |
+| `corazon`, `dormir`, `andar`, `correr` | La escena muestra al mismo niño en las tres actividades. El corazón reutilizado cambia de ritmo junto al monitor. |
+| `globulo-rojo` | Un WebP que cambia de tono según el oxígeno y se mueve por el circuito y el capilar. |
+| `pulmones`, `intestino`, `rinon`, `musculo` | Órganos en las tarjetas, los aparatos y el esquema circulatorio. Las flechas y los tubos del recorrido se dibujan en el juego. |
+| `intercambio-{pulmones,intestino,rinon,musculo}`, `capilar` | Fondos de ambas franjas. La membrana, el movimiento de las sustancias y el llenado de la vejiga se animan encima. |
+| `o2`, `co2`, `nutrientes`, `desechos` | Cuatro iconos distintos para las fichas que cruzan la membrana. |
+| `tronco-respiracion` | Fondo del ejercicio de respiración. Reutiliza los pulmones y permite mover el diafragma con el dedo. |
 
 ## 13. El viaje de la savia
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_savia.dart`. El cromo `transpiracion` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
+Los 15 WebP del juego están en `assets/ilustraciones/savia/`. La regadera y los iconos de gases reutilizan ilustraciones de las secciones 10 y 12.
 
-| id | Qué dibujar |
+| id | Uso |
 | --- | --- |
 | `transpiracion` (cromo, `assets/cromos/transpiracion.webp`) | Una hoja grande al sol con unos estomas como boquitas abiertas y volutas de vapor de agua que suben de ellos. |
-| `planta-maceta` | Una planta en maceta en dos versiones: mustia (hojas caídas, tierra seca y clara) y sana (hojas firmes, tierra oscura y húmeda). Debajo de la tierra se ven las raíces, como en un corte de la maceta. |
-| `regadera` | Una regadera infantil de colores, de perfil, derecha e inclinada echando agua. |
-| `claveles` | Un vaso con agua de color y un clavel blanco, en tres resultados: igual de blanco, con los pétalos teñidos del color y marchito. Y el clavel con el tallo partido en dos vasos (azul y rojo) con la flor mitad azul y mitad roja. |
-| `apio-corte` | Un tallo de apio en un vaso de agua roja, un cuchillo infantil sin punta y el corte visto de cerca, con los puntitos rojos de los tubos. |
-| `bolsas-transpiracion` | Tres plantas iguales con una bolsa transparente atada: una al sol (bolsa muy empañada, con gotas), una a la sombra (poco empañada) y una sin hojas (sin empañar). |
-| `vasos-planta` | Una planta con su tallo por dentro, como una ventana: los vasos leñosos (xilema, azules) y los liberianos (floema, dorados), con una gota de agua y un grano de azúcar que viajan por ellos entre la raíz, las hojas, el fruto y un brote. |
-| `rama-anillada` | Una rama a la que se ha quitado un anillo de corteza, en tres resultados: abultada por encima del corte, seca e igual que antes. |
-| `hoja-dia-noche` | Una hoja grande con un estoma abierto, de día (con sol) y de noche (con luna), y los iconos de oxígeno y dióxido de carbono entrando o saliendo. |
+| `maceta-sana`, `maceta-mustia` | Dos WebP con el corte de las raíces. El recorrido del agua y las gotas se animan encima. |
+| `clavel-corola` | La flor cambia según el colorante, el resultado y el tiempo. Los vasos y el tallo se dibujan según el experimento. |
+| `apio-vaso`, `apio-corte`, `cuchillo` | Tres WebP. El tallo se separa al cortar y la lupa amplía los vasos teñidos. |
+| `bolsa-{sol,sombra,sin-hojas}` | Tres WebP para comparar la condensación, que se añade según pasan las horas. |
+| `vasos` | WebP de la planta del xilema y el floema. Los conductos y la carga que viaja se dibujan encima. |
+| `anillado-{igual,abultada,seca}` | Tres WebP de la rama con el anillo visible. |
+| `hoja-dia`, `hoja-noche` | Dos WebP sobre los que se animan las flechas de intercambio de gases. |
 
 ## 14. Los cinco sentidos
 
-Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela, semáforo) y las tarjetas de los órganos usan las ilustraciones de `assets/ilustraciones/sentidos/`. El resto se dibuja hoy con código en `lib/ui/dibujos_laboratorio_sentidos.dart`.
+Las 13 ilustraciones nuevas se guardan junto a los estímulos y los órganos existentes en `assets/ilustraciones/sentidos/`. Las marcas y los recorridos se animan en `lib/ui/dibujos_laboratorio_sentidos.dart`.
 
-| id | Qué dibujar |
+| id | Uso |
 | --- | --- |
-| `cabeza-sentidos` | Un niño o una niña de frente, de los hombros para arriba, con una mano levantada y la palma hacia delante, en tres versiones: normal, con un antifaz de juego y con antifaz y una pinza de tender en la nariz. Las tarjetas de los cinco sentidos reutilizan los dibujos de ojos, oreja, nariz, boca y mano de `assets/ilustraciones/sentidos/`. |
-| `trozos-iguales` | Dos dados iguales de fruta pelada de color crema (manzana y patata cruda), uno entero y otro con un mordisco. |
-| `regla-dedos` | Una regla amarilla de 30 cm, vertical, sujeta por arriba entre el pulgar y el índice de la mano de otra persona; abajo, junto al cero, el pulgar y el índice abiertos de tu mano, de lado. Aparte, tu mano con los dedos cerrados sobre la regla. |
-| `compas-piel` | Un compás de puntas romas y un niño o una niña de espaldas, sin camiseta, con un brazo estirado hacia un lado y la palma hacia arriba, para tocarle la espalda, el antebrazo, la palma y la yema de un dedo. |
-| `sistema-nervioso` | Un niño de perfil o de frente, con el brazo extendido, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
+| `cabeza`, `antifaz`, `pinza` | Tres WebP que se combinan según el experimento. |
+| `trozo`, `trozo-mordido` | Dos WebP compartidos por la muestra de manzana y la de patata. |
+| `regla`, `mano-{sujeta,suelta,espera,atrapa}` | Cinco WebP. La regla cae y conserva las marcas de medida. |
+| `espalda`, `compas-pata` | Dos WebP. El compás usa la misma pata dos veces y conserva la separación de sus puntas. |
+| `nervios` | WebP con el cerebro, el ojo, la médula, los nervios del brazo y el músculo. El aviso viaja sobre la ilustración. |
 
 ## 15. Plantas sin semillas («La película de la planta», Difícil)
 
-Hoy se dibujan con código en `lib/ui/dibujos_vivero.dart`. Cada planta necesita la madre entera, con la tierra cortada para ver lo que hay debajo, y sus tres trozos sueltos sobre fondo claro. Para la película: el trozo bueno en un vaso transparente con tierra, el mismo con raíces, con un brote y la planta hija ya crecida en el vaso. Para los trozos que no crecen: cada uno seco o podrido en el vaso.
+La madre, los tres trozos y la hija de cada planta tienen WebP en `assets/ilustraciones/vivero/`. `lib/ui/dibujos_vivero.dart` reutiliza el trozo elegido sobre el vaso durante el enraizado y el brote, y usa un tinte apagado si se seca. El vaso y las raíces son capas dibujadas por separado.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -309,25 +315,21 @@ El cromo «Plantas sin semillas» está en la sección 18.
 
 ## 16. El brazo por dentro («Explora el cuerpo», Medio)
 
-Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de radiografía que el esqueleto. El antebrazo gira en el codo y los músculos cambian de forma mientras se arrastra, así que conviene que la ilustración vaya por piezas sueltas, sobre fondo transparente, que se colocan encima del dibujo:
+El brazo se compone con cuatro WebP transparentes en `assets/ilustraciones/cuerpo/`. El antebrazo gira desde el codo, los músculos cambian de forma y los tendones se dibujan según la postura.
 
-| id | Qué dibujar |
+| id | Uso |
 | --- | --- |
 | `brazo-superior` | El brazo de perfil, del hombro al codo, en radiografía: el húmero blanco, la silueta azul del brazo y un trozo del tronco a la izquierda. Delante del hueso, el hueco para el bíceps; detrás, el del tríceps. |
 | `brazo-antebrazo` | El antebrazo con el cúbito y el radio, y la mano con el pulgar hacia delante, en la misma radiografía. Se gira desde el codo. |
-| `biceps-relajado`, `biceps-encogido` | El bíceps rojo con sus fibras: largo y delgado (relajado) y corto y abultado (encogido, más vivo). Con sus tendones blancos en las puntas. |
-| `triceps-relajado`, `triceps-encogido` | Lo mismo con el tríceps, detrás del húmero. |
+| `biceps`, `triceps` | Una ilustración por músculo. El tamaño y el color se adaptan a la contracción. |
 
 ## 17. Portadas de juegos recientes (4)
 
-Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
+Las portadas de Carrera de relevos, Explora el cuerpo (actualizada sin la linterna), La película de la planta y El laboratorio de la luz (actualizada con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
 
 ## 18. Cromos que han cambiado o son nuevos (14)
 
-Estos cromos han cambiado de contenido para que encajen con lo que enseña su nivel, o son nuevos. Se ha quitado su ilustración anterior y, mientras tanto, se ven con un dibujo provisional hecho con código (`lib/ui/cromos_provisionales.dart`). Conservan su id para no perder el progreso guardado.
-
-- **Dónde:** `assets/cromos/<id>.webp`, con el estilo común de arriba.
-- **Al tenerla:** quitar el id de `cromosConArtePendiente` y de `cromoProvisional` en `lib/ui/cromos_provisionales.dart`, añadirlo a `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`.
+Los 14 cromos de esta sección tienen su WebP en `assets/cromos/<id>.webp`, registrado en `lib/ui/arte_webp.dart` y con `"arteCromo": true` en `content/catalog.json`. Conservan su id para mantener el progreso guardado.
 
 | id | Juego y nivel | Título | Qué dibujar |
 | --- | --- | --- | --- |
@@ -344,7 +346,7 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `celula` | Así empieza una vida, Difícil | De una célula a billones | Una célula redonda que se divide en dos, en cuatro y en ocho, en fila de izquierda a derecha. |
 | `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
-| `especie-invasora` | Monta el ecosistema, Difícil | El equilibrio del claro | Un claro con hierba, conejos y zorros en una balanza de madera; en la orilla del río, un visón americano oscuro llega y la desequilibra. (El provisional es una balanza con el conejo y el zorro.) |
+| `especie-invasora` | Monta el ecosistema, Difícil | El equilibrio del claro | Un claro con hierba, conejos y zorros en una balanza de madera; en la orilla del río, un visón americano oscuro llega y la desequilibra. |
 
 ## 19. Del huerto a la mesa
 
@@ -360,11 +362,11 @@ Además:
 
 - **Alimentos por dentro (Medio):** el pimiento cortado de través con sus semillas, la patata con un ojo que brota, la cebolla cortada con sus capas, la alcachofa abierta con el corazón y los pelillos morados, la vaina abierta con los guisantes y el boniato cortado, naranja y sin ojos. Hoy se dibujan con código (`PintorPorDentroHuerto`).
 - **Lo que va a la mesa (los tres niveles):** junto a cada pregunta se ve, en pequeño (100 × 100), el alimento o el producto: zanahoria, lechuga, tomate, brócoli, manojo de espárragos, fresa, pimiento, patata, cebolla, alcachofa, vaina de guisantes, boniato y, en el Difícil, una hogaza de pan, una botella de aceite, un cuenco de azúcar con terrones, una mesa de madera, una camiseta y una taza de infusión. Hoy se dibujan con código (`PintorAlimentoHuerto`); los productos se ven también en el cartel del Difícil.
-- **Cromo `recursos-plantas`:** ahora es «De la planta al producto». Su ilustración (trigo, cebolla, patata y algodón) sigue valiendo a medias; conviene rehacerla con el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.
+- **Cromo `recursos-plantas`:** «De la planta al producto» ya muestra el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.
 
 ## 20. ¿Huevo o barriga? (Medio y Difícil)
 
-Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo marco redondeado que los demás pasos; la ilustración va en `assets/ilustraciones/nacimiento/<id>.webp`, cuadrada y sin fondo.
+Las ilustraciones están en `assets/ilustraciones/nacimiento/<id>.webp`, cuadradas y sin fondo. El adulto del saltamontes reutiliza `assets/ilustraciones/retos/saltamontes-prado.webp`. `lib/ui/dibujos_nacimiento.dart` conserva el marco y el dibujo de respaldo.
 
 | Id | Qué dibujar |
 | --- | --- |
@@ -381,28 +383,28 @@ Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo mar
 
 ## 21. Picos, dientes y huellas y Grupos de animales
 
-Cada herramienta del laboratorio abre un primer plano dentro de una lupa redonda. Hoy se dibujan con código (`lib/ui/lupa_laboratorio.dart`, `_PintorLupa`, y `lib/ui/lupa_dieta.dart` para «Picos, dientes y huellas»); la ilustración iría en `assets/ilustraciones/lupa/<juego>-<animal>-<herramienta>.webp`, cuadrada, con el fondo claro de la lupa.
+Cada herramienta abre un primer plano dentro de una lupa redonda. Los seis picos o dientes de Medio usan `assets/ilustraciones/lupa/dieta-<animal>-pico.webp` y los seis rayos X de Fácil usan `assets/ilustraciones/lupa/grupos-<animal>-rayos-x.webp`. Las demás vistas se dibujan en `lib/ui/lupa_laboratorio.dart` y sus archivos de apoyo.
 
 - **Picos, dientes y huellas, Fácil** (herbívoros, lobo, lince, jabalí y oso): la dentadura en rayos X (blanca sobre azul oscuro, con los colmillos, los incisivos y las muelas de cada uno), el plato con lo que come y la mandíbula con flechas que enseñan si corta de arriba abajo o muele de lado a lado.
 - **Picos, dientes y huellas, Medio** (águila, búho, garza, pato cuchara, ardilla y castor): la cabeza de perfil (de frente el búho) con el pico o los dientes señalados por un halo amarillo (el gancho del águila, el pico escondido entre las plumas del búho, la lanza de la garza sobre el agua, el pico en cuchara con su peine, los incisivos naranjas de la ardilla con una avellana y los del castor sobre un palo mordido); la pata (dedos amarillos con uñas negras curvas sobre una rama, los mismos con plumas en el búho, dos zancos en el agua con una flecha que marca lo largos que son, la pata naranja palmeada vista desde abajo, dos manos que agarran una piña, y la mano del castor con una rama y su pata de atrás palmeada bajo el agua); y un plato sobre un mantel de cuadros con su comida (conejo y perdiz, dos ratones, pez y rana, agua con larvas, pulgas de agua y semillas, piña, nuez, bellota y seta, y una rama con hojas, tiras de corteza y una hoja de nenúfar).
 - **Picos, dientes y huellas, Difícil**: la huella en el barro; la pata que la deja (la pezuña partida en dos con los espolones sobre la roca, el casco redondo con el mechón de pelo, la mano de la nutria con la membrana entre los cinco dedos, la almohadilla del lobo con las uñas a la vista y la del lince sin ellas); y el suelo con su rastro (huellas partidas subiendo por la roca, herraduras en el prado, huellas de cinco dedos hacia el río, y el rastro en línea recta del lobo en la nieve y del lince en el monte).
 - **Grupos de animales, Fácil y Medio**: el esqueleto en rayos X (o la armadura de fuera, o nada en los de cuerpo blando), la piel de cerca (pelo, plumas, escamas secas, piel húmeda, escamas mojadas, placas, caparazón, ventosas) y el cuerpo con las patas, alas, brazos o aletas contados.
 - **Grupos de animales, Difícil** (`PintorEscenaTemperatura` en `lib/ui/laboratorio_temperatura.dart`): el sitio de cada animal de día y de noche, con estrellas o nubes, colinas, una roca al sol para la lagartija, el río para la trucha y la charca para la rana. Los termómetros y la gráfica se quedan con código.
-- **Portada de Grupos de animales** (`assets/mundos/grupos.webp`): es provisional, compuesta con dibujos que ya había (gorrión, lagartija y caballito de mar en la página izquierda; escarabajo, pulpo y cangrejo en la derecha). Conviene rehacerla con el mismo libro abierto que las demás: a la izquierda, vertebrados con su esqueleto asomando; a la derecha, invertebrados.
-## 22. Cromos de La reserva que conviene rehacer (2)
+- **Portada de Grupos de animales** (`assets/mundos/grupos.webp`): ya usa el libro abierto con vertebrados a la izquierda e invertebrados a la derecha.
+## 22. Cromos rehechos de La reserva (2)
 
-Tienen ilustración, pero salen animales que no están en su nivel. Al rehacerlos se sustituye el fichero `assets/cromos/<id>.webp` y no hay que tocar el código.
+Se han actualizado los dos WebP en `assets/cromos/<id>.webp` con animales del nivel.
 
 | id | Juego y nivel | Título | Qué dibujar |
 | --- | --- | --- | --- |
-| `herbivoro` | Picos, dientes y huellas, Fácil | Herbívoros, carnívoros y omnívoros | Un ciervo comiendo hierba, un lobo con un hueso y un jabalí hozando bellotas, juntos en un claro del bosque. (La actual tiene un búho, que no sale en el nivel.) |
-| `pico-garra` | Picos, dientes y huellas, Medio | Picos, dientes y garras | Un águila real con el pico en gancho, una garza real con el pico largo en el agua y una ardilla roja royendo una piña. (La actual tiene un martín pescador, que no sale en el nivel.) |
+| `herbivoro` | Picos, dientes y huellas, Fácil | Herbívoros, carnívoros y omnívoros | Un ciervo comiendo hierba, un lobo con un hueso y un jabalí hozando bellotas, juntos en un claro del bosque. |
+| `pico-garra` | Picos, dientes y huellas, Medio | Picos, dientes y garras | Un águila real con el pico en gancho, una garza real con el pico largo en el agua y una ardilla roja royendo una piña. |
 
 El resto de cromos de La reserva encajan con su nivel. El de `branquias` («Huellas, pezuñas y garras») enseña una huella palmeada, que sirve para la nutria del nivel.
 
 ## 23. Carrera de relevos
 
-Los corredores usan los dibujos de animales que ya hay. Se pintan con código en `lib/ui/dibujos_carrera.dart` (`_PintorTramo`, `_PintorCalle` y `_PintorMeta`):
+Los corredores reutilizan los dibujos de animales. Los seis fondos, la calle rival y el arco de meta están en `assets/ilustraciones/carrera/<id>.webp`. Las marcas de cada tramo y la línea de meta se dibujan encima para conservar su posición:
 
 | id | Qué dibujar |
 | --- | --- |
@@ -412,9 +414,9 @@ Los corredores usan los dibujos de animales que ya hay. Se pintan con código en
 
 ## 24. Explora el cuerpo
 
-Las escenas se dibujan con código en `lib/ui/dibujos_linterna.dart` (`EscenaLinternaPintor`) sobre un lienzo de 300 × 400. Las partes que se tocan tienen su forma propia en el mismo lienzo, así que la ilustración tiene que respetar las mismas medidas y posiciones:
+Las siete escenas usan WebP en `assets/ilustraciones/cuerpo/` con las proporciones del lienzo de 300 × 400. La lupa y las miniaturas reutilizan las mismas ilustraciones. El juego conserva las zonas táctiles y sus rótulos.
 
-| id | Qué dibujar |
+| id | Qué muestra |
 | --- | --- |
 | `nino` | Un niño de pie en su cuarto, de frente, con camiseta azul y pantalón azul oscuro y los brazos un poco separados del cuerpo. |
 | `cara` | La cara del mismo niño, grande y en su cuarto, con los ojos, la nariz, la boca y las orejas bien marcados. |
@@ -427,7 +429,7 @@ El brazo de Medio está en la sección 16.
 
 ## 25. La película de la planta
 
-Los fotogramas se dibujan con código en `lib/ui/dibujos_pelicula.dart` (`PintorPelicula`) en un lienzo de 100 × 100 con el cielo arriba y la tierra a partir de y = 72. Las plantas sin semillas del Difícil están en la sección 15.
+Los 18 fotogramas de Fácil y Medio usan `assets/ilustraciones/pelicula/<planta>-<fase>.webp`. Comparten encuadre y altura del suelo. `PintorPelicula` conserva el dibujo de respaldo. Las plantas sin semillas del Difícil están en la sección 15.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -435,27 +437,27 @@ Los fotogramas se dibujan con código en `lib/ui/dibujos_pelicula.dart` (`Pintor
 
 ## 26. Paisajes de Explorar
 
-Los tres paisajes de Explorar («La reserva viva», «El jardín del invernadero» y «El cuerpo por dentro») se pintan con código (`PintorBiomasSantuarioDetallado` en `lib/ui/dibujos_natu/paisajes_explorar.dart`), con una versión de mediodía y otra de atardecer. Encima se colocan los cromos en los sitios de `lib/ui/explorar/lugares_explorar.dart` (x e y de 0 a 1), así que la ilustración tiene que dejar libre cada sitio y respetar dónde está:
+Los tres paisajes de Explorar («La reserva viva», «El jardín del invernadero» y «El cuerpo por dentro») usan WebP. La reserva y el invernadero comparten el mismo fondo entre el mediodía y el atardecer, con una capa de luz distinta. Encima se colocan los cromos en los sitios de `lib/ui/explorar/lugares_explorar.dart` (x e y de 0 a 1), así que la ilustración tiene que dejar libre cada sitio y respetar dónde está:
 
-- **La reserva viva** (`assets/mundos/explorar-reserva.webp`, apaisado 5 : 4, en versión de mediodía y de atardecer): arriba, la copa de la selva con una rama a la izquierda (el tucán, en 0,11 · 0,20), el cielo abierto (la carrera), un nido en la ladera de la montaña (¿Huevo o barriga?) y la costa helada a la derecha (el pingüino); en medio, el claro del bosque, la pradera y el prado de la montaña; más abajo, las dunas del desierto a la izquierda (el camello), el bosque templado (el oso), la orilla de la pradera (Picos, dientes y huellas), la charca de agua dulce (la rana) y el arroyo de la charca (¿Cómo respira?); y abajo, el mar: océano abierto (el delfín), playa de rocas (Grupos de animales), orilla limpia (Cuida la reserva) y el arrecife (el pulpo). Sin animales: los ponen los cromos.
-- **El jardín del invernadero** (`assets/mundos/explorar-invernadero.webp`): dehesa, pradera con colmena, bosque de hoja caduca, ladera soleada, ribera del arroyo, rincón del herbario, huerta, campo de cultivo y, abajo, la tierra cortada con las raíces.
-- **El cuerpo por dentro** (`assets/mundos/explorar-cuerpo.webp`): el cuerpo de frente en el centro, con los órganos en su sitio, y dos paneles a los lados unidos al cuerpo por líneas (`conexionesCuerpo`).
+- **La reserva viva** (`assets/ilustraciones/explorar/reserva.webp`, apaisado 5 : 4, en versión de mediodía y de atardecer): arriba, la copa de la selva con una rama a la izquierda (el tucán, en 0,11 · 0,20), el cielo abierto (la carrera), un nido en la ladera de la montaña (¿Huevo o barriga?) y la costa helada a la derecha (el pingüino); en medio, el claro del bosque, la pradera y el prado de la montaña; más abajo, las dunas del desierto a la izquierda (el camello), el bosque templado (el oso), la orilla de la pradera (Picos, dientes y huellas), la charca de agua dulce (la rana) y el arroyo de la charca (¿Cómo respira?); y abajo, el mar: océano abierto (el delfín), playa de rocas (Grupos de animales), orilla limpia (Cuida la reserva) y el arrecife (el pulpo). Sin animales: los ponen los cromos.
+- **El jardín del invernadero** (`assets/ilustraciones/explorar/invernadero.webp`): dehesa, pradera con colmena, bosque de hoja caduca, ladera soleada, ribera del arroyo, rincón del herbario, huerta, campo de cultivo y, abajo, la tierra cortada con las raíces.
+- **El cuerpo por dentro** (`assets/ilustraciones/explorar/cuerpo.webp`): el cuerpo de frente en el centro, con los órganos en su sitio, y dos paneles a los lados unidos al cuerpo por líneas (`conexionesCuerpo`).
 
-Para usarlos habría que pintar el WebP debajo de los cromos en `lib/ui/explorar/paisaje_explorar.dart` en lugar del pintor.
+En `lib/ui/explorar/paisaje_explorar.dart`, el WebP queda por debajo de los cromos y el pintor dibuja las conexiones y los efectos de cada mapa encima.
 
 ## 27. Tarjetas de dificultad de La reserva
 
-Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él. En «Cada uno a su hogar», «Picos, dientes y huellas» y «Grupos de animales» se eligen en `muestrasNivelLugar` (`lib/ui/muestras_nivel.dart`), y en «Monta el ecosistema» en `_muestrasNivel` (`lib/ui/ecosistema.dart`). Casi todos ya tienen WebP; estos todavía se pintan con código:
+Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él. En «Cada uno a su hogar», «Picos, dientes y huellas» y «Grupos de animales» se eligen en `muestrasNivelLugar` (`lib/ui/muestras_nivel.dart`), y en «Monta el ecosistema» en `_muestrasNivel` (`lib/ui/ecosistema.dart`). El icono `temp-sangre` ya tiene WebP. Las demás muestras de esta tabla reutilizan el arte del juego:
 
 | id | Dónde sale | Qué dibujar |
 | --- | --- | --- |
-| `temp-sangre` (`assets/ilustraciones/retos/temp-sangre.webp`, cuadrado) | Grupos de animales, Difícil, y dibujo provisional del cromo `artropodo` | Dos termómetros juntos: uno rojo y alto con un sol pequeño encima (sangre caliente) y otro azul, más bajo, con una flecha que sube y baja (sangre fría). |
+| `temp-sangre` (`assets/ilustraciones/retos/temp-sangre.webp`, cuadrado) | Grupos de animales, Difícil | Dos termómetros juntos: uno rojo y alto con un sol pequeño encima (sangre caliente) y otro azul, más bajo, con una flecha que sube y baja (sangre fría). |
 | `lluvia`, `setas` | Monta el ecosistema, Fácil y Medio | Los de la sección 5 (recursos y seres de la red). |
 | Sucesos `sequia` e `invasora` | Monta el ecosistema, Difícil | Los de la sección 5 (sucesos y visón americano). |
 
 ## 28. Polen y semillas viajeras
 
-**Ejemplares nuevos** (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cadillo-pelo.webp` o `abeto-cono.webp`). Hoy se ven con un dibujo provisional de `lib/ui/dibujos_nuevos_juegos/pintor_iconos.dart`.
+**Ejemplares nuevos** (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cadillo-pelo.webp` o `abeto-cono.webp`). Los tres ejemplares ya tienen WebP.
 
 | id | Qué dibujar |
 | --- | --- |

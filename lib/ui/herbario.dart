@@ -18,6 +18,7 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/planta.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -390,10 +391,21 @@ class _HerbarioPageState extends State<HerbarioPage>
                     ),
                     EtiquetaRecomendado(nivelId: niveles[i].id),
                     const SizedBox(height: 8),
-                    Texto(
-                      niveles[i].preguntaFunciones
-                          ? 'Cinco rótulos y sus funciones'
-                          : '${niveles[i].partes.length == 3 ? 'Tres' : 'Cinco'} partes con dibujo',
+                    MuestrasYResumen(
+                      muestras: [
+                        MuestraNivelLugar(
+                          id: switch (niveles[i].id) {
+                            'medio' => 'cromos/flor',
+                            'dificil' => 'cromos/hoja',
+                            _ => 'cromos/raiz',
+                          },
+                        ),
+                      ],
+                      resumen: Texto(
+                        niveles[i].preguntaFunciones
+                            ? 'Cinco rótulos y sus funciones'
+                            : '${niveles[i].partes.length == 3 ? 'Tres' : 'Cinco'} partes con dibujo',
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Wrap(

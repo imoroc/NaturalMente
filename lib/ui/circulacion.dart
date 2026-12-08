@@ -18,6 +18,7 @@ import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -400,7 +401,7 @@ class _CirculacionPageState extends State<CirculacionPage>
     final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
     final colores = context.coloresNaturales;
     const iconos = {
-      'facil': 'corazon',
+      'facil': 'fonendo',
       'medio': 'pulmones',
       'dificil': 'rinon',
     };
@@ -560,22 +561,22 @@ class _CirculacionPageState extends State<CirculacionPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-        KeyedSubtree(
-          key: ValueKey('sangre-paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'buscar' => _buscar(p, ancho),
-            'ritmo' => _ritmo(p, ancho),
-            'ruta' => _ruta(p, ancho),
-            'parada' => _parada(p, ancho),
-            'diafragma' => _diafragma(p, ancho),
-            'aparato' => _aparato(p, ancho),
-            _ => _pregunta(p),
-          },
-        ),
-        ],
-      );
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeyedSubtree(
+              key: ValueKey('sangre-paso-${paso.id}'),
+              child: switch (paso.tipo) {
+                'buscar' => _buscar(p, ancho),
+                'ritmo' => _ritmo(p, ancho),
+                'ruta' => _ruta(p, ancho),
+                'parada' => _parada(p, ancho),
+                'diafragma' => _diafragma(p, ancho),
+                'aparato' => _aparato(p, ancho),
+                _ => _pregunta(p),
+              },
+            ),
+          ],
+        );
       },
       abajo: const [],
     );
@@ -626,17 +627,21 @@ class _CirculacionPageState extends State<CirculacionPage>
               child: Stack(
                 children: [
                   const Positioned.fill(
-                    child: CustomPaint(painter: EscenaLinternaPintor('nino')),
+                    child: IlustracionEstatica(
+                      grupo: 'sangre',
+                      id: 'nino',
+                      respaldo: CustomPaint(
+                        painter: EscenaLinternaPintor('nino'),
+                      ),
+                    ),
                   ),
                   Positioned.fill(
                     child: _animado(
-                      () => CustomPaint(
-                        painter: PintorFonendo(
-                          zona: zona,
-                          corazon: _animando || p.hecho,
-                          fase: _t,
-                        ),
-                      ),
+                      () => PintorFonendo(
+                        zona: zona,
+                        corazon: _animando || p.hecho,
+                        fase: _t,
+                      ).construirEscena(),
                     ),
                   ),
                   for (final MapEntry(key: id, value: caja)
@@ -687,7 +692,19 @@ class _CirculacionPageState extends State<CirculacionPage>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icono, size: 56, color: colores.contenido(color)),
+              SizedBox.square(
+                dimension: 56,
+                child: IlustracionEstatica(
+                  grupo: 'sangre',
+                  id: p.paso.actividad,
+                  ajuste: BoxFit.contain,
+                  respaldo: Icon(
+                    icono,
+                    size: 56,
+                    color: colores.contenido(color),
+                  ),
+                ),
+              ),
               const SizedBox(width: 10),
               Flexible(
                 child: Texto(
@@ -738,14 +755,12 @@ class _CirculacionPageState extends State<CirculacionPage>
                           AspectRatio(
                             aspectRatio: 1,
                             child: _animado(
-                              () => CustomPaint(
-                                painter: PintorLatido(
-                                  golpes: golpesLatido[id]!,
-                                  fase: _eleccion == id
-                                      ? _t
-                                      : (_animando ? 0 : _pulso.value),
-                                ),
-                              ),
+                              () => PintorLatido(
+                                golpes: golpesLatido[id]!,
+                                fase: _eleccion == id
+                                    ? _t
+                                    : (_animando ? 0 : _pulso.value),
+                              ).construirEscena(),
                             ),
                           ),
                           Texto(
@@ -821,15 +836,13 @@ class _CirculacionPageState extends State<CirculacionPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => CustomPaint(
-                      painter: PintorCircuito(
-                        lugar: _animando ? paso.desde : p.lugar,
-                        destino: _animando ? _eleccion : null,
-                        t: _t,
-                        oxigeno: _oxigeno(p),
-                        conGlobulo: !quieto,
-                      ),
-                    ),
+                    () => PintorCircuito(
+                      lugar: _animando ? paso.desde : p.lugar,
+                      destino: _animando ? _eleccion : null,
+                      t: _t,
+                      oxigeno: _oxigeno(p),
+                      conGlobulo: !quieto,
+                    ).construirEscena(),
                   ),
                 ),
                 // Cada destino del mapa recibe el glóbulo y se puede tocar.
@@ -940,7 +953,7 @@ class _CirculacionPageState extends State<CirculacionPage>
   Widget _globuloArrastrable(PartidaSangre p, double tamano) {
     Widget globulo(double t) => SizedBox.square(
       dimension: t,
-      child: CustomPaint(painter: _PintorGlobulo(oxigeno: _oxigeno(p))),
+      child: DibujoGlobuloSangre(oxigeno: _oxigeno(p)),
     );
     return Semantics(
       label: context.traducir('Glóbulo rojo'),
@@ -1022,16 +1035,14 @@ class _CirculacionPageState extends State<CirculacionPage>
                   child: _colorSangre(
                     p,
                     (oxigeno) => _animado(
-                      () => CustomPaint(
-                        painter: PintorIntercambio(
-                          lugar: paso.lugar,
-                          oxigeno: oxigeno,
-                          t: _t,
-                          vejiga: paso.lugar == 'rinon'
-                              ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
-                              : 0,
-                        ),
-                      ),
+                      () => PintorIntercambio(
+                        lugar: paso.lugar,
+                        oxigeno: oxigeno,
+                        t: _t,
+                        vejiga: paso.lugar == 'rinon'
+                            ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
+                            : 0,
+                      ).construirEscena(),
                     ),
                   ),
                 ),
@@ -1135,7 +1146,19 @@ class _CirculacionPageState extends State<CirculacionPage>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icono, size: 22, color: colores.contenido(color)),
+                    SizedBox.square(
+                      dimension: 22,
+                      child: IlustracionEstatica(
+                        grupo: 'sangre',
+                        id: s.id,
+                        ajuste: BoxFit.contain,
+                        respaldo: Icon(
+                          icono,
+                          size: 22,
+                          color: colores.contenido(color),
+                        ),
+                      ),
+                    ),
                     if (simbolo.isNotEmpty)
                       Text(
                         simbolo,
@@ -1210,14 +1233,12 @@ class _CirculacionPageState extends State<CirculacionPage>
               width: lado,
               height: lado * 1.05,
               child: _animado(
-                () => CustomPaint(
-                  painter: PintorDiafragma(
-                    llenado: llenado(),
-                    aire: _animando ? (inspirar ? 1 : -1) : 0,
-                    desplazamiento: _dyDiafragma / lado,
-                    asa: !p.hecho && !_animando,
-                  ),
-                ),
+                () => PintorDiafragma(
+                  llenado: llenado(),
+                  aire: _animando ? (inspirar ? 1 : -1) : 0,
+                  desplazamiento: _dyDiafragma / lado,
+                  asa: !p.hecho && !_animando,
+                ).construirEscena(),
               ),
             ),
           ),
@@ -1272,15 +1293,10 @@ class _CirculacionPageState extends State<CirculacionPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: SizedBox(
-            width: lado,
-            height: lado,
-            child: CustomPaint(
-              painter: PintorParada(
-                lugar: paso.lugar,
-                vejiga: paso.lugar == 'rinon' ? 1 : 0,
-              ),
-            ),
+          child: IconoLugarSangre(
+            lugar: paso.lugar,
+            tamano: lado,
+            vejiga: paso.lugar == 'rinon' ? 1 : 0,
           ),
         ),
         Texto(
@@ -1349,21 +1365,4 @@ class _CirculacionPageState extends State<CirculacionPage>
         ),
     ],
   );
-}
-
-class _PintorGlobulo extends CustomPainter {
-  const _PintorGlobulo({required this.oxigeno});
-
-  final double oxigeno;
-
-  @override
-  void paint(Canvas canvas, Size size) => globuloRojo(
-    canvas,
-    size.center(Offset.zero),
-    size.width * .42,
-    colorSangre(oxigeno),
-  );
-
-  @override
-  bool shouldRepaint(_PintorGlobulo old) => old.oxigeno != oxigeno;
 }

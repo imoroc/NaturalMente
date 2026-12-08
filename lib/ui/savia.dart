@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -421,10 +422,24 @@ class _SaviaPageState extends State<SaviaPage>
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(
-                              iconos[nivel.id],
-                              size: 40,
-                              color: colores.contenido(const Color(0xFF2E7D32)),
+                            SizedBox.square(
+                              dimension: 40,
+                              child: IlustracionEstatica(
+                                grupo: 'savia',
+                                id: switch (nivel.id) {
+                                  'medio' => 'clavel-corola',
+                                  'dificil' => 'vasos',
+                                  _ => 'maceta-sana',
+                                },
+                                ajuste: BoxFit.contain,
+                                respaldo: Icon(
+                                  iconos[nivel.id],
+                                  size: 40,
+                                  color: colores.contenido(
+                                    const Color(0xFF2E7D32),
+                                  ),
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(child: Texto(nivel.resumen)),
@@ -516,19 +531,19 @@ class _SaviaPageState extends State<SaviaPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        KeyedSubtree(
-          key: ValueKey('savia-paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'regar' => _regar(p, ancho),
-            'camino' => _camino(p, ancho),
-            'prediccion' => _prediccion(p, ancho),
-            'corte' => _cortarApio(p, ancho),
-            'bolsas' => _bolsas(p, ancho),
-            'vasos' => _vasos(p, ancho),
-            'gases' => _gases(p, ancho),
-            _ => _pregunta(p),
-          },
-        ),
+          KeyedSubtree(
+            key: ValueKey('savia-paso-${paso.id}'),
+            child: switch (paso.tipo) {
+              'regar' => _regar(p, ancho),
+              'camino' => _camino(p, ancho),
+              'prediccion' => _prediccion(p, ancho),
+              'corte' => _cortarApio(p, ancho),
+              'bolsas' => _bolsas(p, ancho),
+              'vasos' => _vasos(p, ancho),
+              'gases' => _gases(p, ancho),
+              _ => _pregunta(p),
+            },
+          ),
         ],
       ),
       abajo: const [],
@@ -603,7 +618,7 @@ class _SaviaPageState extends State<SaviaPage>
     double ancho, {
     required List<String> partes,
     required String prefijo,
-    required CustomPainter Function() pintor,
+    required PintorPlantaMaceta Function() pintor,
     Widget? regadera,
   }) {
     final lado = math.min(ancho * .74, 320.0);
@@ -636,9 +651,7 @@ class _SaviaPageState extends State<SaviaPage>
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned.fill(
-              child: _animado(() => CustomPaint(painter: pintor())),
-            ),
+            Positioned.fill(child: _animado(() => pintor().construirEscena())),
             // Las hojas, que ocupan más, van debajo para que el tallo se
             // pueda tocar entre ellas.
             for (final id in [
@@ -702,9 +715,9 @@ class _SaviaPageState extends State<SaviaPage>
   }
 
   Widget _regar(PartidaSavia p, double ancho) {
-    const regadera = SizedBox.square(
+    final regadera = SizedBox.square(
       dimension: 72,
-      child: CustomPaint(painter: PintorRegadera()),
+      child: const PintorRegadera().construirEscena(),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -728,17 +741,13 @@ class _SaviaPageState extends State<SaviaPage>
                     onDragStarted: context.sonidoSeleccion,
                     feedback: Transform.translate(
                       offset: const Offset(-40, -40),
-                      child: const SizedBox.square(
+                      child: SizedBox.square(
                         dimension: 80,
-                        child: CustomPaint(
-                          painter: PintorRegadera(inclinada: 1),
-                        ),
+                        child: const PintorRegadera(inclinada: 1)
+                            .construirEscena(),
                       ),
                     ),
-                    childWhenDragging: const Opacity(
-                      opacity: .3,
-                      child: regadera,
-                    ),
+                    childWhenDragging: Opacity(opacity: .3, child: regadera),
                     child: regadera,
                   ),
                 )
@@ -786,19 +795,19 @@ class _SaviaPageState extends State<SaviaPage>
         idDe: (o) => o.id,
       );
 
-  CustomPainter _pintorPrediccion(
-    String escena,
-    String? resultado,
-    double progreso,
-  ) => switch (escena) {
-    'anillado' => PintorAnillado(resultado: resultado, progreso: progreso),
-    _ => PintorClavel(
-      escena: escena,
-      color: colorantesSavia[_colorante]!,
-      resultado: resultado,
-      progreso: progreso,
-    ),
-  };
+  Widget _dibujoPrediccion(String escena, String? resultado, double progreso) =>
+      switch (escena) {
+        'anillado' => PintorAnillado(
+          resultado: resultado,
+          progreso: progreso,
+        ).construirEscena(),
+        _ => PintorClavel(
+          escena: escena,
+          color: colorantesSavia[_colorante]!,
+          resultado: resultado,
+          progreso: progreso,
+        ).construirEscena(),
+      };
 
   Widget _prediccion(PartidaSavia p, double ancho) {
     final paso = p.paso;
@@ -842,9 +851,7 @@ class _SaviaPageState extends State<SaviaPage>
             height: lado * 1.12,
             child: _animado(() {
               final elegido = _eleccion ?? (p.hecho ? paso.respuesta : null);
-              return CustomPaint(
-                painter: _pintorPrediccion(paso.escena, elegido, _visto(p)),
-              );
+              return _dibujoPrediccion(paso.escena, elegido, _visto(p));
             }),
           ),
         ),
@@ -865,9 +872,7 @@ class _SaviaPageState extends State<SaviaPage>
                       children: [
                         AspectRatio(
                           aspectRatio: 1 / 1.12,
-                          child: CustomPaint(
-                            painter: _pintorPrediccion(paso.escena, o.id, 1),
-                          ),
+                          child: _dibujoPrediccion(paso.escena, o.id, 1),
                         ),
                         Texto(
                           o.nombre,
@@ -912,13 +917,11 @@ class _SaviaPageState extends State<SaviaPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => CustomPaint(
-                      painter: PintorApio(
-                        color: color,
-                        cortado: p.cortado ? _corte.value : 0,
-                        cuchillo: _cuchillo,
-                      ),
-                    ),
+                    () => PintorApio(
+                      color: color,
+                      cortado: p.cortado ? _corte.value : 0,
+                      cuchillo: _cuchillo,
+                    ).construirEscena(),
                   ),
                 ),
                 // Se corta deslizando el dedo por la línea de puntos.
@@ -970,7 +973,16 @@ class _SaviaPageState extends State<SaviaPage>
             child: FilledButton.tonalIcon(
               key: const Key('cortar'),
               onPressed: _cortar,
-              icon: const Icon(Icons.content_cut_rounded),
+              icon: const SizedBox(
+                width: 24,
+                height: 16,
+                child: IlustracionEstatica(
+                  grupo: 'savia',
+                  id: 'cuchillo',
+                  ajuste: BoxFit.contain,
+                  respaldo: Icon(Icons.content_cut_rounded),
+                ),
+              ),
               label: const Texto('Cortar'),
             ),
           )
@@ -1005,9 +1017,10 @@ class _SaviaPageState extends State<SaviaPage>
                       AspectRatio(
                         aspectRatio: 100 / 130,
                         child: _animado(
-                          () => CustomPaint(
-                            painter: PintorBolsa(planta: id, gotas: _visto(p)),
-                          ),
+                          () => PintorBolsa(
+                            planta: id,
+                            gotas: _visto(p),
+                          ).construirEscena(),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1089,15 +1102,13 @@ class _SaviaPageState extends State<SaviaPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => CustomPaint(
-                      painter: PintorVasos(
-                        carga: paso.carga,
-                        desde: paso.desde,
-                        hacia: paso.hacia,
-                        vaso: _eleccion ?? (p.hecho ? paso.respuesta : null),
-                        t: _visto(p),
-                      ),
-                    ),
+                    () => PintorVasos(
+                      carga: paso.carga,
+                      desde: paso.desde,
+                      hacia: paso.hacia,
+                      vaso: _eleccion ?? (p.hecho ? paso.respuesta : null),
+                      t: _visto(p),
+                    ).construirEscena(),
                   ),
                 ),
                 // Cada lado del tallo recibe la gota.
@@ -1222,14 +1233,12 @@ class _SaviaPageState extends State<SaviaPage>
             width: lado,
             height: lado * .7,
             child: _animado(
-              () => CustomPaint(
-                painter: PintorHojaGases(
-                  momento: paso.momento,
-                  gases: p.tocadas.toSet(),
-                  nuevo: _animando ? _eleccion : null,
-                  t: _t,
-                ),
-              ),
+              () => PintorHojaGases(
+                momento: paso.momento,
+                gases: p.tocadas.toSet(),
+                nuevo: _animando ? _eleccion : null,
+                t: _t,
+              ).construirEscena(),
             ),
           ),
         ),
@@ -1253,11 +1262,19 @@ class _SaviaPageState extends State<SaviaPage>
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
-                      Icon(
-                        gas.endsWith('entra')
-                            ? Icons.login_rounded
-                            : Icons.logout_rounded,
-                        size: 28,
+                      SizedBox.square(
+                        dimension: 28,
+                        child: IlustracionEstatica(
+                          grupo: 'sangre',
+                          id: gas.startsWith('o2') ? 'o2' : 'co2',
+                          ajuste: BoxFit.contain,
+                          respaldo: Icon(
+                            gas.endsWith('entra')
+                                ? Icons.login_rounded
+                                : Icons.logout_rounded,
+                            size: 28,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(

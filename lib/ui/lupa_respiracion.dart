@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
-// Dibujos con código de «¿Cómo respira?»: lo que enseña la lupa de cada
-// animal, el dibujo de cada caja y la ballena y la tortuga marina. Son
-// provisionales hasta que llegue el arte (docs/ilustraciones-pendientes.md).
+// Dibujos de respaldo de «¿Cómo respira?» y flechas sobre la lupa de la trucha.
 //
 // Todo se pinta en un lienzo de 100 × 100.
 
@@ -211,12 +210,81 @@ class LupaRespira extends StatelessWidget {
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: quieto ? 1 : 0, end: 1),
         duration: Duration(milliseconds: quieto ? 0 : 1800),
-        builder: (context, t, _) => CustomPaint(
-          painter: PintorLupaRespira(organo: organo, animal: animal, t: t),
-        ),
+        builder: (context, t, _) {
+          final respaldo = CustomPaint(
+            painter: PintorLupaRespira(organo: organo, animal: animal, t: t),
+          );
+          if (animal.isEmpty) return respaldo;
+          if (animal == 'trucha-arroyo') return _TruchaConFlujo(t: t);
+          return Transform.scale(
+            scale: .96 + .04 * Curves.easeOut.transform(t),
+            child: ClipOval(
+              child: IlustracionEstatica(
+                grupo: 'lupa',
+                id: 'respira-$animal',
+                respaldo: respaldo,
+              ),
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+/// El mismo corte de branquias que ya usa el juego, con el flujo de agua.
+class _TruchaConFlujo extends StatelessWidget {
+  const _TruchaConFlujo({required this.t});
+
+  final double t;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFE0F2FE), Color(0xFF7DD3FC)],
+        ),
+      ),
+      child: CustomPaint(
+        foregroundPainter: _PintorFlujoTrucha(t),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Image.asset(
+            'assets/ilustraciones/retos/resp-branquias.webp',
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _PintorFlujoTrucha extends CustomPainter {
+  const _PintorFlujoTrucha(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _escalar(canvas, size);
+    final ajuste = t < 1 ? 2 * math.sin(t * math.pi) : 0.0;
+    const color = Color(0xFF0369A1);
+    _flecha(canvas, Offset(5 - ajuste, 55), const Offset(19, 52), color);
+    _flecha(
+      canvas,
+      const Offset(74, 66),
+      Offset(91 + ajuste, 61),
+      color,
+      curva: const Offset(85, 67),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorFlujoTrucha oldDelegate) => oldDelegate.t != t;
 }
 
 class PintorLupaRespira extends CustomPainter {

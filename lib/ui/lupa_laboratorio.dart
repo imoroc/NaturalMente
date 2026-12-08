@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 part 'lupa_dieta.dart';
 part 'lupa_estaciones.dart';
@@ -10,7 +11,7 @@ part 'lupa_plantas.dart';
 /// y huellas» (`dieta`), «Grupos de animales» (`grupos`) y «Polen y semillas
 /// viajeras» (`polinizacion`): la dentadura, el pico, la pata, la huella en el
 /// barro, el esqueleto o la piel de cada animal, y la flor, la semilla o la
-/// planta por dentro. Son dibujos provisionales hechos con código.
+/// planta por dentro. Usa el WebP cuando existe para esa herramienta.
 class LupaLaboratorio extends StatelessWidget {
   const LupaLaboratorio({
     required this.actividadId,
@@ -39,10 +40,34 @@ class LupaLaboratorio extends StatelessWidget {
       (actividadId == 'grupos' && nivel != 'dificil');
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _PintorLupa(actividadId, nivel, retoId, modo, color),
-    child: const SizedBox.expand(),
-  );
+  Widget build(BuildContext context) {
+    final respaldo = CustomPaint(
+      painter: _PintorLupa(actividadId, nivel, retoId, modo, color),
+      child: const SizedBox.expand(),
+    );
+    final herramienta = switch ((actividadId, nivel, modo)) {
+      ('dieta', 'medio', 0) => 'pico',
+      ('grupos', 'facil' || 'medio', 0) => 'rayos-x',
+      _ => null,
+    };
+    if (herramienta == null) return respaldo;
+    return IlustracionEstatica(
+      grupo: 'lupa',
+      id: '$actividadId-$retoId-$herramienta',
+      ajuste: BoxFit.contain,
+      respaldo: respaldo,
+      sobreImagen: CustomPaint(
+        painter: _PintorLupa(
+          actividadId,
+          nivel,
+          retoId,
+          modo,
+          color,
+          conContenido: false,
+        ),
+      ),
+    );
+  }
 }
 
 Paint _r(Color c) => Paint()..color = c;
@@ -60,14 +85,16 @@ class _PintorLupa extends CustomPainter {
     this.nivel,
     this.retoId,
     this.modo,
-    this.color,
-  );
+    this.color, {
+    this.conContenido = true,
+  });
 
   final String actividadId;
   final String nivel;
   final String retoId;
   final int modo;
   final Color color;
+  final bool conContenido;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -80,12 +107,14 @@ class _PintorLupa extends CustomPainter {
       centro + Offset(lado * .5, lado * .5),
       _t(const Color(0xFF5D4037), lado * .07),
     );
-    canvas.save();
-    canvas.clipPath(Path()..addOval(circulo));
-    canvas.translate(circulo.left, circulo.top);
-    final l = _L(canvas, lado);
-    _dibujar(l);
-    canvas.restore();
+    if (conContenido) {
+      canvas.save();
+      canvas.clipPath(Path()..addOval(circulo));
+      canvas.translate(circulo.left, circulo.top);
+      final l = _L(canvas, lado);
+      _dibujar(l);
+      canvas.restore();
+    }
     // Brillo del cristal y aro.
     canvas.drawArc(
       circulo.deflate(lado * .08),
@@ -208,7 +237,8 @@ class _PintorLupa extends CustomPainter {
       old.modo != modo ||
       old.nivel != nivel ||
       old.actividadId != actividadId ||
-      old.color != color;
+      old.color != color ||
+      old.conContenido != conContenido;
 }
 
 class _L {

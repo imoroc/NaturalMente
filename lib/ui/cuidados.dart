@@ -615,25 +615,25 @@ class _CuidadosPageState extends State<CuidadosPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        const SizedBox(height: 8),
-        Texto(
-          'Reto ${p.indice + 1} de ${p.total}',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 8),
-        KeyedSubtree(
-          key: ValueKey('reto-${reto.id}'),
-          child: switch (reto.tipo) {
-            'buscar' => _buscar(p, math.min(ancho, 520)),
-            'lavar' => _lavar(p, math.min(ancho, 420)),
-            'taponar' => _taponar(p, math.min(ancho, 460)),
-            'cazar' => _cazar(p, math.min(ancho, 520)),
-            'elegir' || 'predecir' => _pregunta(p, ancho),
-            'emergencia' => _emergencia(p, math.min(ancho, 520)),
-            _ => _contagio(p, ancho),
-          },
-        ),
+          const SizedBox(height: 8),
+          Texto(
+            'Reto ${p.indice + 1} de ${p.total}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          KeyedSubtree(
+            key: ValueKey('reto-${reto.id}'),
+            child: switch (reto.tipo) {
+              'buscar' => _buscar(p, math.min(ancho, 520)),
+              'lavar' => _lavar(p, math.min(ancho, 420)),
+              'taponar' => _taponar(p, math.min(ancho, 460)),
+              'cazar' => _cazar(p, math.min(ancho, 520)),
+              'elegir' || 'predecir' => _pregunta(p, ancho),
+              'emergencia' => _emergencia(p, math.min(ancho, 520)),
+              _ => _contagio(p, ancho),
+            },
+          ),
         ],
       ),
       abajo: const [],
@@ -801,13 +801,11 @@ class _CuidadosPageState extends State<CuidadosPage>
             child: SizedBox(
               width: ancho,
               height: alto,
-              child: CustomPaint(
-                painter: PintorLavado(
-                  microbios: p.microbios,
-                  herramienta: p.herramienta,
-                  frotes: p.frotes,
-                ),
-              ),
+              child: PintorLavado(
+                microbios: p.microbios,
+                herramienta: p.herramienta,
+                frotes: p.frotes,
+              ).construirEscena(),
             ),
           ),
         ),
@@ -869,12 +867,10 @@ class _CuidadosPageState extends State<CuidadosPage>
               child: SizedBox(
                 width: ancho,
                 height: alto,
-                child: CustomPaint(
-                  painter: PintorCorte(
-                    colocadas: p.colocadas,
-                    huecos: reto.huecos,
-                  ),
-                ),
+                child: PintorCorte(
+                  colocadas: p.colocadas,
+                  huecos: reto.huecos,
+                ).construirEscena(),
               ),
             ),
           ),
@@ -958,7 +954,7 @@ class _CuidadosPageState extends State<CuidadosPage>
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned.fill(child: CustomPaint(painter: PintorSangre())),
+              Positioned.fill(child: PintorSangre().construirEscena()),
               for (final o in reto.objetos)
                 if (!p.encontrados.contains(o.id) || o.id == cazando)
                   Positioned(
@@ -1031,13 +1027,11 @@ class _CuidadosPageState extends State<CuidadosPage>
             child: SizedBox(
               width: anchoEscena,
               height: anchoEscena * .55,
-              child: CustomPaint(
-                painter: PintorEscenaDefensa(
-                  escena: escena,
-                  eleccion: p.elegida,
-                  t: viendo ? _animacion.value : 1,
-                ),
-              ),
+              child: PintorEscenaDefensa(
+                escena: escena,
+                eleccion: p.elegida,
+                t: viendo ? _animacion.value : 1,
+              ).construirEscena(),
             ),
           ),
           const SizedBox(height: 12),

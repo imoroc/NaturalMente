@@ -555,6 +555,8 @@ class _DiaNatuPageState extends State<DiaNatuPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        EscenaMomento(momento: 'cole', hora: paso.hora),
+        const SizedBox(height: 8),
         Row(
           children: [
             Texto(
@@ -606,9 +608,10 @@ class _DiaNatuPageState extends State<DiaNatuPage>
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  iconoBloque(b.tipo, b.id),
-                                  size: 18,
+                                DibujoBloqueHabito(
+                                  tipo: b.tipo,
+                                  id: b.id,
+                                  tamano: 18,
                                   color: Colors.white,
                                 ),
                                 Texto(
@@ -676,9 +679,10 @@ class _DiaNatuPageState extends State<DiaNatuPage>
                           : null,
                       child: Row(
                         children: [
-                          Icon(
-                            iconoBloque(b.tipo, b.id),
-                            size: 20,
+                          DibujoBloqueHabito(
+                            tipo: b.tipo,
+                            id: b.id,
+                            tamano: 20,
                             color: b.minutos <= quedan
                                 ? colorBloque(b.tipo)
                                 : null,

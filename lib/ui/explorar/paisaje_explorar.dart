@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/zona.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/explorar/lugares_explorar.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -259,17 +260,7 @@ class _PaisajeExplorarState extends State<PaisajeExplorar>
                     builder: (context, _) => Stack(
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: PintorBiomasSantuarioDetallado(
-                              zonaId: zonaId,
-                              progresoAnim: _vida.value,
-                              efectoActivo: _efecto,
-                              modoAmbiente: _ambiente,
-                              conexiones: zonaId == 'cuerpo'
-                                  ? conexionesCuerpo
-                                  : const [],
-                            ),
-                          ),
+                          child: _fondoDelMapa(zonaId),
                         ),
                         for (final (i, h) in habitantes.indexed)
                           _colocar(h, i, ancho, alto, lado),
@@ -322,6 +313,40 @@ class _PaisajeExplorarState extends State<PaisajeExplorar>
                     },
                   ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fondoDelMapa(String zonaId) {
+    CustomPainter paisaje({bool soloDetalles = false}) =>
+        PintorBiomasSantuarioDetallado(
+          zonaId: zonaId,
+          progresoAnim: _vida.value,
+          efectoActivo: _efecto,
+          modoAmbiente: _ambiente,
+          conexiones: zonaId == 'cuerpo' ? conexionesCuerpo : const [],
+          soloDetalles: soloDetalles,
+        );
+    return IlustracionEstatica(
+      grupo: 'explorar',
+      id: zonaId,
+      respaldo: CustomPaint(painter: paisaje()),
+      sobreImagen: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_ambiente == 1)
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x99E99146), Color(0x00E99146)],
+                  stops: [0, .66],
+                ),
+              ),
+            ),
+          CustomPaint(painter: paisaje(soloDetalles: true)),
         ],
       ),
     );

@@ -52,7 +52,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
 - [ ] **El viaje de la comida:** el niño abierto, el hígado, el esófago y el duodeno en su sitio, y los bocados `nutrientes` y `restos` (sección 34).
 - [ ] **Así empieza una vida:** las 11 escenas de las etapas de la línea de la vida (sección 35).
-- [ ] **Un plato que cuida:** los alimentos nuevos `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo` → `assets/ilustraciones/plato/<id>.webp`; y, si se quiere, la fiambrera, el tarro, el plato que cuida, los terrones y las marcas de fresa y chorizo (sección 36).
+- [ ] **Un plato que cuida:** los alimentos nuevos `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo`, `plato-aceite`, `plato-mantequilla`, `plato-manteca` → `assets/ilustraciones/plato/<id>.webp`; y, si se quiere, la fiambrera, el tarro, el plato que cuida, los terrones y las marcas de fresa y chorizo (sección 36).
 
 Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
@@ -215,11 +215,29 @@ Los cromos de este juego están en la sección 18.
 
 ## 9. Un día con Natu
 
-Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habitos/`). El resto se dibuja con código en `lib/ui/dibujos_dia_natu.dart`.
+Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habitos/`) cuando encajan con lo que dicen. Las escenas, los emblemas de la línea del día y las opciones sin un dibujo que les encaje se pintan hoy con código en `lib/ui/escenas_dia_natu.dart`. El resto de piezas (medidores, bloques de la tarde, reloj) está en `lib/ui/dibujos_dia_natu.dart`. Ninguna escena debe mostrar cuál es la mejor opción.
 
 | id | Qué dibujar |
 | --- | --- |
-| `despertar`, `desayuno`, `cole`, `recreo`, `comida`, `tarde`, `cena`, `noche` | Escenas apaisadas de cada momento del día, con el cielo de esa hora (amanecer, mañana, tarde, anochecer, noche) y sin personajes, para poner la hora encima. |
+| `despertar` | Escena apaisada (4:1), sin personajes: un dormitorio al amanecer con la ventana (sol saliendo), la cama deshecha, una mesilla con un despertador sonando a las 7:30, una estantería, un armario y una planta. La esquina de arriba a la derecha, despejada para la hora. |
+| `desayuno` | La cocina por la mañana: ventana soleada, reloj de pared a las 8, mesa con mantel de cuadros, un plato vacío, una taza que humea y una jarra de agua; al fondo, la nevera y la encimera. |
+| `recreo` | El patio del cole a media mañana: el edificio con su reloj a las 11, la valla, un árbol con un banco, una rayuela pintada y una portería, sin balón. |
+| `comida` | El comedor del cole: ventanas, un cartel con cubiertos y una mesa larga con bandejas ya vacías. |
+| `tarde` | Fuera, por la tarde: cielo anaranjado, una casa con su camino, una valla blanca, árboles y una farola. Sin bici ni balones. |
+| `cena` | El comedor de casa al anochecer: ventana con las primeras estrellas, una lámpara que cuelga encima de la mesa puesta (platos vacíos y un vaso) y un aparador. |
+| `noche` | El mismo dormitorio de `despertar`, de noche: luna y estrellas por la ventana y la lámpara de la mesilla encendida. |
+| `despertar`, `desayuno`, `recreo`, `comida`, `tarde`, `cena`, `noche`, `semana` (emblemas) | Iconos redondos de cada momento para la línea del día: sol saliendo, taza, campana del cole, plato con cubiertos, sol de tarde, cuenco que humea, luna con estrellas y calendario. |
+| `lavar-cara` | Un lavabo con el grifo abierto, el espejo y una toalla colgada. |
+| `rincon-patio` | El rincón donde se juntan dos tapias del patio, con un taburete solo. |
+| `bici` | Una bicicleta de niño, de lado. |
+| `sofa-tele` | Un sofá delante de una tele encendida. |
+| `consola` | Una pantalla con un juego y el mando de la consola. |
+| `cuento-noche` | La camiseta de un pijama, gotas de la ducha y un cuento abierto. |
+| `pillar-casa` | Zapatillas corriendo por el suelo de casa y un cojín por el aire. |
+| `cena-ligera` | Un plato con un trozo de tortilla y ensalada, un vaso de agua y un reloj a las 8:30. |
+| `picar-tele` | Un cuenco de patatas fritas delante de la tele encendida. |
+| `leer-cama` | Una cama de noche con un libro abierto sobre la manta y la lamparita encendida. |
+| `movil-cama` | Un móvil encendido sobre la almohada, de noche. |
 | `deberes`, `parque`, `merienda`, `videojuego`, `tele`, `leer`, `ducha` | Iconos cuadrados de los bloques de la tarde, de un solo color plano para ir sobre el color del bloque. |
 | `reloj-dormir` | Esfera de reloj de 12 horas con una luna y un sol pequeños, sin agujas (se pintan con código). |
 
@@ -597,6 +615,9 @@ Los alimentos van en `assets/ilustraciones/plato/<id>.webp` y la app los usa en 
 | `plato-avena` | Un cuenco de loza blanco con una franja azul, lleno de copos de avena, y una espiga de avena apoyada detrás. |
 | `plato-zumo` | Un brik de zumo de naranja con su pajita, con una naranja dibujada en el envase y sin letras. |
 | `plato-cepillo` | Un cepillo de dientes con pasta de dientes encima, inclinado. |
+| `plato-aceite` | Una botella de cristal de aceite de oliva, verde dorado, con tapón verde y una etiqueta sin letras con una ramita de olivo y una aceituna. |
+| `plato-mantequilla` | Un bloque de mantequilla amarilla sobre su papel abierto, con la marca de un cuchillo encima. |
+| `plato-manteca` | Un tarro de barro lleno de manteca de cerdo blanca, que asoma por la boca. |
 
 Las escenas están en `lib/ui/escenas_plato.dart` y se pintan con código; si se dibujan, deben respetar su rejilla porque los alimentos se colocan encima:
 

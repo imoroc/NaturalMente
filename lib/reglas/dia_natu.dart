@@ -92,6 +92,10 @@ class PartidaDia {
   /// enseñarlo en los medidores hasta volver a elegir.
   Map<String, int> vistaPrevia = const {};
 
+  /// Lo que cambió en los medidores con lo último que salió bien. Se sigue
+  /// viendo en el momento siguiente, hasta que se vuelve a elegir.
+  Map<String, int> ultimoCambio = const {};
+
   /// La opción elegida en cada momento ya superado.
   final Map<String, OpcionDia> elegidas = {};
 
@@ -125,6 +129,7 @@ class PartidaDia {
   }
 
   void _aplicar(Map<String, int> efectos) {
+    ultimoCambio = Map.unmodifiable(efectos);
     for (final MapEntry(:key, :value) in efectos.entries) {
       medidores[key] = (medidores[key]! + value).clamp(0, 100);
     }
@@ -160,6 +165,7 @@ class PartidaDia {
     final opcion = p.opciones.firstWhere((o) => o.id == opcionId);
     if (!opcion.mejor) {
       vistaPrevia = opcion.efectos;
+      ultimoCambio = const {};
       repetidos.add(p.id);
       return _fallo('${p.id}/$opcionId', opcion.frase);
     }
@@ -239,6 +245,7 @@ class PartidaDia {
     for (final regla in p.reglas) {
       if (!regla.cumple(minutosDe(regla.tipo))) {
         vistaPrevia = efectosTarde;
+        ultimoCambio = const {};
         return _fallo('${p.id}/${regla.tipo}', regla.frase);
       }
     }
@@ -266,10 +273,12 @@ class PartidaDia {
     final horas = horasDormidas;
     if (horas < p.horasMin) {
       vistaPrevia = const {'descanso': -30, 'energia': -20};
+      ultimoCambio = const {};
       return _fallo('${p.id}/poco', p.poco);
     }
     if (horas > p.horasMax) {
-      vistaPrevia = const {'animo': -10};
+      vistaPrevia = const {'energia': -10};
+      ultimoCambio = const {};
       return _fallo('${p.id}/mucho', p.mucho);
     }
     _aplicar(const {'descanso': 40, 'energia': 20});

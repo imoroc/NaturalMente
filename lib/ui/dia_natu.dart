@@ -443,7 +443,11 @@ class _DiaNatuPageState extends State<DiaNatuPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (conMedidores) ...[
-            MedidoresNatu(valores: p.medidores, vistaPrevia: preview),
+            MedidoresNatu(
+              valores: p.medidores,
+              vistaPrevia: preview,
+              ultimoCambio: p.ultimoCambio,
+            ),
             const SizedBox(height: 12),
           ],
           KeyedSubtree(

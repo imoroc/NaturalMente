@@ -80,6 +80,24 @@ void main() {
     }
   });
 
+  test('Cada pregunta lleva imagen: encima o en todas sus opciones', () {
+    for (final n in juego.niveles) {
+      for (final p in n.pasos.where((p) => p.tipo == 'pregunta')) {
+        expect(
+          p.escena.isNotEmpty || p.opciones.every((o) => o.dibujo.isNotEmpty),
+          isTrue,
+          reason: '${n.id}/${p.id}',
+        );
+      }
+    }
+  });
+
+  test('La lata dice sus gramos: no hay que calcularlos de cabeza', () {
+    final paso = nivel('dificil').pasos.firstWhere((p) => p.tipo == 'terrones');
+    expect(paso.pregunta, contains('${gramosAzucar(paso).round()} g'));
+    expect(paso.pregunta, contains('$gramosTerron g'));
+  });
+
   test('Una lata de refresco son 9 terrones de 4 g', () {
     final paso = nivel('dificil').pasos.firstWhere((p) => p.tipo == 'terrones');
     expect(gramosAzucar(paso), closeTo(35, .1));

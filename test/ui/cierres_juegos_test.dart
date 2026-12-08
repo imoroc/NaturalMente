@@ -650,34 +650,32 @@ void main() {
       );
 
       testWidgets(
-        'la línea de la vida se completa antes de abrir la pregunta final',
+        'en la vida, el reto siguiente llega después del check del anterior',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'vida',
           );
-          final nivel = actividad.nivelesLugar[1];
+          final nivel = actividad.vida!.niveles[1];
+          final linea = nivel.retos.first;
+          final siguiente = nivel.retos[1];
           await abrir(tester, VidaPage(actividad: actividad), brillo);
           await _tocar(tester, 'nivel-medio');
-          final ultimo = nivel.respuesta.last;
-          for (final paso in nivel.respuesta.take(nivel.respuesta.length - 1)) {
-            await _tocar(tester, 'paso-$paso');
+          final etapas = linea.etapas;
+          for (final etapa in etapas.take(etapas.length - 1)) {
+            await _tocar(tester, 'paso-${etapa.id}');
           }
-          final tarjeta = find.byKey(Key('paso-$ultimo'));
+          final tarjeta = find.byKey(Key('paso-${etapas.last.id}'));
           await tester.ensureVisible(tarjeta);
           await tester.pumpAndSettle();
           await tester.tap(tarjeta);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
-          expect(
-            find.byKey(Key('final-vida-${nivel.preguntaFinal!.respuesta}')),
-            findsNothing,
-          );
+          final pregunta = find.byKey(Key('vida-pregunta-${siguiente.id}'));
+          expect(pregunta, findsNothing);
           expect(find.byType(FinJuego), findsNothing);
           await tester.pumpAndSettle();
-          expect(
-            find.byKey(Key('final-vida-${nivel.preguntaFinal!.respuesta}')),
-            findsOneWidget,
-          );
+          expect(pregunta, findsOneWidget);
+          expect(find.byType(FinJuego), findsNothing);
         },
       );
 

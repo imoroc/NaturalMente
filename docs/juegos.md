@@ -240,10 +240,16 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Así empieza una vida
 - **Prioridad**: Obligatorio.
-- **Estado**: implementado como «La línea de la vida» (`vida`, sigue con tipo `orden` y sus datos de niveles para conservar el progreso y los cromos). Reglas sin widgets en `lib/reglas/vida.dart` (con el título corto, el cuándo y la explicación de cada etapa), pantalla en `lib/ui/vida.dart` sobre `JuegoPropio` y escenas provisionales en `lib/ui/dibujos_vida.dart`.
-- **Mecánica**: arriba, la línea de la vida con un hueco numerado por etapa; abajo, las etapas barajadas como tarjetas con un dibujo grande y un título de dos o tres palabras. Se rellena de la primera a la última, arrastrando la tarjeta a la línea o tocándola, y cada una se comprueba al momento, sin botón de comprobar. La buena encaja, su escena se anima (la célula se acerca, el corazón late, el bebé toma aire…), se ve cuándo pasa («Día 1», «Meses 3-9», «Mes 9»…) y Natu explica qué ocurre. Una equivocada se queda abajo, marcada, y Natu da la pista de ese hueco. En Medio y Difícil, con la línea completa sale la pregunta final, con la línea entera debajo para repasarla. Sigue la ficha de que el cuerpo de cada persona es suyo.
+- **Estado**: implementado (`vida`, tipo `vida`) como una ruta de retos por nivel. Modelo en `lib/modelo/vida.dart` (los datos se validan al cargar el catálogo), reglas sin widgets en `lib/reglas/vida.dart`, pantalla en `lib/ui/vida.dart` sobre `JuegoPropio` y dibujos provisionales con código en `lib/ui/dibujos_vida.dart`. El progreso se guarda con las mismas claves que antes (`vida/<nivel>/completo`), así que se conservan las estrellas y los cromos.
+- **Mecánica**: cada nivel encadena entre 5 y 8 retos de seis tipos, con una cabecera corta («Reto 2 de 6», el título y una barra de progreso). Cada jugada se evalúa al momento y Natu explica el porqué; al terminar un reto se pasa solo al siguiente.
+  - **Línea**: se colocan las escenas en una línea compacta de huecos redondos, arrastrando o tocando. El cuándo de cada etapa solo sale cuando ya está en su sitio.
+  - **Meses**: el útero por dentro, que crece al tocar los meses del 1 al 9, con la fruta del tamaño del bebé, su medida y un dato de ese mes. Hay que encontrar en qué mes pasa algo (late el corazón, pasa a llamarse feto, se notan las patadas…).
+  - **Elegir**: tocar todo lo que necesita un recién nacido entre opciones con dibujo.
+  - **Clasificar**: llevar cada cosa a su grupo, arrastrándola o tocando el grupo (la placenta, los logros del primer año, los gametos, las células especializadas).
+  - **Dividir**: el cigoto se divide en pantalla y, antes de cada división, se predice cuántas células habrá (de 1 a 16, hasta la mórula).
+  - **Pregunta**: test con un dibujo que no delata la respuesta.
+- **Niveles**: Fácil, la historia de un bebé, los nueve meses, qué necesita un recién nacido, el ombligo y la primera respiración. Medio, del cigoto al bebé, el desarrollo mes a mes, la placenta y el cordón, el primer año, las etapas de la vida y la alimentación del bebé. Difícil, las células reproductoras y los cromosomas (23 + 23), la división del cigoto, las células especializadas, el embrión y el feto, la placenta como filtro (alcohol y tabaco), las fases del parto y de dónde salen todas nuestras células. Se abre desde cualquier nivel. Los límites están en `docs/contexto.md`: nada explícito, se habla de células y órganos, no de cómo se mantienen relaciones.
 - **Cromos**: Así empieza una vida (Fácil), Etapas de la vida (Medio) y De una célula a billones (Difícil, id `celula`: el cigoto que se divide; las partes de la célula son de «Explora el cuerpo»).
-- **Niveles**: va etiquetado como Difícil, pero se abre desde cualquier nivel y su contenido no cambia. Los límites están en `docs/contexto.md`.
 
 ### El viaje de la comida
 - **Prioridad**: MVP.

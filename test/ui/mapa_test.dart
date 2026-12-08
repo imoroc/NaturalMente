@@ -255,19 +255,16 @@ void main() {
 
     // Una etapa fuera de sitio da la pista y se puede seguir.
     await _tocar(tester, const Key('paso-nace'));
-    expect(find.textContaining('dos células tan pequeñas'), findsOneWidget);
+    expect(find.textContaining('solo se ve con un microscopio'), findsOneWidget);
     expect(find.byKey(const Key('paso-nace'), skipOffstage: false), findsOneWidget);
 
     await _tocar(tester, const Key('paso-celulas'));
-    expect(find.text('Etapas colocadas: 1 de 4'), findsOneWidget);
+    expect(find.text('Al principio'), findsOneWidget);
     await _tocar(tester, const Key('paso-utero'));
     await _tocar(tester, const Key('paso-nace'));
     await _tocar(tester, const Key('paso-cuidados'));
-
-    await _tocar(tester, const Key('curiosidad-vida'));
-    expect(find.text('CUADERNO DE NATU'), findsOneWidget);
-    expect(find.textContaining('ombligo'), findsOneWidget);
-    await _tocar(tester, const Key('cerrar-curiosidad'));
+    // Con la línea completa, pasa solo al reto siguiente.
+    expect(find.textContaining('Reto 2 de'), findsOneWidget);
   });
 
   testWidgets('la dificultad se elige antes de empezar y se puede cambiar de nivel', (tester) async {

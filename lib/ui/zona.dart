@@ -68,7 +68,7 @@ void abrirActividad(
       'circulacion' => CirculacionPage(actividad: actividad),
       'savia' => SaviaPage(actividad: actividad),
       'sentidos' => SentidosPage(actividad: actividad),
-      'orden' => VidaPage(actividad: actividad),
+      'vida' => VidaPage(actividad: actividad),
       'plato' => PlatoPage(actividad: actividad),
       _ => JuegoPage(actividad: actividad),
     },

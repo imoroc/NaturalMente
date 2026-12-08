@@ -8,12 +8,14 @@ import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/vida.dart';
 import 'package:naturalmente/reglas/vida.dart';
 import 'package:naturalmente/ui/dibujos_vida.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/vida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../soporte/recorrido_juegos.dart';
 import 'soporte_cierre.dart';
 
 void main() {
@@ -31,76 +33,152 @@ void main() {
     actividad = catalogo.actividades.firstWhere((a) => a.id == 'vida');
   });
 
-  NivelLugar nivel(String id) =>
-      actividad.nivelesLugar.firstWhere((n) => n.id == id);
-  List<String> respuesta(String id) => nivel(id).respuesta.isNotEmpty
-      ? nivel(id).respuesta
-      : actividad.respuesta;
+  LaboratorioVida lab() => actividad.vida!;
+  NivelVida nivel(String id) => lab().niveles.firstWhere((n) => n.id == id);
+  PartidaVida partida(String id) =>
+      PartidaVida(nivel: nivel(id), meses: lab().meses);
+
+  /// Juega el reto actual con las respuestas buenas.
+  void resolverReto(PartidaVida p) {
+    final reto = p.reto;
+    switch (reto.tipo) {
+      case 'linea':
+        for (final e in reto.etapas) {
+          expect(p.colocar(e.id), isTrue);
+        }
+      case 'meses':
+        for (final pr in reto.preguntas) {
+          p.mirarMes(pr.respuesta);
+          expect(p.responderMes(), isTrue);
+        }
+      case 'elegir':
+        for (final o in reto.opciones.where((o) => o.correcta)) {
+          expect(p.elegir(o.id), isTrue);
+        }
+      case 'clasificar':
+        for (final e in reto.elementos) {
+          expect(p.clasificar(e.grupo), isTrue);
+        }
+      case 'dividir':
+        for (var i = 0; i < reto.pasos.length; i++) {
+          expect(p.predecir(p.celulas * 2), isTrue);
+        }
+      case 'pregunta':
+        expect(p.responder(reto.respuesta), isTrue);
+    }
+    expect(p.retoCompleto, isTrue);
+  }
 
   group('reglas', () {
-    PartidaVida partida(String id) => PartidaVida(
-      nivel: id,
-      pasos: nivel(id).pasos.isNotEmpty ? nivel(id).pasos : actividad.pasos,
-      respuesta: respuesta(id),
-      frases: {...actividad.frases, ...nivel(id).frases},
-      preguntaFinal: nivel(id).preguntaFinal,
-    );
-
-    test('cada etapa se comprueba al colocarla y la mala da la pista', () {
-      final p = partida('medio');
-      final orden = respuesta('medio');
-      expect(p.colocar(orden[1]), isFalse);
-      expect(p.colocados, isEmpty);
-      expect(p.fallo, orden[1]);
-      expect(p.resultado!.frase, p.frases['mal0']);
-      expect(p.colocar(orden[0]), isTrue);
-      expect(p.fallo, isNull);
-      expect(p.colocar(orden[3]), isFalse);
-      expect(p.resultado!.frase, p.frases['mal1']);
-      for (final etapa in orden.skip(1)) {
-        expect(p.colocar(etapa), isTrue);
-      }
-      expect(p.lineaCompleta, isTrue);
-      // Falta la pregunta final.
-      expect(p.completa, isFalse);
-      final pregunta = p.preguntaFinal!;
-      final mala = pregunta.opciones.firstWhere(
-        (o) => o.id != pregunta.respuesta,
-      );
-      expect(p.responderFinal(mala.id), isFalse);
-      expect(p.completa, isFalse);
-      expect(p.responderFinal(pregunta.respuesta), isTrue);
-      expect(p.completa, isTrue);
-      expect(p.progreso, 1);
-    });
-
-    test('Fácil termina al completar la línea', () {
-      final p = partida('facil');
-      for (final etapa in respuesta('facil')) {
-        p.colocar(etapa);
-      }
-      expect(p.completa, isTrue);
-      expect(() => p.responderFinal('x'), throwsStateError);
-    });
-
-    test('cada etapa tiene título, cuándo, explicación y dibujo', () {
-      for (final n in actividad.nivelesLugar) {
-        for (final etapa in respuesta(n.id)) {
-          expect(
-            titulosVida.containsKey('${n.id}/$etapa') ||
-                titulosVida.containsKey(etapa),
-            isTrue,
-            reason: etapa,
-          );
-          expect(cuandoEtapaVida(n.id, etapa), isNotEmpty, reason: etapa);
-          expect(explicacionVida(n.id, etapa), isNotEmpty, reason: etapa);
-          expect(
-            etapasVidaDibujadas,
-            contains(dibujoEtapaVida(n.id, etapa)),
-            reason: etapa,
-          );
+    test('cada nivel es una ruta variada de retos con dibujos conocidos', () {
+      for (final n in lab().niveles) {
+        final tipos = {for (final r in n.retos) r.tipo};
+        expect(tipos.length, greaterThanOrEqualTo(3), reason: n.id);
+        expect(n.retos.length, greaterThanOrEqualTo(5), reason: n.id);
+        for (final r in n.retos) {
+          final dibujos = [
+            if (r.dibujo.isNotEmpty) r.dibujo,
+            for (final e in r.etapas) e.dibujo,
+            for (final o in r.opciones)
+              if (o.dibujo.isNotEmpty) o.dibujo,
+            for (final g in r.grupos)
+              if (g.dibujo.isNotEmpty) g.dibujo,
+            for (final e in r.elementos)
+              if (e.dibujo.isNotEmpty) e.dibujo,
+          ];
+          for (final d in dibujos) {
+            expect(idsDibujoVida, contains(d), reason: '${r.id}: $d');
+          }
         }
       }
+      for (final m in lab().meses) {
+        expect(idsDibujoVida, contains(m.dibujo));
+      }
+    });
+
+    test('los tres niveles se completan reto a reto', () {
+      for (final n in lab().niveles) {
+        final p = partida(n.id);
+        while (true) {
+          expect(p.completa, isFalse);
+          resolverReto(p);
+          if (p.esUltimo) break;
+          p.avanzar();
+          expect(p.buenas, 0);
+        }
+        expect(p.completa, isTrue);
+        expect(p.progreso, 1);
+      }
+    });
+
+    test('un fallo da la pista sin avanzar', () {
+      final p = partida('facil');
+      final etapas = p.reto.etapas;
+      expect(p.colocar(etapas[1].id), isFalse);
+      expect(p.colocados, isEmpty);
+      expect(p.resultado!.frase, etapas.first.pista);
+      expect(p.fallo, etapas[1].id);
+      expect(p.colocar(etapas.first.id), isTrue);
+      expect(p.resultado!.frase, etapas.first.bien);
+      expect(p.fallo, isNull);
+    });
+
+    test('el último acierto de un reto añade su explicación', () {
+      final p = partida('medio');
+      while (p.reto.tipo != 'clasificar') {
+        resolverReto(p);
+        p.avanzar();
+      }
+      final reto = p.reto;
+      for (final e in reto.elementos) {
+        p.clasificar(e.grupo);
+      }
+      expect(p.resultado!.frase, endsWith(reto.bien));
+    });
+
+    test('elegir cuenta las que faltan y no deja avanzar sin todas', () {
+      final p = partida('facil');
+      while (p.reto.tipo != 'elegir') {
+        resolverReto(p);
+        p.avanzar();
+      }
+      final buenas = p.reto.opciones.where((o) => o.correcta).toList();
+      final mala = p.reto.opciones.firstWhere((o) => !o.correcta);
+      expect(p.elegir(mala.id), isFalse);
+      expect(p.descartadas, {mala.id});
+      expect(p.elegir(buenas.first.id), isTrue);
+      expect(p.resultado!.frase, contains('Te faltan ${buenas.length - 1}.'));
+      p.avanzar();
+      expect(p.reto.tipo, 'elegir');
+    });
+
+    test('la división celular duplica las células', () {
+      expect(celulasTras(0), 1);
+      expect(celulasTras(3), 8);
+      expect(prediccionesDivision(1), [2, 3, 4]);
+      expect(prediccionesDivision(4), containsAll([5, 8, 12]));
+      final p = partida('dificil');
+      while (p.reto.tipo != 'dividir') {
+        resolverReto(p);
+        p.avanzar();
+      }
+      expect(p.predecir(3), isFalse);
+      expect(p.resultado!.frase, p.reto.pista);
+      expect(p.predecir(2), isTrue);
+      expect(p.celulas, 2);
+    });
+
+    test('los meses dicen cuándo pasa cada cosa', () {
+      final p = partida('medio');
+      while (p.reto.tipo != 'meses') {
+        resolverReto(p);
+        p.avanzar();
+      }
+      final pregunta = p.preguntaMes;
+      p.mirarMes(pregunta.respuesta == 9 ? 1 : 9);
+      expect(p.responderMes(), isFalse);
+      expect(p.resultado!.frase, pregunta.pista);
+      expect(() => p.mirarMes(10), throwsRangeError);
     });
   });
 
@@ -150,29 +228,34 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Fácil: una etapa fuera de sitio da pista; la línea completa '
-      'cierra el nivel y da el cromo', (tester) async {
+  testWidgets('Fácil: un fallo da pista, cada reto pasa solo al siguiente y '
+      'al terminar se gana el cromo', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
-    final orden = respuesta('facil');
-    expect(find.text('Etapas colocadas: 0 de 4'), findsOneWidget);
+    final retos = nivel('facil').retos;
+    final etapas = retos.first.etapas;
+    expect(find.text('Reto 1 de ${retos.length}'), findsOneWidget);
 
-    await tocar(tester, 'paso-${orden[2]}');
-    expect(find.text('Etapas colocadas: 0 de 4'), findsOneWidget);
-    expect(find.text(actividad.frases['mal0']!), findsOneWidget);
+    await tocar(tester, 'paso-${etapas[2].id}');
+    expect(find.text(etapas.first.pista), findsOneWidget);
     // La tarjeta sigue abajo para volver a intentarlo.
-    expect(find.byKey(Key('paso-${orden[2]}')), findsOneWidget);
+    expect(find.byKey(Key('paso-${etapas[2].id}')), findsOneWidget);
 
-    await tocar(tester, 'paso-${orden[0]}');
-    expect(find.text('Etapas colocadas: 1 de 4'), findsOneWidget);
-    expect(find.byKey(Key('paso-${orden[0]}')), findsNothing);
-    expect(find.text(cuandoEtapaVida('facil', orden[0])), findsOneWidget);
-
-    for (final etapa in orden.skip(1)) {
-      await tocar(tester, 'paso-$etapa');
+    await tocar(tester, 'paso-${etapas.first.id}');
+    expect(find.byKey(Key('paso-${etapas.first.id}')), findsNothing);
+    expect(find.text(etapas.first.cuando), findsOneWidget);
+    for (final e in etapas.skip(1)) {
+      await tocar(tester, 'paso-${e.id}');
     }
+    // Sin pulsar nada más, llega el reto de los meses.
+    expect(find.text('Reto 2 de ${retos.length}'), findsOneWidget);
+    expect(find.byKey(const Key('vida-utero')), findsOneWidget);
+    await tocar(tester, 'mes-4');
+    expect(find.text('Mes 4'), findsOneWidget);
+
+    await jugarNivelDesde(tester, nivel('facil'), 1);
     await omitirSobreSiAparece(tester);
     expect(find.byType(FinJuego), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
@@ -180,13 +263,13 @@ void main() {
     expect(progreso.fichaDesbloqueada('etapas-vida'), isFalse);
   });
 
-  testWidgets('se puede arrastrar una tarjeta a la línea', (tester) async {
+  testWidgets('se puede arrastrar una etapa a la línea', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1100));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
-    final primera = respuesta('facil').first;
-    final tarjeta = find.byKey(Key('paso-$primera'));
+    final primera = nivel('facil').retos.first.etapas.first;
+    final tarjeta = find.byKey(Key('paso-${primera.id}'));
     final inicio = tester.getCenter(tarjeta);
     final linea = tester.getCenter(find.byKey(const Key('linea-vida')));
     final gesto = await tester.startGesture(inicio);
@@ -196,42 +279,59 @@ void main() {
     await tester.pump();
     await gesto.up();
     await tester.pumpAndSettle();
-    expect(find.text('Etapas colocadas: 1 de 4'), findsOneWidget);
+    expect(tarjeta, findsNothing);
+    expect(find.text(primera.bien), findsOneWidget);
   });
 
-  testWidgets('Medio: la pregunta final sale con la línea debajo', (
+  testWidgets('Difícil: se clasifica arrastrando y la división se predice', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
+    await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
-    await tocar(tester, 'nivel-medio');
-    for (final etapa in respuesta('medio')) {
-      await tocar(tester, 'paso-$etapa');
-    }
-    final pregunta = nivel('medio').preguntaFinal!;
-    expect(find.byKey(Key('final-vida-${pregunta.respuesta}')), findsOneWidget);
-    expect(find.byKey(const Key('linea-vida')), findsOneWidget);
-    expect(find.byType(FinJuego), findsNothing);
-    final mala = pregunta.opciones.firstWhere(
-      (o) => o.id != pregunta.respuesta,
+    await tocar(tester, 'nivel-dificil');
+    final retos = nivel('dificil').retos;
+    final gametos = retos.first;
+    expect(gametos.tipo, 'clasificar');
+    final e = gametos.elementos.first;
+    final inicio = tester.getCenter(find.byKey(Key('elemento-${e.id}')));
+    final destino = tester.getCenter(find.byKey(Key('grupo-${e.grupo}')));
+    final gesto = await tester.startGesture(inicio);
+    await gesto.moveTo(inicio + const Offset(0, 20));
+    await tester.pump();
+    await gesto.moveTo(destino);
+    await tester.pump();
+    await gesto.up();
+    await tester.pumpAndSettle();
+    expect(find.byKey(Key('clasificado-${e.id}')), findsOneWidget);
+
+    final division = retos.indexWhere((r) => r.tipo == 'dividir');
+    await jugarNivelDesde(
+      tester,
+      nivel('dificil'),
+      0,
+      hasta: division,
+      primeros: 1,
     );
-    await tocar(tester, 'final-vida-${mala.id}');
-    expect(find.text(pregunta.frases[mala.id]!), findsOneWidget);
-    await tocar(tester, 'final-vida-${pregunta.respuesta}');
-    await omitirSobreSiAparece(tester);
-    expect(find.byType(FinJuego), findsOneWidget);
-    expect(progreso.fichaDesbloqueada('etapas-vida'), isTrue);
+    expect(find.byKey(const Key('vida-division')), findsOneWidget);
+    expect(find.text('Ahora hay 1 célula: el cigoto.'), findsOneWidget);
+    await tocar(tester, 'dividir-3');
+    expect(find.text(retos[division].pista), findsOneWidget);
+    await tocar(tester, 'dividir-2');
+    expect(find.text('Ahora hay 2 células.'), findsOneWidget);
   });
 
   testWidgets('se juega en inglés', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester, idioma: 'en');
-    await tocar(tester, 'nivel-dificil');
-    expect(find.text('The line of life'), findsOneWidget);
-    await tocar(tester, 'paso-${respuesta('dificil').first}');
-    expect(find.text('Day 1'), findsOneWidget);
+    await tocar(tester, 'nivel-medio');
+    expect(
+      find.text('Challenge 1 of ${nivel('medio').retos.length}'),
+      findsOneWidget,
+    );
+    await jugarNivelDesde(tester, nivel('medio'), 0, hasta: 1);
+    expect(find.text('Month 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -246,21 +346,58 @@ void main() {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await abrir(tester, escala: 2);
-      for (final n in ['facil', 'dificil']) {
-        await tocar(tester, 'nivel-$n');
-        for (final etapa in respuesta(n)) {
-          await tocar(tester, 'paso-$etapa');
-          expect(tester.takeException(), isNull);
-        }
-        final pregunta = nivel(n).preguntaFinal;
-        if (pregunta != null) {
-          await tocar(tester, 'final-vida-${pregunta.respuesta}');
-        }
+      for (final n in lab().niveles) {
+        await tocar(tester, 'nivel-${n.id}');
+        await jugarNivelDesde(tester, n, 0, comprobar: true);
         await omitirSobreSiAparece(tester);
         expect(find.byType(FinJuego), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tocar(tester, 'fin-nivel');
       }
     });
+  }
+}
+
+/// Juega los retos de [nivel] desde [desde] hasta antes de [hasta], con las
+/// respuestas buenas. Con [primeros], se saltan esas jugadas del primer
+/// reto, que ya están hechas.
+Future<void> jugarNivelDesde(
+  WidgetTester tester,
+  NivelVida nivel,
+  int desde, {
+  int? hasta,
+  int primeros = 0,
+  bool comprobar = false,
+}) async {
+  for (var i = desde; i < (hasta ?? nivel.retos.length); i++) {
+    final reto = nivel.retos[i];
+    final jugadas = switch (reto.tipo) {
+      'linea' => [
+        for (final e in reto.etapas) ['paso-${e.id}'],
+      ],
+      'meses' => [
+        for (final p in reto.preguntas) ['mes-${p.respuesta}', 'mes-responder'],
+      ],
+      'elegir' => [
+        for (final o in reto.opciones.where((o) => o.correcta))
+          ['elegir-${o.id}'],
+      ],
+      'clasificar' => [
+        for (final e in reto.elementos) ['grupo-${e.grupo}'],
+      ],
+      'dividir' => [
+        for (var k = 0; k < reto.pasos.length; k++)
+          ['dividir-${celulasTras(k + 1)}'],
+      ],
+      _ => [
+        ['pregunta-${reto.id}-${reto.respuesta}'],
+      ],
+    };
+    for (final jugada in jugadas.skip(i == desde ? primeros : 0)) {
+      for (final clave in jugada) {
+        await tocarClave(tester, clave);
+        if (comprobar) expect(tester.takeException(), isNull);
+      }
+    }
   }
 }

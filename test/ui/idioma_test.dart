@@ -114,9 +114,12 @@ void main() {
     await _atras(tester);
     await _tocar(tester, 'juego-vida');
     await _tocar(tester, 'nivel-facil');
-    await _tocar(tester, 'comprobar');
+    expect(find.text('The line of life'), findsOneWidget);
+    await _tocar(tester, 'paso-cuidados');
     expect(
-      find.text('Include all four steps, each exactly once.'),
+      find.text(
+        'Look at the first step: everything begins with two cells too small to see with your eyes alone.',
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

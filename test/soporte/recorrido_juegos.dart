@@ -23,6 +23,7 @@ import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
 import 'package:naturalmente/ui/pelicula.dart';
+import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
@@ -62,6 +63,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'circulacion' => CirculacionPage(actividad: actividad),
   'savia' => SaviaPage(actividad: actividad),
   'sentidos' => SentidosPage(actividad: actividad),
+  'orden' => VidaPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -117,9 +119,9 @@ Future<void> jugarNivel(
           in nivel.respuesta.isNotEmpty
               ? nivel.respuesta
               : actividad.respuesta) {
+        // Cada etapa se comprueba al colocarla en la línea de la vida.
         await tocarClave(tester, 'paso-$paso');
       }
-      await tocarClave(tester, 'comprobar');
       if (nivel.preguntaFinal != null) {
         expect(find.byType(FinJuego), findsNothing);
         await tocarClave(

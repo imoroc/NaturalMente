@@ -51,6 +51,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
 - [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
 - [ ] **El viaje de la comida:** el niño abierto, el hígado, el esófago y el duodeno en su sitio, y los bocados `nutrientes` y `restos` (sección 34).
+- [ ] **Así empieza una vida:** las 11 escenas de las etapas de la línea de la vida (sección 35).
 
 Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
@@ -543,3 +544,20 @@ El cuerpo está en `lib/ui/dibujos_digestion.dart`, en un lienzo de 300 × 400. 
 - **Bocados** → `assets/ilustraciones/bocados/<id>.webp`:
   - `nutrientes`: bolitas de colores brillantes, como cuentas, con un halo suave;
   - `restos`: tres grumos pardos, sin nada que dé asco.
+
+## 35. Así empieza una vida
+
+Todo se dibuja hoy con código en `lib/ui/dibujos_vida.dart` (`PintorEtapaVida`). Cada etapa es una escena cuadrada sobre un círculo de color suave, sin texto, que se usa grande en las tarjetas y en la línea de la vida. Nada explícito: se habla de células, no de cómo se unen (ver los límites en `docs/contexto.md`). Las escenas deben distinguirse solo con mirarlas → `assets/ilustraciones/vida/<id>.webp`.
+
+| id | Qué dibujar |
+| --- | --- |
+| `celulas` | Una célula grande y redonda, rosada, con su núcleo y una corona de celulitas alrededor, y una célula diminuta con cola que llega nadando hasta tocarla. Esquemático, como en un libro de texto. |
+| `division` | Un racimo de ocho células moradas, iguales, dentro de una membrana transparente; abajo, en pequeño, 1 → 2 → 4 células. |
+| `tejidos` | Un embrión enroscado en forma de C dentro de su bolsa de agua, con la cabeza grande, y los primeros órganos marcados: el cerebro en azul, el corazón rojo y la columna en amarillo. |
+| `embrion` | El mismo embrión, sin órganos marcados, con un ojo oscuro y el corazón diminuto latiendo (dos arcos de latido). |
+| `barriga` | Una madre de perfil, con vestido morado y pelo recogido, que se acaricia la barriga; en la barriga, una ventana redonda con el bebé enroscado dentro. |
+| `placenta` (también `feto`) | El útero por dentro: pared rosa gruesa, la placenta roja pegada arriba, el cordón enroscado y el feto cabeza abajo, con los ojos cerrados y las piernas dobladas. |
+| `nace` | Un recién nacido envuelto en una mantita azul, llorando con los ojos apretados, con su pulserita y unas ondas de aire que le llegan: su primera respiración. |
+| `cuidados` | El bebé dormido en una manta amarilla, sostenido por unos brazos, con un biberón y dos corazones. |
+| `bebe` | Un bebé de pie que da sus primeros pasos, con los brazos arriba para no caerse, un diente que asoma en la sonrisa y huellas detrás. |
+| `organismo` | Tres personas de pie, cada una más alta (una niña, un adolescente y un adulto), sobre una flecha del tiempo. |

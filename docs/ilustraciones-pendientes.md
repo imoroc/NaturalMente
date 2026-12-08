@@ -307,7 +307,7 @@ Las cosas que se notan (tambor, flores, peluche, fresa, arcoíris, humo, cazuela
 | `mano-cazuela` | Un antebrazo con manga y una mano que baja a tocar algo, vista desde un lado (acompaña a la cazuela en la pregunta del dolor). |
 | `regla-dedos` | Una regla amarilla de 30 cm, vertical, sujeta por arriba entre el pulgar y el índice de la mano de otra persona; abajo, junto al cero, el pulgar y el índice abiertos de tu mano, de lado. Aparte, tu mano con los dedos cerrados sobre la regla. |
 | `compas-piel` | Un compás de puntas romas abierto 1 cm, con su regla, y un niño o una niña de espaldas, sin camiseta, con un brazo estirado hacia un lado y la palma hacia arriba, para tocarle la espalda, el antebrazo, la palma y la yema de un dedo. |
-| `sistema-nervioso` | Un niño de perfil o de frente, con el brazo extendido, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
+| `sistema-nervioso` | Un niño de frente y de cuerpo entero, en pantalón corto, con un brazo que baja hacia una cazuela, en el que se ven el cerebro, el ojo, la médula espinal a lo largo de la espalda, los nervios del brazo en amarillo y el músculo del brazo. |
 
 ## 15. Plantas sin semillas («La película de la planta», Difícil)
 

@@ -256,9 +256,9 @@ class PintorCabeza extends CustomPainter {
   /// Cómo va lo que se nota, de 0 a 1.
   final double t;
 
-  static const _hombro = Offset(72, 65);
-  static const _codo = Offset(90.5, 76.5);
-  static const _muneca = Offset(91, 56);
+  static const _hombro = Offset(79, 71.5);
+  static const _codo = Offset(91.5, 77.5);
+  static const _muneca = Offset(91.5, 57);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -300,30 +300,21 @@ class PintorCabeza extends CustomPainter {
   }
 
   void _cuerpo(Canvas canvas) {
-    final camiseta = Path()
+    // La camiseta y, en una sola forma, la manga corta del brazo que
+    // saluda: el hombro baja suave desde el cuello y sigue por la manga
+    // hacia el codo, sin bulto.
+    final ropa = Path()
       ..moveTo(18, 82)
       ..cubicTo(18, 70, 24, 64, 34, 61)
       ..quadraticBezierTo(40, 59.6, 44, 58)
       ..lineTo(56, 58)
       ..quadraticBezierTo(60, 59.6, 66, 61)
-      ..cubicTo(76, 64, 82, 70, 82, 82)
+      ..cubicTo(71, 62.4, 75, 63.6, 78.4, 65.2)
+      ..lineTo(87.4, 69.6)
+      ..lineTo(82, 79.6)
+      ..quadraticBezierTo(77.6, 78.2, 75.6, 80.4)
+      ..lineTo(75.6, 82)
       ..close();
-    // La manga corta del brazo que saluda: sale del hombro hacia el codo,
-    // que queda fuera del cuerpo.
-    const inicio = Offset(69.5, 63.8);
-    const largoManga = 13.5;
-    final manga = _colocar(
-      Path()
-        ..moveTo(0, -6.6)
-        ..lineTo(largoManga, -5.9)
-        ..lineTo(largoManga, 5.9)
-        ..lineTo(0, 6.6)
-        ..arcToPoint(const Offset(0, -6.6), radius: const Radius.circular(6.6))
-        ..close(),
-      inicio,
-      (_codo - inicio).direction,
-    );
-    final ropa = Path.combine(PathOperation.union, camiseta, manga);
     canvas.drawPath(
       ropa,
       _degradado(ropa.getBounds(), const [_camiseta, _camisetaSombra]),
@@ -1076,8 +1067,8 @@ class PintorRegla extends CustomPainter {
     _pintarPiel(canvas, dedo, grosor: .75);
   }
 
-  /// Lo que queda por delante de la regla de la mano que pellizca en [p]:
-  /// el puño con los dedos doblados, el pulgar y la manga.
+  /// Lo que queda por delante de la regla de la mano que pellizca en [p],
+  /// vista de lado: el puño con los dedos doblados, el pulgar y la manga.
   void _manoDelante(
     Canvas canvas,
     Offset p, {
@@ -1085,85 +1076,80 @@ class PintorRegla extends CustomPainter {
     required Color manga,
     required Color mangaSombra,
   }) {
-    // El puño: el dorso y los dedos doblados uno encima de otro, del
-    // índice, que se mete tras la regla, al meñique.
-    const dedos = [
-      (-4.0, .6, 5.6),
-      (.6, 4.4, 6.4),
-      (4.4, 7.9, 7.2),
-      (7.9, 10.9, 8.6),
-    ];
-    final puno = _unir([
-      Path()..addRRect(
-        RRect.fromLTRBAndCorners(
-          p.dx + 10,
-          p.dy - 4.8,
-          p.dx + 23,
-          p.dy + 11.6,
-          topLeft: const Radius.circular(3),
-          bottomLeft: const Radius.circular(4),
-          bottomRight: const Radius.circular(2),
-          topRight: const Radius.circular(2),
-        ),
-      ),
-      for (final (arriba, abajo, x) in dedos)
-        Path()..addRRect(
-          RRect.fromLTRBR(
-            p.dx + x,
-            p.dy + arriba,
-            p.dx + 16,
-            p.dy + abajo,
-            Radius.circular((abajo - arriba) / 2),
-          ),
-        ),
-    ]);
-    _pintarPiel(canvas, puno, grosor: .8);
-    final pliegue = _trazo(_pielSombra, .6);
-    for (final (_, abajo, x) in dedos.take(3)) {
-      canvas.drawLine(
-        p + Offset(x + .8, abajo),
-        p + Offset(x + 6.4, abajo),
+    canvas.save();
+    canvas.translate(p.dx, p.dy);
+    // El puño de perfil: el dorso arriba, los nudillos delante y los tres
+    // últimos dedos doblados debajo, en una sola forma.
+    final puno = Path()
+      ..moveTo(24, -6.2)
+      ..cubicTo(19, -6.8, 13, -6.6, 9.4, -5.2)
+      ..cubicTo(6.6, -4.2, 5.4, -1.6, 5.6, 1.4)
+      ..cubicTo(5.6, 5, 5.8, 8.6, 8.2, 10.6)
+      ..cubicTo(11, 12.8, 17, 12.6, 20.4, 11)
+      ..cubicTo(22.4, 10, 23.6, 9.4, 24, 9)
+      ..close();
+    // El pulgar, por delante: aprieta la regla o se levanta. Sale del
+    // puño sin costura: los dos se pintan como una sola forma.
+    const basePulgar = Offset(14.5, -1.4);
+    final giroPulgar = abierta ? .55 : 0.0;
+    final pulgar = Path()
+      ..moveTo(6, -3.9)
+      ..cubicTo(-4, -4.3, -8.6, -3.8, -11.4, -2.8)
+      ..cubicTo(-14.6, -1.6, -14.6, 2.4, -11.4, 2.8)
+      ..cubicTo(-7.6, 3.3, -3, 3.7, 6, 3.7)
+      ..close();
+    _pintarPiel(
+      canvas,
+      _unir([puno, _colocar(pulgar, basePulgar, giroPulgar)]),
+      grosor: .8,
+    );
+    // Los dedos doblados: las líneas entre ellos y la de las uñas.
+    final pliegue = _trazo(_pielSombra, .65);
+    for (final y in const [2.4, 5.6, 8.6]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(5.9, y)
+          ..quadraticBezierTo(8.5, y + .9, 11.5, y + .5),
         pliegue,
       );
     }
-    // Los nudillos, en el dorso.
+    // El nudillo del índice, que se mete por detrás de la regla.
     canvas.drawPath(
       Path()
-        ..moveTo(p.dx + 13.6, p.dy - 3)
-        ..quadraticBezierTo(p.dx + 15, p.dy + 3, p.dx + 14, p.dy + 9.6),
+        ..moveTo(12.5, -5.8)
+        ..quadraticBezierTo(10.5, -3.4, 12, -1.2),
       pliegue,
     );
-    // El pulgar, por delante: aprieta la regla o se levanta.
-    final base = p + const Offset(15.4, 4.6);
-    final hacia = const Offset(-14.6, -5.6).direction + (abierta ? .62 : 0);
-    final punta = base + Offset.fromDirection(hacia, 14.4);
-    _pintarPiel(canvas, _tubo(base, punta, 5.4, 4.5), grosor: .8);
-    canvas.drawPath(
-      _colocar(
-        Path()..addRRect(
-          RRect.fromLTRBR(-3.4, -2.2, -.2, -.3, const Radius.circular(.9)),
-        ),
-        punta,
-        hacia,
-      ),
-      _relleno(const Color(0xFFFDE4D2)),
+    canvas.save();
+    canvas.translate(basePulgar.dx, basePulgar.dy);
+    canvas.rotate(giroPulgar);
+    // La uña, en la punta, y el pliegue del nudillo del pulgar.
+    final una = Rect.fromCenter(
+      center: const Offset(-11.2, -1.1),
+      width: 3.6,
+      height: 2.2,
     );
+    canvas.drawOval(una, _relleno(const Color(0xFFFDE4D2)));
+    canvas.drawOval(una, _trazo(_pielSombra, .45));
+    canvas.drawLine(const Offset(-6, -3.2), const Offset(-6.4, -1.4), pliegue);
+    canvas.restore();
     // La manga, con su puño.
     final tela = RRect.fromLTRBAndCorners(
-      p.dx + 21.6,
-      p.dy - 6.4,
-      p.dx + 54,
-      p.dy + 13.2,
+      22.6,
+      -8,
+      54,
+      11.6,
       topLeft: const Radius.circular(2.6),
       bottomLeft: const Radius.circular(2.6),
     );
     canvas.drawRRect(tela, _degradado(tela.outerRect, [manga, mangaSombra]));
     canvas.drawRRect(tela, _trazo(_contorno, .8));
     canvas.drawLine(
-      Offset(p.dx + 24.6, p.dy - 6),
-      Offset(p.dx + 24.6, p.dy + 12.8),
+      const Offset(25.6, -7.6),
+      const Offset(25.6, 11.2),
       _trazo(mangaSombra, .8),
     );
+    canvas.restore();
   }
 
   @override

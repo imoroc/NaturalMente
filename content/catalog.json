@@ -6169,7 +6169,7 @@
             {
               "id": "cerebro",
               "nombre": "El cerebro",
-              "pregunta": "Blando, rosado y lleno de arrugas, como una nuez gigante partida en dos mitades. Con él piensas, recuerdas y aprendes. ¿Dónde va?",
+              "pregunta": "Blando, rosado y lleno de arrugas. Con él piensas, recuerdas y aprendes. ¿Dónde va?",
               "respuesta": "cabeza",
               "pista": "Está protegido dentro del cráneo, en la cabeza.",
               "curiosidad": "Aunque estés durmiendo por la noche, tu cerebro sigue activo y haciendo que sueñes.",
@@ -6206,7 +6206,7 @@
             {
               "id": "estomago",
               "nombre": "El estómago",
-              "pregunta": "Una bolsa elástica con forma de J que se estira cuando comes mucho. Sus paredes estrujan la comida y la bañan en un jugo tan ácido como el limón. ¿Dónde va?",
+              "pregunta": "Bolsa elástica que se estira cuando comes mucho. Sus paredes comprimen la comida y la bañan en un jugo tan ácido como el limón para descomponerla. ¿Dónde va?",
               "respuesta": "barriga",
               "pista": "Está situado en la parte superior del abdomen.",
               "curiosidad": "El estómago mezcla y deshace los alimentos para que el cuerpo pueda aprovechar sus nutrientes.",
@@ -6243,7 +6243,7 @@
             {
               "id": "pulmones",
               "nombre": "Los pulmones",
-              "pregunta": "Dos esponjas rosadas, llenas de tubitos que se ramifican como un árbol al revés. Se hinchan como globos al inspirar y se deshinchan al espirar. ¿Dónde van?",
+              "pregunta": "Órganos esponjosos llenos de pequeños conductos que se ramifican como un árbol. Se hinchan como globos al inspirar y se deshinchan al espirar. ¿Dónde van?",
               "respuesta": "pecho",
               "pista": "Se encuentran protegidos por las costillas en el pecho.",
               "curiosidad": "Al inspirar, el pecho se ensancha porque los pulmones se llenan de aire como dos globos suaves.",
@@ -6280,7 +6280,7 @@
             {
               "id": "esqueleto",
               "nombre": "Músculos y huesos",
-              "pregunta": "Huesos largos unidos por bisagras y, alrededor, músculos que tiran de ellos al encogerse. Gracias a ellos sujetas un lápiz, saltas o chutas un balón. ¿Dónde van?",
+              "pregunta": "Órganos rígidos que sostienen el cuerpo movidos por otros órganos que tiran de ellos al encogerse. Gracias a ellos sujetas un lápiz, saltas o chutas un balón. ¿Dónde van?",
               "respuesta": "extremidades",
               "pista": "Permite que las extremidades (brazos y piernas) se flexionen y extiendan.",
               "curiosidad": "Un hueso y un músculo pueden mover el brazo de un modo parecido a una palanca gracias a articulaciones como el codo.",
@@ -6317,7 +6317,7 @@
             {
               "id": "intestinos",
               "nombre": "Los intestinos",
-              "pregunta": "Un tubo de varios metros, doblado una y otra vez para caber en poco sitio. Por dentro está cubierto de pliegues diminutos, como una toalla. ¿Dónde va?",
+              "pregunta": "Conducto de varios metros, doblado varias veces. Por dentro está cubierto de pliegues diminutos. ¿Dónde va?",
               "respuesta": "barriga",
               "pista": "Están muy bien doblados ocupando gran parte del abdomen, justo debajo del estómago.",
               "curiosidad": "El intestino delgado mide varios metros y tiene millones de pequeños pliegues para absorber los nutrientes y pasarlos a la sangre.",
@@ -6354,7 +6354,7 @@
             {
               "id": "higado",
               "nombre": "El hígado",
-              "pregunta": "El órgano interno más grande: rojo oscuro, blando y de más de un kilo, con una bolsita verde pegada debajo. Guarda reservas de energía y de vitaminas. ¿Dónde va?",
+              "pregunta": "El órgano interno más grande. Oscuro, blando y pesado, con una bolsita verde pegada debajo. Guarda reservas de energía y de vitaminas. ¿Dónde va?",
               "respuesta": "barriga",
               "pista": "Está justo debajo del diafragma, en la parte derecha del abdomen, protegido por las últimas costillas.",
               "curiosidad": "El hígado puede volver a crecer: aunque se quite un trozo, lo que queda es capaz de recuperar su tamaño.",
@@ -6391,7 +6391,7 @@
             {
               "id": "rinones",
               "nombre": "Los riñones",
-              "pregunta": "Dos órganos con forma de alubia, cada uno como un ratón de ordenador. De cada uno baja un tubito fino hasta una bolsa que se va llenando poco a poco. ¿Dónde van?",
+              "pregunta": "Dos órganos con forma de alubia. De cada uno baja un pequeño conducto fino hasta una bolsa que se va llenando poco a poco. ¿Dónde van?",
               "respuesta": "barriga",
               "pista": "Están en la parte de atrás del abdomen, uno a cada lado de la columna, a la altura de la cintura.",
               "curiosidad": "Los riñones filtran toda tu sangre muchas veces al día. Cada uno es más o menos del tamaño de tu puño.",

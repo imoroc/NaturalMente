@@ -669,13 +669,17 @@ class _CuidadosPageState extends State<CuidadosPage>
                 children: [
                   Positioned.fill(
                     child: DecoratedBox(
+                      position: DecorationPosition.foreground,
                       decoration: BoxDecoration(
-                        color: colores.superficie(const Color(0xFFFFF7ED)),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: colores.borde(const Color(0xFFFED7AA)),
                           width: 2,
                         ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: CustomPaint(painter: PintorFondoRecreo()),
                       ),
                     ),
                   ),
@@ -801,11 +805,20 @@ class _CuidadosPageState extends State<CuidadosPage>
             child: SizedBox(
               width: ancho,
               height: alto,
-              child: CustomPaint(
-                painter: PintorLavado(
-                  microbios: p.microbios,
-                  herramienta: p.herramienta,
-                  frotes: p.frotes,
+              // Cada frote mueve las manos, el agua y la espuma un momento.
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey('frote-${p.frotes}-${p.herramienta}'),
+                tween: Tween(begin: 0, end: 1),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 700),
+                builder: (context, fase, _) => CustomPaint(
+                  painter: PintorLavado(
+                    microbios: p.microbios,
+                    herramienta: p.herramienta,
+                    frotes: p.frotes,
+                    fase: fase,
+                  ),
                 ),
               ),
             ),
@@ -869,10 +882,19 @@ class _CuidadosPageState extends State<CuidadosPage>
               child: SizedBox(
                 width: ancho,
                 height: alto,
-                child: CustomPaint(
-                  painter: PintorCorte(
-                    colocadas: p.colocadas,
-                    huecos: reto.huecos,
+                // La última plaqueta baja hasta su sitio.
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey('plaqueta-${p.colocadas}'),
+                  tween: Tween(begin: p.colocadas == 0 ? 1 : 0, end: 1),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 500),
+                  builder: (context, llegada, _) => CustomPaint(
+                    painter: PintorCorte(
+                      colocadas: p.colocadas,
+                      huecos: reto.huecos,
+                      llegada: llegada,
+                    ),
                   ),
                 ),
               ),
@@ -970,13 +992,12 @@ class _CuidadosPageState extends State<CuidadosPage>
                       child: GestureDetector(
                         key: Key('celula-${o.id}'),
                         onTap: () => _tocar(o.id),
-                        child: Opacity(
-                          opacity: o.id == cazando ? 1 - t * .9 : 1,
-                          child: DibujoCelulaDefensa(
-                            tipo: tipoCelula(o.id),
-                            tamano: lado,
-                          ),
-                        ),
+                        child: o.id == cazando
+                            ? _engullido(t, lado)
+                            : DibujoCelulaDefensa(
+                                tipo: tipoCelula(o.id),
+                                tamano: lado,
+                              ),
                       ),
                     ),
                   ),
@@ -984,16 +1005,23 @@ class _CuidadosPageState extends State<CuidadosPage>
                 Builder(
                   builder: (context) {
                     final o = reto.objetos.firstWhere((o) => o.id == cazando);
-                    final desde = Offset(-lado * .2, alto - lado);
+                    // Sale del capilar (abajo a la izquierda) y llega en la
+                    // primera mitad; en la segunda lo envuelve.
+                    final desde = Offset(ancho * .12, alto * .86);
                     final hasta = Offset(o.x * ancho, o.y * alto);
-                    final aqui = Offset.lerp(desde, hasta, t)!;
+                    final viaje = Curves.easeOut.transform(
+                      (t / .6).clamp(0.0, 1.0),
+                    );
+                    final aqui = Offset.lerp(desde, hasta, viaje)!;
+                    final crece = 1 + .25 * ((t - .6) / .4).clamp(0.0, 1.0);
                     return Positioned(
-                      left: aqui.dx - lado * .6,
-                      top: aqui.dy - lado * .6,
+                      left: aqui.dx - lado * .6 * crece,
+                      top: aqui.dy - lado * .6 * crece,
                       child: IgnorePointer(
                         child: DibujoCelulaDefensa(
                           tipo: 'blanco',
-                          tamano: lado * 1.2,
+                          tamano: lado * 1.2 * crece,
+                          fase: t,
                         ),
                       ),
                     );
@@ -1009,6 +1037,24 @@ class _CuidadosPageState extends State<CuidadosPage>
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
+    );
+  }
+
+  /// El microbio que se come el glóbulo blanco: se queda quieto hasta que
+  /// llega y luego se encoge dentro de él.
+  Widget _engullido(double t, double lado) {
+    final dentro = ((t - .6) / .4).clamp(0.0, 1.0);
+    return SizedBox.square(
+      dimension: lado,
+      child: Center(
+        child: Opacity(
+          opacity: 1 - dentro * .85,
+          child: Transform.scale(
+            scale: 1 - dentro * .6,
+            child: DibujoCelulaDefensa(tipo: 'microbio', tamano: lado),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1419,6 +1465,7 @@ class _CuidadosPageState extends State<CuidadosPage>
                           final dibujo = DibujoAlumno(
                             estado: estado(i),
                             tamano: lado,
+                            variante: i,
                           );
                           if (!vacunas) return dibujo;
                           return Semantics(

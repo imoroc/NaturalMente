@@ -25,6 +25,7 @@ import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/ui/pelicula.dart';
+import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
@@ -66,6 +67,7 @@ void abrirActividad(
       'circulacion' => CirculacionPage(actividad: actividad),
       'savia' => SaviaPage(actividad: actividad),
       'sentidos' => SentidosPage(actividad: actividad),
+      'orden' => VidaPage(actividad: actividad),
       _ => JuegoPage(actividad: actividad),
     },
   );

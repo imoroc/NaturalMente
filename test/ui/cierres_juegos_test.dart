@@ -26,6 +26,7 @@ import 'package:naturalmente/ui/recogida_cromos.dart';
 import 'package:naturalmente/ui/rescate.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/memoria.dart';
+import 'package:naturalmente/ui/vida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../soporte/preferencias_controladas.dart';
@@ -649,18 +650,22 @@ void main() {
       );
 
       testWidgets(
-        'orden conserva la historia antes de abrir la pregunta final',
+        'la línea de la vida se completa antes de abrir la pregunta final',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'vida',
           );
           final nivel = actividad.nivelesLugar[1];
-          await abrir(tester, JuegoPage(actividad: actividad), brillo);
+          await abrir(tester, VidaPage(actividad: actividad), brillo);
           await _tocar(tester, 'nivel-medio');
-          for (final paso in nivel.respuesta) {
+          final ultimo = nivel.respuesta.last;
+          for (final paso in nivel.respuesta.take(nivel.respuesta.length - 1)) {
             await _tocar(tester, 'paso-$paso');
           }
-          await tester.tap(find.byKey(const Key('comprobar')));
+          final tarjeta = find.byKey(Key('paso-$ultimo'));
+          await tester.ensureVisible(tarjeta);
+          await tester.pumpAndSettle();
+          await tester.tap(tarjeta);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
           expect(

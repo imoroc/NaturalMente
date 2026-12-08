@@ -90,7 +90,8 @@ class PartidaViaje {
         faltaMasticar
             ? (_mordiscos == 0 ? 'Alimento entero' : 'Trozos masticándose')
             : (esFacil ? 'Comida masticada' : 'Fase 1: Bolo alimenticio'),
-      'esofago' => 'Fase 1: Bolo alimenticio',
+      'esofago' =>
+        esFacil ? 'Bola de comida tragada' : 'Fase 1: Bolo alimenticio',
       'barriga' => 'Papilla en el estómago',
       'estomago' => 'Fase 2: Quimo',
       'intestino' => 'Fase 3: Absorción de nutrientes',
@@ -116,15 +117,14 @@ class PartidaViaje {
             ? 'Los dientes cortan y trituran; la saliva ablanda la comida.'
             : 'Masa blanda formada al masticar y mezclar con saliva, lista para tragar.',
       'esofago' =>
-        'El bolo baja por un tubo empujado por sus músculos.',
-      'barriga' =>
-        'El estómago remueve y deshace la comida como una papilla.',
+        nivel.id == 'facil'
+            ? 'La bola de comida baja por un tubo, empujada por sus paredes.'
+            : 'El bolo baja por un tubo empujado por sus músculos.',
+      'barriga' => 'El estómago remueve y deshace la comida como una papilla.',
       'estomago' =>
         'Papilla ácida formada al mezclar el bolo con los jugos gástricos.',
-      'intestino' =>
-        'En el intestino delgado se absorbe la mayoría de los nutrientes, que pasan a la sangre.',
-      'intestino-delgado' =>
-        'En el intestino delgado se completa la digestión y se absorben los nutrientes. La mayoría pasa a la sangre; parte de las grasas entra primero en la linfa.',
+      'intestino' => 'En el intestino delgado se absorbe la mayoría de los nutrientes, que pasan a la sangre.',
+      'intestino-delgado' => 'En el intestino delgado se completa la digestión y se absorben los nutrientes. La mayoría pasa a la sangre; parte de las grasas entra primero en la linfa.',
       'intestino-grueso' =>
         'Se absorbe el agua sobrante y los restos forman las heces.',
       _ => 'El cuerpo aprovecha los nutrientes del alimento.',

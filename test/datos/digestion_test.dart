@@ -32,7 +32,7 @@ void main() {
     expect(actividad.zona, 'cuerpo');
     expect(actividad.medalla, isFalse);
     expect(viaje.niveles.map((n) => n.ruta), [
-      ['boca', 'barriga'],
+      ['boca', 'esofago', 'barriga'],
       ['boca', 'esofago', 'estomago', 'intestino'],
       ['boca', 'esofago', 'estomago', 'intestino-delgado', 'intestino-grueso'],
     ]);
@@ -116,6 +116,13 @@ void main() {
 
     juego.mover('boca');
     expect(juego.resultado!.frase, contains('hacia delante'));
+    // El tubo del cuello no se salta.
+    juego.mover('barriga');
+    expect(juego.posicion, 'boca');
+    expect(juego.resultado!.frase, contains('tubo del cuello'));
+    juego.mover('esofago');
+    expect(juego.posicion, 'esofago');
+    expect(juego.nombreFaseBocado, 'Bola de comida tragada');
     juego.mover('barriga');
     expect(juego.estadoBocado, 'papilla');
     expect(juego.completa, isTrue);

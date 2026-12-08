@@ -6456,7 +6456,7 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Lleva la manzana a la boca, mastícala bien y haz que llegue a la barriga.",
+            "resumen": "Lleva la manzana a la boca, mastícala bien, trágala y haz que baje hasta la barriga.",
             "intro": "¿Por dónde entra la comida? Toca su sitio en el cuerpo o arrastra la manzana hasta allí.",
             "curiosidad": "Masticar despacio ayuda a la barriga: cuanto más pequeños son los trozos, más fácil es deshacerlos.",
             "masticar": true,
@@ -6474,10 +6474,17 @@
                 "salto": "¡Todavía no me han masticado! Primero tengo que entrar por la boca."
               },
               {
+                "id": "esofago",
+                "nombre": "Esófago",
+                "llegada": "¡Glup! Me has tragado. Bajo por el esófago, un tubo que va por dentro del cuello.",
+                "pista": "Al tragar, la comida baja por un tubo que pasa por el cuello.",
+                "salto": "¡Espera! Para llegar a la barriga primero tengo que bajar por el tubo del cuello."
+              },
+              {
                 "id": "barriga",
                 "nombre": "Barriga",
                 "llegada": "¡Ya estoy en la barriga! Aquí el estómago me mezcla hasta dejarme como una papilla.",
-                "pista": "Después de tragar, la comida baja hasta la barriga."
+                "pista": "Al final del tubo del cuello está la barriga."
               }
             ]
           },

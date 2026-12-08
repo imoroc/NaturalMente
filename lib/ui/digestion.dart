@@ -372,7 +372,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     required Map<String, String> fichasCatalogo,
   }) {
     final (etiqueta, muestras) = switch (nivel.id) {
-      'facil' => ('Boca y barriga, masticando', const ['boca', 'barriga']),
+      'facil' => ('Boca, esófago y barriga', const ['boca', 'barriga']),
       'medio' => (
         'Cuatro paradas y una pregunta',
         const ['esofago', 'estomago'],

@@ -61,7 +61,7 @@ void main() {
   }
 
   Future<void> tocar(WidgetTester tester, String key) async {
-  await seguirExplorando(tester);
+    await seguirExplorando(tester);
     final finder = find.byKey(Key(key));
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -116,14 +116,14 @@ void main() {
     expect(find.text('Cromo: Dientes'), findsOneWidget);
   });
 
-  testWidgets('Fácil: se equivoca, mastica, llega a la barriga y se guarda', (
+  testWidgets('Fácil: se equivoca, mastica, traga y llega a la barriga', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await abrir(tester);
     await tocar(tester, 'nivel-facil');
-    expect(find.text('Paradas recorridas: 0 de 2'), findsOneWidget);
+    expect(find.text('Paradas recorridas: 0 de 3'), findsOneWidget);
     expect(find.byKey(const Key('masticar')), findsNothing);
 
     await tocar(tester, 'destino-pulmones');
@@ -133,13 +133,20 @@ void main() {
     expect(find.textContaining('hablas y sonríes'), findsOneWidget);
 
     await tocar(tester, 'destino-boca');
-    expect(find.text('Paradas recorridas: 1 de 2'), findsOneWidget);
+    expect(find.text('Paradas recorridas: 1 de 3'), findsOneWidget);
     expect(find.text('Masticar (0/3)'), findsOneWidget);
     await tocar(tester, 'destino-barriga');
     expect(find.textContaining('Toca «Masticar»'), findsOneWidget);
     await masticarTodo(tester);
     expect(find.byKey(const Key('masticar')), findsNothing);
     expect(find.textContaining('bola blandita'), findsOneWidget);
+
+    // El tubo del cuello es el esófago, no los pulmones, y no se salta.
+    await tocar(tester, 'destino-barriga');
+    expect(find.textContaining('tubo del cuello'), findsOneWidget);
+    await tocar(tester, 'destino-esofago');
+    expect(find.text('Paradas recorridas: 2 de 3'), findsOneWidget);
+    expect(find.textContaining('Me has tragado'), findsOneWidget);
 
     await tocar(tester, 'destino-barriga');
     await omitirSobreSiAparece(tester);
@@ -154,7 +161,7 @@ void main() {
     await tocar(tester, 'cerrar-curiosidad');
 
     await tocar(tester, 'viaje-otra-vez');
-    expect(find.text('Paradas recorridas: 0 de 2'), findsOneWidget);
+    expect(find.text('Paradas recorridas: 0 de 3'), findsOneWidget);
     await tocar(tester, 'viaje-cambiar-nivel');
     expect(find.text('✓ Nivel superado'), findsOneWidget);
   });
@@ -172,10 +179,16 @@ void main() {
     final boca = Offset(caja.center.dx, caja.top + caja.height * 92 / 400);
     await tester.tapAt(boca);
     await tester.pumpAndSettle();
-    expect(find.text('Paradas recorridas: 1 de 2'), findsOneWidget);
+    expect(find.text('Paradas recorridas: 1 de 3'), findsOneWidget);
     expect(progreso.comboActual, 1);
     await masticarTodo(tester);
     expect(progreso.comboActual, 1);
+    // El tubo del cuello, a 172/400 del alto, es el esófago.
+    await tester.tapAt(
+      Offset(caja.center.dx, caja.top + caja.height * 172 / 400),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Paradas recorridas: 2 de 3'), findsOneWidget);
 
     final inicio = tester.getCenter(find.byKey(const Key('bocado')));
     final barriga = Offset(caja.center.dx, caja.top + caja.height * 300 / 400);

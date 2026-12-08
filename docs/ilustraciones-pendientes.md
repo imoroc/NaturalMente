@@ -52,7 +52,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
 - [ ] **El viaje de la comida:** el niño abierto, el hígado, el esófago y el duodeno en su sitio, y los bocados `nutrientes` y `restos` (sección 34).
 - [ ] **Así empieza una vida:** las 11 escenas de las etapas de la línea de la vida (sección 35).
-- [ ] **Un plato que cuida:** los alimentos nuevos `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo` → `assets/ilustraciones/plato/<id>.webp`; y, si se quiere, la fiambrera, el tarro, el plato que cuida, los terrones y las marcas de fresa y chorizo (sección 36).
+- [ ] **Un plato que cuida:** los alimentos nuevos `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo`, `plato-aceite`, `plato-mantequilla`, `plato-manteca` → `assets/ilustraciones/plato/<id>.webp`; y, si se quiere, la fiambrera, el tarro, el plato que cuida, los terrones y las marcas de fresa y chorizo (sección 36).
 
 Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
@@ -599,6 +599,9 @@ Los alimentos van en `assets/ilustraciones/plato/<id>.webp` y la app los usa en 
 | `plato-avena` | Un cuenco de loza blanco con una franja azul, lleno de copos de avena, y una espiga de avena apoyada detrás. |
 | `plato-zumo` | Un brik de zumo de naranja con su pajita, con una naranja dibujada en el envase y sin letras. |
 | `plato-cepillo` | Un cepillo de dientes con pasta de dientes encima, inclinado. |
+| `plato-aceite` | Una botella de cristal de aceite de oliva, verde dorado, con tapón verde y una etiqueta sin letras con una ramita de olivo y una aceituna. |
+| `plato-mantequilla` | Un bloque de mantequilla amarilla sobre su papel abierto, con la marca de un cuchillo encima. |
+| `plato-manteca` | Un tarro de barro lleno de manteca de cerdo blanca, que asoma por la boca. |
 
 Las escenas están en `lib/ui/escenas_plato.dart` y se pintan con código; si se dibujan, deben respetar su rejilla porque los alimentos se colocan encima:
 

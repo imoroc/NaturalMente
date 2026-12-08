@@ -148,7 +148,8 @@ class PasoPlato {
   /// El nombre del alimento de `merienda` y `plato`.
   final String nombre;
 
-  /// El dibujo que acompaña a una `pregunta`.
+  /// El dibujo que acompaña a una `pregunta`: `plato-sin-verdura`,
+  /// `etiqueta-100` o uno o varios dibujos de alimentos separados por comas.
   final String escena;
 
   final String producto;
@@ -348,6 +349,12 @@ class JuegoPlato {
             exigir(
               p.frases.keys.every((k) => p.opciones.any((o) => o.id == k)),
               'frase de una opción que no existe en $donde',
+            );
+            // Toda pregunta lleva imagen: un dibujo encima o en cada opción.
+            exigir(
+              p.escena.isNotEmpty ||
+                  p.opciones.every((o) => o.dibujo.isNotEmpty),
+              'una pregunta sin imagen en $donde',
             );
           case 'semaforo':
             exigir(producto != null, 'producto de $donde');

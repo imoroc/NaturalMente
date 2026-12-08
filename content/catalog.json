@@ -10774,7 +10774,8 @@
                 },
                 "mal": "Esa no es la razón.",
                 "pista": "Piensa en lo dulce que es.",
-                "bien": "¡Eso es! El azúcar y la grasa dan energía rápida, pero el bollo casi no tiene vitaminas ni fibra."
+                "bien": "¡Eso es! El azúcar y la grasa dan energía rápida, pero el bollo casi no tiene vitaminas ni fibra.",
+                "escena": "plato-bollo"
               },
               {
                 "id": "dientes",
@@ -10992,7 +10993,8 @@
                 },
                 "mal": "Para eso no son las proteínas.",
                 "pista": "Piensa en lo que les pasa a tus músculos cuando creces.",
-                "bien": "¡Eso es! Las proteínas son las piezas con las que el cuerpo construye y repara músculos, piel y huesos."
+                "bien": "¡Eso es! Las proteínas son las piezas con las que el cuerpo construye y repara músculos, piel y huesos.",
+                "escena": "plato-lentejas,plato-huevo,plato-pescado"
               },
               {
                 "id": "colores",
@@ -11019,7 +11021,8 @@
                 },
                 "mal": "Esa no es la razón.",
                 "pista": "Piensa en si la zanahoria y las espinacas llevan lo mismo por dentro.",
-                "bien": "¡Eso es! El naranja de la zanahoria, el verde de las espinacas o el rojo del tomate vienen de sustancias distintas, y cada una cuida algo del cuerpo."
+                "bien": "¡Eso es! El naranja de la zanahoria, el verde de las espinacas o el rojo del tomate vienen de sustancias distintas, y cada una cuida algo del cuerpo.",
+                "escena": "plato-tomate,plato-brocoli,plato-manzana"
               },
               {
                 "id": "aceite",
@@ -11028,15 +11031,18 @@
                 "opciones": [
                   {
                     "id": "mantequilla",
-                    "nombre": "La mantequilla"
+                    "nombre": "La mantequilla",
+                    "dibujo": "plato-mantequilla"
                   },
                   {
                     "id": "oliva",
-                    "nombre": "El aceite de oliva"
+                    "nombre": "El aceite de oliva",
+                    "dibujo": "plato-aceite"
                   },
                   {
                     "id": "manteca",
-                    "nombre": "La manteca de cerdo"
+                    "nombre": "La manteca de cerdo",
+                    "dibujo": "plato-manteca"
                   }
                 ],
                 "respuesta": "oliva",
@@ -11123,7 +11129,8 @@
                 },
                 "mal": "Esa no es la razón.",
                 "pista": "Piensa en un paquete pequeño y otro enorme.",
-                "bien": "¡Eso es! Un paquete de 30 g y otro de 500 g no se pueden comparar a simple vista. Por cada 100 g, sí."
+                "bien": "¡Eso es! Un paquete de 30 g y otro de 500 g no se pueden comparar a simple vista. Por cada 100 g, sí.",
+                "escena": "etiqueta-100"
               },
               {
                 "id": "yogures",
@@ -11210,13 +11217,13 @@
                 "dibujo": "plato-refresco",
                 "envase": 330,
                 "porCien": 10.6,
-                "pregunta": "Una lata de refresco tiene 330 ml y lleva 10,6 g de azúcares en cada 100 ml. Si un terrón tiene unos 4 g, ¿cuántos terrones lleva la lata?",
+                "pregunta": "Esta lata de refresco lleva unos 35 g de azúcar, y cada terrón tiene unos 4 g. Pon terrones en el platito hasta tener más o menos el mismo azúcar que la lata.",
                 "frases": {
-                  "pocos": "Faltan terrones. Calcula primero los gramos de azúcar de toda la lata.",
-                  "muchos": "Sobran terrones. Calcula primero los gramos de azúcar de toda la lata."
+                  "pocos": "Todavía falta azúcar: con otro terrón te acercas más a la lata.",
+                  "muchos": "Te has pasado: quita terrones hasta acercarte a la lata."
                 },
-                "mal": "Ese no es el número. Calcula primero los gramos de azúcar de toda la lata.",
-                "pista": "330 ml son 3,3 veces 100 ml: multiplica 10,6 por 3,3 y divide entre 4.",
+                "mal": "Ese no es el número. Compara los gramos del platito con los de la lata.",
+                "pista": "Cada terrón suma 4 g. Busca cuántos terrones se acercan más a 35 g.",
                 "bien": "¡Eso es! Son unos 35 g de azúcar, casi 9 terrones. Los médicos aconsejan que los niños tomen menos de 25 g de azúcares añadidos al día: con una lata ya se pasa."
               }
             ]

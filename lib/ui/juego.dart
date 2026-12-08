@@ -76,8 +76,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
 
   bool get _conservarTablero =>
       widget.actividad.id == 'piezas' ||
-      widget.actividad.id == 'sentidos' ||
-      (widget.actividad.id == 'plato' && _nivelActual?.id != 'dificil');
+      widget.actividad.id == 'sentidos';
 
   double get _progresoLugar =>
       (_retosResueltosNivel.length +
@@ -829,7 +828,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
               'polinizacion',
               'estaciones',
               'huerta',
-              'plato',
               'cuidados',
               'respiracion',
             }.contains(actividad.id)) {
@@ -912,7 +910,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           'polinizacion',
           'estaciones',
           'huerta',
-          'plato',
           'cuidados',
           'respiracion',
         }.contains(actividad.id)) {

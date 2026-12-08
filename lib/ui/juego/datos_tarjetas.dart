@@ -174,7 +174,6 @@ Color _colorSitio(String id) {
       return const Color(0xFFFFEDD5);
     default:
       if (idsSitiosVivo.contains(id)) return colorSitioVivo(id);
-      if (idsSitiosPlato.contains(id)) return colorSitioPlato(id);
       if (idsSitiosEmocion.contains(id)) return colorSitioEmocion(id);
       return idsNuevosJuegos.contains(id)
           ? colorSitioNuevoJuego(id)
@@ -227,7 +226,6 @@ Color _bordeSitio(String id) {
       return const Color(0xFFFB923C);
     default:
       if (idsSitiosVivo.contains(id)) return bordeSitioVivo(id);
-      if (idsSitiosPlato.contains(id)) return bordeSitioPlato(id);
       if (idsSitiosEmocion.contains(id)) return bordeSitioEmocion(id);
       return idsNuevosJuegos.contains(id)
           ? bordeSitioNuevoJuego(id)

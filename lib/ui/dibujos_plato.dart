@@ -2,10 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/tema.dart';
-
-import 'package:naturalmente/modelo/actividad.dart';
-import 'package:naturalmente/ui/texto.dart';
 
 /// Alimentos de «Un plato que cuida».
 const idsPlato = <String>{
@@ -26,19 +22,12 @@ const idsPlato = <String>{
   'plato-patatas',
   'plato-yogur-etiqueta',
   'plato-lentejas-bote',
-};
-
-/// Sitios donde se colocan los alimentos.
-const idsSitiosPlato = <String>{
-  'cada-dia',
-  'de-vez-en-cuando',
-  'mitad-verdura',
-  'cuarto-proteina',
-  'cuarto-cereal',
-  'etiqueta-azucar',
-  'etiqueta-sal',
-  'etiqueta-grasa',
-  'etiqueta-equilibrada',
+  'plato-agua',
+  'plato-huevo',
+  'plato-patata',
+  'plato-avena',
+  'plato-zumo',
+  'plato-cepillo',
 };
 
 /// Cromos del juego, cada uno con el dibujo que lo representa.
@@ -78,211 +67,6 @@ class DibujoPlato extends StatelessWidget {
       ),
     );
   }
-}
-
-String? subtituloSitioPlato(String id) => switch (id) {
-  'cada-dia' => 'Fruta, lácteos y pan',
-  'de-vez-en-cuando' => 'Mucho azúcar o grasa',
-  'mitad-verdura' => 'La mitad del plato',
-  'cuarto-proteina' => 'Legumbres, huevo, pescado',
-  'cuarto-cereal' => 'Pan, arroz, pasta',
-  'etiqueta-azucar' => 'Más de 15 g en 100 g',
-  'etiqueta-sal' => 'Más de 1,5 g en 100 g',
-  'etiqueta-grasa' => 'Más de 20 g en 100 g',
-  'etiqueta-equilibrada' => 'Todo por debajo del límite',
-  _ => null,
-};
-
-Color colorSitioPlato(String id) => switch (id) {
-  'cada-dia' || 'etiqueta-equilibrada' => const Color(0xFFDCFCE7),
-  'de-vez-en-cuando' => const Color(0xFFFFEDD5),
-  'mitad-verdura' => const Color(0xFFECFCCB),
-  'cuarto-proteina' => const Color(0xFFFFE4E6),
-  'cuarto-cereal' => const Color(0xFFFEF3C7),
-  'etiqueta-azucar' => const Color(0xFFFCE7F3),
-  'etiqueta-sal' => const Color(0xFFE0F2FE),
-  'etiqueta-grasa' => const Color(0xFFFEF9C3),
-  _ => const Color(0xFFF6F1E6),
-};
-
-Color bordeSitioPlato(String id) => switch (id) {
-  'cada-dia' || 'etiqueta-equilibrada' => const Color(0xFF4ADE80),
-  'de-vez-en-cuando' => const Color(0xFFFB923C),
-  'mitad-verdura' => const Color(0xFF84CC16),
-  'cuarto-proteina' => const Color(0xFFFB7185),
-  'cuarto-cereal' => const Color(0xFFF59E0B),
-  'etiqueta-azucar' => const Color(0xFFF472B6),
-  'etiqueta-sal' => const Color(0xFF38BDF8),
-  'etiqueta-grasa' => const Color(0xFFEAB308),
-  _ => const Color(0xFFD6CFC0),
-};
-
-/// Bandeja que se va llenando: «Mi merienda» en Fácil y «Mi plato» en Medio.
-/// En Difícil no se muestra, porque allí se leen etiquetas.
-class BandejaPlato extends StatelessWidget {
-  const BandejaPlato({
-    required this.nivel,
-    required this.retos,
-    required this.resueltos,
-    super.key,
-  });
-
-  final String nivel;
-  final List<Reto> retos;
-  final Set<String> resueltos;
-
-  @override
-  Widget build(BuildContext context) {
-    if (nivel == 'dificil') return const SizedBox.shrink();
-    final medio = nivel == 'medio';
-    final colocados = [
-      for (final r in retos)
-        if (resueltos.contains(r.id) && (medio || r.respuesta == 'cada-dia')) r,
-    ];
-    return Container(
-      key: const Key('bandeja-plato'),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(Colors.white),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: context.coloresNaturales.borde(const Color(0xFFD6CFC0)),
-          width: 1.3,
-        ),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            height: 72,
-            child: CustomPaint(
-              painter: _PintorBandeja(
-                medio: medio,
-                llenos: {for (final r in colocados) r.respuesta},
-                cuantos: colocados.length,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Texto(
-                  medio ? 'Mi plato' : 'Mi merienda',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF334155),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    for (final r in colocados)
-                      DibujoPlato(
-                        key: ValueKey('bandeja-plato-${r.id}'),
-                        id: r.id,
-                        tamano: 28,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PintorBandeja extends CustomPainter {
-  _PintorBandeja({
-    required this.medio,
-    required this.llenos,
-    required this.cuantos,
-  });
-
-  final bool medio;
-  final Set<String> llenos;
-  final int cuantos;
-
-  static const _tinta = Color(0xFF1E293B);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide * .46;
-    final trazo = Paint()
-      ..color = _tinta
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .03;
-    canvas.drawCircle(c, r, Paint()..color = const Color(0xFFF8FAFC));
-    canvas.drawCircle(c, r, trazo);
-    final dentro = Rect.fromCircle(center: c, radius: r * .82);
-    if (medio) {
-      // La mitad izquierda para verduras y frutas; los dos cuartos de la
-      // derecha para proteínas (arriba) y cereales (abajo).
-      void sector(String id, double inicio, double barrido, int color) {
-        final lleno = llenos.contains(id);
-        canvas.drawArc(
-          dentro,
-          inicio,
-          barrido,
-          true,
-          Paint()..color = lleno ? Color(color) : const Color(0xFFF1F5F9),
-        );
-      }
-
-      sector('mitad-verdura', math.pi / 2, math.pi, 0xFF86EFAC);
-      sector('cuarto-proteina', -math.pi / 2, math.pi / 2, 0xFFFDA4AF);
-      sector('cuarto-cereal', 0, math.pi / 2, 0xFFFCD34D);
-      final fino = Paint()
-        ..color = _tinta
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = size.width * .02;
-      canvas.drawCircle(c, r * .82, fino);
-      canvas.drawLine(
-        Offset(c.dx, c.dy - r * .82),
-        Offset(c.dx, c.dy + r * .82),
-        fino,
-      );
-      canvas.drawLine(c, Offset(c.dx + r * .82, c.dy), fino);
-    } else {
-      // Bandeja de merienda: un hueco por cada alimento de cada día.
-      canvas.drawCircle(c, r * .82, Paint()..color = const Color(0xFFFEF3C7));
-      for (var i = 0; i < 3; i++) {
-        final a = -math.pi / 2 + i * 2 * math.pi / 3;
-        final p = c + Offset(math.cos(a), math.sin(a)) * r * .42;
-        canvas.drawCircle(
-          p,
-          r * .24,
-          Paint()
-            ..color = i < cuantos
-                ? const Color(0xFF86EFAC)
-                : const Color(0xFFFFFBEB),
-        );
-        canvas.drawCircle(
-          p,
-          r * .24,
-          Paint()
-            ..color = const Color(0xFFD6CFC0)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = size.width * .015,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PintorBandeja old) =>
-      old.medio != medio || old.cuantos != cuantos || old.llenos != llenos;
 }
 
 class _PintorPlato extends CustomPainter {
@@ -674,9 +458,440 @@ class _PintorPlato extends CustomPainter {
             ..lineTo(w * .76, h * .66),
           trazo(.04)..color = const Color(0xFFFFFFFF),
         );
+      case 'plato-agua':
+        _agua(canvas, size);
+      case 'plato-huevo':
+        _huevo(canvas, size);
+      case 'plato-patata':
+        _patata(canvas, size);
+      case 'plato-avena':
+        _avena(canvas, size);
+      case 'plato-zumo':
+        _zumo(canvas, size);
+      case 'plato-cepillo':
+        _cepillo(canvas, size);
       default:
         circulo(.50, .50, .30, 0xFFE2E8F0);
     }
+  }
+
+  // Los alimentos que todavía no tienen ilustración, con volumen: rejilla de
+  // 100 × 100 y un contorno fino, como en las ilustraciones.
+
+  static const _contorno = Color(0xFF4A3B2F);
+
+  static Paint _linea(double grosor, [Color color = _contorno]) => Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = grosor
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+
+  static Paint _gradiente(
+    Rect zona,
+    List<Color> colores, {
+    Alignment desde = Alignment.topLeft,
+    Alignment hasta = Alignment.bottomRight,
+  }) => Paint()
+    ..shader = LinearGradient(
+      begin: desde,
+      end: hasta,
+      colors: colores,
+    ).createShader(zona);
+
+  static void _suelo(Canvas canvas, Rect zona) => canvas.drawOval(
+    zona,
+    Paint()
+      ..color = const Color(0x22000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+  );
+
+  /// Un vaso de agua con su reflejo.
+  void _agua(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(26, 88, 74, 96));
+    final vaso = Path()
+      ..moveTo(24, 12)
+      ..lineTo(76, 12)
+      ..lineTo(69, 88)
+      ..quadraticBezierTo(68.4, 92, 64, 92)
+      ..lineTo(36, 92)
+      ..quadraticBezierTo(31.6, 92, 31, 88)
+      ..close();
+    final agua = Path()
+      ..moveTo(26.6, 36)
+      ..quadraticBezierTo(50, 40, 73.4, 36)
+      ..lineTo(69, 88)
+      ..quadraticBezierTo(68.4, 92, 64, 92)
+      ..lineTo(36, 92)
+      ..quadraticBezierTo(31.6, 92, 31, 88)
+      ..close();
+    canvas.drawPath(vaso, Paint()..color = const Color(0x55E0F2FE));
+    canvas.drawPath(
+      agua,
+      _gradiente(
+        agua.getBounds(),
+        const [Color(0xFFBAE6FD), Color(0xFF38BDF8)],
+        desde: Alignment.topCenter,
+        hasta: Alignment.bottomCenter,
+      ),
+    );
+    canvas.drawOval(
+      const Rect.fromLTRB(26.6, 33, 73.4, 40),
+      Paint()..color = const Color(0xFFE0F2FE),
+    );
+    canvas.drawOval(
+      const Rect.fromLTRB(26.6, 33, 73.4, 40),
+      _linea(.8, const Color(0xFF7DD3FC)),
+    );
+    canvas.drawPath(vaso, _linea(1.8));
+    canvas.drawOval(const Rect.fromLTRB(24, 9, 76, 15), _linea(1.6));
+    // Los brillos del cristal.
+    canvas.drawLine(
+      const Offset(32, 20),
+      const Offset(37, 84),
+      _linea(3, Colors.white.withValues(alpha: .8)),
+    );
+    canvas.drawLine(
+      const Offset(64, 46),
+      const Offset(62, 80),
+      _linea(1.6, Colors.white.withValues(alpha: .5)),
+    );
+    for (final (x, y, r) in const [(48.0, 70.0, 2.2), (56.0, 58.0, 1.6)]) {
+      canvas.drawCircle(
+        Offset(x, y),
+        r,
+        _linea(.8, Colors.white.withValues(alpha: .8)),
+      );
+    }
+    canvas.restore();
+  }
+
+  /// Un huevo entero y medio huevo cocido, con su yema.
+  void _huevo(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(10, 82, 92, 94));
+    // El entero, detrás.
+    final entero = Path()
+      ..moveTo(38, 16)
+      ..cubicTo(56, 16, 66, 48, 64, 64)
+      ..cubicTo(62, 80, 50, 86, 38, 86)
+      ..cubicTo(26, 86, 14, 80, 12, 64)
+      ..cubicTo(10, 48, 20, 16, 38, 16)
+      ..close();
+    canvas.drawPath(
+      entero,
+      _gradiente(entero.getBounds(), const [
+        Color(0xFFFCE7D2),
+        Color(0xFFE8B88A),
+        Color(0xFFC98E5C),
+      ]),
+    );
+    canvas.drawPath(entero, _linea(1.8));
+    canvas.drawOval(
+      const Rect.fromLTRB(20, 28, 28, 42),
+      Paint()..color = Colors.white.withValues(alpha: .6),
+    );
+    // El medio huevo cocido, delante.
+    final clara = Rect.fromCenter(
+      center: const Offset(66, 70),
+      width: 46,
+      height: 30,
+    );
+    canvas.drawOval(
+      clara,
+      _gradiente(clara, const [Colors.white, Color(0xFFE2E8F0)]),
+    );
+    canvas.drawOval(clara, _linea(1.8));
+    final yema = Rect.fromCenter(
+      center: const Offset(67, 70),
+      width: 22,
+      height: 15,
+    );
+    canvas.drawOval(
+      yema,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-.3, -.3),
+          colors: [Color(0xFFFDE047), Color(0xFFF59E0B)],
+        ).createShader(yema),
+    );
+    canvas.drawOval(yema, _linea(1.2, const Color(0xFFB45309)));
+    canvas.restore();
+  }
+
+  /// Una patata con sus ojos y un trozo cortado que deja ver lo de dentro.
+  void _patata(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(8, 78, 92, 92));
+    final patata = Path()
+      ..moveTo(14, 50)
+      ..cubicTo(12, 30, 40, 20, 60, 24)
+      ..cubicTo(82, 28, 92, 44, 86, 62)
+      ..cubicTo(80, 80, 50, 86, 32, 80)
+      ..cubicTo(20, 76, 15, 64, 14, 50)
+      ..close();
+    canvas.drawPath(
+      patata,
+      _gradiente(patata.getBounds(), const [
+        Color(0xFFE9C894),
+        Color(0xFFC99A5B),
+        Color(0xFF9C6B33),
+      ]),
+    );
+    canvas.drawPath(patata, _linea(1.8));
+    // Los ojos de la patata, de donde brotan los tallos: hoyitos sueltos,
+    // cada uno con su sombra y su borde claro.
+    for (final (x, y, giro) in const [
+      (24.0, 54.0, .5),
+      (50.0, 33.0, -.3),
+      (74.0, 47.0, 1.1),
+      (45.0, 70.0, .2),
+      (66.0, 70.0, -.8),
+    ]) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(giro);
+      final hoyo = Rect.fromCenter(
+        center: Offset.zero,
+        width: 4.6,
+        height: 2.4,
+      );
+      canvas.drawOval(hoyo, Paint()..color = const Color(0xFF8B5A2B));
+      canvas.drawArc(
+        hoyo.inflate(.8),
+        .3,
+        math.pi - .6,
+        false,
+        _linea(.9, const Color(0xFFF1D7A8)),
+      );
+      canvas.restore();
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(26, 34)
+        ..quadraticBezierTo(38, 27, 52, 28),
+      _linea(2.4, Colors.white.withValues(alpha: .45)),
+    );
+    canvas.restore();
+  }
+
+  /// Un cuenco con copos de avena y una espiga de avena apoyada.
+  void _avena(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(14, 82, 86, 94));
+    // La espiga, detrás del cuenco: un tallo con espiguillas que cuelgan.
+    final tallo = Path()
+      ..moveTo(70, 70)
+      ..quadraticBezierTo(76, 40, 66, 12);
+    canvas.drawPath(tallo, _linea(1.6, const Color(0xFF8B6B2E)));
+    for (final (x, y, lado) in const [
+      (69.0, 18.0, -1.0),
+      (72.0, 27.0, 1.0),
+      (73.0, 37.0, -1.0),
+      (74.0, 47.0, 1.0),
+    ]) {
+      final punta = Offset(x + lado * 9, y + 8);
+      canvas.drawLine(Offset(x, y), punta, _linea(1, const Color(0xFF8B6B2E)));
+      canvas.save();
+      canvas.translate(punta.dx, punta.dy);
+      canvas.rotate(lado * -.35);
+      final grano = Rect.fromCenter(
+        center: const Offset(0, 3),
+        width: 4.6,
+        height: 9,
+      );
+      canvas.drawOval(grano, Paint()..color = const Color(0xFFD9B66A));
+      canvas.drawOval(grano, _linea(.9, const Color(0xFF8B6B2E)));
+      canvas.restore();
+    }
+    // El montón de copos, que asoma por encima del borde.
+    final monton = Path()
+      ..moveTo(18, 56)
+      ..quadraticBezierTo(50, 26, 82, 56)
+      ..close();
+    canvas.drawPath(monton, Paint()..color = const Color(0xFFE9D3A4));
+    for (final (x, y, giro) in const [
+      (28.0, 52.0, .3),
+      (38.0, 46.0, -.5),
+      (50.0, 42.0, .2),
+      (62.0, 46.0, .8),
+      (72.0, 52.0, -.3),
+      (34.0, 54.0, 1.1),
+      (46.0, 50.0, -.9),
+      (57.0, 52.0, .5),
+      (66.0, 55.0, 1.4),
+      (44.0, 38.0, 1.0),
+      (55.0, 37.0, -.2),
+    ]) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(giro);
+      final copo = Rect.fromCenter(center: Offset.zero, width: 10, height: 7);
+      canvas.drawOval(copo, Paint()..color = const Color(0xFFF3E3BE));
+      canvas.drawOval(copo, _linea(.8, const Color(0xFFA8844A)));
+      canvas.drawLine(
+        const Offset(-2.5, 0),
+        const Offset(2.5, 0),
+        _linea(.6, const Color(0xFFC9A46A)),
+      );
+      canvas.restore();
+    }
+    // El cuenco de loza.
+    final cuenco = Path()
+      ..moveTo(14, 56)
+      ..lineTo(86, 56)
+      ..cubicTo(84, 74, 70, 84, 50, 84)
+      ..cubicTo(30, 84, 16, 74, 14, 56)
+      ..close();
+    canvas.drawPath(
+      cuenco,
+      _gradiente(cuenco.getBounds(), const [
+        Color(0xFFFFFFFF),
+        Color(0xFFD6E4F0),
+      ]),
+    );
+    // Una franja azul de adorno.
+    canvas.drawPath(
+      Path()
+        ..moveTo(17, 64)
+        ..quadraticBezierTo(50, 70, 83, 64),
+      _linea(2.6, const Color(0xFF3B82F6).withValues(alpha: .7)),
+    );
+    canvas.drawPath(cuenco, _linea(1.8));
+    canvas.drawLine(const Offset(14, 56), const Offset(86, 56), _linea(1.8));
+    canvas.restore();
+  }
+
+  /// Un zumo de bote: un brik naranja con su pajita.
+  void _zumo(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(22, 88, 80, 96));
+    final frente = Path()
+      ..moveTo(26, 24)
+      ..lineTo(62, 24)
+      ..lineTo(62, 90)
+      ..lineTo(26, 90)
+      ..close();
+    final lado = Path()
+      ..moveTo(62, 24)
+      ..lineTo(76, 18)
+      ..lineTo(76, 84)
+      ..lineTo(62, 90)
+      ..close();
+    final arriba = Path()
+      ..moveTo(26, 24)
+      ..lineTo(40, 18)
+      ..lineTo(76, 18)
+      ..lineTo(62, 24)
+      ..close();
+    canvas.drawPath(
+      frente,
+      _gradiente(frente.getBounds(), const [
+        Color(0xFFFDBA74),
+        Color(0xFFF97316),
+      ]),
+    );
+    canvas.drawPath(lado, Paint()..color = const Color(0xFFEA580C));
+    canvas.drawPath(arriba, Paint()..color = const Color(0xFFFED7AA));
+    // Una naranja dibujada en el frente.
+    canvas.drawCircle(
+      const Offset(44, 60),
+      11,
+      Paint()..color = const Color(0xFFFFEDD5),
+    );
+    canvas.drawCircle(
+      const Offset(44, 60),
+      8,
+      Paint()..color = const Color(0xFFFB923C),
+    );
+    for (var i = 0; i < 6; i++) {
+      canvas.drawLine(
+        const Offset(44, 60),
+        const Offset(44, 60) + Offset.fromDirection(i * math.pi / 3, 7),
+        _linea(.8, const Color(0xFFFFEDD5)),
+      );
+    }
+    for (final cara in [frente, lado, arriba]) {
+      canvas.drawPath(cara, _linea(1.6));
+    }
+    // La pajita.
+    canvas.drawPath(
+      Path()
+        ..moveTo(58, 21)
+        ..lineTo(60, 8)
+        ..lineTo(70, 4),
+      _linea(3.4, const Color(0xFF38BDF8)),
+    );
+    canvas.drawLine(
+      const Offset(30, 30),
+      const Offset(30, 84),
+      _linea(2, Colors.white.withValues(alpha: .4)),
+    );
+    canvas.restore();
+  }
+
+  /// Un cepillo de dientes con su pasta.
+  void _cepillo(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(10, 80, 92, 90));
+    canvas.translate(50, 54);
+    canvas.rotate(-.5);
+    final mango = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(-44, -5, 22, 5),
+      const Radius.circular(5),
+    );
+    canvas.drawRRect(
+      mango,
+      _gradiente(
+        mango.outerRect,
+        const [Color(0xFF7DD3FC), Color(0xFF0284C7)],
+        desde: Alignment.topCenter,
+        hasta: Alignment.bottomCenter,
+      ),
+    );
+    canvas.drawRRect(mango, _linea(1.6));
+    // La cabeza con las cerdas.
+    final cabeza = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(18, -6, 44, 5),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(cabeza, Paint()..color = const Color(0xFF0EA5E9));
+    canvas.drawRRect(cabeza, _linea(1.6));
+    for (var x = 21.0; x < 43; x += 3.6) {
+      final cerda = RRect.fromRectAndRadius(
+        Rect.fromLTRB(x, -15, x + 2.6, -6),
+        const Radius.circular(1.2),
+      );
+      canvas.drawRRect(cerda, Paint()..color = Colors.white);
+      canvas.drawRRect(cerda, _linea(.8, const Color(0xFF94A3B8)));
+    }
+    // La pasta, con su raya.
+    final pasta = Path()
+      ..moveTo(21, -15)
+      ..cubicTo(26, -24, 32, -14, 36, -22)
+      ..cubicTo(40, -26, 45, -18, 42, -15)
+      ..close();
+    canvas.drawPath(pasta, Paint()..color = Colors.white);
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, -17)
+        ..cubicTo(28, -21, 33, -16, 39, -20),
+      _linea(1.6, const Color(0xFF22C55E)),
+    );
+    canvas.drawPath(pasta, _linea(1.2, const Color(0xFF94A3B8)));
+    canvas.drawLine(
+      const Offset(-38, -2),
+      const Offset(14, -2),
+      _linea(1.4, Colors.white.withValues(alpha: .5)),
+    );
+    canvas.restore();
   }
 
   @override

@@ -757,6 +757,7 @@ class Progreso extends ChangeNotifier {
       for (final n in actividad.sentidos?.niveles ?? const []) n.id,
     ],
     'vida' => [for (final n in actividad.vida?.niveles ?? const []) n.id],
+    'plato' => [for (final n in actividad.plato?.niveles ?? const []) n.id],
     _ => const [],
   };
 
@@ -816,6 +817,7 @@ class Progreso extends ChangeNotifier {
     'savia',
     'sentidos',
     'vida',
+    'plato',
   };
 
   /// Qué niveles de [actividad] están superados, en orden (Fácil, Medio,

@@ -142,7 +142,6 @@ void main() {
     test('las tarjetas de clasificar no llevan un dibujo de los ejemplos', () {
       const juegos = {
         'dieta', 'grupos', 'polinizacion', 'estaciones', 'huerta', 'vivo',
-        'plato',
       };
       for (final actividad in catalogo.actividades) {
         if (!juegos.contains(actividad.id)) continue;

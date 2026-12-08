@@ -193,6 +193,11 @@ void main() {
           actividad.dia!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'plato') {
+        expect(
+          actividad.plato!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else if (actividad.tipo == 'respiracion') {
         expect(
           actividad.respiracion!.niveles.map((n) => n.id).toList(),
@@ -568,58 +573,37 @@ void main() {
   test('«Un plato que cuida» separa la merienda, llena el plato y lee etiquetas', () async {
     final plato = catalogo.actividades.firstWhere((a) => a.id == 'plato');
     expect(plato.zona, 'cuerpo');
-    expect(plato.tipo, 'lugar');
+    expect(plato.tipo, 'plato');
     expect(plato.medalla, isFalse);
 
-    final niveles = {for (final n in plato.nivelesLugar) n.id: n};
+    final niveles = {for (final n in plato.plato!.niveles) n.id: n};
     expect(niveles['facil']!.curso, '1º-2º');
     expect(niveles['medio']!.curso, '3º-4º');
     expect(niveles['dificil']!.curso, '5º-6º');
-    expect(niveles['facil']!.opciones.map((o) => o.id),
-        ['de-vez-en-cuando', 'cada-dia']);
-    expect(niveles['medio']!.opciones.map((o) => o.id),
-        ['mitad-verdura', 'cuarto-proteina', 'cuarto-cereal']);
-    expect(niveles['dificil']!.opciones.map((o) => o.id), [
-      'etiqueta-azucar',
-      'etiqueta-sal',
-      'etiqueta-grasa',
-      'etiqueta-equilibrada',
-    ]);
+    expect(niveles['facil']!.pasos.map((p) => p.tipo).toSet(),
+        {'merienda', 'pregunta'});
+    expect(niveles['medio']!.pasos.map((p) => p.tipo).toSet(),
+        {'plato', 'pregunta'});
+    expect(niveles['dificil']!.pasos.map((p) => p.tipo).toSet(), {
+      'semaforo',
+      'pregunta',
+      'comparar',
+      'ingredientes',
+      'terrones',
+    });
     for (final nivel in niveles.values) {
-      expect(nivel.retos.map((r) => r.respuesta).toSet(),
-          nivel.opciones.map((o) => o.id).toSet(),
-          reason: 'En ${nivel.id} cada sitio recibe algún alimento');
+      for (final paso in nivel.pasos.where((p) => p.opciones.isNotEmpty)) {
+        expect(paso.opciones.first.id, isNot(paso.respuesta),
+            reason: 'En ${paso.id} la respuesta no se escribe la primera');
+      }
     }
-    expect(niveles['facil']!.preguntaAdaptacion, isFalse);
-    expect(niveles['medio']!.preguntaAdaptacion, isFalse);
-    expect(niveles['dificil']!.preguntaAdaptacion, isTrue);
-
-    for (final reto in niveles['dificil']!.retos) {
-      final adaptacion = reto.adaptacion!;
-      expect(adaptacion.opciones.first.id, isNot(adaptacion.respuesta),
-          reason: 'La respuesta correcta no se escribe la primera');
-    }
-
-    final bollo = niveles['facil']!.retos.firstWhere((r) => r.id == 'plato-bollo');
-    final primera = resolverLugar(reto: bollo, eleccion: 'cada-dia', intento: 1);
-    expect(primera.acierto, isFalse);
-    expect(primera.frase, contains('azúcar'));
-    final segunda = resolverLugar(reto: bollo, eleccion: 'cada-dia', intento: 2);
-    expect(segunda.frase, contains(bollo.pista));
-
-    final cereales =
-        niveles['dificil']!.retos.firstWhere((r) => r.id == 'plato-cereales');
-    expect(resolverLugar(reto: cereales, eleccion: 'etiqueta-azucar', intento: 1).acierto,
-        isTrue);
-    expect(resolverAdaptacion(reto: cereales, eleccion: 'avena').acierto, isTrue);
-    expect(resolverAdaptacion(reto: cereales, eleccion: 'dibujos').acierto, isFalse);
 
     SharedPreferences.setMockInitialValues({});
     final progreso = await Progreso.abrir();
-    await progreso.marcarNivelLugar(plato, 'facil');
+    await progreso.marcarNivelJuego(plato, 'facil');
     expect(progreso.fichaDesbloqueada('merienda'), isTrue);
     expect(progreso.fichaDesbloqueada('plato-equilibrado'), isFalse);
-    await progreso.marcarNivelLugar(plato, 'dificil');
+    await progreso.marcarNivelJuego(plato, 'dificil');
     expect(progreso.fichaDesbloqueada('plato-equilibrado'), isTrue);
     expect(progreso.fichaDesbloqueada('etiqueta'), isTrue);
   });

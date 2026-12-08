@@ -9,7 +9,9 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
+import 'package:naturalmente/modelo/plato.dart';
 import 'package:naturalmente/reglas/digestion.dart';
+import 'package:naturalmente/reglas/plato.dart';
 import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -24,6 +26,7 @@ import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
 import 'package:naturalmente/reglas/vida.dart';
 import 'package:naturalmente/ui/pelicula.dart';
+import 'package:naturalmente/ui/plato.dart';
 import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
@@ -65,6 +68,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'savia' => SaviaPage(actividad: actividad),
   'sentidos' => SentidosPage(actividad: actividad),
   'vida' => VidaPage(actividad: actividad),
+  'plato' => PlatoPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -653,6 +657,17 @@ Future<void> jugarNivel(
           if (nivel.lupa) await tocarClave(tester, 'continuar-paso');
         }
       }
+    case 'plato':
+      final nivel = actividad.plato!.niveles.firstWhere((n) => n.id == nivelId);
+      // Los pasos salen barajados: se juega el que está en pantalla.
+      for (var i = 0; i < nivel.pasos.length; i++) {
+        expect(find.byType(FinJuego), findsNothing);
+        final paso = nivel.pasos.firstWhere(
+          (p) =>
+              find.byKey(ValueKey('plato-paso-${p.id}')).evaluate().isNotEmpty,
+        );
+        await jugarPasoPlato(tester, actividad, paso);
+      }
     case 'memoria':
       final nivel = actividad.memoria!.niveles.firstWhere(
         (n) => n.id == nivelId,
@@ -679,5 +694,42 @@ Future<void> jugarNivel(
       }
     default:
       fail('Tipo de juego sin recorrido de cierre: ${actividad.tipo}');
+  }
+}
+
+/// Juega bien [paso] de «Un plato que cuida», que está en pantalla.
+Future<void> jugarPasoPlato(
+  WidgetTester tester,
+  Actividad actividad,
+  PasoPlato paso,
+) async {
+  switch (paso.tipo) {
+    case 'merienda' || 'plato':
+      await tocarClave(tester, 'destino-${paso.respuesta}');
+    case 'comparar':
+      await tocarClave(tester, 'producto-${paso.respuesta}');
+    case 'semaforo':
+      final rojas = filasEnRojo(actividad.plato!.producto(paso.producto));
+      if (rojas.isEmpty) {
+        await tocarClave(tester, 'semaforo-ninguna');
+      }
+      for (final fila in rojas) {
+        await tocarClave(tester, 'fila-$fila');
+      }
+    case 'ingredientes':
+      final producto = actividad.plato!.producto(paso.producto);
+      for (final id
+          in paso.orden.isNotEmpty
+              ? paso.orden
+              : [producto.ingredientes.first.id]) {
+        await tocarClave(tester, 'ingrediente-$id');
+      }
+    case 'terrones':
+      for (var t = 0; t < terronesDe(paso); t++) {
+        await tocarClave(tester, 'terrones-mas');
+      }
+      await tocarClave(tester, 'terrones-comprobar');
+    default:
+      await tocarClave(tester, 'opcion-${paso.respuesta}');
   }
 }

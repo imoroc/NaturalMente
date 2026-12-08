@@ -5,11 +5,13 @@ import 'package:naturalmente/modelo/actividad.dart';
 // - `linea`: se colocan las etapas en la línea de la vida, de la primera a la
 //   última; cada una se comprueba al colocarla.
 // - `meses`: se recorren los nueve meses del embarazo y se busca en cuál pasa
-//   algo.
+//   algo. Con `descubrir`, lo que pasa cada mes no se lee hasta acertarlo:
+//   se deduce con las pistas de la pregunta y las medidas.
 // - `elegir`: se tocan todas las opciones buenas de un grupo de dibujos.
 // - `clasificar`: cada elemento se lleva a su grupo, de uno en uno.
-// - `dividir`: el cigoto se divide; antes de cada división se predice cuántas
-//   células habrá.
+// - `dividir`: el cigoto se divide. Se predice la primera división, se miran
+//   las siguientes, se predice la última y, si hay `preguntaFinal`, se
+//   contesta una pregunta sobre lo que se ha visto.
 // - `pregunta`: una pregunta tipo test con su dibujo.
 
 const tiposRetoVida = {
@@ -188,6 +190,8 @@ class RetoVida {
     this.pasos = const [],
     this.respuesta = '',
     this.frases = const {},
+    this.descubrir = false,
+    this.preguntaFinal = '',
   });
 
   final String id;
@@ -223,13 +227,20 @@ class RetoVida {
   /// Lo que dice Natu de cada opción de una `pregunta`.
   final Map<String, String> frases;
 
+  /// En `meses`, lo que pasa cada mes se descubre al acertarlo.
+  final bool descubrir;
+
+  /// La pregunta que cierra `dividir`, con [opciones], [respuesta] y
+  /// [frases].
+  final String preguntaFinal;
+
   /// Cuántas jugadas buenas hacen falta para terminar el reto.
   int get aciertos => switch (tipo) {
     'linea' => etapas.length,
     'meses' => preguntas.length,
     'elegir' => opciones.where((o) => o.correcta).length,
     'clasificar' => elementos.length,
-    'dividir' => pasos.length,
+    'dividir' => preguntaFinal.isEmpty ? 2 : 3,
     _ => 1,
   };
 
@@ -255,6 +266,8 @@ class RetoVida {
       pasos: [for (final p in lista('pasos', (p) => p)) p['bien'] as String],
       respuesta: m['respuesta'] as String? ?? '',
       frases: (m['frases'] as Map? ?? {}).cast<String, String>(),
+      descubrir: m['descubrir'] as bool? ?? false,
+      preguntaFinal: m['preguntaFinal'] as String? ?? '',
     );
   }
 }
@@ -413,10 +426,21 @@ class LaboratorioVida {
             );
           case 'dividir':
             exigir(
-              r.pasos.length >= 2 && r.pasos.every((p) => p.isNotEmpty),
+              r.pasos.length >= 3 && r.pasos.every((p) => p.isNotEmpty),
               'pasos de $donde',
             );
             exigir(r.pista.isNotEmpty, 'pista de $donde');
+            if (r.preguntaFinal.isNotEmpty) {
+              exigir(r.opciones.length >= 3, 'pocas opciones en $donde');
+              exigir(
+                r.opciones.any((o) => o.id == r.respuesta),
+                'respuesta de $donde',
+              );
+              exigir(
+                r.opciones.every((o) => (r.frases[o.id] ?? '').isNotEmpty),
+                'frases de $donde',
+              );
+            }
           case 'pregunta':
             exigir(r.dibujo.isNotEmpty, 'dibujo de $donde');
             exigir(r.opciones.length >= 3, 'pocas opciones en $donde');

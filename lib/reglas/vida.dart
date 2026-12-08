@@ -5,9 +5,14 @@ import 'package:naturalmente/reglas/resolver.dart';
 int celulasTras(int divisiones) => 1 << divisiones;
 
 /// Las tres respuestas que se ofrecen al predecir cuántas células habrá
-/// tras dividirse [celulas]: el doble y dos que se le parecen.
-List<int> prediccionesDivision(int celulas) =>
-    celulas == 1 ? const [2, 3, 4] : [celulas + 1, celulas * 2, celulas * 3];
+/// tras dividirse [celulas]: el doble y dos que se le parecen, siempre de
+/// menor a mayor.
+List<int> prediccionesDivision(int celulas) => celulas == 1
+    ? const [2, 3, 4]
+    : [celulas + celulas ~/ 2, celulas * 2, celulas * 3];
+
+/// Lo que toca hacer en un reto `dividir`.
+enum FaseDivision { predecir, mirar, pregunta }
 
 /// Estado de una partida de «Así empieza una vida», sin widgets.
 ///
@@ -15,8 +20,14 @@ List<int> prediccionesDivision(int celulas) =>
 /// evalúa al momento y deja en [resultado] lo que dice Natu: la explicación
 /// al acertar y una pista, sin dar la respuesta, al fallar. Al terminar un
 /// reto, [avanzar] pasa al siguiente.
+///
+/// Las respuestas nunca cambian de sitio mientras se juega un reto. Lo que se
+/// ordena (las tarjetas de una línea, los elementos que se clasifican y las
+/// preguntas de los meses) sale en un orden distinto en cada partida.
 class PartidaVida {
-  PartidaVida({required this.nivel, required this.meses});
+  PartidaVida({required this.nivel, required this.meses}) {
+    _prepararReto();
+  }
 
   final NivelVida nivel;
   final List<MesVida> meses;
@@ -39,6 +50,37 @@ class PartidaVida {
 
   /// La última respuesta elegida de una `pregunta`.
   String? eleccion;
+
+  /// Los meses cuyo dato ya se ha descubierto en un reto `meses` con
+  /// `descubrir`.
+  final Set<int> descubiertos = {};
+
+  /// Las divisiones que ha hecho el cigoto en `dividir`.
+  int dia = 0;
+
+  /// El orden de las tarjetas de una `linea`: nunca el de la historia.
+  List<String> ordenTarjetas = const [];
+  List<ElementoVida> _elementos = const [];
+  List<PreguntaMes> _preguntas = const [];
+
+  void _prepararReto() {
+    final r = reto;
+    final clave = 'vida-${nivel.id}-${r.id}';
+    final ids = [for (final e in r.etapas) e.id];
+    var orden = BarajadorOpciones.barajarIds(clave: clave, ids: ids);
+    if (orden.length > 1 && orden.join(',') == ids.join(',')) {
+      orden = [...orden.skip(1), orden.first];
+    }
+    ordenTarjetas = orden;
+    _elementos = BarajadorOpciones.ordenPreguntas(
+      clave: '$clave-elementos',
+      preguntas: r.elementos,
+    );
+    _preguntas = BarajadorOpciones.ordenPreguntas(
+      clave: '$clave-meses',
+      preguntas: r.preguntas,
+    );
+  }
 
   int get indiceReto => _reto;
   RetoVida get reto => nivel.retos[_reto];
@@ -68,6 +110,9 @@ class PartidaVida {
     fallo = null;
     mesVisto = 1;
     eleccion = null;
+    descubiertos.clear();
+    dia = 0;
+    _prepararReto();
   }
 
   bool _evaluar(bool acierto, String frase) {
@@ -123,7 +168,11 @@ class PartidaVida {
   // ---- meses ----
 
   PreguntaMes get preguntaMes =>
-      reto.preguntas[buenas.clamp(0, reto.preguntas.length - 1)];
+      _preguntas[buenas.clamp(0, _preguntas.length - 1)];
+
+  /// Si se puede leer lo que pasa en [mes]: siempre, salvo en los retos que
+  /// se descubren, donde solo tras acertarlo.
+  bool datoVisible(int mes) => !reto.descubrir || descubiertos.contains(mes);
 
   void mirarMes(int mes) {
     if (mes < 1 || mes > 9) throw RangeError.range(mes, 1, 9);
@@ -135,6 +184,7 @@ class PartidaVida {
     _exigir('meses');
     final pregunta = preguntaMes;
     if (mesVisto == pregunta.respuesta) {
+      descubiertos.add(mesVisto);
       return _evaluar(true, _explicar(pregunta.bien, ultimo: _ultimaJugada));
     }
     fallo = '$mesVisto';
@@ -174,7 +224,7 @@ class PartidaVida {
   /// El elemento que hay que llevar ahora a su grupo.
   ElementoVida? get elemento => retoCompleto
       ? null
-      : reto.elementos.firstWhere((e) => !clasificados.containsKey(e.id));
+      : _elementos.firstWhere((e) => !clasificados.containsKey(e.id));
 
   /// Lleva el elemento actual a [grupo]. Devuelve si era el suyo.
   bool clasificar(String grupo) {
@@ -192,16 +242,60 @@ class PartidaVida {
   // ---- dividir ----
 
   /// Las células que hay ahora.
-  int get celulas => celulasTras(buenas);
+  int get celulas => celulasTras(dia);
+
+  /// Se predice la primera división, se miran las de en medio día a día, se
+  /// predice la última y se termina con la pregunta final, si la hay.
+  FaseDivision get faseDivision {
+    final ultima = reto.pasos.length;
+    if (buenas == 0 || dia == ultima - 1) return FaseDivision.predecir;
+    if (dia < ultima) return FaseDivision.mirar;
+    return FaseDivision.pregunta;
+  }
 
   /// Predice cuántas células habrá tras la siguiente división.
   bool predecir(int cuantas) {
     _exigir('dividir');
+    if (faseDivision != FaseDivision.predecir) {
+      throw StateError('Ahora no toca predecir.');
+    }
     if (cuantas == celulas * 2) {
-      return _evaluar(true, reto.pasos[buenas]);
+      dia++;
+      return _evaluar(
+        true,
+        _explicar(reto.pasos[dia - 1], ultimo: _ultimaJugada),
+      );
     }
     fallo = '$cuantas';
     return _evaluar(false, reto.pista);
+  }
+
+  /// Deja pasar un día: el cigoto se divide otra vez. No se evalúa.
+  void pasarDia() {
+    _exigir('dividir');
+    if (faseDivision != FaseDivision.mirar) {
+      throw StateError('Ahora no toca mirar.');
+    }
+    dia++;
+    fallo = null;
+    resultado = Resultado(
+      acierto: false,
+      estado: 'mirar',
+      gesto: 'hola',
+      frase: reto.pasos[dia - 1],
+    );
+  }
+
+  /// Responde la pregunta que cierra `dividir`.
+  bool responderDivision(String opcion) {
+    _exigir('dividir');
+    if (faseDivision != FaseDivision.pregunta) {
+      throw StateError('Ahora no toca la pregunta.');
+    }
+    eleccion = opcion;
+    final acierto = opcion == reto.respuesta;
+    if (!acierto) fallo = opcion;
+    return _evaluar(acierto, reto.frases[opcion] ?? '');
   }
 
   // ---- pregunta ----

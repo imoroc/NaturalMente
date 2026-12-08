@@ -141,8 +141,18 @@ Future<void> jugarNivel(
               await tocarClave(tester, 'grupo-${elemento.grupo}');
             }
           case 'dividir':
-            for (var i = 0; i < reto.pasos.length; i++) {
-              await tocarClave(tester, 'dividir-${celulasTras(i + 1)}');
+            // Se predice la primera división, se miran las de en medio y se
+            // predice la última.
+            await tocarClave(tester, 'dividir-${celulasTras(1)}');
+            for (var i = 2; i < reto.pasos.length; i++) {
+              await tocarClave(tester, 'dividir-dia');
+            }
+            await tocarClave(
+              tester,
+              'dividir-${celulasTras(reto.pasos.length)}',
+            );
+            if (reto.preguntaFinal.isNotEmpty) {
+              await tocarClave(tester, 'pregunta-${reto.id}-${reto.respuesta}');
             }
           case 'pregunta':
             await tocarClave(tester, 'pregunta-${reto.id}-${reto.respuesta}');

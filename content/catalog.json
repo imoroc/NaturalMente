@@ -7256,7 +7256,7 @@
                 "id": "meses",
                 "tipo": "meses",
                 "titulo": "Nueve meses en el útero",
-                "pregunta": "Toca los meses y mira cómo crece el bebé dentro del útero.",
+                "pregunta": "Toca los meses y mira cómo crece el bebé dentro del útero. La fruta te ayuda a imaginar su tamaño.",
                 "preguntas": [
                   {
                     "id": "listo",
@@ -7266,11 +7266,11 @@
                     "bien": "¡Eso es! En el noveno mes mide unos 50 cm, pesa unos 3 kilos y está listo para nacer."
                   },
                   {
-                    "id": "platano",
-                    "pregunta": "¿En qué mes mide más o menos lo mismo que un plátano?",
+                    "id": "oye",
+                    "pregunta": "¿En qué mes empieza a oír sonidos de fuera, como la voz de su madre?",
                     "respuesta": 5,
-                    "pista": "Toca los meses uno a uno y fíjate en la fruta que sale al lado del bebé.",
-                    "bien": "¡Muy bien! En el quinto mes mide unos 25 cm y se mueve tanto que la madre ya lo nota."
+                    "pista": "Toca los meses uno a uno y lee lo que pasa en cada uno: busca cuándo empieza a oír.",
+                    "bien": "¡Muy bien! Hacia el quinto mes ya oye sonidos de fuera, como la voz de su madre o la música. Por eso, al nacer, reconoce las voces de su familia."
                   }
                 ]
               },
@@ -7392,7 +7392,7 @@
             "nombre": "Medio",
             "curso": "3º-4º",
             "resumen": "Del cigoto al bebé, el desarrollo mes a mes, la placenta, el primer año y las etapas de la vida.",
-            "intro": "Sigue el desarrollo de un ser humano: desde la fecundación hasta sus primeros pasos, y después las etapas de toda una vida.",
+            "intro": "Sigue cómo se desarrolla un ser humano antes y después de nacer, y después las etapas de toda una vida.",
             "curiosidad": "El corazón de un recién nacido es del tamaño de una nuez y late unas 140 veces por minuto, casi el doble que el de un adulto.",
             "despedida": "Has recorrido el desarrollo humano: fecundación, embrión, feto, nacimiento y las etapas de la vida, de la infancia a la vejez.",
             "retos": [
@@ -7447,30 +7447,31 @@
                 "id": "meses",
                 "tipo": "meses",
                 "titulo": "Mes a mes",
-                "pregunta": "Toca los meses y lee qué pasa en cada uno.",
+                "pregunta": "Usa las pistas de cada pregunta y las medidas de cada mes. Al acertar, descubrirás lo que pasa ese mes.",
                 "preguntas": [
                   {
                     "id": "corazon",
-                    "pregunta": "¿En qué mes empieza a latir su corazón?",
+                    "pregunta": "El corazón es el primer órgano que funciona: late cuando el embrión aún no mide ni 1 cm. ¿En qué mes empieza a latir?",
                     "respuesta": 1,
-                    "pista": "Pasa muy pronto, cuando todavía mide menos de un centímetro.",
+                    "pista": "Mira la medida de cada mes y busca cuándo mide menos de 1 centímetro.",
                     "bien": "¡Eso es! Hacia el final del primer mes el corazón da sus primeros latidos, aunque el embrión mide menos de 1 cm."
                   },
                   {
                     "id": "feto",
-                    "pregunta": "¿Desde qué mes deja de llamarse embrión y pasa a llamarse feto?",
+                    "pregunta": "Mientras se forman sus órganos se llama embrión, y eso dura los dos primeros meses. ¿Desde qué mes se llama feto?",
                     "respuesta": 3,
-                    "pista": "Ocurre cuando ya están formados todos sus órganos.",
+                    "pista": "Si los órganos se forman en los meses 1 y 2, piensa en qué mes viene justo después.",
                     "bien": "¡Muy bien! Desde el tercer mes tiene todos los órganos formados y se llama feto."
                   },
                   {
                     "id": "patadas",
-                    "pregunta": "¿En qué mes empieza la madre a notar sus patadas?",
+                    "pregunta": "En el cuarto mes ya da volteretas, pero la madre no lo nota porque es muy pequeño. Lo notará cuando mida el doble. ¿En qué mes empieza a notar sus patadas?",
                     "respuesta": 5,
-                    "pista": "Hace falta que sea bastante grande: más o menos como un plátano.",
+                    "pista": "Mira cuánto mide en el cuarto mes y busca el mes en el que mide más o menos el doble.",
                     "bien": "¡Exacto! Hacia el quinto mes sus movimientos son tan fuertes que la madre los nota."
                   }
-                ]
+                ],
+                "descubrir": true
               },
               {
                 "id": "placenta",
@@ -7770,12 +7771,33 @@
                     "bien": "Día 2: cada célula vuelve a dividirse. Este tipo de división se llama mitosis."
                   },
                   {
-                    "bien": "Día 3: ya son 8. El conjunto apenas crece: en cada división el mismo espacio se reparte entre más células."
+                    "bien": "Día 3: ya son 8 células, pegadas unas a otras como un racimo."
                   },
                   {
                     "bien": "Día 4: 16 células forman la mórula, una bolita parecida a una mora. Hacia el día 7 se implanta en la pared del útero."
                   }
-                ]
+                ],
+                "preguntaFinal": "Fíjate en el dibujo: ya hay 16 células. ¿Cómo es la mórula comparada con el cigoto del día 0?",
+                "opciones": [
+                  {
+                    "id": "dieciseis",
+                    "nombre": "16 veces más grande"
+                  },
+                  {
+                    "id": "igual",
+                    "nombre": "Más o menos igual de grande"
+                  },
+                  {
+                    "id": "doble",
+                    "nombre": "El doble de grande"
+                  }
+                ],
+                "respuesta": "igual",
+                "frases": {
+                  "dieciseis": "Compara el borde de la bolita del día 0 con el de ahora. ¿Ha crecido o se ha repartido entre más células?",
+                  "igual": "¡Eso es! En estos primeros días el conjunto no crece: en cada división el mismo espacio se reparte entre más células, cada vez más pequeñas.",
+                  "doble": "Compara el borde de la bolita del día 0 con el de ahora. ¿Ha crecido o se ha repartido entre más células?"
+                }
               },
               {
                 "id": "especializadas",
@@ -7844,30 +7866,31 @@
                 "id": "meses",
                 "tipo": "meses",
                 "titulo": "Embrión y feto",
-                "pregunta": "Toca los meses y estudia el desarrollo.",
+                "pregunta": "Deduce cada respuesta con las pistas de la pregunta. Al acertar, descubrirás lo que pasa ese mes.",
                 "preguntas": [
                   {
                     "id": "organos",
-                    "pregunta": "¿En qué mes se forman casi todos los órganos?",
+                    "pregunta": "Desde el tercer mes se llama feto, porque ya tiene todos sus órganos formados. ¿En qué mes se forman casi todos?",
                     "respuesta": 2,
-                    "pista": "Pasa muy al principio, cuando el embrión todavía es más pequeño que una fresa.",
+                    "pista": "Si en el tercer mes ya están todos formados, tuvieron que formarse antes.",
                     "bien": "¡Eso es! En el segundo mes se forman el cerebro, el corazón, los pulmones y casi todos los órganos. Por eso es la etapa más delicada."
                   },
                   {
                     "id": "prematuro",
-                    "pregunta": "¿Desde qué mes podría sobrevivir un bebé prematuro con ayuda médica?",
+                    "pregunta": "Lo normal es nacer en el mes 9, pero un bebé que nace hasta dos meses antes ya puede sobrevivir con ayuda médica, porque sus pulmones están bastante maduros. ¿Desde qué mes podría sobrevivir?",
                     "respuesta": 7,
-                    "pista": "Sus pulmones tienen que estar bastante maduros: es de los últimos órganos en estar listos.",
+                    "pista": "Empieza en el mes 9 y cuenta dos meses hacia atrás.",
                     "bien": "¡Exacto! Desde el séptimo mes, en una incubadora y con ayuda médica, un bebé prematuro suele poder sobrevivir."
                   },
                   {
                     "id": "grasa",
-                    "pregunta": "¿En qué mes acumula grasa bajo la piel para no pasar frío al nacer?",
+                    "pregunta": "Justo el mes antes de estar listo para nacer, acumula grasa bajo la piel para no pasar frío fuera del útero. ¿Qué mes es?",
                     "respuesta": 8,
-                    "pista": "Ocurre en la recta final, poco antes de estar listo para nacer.",
+                    "pista": "Piensa en qué mes está listo para nacer y cuenta uno hacia atrás.",
                     "bien": "¡Muy bien! En el octavo mes gana peso deprisa: la grasa le ayudará a mantener el calor fuera del útero."
                   }
-                ]
+                ],
+                "descubrir": true
               },
               {
                 "id": "placenta",
@@ -10694,7 +10717,7 @@
                 "pregunta": "¿El refresco es para cada día o para de vez en cuando?",
                 "mal": "El refresco lleva mucho azúcar. Para beber cada día, lo mejor es el agua.",
                 "pista": "Piensa en cuánto azúcar puede llevar una lata.",
-                "bien": "¡Muy bien! Una lata de refresco puede llevar unos nueve terrones de azúcar. Para la sed, agua."
+                "bien": "¡Muy bien! Una lata de refresco puede llevar unos nueve terrones de azúcar."
               },
               {
                 "id": "sed",
@@ -10756,7 +10779,7 @@
               {
                 "id": "dientes",
                 "tipo": "pregunta",
-                "pregunta": "Natu se ha comido unas chuches. ¿Qué cuida ahora sus dientes?",
+                "pregunta": "Natu se ha comido unas chuches. ¿Qué le conviene hacer ahora?",
                 "opciones": [
                   {
                     "id": "chuche",

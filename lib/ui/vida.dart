@@ -217,19 +217,13 @@ class _VidaPageState extends State<VidaPage>
   Widget _linea(BuildContext context, PartidaVida partida, double ancho) {
     final reto = partida.reto;
     final total = reto.etapas.length;
-    // Las tarjetas nunca salen en el orden de la historia.
-    var orden = BarajadorOpciones.barajarIds(
-      clave: 'vida-${partida.nivel.id}-${reto.id}',
-      ids: [for (final e in reto.etapas) e.id],
-    );
-    if (orden.join() == reto.etapas.map((e) => e.id).join()) {
-      orden = [...orden.skip(1), orden.first];
-    }
-    final pendientes = [
-      for (final id in orden)
-        if (!partida.colocados.contains(id))
-          reto.etapas.firstWhere((e) => e.id == id),
+    // Las tarjetas salen barajadas, pero no se mueven mientras se juega: la
+    // que se coloca deja su hueco vacío.
+    final tarjetas = [
+      for (final id in partida.ordenTarjetas)
+        reto.etapas.firstWhere((e) => e.id == id),
     ];
+    final quedan = partida.colocados.length < total;
     const separacion = 6.0;
     final lado = ((ancho - 20 - separacion * (total - 1)) / total)
         .floorToDouble();
@@ -300,7 +294,7 @@ class _VidaPageState extends State<VidaPage>
             ),
           ),
         ),
-        if (pendientes.isNotEmpty) ...[
+        if (quedan) ...[
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, c) {
@@ -313,12 +307,13 @@ class _VidaPageState extends State<VidaPage>
                 runSpacing: hueco,
                 alignment: WrapAlignment.center,
                 children: [
-                  for (final e in pendientes)
+                  for (final e in tarjetas)
                     SizedBox(
                       width: w,
                       child: _TarjetaEtapa(
                         etapa: e,
                         ancho: w,
+                        puesta: partida.colocados.contains(e.id),
                         fallo: partida.fallo == e.id,
                         onElegir: () =>
                             _jugar((p) => p.colocar(e.id), recien: e.id),
@@ -374,7 +369,23 @@ class _VidaPageState extends State<VidaPage>
           ],
         ),
         const SizedBox(height: 6),
-        Texto(datos.dato, style: const TextStyle(fontSize: 13, height: 1.25)),
+        if (partida.datoVisible(mes))
+          Texto(
+            datos.dato,
+            key: Key('vida-dato-$mes'),
+            style: const TextStyle(fontSize: 13, height: 1.25),
+          )
+        else
+          Texto(
+            'Lo que pasa este mes lo descubrirás cuando lo aciertes.',
+            key: Key('vida-dato-oculto-$mes'),
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.25,
+              fontStyle: FontStyle.italic,
+              color: colores.contenido(const Color(0xFF64748B)),
+            ),
+          ),
       ],
     );
     return Column(
@@ -568,17 +579,16 @@ class _VidaPageState extends State<VidaPage>
 
   Widget _dividir(BuildContext context, PartidaVida partida, double ancho) {
     final colores = context.coloresNaturales;
+    final reto = partida.reto;
+    final fase = partida.faseDivision;
     final escena = math.min(ancho * .62, 230.0);
-    final opciones = BarajadorOpciones.ordenRespuestas(
-      opciones: prediccionesDivision(partida.celulas),
-      idDe: (n) => '$n-${partida.buenas}',
-    );
+    final ultimoDia = reto.pasos.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
           child: TweenAnimationBuilder<double>(
-            key: ValueKey('division-${partida.buenas}'),
+            key: ValueKey('division-${partida.dia}'),
             tween: Tween(begin: _sinMovimiento ? 1 : 0, end: 1),
             duration: _sinMovimiento
                 ? Duration.zero
@@ -587,16 +597,16 @@ class _VidaPageState extends State<VidaPage>
               dimension: escena,
               child: CustomPaint(
                 key: const Key('vida-division'),
-                painter: PintorDivision(divisiones: partida.buenas, t: t),
+                painter: PintorDivision(divisiones: partida.dia, t: t),
               ),
             ),
           ),
         ),
         const SizedBox(height: 6),
         Texto(
-          partida.celulas == 1
-              ? 'Ahora hay 1 célula: el cigoto.'
-              : 'Ahora hay ${partida.celulas} células.',
+          partida.dia == 0
+              ? 'Día 0: hay 1 célula, el cigoto.'
+              : 'Día ${partida.dia}: hay ${partida.celulas} células.',
           key: const Key('vida-celulas'),
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -605,50 +615,117 @@ class _VidaPageState extends State<VidaPage>
             color: colores.contenido(const Color(0xFF3730A3)),
           ),
         ),
+        const SizedBox(height: 6),
+        // Los días del reto, para ver por dónde va.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var d = 0; d <= ultimoDia; d++) ...[
+              if (d > 0) const SizedBox(width: 6),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colores.contenido(
+                    d <= partida.dia
+                        ? const Color(0xFF6366F1)
+                        : const Color(0xFFE0E7FF),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
         if (!partida.retoCompleto) ...[
-          const SizedBox(height: 4),
-          Texto(
-            partida.reto.pregunta,
-            key: Key('vida-pregunta-${partida.reto.id}'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              for (final (i, n) in opciones.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    key: Key('dividir-$n'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      side: BorderSide(
-                        color: colores.borde(
-                          partida.fallo == '$n'
-                              ? EstilosJuego.fallo
-                              : const Color(0xFFA5B4FC),
-                        ),
-                        width: 2,
+          const SizedBox(height: 8),
+          switch (fase) {
+            FaseDivision.predecir => _predecirDivision(context, partida),
+            FaseDivision.mirar => FilledButton.icon(
+              key: const Key('dividir-dia'),
+              style: EstilosJuego.accion,
+              onPressed: pasoBloqueado
+                  ? null
+                  : () {
+                      context.sonidoToque();
+                      setState(partida.pasarDia);
+                    },
+              icon: const Icon(Icons.wb_sunny_outlined),
+              label: Texto('Pasa un día: día ${partida.dia + 1}'),
+            ),
+            FaseDivision.pregunta => PreguntaTest(
+              key: ValueKey('pregunta-vida-${reto.id}'),
+              etiqueta: partida.esUltimo ? 'Pregunta final' : 'Pregunta',
+              enunciado: reto.preguntaFinal,
+              opciones: [
+                for (final o in BarajadorOpciones.ordenRespuestas(
+                  opciones: reto.opciones,
+                  idDe: (o) => o.id,
+                ))
+                  OpcionTest(id: o.id, texto: o.nombre),
+              ],
+              respuesta: reto.respuesta,
+              elegida: partida.eleccion,
+              claveOpcion: (id) => Key('pregunta-${reto.id}-$id'),
+              onResponder: (id) => _jugar((p) => p.responderDivision(id)),
+            ),
+          },
+        ],
+      ],
+    );
+  }
+
+  Widget _predecirDivision(BuildContext context, PartidaVida partida) {
+    final colores = context.coloresNaturales;
+    // Las respuestas, siempre de menor a mayor.
+    final opciones = prediccionesDivision(partida.celulas);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Texto(
+          partida.dia == 0
+              ? partida.reto.pregunta
+              : 'Mañana, cada célula se volverá a dividir en dos. '
+                    '¿Cuántas habrá el día ${partida.dia + 1}?',
+          key: Key('vida-pregunta-${partida.reto.id}'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            for (final (i, n) in opciones.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  key: Key('dividir-$n'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    side: BorderSide(
+                      color: colores.borde(
+                        partida.fallo == '$n'
+                            ? EstilosJuego.fallo
+                            : const Color(0xFFA5B4FC),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+                      width: 2,
                     ),
-                    onPressed: () => _jugar((p) => p.predecir(n)),
-                    child: Texto(
-                      '$n',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () => _jugar((p) => p.predecir(n)),
+                  child: Texto(
+                    '$n',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-              ],
+              ),
             ],
-          ),
-        ],
+          ],
+        ),
       ],
     );
   }
@@ -757,18 +834,34 @@ class _HuecoLinea extends StatelessWidget {
         circulo,
         const SizedBox(height: 3),
         if (puesta != null) ...[
-          Texto(
-            puesta.nombre,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.5,
-              height: 1.05,
-              fontWeight: FontWeight.w900,
-              color: colores.contenido(const Color(0xFF14532D)),
+          // Una sola palabra larga («Fecundación») se encoge en vez de
+          // partirse por la mitad.
+          if (puesta.nombre.contains(' '))
+            Texto(
+              puesta.nombre,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                height: 1.05,
+                fontWeight: FontWeight.w900,
+                color: colores.contenido(const Color(0xFF14532D)),
+              ),
+            )
+          else
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Texto(
+                puesta.nombre,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w900,
+                  color: colores.contenido(const Color(0xFF14532D)),
+                ),
+              ),
             ),
-          ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Texto(
@@ -792,12 +885,17 @@ class _TarjetaEtapa extends StatelessWidget {
   const _TarjetaEtapa({
     required this.etapa,
     required this.ancho,
+    required this.puesta,
     required this.fallo,
     required this.onElegir,
   });
 
   final EtapaVida etapa;
   final double ancho;
+
+  /// Ya está en la línea: solo queda su hueco, para que las demás no se
+  /// muevan.
+  final bool puesta;
   final bool fallo;
   final VoidCallback onElegir;
 
@@ -850,25 +948,27 @@ class _TarjetaEtapa extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: context.traducir(etapa.nombre),
-    child: Draggable<String>(
-      data: etapa.id,
-      onDragStarted: () => context.sonidoSeleccion(),
-      feedback: Material(
-        color: Colors.transparent,
-        child: _cara(context, opacidad: .9),
-      ),
-      childWhenDragging: _cara(context, opacidad: .3),
-      child: GestureDetector(
-        key: Key('paso-${etapa.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onElegir,
-        child: _cara(context),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => puesta
+      ? ExcludeSemantics(child: _cara(context, opacidad: 0))
+      : Semantics(
+          button: true,
+          label: context.traducir(etapa.nombre),
+          child: Draggable<String>(
+            data: etapa.id,
+            onDragStarted: () => context.sonidoSeleccion(),
+            feedback: Material(
+              color: Colors.transparent,
+              child: _cara(context, opacidad: .9),
+            ),
+            childWhenDragging: _cara(context, opacidad: .3),
+            child: GestureDetector(
+              key: Key('paso-${etapa.id}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onElegir,
+              child: _cara(context),
+            ),
+          ),
+        );
 }
 
 class _ChipMes extends StatelessWidget {

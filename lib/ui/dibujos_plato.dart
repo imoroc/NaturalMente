@@ -28,6 +28,9 @@ const idsPlato = <String>{
   'plato-avena',
   'plato-zumo',
   'plato-cepillo',
+  'plato-aceite',
+  'plato-mantequilla',
+  'plato-manteca',
 };
 
 /// Cromos del juego, cada uno con el dibujo que lo representa.
@@ -470,6 +473,12 @@ class _PintorPlato extends CustomPainter {
         _zumo(canvas, size);
       case 'plato-cepillo':
         _cepillo(canvas, size);
+      case 'plato-aceite':
+        _aceite(canvas, size);
+      case 'plato-mantequilla':
+        _mantequilla(canvas, size);
+      case 'plato-manteca':
+        _manteca(canvas, size);
       default:
         circulo(.50, .50, .30, 0xFFE2E8F0);
     }
@@ -890,6 +899,187 @@ class _PintorPlato extends CustomPainter {
       const Offset(-38, -2),
       const Offset(14, -2),
       _linea(1.4, Colors.white.withValues(alpha: .5)),
+    );
+    canvas.restore();
+  }
+
+  /// Una botella de aceite de oliva, con su ramita de olivo en la etiqueta.
+  void _aceite(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(28, 89, 72, 97));
+    final botella = Path()
+      ..moveTo(44, 8)
+      ..lineTo(56, 8)
+      ..lineTo(56, 24)
+      ..cubicTo(56, 30, 68, 32, 68, 42)
+      ..lineTo(68, 88)
+      ..quadraticBezierTo(68, 93, 63, 93)
+      ..lineTo(37, 93)
+      ..quadraticBezierTo(32, 93, 32, 88)
+      ..lineTo(32, 42)
+      ..cubicTo(32, 32, 44, 30, 44, 24)
+      ..close();
+    canvas.drawPath(
+      botella,
+      _gradiente(botella.getBounds(), const [
+        Color(0xFFD9E27A),
+        Color(0xFF9AAE2E),
+      ]),
+    );
+    // El aceite llega hasta el hombro de la botella.
+    canvas.drawLine(
+      const Offset(33, 44),
+      const Offset(67, 44),
+      _linea(1, const Color(0xFF6B7A1C)),
+    );
+    // El tapón.
+    final tapon = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(42, 3, 58, 11),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(tapon, Paint()..color = const Color(0xFF166534));
+    canvas.drawRRect(tapon, _linea(1.4));
+    // La etiqueta con una ramita de olivo.
+    final etiqueta = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(35, 54, 65, 80),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(etiqueta, Paint()..color = const Color(0xFFFFFBEB));
+    canvas.drawRRect(etiqueta, _linea(1));
+    canvas.drawLine(
+      const Offset(39, 74),
+      const Offset(61, 60),
+      _linea(1.2, const Color(0xFF4D7C0F)),
+    );
+    for (final (x, y, a) in const [
+      (44.0, 70.0, -1.2),
+      (50.0, 66.0, .9),
+      (55.0, 63.0, -1.1),
+    ]) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(a);
+      canvas.drawOval(
+        const Rect.fromLTRB(-1.8, -5, 1.8, 0),
+        Paint()..color = const Color(0xFF65A30D),
+      );
+      canvas.restore();
+    }
+    canvas.drawCircle(
+      const Offset(58, 66),
+      2.4,
+      Paint()..color = const Color(0xFF3F3F46),
+    );
+    canvas.drawPath(botella, _linea(1.6));
+    canvas.drawLine(
+      const Offset(37, 46),
+      const Offset(37, 86),
+      _linea(2.4, Colors.white.withValues(alpha: .45)),
+    );
+    canvas.restore();
+  }
+
+  /// Un bloque de mantequilla sobre su papel abierto.
+  void _mantequilla(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(8, 78, 94, 90));
+    // El papel, abierto por debajo.
+    final papel = Path()
+      ..moveTo(6, 74)
+      ..lineTo(30, 58)
+      ..lineTo(96, 62)
+      ..lineTo(74, 84)
+      ..close();
+    canvas.drawPath(papel, Paint()..color = const Color(0xFFF1F5F9));
+    canvas.drawPath(papel, _linea(1.2, const Color(0xFF94A3B8)));
+    final frente = Path()
+      ..moveTo(20, 50)
+      ..lineTo(66, 54)
+      ..lineTo(66, 76)
+      ..lineTo(20, 72)
+      ..close();
+    final lado = Path()
+      ..moveTo(66, 54)
+      ..lineTo(82, 44)
+      ..lineTo(82, 66)
+      ..lineTo(66, 76)
+      ..close();
+    final arriba = Path()
+      ..moveTo(20, 50)
+      ..lineTo(36, 40)
+      ..lineTo(82, 44)
+      ..lineTo(66, 54)
+      ..close();
+    canvas.drawPath(
+      frente,
+      _gradiente(frente.getBounds(), const [
+        Color(0xFFFDE68A),
+        Color(0xFFFACC15),
+      ]),
+    );
+    canvas.drawPath(lado, Paint()..color = const Color(0xFFEAB308));
+    canvas.drawPath(arriba, Paint()..color = const Color(0xFFFEF3C7));
+    // Una raya de cuchillo encima.
+    canvas.drawPath(
+      Path()
+        ..moveTo(40, 45)
+        ..quadraticBezierTo(52, 49, 64, 47),
+      _linea(1, const Color(0xFFCA8A04)),
+    );
+    for (final cara in [frente, lado, arriba]) {
+      canvas.drawPath(cara, _linea(1.6));
+    }
+    canvas.restore();
+  }
+
+  /// Un tarro de barro con manteca blanca.
+  void _manteca(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100);
+    _suelo(canvas, const Rect.fromLTRB(20, 88, 80, 96));
+    final tarro = Path()
+      ..moveTo(24, 36)
+      ..cubicTo(18, 54, 22, 80, 30, 90)
+      ..lineTo(70, 90)
+      ..cubicTo(78, 80, 82, 54, 76, 36)
+      ..close();
+    canvas.drawPath(
+      tarro,
+      _gradiente(tarro.getBounds(), const [
+        Color(0xFFE7A35E),
+        Color(0xFFB45309),
+      ]),
+    );
+    canvas.drawPath(tarro, _linea(1.6));
+    // Una franja pintada en el barro.
+    canvas.drawPath(
+      Path()
+        ..moveTo(21, 62)
+        ..quadraticBezierTo(50, 68, 79, 62),
+      _linea(2.4, const Color(0xFF7C2D12)),
+    );
+    // La boca del tarro, llena de manteca blanca con su copete.
+    final boca = Rect.fromLTRB(22, 28, 78, 42);
+    canvas.drawOval(boca, Paint()..color = const Color(0xFFC2410C));
+    canvas.drawOval(boca, _linea(1.6));
+    final manteca = Path()
+      ..moveTo(26, 36)
+      ..cubicTo(30, 22, 44, 16, 52, 20)
+      ..cubicTo(62, 16, 72, 24, 74, 36)
+      ..quadraticBezierTo(50, 42, 26, 36)
+      ..close();
+    canvas.drawPath(
+      manteca,
+      _gradiente(manteca.getBounds(), const [Colors.white, Color(0xFFE7E5E4)]),
+    );
+    canvas.drawPath(manteca, _linea(1.2, const Color(0xFFA8A29E)));
+    canvas.drawPath(
+      Path()
+        ..moveTo(40, 26)
+        ..quadraticBezierTo(48, 22, 56, 26),
+      _linea(1, const Color(0xFFD6D3D1)),
     );
     canvas.restore();
   }

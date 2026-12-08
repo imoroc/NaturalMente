@@ -400,8 +400,8 @@ const huecosPlato = {
   'cereales': [Offset(60, 66), Offset(76, 64), Offset(66, 79)],
 };
 
-/// Terrones de azúcar apilados (rejilla 100 × 60): hasta cinco por fila,
-/// de abajo arriba.
+/// Terrones de azúcar apilados en un platito (rejilla 100 × 45): hasta cinco
+/// por fila, de abajo arriba.
 class PintorTerrones extends CustomPainter {
   const PintorTerrones(this.cuantos);
 
@@ -413,8 +413,8 @@ class PintorTerrones extends CustomPainter {
     canvas.save();
     canvas.scale(s);
     // El platito donde se van poniendo.
-    _sombra(canvas, const Rect.fromLTRB(4, 53, 96, 60), opacidad: .14);
-    final platito = Rect.fromLTRB(3, 46, 97, 58);
+    _sombra(canvas, const Rect.fromLTRB(4, 38, 96, 45), opacidad: .14);
+    final platito = Rect.fromLTRB(3, 31, 97, 43);
     canvas.drawOval(
       platito,
       _degradado(platito, const [Colors.white, Color(0xFFDDE3EA)]),
@@ -430,7 +430,7 @@ class PintorTerrones extends CustomPainter {
       final col = i % 5;
       // Las filas de arriba se apoyan entre dos de abajo.
       final x = 14 + col * (lado + 3) + (fila.isOdd ? 7.5 : 0);
-      final y = 54 - fila * (lado * .78);
+      final y = 39 - fila * (lado * .78);
       _terron(canvas, Offset(x, y), lado);
     }
     canvas.restore();

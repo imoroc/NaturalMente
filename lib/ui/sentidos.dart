@@ -1017,7 +1017,7 @@ class _SentidosPageState extends State<SentidosPage>
           ? 'Crujiente y fresquito… ¡no sé qué es!'
           : trozo == '1'
           ? '¡Dulce y con olor a fruta! Es manzana.'
-          : 'Sabe a tierra y huele a patata cruda.';
+          : 'Huele a tierra y sabe a patata cruda.';
     });
     // Hay que comparar: con la nariz libre y con la pinza.
     if (_mordidos.any((m) => m.endsWith('con')) &&

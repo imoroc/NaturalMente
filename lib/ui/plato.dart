@@ -199,25 +199,34 @@ class _PlatoPageState extends State<PlatoPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
-          'Paso ${partida.indice + 1} de ${partida.total}',
-          style: const TextStyle(fontWeight: FontWeight.w800),
+        // El paso y la barra en una sola línea, para que quepa el juego.
+        Row(
+          children: [
+            Texto(
+              'Paso ${partida.indice + 1} de ${partida.total}',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ProgresoPaso(
+                child: LinearProgressIndicator(
+                  key: const Key('plato-progreso'),
+                  value: partida.progreso,
+                  minHeight: 10,
+                  borderRadius: BorderRadius.circular(10),
+                  semanticsLabel: context.traducir(
+                    'Progreso de Un plato que cuida',
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
-        ProgresoPaso(
-          child: LinearProgressIndicator(
-            key: const Key('plato-progreso'),
-            value: partida.progreso,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(10),
-            semanticsLabel: context.traducir('Progreso de Un plato que cuida'),
-          ),
-        ),
-        const SizedBox(height: 10),
         if (_aprendido != null && partida.resultado == null) ...[
           Container(
             key: const Key('plato-aprendido'),
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
             decoration: BoxDecoration(
               color: colores.superficie(const Color(0xFFF0FDF4)),
               borderRadius: BorderRadius.circular(14),
@@ -235,32 +244,38 @@ class _PlatoPageState extends State<PlatoPage>
                 Expanded(
                   child: Texto(
                     _sinCortes(_aprendido!),
-                    style: const TextStyle(fontSize: 13.5),
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 8),
+        ],
+        // Si la pregunta ya está escrita en su tarjeta, Natu no la repite:
+        // así queda sitio para el juego.
+        if (partida.resultado != null ||
+            partida.indice == 0 ||
+            !_preguntaEscrita(paso)) ...[
+          AnuncioPaso(
+            anunciar: true,
+            child: Burbuja(
+              quien: actividad.quien,
+              frase: _sinCortes(
+                partida.resultado?.frase ??
+                    switch ((partida.indice == 0, _preguntaEscrita(paso))) {
+                      (true, true) => partida.nivel.intro,
+                      (true, false) =>
+                        '${partida.nivel.intro} ${paso.pregunta}',
+                      _ => paso.pregunta,
+                    },
+              ),
+              gesto: partida.resultado?.gesto ?? 'hola',
+              compacta: true,
+            ),
+          ),
           const SizedBox(height: 10),
         ],
-        AnuncioPaso(
-          anunciar: true,
-          child: Burbuja(
-            quien: actividad.quien,
-            frase: _sinCortes(
-              partida.resultado?.frase ??
-                  switch ((partida.indice == 0, _preguntaEscrita(paso))) {
-                    (true, true) => partida.nivel.intro,
-                    (true, false) => '${partida.nivel.intro} ${paso.pregunta}',
-                    // La pregunta ya está escrita en su tarjeta.
-                    (false, true) => 'Lee la pregunta y elige la respuesta.',
-                    (false, false) => paso.pregunta,
-                  },
-            ),
-            gesto: partida.resultado?.gesto ?? 'hola',
-          ),
-        ),
-        const SizedBox(height: 12),
         KeyedSubtree(
           key: ValueKey('plato-paso-${paso.id}'),
           child: switch (paso.tipo) {
@@ -292,23 +307,34 @@ class _PlatoPageState extends State<PlatoPage>
 
   // --- Lo que se arrastra ---
 
-  /// El alimento del paso, grande, para arrastrarlo a su sitio.
-  Widget _alimento(PasoPlato paso, {required bool visible}) {
-    final dibujo = DibujoPlato(id: paso.alimento, tamano: 96);
-    final tarjeta = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        dibujo,
-        const SizedBox(height: 4),
-        Texto(
-          paso.nombre,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-        ),
-      ],
+  /// El alimento del paso, grande, para arrastrarlo a su sitio. Con
+  /// [enFila], el nombre va al lado del dibujo y ocupa menos alto.
+  Widget _alimento(
+    PasoPlato paso, {
+    required bool visible,
+    bool enFila = false,
+  }) {
+    final dibujo = DibujoPlato(id: paso.alimento, tamano: enFila ? 72 : 96);
+    final nombre = Texto(
+      paso.nombre,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
     );
+    final tarjeta = enFila
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              dibujo,
+              const SizedBox(width: 8),
+              Flexible(child: nombre),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [dibujo, const SizedBox(height: 4), nombre],
+          );
     return SizedBox(
-      height: 128,
+      height: enFila ? 80 : 128,
       child: Center(
         child: AnimatedOpacity(
           opacity: visible ? 1 : 0,
@@ -526,7 +552,9 @@ class _PlatoPageState extends State<PlatoPage>
 
   Widget _plato(PartidaPlato partida, double ancho) {
     final paso = partida.paso;
-    final lado = math.min(ancho, 360.0);
+    // El plato entero tiene que caber en pantalla con el alimento encima.
+    final alto = MediaQuery.sizeOf(context).height;
+    final lado = math.max(220.0, math.min(math.min(ancho, 360.0), alto * .44));
     final porSector = <String, List<PasoPlato>>{
       for (final s in sectoresPlato) s: [],
     };
@@ -537,8 +565,8 @@ class _PlatoPageState extends State<PlatoPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _alimento(paso, visible: !partida.hecho),
-        const SizedBox(height: 8),
+        _alimento(paso, visible: !partida.hecho, enFila: true),
+        const SizedBox(height: 6),
         Center(
           child: PlatoConComida(
             lado: lado,
@@ -574,20 +602,14 @@ class _PlatoPageState extends State<PlatoPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (paso.escena == 'plato-sin-verdura') ...[
+        if (paso.escena.isNotEmpty) ...[
           Center(
-            child: PlatoConComida(
-              key: const Key('escena-plato-sin-verdura'),
-              lado: math.min(ancho * .7, 240.0),
-              conPartes: false,
-              contenido: const {
-                'proteinas': ['plato-pescado'],
-                'cereales': ['plato-arroz'],
-              },
-              grande: true,
+            child: KeyedSubtree(
+              key: Key('escena-${paso.escena}'),
+              child: _escena(paso.escena, ancho),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
         ],
         if (conDibujos)
           IntrinsicHeight(
@@ -619,6 +641,77 @@ class _PlatoPageState extends State<PlatoPage>
           ),
       ],
     );
+  }
+
+  /// El dibujo que acompaña a una pregunta.
+  Widget _escena(String escena, double ancho) {
+    switch (escena) {
+      case 'plato-sin-verdura':
+        return PlatoConComida(
+          lado: math.min(ancho * .6, 200.0),
+          conPartes: false,
+          contenido: const {
+            'proteinas': ['plato-pescado'],
+            'cereales': ['plato-arroz'],
+          },
+          grande: true,
+        );
+      case 'etiqueta-100':
+        // Un paquete con el principio de su etiqueta.
+        final colores = context.coloresNaturales;
+        final tinta = colores.contenido(const Color(0xFF111827));
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const DibujoPlato(id: 'plato-cereales', tamano: 84),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colores.superficie(Colors.white),
+                  border: Border.all(color: tinta, width: 2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Texto(
+                      'Información nutricional',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: tinta,
+                      ),
+                    ),
+                    Texto(
+                      _sinCortes('por 100 g'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: tinta,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      default:
+        // Uno o varios alimentos en fila.
+        final ids = escena.split(',');
+        final tamano = ids.length == 1
+            ? math.min(ancho * .34, 110.0)
+            : math.min((ancho - 16) / ids.length, 84.0);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final id in ids) DibujoPlato(id: id.trim(), tamano: tamano),
+          ],
+        );
+    }
   }
 
   Widget _opcionConDibujo(PartidaPlato partida, OpcionPlato opcion) {
@@ -674,7 +767,7 @@ class _PlatoPageState extends State<PlatoPage>
 
   // --- Difícil: las etiquetas ---
 
-  Widget _producto(ProductoPlato producto, {double tamano = 64}) => Row(
+  Widget _producto(ProductoPlato producto, {double tamano = 52}) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       DibujoProducto(producto: producto, tamano: tamano),
@@ -691,6 +784,8 @@ class _PlatoPageState extends State<PlatoPage>
   Widget _semaforo(PartidaPlato partida, double ancho) {
     final paso = partida.paso;
     final producto = _juego.producto(paso.producto);
+    // El límite rojo va en la misma fila que el valor: se compara de un
+    // vistazo, sin buscarlo en otra tabla.
     final etiqueta = EtiquetaNutricional(
       producto: producto,
       numero: _numero,
@@ -698,39 +793,30 @@ class _PlatoPageState extends State<PlatoPage>
       enRojo: partida.tocadas.toSet(),
       fallidas: partida.fallidas.toSet(),
       conSemaforo: partida.hecho,
+      conLimites: true,
       onTocar: _elegir,
     );
-    final referencia = TablaSemaforo(numero: _numero);
-    final ancha = ancho >= 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(child: _producto(producto)),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         Texto(
-          'Toca las filas que pasan del límite rojo.',
+          'Toca las filas que pasan de su límite rojo.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontWeight: FontWeight.w800,
             color: context.coloresNaturales.contenido(const Color(0xFF475569)),
           ),
         ),
-        const SizedBox(height: 8),
-        if (ancha)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: etiqueta),
-              const SizedBox(width: 12),
-              Expanded(child: referencia),
-            ],
-          )
-        else ...[
-          etiqueta,
-          const SizedBox(height: 10),
-          referencia,
-        ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 6),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: etiqueta,
+          ),
+        ),
+        const SizedBox(height: 10),
         Center(
           child: OutlinedButton.icon(
             key: const Key('semaforo-ninguna'),
@@ -901,21 +987,58 @@ class _PlatoPageState extends State<PlatoPage>
   Widget _terrones(PartidaPlato partida, double ancho) {
     final paso = partida.paso;
     final colores = context.coloresNaturales;
-    final lado = math.min(ancho, 340.0);
+    final tinta = colores.contenido(const Color(0xFF1E293B));
+    final lata = gramosAzucar(paso).round();
+    final puestos = partida.terrones * gramosTerron;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: DibujoPlato(id: paso.alimento, tamano: 84)),
-        const SizedBox(height: 8),
-        Center(
-          child: SizedBox(
-            width: lado,
-            height: lado * .6,
-            child: CustomPaint(
-              key: const Key('terrones-dibujo'),
-              painter: PintorTerrones(partida.terrones),
+        // La lata con su azúcar, al lado del platito con los terrones.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DibujoPlato(id: paso.alimento, tamano: 76),
+                const SizedBox(height: 4),
+                Container(
+                  key: const Key('terrones-lata'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colores.superficie(const Color(0xFFFEE2E2)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Texto(
+                    _sinCortes('$lata g de azúcar'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 13,
+                      color: colores.contenido(const Color(0xFF991B1B)),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
+            const SizedBox(width: 10),
+            // El platito ocupa lo que quede, sin pasar de 300.
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 300),
+                child: AspectRatio(
+                  aspectRatio: 100 / 45,
+                  child: CustomPaint(
+                    key: const Key('terrones-dibujo'),
+                    painter: PintorTerrones(partida.terrones),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Row(
@@ -940,7 +1063,7 @@ class _PlatoPageState extends State<PlatoPage>
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 22,
-                    color: colores.contenido(const Color(0xFF1E293B)),
+                    color: tinta,
                   ),
                 ),
               ),
@@ -954,7 +1077,19 @@ class _PlatoPageState extends State<PlatoPage>
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        // Lo que suman los terrones, para ir acercándose a la lata sin
+        // dividir de cabeza.
+        Texto(
+          _sinCortes('En el platito: $puestos g de azúcar'),
+          key: const Key('terrones-gramos'),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+            color: colores.contenido(const Color(0xFF475569)),
+          ),
+        ),
+        const SizedBox(height: 8),
         Center(
           child: FilledButton.icon(
             key: const Key('terrones-comprobar'),
@@ -982,14 +1117,6 @@ const _nombreCorto = {
   'saturadas': 'grasas saturadas',
   'azucares': 'azúcares',
   'sal': 'sal',
-};
-
-/// Cómo se llama cada fila en la tabla del semáforo.
-const _nombreTabla = {
-  'grasas': 'Grasas',
-  'saturadas': 'Grasas saturadas',
-  'azucares': 'Azúcares',
-  'sal': 'Sal',
 };
 
 /// Cómo se llama cada fila en la etiqueta.
@@ -1171,6 +1298,7 @@ class EtiquetaNutricional extends StatelessWidget {
     this.fallidas = const {},
     this.conSemaforo = false,
     this.compacta = false,
+    this.conLimites = false,
     this.onTocar,
     super.key,
   });
@@ -1184,6 +1312,9 @@ class EtiquetaNutricional extends StatelessWidget {
   /// Si se pinta el color del semáforo de cada fila.
   final bool conSemaforo;
   final bool compacta;
+
+  /// Si cada fila del semáforo enseña su límite rojo.
+  final bool conLimites;
   final ValueChanged<String>? onTocar;
 
   @override
@@ -1202,13 +1333,35 @@ class EtiquetaNutricional extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Texto(
-            compacta ? 'Por 100 g' : 'Información nutricional · por 100 g',
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: letra + (compacta ? 0 : 1),
-              color: tinta,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Texto(
+                  compacta
+                      ? 'Por 100 g'
+                      : 'Información nutricional · por 100 g',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: letra + (compacta ? 0 : 1),
+                    color: tinta,
+                  ),
+                ),
+              ),
+              if (conLimites)
+                SizedBox(
+                  width: _anchoLimite,
+                  child: Texto(
+                    'Rojo si pasa de',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      height: 1.05,
+                      fontWeight: FontWeight.w800,
+                      color: colores.contenido(const Color(0xFFB91C1C)),
+                    ),
+                  ),
+                ),
+            ],
           ),
           Divider(height: compacta ? 6 : 10, thickness: 3, color: tinta),
           for (final fila in filasEtiqueta)
@@ -1233,7 +1386,7 @@ class EtiquetaNutricional extends StatelessWidget {
         : '${numero(valor)} g';
     final contenido = Container(
       padding: EdgeInsets.symmetric(
-        vertical: compacta ? 2 : (semaforo ? 7 : 4),
+        vertical: compacta ? 2 : (semaforo ? 4.5 : 2.5),
         horizontal: 4,
       ),
       decoration: BoxDecoration(
@@ -1285,7 +1438,23 @@ class EtiquetaNutricional extends StatelessWidget {
               size: 15,
               color: colores.contenido(const Color(0xFF94A3B8)),
             ),
-          ],
+          ] else if (conLimites)
+            const SizedBox(width: 19),
+          if (conLimites)
+            SizedBox(
+              width: _anchoLimite,
+              child: semaforo
+                  ? Texto(
+                      '${numero(limitesSemaforo[fila]!.mucho)} g',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: letra - 1,
+                        fontWeight: FontWeight.w900,
+                        color: colores.contenido(const Color(0xFFB91C1C)),
+                      ),
+                    )
+                  : null,
+            ),
         ],
       ),
     );
@@ -1301,100 +1470,5 @@ class EtiquetaNutricional extends StatelessWidget {
   }
 }
 
-/// Los límites del semáforo por cada 100 g, para tenerlos a la vista.
-class TablaSemaforo extends StatelessWidget {
-  const TablaSemaforo({required this.numero, super.key});
-
-  final String Function(double) numero;
-
-  @override
-  Widget build(BuildContext context) {
-    final colores = context.coloresNaturales;
-    final tinta = colores.contenido(const Color(0xFF334155));
-    Widget punto(NivelSemaforo n) => Container(
-      width: 11,
-      height: 11,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: _colorNivel[n]),
-    );
-    TextStyle estilo([FontWeight peso = FontWeight.w700]) =>
-        TextStyle(fontSize: 13, fontWeight: peso, color: tinta);
-    return Container(
-      key: const Key('tabla-semaforo'),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colores.superficie(const Color(0xFFF8FAFC)),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colores.borde(const Color(0xFFCBD5E1))),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Texto('El semáforo, por cada 100 g', style: estilo(FontWeight.w900)),
-          const SizedBox(height: 6),
-          Table(
-            columnWidths: const {
-              0: FlexColumnWidth(1.5),
-              1: FlexColumnWidth(),
-              2: FlexColumnWidth(),
-            },
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            children: [
-              TableRow(
-                children: [
-                  const SizedBox(),
-                  Row(
-                    children: [
-                      punto(NivelSemaforo.poco),
-                      const SizedBox(width: 4),
-                      Flexible(child: Texto('Poco', style: estilo())),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      punto(NivelSemaforo.mucho),
-                      const SizedBox(width: 4),
-                      Flexible(child: Texto('Mucho', style: estilo())),
-                    ],
-                  ),
-                ],
-              ),
-              for (final fila in filasSemaforo)
-                TableRow(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Texto(
-                        _nombreTabla[fila]!,
-                        style: estilo(FontWeight.w800),
-                      ),
-                    ),
-                    Texto(
-                      'hasta ${numero(limitesSemaforo[fila]!.poco)} g',
-                      style: estilo(),
-                    ),
-                    Texto(
-                      'más de ${numero(limitesSemaforo[fila]!.mucho)} g',
-                      style: estilo(),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              punto(NivelSemaforo.algo),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Texto(
-                  'Entre los dos: algo.',
-                  style: estilo(FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+/// Lo ancha que es la columna del límite rojo en la etiqueta.
+const _anchoLimite = 66.0;

@@ -547,17 +547,41 @@ El cuerpo está en `lib/ui/dibujos_digestion.dart`, en un lienzo de 300 × 400. 
 
 ## 35. Así empieza una vida
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_vida.dart` (`PintorEtapaVida`). Cada etapa es una escena cuadrada sobre un círculo de color suave, sin texto, que se usa grande en las tarjetas y en la línea de la vida. Nada explícito: se habla de células, no de cómo se unen (ver los límites en `docs/contexto.md`). Las escenas deben distinguirse solo con mirarlas → `assets/ilustraciones/vida/<id>.webp`.
+Todo se dibuja hoy con código en `lib/ui/dibujos_vida.dart` (`PintorVida`, `PintorUtero` y `PintorDivision`), en un cuadrado de 100 × 100 sobre un círculo de color suave. Las figuras son siluetas de una pieza, con degradados suaves y contorno marrón. Nada explícito: se habla de células y órganos, no de cómo se unen (ver los límites en `docs/contexto.md`) → `assets/ilustraciones/vida/<id>.webp`.
+
+**Escenas de la línea de la vida**
 
 | id | Qué dibujar |
 | --- | --- |
-| `celulas` | Una célula grande y redonda, rosada, con su núcleo y una corona de celulitas alrededor, y una célula diminuta con cola que llega nadando hasta tocarla. Esquemático, como en un libro de texto. |
-| `division` | Un racimo de ocho células moradas, iguales, dentro de una membrana transparente; abajo, en pequeño, 1 → 2 → 4 células. |
-| `tejidos` | Un embrión enroscado en forma de C dentro de su bolsa de agua, con la cabeza grande, y los primeros órganos marcados: el cerebro en azul, el corazón rojo y la columna en amarillo. |
-| `embrion` | El mismo embrión, sin órganos marcados, con un ojo oscuro y el corazón diminuto latiendo (dos arcos de latido). |
-| `barriga` | Una madre de perfil, con vestido morado y pelo recogido, que se acaricia la barriga; en la barriga, una ventana redonda con el bebé enroscado dentro. |
-| `placenta` (también `feto`) | El útero por dentro: pared rosa gruesa, la placenta roja pegada arriba, el cordón enroscado y el feto cabeza abajo, con los ojos cerrados y las piernas dobladas. |
-| `nace` | Un recién nacido envuelto en una mantita azul, llorando con los ojos apretados, con su pulserita y unas ondas de aire que le llegan: su primera respiración. |
-| `cuidados` | El bebé dormido en una manta amarilla, sostenido por unos brazos, con un biberón y dos corazones. |
-| `bebe` | Un bebé de pie que da sus primeros pasos, con los brazos arriba para no caerse, un diente que asoma en la sonrisa y huellas detrás. |
-| `organismo` | Tres personas de pie, cada una más alta (una niña, un adolescente y un adulto), sobre una flecha del tiempo. |
+| `celulas` | Un óvulo grande y rosado con su núcleo y la corona de células, y tres espermatozoides diminutos que llegan nadando. Esquemático, como en un libro de texto. |
+| `embrion` | Un embrión enroscado en forma de C dentro de su bolsa, con el corazón rojo marcado y el saco vitelino amarillo. |
+| `feto`, `embarazo` | El útero por dentro con el feto enroscado y el cordón hasta la placenta; `embarazo` es una madre de perfil con una ventana redonda en la barriga. |
+| `nace` | Un recién nacido que llora con los brazos arriba, sostenido por unos guantes azules, con la bata verde de quien lo recibe. |
+| `recien-nacido` | El bebé dormido envuelto en su manta, con gorrito. |
+| `cuidados` | Una persona adulta que da el biberón al bebé en brazos, con un corazón. |
+| `bebe` / `anda` | Un bebé con pañal que da sus primeros pasos con los brazos abiertos. |
+| `sonrie`, `sentado`, `gatea` | El bebé que sonríe, el que se sienta solo con un sonajero y el que gatea. |
+| `infancia`, `adolescencia`, `adulto`, `vejez` | Cuatro personas de pie, cada vez más altas y con otra ropa: una niña con coletas y mochila, un adolescente, una adulta y un anciano con gafas y bastón. |
+| `dilatacion` | El útero con el bebé cabeza abajo y flechas de contracción alrededor. |
+| `alumbramiento` | La placenta con el cordón pinzado y las tijeras. |
+| `ombligo` | La barriga con el ombligo y un dedo que lo señala. |
+| `cromosomas`, `lupa-celulas` | Dos células con un rótulo «23» cada una; una lupa sobre un tejido de muchas células. |
+
+**El útero mes a mes** (`PintorUtero`): el útero en forma de pera, que crece del mes 1 al 9, con la placenta arriba, el cordón y el embrión o el feto a su tamaño; al final, cabeza abajo.
+
+**La división del cigoto** (`PintorDivision`): la zona pelúcida dorada con 1, 2, 4, 8 y 16 células moradas dentro, animadas al partirse.
+
+**Objetos, sustancias y células**
+
+| id | Qué dibujar |
+| --- | --- |
+| `biberon`, `caramelos`, `cuna`, `filete`, `abrazo`, `tableta`, `banera` | Un biberón, tres caramelos, un bebé dormido en su cuna, un filete en un plato, dos brazos que abrazan un corazón, una tableta con iconos y una bañera con espuma y patito. |
+| `oxigeno`, `dioxido` | Moléculas de bolas con «O₂» y «CO₂». |
+| `nutrientes`, `desechos`, `anticuerpos` | Una manzana, pan y una molécula de glucosa; restos pardos; anticuerpos en forma de Y. |
+| `alcohol`, `tabaco`, `peligro` | Una copa de vino, un cigarrillo con humo y una señal de peligro. |
+| `hacia-bebe`, `hacia-madre` | La placenta y el feto unidos por el cordón, con una flecha verde hacia el bebé o naranja hacia la madre. |
+| `ovulo`, `espermatozoide`, `ambos`, `cigoto` | Las dos células reproductoras por separado, juntas, y el cigoto. |
+| `neurona`, `fibra-muscular`, `globulo-rojo`, `celula-osea` | Una neurona con dendritas y axón con mielina, una fibra estriada con núcleos, glóbulos rojos en disco y un osteocito con sus prolongaciones. |
+| `cerebro`, `biceps`, `gota`, `hueso` | Los sitios donde trabajan: el cerebro, un brazo que saca músculo, una gota de sangre y un hueso. |
+
+**Frutas para comparar el tamaño** (`lenteja`, `frambuesa`, `ciruela`, `aguacate`, `platano`, `mazorca`, `berenjena`, `melon`, `sandia`): cada fruta sola, entera, reconocible a 46 px.

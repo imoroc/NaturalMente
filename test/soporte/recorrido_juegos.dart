@@ -22,6 +22,7 @@ import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
+import 'package:naturalmente/reglas/vida.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
@@ -63,7 +64,7 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'circulacion' => CirculacionPage(actividad: actividad),
   'savia' => SaviaPage(actividad: actividad),
   'sentidos' => SentidosPage(actividad: actividad),
-  'orden' => VidaPage(actividad: actividad),
+  'vida' => VidaPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -113,21 +114,38 @@ Future<void> jugarNivel(
           }
         }
       }
-    case 'orden':
-      final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
-      for (final paso
-          in nivel.respuesta.isNotEmpty
-              ? nivel.respuesta
-              : actividad.respuesta) {
-        // Cada etapa se comprueba al colocarla en la línea de la vida.
-        await tocarClave(tester, 'paso-$paso');
-      }
-      if (nivel.preguntaFinal != null) {
-        expect(find.byType(FinJuego), findsNothing);
-        await tocarClave(
-          tester,
-          'final-${actividad.id}-${nivel.preguntaFinal!.respuesta}',
-        );
+    case 'vida':
+      final nivel = actividad.vida!.niveles.firstWhere((n) => n.id == nivelId);
+      for (final reto in nivel.retos) {
+        // Cada reto se juega con las respuestas buenas, en su orden.
+        switch (reto.tipo) {
+          case 'linea':
+            for (final etapa in reto.etapas) {
+              await tocarClave(tester, 'paso-${etapa.id}');
+            }
+          case 'meses':
+            for (final pregunta in reto.preguntas) {
+              await tocarClave(tester, 'mes-${pregunta.respuesta}');
+              await tocarClave(tester, 'mes-responder');
+            }
+          case 'elegir':
+            for (final opcion in reto.opciones.where((o) => o.correcta)) {
+              await tocarClave(tester, 'elegir-${opcion.id}');
+            }
+          case 'clasificar':
+            for (final elemento in reto.elementos) {
+              await tocarClave(tester, 'grupo-${elemento.grupo}');
+            }
+          case 'dividir':
+            for (var i = 0; i < reto.pasos.length; i++) {
+              await tocarClave(tester, 'dividir-${celulasTras(i + 1)}');
+            }
+          case 'pregunta':
+            await tocarClave(tester, 'pregunta-${reto.id}-${reto.respuesta}');
+        }
+        if (reto != nivel.retos.last) {
+          expect(find.byType(FinJuego), findsNothing);
+        }
       }
     case 'herbario':
       final nivel = actividad.herbario!.niveles.firstWhere(

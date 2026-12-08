@@ -7140,196 +7140,871 @@
     {
       "id": "vida",
       "zona": "cuerpo",
-      "tipo": "orden",
+      "tipo": "vida",
       "titulo": "Así empieza una vida",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Toca los pasos en orden del primero al último. Recuerda que el cuerpo de cada persona es suyo.",
-      "boton": "Comprobar",
-      "pasos": [
-        {
-          "id": "celulas",
-          "nombre": "Se unen dos células"
-        },
-        {
-          "id": "utero",
-          "nombre": "El bebé crece dentro"
-        },
-        {
-          "id": "nace",
-          "nombre": "Nace"
-        },
-        {
-          "id": "cuidados",
-          "nombre": "Hay que cuidarlo"
-        }
-      ],
-      "respuesta": [
-        "celulas",
-        "utero",
-        "nace",
-        "cuidados"
-      ],
-      "frases": {
-        "incompleto": "Tienen que estar los cuatro pasos, cada uno una sola vez.",
-        "mal0": "Fíjate en el primer paso: todo empieza por dos células tan pequeñas que no se ven a simple vista.",
-        "mal1": "Después de unirse esas dos células, el bebé crece protegido dentro antes de salir al exterior.",
-        "mal2": "Antes de recibir los cuidados fuera, el bebé tiene que nacer.",
-        "bien": "¡Muy bien! Se unen dos células, el bebé crece dentro, nace y necesita muchos cuidados."
-      },
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Ordena las cuatro viñetas ilustradas desde el comienzo hasta los cuidados del bebé.",
-          "intro": "Observa los dibujos y coloca en orden las 4 viñetas de la historia de un bebé.",
-          "curiosidad": "El ombligo que tenemos en el abdomen es la cicatriz del cordón por el que nos llegaba el alimento antes de nacer."
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Ordena las 5 fases desde la primera célula y el desarrollo en el útero hasta los primeros pasos del bebé.",
-          "intro": "Observa las escenas y ordena las cinco fases de cómo empieza una vida.",
-          "curiosidad": "Hacia el segundo mes el embrión mide como una habichuela y su corazón ya late; al nacer aún no tenemos dientes visibles y a los pocos meses salen los de leche.",
-          "pasos": [
-            {
-              "id": "celulas",
-              "nombre": "Fecundación: dos células forman una"
-            },
-            {
-              "id": "embrion",
-              "nombre": "Primeros meses: embrión con latido"
-            },
-            {
-              "id": "feto",
-              "nombre": "El feto crece con el cordón umbilical"
-            },
-            {
-              "id": "nace",
-              "nombre": "Nacimiento y primera respiración"
-            },
-            {
-              "id": "bebe",
-              "nombre": "Bebé: leche, dientes y primeros pasos"
-            }
-          ],
-          "respuesta": [
-            "celulas",
-            "embrion",
-            "feto",
-            "nace",
-            "bebe"
-          ],
-          "frases": {
-            "incompleto": "Tienen que estar las cinco fases del comienzo de la vida, cada una una sola vez.",
-            "mal0": "Piensa en el origen: todo comienza cuando dos células reproductoras se unen para formar la primera célula.",
-            "mal1": "Tras formarse la primera célula, en los primeros meses se desarrolla el embrión y empieza a latir su diminuto corazón.",
-            "mal2": "Después de ser embrión, a partir del tercer mes el feto crece y recibe alimento por el cordón umbilical antes de nacer.",
-            "mal3": "Antes de tomar leche en brazos y dar sus primeros pasos fuera, el bebé tiene que nacer y respirar aire.",
-            "bien": "¡Excelente! Has ordenado paso a paso cómo empieza una vida desde la primera célula hasta los primeros pasos."
+      "intro": "Descubre cómo empieza y crece la vida de una persona. Recuerda que el cuerpo de cada persona es suyo.",
+      "vida": {
+        "meses": [
+          {
+            "dibujo": "lenteja",
+            "nombre": "Como una lenteja",
+            "medida": "Menos de 1 cm",
+            "dato": "Es un embrión diminuto. Hacia el final de este mes su corazón empieza a latir."
           },
-          "preguntaFinal": {
-            "enunciado": "Durante los nueve meses en el útero materno y tras nacer, ¿cómo nos desarrollamos los seres humanos?",
-            "opciones": [
-              {
-                "id": "huevo",
-                "nombre": "Nos formamos en un huevo dentro de la madre y nacemos al romperse"
-              },
-              {
-                "id": "viviparo",
-                "nombre": "Nos formamos en el útero, alimentados por el cordón, y al nacer tomamos leche"
-              },
-              {
-                "id": "semilla",
-                "nombre": "En el útero nos alimentamos con la leche que toma la madre"
-              }
-            ],
-            "respuesta": "viviparo",
-            "frases": {
-              "viviparo": "¡Muy bien! Somos mamíferos vivíparos: pasamos de embrión a feto gracias al cordón umbilical y, tras nacer, crecemos por las etapas de la vida.",
-              "huevo": "Los seres humanos no nos formamos en un huevo: crecemos en el útero, unidos a la madre por el cordón.",
-              "semilla": "En el útero el bebé recibe el alimento por el cordón umbilical. La leche la toma después de nacer."
-            }
-          }
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Ordena las 6 fases desde el cigoto y su multiplicación celular hasta el crecimiento por las etapas de la vida.",
-          "intro": "Observa las tarjetas y ordena las seis fases de cómo empieza y crece una vida humana.",
-          "curiosidad": "Cuando el cigoto se divide no se deshace su unión: hace copias idénticas de sí mismo (de 1 célula salen 2, luego 4, 8, 16...) hasta formar billones de células.",
-          "pasos": [
-            {
-              "id": "celulas",
-              "nombre": "Fecundación: 2 células se unen en 1 (cigoto)"
-            },
-            {
-              "id": "division",
-              "nombre": "Multiplicación celular: de 1 a muchas copias"
-            },
-            {
-              "id": "tejidos",
-              "nombre": "Tejidos y primeros órganos (embrión)"
-            },
-            {
-              "id": "utero",
-              "nombre": "Feto con placenta y cordón umbilical"
-            },
-            {
-              "id": "nace",
-              "nombre": "Nacimiento y primera respiración"
-            },
-            {
-              "id": "organismo",
-              "nombre": "Crecimiento: infancia, adolescencia y madurez"
-            }
-          ],
-          "respuesta": [
-            "celulas",
-            "division",
-            "tejidos",
-            "utero",
-            "nace",
-            "organismo"
-          ],
-          "frases": {
-            "incompleto": "Tienen que estar las seis fases biológicas, cada una una sola vez.",
-            "mal0": "Fíjate en el origen microscópico: primero se unen 2 células reproductoras para formar 1 sola célula nueva (el cigoto).",
-            "mal1": "Una vez formada esa primera célula (cigoto), no se separa: empieza a multiplicarse haciendo copias (2, 4, 8 células).",
-            "mal2": "Al multiplicarse en muchas copias, las células se especializan y forman los tejidos y primeros órganos del embrión.",
-            "mal3": "Con los primeros órganos ya formados, el feto madura unido a la placenta por el cordón umbilical antes de nacer.",
-            "mal4": "Antes de crecer por la infancia, la adolescencia y la madurez, el bebé nace y llena de aire sus pulmones por primera vez.",
-            "bien": "¡Sobresaliente! Has ordenado las seis fases de cómo empieza y crece una vida."
+          {
+            "dibujo": "frambuesa",
+            "nombre": "Como una frambuesa",
+            "medida": "Unos 2 cm",
+            "dato": "Se forman casi todos sus órganos: el cerebro, el corazón, los pulmones… y asoman los brazos y las piernas."
           },
-          "preguntaFinal": {
-            "enunciado": "Si todo empieza cuando 2 células se unen en 1 sola (el cigoto), ¿por qué luego hablamos de multiplicación o división celular?",
-            "opciones": [
-              {
-                "id": "hueso",
-                "nombre": "Porque el cigoto se parte en dos y vuelven a quedar las dos células de antes"
-              },
-              {
-                "id": "organo",
-                "nombre": "Porque la primera célula crece hasta tener el tamaño de un bebé"
-              },
-              {
-                "id": "unidad",
-                "nombre": "Porque esa primera célula hace copias de sí misma: 1, 2, 4, 8… y forman tejidos"
-              }
-            ],
-            "respuesta": "unidad",
-            "frases": {
-              "unidad": "¡Exacto! Dividirse en biología significa multiplicarse: la primera célula se duplica una y otra vez para construir tejidos y órganos.",
-              "hueso": "El cigoto no vuelve atrás: se divide para hacer copias nuevas de sí mismo, cada vez más.",
-              "organo": "Una sola célula no crece tanto: el bebé está formado por billones de células, copias de la primera."
-            }
+          {
+            "dibujo": "ciruela",
+            "nombre": "Como una ciruela",
+            "medida": "Unos 6 cm",
+            "dato": "Ya tiene todos los órganos formados. Desde ahora se llama feto y lo que hace es crecer y madurar."
+          },
+          {
+            "dibujo": "aguacate",
+            "nombre": "Como un aguacate",
+            "medida": "Unos 12 cm",
+            "dato": "Se mueve y da volteretas, pero todavía es tan pequeño que la madre no lo nota."
+          },
+          {
+            "dibujo": "platano",
+            "nombre": "Como un plátano",
+            "medida": "Unos 25 cm",
+            "dato": "Sus movimientos ya son fuertes: la madre empieza a notar sus patadas. También oye sonidos de fuera."
+          },
+          {
+            "dibujo": "mazorca",
+            "nombre": "Como una mazorca",
+            "medida": "Unos 30 cm",
+            "dato": "Le salen las cejas y las pestañas, y ya tiene sus propias huellas dactilares."
+          },
+          {
+            "dibujo": "berenjena",
+            "nombre": "Como una berenjena",
+            "medida": "Unos 37 cm",
+            "dato": "Abre y cierra los ojos. Si naciera ahora, podría sobrevivir con ayuda médica en una incubadora."
+          },
+          {
+            "dibujo": "melon",
+            "nombre": "Como un melón",
+            "medida": "Unos 45 cm",
+            "dato": "Gana peso deprisa: acumula grasa bajo la piel para no pasar frío al nacer."
+          },
+          {
+            "dibujo": "sandia",
+            "nombre": "Como una sandía pequeña",
+            "medida": "Unos 50 cm",
+            "dato": "Se coloca cabeza abajo y está listo para nacer. Pesa unos 3 kilos."
           }
-        }
-      ]
+        ],
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Fácil",
+            "curso": "1º-2º",
+            "resumen": "Ordena la historia de un bebé, míralo crecer mes a mes dentro del útero y descubre qué necesita al nacer.",
+            "intro": "Vas a descubrir cómo empieza la vida de una persona. Recuerda: el cuerpo de cada persona es suyo y merece respeto.",
+            "curiosidad": "Al nacer tenemos unos 300 huesos. Al crecer, muchos se sueldan entre sí y un adulto tiene 206.",
+            "despedida": "Se unen dos células, el bebé crece unos nueve meses en el útero, nace respirando aire y necesita muchos cuidados para crecer.",
+            "retos": [
+              {
+                "id": "historia",
+                "tipo": "linea",
+                "titulo": "La historia de un bebé",
+                "pregunta": "¿Cómo empieza una vida? Coloca cada escena en su sitio de la línea, de la primera a la última.",
+                "etapas": [
+                  {
+                    "id": "celulas",
+                    "dibujo": "celulas",
+                    "nombre": "Se unen dos células",
+                    "cuando": "Al principio",
+                    "bien": "Todo empieza cuando se unen dos células muy pequeñas, una de la madre y otra del padre. Juntas forman la primera célula del bebé.",
+                    "pista": "Piensa en el principio de todo: algo tan pequeño que solo se ve con un microscopio."
+                  },
+                  {
+                    "id": "utero",
+                    "dibujo": "embarazo",
+                    "nombre": "Crece en el útero",
+                    "cuando": "Unos 9 meses",
+                    "bien": "El bebé crece dentro del útero de la madre, un órgano que lo protege y lo mantiene caliente. Allí pasa unos nueve meses.",
+                    "pista": "Antes de salir al mundo, el bebé necesita un lugar donde crecer protegido."
+                  },
+                  {
+                    "id": "nace",
+                    "dibujo": "nace",
+                    "nombre": "Nace",
+                    "cuando": "El día del parto",
+                    "bien": "Al nacer respira aire por primera vez. Su llanto ayuda a que los pulmones se llenen de aire.",
+                    "pista": "Cuando ya está preparado, el bebé sale del útero."
+                  },
+                  {
+                    "id": "cuidados",
+                    "dibujo": "cuidados",
+                    "nombre": "Necesita cuidados",
+                    "cuando": "Después",
+                    "bien": "Un recién nacido no puede valerse por sí mismo: necesita alimento, limpieza, sueño y mucho cariño."
+                  }
+                ]
+              },
+              {
+                "id": "meses",
+                "tipo": "meses",
+                "titulo": "Nueve meses en el útero",
+                "pregunta": "Toca los meses y mira cómo crece el bebé dentro del útero.",
+                "preguntas": [
+                  {
+                    "id": "listo",
+                    "pregunta": "¿En qué mes está el bebé listo para nacer?",
+                    "respuesta": 9,
+                    "pista": "Mira los últimos meses: busca cuándo mide unos 50 centímetros.",
+                    "bien": "¡Eso es! En el noveno mes mide unos 50 cm, pesa unos 3 kilos y está listo para nacer."
+                  },
+                  {
+                    "id": "platano",
+                    "pregunta": "¿En qué mes mide más o menos lo mismo que un plátano?",
+                    "respuesta": 5,
+                    "pista": "Toca los meses uno a uno y fíjate en la fruta que sale al lado del bebé.",
+                    "bien": "¡Muy bien! En el quinto mes mide unos 25 cm y se mueve tanto que la madre ya lo nota."
+                  }
+                ]
+              },
+              {
+                "id": "necesita",
+                "tipo": "elegir",
+                "titulo": "¿Qué necesita un recién nacido?",
+                "pregunta": "Toca todo lo que necesita un bebé recién nacido para estar sano.",
+                "opciones": [
+                  {
+                    "id": "leche",
+                    "dibujo": "biberon",
+                    "nombre": "Leche",
+                    "correcta": true,
+                    "frase": "Sí. En sus primeros meses solo se alimenta de leche: la de su madre o una preparada para bebés."
+                  },
+                  {
+                    "id": "caramelos",
+                    "dibujo": "caramelos",
+                    "nombre": "Caramelos",
+                    "correcta": false,
+                    "frase": "Un bebé no puede tomar dulces: su cuerpo solo está preparado para la leche."
+                  },
+                  {
+                    "id": "dormir",
+                    "dibujo": "cuna",
+                    "nombre": "Dormir muchas horas",
+                    "correcta": true,
+                    "frase": "Sí. Un recién nacido duerme entre 14 y 17 horas al día. Mientras duerme, crece."
+                  },
+                  {
+                    "id": "filete",
+                    "dibujo": "filete",
+                    "nombre": "Un filete",
+                    "correcta": false,
+                    "frase": "Todavía no tiene dientes: los primeros salen hacia los seis meses, y la carne llega más tarde."
+                  },
+                  {
+                    "id": "carino",
+                    "dibujo": "abrazo",
+                    "nombre": "Abrazos y cariño",
+                    "correcta": true,
+                    "frase": "Sí. El contacto y el cariño le dan seguridad y le ayudan a desarrollarse."
+                  },
+                  {
+                    "id": "tableta",
+                    "dibujo": "tableta",
+                    "nombre": "Una tableta",
+                    "correcta": false,
+                    "frase": "Las pantallas no son para bebés: necesitan mirar caras, oír voces y que les hablen."
+                  },
+                  {
+                    "id": "higiene",
+                    "dibujo": "banera",
+                    "nombre": "Baño y pañal limpio",
+                    "correcta": true,
+                    "frase": "Sí. La higiene protege su piel, que es muy delicada, y le evita infecciones."
+                  }
+                ]
+              },
+              {
+                "id": "ombligo",
+                "tipo": "pregunta",
+                "titulo": "El ombligo",
+                "dibujo": "ombligo",
+                "pregunta": "Todos tenemos ombligo. ¿Qué es en realidad?",
+                "opciones": [
+                  {
+                    "id": "cicatriz",
+                    "nombre": "La marca que dejó el cordón umbilical"
+                  },
+                  {
+                    "id": "respirar",
+                    "nombre": "Un agujero para respirar dentro del útero"
+                  },
+                  {
+                    "id": "comida",
+                    "nombre": "El sitio por donde la comida llega al estómago"
+                  }
+                ],
+                "respuesta": "cicatriz",
+                "frases": {
+                  "cicatriz": "¡Exacto! Dentro del útero el alimento y el oxígeno llegan al bebé por el cordón umbilical. Al nacer se corta y queda el ombligo.",
+                  "respirar": "Dentro del útero el bebé no respira aire: el oxígeno le llega por un tubo que lo une a la madre.",
+                  "comida": "La comida entra por la boca y baja por el esófago. El ombligo es lo que queda del tubo que nos unía a la madre."
+                }
+              },
+              {
+                "id": "respira",
+                "tipo": "pregunta",
+                "titulo": "El primer día",
+                "dibujo": "recien-nacido",
+                "pregunta": "¿Qué hace el bebé por primera vez justo al nacer?",
+                "opciones": [
+                  {
+                    "id": "respirar",
+                    "nombre": "Llenar de aire sus pulmones"
+                  },
+                  {
+                    "id": "corazon",
+                    "nombre": "Notar el latido de su corazón"
+                  },
+                  {
+                    "id": "crecer",
+                    "nombre": "Empezar a crecer"
+                  }
+                ],
+                "respuesta": "respirar",
+                "frases": {
+                  "respirar": "¡Muy bien! Dentro del útero sus pulmones tenían líquido. Al nacer se llenan de aire y empieza a respirar.",
+                  "corazon": "Su corazón late desde el primer mes de embarazo, mucho antes de nacer.",
+                  "crecer": "Ya llevaba nueve meses creciendo dentro del útero."
+                }
+              }
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "Medio",
+            "curso": "3º-4º",
+            "resumen": "Del cigoto al bebé, el desarrollo mes a mes, la placenta, el primer año y las etapas de la vida.",
+            "intro": "Sigue el desarrollo de un ser humano: desde la fecundación hasta sus primeros pasos, y después las etapas de toda una vida.",
+            "curiosidad": "El corazón de un recién nacido es del tamaño de una nuez y late unas 140 veces por minuto, casi el doble que el de un adulto.",
+            "despedida": "Has recorrido el desarrollo humano: fecundación, embrión, feto, nacimiento y las etapas de la vida, de la infancia a la vejez.",
+            "retos": [
+              {
+                "id": "desarrollo",
+                "tipo": "linea",
+                "titulo": "Del cigoto al bebé",
+                "pregunta": "Ordena las fases del desarrollo, de la primera a la última.",
+                "etapas": [
+                  {
+                    "id": "celulas",
+                    "dibujo": "celulas",
+                    "nombre": "Fecundación",
+                    "cuando": "Día 1",
+                    "bien": "Un óvulo de la madre y un espermatozoide del padre se unen y forman una sola célula: el cigoto, la primera célula del nuevo ser humano.",
+                    "pista": "Todo empieza con la unión de dos células reproductoras."
+                  },
+                  {
+                    "id": "embrion",
+                    "dibujo": "embrion",
+                    "nombre": "Embrión",
+                    "cuando": "Meses 1-2",
+                    "bien": "El cigoto se divide muchas veces y forma el embrión. En estos dos meses se forman sus órganos y empieza a latir su corazón.",
+                    "pista": "Tras la primera célula, se forman los órganos en algo que todavía cabe en la punta de un dedo."
+                  },
+                  {
+                    "id": "feto",
+                    "dibujo": "feto",
+                    "nombre": "Feto",
+                    "cuando": "Meses 3-9",
+                    "bien": "Desde el tercer mes se llama feto: ya tiene todos sus órganos y ahora crece y madura. Recibe oxígeno y alimento por el cordón umbilical.",
+                    "pista": "Cuando ya tiene todos los órganos, aún le queda mucho por crecer dentro del útero."
+                  },
+                  {
+                    "id": "nace",
+                    "dibujo": "nace",
+                    "nombre": "Nacimiento",
+                    "cuando": "Mes 9",
+                    "bien": "Tras unos nueve meses, el útero se contrae y empuja al bebé hacia fuera. Al respirar por primera vez, sus pulmones empiezan a trabajar.",
+                    "pista": "Antes de tomar leche en brazos y aprender a andar, tiene que salir del útero."
+                  },
+                  {
+                    "id": "bebe",
+                    "dibujo": "bebe",
+                    "nombre": "Primer año",
+                    "cuando": "Meses 0-12",
+                    "bien": "En su primer año se alimenta de leche, duerme mucho y aprende muy deprisa: sonríe, se sienta, gatea y empieza a andar."
+                  }
+                ]
+              },
+              {
+                "id": "meses",
+                "tipo": "meses",
+                "titulo": "Mes a mes",
+                "pregunta": "Toca los meses y lee qué pasa en cada uno.",
+                "preguntas": [
+                  {
+                    "id": "corazon",
+                    "pregunta": "¿En qué mes empieza a latir su corazón?",
+                    "respuesta": 1,
+                    "pista": "Pasa muy pronto, cuando todavía mide menos de un centímetro.",
+                    "bien": "¡Eso es! Hacia el final del primer mes el corazón da sus primeros latidos, aunque el embrión mide menos de 1 cm."
+                  },
+                  {
+                    "id": "feto",
+                    "pregunta": "¿Desde qué mes deja de llamarse embrión y pasa a llamarse feto?",
+                    "respuesta": 3,
+                    "pista": "Ocurre cuando ya están formados todos sus órganos.",
+                    "bien": "¡Muy bien! Desde el tercer mes tiene todos los órganos formados y se llama feto."
+                  },
+                  {
+                    "id": "patadas",
+                    "pregunta": "¿En qué mes empieza la madre a notar sus patadas?",
+                    "respuesta": 5,
+                    "pista": "Hace falta que sea bastante grande: más o menos como un plátano.",
+                    "bien": "¡Exacto! Hacia el quinto mes sus movimientos son tan fuertes que la madre los nota."
+                  }
+                ]
+              },
+              {
+                "id": "placenta",
+                "tipo": "clasificar",
+                "titulo": "La placenta y el cordón",
+                "pregunta": "¿Hacia dónde viaja cada sustancia por el cordón umbilical?",
+                "bien": "En la placenta, la sangre de la madre y la del bebé no se mezclan: están muy cerca y se intercambian sustancias.",
+                "grupos": [
+                  {
+                    "id": "al-bebe",
+                    "nombre": "De la madre al bebé",
+                    "dibujo": "hacia-bebe"
+                  },
+                  {
+                    "id": "a-la-madre",
+                    "nombre": "Del bebé a la madre",
+                    "dibujo": "hacia-madre"
+                  }
+                ],
+                "elementos": [
+                  {
+                    "id": "oxigeno",
+                    "dibujo": "oxigeno",
+                    "nombre": "Oxígeno",
+                    "grupo": "al-bebe",
+                    "bien": "El bebé no respira dentro del útero: el oxígeno le llega desde la sangre de la madre.",
+                    "pista": "Piensa en algo que el bebé necesita y todavía no puede conseguir solo."
+                  },
+                  {
+                    "id": "dioxido",
+                    "dibujo": "dioxido",
+                    "nombre": "Dióxido de carbono",
+                    "grupo": "a-la-madre",
+                    "bien": "El dióxido de carbono que produce el bebé pasa a la sangre de la madre, que lo expulsa al respirar.",
+                    "pista": "Es un gas que el cuerpo produce y no necesita."
+                  },
+                  {
+                    "id": "nutrientes",
+                    "dibujo": "nutrientes",
+                    "nombre": "Nutrientes",
+                    "grupo": "al-bebe",
+                    "bien": "Los nutrientes de lo que come la madre pasan a su sangre y, por la placenta, llegan al bebé.",
+                    "pista": "Son lo que el bebé necesita para crecer."
+                  },
+                  {
+                    "id": "desechos",
+                    "dibujo": "desechos",
+                    "nombre": "Desechos",
+                    "grupo": "a-la-madre",
+                    "bien": "Los desechos del bebé pasan a la sangre de la madre, y sus riñones los eliminan.",
+                    "pista": "Son restos que al bebé le sobran."
+                  }
+                ]
+              },
+              {
+                "id": "primer-ano",
+                "tipo": "clasificar",
+                "titulo": "El primer año",
+                "pregunta": "¿A qué edad suele conseguirlo un bebé? Lleva cada logro a su edad.",
+                "bien": "Cada bebé tiene su ritmo: estas edades son las habituales, pero unos lo consiguen antes y otros después.",
+                "grupos": [
+                  {
+                    "id": "m2",
+                    "nombre": "2 meses"
+                  },
+                  {
+                    "id": "m6",
+                    "nombre": "6 meses"
+                  },
+                  {
+                    "id": "m9",
+                    "nombre": "9 meses"
+                  },
+                  {
+                    "id": "m12",
+                    "nombre": "12 meses"
+                  }
+                ],
+                "elementos": [
+                  {
+                    "id": "sonrie",
+                    "dibujo": "sonrie",
+                    "nombre": "Sonríe al ver una cara",
+                    "grupo": "m2",
+                    "bien": "Hacia los dos meses aparece la sonrisa social: sonríe cuando le hablan o ve una cara conocida.",
+                    "pista": "Es lo primero de todo: no necesita mover el cuerpo."
+                  },
+                  {
+                    "id": "sentado",
+                    "dibujo": "sentado",
+                    "nombre": "Se sienta sin apoyo",
+                    "grupo": "m6",
+                    "bien": "Hacia los seis meses los músculos de la espalda ya sostienen su cuerpo y se sienta solo.",
+                    "pista": "Antes de ir de un sitio a otro, tiene que sostener la espalda."
+                  },
+                  {
+                    "id": "gatea",
+                    "dibujo": "gatea",
+                    "nombre": "Gatea",
+                    "grupo": "m9",
+                    "bien": "Hacia los nueve meses gatea: es su primera forma de ir de un sitio a otro.",
+                    "pista": "Ya se desplaza, aunque todavía no se sostiene de pie."
+                  },
+                  {
+                    "id": "anda",
+                    "dibujo": "anda",
+                    "nombre": "Da sus primeros pasos",
+                    "grupo": "m12",
+                    "bien": "Hacia el año da sus primeros pasos, todavía con las piernas separadas para no caerse.",
+                    "pista": "Es lo último: necesita fuerza y mucho equilibrio."
+                  }
+                ]
+              },
+              {
+                "id": "etapas",
+                "tipo": "linea",
+                "titulo": "Las etapas de la vida",
+                "pregunta": "Ordena las etapas de la vida de una persona.",
+                "etapas": [
+                  {
+                    "id": "infancia",
+                    "dibujo": "infancia",
+                    "nombre": "Infancia",
+                    "cuando": "0-12 años",
+                    "bien": "En la infancia crecemos muy deprisa y aprendemos a hablar, a andar, a leer y a convivir con los demás.",
+                    "pista": "La primera etapa empieza al nacer."
+                  },
+                  {
+                    "id": "adolescencia",
+                    "dibujo": "adolescencia",
+                    "nombre": "Adolescencia",
+                    "cuando": "12-18 años",
+                    "bien": "En la adolescencia llega la pubertad: el cuerpo cambia y madura, y crecemos mucho en poco tiempo.",
+                    "pista": "Después de la niñez, el cuerpo cambia y madura."
+                  },
+                  {
+                    "id": "adulto",
+                    "dibujo": "adulto",
+                    "nombre": "Edad adulta",
+                    "cuando": "18-65 años",
+                    "bien": "En la edad adulta el cuerpo ya ha terminado de crecer. Es la etapa más larga de la vida.",
+                    "pista": "Cuando el cuerpo ya ha terminado de crecer y madurar."
+                  },
+                  {
+                    "id": "vejez",
+                    "dibujo": "vejez",
+                    "nombre": "Vejez",
+                    "cuando": "Desde los 65 años",
+                    "bien": "En la vejez el cuerpo funciona más despacio, y la experiencia de toda una vida es muy valiosa."
+                  }
+                ]
+              },
+              {
+                "id": "leche",
+                "tipo": "pregunta",
+                "titulo": "La comida del bebé",
+                "dibujo": "sonrie",
+                "pregunta": "Un bebé de dos meses, ¿qué debe comer?",
+                "opciones": [
+                  {
+                    "id": "leche",
+                    "nombre": "Solo leche"
+                  },
+                  {
+                    "id": "papilla",
+                    "nombre": "Papillas de fruta"
+                  },
+                  {
+                    "id": "triturado",
+                    "nombre": "Comida de mayores triturada"
+                  }
+                ],
+                "respuesta": "leche",
+                "frases": {
+                  "leche": "¡Eso es! Hasta los seis meses la leche le da todo lo que necesita. Después se añaden poco a poco otros alimentos.",
+                  "papilla": "Las papillas llegan más tarde, hacia los seis meses: antes su cuerpo aún no está preparado.",
+                  "triturado": "Su estómago todavía no está preparado para esos alimentos. En los primeros meses solo toma leche."
+                }
+              }
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Difícil",
+            "curso": "5º-6º",
+            "resumen": "Células reproductoras y cromosomas, las divisiones del cigoto, las células especializadas, la placenta y el parto.",
+            "intro": "Descubre la biología del comienzo de una vida: las células reproductoras, la fecundación, la división celular, la placenta y el parto.",
+            "curiosidad": "El cuerpo de un adulto tiene unos 30 billones de células, y todas proceden de las divisiones de una sola: el cigoto.",
+            "despedida": "Todas tus células vienen de una sola, el cigoto, que se dividió una y otra vez y cuyas células se especializaron. Así se construye un ser humano.",
+            "retos": [
+              {
+                "id": "gametos",
+                "tipo": "clasificar",
+                "titulo": "Las células reproductoras",
+                "pregunta": "¿De qué célula reproductora habla cada frase?",
+                "bien": "El óvulo y el espermatozoide son las células reproductoras, también llamadas gametos.",
+                "grupos": [
+                  {
+                    "id": "ovulo",
+                    "nombre": "Óvulo",
+                    "dibujo": "ovulo"
+                  },
+                  {
+                    "id": "espermatozoide",
+                    "nombre": "Espermatozoide",
+                    "dibujo": "espermatozoide"
+                  },
+                  {
+                    "id": "ambos",
+                    "nombre": "Los dos",
+                    "dibujo": "ambos"
+                  }
+                ],
+                "elementos": [
+                  {
+                    "id": "grande",
+                    "nombre": "Es la célula más grande del cuerpo humano",
+                    "grupo": "ovulo",
+                    "bien": "El óvulo mide unos 0,1 mm: es la célula humana más grande y casi se ve a simple vista.",
+                    "pista": "Piensa en cuál de las dos lleva reservas de alimento."
+                  },
+                  {
+                    "id": "flagelo",
+                    "nombre": "Se desplaza moviendo un flagelo",
+                    "grupo": "espermatozoide",
+                    "bien": "El espermatozoide tiene un flagelo, una especie de cola que agita para desplazarse.",
+                    "pista": "Solo una de las dos se mueve por sí misma."
+                  },
+                  {
+                    "id": "mitad",
+                    "nombre": "Tiene 23 cromosomas, la mitad que las demás células",
+                    "grupo": "ambos",
+                    "bien": "Los dos tienen 23 cromosomas, la mitad que el resto de células del cuerpo, que tienen 46.",
+                    "pista": "Fíjate en si pasa en una sola de ellas o en las dos."
+                  },
+                  {
+                    "id": "ovarios",
+                    "nombre": "Se forma en los ovarios",
+                    "grupo": "ovulo",
+                    "bien": "Los óvulos se forman en los ovarios, que son parte del aparato reproductor femenino.",
+                    "pista": "Los ovarios son parte del aparato reproductor femenino."
+                  },
+                  {
+                    "id": "reservas",
+                    "nombre": "Lleva reservas de alimento para los primeros días",
+                    "grupo": "ovulo",
+                    "bien": "El óvulo lleva reservas que alimentan al cigoto durante sus primeros días.",
+                    "pista": "Para llevar reservas hace falta espacio."
+                  },
+                  {
+                    "id": "testiculos",
+                    "nombre": "Se forma en los testículos",
+                    "grupo": "espermatozoide",
+                    "bien": "Los espermatozoides se forman en los testículos, que son parte del aparato reproductor masculino.",
+                    "pista": "Los testículos son parte del aparato reproductor masculino."
+                  }
+                ]
+              },
+              {
+                "id": "cromosomas",
+                "tipo": "pregunta",
+                "titulo": "23 + 23",
+                "dibujo": "cromosomas",
+                "pregunta": "Casi todas las células del cuerpo tienen 46 cromosomas, pero el óvulo y el espermatozoide tienen 23. ¿Por qué?",
+                "opciones": [
+                  {
+                    "id": "suma",
+                    "nombre": "Así el cigoto reúne 46: la mitad de cada progenitor"
+                  },
+                  {
+                    "id": "pierden",
+                    "nombre": "Porque al unirse se pierde la mitad de la información"
+                  },
+                  {
+                    "id": "pequenas",
+                    "nombre": "Porque son las células más pequeñas del cuerpo"
+                  }
+                ],
+                "respuesta": "suma",
+                "frases": {
+                  "suma": "¡Exacto! 23 + 23 = 46. El cigoto reúne información de los dos progenitores: por eso nos parecemos a ambos.",
+                  "pierden": "Al unirse no se pierde nada: se suman los 23 del óvulo y los 23 del espermatozoide.",
+                  "pequenas": "No es por el tamaño: el óvulo es la célula más grande del cuerpo y también tiene 23."
+                }
+              },
+              {
+                "id": "division",
+                "tipo": "dividir",
+                "titulo": "El cigoto se divide",
+                "pregunta": "Si cada célula se divide en dos, ¿cuántas habrá?",
+                "pista": "En cada división, cada célula se parte en dos.",
+                "pasos": [
+                  {
+                    "bien": "Día 1, primera división: el cigoto duplica sus 46 cromosomas y se divide en dos células hijas con la misma información."
+                  },
+                  {
+                    "bien": "Día 2: cada célula vuelve a dividirse. Este tipo de división se llama mitosis."
+                  },
+                  {
+                    "bien": "Día 3: ya son 8. El conjunto apenas crece: en cada división el mismo espacio se reparte entre más células."
+                  },
+                  {
+                    "bien": "Día 4: 16 células forman la mórula, una bolita parecida a una mora. Hacia el día 7 se implanta en la pared del útero."
+                  }
+                ]
+              },
+              {
+                "id": "especializadas",
+                "tipo": "clasificar",
+                "titulo": "Células especializadas",
+                "pregunta": "Las células se especializan en un trabajo. ¿Dónde trabaja cada una?",
+                "bien": "Todas tienen los mismos 46 cromosomas, pero cada tipo usa solo una parte de esa información. Así se especializan.",
+                "grupos": [
+                  {
+                    "id": "nervioso",
+                    "nombre": "Cerebro y nervios",
+                    "dibujo": "cerebro"
+                  },
+                  {
+                    "id": "biceps",
+                    "nombre": "Bíceps",
+                    "dibujo": "biceps"
+                  },
+                  {
+                    "id": "sangre",
+                    "nombre": "Sangre",
+                    "dibujo": "gota"
+                  },
+                  {
+                    "id": "huesos",
+                    "nombre": "Esqueleto",
+                    "dibujo": "hueso"
+                  }
+                ],
+                "elementos": [
+                  {
+                    "id": "neurona",
+                    "dibujo": "neurona",
+                    "nombre": "Neurona",
+                    "grupo": "nervioso",
+                    "bien": "Las neuronas tienen prolongaciones largas para llevar mensajes eléctricos por todo el cuerpo.",
+                    "pista": "Fíjate en sus ramas: sirven para conectarse con otras células."
+                  },
+                  {
+                    "id": "muscular",
+                    "dibujo": "fibra-muscular",
+                    "nombre": "Fibra muscular",
+                    "grupo": "biceps",
+                    "bien": "Las fibras musculares son largas y pueden acortarse: así se contraen los músculos.",
+                    "pista": "Es alargada y puede encogerse y estirarse."
+                  },
+                  {
+                    "id": "globulo",
+                    "dibujo": "globulo-rojo",
+                    "nombre": "Glóbulo rojo",
+                    "grupo": "sangre",
+                    "bien": "Los glóbulos rojos no tienen núcleo y tienen forma de disco: así caben más moléculas que llevan oxígeno.",
+                    "pista": "Es pequeña, con forma de disco, y viaja por todo el cuerpo."
+                  },
+                  {
+                    "id": "osea",
+                    "dibujo": "celula-osea",
+                    "nombre": "Célula ósea",
+                    "grupo": "huesos",
+                    "bien": "Las células óseas fabrican la parte dura del hueso, rica en calcio, y la renuevan toda la vida.",
+                    "pista": "Vive rodeada de una capa dura llena de calcio."
+                  }
+                ]
+              },
+              {
+                "id": "meses",
+                "tipo": "meses",
+                "titulo": "Embrión y feto",
+                "pregunta": "Toca los meses y estudia el desarrollo.",
+                "preguntas": [
+                  {
+                    "id": "organos",
+                    "pregunta": "¿En qué mes se forman casi todos los órganos?",
+                    "respuesta": 2,
+                    "pista": "Pasa muy al principio, cuando el embrión todavía es más pequeño que una fresa.",
+                    "bien": "¡Eso es! En el segundo mes se forman el cerebro, el corazón, los pulmones y casi todos los órganos. Por eso es la etapa más delicada."
+                  },
+                  {
+                    "id": "prematuro",
+                    "pregunta": "¿Desde qué mes podría sobrevivir un bebé prematuro con ayuda médica?",
+                    "respuesta": 7,
+                    "pista": "Sus pulmones tienen que estar bastante maduros: es de los últimos órganos en estar listos.",
+                    "bien": "¡Exacto! Desde el séptimo mes, en una incubadora y con ayuda médica, un bebé prematuro suele poder sobrevivir."
+                  },
+                  {
+                    "id": "grasa",
+                    "pregunta": "¿En qué mes acumula grasa bajo la piel para no pasar frío al nacer?",
+                    "respuesta": 8,
+                    "pista": "Ocurre en la recta final, poco antes de estar listo para nacer.",
+                    "bien": "¡Muy bien! En el octavo mes gana peso deprisa: la grasa le ayudará a mantener el calor fuera del útero."
+                  }
+                ]
+              },
+              {
+                "id": "placenta",
+                "tipo": "clasificar",
+                "titulo": "La placenta, un filtro",
+                "pregunta": "¿Qué pasa con cada sustancia en la placenta?",
+                "bien": "La placenta deja pasar lo que el bebé necesita, pero no lo frena todo: por eso durante el embarazo hay que evitar el alcohol y el tabaco.",
+                "grupos": [
+                  {
+                    "id": "al-bebe",
+                    "nombre": "Pasa al bebé y lo alimenta",
+                    "dibujo": "hacia-bebe"
+                  },
+                  {
+                    "id": "a-la-madre",
+                    "nombre": "Pasa del bebé a la madre",
+                    "dibujo": "hacia-madre"
+                  },
+                  {
+                    "id": "dano",
+                    "nombre": "Pasa al bebé y le hace daño",
+                    "dibujo": "peligro"
+                  }
+                ],
+                "elementos": [
+                  {
+                    "id": "oxigeno",
+                    "dibujo": "oxigeno",
+                    "nombre": "Oxígeno",
+                    "grupo": "al-bebe",
+                    "bien": "El oxígeno pasa de la sangre de la madre a la del bebé en la placenta, sin que las dos sangres se mezclen.",
+                    "pista": "El bebé lo necesita y todavía no puede respirarlo."
+                  },
+                  {
+                    "id": "alcohol",
+                    "dibujo": "alcohol",
+                    "nombre": "Alcohol",
+                    "grupo": "dano",
+                    "bien": "El alcohol atraviesa la placenta y puede dañar el cerebro y los órganos del bebé. Durante el embarazo no se debe beber.",
+                    "pista": "La placenta no lo frena, y el bebé no está preparado para eliminarlo."
+                  },
+                  {
+                    "id": "dioxido",
+                    "dibujo": "dioxido",
+                    "nombre": "Dióxido de carbono",
+                    "grupo": "a-la-madre",
+                    "bien": "El dióxido de carbono del bebé pasa a la madre, que lo expulsa al respirar.",
+                    "pista": "Es un gas de desecho que el bebé produce."
+                  },
+                  {
+                    "id": "anticuerpos",
+                    "dibujo": "anticuerpos",
+                    "nombre": "Anticuerpos",
+                    "grupo": "al-bebe",
+                    "bien": "Algunos anticuerpos de la madre pasan al bebé y lo protegen de infecciones en sus primeros meses de vida.",
+                    "pista": "Son defensas, y el bebé todavía no ha fabricado las suyas."
+                  },
+                  {
+                    "id": "tabaco",
+                    "dibujo": "tabaco",
+                    "nombre": "Nicotina del tabaco",
+                    "grupo": "dano",
+                    "bien": "La nicotina estrecha los vasos sanguíneos de la placenta, y al bebé le llegan menos oxígeno y nutrientes.",
+                    "pista": "Viene de algo que la madre no debería tomar durante el embarazo."
+                  },
+                  {
+                    "id": "nutrientes",
+                    "dibujo": "nutrientes",
+                    "nombre": "Glucosa y vitaminas",
+                    "grupo": "al-bebe",
+                    "bien": "La glucosa, las proteínas, las vitaminas y los minerales llegan al bebé desde la sangre de la madre.",
+                    "pista": "Son nutrientes de la comida de la madre."
+                  }
+                ]
+              },
+              {
+                "id": "parto",
+                "tipo": "linea",
+                "titulo": "Las fases del parto",
+                "pregunta": "Ordena las tres fases del parto.",
+                "etapas": [
+                  {
+                    "id": "dilatacion",
+                    "dibujo": "dilatacion",
+                    "nombre": "Dilatación",
+                    "cuando": "Fase 1",
+                    "bien": "Dilatación: el útero, que es un músculo, se contrae una y otra vez y su salida se abre poco a poco. Suele romperse la bolsa de líquido amniótico.",
+                    "pista": "Primero el útero se prepara: tiene que abrirse un camino para que el bebé pueda salir."
+                  },
+                  {
+                    "id": "expulsion",
+                    "dibujo": "nace",
+                    "nombre": "Expulsión",
+                    "cuando": "Fase 2",
+                    "bien": "Expulsión: las contracciones empujan al bebé, que está cabeza abajo, hacia el exterior. Al salir respira por primera vez.",
+                    "pista": "Cuando el camino ya está abierto, llega el momento de que el bebé salga."
+                  },
+                  {
+                    "id": "alumbramiento",
+                    "dibujo": "alumbramiento",
+                    "nombre": "Alumbramiento",
+                    "cuando": "Fase 3",
+                    "bien": "Alumbramiento: se pinza y se corta el cordón umbilical, que no duele, y después sale la placenta, que ya no hace falta."
+                  }
+                ]
+              },
+              {
+                "id": "origen",
+                "tipo": "pregunta",
+                "titulo": "Una sola célula",
+                "dibujo": "lupa-celulas",
+                "pregunta": "Tu cuerpo tiene unos 30 billones de células. ¿De dónde salen todas?",
+                "opciones": [
+                  {
+                    "id": "cigoto",
+                    "nombre": "De dividirse una y otra vez la primera célula"
+                  },
+                  {
+                    "id": "madre",
+                    "nombre": "Las fabrica la madre y llegan por la placenta"
+                  },
+                  {
+                    "id": "comida",
+                    "nombre": "Se forman a partir de la comida que tomamos"
+                  }
+                ],
+                "respuesta": "cigoto",
+                "frases": {
+                  "cigoto": "¡Exacto! El cigoto se dividió una y otra vez, y sus células hijas se especializaron en neuronas, fibras musculares, glóbulos rojos…",
+                  "madre": "La placenta deja pasar oxígeno y nutrientes, no células ya hechas: las del bebé salen de dividirse las suyas.",
+                  "comida": "La comida da energía y materiales para crecer, pero cada célula nueva nace siempre de dividirse otra célula."
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "herbario",

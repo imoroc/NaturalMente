@@ -41,9 +41,6 @@ const muestrasNivelLugar = <String, List<String>>{
   'emociones/facil': ['columpio', 'tormenta'],
   'emociones/medio': ['funcion-cole', 'dibujo-roto'],
   'emociones/dificil': ['examen', 'ruidos-noche'],
-  'vida/facil': ['vida:utero', 'vida:cuidados'],
-  'vida/medio': ['vida:embrion', 'vida:feto'],
-  'vida/dificil': ['vida:celulas', 'vida:division'],
 };
 
 /// Un dibujo pequeño de [muestrasNivelLugar]: un hábitat, un icono de opción

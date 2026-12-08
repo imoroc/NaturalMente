@@ -114,11 +114,11 @@ void main() {
     await _atras(tester);
     await _tocar(tester, 'juego-vida');
     await _tocar(tester, 'nivel-facil');
-    expect(find.text('The line of life'), findsOneWidget);
+    expect(find.text("A baby's story"), findsOneWidget);
     await _tocar(tester, 'paso-cuidados');
     expect(
       find.text(
-        'Look at the first step: everything begins with two cells too small to see with your eyes alone.',
+        'Think about the very beginning: something so small it can only be seen with a microscope.',
       ),
       findsOneWidget,
     );

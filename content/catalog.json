@@ -7152,19 +7152,19 @@
             "dibujo": "lenteja",
             "nombre": "Como una lenteja",
             "medida": "Menos de 1 cm",
-            "dato": "Es un embrión diminuto. Hacia el final de este mes su corazón empieza a latir."
+            "dato": "Es un embrión diminuto. Al final del mes, un tubito que tiene dentro empieza a bombear sangre con un ritmo: pum, pum."
           },
           {
             "dibujo": "frambuesa",
             "nombre": "Como una frambuesa",
             "medida": "Unos 2 cm",
-            "dato": "Se forman casi todos sus órganos: el cerebro, el corazón, los pulmones… y asoman los brazos y las piernas."
+            "dato": "Aparecen el cerebro, los pulmones, el estómago, los riñones… casi todo lo que tendrá por dentro. Y asoman los brazos y las piernas."
           },
           {
             "dibujo": "ciruela",
             "nombre": "Como una ciruela",
             "medida": "Unos 6 cm",
-            "dato": "Ya tiene todos los órganos formados. Desde ahora se llama feto y lo que hace es crecer y madurar."
+            "dato": "Ya no le falta ninguna parte por dentro, así que cambia de nombre: desde ahora solo le queda crecer y madurar."
           },
           {
             "dibujo": "aguacate",
@@ -7176,7 +7176,7 @@
             "dibujo": "platano",
             "nombre": "Como un plátano",
             "medida": "Unos 25 cm",
-            "dato": "Sus movimientos ya son fuertes: la madre empieza a notar sus patadas. También oye sonidos de fuera."
+            "dato": "Sus movimientos ya son fuertes: si su madre pone la mano en la barriga, nota los golpecitos. Y cuando ella le habla, reacciona a su voz."
           },
           {
             "dibujo": "mazorca",
@@ -7188,19 +7188,19 @@
             "dibujo": "berenjena",
             "nombre": "Como una berenjena",
             "medida": "Unos 37 cm",
-            "dato": "Abre y cierra los ojos. Si naciera ahora, podría sobrevivir con ayuda médica en una incubadora."
+            "dato": "Abre y cierra los ojos. Sus pulmones están casi preparados: si se adelantara el parto, en una incubadora tendría muchas posibilidades de salir adelante."
           },
           {
             "dibujo": "melon",
             "nombre": "Como un melón",
             "medida": "Unos 45 cm",
-            "dato": "Gana peso deprisa: acumula grasa bajo la piel para no pasar frío al nacer."
+            "dato": "Gana peso deprisa: bajo la piel se le forma una capa blandita que le guardará el calor cuando salga del útero."
           },
           {
             "dibujo": "sandia",
             "nombre": "Como una sandía pequeña",
             "medida": "Unos 50 cm",
-            "dato": "Se coloca cabeza abajo y está listo para nacer. Pesa unos 3 kilos."
+            "dato": "Se coloca cabeza abajo. Pesa unos 3 kilos y sus pulmones ya pueden respirar aire sin ayuda."
           }
         ],
         "niveles": [
@@ -7269,7 +7269,7 @@
                     "id": "oye",
                     "pregunta": "¿En qué mes empieza a oír sonidos de fuera, como la voz de su madre?",
                     "respuesta": 5,
-                    "pista": "Toca los meses uno a uno y lee lo que pasa en cada uno: busca cuándo empieza a oír.",
+                    "pista": "Lee lo que pasa en cada mes: busca cuándo reacciona a la voz de su madre.",
                     "bien": "¡Muy bien! Hacia el quinto mes ya oye sonidos de fuera, como la voz de su madre o la música. Por eso, al nacer, reconoce las voces de su familia."
                   }
                 ]
@@ -7447,31 +7447,30 @@
                 "id": "meses",
                 "tipo": "meses",
                 "titulo": "Mes a mes",
-                "pregunta": "Usa las pistas de cada pregunta y las medidas de cada mes. Al acertar, descubrirás lo que pasa ese mes.",
+                "pregunta": "Toca los meses y lee qué pasa en cada uno.",
                 "preguntas": [
                   {
                     "id": "corazon",
-                    "pregunta": "El corazón es el primer órgano que funciona: late cuando el embrión aún no mide ni 1 cm. ¿En qué mes empieza a latir?",
+                    "pregunta": "¿En qué mes empieza a latir su corazón?",
                     "respuesta": 1,
-                    "pista": "Mira la medida de cada mes y busca cuándo mide menos de 1 centímetro.",
+                    "pista": "Pasa muy pronto, cuando todavía mide menos de un centímetro.",
                     "bien": "¡Eso es! Hacia el final del primer mes el corazón da sus primeros latidos, aunque el embrión mide menos de 1 cm."
                   },
                   {
                     "id": "feto",
-                    "pregunta": "Mientras se forman sus órganos se llama embrión, y eso dura los dos primeros meses. ¿Desde qué mes se llama feto?",
+                    "pregunta": "¿Desde qué mes deja de llamarse embrión y pasa a llamarse feto?",
                     "respuesta": 3,
-                    "pista": "Si los órganos se forman en los meses 1 y 2, piensa en qué mes viene justo después.",
+                    "pista": "Ocurre cuando ya están formados todos sus órganos.",
                     "bien": "¡Muy bien! Desde el tercer mes tiene todos los órganos formados y se llama feto."
                   },
                   {
                     "id": "patadas",
-                    "pregunta": "En el cuarto mes ya da volteretas, pero la madre no lo nota porque es muy pequeño. Lo notará cuando mida el doble. ¿En qué mes empieza a notar sus patadas?",
+                    "pregunta": "¿En qué mes empieza la madre a notar sus patadas?",
                     "respuesta": 5,
-                    "pista": "Mira cuánto mide en el cuarto mes y busca el mes en el que mide más o menos el doble.",
+                    "pista": "Hace falta que sea bastante grande para que se note desde fuera.",
                     "bien": "¡Exacto! Hacia el quinto mes sus movimientos son tan fuertes que la madre los nota."
                   }
-                ],
-                "descubrir": true
+                ]
               },
               {
                 "id": "placenta",
@@ -7800,97 +7799,33 @@
                 }
               },
               {
-                "id": "especializadas",
-                "tipo": "clasificar",
-                "titulo": "Células especializadas",
-                "pregunta": "Las células se especializan en un trabajo. ¿Dónde trabaja cada una?",
-                "bien": "Todas tienen los mismos 46 cromosomas, pero cada tipo usa solo una parte de esa información. Así se especializan.",
-                "grupos": [
-                  {
-                    "id": "nervioso",
-                    "nombre": "Cerebro y nervios",
-                    "dibujo": "cerebro"
-                  },
-                  {
-                    "id": "biceps",
-                    "nombre": "Bíceps",
-                    "dibujo": "biceps"
-                  },
-                  {
-                    "id": "sangre",
-                    "nombre": "Sangre",
-                    "dibujo": "gota"
-                  },
-                  {
-                    "id": "huesos",
-                    "nombre": "Esqueleto",
-                    "dibujo": "hueso"
-                  }
-                ],
-                "elementos": [
-                  {
-                    "id": "neurona",
-                    "dibujo": "neurona",
-                    "nombre": "Neurona",
-                    "grupo": "nervioso",
-                    "bien": "Las neuronas tienen prolongaciones largas para llevar mensajes eléctricos por todo el cuerpo.",
-                    "pista": "Fíjate en sus ramas: sirven para conectarse con otras células."
-                  },
-                  {
-                    "id": "muscular",
-                    "dibujo": "fibra-muscular",
-                    "nombre": "Fibra muscular",
-                    "grupo": "biceps",
-                    "bien": "Las fibras musculares son largas y pueden acortarse: así se contraen los músculos.",
-                    "pista": "Es alargada y puede encogerse y estirarse."
-                  },
-                  {
-                    "id": "globulo",
-                    "dibujo": "globulo-rojo",
-                    "nombre": "Glóbulo rojo",
-                    "grupo": "sangre",
-                    "bien": "Los glóbulos rojos no tienen núcleo y tienen forma de disco: así caben más moléculas que llevan oxígeno.",
-                    "pista": "Es pequeña, con forma de disco, y viaja por todo el cuerpo."
-                  },
-                  {
-                    "id": "osea",
-                    "dibujo": "celula-osea",
-                    "nombre": "Célula ósea",
-                    "grupo": "huesos",
-                    "bien": "Las células óseas fabrican la parte dura del hueso, rica en calcio, y la renuevan toda la vida.",
-                    "pista": "Vive rodeada de una capa dura llena de calcio."
-                  }
-                ]
-              },
-              {
                 "id": "meses",
                 "tipo": "meses",
                 "titulo": "Embrión y feto",
-                "pregunta": "Deduce cada respuesta con las pistas de la pregunta. Al acertar, descubrirás lo que pasa ese mes.",
+                "pregunta": "Toca los meses y estudia el desarrollo.",
                 "preguntas": [
                   {
                     "id": "organos",
-                    "pregunta": "Desde el tercer mes se llama feto, porque ya tiene todos sus órganos formados. ¿En qué mes se forman casi todos?",
+                    "pregunta": "¿En qué mes se forman casi todos los órganos?",
                     "respuesta": 2,
-                    "pista": "Si en el tercer mes ya están todos formados, tuvieron que formarse antes.",
+                    "pista": "Pasa muy al principio, cuando el embrión todavía mide un par de centímetros.",
                     "bien": "¡Eso es! En el segundo mes se forman el cerebro, el corazón, los pulmones y casi todos los órganos. Por eso es la etapa más delicada."
                   },
                   {
                     "id": "prematuro",
-                    "pregunta": "Lo normal es nacer en el mes 9, pero un bebé que nace hasta dos meses antes ya puede sobrevivir con ayuda médica, porque sus pulmones están bastante maduros. ¿Desde qué mes podría sobrevivir?",
+                    "pregunta": "¿Desde qué mes podría sobrevivir un bebé prematuro con ayuda médica?",
                     "respuesta": 7,
-                    "pista": "Empieza en el mes 9 y cuenta dos meses hacia atrás.",
+                    "pista": "Sus pulmones tienen que estar bastante maduros: es de los últimos órganos en estar listos.",
                     "bien": "¡Exacto! Desde el séptimo mes, en una incubadora y con ayuda médica, un bebé prematuro suele poder sobrevivir."
                   },
                   {
                     "id": "grasa",
-                    "pregunta": "Justo el mes antes de estar listo para nacer, acumula grasa bajo la piel para no pasar frío fuera del útero. ¿Qué mes es?",
+                    "pregunta": "¿En qué mes acumula grasa bajo la piel para no pasar frío al nacer?",
                     "respuesta": 8,
-                    "pista": "Piensa en qué mes está listo para nacer y cuenta uno hacia atrás.",
+                    "pista": "Ocurre en la recta final, poco antes de estar listo para nacer.",
                     "bien": "¡Muy bien! En el octavo mes gana peso deprisa: la grasa le ayudará a mantener el calor fuera del útero."
                   }
-                ],
-                "descubrir": true
+                ]
               },
               {
                 "id": "placenta",

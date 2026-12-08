@@ -22,8 +22,7 @@ import 'package:naturalmente/ui/texto.dart';
 /// - Recorrer los nueve meses del embarazo en el útero y buscar cuándo pasa
 ///   algo.
 /// - Encontrar todo lo que necesita un bebé.
-/// - Llevar cada cosa a su grupo (la placenta, el primer año, los gametos,
-///   las células especializadas).
+/// - Llevar cada cosa a su grupo (la placenta, el primer año, los gametos).
 /// - Ver dividirse el cigoto y predecir cuántas células habrá.
 /// - Preguntas tipo test con su dibujo.
 ///
@@ -369,23 +368,11 @@ class _VidaPageState extends State<VidaPage>
           ],
         ),
         const SizedBox(height: 6),
-        if (partida.datoVisible(mes))
-          Texto(
-            datos.dato,
-            key: Key('vida-dato-$mes'),
-            style: const TextStyle(fontSize: 13, height: 1.25),
-          )
-        else
-          Texto(
-            'Lo que pasa este mes lo descubrirás cuando lo aciertes.',
-            key: Key('vida-dato-oculto-$mes'),
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.25,
-              fontStyle: FontStyle.italic,
-              color: colores.contenido(const Color(0xFF64748B)),
-            ),
-          ),
+        Texto(
+          datos.dato,
+          key: Key('vida-dato-$mes'),
+          style: const TextStyle(fontSize: 13, height: 1.25),
+        ),
       ],
     );
     return Column(

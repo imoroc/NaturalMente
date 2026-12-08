@@ -242,28 +242,6 @@ void main() {
       expect(p.resultado!.frase, pregunta.pista);
       expect(() => p.mirarMes(10), throwsRangeError);
     });
-
-    test('en Medio y Difícil lo que pasa cada mes se descubre al acertar', () {
-      final facil = partida('facil');
-      while (facil.reto.tipo != 'meses') {
-        resolverReto(facil);
-        facil.avanzar();
-      }
-      expect(facil.datoVisible(3), isTrue);
-      for (final id in ['medio', 'dificil']) {
-        final p = partida(id);
-        while (p.reto.tipo != 'meses') {
-          resolverReto(p);
-          p.avanzar();
-        }
-        final pregunta = p.preguntaMes;
-        expect(p.datoVisible(pregunta.respuesta), isFalse, reason: id);
-        // La pregunta da la pista para deducirlo: no se lee del mes.
-        p.mirarMes(pregunta.respuesta);
-        expect(p.responderMes(), isTrue);
-        expect(p.datoVisible(pregunta.respuesta), isTrue);
-      }
-    });
   });
 
   Future<void> abrir(
@@ -410,7 +388,7 @@ void main() {
     expect(find.text(retos[division].pasos[1]), findsOneWidget);
   });
 
-  testWidgets('Medio: el dato de un mes se lee solo después de acertarlo', (
+  testWidgets('Medio: lo que pasa cada mes se lee antes de responder', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
@@ -422,12 +400,11 @@ void main() {
     await jugarNivelDesde(tester, nivel('medio'), 0, hasta: meses);
     final primera = retos[meses].preguntas.first;
     await tocar(tester, 'mes-${primera.respuesta}');
+    expect(find.byKey(Key('vida-dato-${primera.respuesta}')), findsOneWidget);
     expect(
-      find.byKey(Key('vida-dato-oculto-${primera.respuesta}')),
+      find.text(nivel('medio').retos[meses].preguntas.first.pregunta),
       findsOneWidget,
     );
-    await tocar(tester, 'mes-responder');
-    expect(find.byKey(Key('vida-dato-${primera.respuesta}')), findsOneWidget);
   });
 
   testWidgets('se juega en inglés', (tester) async {

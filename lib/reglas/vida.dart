@@ -51,10 +51,6 @@ class PartidaVida {
   /// La última respuesta elegida de una `pregunta`.
   String? eleccion;
 
-  /// Los meses cuyo dato ya se ha descubierto en un reto `meses` con
-  /// `descubrir`.
-  final Set<int> descubiertos = {};
-
   /// Las divisiones que ha hecho el cigoto en `dividir`.
   int dia = 0;
 
@@ -110,7 +106,6 @@ class PartidaVida {
     fallo = null;
     mesVisto = 1;
     eleccion = null;
-    descubiertos.clear();
     dia = 0;
     _prepararReto();
   }
@@ -170,10 +165,6 @@ class PartidaVida {
   PreguntaMes get preguntaMes =>
       _preguntas[buenas.clamp(0, _preguntas.length - 1)];
 
-  /// Si se puede leer lo que pasa en [mes]: siempre, salvo en los retos que
-  /// se descubren, donde solo tras acertarlo.
-  bool datoVisible(int mes) => !reto.descubrir || descubiertos.contains(mes);
-
   void mirarMes(int mes) {
     if (mes < 1 || mes > 9) throw RangeError.range(mes, 1, 9);
     mesVisto = mes;
@@ -184,7 +175,6 @@ class PartidaVida {
     _exigir('meses');
     final pregunta = preguntaMes;
     if (mesVisto == pregunta.respuesta) {
-      descubiertos.add(mesVisto);
       return _evaluar(true, _explicar(pregunta.bien, ultimo: _ultimaJugada));
     }
     fallo = '$mesVisto';

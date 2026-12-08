@@ -600,8 +600,6 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_vida.dart` (`PintorVida`, `Pin
 | `alcohol`, `tabaco`, `peligro` | Una copa de vino, un cigarrillo con humo y una señal de peligro. |
 | `hacia-bebe`, `hacia-madre` | La placenta y el feto unidos por el cordón, con una flecha verde hacia el bebé o naranja hacia la madre. |
 | `ovulo`, `espermatozoide`, `ambos`, `cigoto` | Las dos células reproductoras por separado, juntas, y el cigoto. |
-| `neurona`, `fibra-muscular`, `globulo-rojo`, `celula-osea` | Una neurona con dendritas y axón con mielina, una fibra estriada con núcleos, glóbulos rojos en disco y un osteocito con sus prolongaciones. |
-| `cerebro`, `biceps`, `gota`, `hueso` | Los sitios donde trabajan: el cerebro, un brazo que saca músculo, una gota de sangre y un hueso. |
 
 **Frutas para comparar el tamaño** (`lenteja`, `frambuesa`, `ciruela`, `aguacate`, `platano`, `mazorca`, `berenjena`, `melon`, `sandia`): cada fruta sola, entera, reconocible a 46 px.
 

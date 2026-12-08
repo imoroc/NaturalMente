@@ -14283,6 +14283,62 @@
                 "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
                 "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?"
               }
+            },
+            {
+              "id": "abrazo-abuelos",
+              "nombre": "El abrazo",
+              "pregunta": "Tus abuelos vienen de visita y te dan un abrazo enorme.",
+              "respuesta": "alegria",
+              "pista": "Un abrazo de alguien que te quiere, ¿cómo te hace sentir?",
+              "curiosidad": "Contar a los demás lo que te alegra hace que la alegría dure más.",
+              "frases": {
+                "alegria": "¡Sí! Los abrazos de la gente que queremos dan mucha alegría.",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?"
+              }
+            },
+            {
+              "id": "amigo-malito",
+              "nombre": "Sin plan",
+              "pregunta": "Habías quedado para jugar con tu amigo, pero se ha puesto malito y no puede venir.",
+              "respuesta": "tristeza",
+              "pista": "Tenías muchas ganas de jugar con él y ya no puede ser.",
+              "curiosidad": "Cuando estés triste, cuéntaselo a alguien de confianza: compartirlo hace que pese menos.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "Sí, da pena quedarse sin algo que esperabas con mucha ilusión.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?"
+              }
+            },
+            {
+              "id": "empujon-fila",
+              "nombre": "El empujón",
+              "pregunta": "Estás en la fila y alguien te empuja para ponerse delante.",
+              "respuesta": "enfado",
+              "pista": "Empujar para pasar antes no es justo.",
+              "curiosidad": "Cuando te enfades, respira hondo tres veces y luego di con calma lo que te ha molestado.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "¡Eso es! Es normal enfadarse cuando alguien no respeta tu turno.",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?"
+              }
+            },
+            {
+              "id": "perro-ladra",
+              "nombre": "El perro desconocido",
+              "pregunta": "Un perro grande que no conoces viene corriendo y ladrando hacia ti.",
+              "respuesta": "miedo",
+              "pista": "No sabes si ese perro te puede hacer daño.",
+              "curiosidad": "Si un perro que no conoces te da miedo, no corras: quédate quieto y llama a un adulto.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "¡Sí! Un perro desconocido que viene ladrando puede dar miedo."
+              }
             }
           ]
         },
@@ -14394,6 +14450,70 @@
                 "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
                 "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
                 "enfado": "¡Eso es! Es normal enfadarse cuando alguien estropea algo nuestro a propósito.",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
+              }
+            },
+            {
+              "id": "llamar-mama",
+              "nombre": "¡Mamá!",
+              "pregunta": "En clase, sin querer, llamas «mamá» a tu profe y todos lo oyen.",
+              "respuesta": "verguenza",
+              "pista": "Toda la clase se gira para mirarte.",
+              "curiosidad": "Les pasa a muchísimos niños. Si te ríes tú también, la vergüenza se va antes.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "¡Eso es! Da vergüenza cuando sentimos que todos nos miran.",
+                "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
+              }
+            },
+            {
+              "id": "equipo-nuevo",
+              "nombre": "El equipo nuevo",
+              "pregunta": "Esta tarde es tu primer entrenamiento en un equipo nuevo y no conoces a nadie.",
+              "respuesta": "nervios",
+              "pista": "Es algo nuevo e importante que va a pasar muy pronto.",
+              "curiosidad": "Con los nervios el corazón va deprisa. Respirar despacio, contando hasta cuatro, ayuda a calmarlos.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "¡Sí! Antes de algo nuevo es normal estar nervioso."
+              }
+            },
+            {
+              "id": "perdido-super",
+              "nombre": "En el supermercado",
+              "pregunta": "Estás en el supermercado, te das la vuelta y no ves a tu familia.",
+              "respuesta": "miedo",
+              "pista": "Estás solo en un sitio muy grande y no sabes dónde están.",
+              "curiosidad": "Si te pierdes, quédate quieto y pide ayuda a alguien que trabaje allí, como la persona de la caja.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "¡Sí! Perderse da mucho miedo, y el miedo te ayuda a pedir ayuda.",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
+              }
+            },
+            {
+              "id": "bici-sin-ruedines",
+              "nombre": "Sin ruedines",
+              "pregunta": "Después de muchos intentos, por fin montas en bici sin ruedines.",
+              "respuesta": "alegria",
+              "pista": "Has conseguido algo que te costaba mucho.",
+              "curiosidad": "Cuando algo cuesta, cada intento te acerca un poco más. ¡Por eso al conseguirlo la alegría es tan grande!",
+              "frases": {
+                "alegria": "¡Eso es! Conseguir algo que nos ha costado da mucha alegría.",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
                 "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
                 "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
                 "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
@@ -14626,6 +14746,162 @@
                   "asustar": "Así se siente peor y el miedo sigue. Ayuda acompañarle y descubrir juntos de dónde viene el ruido.",
                   "solo": "Taparse no quita el miedo. Ayuda más acompañarle y buscar con una linterna de dónde viene el ruido.",
                   "acompanar": "¡Muy bien! Acompañado y sabiendo qué es, el miedo se hace pequeño."
+                }
+              }
+            },
+            {
+              "id": "nueva-en-clase",
+              "nombre": "La nueva",
+              "pregunta": "Ana acaba de llegar al cole y hoy es su primer día en tu clase.",
+              "respuesta": "nervios",
+              "pista": "Imagina que llegas tú a un cole donde no conoces a nadie.",
+              "curiosidad": "Recibir bien a alguien nuevo hace que sus nervios se vayan mucho antes.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "Sí, Ana seguramente está nerviosa. ¿Qué le ayudaría?"
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué le ayudaría a Ana?",
+                "opciones": [
+                  {
+                    "id": "esperar",
+                    "nombre": "Esperar a que ella venga a hablar contigo"
+                  },
+                  {
+                    "id": "presentarte",
+                    "nombre": "Presentarte y enseñarle dónde está cada cosa"
+                  },
+                  {
+                    "id": "dejarla",
+                    "nombre": "Dejarla tranquila toda la mañana para que se acostumbre"
+                  }
+                ],
+                "respuesta": "presentarte",
+                "frases": {
+                  "esperar": "Con los nervios, le cuesta dar el primer paso. Lo que más le ayuda es que te acerques tú.",
+                  "presentarte": "¡Muy bien! Tener a alguien con quien hablar y saber dónde está todo calma mucho los nervios.",
+                  "dejarla": "Lo haces con buena intención, pero sola se sentirá más perdida. Acercarte y enseñarle el cole le ayuda más."
+                }
+              }
+            },
+            {
+              "id": "abuelo-hospital",
+              "nombre": "El abuelo de Marco",
+              "pregunta": "El abuelo de Marco está en el hospital y hoy Marco casi no habla.",
+              "respuesta": "tristeza",
+              "pista": "Piensa cómo te sentirías si alguien a quien quieres estuviera malito.",
+              "curiosidad": "Para acompañar a alguien triste no hace falta decir nada especial: basta con estar a su lado y escucharle.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "Sí, Marco seguramente está triste. ¿Qué le ayudaría?",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué le ayudaría a Marco?",
+                "opciones": [
+                  {
+                    "id": "chistes",
+                    "nombre": "Contarle chistes para que se olvide"
+                  },
+                  {
+                    "id": "no-hablar",
+                    "nombre": "No hablarle del tema en todo el día"
+                  },
+                  {
+                    "id": "acompanar",
+                    "nombre": "Preguntarle cómo está y quedarte a su lado"
+                  }
+                ],
+                "respuesta": "acompanar",
+                "frases": {
+                  "chistes": "Reír un rato puede venir bien, pero ahora necesita que alguien le escuche. Quedarte a su lado le ayuda más.",
+                  "no-hablar": "Hacer como si no pasara nada le deja solo con su pena. Preguntarle y acompañarle le ayuda más.",
+                  "acompanar": "¡Muy bien! Sentir que alguien está a su lado hace la tristeza más llevadera."
+                }
+              }
+            },
+            {
+              "id": "castigo-injusto",
+              "nombre": "Sin recreo",
+              "pregunta": "A Dani le dejan sin recreo por algo que no ha hecho.",
+              "respuesta": "enfado",
+              "pista": "Le han castigado sin tener la culpa.",
+              "curiosidad": "Cuando algo es injusto, contarlo con calma a un adulto ayuda más que gritar.",
+              "frases": {
+                "alegria": "La alegría llega con algo bonito, como una fiesta o un abrazo. ¿Es eso lo que pasa aquí?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "Sí, Dani seguramente está enfadado. ¿Qué le ayudaría?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué le ayudaría a Dani?",
+                "opciones": [
+                  {
+                    "id": "escuchar",
+                    "nombre": "Escucharle y acompañarle a explicárselo a la profe"
+                  },
+                  {
+                    "id": "no-es-para-tanto",
+                    "nombre": "Decirle que se calme, que no es para tanto"
+                  },
+                  {
+                    "id": "portarse",
+                    "nombre": "Decirle que la próxima vez se porte mejor"
+                  }
+                ],
+                "respuesta": "escuchar",
+                "frases": {
+                  "escuchar": "¡Muy bien! Sentirse escuchado calma el enfado, y explicarlo con calma puede aclarar lo que pasó.",
+                  "no-es-para-tanto": "Decirle que no es para tanto le hace sentir que no le entiendes. Escucharle le ayuda más.",
+                  "portarse": "Si no ha hecho nada, eso le parecerá aún más injusto. Escucharle y ayudarle a explicarlo es lo que le ayuda."
+                }
+              }
+            },
+            {
+              "id": "concurso-dibujo",
+              "nombre": "El concurso",
+              "pregunta": "Lucía gana el concurso de dibujo del cole.",
+              "respuesta": "alegria",
+              "pista": "Le han dado un premio por algo que ha hecho con mucho cuidado.",
+              "curiosidad": "Alegrarse por los demás también nos hace sentir bien a nosotros.",
+              "frases": {
+                "alegria": "Sí, Lucía seguramente está muy contenta. ¿Qué puedes hacer?",
+                "tristeza": "La tristeza aparece cuando perdemos algo o a alguien que queremos. Fíjate otra vez.",
+                "enfado": "El enfado llega cuando algo nos parece injusto. ¿Es lo que pasa aquí?",
+                "miedo": "El miedo nos avisa de un peligro. ¿Ves algún peligro en esta situación?",
+                "verguenza": "La vergüenza aparece cuando creemos que todos nos están mirando. Piensa otra vez.",
+                "nervios": "Los nervios llegan antes de algo importante que va a pasar. ¿Es eso lo que ocurre?"
+              },
+              "adaptacion": {
+                "enunciado": "¿Qué puedes hacer tú?",
+                "opciones": [
+                  {
+                    "id": "comparar",
+                    "nombre": "Decirle que el tuyo también era muy bonito"
+                  },
+                  {
+                    "id": "felicitar",
+                    "nombre": "Felicitarla y preguntarle cómo lo hizo"
+                  },
+                  {
+                    "id": "callar",
+                    "nombre": "No decirle nada para que no se lo crea"
+                  }
+                ],
+                "respuesta": "felicitar",
+                "frases": {
+                  "comparar": "Es normal pensarlo, pero hoy es su día. Felicitarla primero la hace sentir genial.",
+                  "felicitar": "¡Muy bien! Compartir la alegría de otro la hace todavía más grande.",
+                  "callar": "Callarse deja la alegría a medias. Felicitarla la hace aún más feliz."
                 }
               }
             }

@@ -45,6 +45,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 
 **Dentro de mí (cuerpo humano)**
 
+- [ ] **¿Cómo me siento?:** las 12 situaciones nuevas y rehacer el símbolo de la vergüenza `verguenza` (sección 2).
 - [ ] **Cromos con dibujo provisional (5):** `fruta-verdura`, `respirar-hondo`, `moverse-cada-dia`, `cuidar-sentidos`, `celula` (sección 18).
 - [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `aparato-excretor` (sección 12).
 - [ ] **Las defensas del cuerpo** (sección 8), **Un día con Natu** (sección 9), **El viaje de la sangre** (sección 12), **Los cinco sentidos** (sección 14), **El brazo por dentro** (sección 16) y **Explora el cuerpo** (sección 24).
@@ -54,7 +55,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Así empieza una vida:** las 11 escenas de las etapas de la línea de la vida (sección 35).
 - [ ] **Un plato que cuida:** los alimentos nuevos `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo`, `plato-aceite`, `plato-mantequilla`, `plato-manteca` → `assets/ilustraciones/plato/<id>.webp`; y, si se quiere, la fiambrera, el tarro, el plato que cuida, los terrones y las marcas de fresa y chorizo (sección 36).
 
-Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
+Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 primeras situaciones de la sección 2 y los seis hábitats de la sección 3.
 
 ## 1. Cromos (11)
 
@@ -75,7 +76,7 @@ Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las
 | `formas-de-moverse` | Carrera de relevos | Una ardilla trepando un tronco, una rana saltando y una serpiente reptando. |
 | `cuerpo-movimiento` | Carrera de relevos | Las alas de un pájaro, la aleta de un pez, las patas largas de un saltamontes y un caracol con su rastro de baba. |
 
-## 2. Situaciones de «¿Cómo me siento?» (14)
+## 2. Situaciones de «¿Cómo me siento?» (26)
 
 - **Dónde:** `assets/ilustraciones/emociones/<id>.webp`.
 - **Formato:** WebP cuadrado de 400 × 400 px. El juego recurre al icono durante la carga o si falta el recurso.
@@ -97,6 +98,25 @@ Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las
 | `leer-en-voz-alta` | Un niño de pie en clase leyendo un libro y compañeros sentados mirándole. |
 | `balon-quitado` | Un balón en manos de un niño que se aleja y otra niña que lo señala. |
 | `ruidos-noche` | Una tienda de campaña de noche, con una linterna dentro y sombras de ramas fuera. |
+
+**Nuevas (12), pendientes.** Mientras faltan, el juego usa su icono. Mismo estilo y mismo cuidado: la cara no da la respuesta.
+
+| id | Nivel | Qué dibujar |
+| --- | --- | --- |
+| `abrazo-abuelos` | Fácil | Unos abuelos en la puerta de casa con una maleta, abrazando a un niño. |
+| `amigo-malito` | Fácil | Un niño junto a la ventana con un balón en las manos y, en una tablet, un amigo en la cama con el termómetro. |
+| `empujon-fila` | Fácil | Una fila de niños ante la fuente del patio y uno que empuja para ponerse el primero. |
+| `perro-ladra` | Fácil | Un perro grande que viene corriendo y ladrando por un camino del parque, sin dueño a la vista. |
+| `llamar-mama` | Medio | Una clase en la que un niño levanta la mano hacia la profe y todos los compañeros se giran a mirarle. |
+| `equipo-nuevo` | Medio | La puerta de un polideportivo con un grupo de niños con el mismo uniforme y uno que llega con su bolsa, solo. |
+| `perdido-super` | Medio | Un pasillo de supermercado muy alto, con un carro vacío y un niño pequeño entre las estanterías, sin nadie de su familia. |
+| `bici-sin-ruedines` | Medio | Una bici sin ruedines en marcha por un parque y, en el suelo, los dos ruedines quitados. |
+| `nueva-en-clase` | Difícil | La puerta de una clase con una niña con mochila que se queda en el umbral y la clase ya sentada. |
+| `abuelo-hospital` | Difícil | Un niño sentado en el patio, apartado, y un dibujo de su abuelo en una cama de hospital en una burbuja de pensamiento. |
+| `castigo-injusto` | Difícil | Un niño sentado en la clase vacía mirando por la ventana cómo juegan los demás en el recreo. |
+| `concurso-dibujo` | Difícil | Un tablón del cole con dibujos y una niña junto al suyo, que lleva una escarapela de premio. |
+
+**Símbolo que hay que rehacer.** La cara de la emoción `verguenza` (`assets/ilustraciones/emociones/verguenza.webp`, la que se ve en el botón de la respuesta) parece tranquila o a gusto, y no transmite vergüenza. Rehacerla con el mismo estilo, tamaño, trazo y colores que las otras cinco caras (`alegria`, `tristeza`, `enfado`, `miedo` y `nervios`): mejillas muy rojas, la mirada baja o hacia un lado, una sonrisa apretada o torcida y, si se quiere, una mano tapando un poco la cara. Que no parezca triste ni con miedo.
 
 ## 3. Hábitats de «Cada uno a su hogar» (6)
 

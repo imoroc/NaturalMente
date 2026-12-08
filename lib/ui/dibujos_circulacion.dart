@@ -279,152 +279,207 @@ void globuloRojo(Canvas canvas, Offset c, double r, Color color) {
 
 // --- Personas ---
 
-/// Un niño de perfil mirando a la derecha. [cadera] es el punto de la
-/// cadera, [k] su altura y [paso] el momento de la zancada (en radianes).
+/// Un niño de perfil mirando a la derecha, de pie sobre [suelo] (el punto
+/// del suelo bajo la cadera) y de altura [k]. [paso] es el momento de la
+/// zancada, en radianes: una vuelta entera son dos pasos.
+///
+/// Los ángulos de brazos y piernas se miden desde la vertical hacia abajo
+/// y son positivos hacia delante. Cada brazo va al revés que la pierna de
+/// su lado, como al andar de verdad.
 void _ninoPerfil(
   Canvas canvas,
-  Offset cadera,
+  Offset suelo,
   double k, {
   double paso = 0,
-  double zancada = .35,
-  double inclinacion = 0,
+  bool corre = false,
   bool mochila = false,
   bool sudor = false,
   Color camiseta = _camiseta,
 }) {
+  // Medidas del cuerpo, en fracciones de la altura.
+  const muslo = .2;
+  const espinilla = .19;
+  const brazo = .14;
+  const antebrazo = .12;
+  final amplitudPierna = corre ? .62 : .38;
+  final doblezRodilla = corre ? 1.5 : .6;
+  final amplitudBrazo = corre ? .8 : .4;
+  final doblezCodo = corre ? 1.5 : .35;
+  // Al correr se va un poco hacia delante y da saltitos.
+  final inclinacion = corre ? .16 : .03;
+  final bote = corre
+      ? .025 * math.sin(paso * 2).abs()
+      : .006 * math.sin(paso * 2).abs();
+  final cadera = suelo + Offset(0, -(muslo + espinilla + .02 + bote) * k);
+
+  Offset dir(double angulo, double largo) =>
+      Offset(math.sin(angulo), math.cos(angulo)) * largo * k;
+
   canvas.save();
   canvas.translate(cadera.dx, cadera.dy);
   canvas.rotate(inclinacion);
-  Offset dir(double angulo, double largo) =>
-      Offset(math.sin(angulo), math.cos(angulo)) * largo * k;
-  void pierna(double fase, bool atras) {
-    final muslo = zancada * math.sin(fase);
-    // La rodilla se dobla más cuando la pierna va hacia atrás.
-    final doblez = zancada * .9 * (1 - math.cos(fase)) / 2 + .05;
-    final rodilla = dir(muslo, .17);
-    final pie = rodilla + dir(muslo - doblez * 1.6, .17);
-    final color = atras ? _oscuro(_piel, .12) : _piel;
-    _pintar(canvas, _capsula(Offset.zero, rodilla, .075 * k), color);
-    _pintar(canvas, _capsula(rodilla, pie, .068 * k), color);
+  final hombro = Offset(.01 * k, -.3 * k);
+
+  void pierna(double f, {required bool lejos}) {
+    final a = amplitudPierna * math.sin(f);
+    // La rodilla se dobla mientras la pierna vuelve hacia delante.
+    final doblez =
+        .08 + doblezRodilla * math.max(0, math.cos(f)) * (corre ? 1 : .8);
+    final rodilla = dir(a, muslo);
+    final tobillo = rodilla + dir(a - doblez, espinilla);
+    final piel = lejos ? _oscuro(_piel, .14) : _piel;
     _pintar(
       canvas,
-      _ovalo(pie + Offset(.03 * k, .01 * k), .11 * k, .055 * k),
-      atras ? const Color(0xFFB91C1C) : const Color(0xFFEF4444),
+      _capsula(Offset.zero, rodilla, .085 * k),
+      lejos ? _oscuro(_pantalon, .2) : _pantalon,
     );
-  }
-
-  final hombro = Offset(.03 * k, -.29 * k);
-  void brazo(double fase, bool atras) {
-    final a = -zancada * .9 * math.sin(fase);
-    final codo = hombro + dir(a, .13);
-    final mano = codo + dir(a - .9 - zancada, .12);
-    final color = atras ? _oscuro(_piel, .12) : _piel;
+    _pintar(canvas, _capsula(rodilla, tobillo, .07 * k), piel);
+    // La zapatilla, apuntando hacia delante.
+    canvas.save();
+    canvas.translate(tobillo.dx, tobillo.dy);
+    canvas.rotate(-(a - doblez) * .5 - inclinacion);
     _pintar(
       canvas,
-      _capsula(hombro, codo, .062 * k),
-      atras ? _oscuro(camiseta, .15) : camiseta,
+      _caja(-.04 * k, -.025 * k, .085 * k, .03 * k, .025 * k),
+      lejos ? const Color(0xFFB91C1C) : const Color(0xFFEF4444),
     );
-    _pintar(canvas, _capsula(codo, mano, .055 * k), color);
+    canvas.drawLine(
+      Offset(-.035 * k, .022 * k),
+      Offset(.08 * k, .022 * k),
+      _trazo(Colors.white, .012 * k),
+    );
+    canvas.restore();
   }
 
-  brazo(paso, true);
-  pierna(paso + math.pi, true);
+  void brazoDe(double f, {required bool lejos}) {
+    final a = -amplitudBrazo * math.sin(f);
+    final codo = hombro + dir(a, brazo);
+    final mano = codo + dir(a + doblezCodo, antebrazo);
+    final piel = lejos ? _oscuro(_piel, .14) : _piel;
+    final manga = lejos ? _oscuro(camiseta, .2) : camiseta;
+    _pintar(canvas, _capsula(codo, mano, .058 * k), piel);
+    _pintar(canvas, _circ(mano, .036 * k), piel);
+    _pintar(canvas, _capsula(hombro, codo, .07 * k), manga);
+  }
+
+  // Lo de detrás: el brazo y la pierna del otro lado.
+  brazoDe(paso + math.pi, lejos: true);
+  pierna(paso + math.pi, lejos: true);
   if (mochila) {
     _pintar(
       canvas,
-      _caja(-.15 * k, -.31 * k, -.04 * k, -.07 * k, .03 * k),
+      _caja(-.16 * k, -.31 * k, -.05 * k, -.08 * k, .035 * k),
       const Color(0xFFF59E0B),
       grosor: .008 * k,
+      borde: const Color(0xFFB45309),
     );
   }
-  // Pantalón y camiseta.
+  // El tronco.
   _pintar(
     canvas,
-    _capsula(const Offset(0, -.02) * k, Offset(.01 * k, -.06 * k), .15 * k),
+    _capsula(Offset(0, -.02 * k), Offset(.005 * k, -.06 * k), .17 * k),
     _pantalon,
   );
   _pintar(
     canvas,
-    _capsula(Offset(.005 * k, -.1 * k), hombro, .16 * k),
+    _capsula(Offset(0, -.08 * k), hombro + Offset(0, .02 * k), .18 * k),
     camiseta,
   );
-  pierna(paso, false);
-  // Cabeza.
-  final cabeza = Offset(.05 * k, -.43 * k);
+  pierna(paso, lejos: false);
+  // El cuello y la cabeza.
+  final cabeza = Offset(.035 * k, -.47 * k);
   _pintar(canvas, _capsula(hombro, cabeza, .06 * k), _piel);
-  _pintar(canvas, _circ(cabeza, .1 * k), _piel);
+  _pintar(canvas, _circ(cabeza, .12 * k), _piel);
+  // Nariz.
+  _pintar(canvas, _circ(cabeza + Offset(.118 * k, .012 * k), .022 * k), _piel);
+  // Pelo: cubre arriba y detrás.
   final pelo = Path()
-    ..moveTo(cabeza.dx - .1 * k, cabeza.dy + .02 * k)
+    ..moveTo(cabeza.dx - .12 * k, cabeza.dy + .04 * k)
     ..quadraticBezierTo(
-      cabeza.dx - .12 * k,
-      cabeza.dy - .12 * k,
-      cabeza.dx + .02 * k,
-      cabeza.dy - .11 * k,
+      cabeza.dx - .15 * k,
+      cabeza.dy - .13 * k,
+      cabeza.dx + .01 * k,
+      cabeza.dy - .135 * k,
     )
     ..quadraticBezierTo(
-      cabeza.dx + .11 * k,
-      cabeza.dy - .1 * k,
-      cabeza.dx + .1 * k,
+      cabeza.dx + .13 * k,
+      cabeza.dy - .13 * k,
+      cabeza.dx + .125 * k,
       cabeza.dy - .04 * k,
     )
     ..quadraticBezierTo(
-      cabeza.dx + .02 * k,
-      cabeza.dy - .06 * k,
-      cabeza.dx - .02 * k,
-      cabeza.dy + .01 * k,
+      cabeza.dx + .05 * k,
+      cabeza.dy - .08 * k,
+      cabeza.dx - .01 * k,
+      cabeza.dy - .03 * k,
     )
     ..quadraticBezierTo(
       cabeza.dx - .05 * k,
-      cabeza.dy + .05 * k,
-      cabeza.dx - .1 * k,
-      cabeza.dy + .02 * k,
+      cabeza.dy + .03 * k,
+      cabeza.dx - .12 * k,
+      cabeza.dy + .04 * k,
     )
     ..close();
   _pintar(canvas, pelo, _pelo);
+  // Oreja, ojo y boca.
   _pintar(
     canvas,
-    _circ(cabeza + Offset(-.015 * k, .01 * k), .025 * k),
-    _pielSombra,
+    _ovalo(cabeza + Offset(-.015 * k, .01 * k), .045 * k, .055 * k),
+    _piel,
+    grosor: .006 * k,
+    borde: _pielSombra,
   );
   canvas.drawCircle(
-    cabeza + Offset(.055 * k, -.005 * k),
-    .012 * k,
+    cabeza + Offset(.065 * k, -.005 * k),
+    .014 * k,
     _relleno(_contorno),
   );
-  canvas.drawArc(
-    Rect.fromCenter(
-      center: cabeza + Offset(.06 * k, .04 * k),
-      width: .04 * k,
-      height: .025 * k,
-    ),
-    .2,
-    2.4,
-    false,
-    _trazo(_contorno, .008 * k),
-  );
+  if (corre) {
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: cabeza + Offset(.075 * k, .06 * k),
+        width: .03 * k,
+        height: .025 * k,
+      ),
+      _relleno(const Color(0xFF7F1D1D)),
+    );
+  } else {
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: cabeza + Offset(.07 * k, .05 * k),
+        width: .045 * k,
+        height: .03 * k,
+      ),
+      .3,
+      2.2,
+      false,
+      _trazo(_contorno, .009 * k),
+    );
+  }
   if (sudor) {
-    for (final (dx, dy) in const [(-.02, -.13), (.11, -.09)]) {
+    for (final (dx, dy) in const [(-.04, -.15), (.1, -.13)]) {
       final p = cabeza + Offset(dx * k, dy * k);
       final gota = Path()
-        ..moveTo(p.dx, p.dy - .025 * k)
+        ..moveTo(p.dx, p.dy - .03 * k)
         ..quadraticBezierTo(
-          p.dx + .018 * k,
+          p.dx + .02 * k,
           p.dy + .005 * k,
           p.dx,
-          p.dy + .012 * k,
+          p.dy + .014 * k,
         )
         ..quadraticBezierTo(
-          p.dx - .018 * k,
+          p.dx - .02 * k,
           p.dy + .005 * k,
           p.dx,
-          p.dy - .025 * k,
+          p.dy - .03 * k,
         )
         ..close();
       canvas.drawPath(gota, _relleno(const Color(0xFF7DD3FC)));
-      canvas.drawPath(gota, _trazo(const Color(0xFF0284C7), .005 * k));
+      canvas.drawPath(gota, _trazo(const Color(0xFF0284C7), .006 * k));
     }
   }
-  brazo(paso + math.pi, false);
+  // Lo de delante: el brazo de este lado.
+  brazoDe(paso, lejos: false);
   canvas.restore();
 }
 
@@ -666,6 +721,15 @@ class PintorFonendo extends CustomPainter {
     'piernas': Offset(150, 320),
   };
 
+  /// Dónde se apoya la campana en cada zona. En el pecho, sobre el
+  /// corazón: en el centro, un poco hacia el lado izquierdo del cuerpo.
+  static const sitiosCampana = {
+    'cabeza': Offset(150, 46),
+    'pecho': Offset(160, 146),
+    'barriga': Offset(150, 226),
+    'piernas': Offset(132, 316),
+  };
+
   /// La caja que se puede tocar para cada zona, en los mismos puntos.
   static const cajas = {
     'cabeza': Rect.fromLTRB(100, 20, 200, 108),
@@ -678,31 +742,9 @@ class PintorFonendo extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 300, size.height / 400);
-    const sitioCorazon = Offset(160, 162);
-    if (corazon) {
-      final escala = escalaLatido(fase, 3);
-      // Se ve por dentro: un círculo claro con el corazón latiendo.
-      canvas.drawCircle(
-        sitioCorazon,
-        34,
-        _relleno(const Color(0xFFFFF1F2).withValues(alpha: .92)),
-      );
-      canvas.drawCircle(sitioCorazon, 34, _trazo(const Color(0xFFFDA4AF), 2));
-      _corazon(canvas, sitioCorazon + const Offset(0, 6), 34, escala: escala);
-      // El pum-pum se oye: ondas que salen en cada latido.
-      if (fase > 0 && fase < 1) {
-        final onda = (fase * 3) % 1;
-        canvas.drawCircle(
-          sitioCorazon,
-          36 + onda * 30,
-          _trazo(const Color(0xFFF43F5E).withValues(alpha: (1 - onda) * .7), 3),
-        );
-      }
-    }
     final z = zona;
     if (z != null) {
-      final punto =
-          centros[z]! + (z == 'pecho' ? const Offset(-26, 10) : Offset.zero);
+      final punto = sitiosCampana[z]!;
       // El tubo del fonendo sube hasta los auriculares, arriba a la derecha.
       final tubo = Path()
         ..moveTo(punto.dx + 12, punto.dy - 6)
@@ -754,6 +796,29 @@ class PintorFonendo extends CustomPainter {
         3,
         _relleno(Colors.white),
       );
+    }
+    if (corazon) {
+      final campana = sitiosCampana['pecho']!;
+      final escala = escalaLatido(fase, 3);
+      // El pum-pum se oye: ondas que salen de la campana en cada latido.
+      if (fase > 0 && fase < 1) {
+        final onda = (fase * 3) % 1;
+        canvas.drawCircle(
+          campana,
+          20 + onda * 26,
+          _trazo(const Color(0xFFF43F5E).withValues(alpha: (1 - onda) * .8), 3),
+        );
+      }
+      // Y en un globo al lado se ve el corazón que hay debajo, latiendo.
+      const globo = Offset(64, 176);
+      canvas.drawLine(
+        campana + const Offset(-14, 6),
+        globo + const Offset(34, -10),
+        _trazo(const Color(0xFFFDA4AF), 2),
+      );
+      canvas.drawCircle(globo, 40, _relleno(const Color(0xFFFFF1F2)));
+      canvas.drawCircle(globo, 40, _trazo(const Color(0xFFFB7185), 2.5));
+      _corazon(canvas, globo + const Offset(0, 8), 40, escala: escala);
     }
     canvas.restore();
   }
@@ -1087,10 +1152,9 @@ void pintarEscenaActividad(
       }
       _ninoPerfil(
         canvas,
-        Offset(70, suelo - 23.5),
-        70,
+        Offset(72, suelo),
+        58,
         paso: fase * math.pi * 2 * 3,
-        zancada: .32,
         mochila: true,
       );
     default:
@@ -1137,11 +1201,10 @@ void pintarEscenaActividad(
       }
       _ninoPerfil(
         canvas,
-        Offset(100, suelo - 22),
-        70,
-        paso: fase * math.pi * 2 * 6,
-        zancada: .62,
-        inclinacion: .22,
+        Offset(102, suelo),
+        58,
+        paso: fase * math.pi * 2 * 5,
+        corre: true,
         sudor: sudor,
         camiseta: const Color(0xFFF97316),
       );
@@ -1222,21 +1285,14 @@ class PintorCircuito extends CustomPainter {
     canvas.clipRRect(
       RRect.fromLTRBR(0, 0, size.width, size.height, Radius.circular(10 * s)),
     );
-    // Fondo y silueta del cuerpo, muy suaves.
+    // Un esquema, sin cuerpo detrás: fondo claro con puntitos.
     canvas.drawRect(Offset.zero & size, _relleno(const Color(0xFFFFF7F2)));
-    canvas.save();
-    canvas.scale(s);
-    final cuerpo = _unir([
-      _capsula(const Offset(50, -12), const Offset(50, 2), 16),
-      _caja(22, -2, 78, 76, 16),
-      _capsula(const Offset(24, 6), const Offset(10, 70), 11),
-      _capsula(const Offset(76, 6), const Offset(90, 70), 11),
-      _capsula(const Offset(37, 70), const Offset(36, 120), 21),
-      _capsula(const Offset(63, 70), const Offset(64, 120), 21),
-    ]);
-    canvas.drawPath(cuerpo, _relleno(const Color(0xFFFDE7D6)));
-    canvas.drawPath(cuerpo, _trazo(const Color(0xFFF5C9A8), .8));
-    canvas.restore();
+    final punto = _relleno(const Color(0xFFF5D5C5));
+    for (var x = 5.0; x < 100; x += 10) {
+      for (var y = 5.0; y < 110; y += 10) {
+        canvas.drawCircle(Offset(x * s, y * s), .5 * s, punto);
+      }
+    }
     // Las tuberías: un borde oscuro, el color y un brillo.
     for (final (desde, hasta) in tubosCircuito) {
       final tubo = tuboCircuito(desde, hasta, s);
@@ -1272,27 +1328,33 @@ class PintorCircuito extends CustomPainter {
         );
       }
     }
-    // Los capilares: una red fina donde la sangre cambia de color.
-    _capilares(
+    // Cada parada en su tarjeta: los pulmones arriba, el corazón en medio
+    // y un músculo abajo. Dentro, los capilares donde la sangre cambia de
+    // color.
+    final pul = sitiosCircuito['pulmones']! * s;
+    _tarjeta(
       canvas,
-      sitiosCircuito['pulmones']! * s + Offset(0, 4 * s),
-      30 * s,
-      _vena,
-      _arteria,
+      Rect.fromCenter(center: pul, width: 40 * s, height: 30 * s),
+      s,
     );
-    _pulmones(canvas, sitiosCircuito['pulmones']! * s, 30 * s);
-    // El músculo del muslo, visto con una lupa.
+    _capilares(canvas, pul + Offset(0, 3 * s), 30 * s, _vena, _arteria);
+    _pulmones(canvas, pul + Offset(0, 2 * s), 24 * s);
     final mus = sitiosCircuito['musculo']! * s;
-    canvas.drawLine(
-      mus + Offset(-8 * s, -6 * s),
-      Offset(36 * s, 84 * s),
-      _trazo(const Color(0xFFD6B4A0), .6 * s),
+    _tarjeta(
+      canvas,
+      Rect.fromCenter(center: mus, width: 34 * s, height: 28 * s),
+      s,
     );
-    canvas.drawCircle(mus, 14 * s, _relleno(Colors.white));
-    _capilares(canvas, mus, 24 * s, _arteria, _vena);
-    _musculoPierna(canvas, mus, 22 * s);
-    canvas.drawCircle(mus, 14 * s, _trazo(const Color(0xFFD6B4A0), 1 * s));
-    _corazon(canvas, sitiosCircuito['corazon']! * s + Offset(0, 1 * s), 18 * s);
+    _capilares(canvas, mus, 26 * s, _arteria, _vena);
+    canvas.save();
+    canvas.translate(mus.dx, mus.dy);
+    canvas.rotate(math.pi / 2);
+    _musculoPierna(canvas, Offset.zero, 26 * s);
+    canvas.restore();
+    final cor = sitiosCircuito['corazon']! * s;
+    canvas.drawCircle(cor, 13 * s, _relleno(Colors.white));
+    canvas.drawCircle(cor, 13 * s, _trazo(const Color(0xFFFBCFE8), .8 * s));
+    _corazon(canvas, cor + Offset(0, 2.4 * s), 15 * s);
 
     var donde = sitiosCircuito[lugar]! * s;
     final d = destino;
@@ -1310,6 +1372,16 @@ class PintorCircuito extends CustomPainter {
       colorSangre(oxigeno),
     );
     canvas.restore();
+  }
+
+  void _tarjeta(Canvas canvas, Rect r, double s) {
+    final rr = RRect.fromRectAndRadius(r, Radius.circular(5 * s));
+    canvas.drawRRect(
+      rr.shift(Offset(0, .8 * s)),
+      _relleno(const Color(0x22000000)),
+    );
+    canvas.drawRRect(rr, _relleno(Colors.white));
+    canvas.drawRRect(rr, _trazo(const Color(0xFFF5C9A8), .8 * s));
   }
 
   void _capilares(Canvas canvas, Offset c, double a, Color entra, Color sale) {
@@ -2022,38 +2094,46 @@ class PintorDiafragma extends CustomPainter {
     final l = llenado.clamp(0.0, 1.0);
     canvas.save();
     canvas.scale(s);
-    // El tronco, que se ensancha un poco al coger aire.
-    final tronco = _unir([
-      _capsula(const Offset(50, 14), const Offset(50, 26), 14),
-      _caja(14 - 3 * l, 24, 86 + 3 * l, 104, 22),
-    ]);
+    // El tronco por dentro, sin cabeza: el cuello arriba y los hombros. Se
+    // ensancha un poco al coger aire.
+    final tronco = Path()
+      ..moveTo(41, -2)
+      ..lineTo(59, -2)
+      ..lineTo(59, 12)
+      ..quadraticBezierTo(62, 18, 80 + 2 * l, 21)
+      ..quadraticBezierTo(92 + 3 * l, 24, 92 + 3 * l, 38)
+      ..lineTo(88 + 3 * l, 106)
+      ..lineTo(12 - 3 * l, 106)
+      ..lineTo(8 - 3 * l, 38)
+      ..quadraticBezierTo(8 - 3 * l, 24, 20 - 2 * l, 21)
+      ..quadraticBezierTo(38, 18, 41, 12)
+      ..close();
     canvas.drawPath(tronco, _relleno(const Color(0xFFFCE3CF)));
     canvas.drawPath(tronco, _trazo(const Color(0xFFE8B896), 1.2));
-    // Cabeza de frente, con su nariz.
+    // Las clavículas.
+    for (final lado in [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(50 + lado * 6, 22)
+          ..quadraticBezierTo(50 + lado * 20, 19, 50 + lado * 34, 24),
+        _trazo(const Color(0xFFE7D7C1), 2.4),
+      );
+    }
+    // La tráquea sube por el cuello hasta arriba.
     _pintar(
       canvas,
-      _circ(const Offset(50, 9), 9.5),
-      _piel,
-      grosor: .9,
-      borde: _contorno,
+      _caja(47.6, -4, 52.4, 22, 2),
+      const Color(0xFFCBD5E1),
+      grosor: .6,
+      borde: const Color(0xFF64748B),
     );
-    final pelo = Path()
-      ..moveTo(40.5, 9)
-      ..quadraticBezierTo(40, -2, 50, -1.5)
-      ..quadraticBezierTo(60, -2, 59.5, 9)
-      ..quadraticBezierTo(56, 3, 50, 3.5)
-      ..quadraticBezierTo(44, 3, 40.5, 9)
-      ..close();
-    _pintar(canvas, pelo, _pelo);
-    for (final x in [46.5, 53.5]) {
-      canvas.drawCircle(Offset(x, 9), .9, _relleno(_contorno));
+    for (var y = 0.0; y < 20; y += 3) {
+      canvas.drawLine(
+        Offset(48, y),
+        Offset(52, y),
+        _trazo(const Color(0xFF94A3B8), .6),
+      );
     }
-    canvas.drawPath(
-      Path()
-        ..moveTo(50, 9.5)
-        ..quadraticBezierTo(51.5, 12, 50, 12.5),
-      _trazo(_pielSombra, .8),
-    );
     // Costillas (detrás de los pulmones).
     final costilla = _trazo(const Color(0xFFE7D7C1), 2.2);
     for (var i = 0; i < 6; i++) {
@@ -2116,11 +2196,11 @@ class PintorDiafragma extends CustomPainter {
       // Bolitas de aire que entran por la nariz y bajan por la tráquea, o
       // que suben y salen.
       final recorrido = Path()
-        ..moveTo(50 * s, 13 * s)
+        ..moveTo(50 * s, 0)
         ..lineTo(50 * s, 33 * s)
         ..lineTo(36 * s, 46 * s);
       final recorrido2 = Path()
-        ..moveTo(50 * s, 13 * s)
+        ..moveTo(50 * s, 0)
         ..lineTo(50 * s, 33 * s)
         ..lineTo(64 * s, 46 * s);
       final color = aire > 0
@@ -2136,7 +2216,7 @@ class PintorDiafragma extends CustomPainter {
           canvas.drawCircle(p, 1.6 * s, _trazo(Colors.white, .4 * s));
         }
       }
-      // Y una flecha junto a la nariz que dice si entra o sale.
+      // Y una flecha junto al cuello que dice si entra o sale.
       final flecha = _trazo(color, 1.8 * s);
       final a = Offset(64 * s, (aire > 0 ? 2 : 14) * s);
       final b = Offset(64 * s, (aire > 0 ? 14 : 2) * s);

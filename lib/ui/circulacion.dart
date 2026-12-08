@@ -234,12 +234,21 @@ class _CirculacionPageState extends State<CirculacionPage>
     final duracion = switch (paso.tipo) {
       'ruta' => const Duration(milliseconds: 1800),
       'diafragma' => const Duration(milliseconds: 2200),
-      'ritmo' || 'buscar' => const Duration(milliseconds: 2000),
+      // Lo mismo que dura el latido al escucharlo, para que el corazón y el
+      // niño sigan al mismo ritmo al elegir.
+      'ritmo' => const Duration(seconds: 4),
+      'buscar' => const Duration(milliseconds: 2000),
       _ => null,
     };
     if (opcion != paso.respuesta || duracion == null) {
       _evaluar((p) => p.responder(opcion));
       return;
+    }
+    // El niño de la escena sigue andando o corriendo igual mientras late.
+    if (paso.tipo == 'ritmo' &&
+        !_pulso.isAnimating &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _pulso.forward(from: 0).orCancel.catchError((_) {});
     }
     await _animarYAplicar(p, opcion, duracion, (p) => p.responder(opcion));
   }
@@ -694,7 +703,7 @@ class _CirculacionPageState extends State<CirculacionPage>
                   () => CustomPaint(
                     painter: PintorEscenaActividad(
                       actividad: p.paso.actividad,
-                      fase: _animando ? _t : _pulso.value,
+                      fase: _pulso.value,
                     ),
                   ),
                 ),

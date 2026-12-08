@@ -52,6 +52,7 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 - [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
 - [ ] **El viaje de la comida:** el niño abierto, el hígado, el esófago y el duodeno en su sitio, y los bocados `nutrientes` y `restos` (sección 34).
 - [ ] **Así empieza una vida:** las 11 escenas de las etapas de la línea de la vida (sección 35).
+- [ ] **Un plato que cuida:** los alimentos nuevos `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo` → `assets/ilustraciones/plato/<id>.webp`; y, si se quiere, la fiambrera, el tarro, el plato que cuida, los terrones y las marcas de fresa y chorizo (sección 36).
 
 Ya están hechos y no hace falta generarlos: los 11 cromos de la sección 1, las 14 situaciones de la sección 2 y los seis hábitats de la sección 3.
 
@@ -561,3 +562,24 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_vida.dart` (`PintorEtapaVida`)
 | `cuidados` | El bebé dormido en una manta amarilla, sostenido por unos brazos, con un biberón y dos corazones. |
 | `bebe` | Un bebé de pie que da sus primeros pasos, con los brazos arriba para no caerse, un diente que asoma en la sonrisa y huellas detrás. |
 | `organismo` | Tres personas de pie, cada una más alta (una niña, un adolescente y un adulto), sobre una flecha del tiempo. |
+
+## 36. Un plato que cuida
+
+Los alimentos van en `assets/ilustraciones/plato/<id>.webp` y la app los usa en cuanto existen (`IlustracionEstatica`); mientras tanto se dibujan con código en `lib/ui/dibujos_plato.dart`. Mismo estilo que `plato-manzana` o `plato-yogur`: un alimento solo, centrado, con algo de sombra debajo, sin cara ni ojos.
+
+| id | Qué dibujar |
+| --- | --- |
+| `plato-agua` | Un vaso de cristal transparente con agua y alguna burbuja, sin hielo ni pajita. |
+| `plato-huevo` | Un huevo de gallina moreno entero y, delante, medio huevo duro cortado con la yema amarilla. |
+| `plato-patata` | Una patata cruda, marrón clara, irregular, con unos pocos ojos (hoyitos) sueltos, no en pareja para que no parezca una cara. |
+| `plato-avena` | Una bolsa de papel kraft abierta con copos de avena asomando y unas espigas de avena al lado. |
+| `plato-zumo` | Un brik de zumo de naranja con su pajita, con una naranja dibujada en el envase y sin letras. |
+| `plato-cepillo` | Un cepillo de dientes con pasta de dientes encima, inclinado. |
+
+Las escenas están en `lib/ui/escenas_plato.dart` y se pintan con código; si se dibujan, deben respetar su rejilla porque los alimentos se colocan encima:
+
+- **La fiambrera** (100 × 76): verde, abierta, con la tapa hacia atrás. Va en dos capas: la tapa y el hueco de dentro detrás, y el frente de la caja delante, que tapa la parte de abajo de lo que se guarda.
+- **El tarro de los caprichos** (100 × 100): de cristal con tapa roja, también en dos capas (el cristal de delante, con sus brillos, por encima de lo que hay dentro).
+- **El plato que cuida** visto desde arriba (100 × 100): un plato llano de loza con el borde azul claro; el fondo partido por la mitad (verduras y frutas, verde suave) y la otra mitad en dos cuartos (proteínas, rosa; cereales, crema). Sin texto: los nombres los pone la app.
+- **Los terrones**: un terrón de azúcar blanco, en perspectiva, para apilarlo sobre un platito.
+- **Las marcas** de un producto: una fresa y unas rodajas de chorizo sobre un círculo blanco, para la esquina del yogur de fresa y de las lentejas con chorizo.

@@ -689,7 +689,7 @@
       "curso": "3º-4º",
       "juego": "Un plato que cuida",
       "titulo": "El plato equilibrado",
-      "frase": "La mitad del plato, verduras y frutas; un cuarto, proteínas como legumbres, huevo o pescado; y otro cuarto, cereales.",
+      "frase": "La mitad del plato, verduras y frutas; un cuarto, proteínas como legumbres, huevo o pescado; y otro cuarto, cereales, mejor integrales. Para beber, agua.",
       "curiosidad": "Comer de muchos colores distintos ayuda a tomar vitaminas diferentes."
     },
     {
@@ -704,8 +704,8 @@
       "curso": "5º-6º",
       "juego": "Un plato que cuida",
       "titulo": "Leer una etiqueta",
-      "frase": "La etiqueta dice cuánto azúcar, sal y grasa hay en 100 g. Comparando dos productos se elige el que más cuida.",
-      "curiosidad": "En la lista de ingredientes, el primero es el que más hay en el producto."
+      "frase": "La etiqueta dice cuántas grasas, azúcares y sal hay en 100 g. Con el semáforo se ve si es poco, algo o mucho, y comparando dos productos se elige el que más cuida.",
+      "curiosidad": "En la lista de ingredientes, el primero es el que más hay. El azúcar se esconde con otros nombres: jarabe de glucosa, dextrosa o fructosa."
     },
     {
       "id": "herbivoro",
@@ -9705,502 +9705,826 @@
     {
       "id": "plato",
       "zona": "cuerpo",
-      "tipo": "lugar",
+      "tipo": "plato",
       "titulo": "Un plato que cuida",
       "curso": "1º-6º, según el nivel",
       "medalla": false,
       "quien": "Natu dice",
-      "intro": "Arrastra cada alimento a su sitio o toca directamente el sitio.",
-      "opciones": [
-        {
-          "id": "de-vez-en-cuando",
-          "nombre": "De vez en cuando"
-        },
-        {
-          "id": "cada-dia",
-          "nombre": "Para cada día"
-        }
-      ],
-      "retos": [
-        {
-          "id": "plato-manzana",
-          "nombre": "La manzana",
-          "pregunta": "¿La manzana es para cada día o para de vez en cuando?",
-          "respuesta": "cada-dia",
-          "pista": "La fruta tiene agua, vitaminas y un dulzor natural.",
-          "curiosidad": "Una manzana entera llena más que un zumo, porque conserva la piel y la fibra.",
-          "frases": {
-            "cada-dia": "¡Sí! La manzana es una merienda que cuida: agua, vitaminas y fibra.",
-            "de-vez-en-cuando": "La fruta se puede comer todos los días: tiene vitaminas y agua."
-          }
-        },
-        {
-          "id": "plato-bollo",
-          "nombre": "El bollo de chocolate",
-          "pregunta": "¿El bollo de chocolate es para cada día o para de vez en cuando?",
-          "respuesta": "de-vez-en-cuando",
-          "pista": "Lleva mucho azúcar y grasa: da energía rápida, pero poco más.",
-          "curiosidad": "Un bollo de chocolate puede llevar tanto azúcar como cinco terrones.",
-          "frases": {
-            "de-vez-en-cuando": "¡Bien! El bollo está rico, pero lleva mucho azúcar. Mejor de vez en cuando.",
-            "cada-dia": "El bollo lleva mucho azúcar y grasa. Si lo comes cada día, tu cuerpo recibe demasiado."
-          }
-        },
-        {
-          "id": "plato-yogur",
-          "nombre": "El yogur natural",
-          "pregunta": "¿El yogur natural es para cada día o para de vez en cuando?",
-          "respuesta": "cada-dia",
-          "pista": "Viene de la leche y ayuda a tener huesos fuertes.",
-          "curiosidad": "El yogur se hace con leche y unas bacterias buenas que la vuelven espesa.",
-          "frases": {
-            "cada-dia": "¡Muy bien! El yogur natural cuida tus huesos y tu barriga.",
-            "de-vez-en-cuando": "El yogur natural tiene calcio para los huesos. Se puede tomar a diario."
-          }
-        },
-        {
-          "id": "plato-chuches",
-          "nombre": "Las chuches",
-          "pregunta": "¿Las chuches son para cada día o para de vez en cuando?",
-          "respuesta": "de-vez-en-cuando",
-          "pista": "Son casi todo azúcar y colorantes, y se pegan a los dientes.",
-          "curiosidad": "Las chuches pegajosas se quedan en los dientes y los microbios se alimentan de su azúcar.",
-          "frases": {
-            "de-vez-en-cuando": "¡Eso es! Las chuches son casi todo azúcar: solo de vez en cuando.",
-            "cada-dia": "Las chuches son casi todo azúcar y se pegan a los dientes. Mejor solo de vez en cuando."
-          }
-        },
-        {
-          "id": "plato-bocadillo",
-          "nombre": "El bocadillo de queso",
-          "pregunta": "¿El bocadillo de queso es para cada día o para de vez en cuando?",
-          "respuesta": "cada-dia",
-          "pista": "El pan da energía y el queso, calcio para los huesos.",
-          "curiosidad": "El pan se hace con harina de trigo, agua, sal y levadura, un hongo diminuto.",
-          "frases": {
-            "cada-dia": "¡Sí! Pan y queso dan energía y calcio: una merienda que cuida.",
-            "de-vez-en-cuando": "El pan da energía para jugar y el queso cuida los huesos. Vale para cada día."
-          }
-        },
-        {
-          "id": "plato-refresco",
-          "nombre": "El refresco",
-          "pregunta": "¿El refresco es para cada día o para de vez en cuando?",
-          "respuesta": "de-vez-en-cuando",
-          "pista": "Tiene muchas burbujas y mucho azúcar. Para la sed, mejor el agua.",
-          "curiosidad": "Una lata de refresco puede llevar unos siete terrones de azúcar.",
-          "frases": {
-            "de-vez-en-cuando": "¡Muy bien! Para la sed, el agua. El refresco, solo de vez en cuando.",
-            "cada-dia": "El refresco lleva mucho azúcar. Para beber cada día, lo mejor es el agua."
-          }
-        }
-      ],
-      "niveles": [
-        {
-          "id": "facil",
-          "nombre": "Fácil",
-          "curso": "1º-2º",
-          "resumen": "Prepara la merienda: qué es para cada día y qué, de vez en cuando.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "de-vez-en-cuando",
-              "nombre": "De vez en cuando"
+      "intro": "Comer bien es darle al cuerpo lo que necesita. ¡Vamos a preparar meriendas, llenar platos y leer etiquetas!",
+      "plato": {
+        "productos": [
+          {
+            "id": "cereales-colores",
+            "nombre": "Cereales de colores",
+            "dibujo": "plato-cereales",
+            "valor": {
+              "energia": 384,
+              "grasas": 3,
+              "saturadas": 1,
+              "hidratos": 83,
+              "azucares": 35,
+              "fibra": 4,
+              "proteinas": 7,
+              "sal": 0.6
             },
-            {
-              "id": "cada-dia",
-              "nombre": "Para cada día"
-            }
-          ],
-          "retos": [
-            {
-              "id": "plato-manzana",
-              "nombre": "La manzana",
-              "pregunta": "¿La manzana es para cada día o para de vez en cuando?",
-              "respuesta": "cada-dia",
-              "pista": "La fruta tiene agua, vitaminas y un dulzor natural.",
-              "curiosidad": "Una manzana entera llena más que un zumo, porque conserva la piel y la fibra.",
-              "frases": {
-                "cada-dia": "¡Sí! La manzana es una merienda que cuida: agua, vitaminas y fibra.",
-                "de-vez-en-cuando": "La fruta se puede comer todos los días: tiene vitaminas y agua."
-              }
-            },
-            {
-              "id": "plato-yogur",
-              "nombre": "El yogur natural",
-              "pregunta": "¿El yogur natural es para cada día o para de vez en cuando?",
-              "respuesta": "cada-dia",
-              "pista": "Viene de la leche y ayuda a tener huesos fuertes.",
-              "curiosidad": "El yogur se hace con leche y unas bacterias buenas que la vuelven espesa.",
-              "frases": {
-                "cada-dia": "¡Muy bien! El yogur natural cuida tus huesos y tu barriga.",
-                "de-vez-en-cuando": "El yogur natural tiene calcio para los huesos. Se puede tomar a diario."
-              }
-            },
-            {
-              "id": "plato-bollo",
-              "nombre": "El bollo de chocolate",
-              "pregunta": "¿El bollo de chocolate es para cada día o para de vez en cuando?",
-              "respuesta": "de-vez-en-cuando",
-              "pista": "Lleva mucho azúcar y grasa: da energía rápida, pero poco más.",
-              "curiosidad": "Un bollo de chocolate puede llevar tanto azúcar como cinco terrones.",
-              "frases": {
-                "de-vez-en-cuando": "¡Bien! El bollo está rico, pero lleva mucho azúcar. Mejor de vez en cuando.",
-                "cada-dia": "El bollo lleva mucho azúcar y grasa. Si lo comes cada día, tu cuerpo recibe demasiado."
-              }
-            },
-            {
-              "id": "plato-bocadillo",
-              "nombre": "El bocadillo de queso",
-              "pregunta": "¿El bocadillo de queso es para cada día o para de vez en cuando?",
-              "respuesta": "cada-dia",
-              "pista": "El pan da energía y el queso, calcio para los huesos.",
-              "curiosidad": "El pan se hace con harina de trigo, agua, sal y levadura, un hongo diminuto.",
-              "frases": {
-                "cada-dia": "¡Sí! Pan y queso dan energía y calcio: una merienda que cuida.",
-                "de-vez-en-cuando": "El pan da energía para jugar y el queso cuida los huesos. Vale para cada día."
-              }
-            },
-            {
-              "id": "plato-chuches",
-              "nombre": "Las chuches",
-              "pregunta": "¿Las chuches son para cada día o para de vez en cuando?",
-              "respuesta": "de-vez-en-cuando",
-              "pista": "Son casi todo azúcar y colorantes, y se pegan a los dientes.",
-              "curiosidad": "Las chuches pegajosas se quedan en los dientes y los microbios se alimentan de su azúcar.",
-              "frases": {
-                "de-vez-en-cuando": "¡Eso es! Las chuches son casi todo azúcar: solo de vez en cuando.",
-                "cada-dia": "Las chuches son casi todo azúcar y se pegan a los dientes. Mejor solo de vez en cuando."
-              }
-            },
-            {
-              "id": "plato-refresco",
-              "nombre": "El refresco",
-              "pregunta": "¿El refresco es para cada día o para de vez en cuando?",
-              "respuesta": "de-vez-en-cuando",
-              "pista": "Tiene muchas burbujas y mucho azúcar. Para la sed, mejor el agua.",
-              "curiosidad": "Una lata de refresco puede llevar unos siete terrones de azúcar.",
-              "frases": {
-                "de-vez-en-cuando": "¡Muy bien! Para la sed, el agua. El refresco, solo de vez en cuando.",
-                "cada-dia": "El refresco lleva mucho azúcar. Para beber cada día, lo mejor es el agua."
-              }
-            }
-          ]
-        },
-        {
-          "id": "medio",
-          "nombre": "Medio",
-          "curso": "3º-4º",
-          "resumen": "Llena el plato por partes: verduras y frutas, proteínas y cereales.",
-          "preguntaAdaptacion": false,
-          "opciones": [
-            {
-              "id": "mitad-verdura",
-              "nombre": "Verduras y frutas"
-            },
-            {
-              "id": "cuarto-proteina",
-              "nombre": "Proteínas"
-            },
-            {
-              "id": "cuarto-cereal",
-              "nombre": "Cereales"
-            }
-          ],
-          "retos": [
-            {
-              "id": "plato-lentejas",
-              "nombre": "Las lentejas",
-              "pregunta": "¿En qué parte del plato van las lentejas?",
-              "respuesta": "cuarto-proteina",
-              "pista": "Las legumbres ayudan a los músculos a crecer, igual que el huevo o el pescado.",
-              "curiosidad": "Las lentejas son semillas: crecen dentro de unas vainas pequeñitas.",
-              "frases": {
-                "cuarto-proteina": "¡Eso es! Las lentejas son legumbres y dan proteínas para los músculos.",
-                "mitad-verdura": "Las lentejas son legumbres: dan proteínas, como el huevo o el pescado.",
-                "cuarto-cereal": "Parecen granitos, pero las lentejas son legumbres, ricas en proteínas."
-              }
-            },
-            {
-              "id": "plato-brocoli",
-              "nombre": "El brócoli",
-              "pregunta": "¿En qué parte del plato va el brócoli?",
-              "respuesta": "mitad-verdura",
-              "pista": "Un plato con solo pasta da mucha energía, pero no tiene verdura. ¿Qué le falta?",
-              "curiosidad": "El brócoli es una flor: lo que comemos son muchos capullos que todavía no se han abierto.",
-              "frases": {
-                "mitad-verdura": "¡Muy bien! El brócoli es una verdura: va en la mitad grande del plato.",
-                "cuarto-proteina": "El brócoli es una verdura. Las proteínas son legumbres, huevo, pescado o carne.",
-                "cuarto-cereal": "El brócoli no es un cereal como el arroz o el pan: es una verdura."
-              }
-            },
-            {
-              "id": "plato-arroz",
-              "nombre": "El arroz",
-              "pregunta": "¿En qué parte del plato va el arroz?",
-              "respuesta": "cuarto-cereal",
-              "pista": "El arroz, el pan y la pasta dan energía para moverse y pensar.",
-              "curiosidad": "El arroz crece en campos inundados de agua.",
-              "frases": {
-                "cuarto-cereal": "¡Muy bien! El arroz es un cereal: da energía para todo el día.",
-                "mitad-verdura": "El arroz no es una verdura: es un cereal, como el trigo.",
-                "cuarto-proteina": "El arroz da sobre todo energía: es un cereal, no una proteína."
-              }
-            },
-            {
-              "id": "plato-pan",
-              "nombre": "El pan integral",
-              "pregunta": "¿En qué parte del plato va el pan integral?",
-              "respuesta": "cuarto-cereal",
-              "pista": "Se hace con harina de trigo, un cereal.",
-              "curiosidad": "El pan integral se hace con el grano entero de trigo y tiene más fibra.",
-              "frases": {
-                "cuarto-cereal": "¡Muy bien! El pan integral es un cereal y da energía.",
-                "mitad-verdura": "El pan se hace con harina de trigo: es un cereal.",
-                "cuarto-proteina": "El pan da sobre todo energía: va con los cereales."
-              }
-            },
-            {
-              "id": "plato-tomate",
-              "nombre": "El tomate",
-              "pregunta": "¿En qué parte del plato va el tomate?",
-              "respuesta": "mitad-verdura",
-              "pista": "Es rojo, jugoso y se come en ensalada con la lechuga.",
-              "curiosidad": "El tomate tiene semillas dentro porque es el fruto de la tomatera.",
-              "frases": {
-                "mitad-verdura": "¡Exacto! El tomate va con las verduras y frutas, en la mitad del plato.",
-                "cuarto-proteina": "El tomate es una hortaliza con mucha agua: va con las verduras.",
-                "cuarto-cereal": "El tomate no es un cereal: va con las verduras y frutas."
-              }
-            },
-            {
-              "id": "plato-pescado",
-              "nombre": "El pescado",
-              "pregunta": "¿En qué parte del plato va el pescado?",
-              "respuesta": "cuarto-proteina",
-              "pista": "El pescado, el huevo, la carne y las legumbres ayudan a crecer.",
-              "curiosidad": "El pescado azul, como la sardina, tiene grasas buenas para el corazón.",
-              "frases": {
-                "cuarto-proteina": "¡Bien! El pescado da proteínas para crecer y reparar los músculos.",
-                "mitad-verdura": "El pescado no es una verdura: da proteínas para crecer.",
-                "cuarto-cereal": "El pescado no es un cereal: da proteínas para crecer."
-              }
-            }
-          ]
-        },
-        {
-          "id": "dificil",
-          "nombre": "Difícil",
-          "curso": "5º-6º",
-          "resumen": "Lee etiquetas inventadas y compara dos productos. En 100 g es mucho: más de 15 g de azúcar, 1,5 g de sal o 20 g de grasa.",
-          "preguntaAdaptacion": true,
-          "opciones": [
-            {
-              "id": "etiqueta-azucar",
-              "nombre": "Mucho azúcar"
-            },
-            {
-              "id": "etiqueta-sal",
-              "nombre": "Mucha sal"
-            },
-            {
-              "id": "etiqueta-grasa",
-              "nombre": "Mucha grasa"
-            },
-            {
-              "id": "etiqueta-equilibrada",
-              "nombre": "Buena elección"
-            }
-          ],
-          "retos": [
-            {
-              "id": "plato-patatas",
-              "nombre": "Patatas fritas de bolsa",
-              "pregunta": "Etiqueta por cada 100 g: azúcar 0,5 g, sal 1,2 g, grasa 33 g. ¿Qué destaca?",
-              "respuesta": "etiqueta-grasa",
-              "pista": "Mira la grasa: más de 20 g en 100 g ya es mucho.",
-              "curiosidad": "Las patatas de bolsa absorben aceite al freírse; por eso dejan los dedos brillantes.",
-              "frases": {
-                "etiqueta-grasa": "¡Bien! 33 g de grasa en 100 g es mucho. Ahora compara.",
-                "etiqueta-azucar": "0,5 g de azúcar es casi nada. Lo que destaca es la grasa: 33 g.",
-                "etiqueta-sal": "1,2 g de sal no llega a 1,5 g. Fíjate en la grasa: 33 g.",
-                "etiqueta-equilibrada": "Fíjate en la grasa: 33 g en 100 g es mucho."
+            "ingredientes": [
+              {
+                "id": "maiz",
+                "nombre": "Harina de maíz"
               },
-              "adaptacion": {
-                "enunciado": "Comparas con palomitas hechas en casa con poco aceite: azúcar 1 g, sal 0,5 g, grasa 10 g. ¿Qué picoteo cuida más?",
+              {
+                "id": "azucar",
+                "nombre": "Azúcar"
+              },
+              {
+                "id": "trigo",
+                "nombre": "Harina de trigo"
+              },
+              {
+                "id": "glucosa",
+                "nombre": "Jarabe de glucosa"
+              },
+              {
+                "id": "palma",
+                "nombre": "Aceite de palma"
+              },
+              {
+                "id": "dextrosa",
+                "nombre": "Dextrosa"
+              },
+              {
+                "id": "sal",
+                "nombre": "Sal"
+              },
+              {
+                "id": "colorantes",
+                "nombre": "Colorantes"
+              }
+            ]
+          },
+          {
+            "id": "patatas-bolsa",
+            "nombre": "Patatas fritas de bolsa",
+            "dibujo": "plato-patatas",
+            "valor": {
+              "energia": 536,
+              "grasas": 34,
+              "saturadas": 3.1,
+              "hidratos": 50,
+              "azucares": 0.6,
+              "fibra": 4.4,
+              "proteinas": 6.3,
+              "sal": 1.3
+            },
+            "ingredientes": [
+              {
+                "id": "patata",
+                "nombre": "Patata"
+              },
+              {
+                "id": "girasol",
+                "nombre": "Aceite de girasol (34 %)"
+              },
+              {
+                "id": "sal",
+                "nombre": "Sal"
+              }
+            ]
+          },
+          {
+            "id": "galletas-chocolate",
+            "nombre": "Galletas con pepitas de chocolate",
+            "dibujo": "plato-galletitas",
+            "valor": {
+              "energia": 495,
+              "grasas": 24,
+              "saturadas": 12,
+              "hidratos": 63,
+              "azucares": 33,
+              "fibra": 3,
+              "proteinas": 6,
+              "sal": 0.7
+            },
+            "ingredientes": [
+              {
+                "id": "trigo",
+                "nombre": "Harina de trigo"
+              },
+              {
+                "id": "chocolate",
+                "nombre": "Pepitas de chocolate (25 %)"
+              },
+              {
+                "id": "azucar",
+                "nombre": "Azúcar"
+              },
+              {
+                "id": "palma",
+                "nombre": "Grasa de palma"
+              },
+              {
+                "id": "glucosa",
+                "nombre": "Jarabe de glucosa"
+              },
+              {
+                "id": "huevo",
+                "nombre": "Huevo"
+              },
+              {
+                "id": "gasificante",
+                "nombre": "Gasificante"
+              },
+              {
+                "id": "sal",
+                "nombre": "Sal"
+              }
+            ]
+          },
+          {
+            "id": "lentejas-bote",
+            "nombre": "Lentejas cocidas de bote",
+            "dibujo": "plato-lentejas-bote",
+            "valor": {
+              "energia": 88,
+              "grasas": 0.5,
+              "saturadas": 0.1,
+              "hidratos": 12,
+              "azucares": 0.8,
+              "fibra": 5,
+              "proteinas": 7,
+              "sal": 0.6
+            },
+            "ingredientes": [
+              {
+                "id": "lentejas",
+                "nombre": "Lentejas"
+              },
+              {
+                "id": "agua",
+                "nombre": "Agua"
+              },
+              {
+                "id": "sal",
+                "nombre": "Sal"
+              }
+            ]
+          },
+          {
+            "id": "lentejas-chorizo",
+            "nombre": "Lentejas de bote con chorizo",
+            "dibujo": "plato-lentejas-bote",
+            "valor": {
+              "energia": 130,
+              "grasas": 7,
+              "saturadas": 2.6,
+              "hidratos": 11,
+              "azucares": 0.9,
+              "fibra": 4,
+              "proteinas": 8,
+              "sal": 1.6
+            },
+            "cambio": "chorizo"
+          },
+          {
+            "id": "yogur-natural",
+            "nombre": "Yogur natural",
+            "dibujo": "plato-yogur",
+            "valor": {
+              "energia": 61,
+              "grasas": 3.3,
+              "saturadas": 2.1,
+              "hidratos": 4.7,
+              "azucares": 4.7,
+              "fibra": 0,
+              "proteinas": 3.5,
+              "sal": 0.1
+            }
+          },
+          {
+            "id": "yogur-fresa",
+            "nombre": "Yogur de fresa azucarado",
+            "dibujo": "plato-yogur-etiqueta",
+            "valor": {
+              "energia": 97,
+              "grasas": 2.8,
+              "saturadas": 1.8,
+              "hidratos": 15,
+              "azucares": 14,
+              "fibra": 0.2,
+              "proteinas": 3.2,
+              "sal": 0.1
+            },
+            "cambio": "fresa"
+          },
+          {
+            "id": "copos-avena",
+            "nombre": "Copos de avena",
+            "dibujo": "plato-avena",
+            "valor": {
+              "energia": 372,
+              "grasas": 7,
+              "saturadas": 1.3,
+              "hidratos": 59,
+              "azucares": 1,
+              "fibra": 10,
+              "proteinas": 13,
+              "sal": 0.02
+            }
+          }
+        ],
+        "niveles": [
+          {
+            "id": "facil",
+            "nombre": "Una merienda que cuida",
+            "curso": "1º-2º",
+            "resumen": "Prepara la merienda: qué es para cada día y qué, de vez en cuando.",
+            "intro": "Vamos a preparar la merienda. Lleva cada alimento a la fiambrera si es para cada día, o al tarro si es solo para de vez en cuando.",
+            "despedida": "¡Merienda lista! Lo de la fiambrera te cuida cada día; lo del tarro, solo a veces.",
+            "curiosidad": "Una manzana entera llena más que un zumo: conserva la piel y la fibra, y se tarda más en comer.",
+            "barajarDesde": 0,
+            "barajarHasta": 7,
+            "pasos": [
+              {
+                "id": "manzana",
+                "tipo": "merienda",
+                "dibujo": "plato-manzana",
+                "nombre": "La manzana",
+                "respuesta": "cada-dia",
+                "pregunta": "¿La manzana es para cada día o para de vez en cuando?",
+                "mal": "La fruta se puede comer todos los días: su dulzor es natural y viene con agua, vitaminas y fibra.",
+                "pista": "Piensa en dónde crece y en lo que lleva por dentro.",
+                "bien": "¡Sí! La fruta tiene agua, vitaminas y fibra. Es una merienda para cada día."
+              },
+              {
+                "id": "yogur",
+                "tipo": "merienda",
+                "dibujo": "plato-yogur",
+                "nombre": "El yogur natural",
+                "respuesta": "cada-dia",
+                "pregunta": "¿El yogur natural es para cada día o para de vez en cuando?",
+                "mal": "El yogur natural no lleva azúcar añadido: se hace con leche. Se puede tomar a diario.",
+                "pista": "Piensa en de dónde sale el yogur.",
+                "bien": "¡Muy bien! El yogur natural tiene calcio, que hace fuertes los huesos y los dientes."
+              },
+              {
+                "id": "bocadillo",
+                "tipo": "merienda",
+                "dibujo": "plato-bocadillo",
+                "nombre": "El bocadillo de queso",
+                "respuesta": "cada-dia",
+                "pregunta": "¿El bocadillo de queso es para cada día o para de vez en cuando?",
+                "mal": "Un bocadillo de pan con queso y tomate cuida el cuerpo: puede ser de cada día.",
+                "pista": "Piensa en el pan y en lo que lleva dentro.",
+                "bien": "¡Eso es! El pan da energía para jugar y pensar, y el queso, calcio y proteínas. Una merienda de cada día."
+              },
+              {
+                "id": "agua",
+                "tipo": "merienda",
+                "dibujo": "plato-agua",
+                "nombre": "El agua",
+                "respuesta": "cada-dia",
+                "pregunta": "¿El agua es para cada día o para de vez en cuando?",
+                "mal": "El agua se bebe todos los días, varias veces.",
+                "pista": "Piensa en qué bebes cuando tienes sed.",
+                "bien": "¡Claro! El agua quita la sed sin azúcar: es la mejor bebida. Más de la mitad de tu cuerpo es agua."
+              },
+              {
+                "id": "bollo",
+                "tipo": "merienda",
+                "dibujo": "plato-bollo",
+                "nombre": "El bollo de chocolate",
+                "respuesta": "de-vez-en-cuando",
+                "pregunta": "¿El bollo de chocolate es para cada día o para de vez en cuando?",
+                "mal": "El bollo lleva mucho azúcar y grasa. Si se come cada día, el cuerpo recibe demasiado.",
+                "pista": "Piensa en lo dulce que es y en lo que lleva por encima.",
+                "bien": "¡Bien! El bollo está rico, pero lleva mucho azúcar y grasa, y casi nada más. Mejor de vez en cuando."
+              },
+              {
+                "id": "chuches",
+                "tipo": "merienda",
+                "dibujo": "plato-chuches",
+                "nombre": "Las chuches",
+                "respuesta": "de-vez-en-cuando",
+                "pregunta": "¿Las chuches son para cada día o para de vez en cuando?",
+                "mal": "Las chuches son casi todo azúcar y colorantes: no son para cada día.",
+                "pista": "Piensa en lo que hacen en tus dientes.",
+                "bien": "¡Eso es! Las chuches son casi todo azúcar y se pegan a los dientes."
+              },
+              {
+                "id": "refresco",
+                "tipo": "merienda",
+                "dibujo": "plato-refresco",
+                "nombre": "El refresco",
+                "respuesta": "de-vez-en-cuando",
+                "pregunta": "¿El refresco es para cada día o para de vez en cuando?",
+                "mal": "El refresco lleva mucho azúcar. Para beber cada día, lo mejor es el agua.",
+                "pista": "Piensa en cuánto azúcar puede llevar una lata.",
+                "bien": "¡Muy bien! Una lata de refresco puede llevar unos nueve terrones de azúcar. Para la sed, agua."
+              },
+              {
+                "id": "sed",
+                "tipo": "pregunta",
+                "pregunta": "Natu ha corrido mucho en el recreo y tiene sed. ¿Qué le conviene beber?",
                 "opciones": [
                   {
-                    "id": "patatas",
-                    "nombre": "Las patatas de bolsa, porque tienen menos azúcar"
+                    "id": "refresco",
+                    "nombre": "Un refresco",
+                    "dibujo": "plato-refresco"
                   },
                   {
-                    "id": "iguales",
-                    "nombre": "Las dos igual, porque las dos llevan aceite"
+                    "id": "agua",
+                    "nombre": "Agua",
+                    "dibujo": "plato-agua"
                   },
                   {
-                    "id": "palomitas",
-                    "nombre": "Las palomitas caseras, porque tienen mucha menos grasa"
+                    "id": "zumo",
+                    "nombre": "Un zumo de bote",
+                    "dibujo": "plato-zumo"
                   }
                 ],
-                "respuesta": "palomitas",
+                "respuesta": "agua",
                 "frases": {
-                  "palomitas": "¡Exacto! 10 g de grasa frente a 33 g: las palomitas caseras cuidan más.",
-                  "patatas": "Las dos tienen poco azúcar. La gran diferencia es la grasa: 33 g frente a 10 g.",
-                  "iguales": "Las dos llevan aceite, pero las palomitas caseras tienen mucha menos grasa."
-                }
-              }
-            },
-            {
-              "id": "plato-yogur-etiqueta",
-              "nombre": "Yogur natural",
-              "pregunta": "Etiqueta por cada 100 g: azúcar 4 g, sal 0,1 g, grasa 3 g. ¿Qué destaca?",
-              "respuesta": "etiqueta-equilibrada",
-              "pista": "Compara cada número con los límites: azúcar 15 g, sal 1,5 g y grasa 20 g.",
-              "curiosidad": "El azúcar del yogur natural viene de la propia leche: no lleva azúcar añadido.",
-              "frases": {
-                "etiqueta-equilibrada": "¡Muy bien! Azúcar, sal y grasa están por debajo del límite. Ahora compara.",
-                "etiqueta-azucar": "4 g de azúcar no llega a 15 g. Este yogur es una buena elección.",
-                "etiqueta-sal": "0,1 g de sal es casi nada. Este yogur es una buena elección.",
-                "etiqueta-grasa": "3 g de grasa es poco. Este yogur es una buena elección."
+                  "refresco": "El refresco lleva mucho azúcar y no quita mejor la sed. El cuerpo necesita otra cosa.",
+                  "zumo": "Un zumo de bote lleva mucho azúcar, aunque sea de fruta. Para la sed hay algo mejor."
+                },
+                "mal": "Esa bebida lleva mucho azúcar.",
+                "pista": "Piensa en qué bebida no lleva nada de azúcar.",
+                "bien": "¡Sí! Al correr, el cuerpo suda y pierde agua. El agua la repone sin nada de azúcar."
               },
-              "adaptacion": {
-                "enunciado": "Comparas con un yogur de fresa azucarado: azúcar 14 g, sal 0,1 g, grasa 3 g. ¿Cuál tiene menos azúcar?",
+              {
+                "id": "por-que-bollo",
+                "tipo": "pregunta",
+                "pregunta": "¿Por qué el bollo es solo para de vez en cuando?",
                 "opciones": [
                   {
-                    "id": "fresa",
-                    "nombre": "El yogur de fresa"
+                    "id": "harina",
+                    "nombre": "Porque no lleva nada de harina"
                   },
                   {
-                    "id": "natural",
-                    "nombre": "El yogur natural"
+                    "id": "azucar",
+                    "nombre": "Porque lleva mucho azúcar y grasa"
                   },
                   {
-                    "id": "mismo",
-                    "nombre": "Los dos tienen el mismo azúcar"
+                    "id": "manos",
+                    "nombre": "Porque se come con las manos"
                   }
                 ],
-                "respuesta": "natural",
+                "respuesta": "azucar",
                 "frases": {
-                  "natural": "¡Eso es! 4 g frente a 14 g. Si quieres dulzor, añade fruta troceada.",
-                  "fresa": "El de fresa tiene 14 g de azúcar; el natural, solo 4 g.",
-                  "mismo": "Compara los números: 4 g de azúcar en el natural y 14 g en el de fresa."
-                }
-              }
-            },
-            {
-              "id": "plato-cereales",
-              "nombre": "Cereales de colores",
-              "pregunta": "Etiqueta por cada 100 g: azúcar 35 g, sal 0,6 g, grasa 3 g. ¿Qué destaca?",
-              "respuesta": "etiqueta-azucar",
-              "pista": "Mira el azúcar: más de 15 g en 100 g ya es mucho.",
-              "curiosidad": "Los cereales de colores pueden llevar más de un tercio de su peso en azúcar.",
-              "frases": {
-                "etiqueta-azucar": "¡Muy bien! 35 g de azúcar en 100 g es mucho. Ahora compara.",
-                "etiqueta-sal": "0,6 g de sal no es mucho. Fíjate en el azúcar: 35 g.",
-                "etiqueta-grasa": "3 g de grasa es poco. Lo que destaca son los 35 g de azúcar.",
-                "etiqueta-equilibrada": "Fíjate en el azúcar: 35 g en 100 g es mucho."
+                  "harina": "El bollo sí lleva harina, como el pan. Piensa en lo que lleva además.",
+                  "manos": "Un bocadillo también se come con las manos, y es de cada día. Piensa en lo que lleva el bollo."
+                },
+                "mal": "Esa no es la razón.",
+                "pista": "Piensa en lo dulce que es.",
+                "bien": "¡Eso es! El azúcar y la grasa dan energía rápida, pero el bollo casi no tiene vitaminas ni fibra."
               },
-              "adaptacion": {
-                "enunciado": "Comparas con unos copos de avena: azúcar 1 g, sal 0 g, grasa 7 g. ¿Cuál elegirías para desayunar cada día?",
+              {
+                "id": "dientes",
+                "tipo": "pregunta",
+                "pregunta": "Natu se ha comido unas chuches. ¿Qué cuida ahora sus dientes?",
                 "opciones": [
                   {
-                    "id": "dibujos",
-                    "nombre": "Los cereales de colores, porque tienen menos grasa"
+                    "id": "chuche",
+                    "nombre": "Comer otra chuche",
+                    "dibujo": "plato-chuches"
                   },
                   {
-                    "id": "avena",
-                    "nombre": "Los copos de avena, porque tienen mucho menos azúcar"
+                    "id": "cepillo",
+                    "nombre": "Lavarse los dientes",
+                    "dibujo": "plato-cepillo"
                   },
                   {
-                    "id": "igual",
-                    "nombre": "Da igual, porque los dos son cereales"
+                    "id": "refresco",
+                    "nombre": "Beber un refresco",
+                    "dibujo": "plato-refresco"
                   }
                 ],
-                "respuesta": "avena",
+                "respuesta": "cepillo",
                 "frases": {
-                  "avena": "¡Exacto! La avena casi no tiene azúcar y te da energía durante más tiempo.",
-                  "dibujos": "Tienen algo menos de grasa, pero 35 g de azúcar en 100 g es muchísimo. La avena casi no tiene.",
-                  "igual": "Los dos son cereales, pero los de colores llevan mucho azúcar añadido."
-                }
+                  "chuche": "Otra chuche deja todavía más azúcar pegado a los dientes.",
+                  "refresco": "El refresco deja todavía más azúcar en la boca."
+                },
+                "mal": "Eso deja todavía más azúcar en la boca.",
+                "pista": "Piensa en qué quita los restos de los dientes.",
+                "bien": "¡Eso es! Los microbios de la boca se comen el azúcar y fabrican un ácido que agujerea los dientes: es la caries. El cepillo se los lleva."
               }
-            },
-            {
-              "id": "plato-lentejas-bote",
-              "nombre": "Lentejas de bote",
-              "pregunta": "Etiqueta por cada 100 g: azúcar 1 g, sal 0,6 g, grasa 0,5 g. ¿Qué destaca?",
-              "respuesta": "etiqueta-equilibrada",
-              "pista": "Compara cada número con los límites: azúcar 15 g, sal 1,5 g y grasa 20 g.",
-              "curiosidad": "Las lentejas cocidas se guardan en bote con agua y un poco de sal.",
-              "frases": {
-                "etiqueta-equilibrada": "¡Muy bien! Todo está por debajo del límite. Ahora compara.",
-                "etiqueta-azucar": "1 g de azúcar es casi nada. Estas lentejas son una buena elección.",
-                "etiqueta-sal": "0,6 g de sal no llega a 1,5 g. Son una buena elección.",
-                "etiqueta-grasa": "0,5 g de grasa es casi nada. Son una buena elección."
+            ]
+          },
+          {
+            "id": "medio",
+            "nombre": "El plato equilibrado",
+            "curso": "3º-4º",
+            "resumen": "Llena el plato que cuida: verduras y frutas, proteínas y cereales.",
+            "intro": "Este es el plato que cuida: la mitad, verduras y frutas; un cuarto, proteínas; y otro cuarto, cereales. Lleva cada alimento a su parte del plato.",
+            "despedida": "¡Plato completo! Con agua para beber y aceite de oliva para aliñar, es una comida que cuida.",
+            "curiosidad": "El brócoli es una flor: lo que comemos son cientos de capullos que todavía no se han abierto.",
+            "barajarDesde": 0,
+            "barajarHasta": 8,
+            "pasos": [
+              {
+                "id": "brocoli",
+                "tipo": "plato",
+                "dibujo": "plato-brocoli",
+                "nombre": "El brócoli",
+                "respuesta": "verduras",
+                "pregunta": "¿En qué parte del plato va el brócoli?",
+                "frases": {
+                  "proteinas": "El brócoli es una verdura. Las proteínas están en las legumbres, el huevo, el pescado o la carne.",
+                  "cereales": "El brócoli no es un grano como el arroz o el trigo: es una verdura."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en lo que más tiene por dentro: vitaminas y fibra, proteínas para crecer o almidón para tener energía.",
+                "bien": "¡Muy bien! El brócoli es una verdura: lo que comemos son muchas flores que aún no se han abierto."
               },
-              "adaptacion": {
-                "enunciado": "Comparas con unas lentejas de bote con chorizo: azúcar 1 g, sal 2 g, grasa 12 g. ¿Cuáles cuidan más?",
+              {
+                "id": "tomate",
+                "tipo": "plato",
+                "dibujo": "plato-tomate",
+                "nombre": "El tomate",
+                "respuesta": "verduras",
+                "pregunta": "¿En qué parte del plato va el tomate?",
+                "frases": {
+                  "proteinas": "El tomate tiene mucha agua y vitaminas, pero pocas proteínas.",
+                  "cereales": "El tomate no es un grano como el arroz: es el fruto de una planta de la huerta."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en cómo se come: en ensalada o en salsa.",
+                "bien": "¡Exacto! El tomate es el fruto de la tomatera, con sus semillas dentro. En el plato va con las verduras y frutas."
+              },
+              {
+                "id": "manzana",
+                "tipo": "plato",
+                "dibujo": "plato-manzana",
+                "nombre": "La manzana",
+                "respuesta": "verduras",
+                "pregunta": "¿En qué parte del plato va la manzana?",
+                "frases": {
+                  "proteinas": "La manzana tiene agua, vitaminas y fibra, pero casi nada de proteínas.",
+                  "cereales": "La manzana no es un grano: es el fruto de un árbol."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en dónde crece.",
+                "bien": "¡Sí! La fruta va con las verduras, en la mitad grande del plato. También vale de postre."
+              },
+              {
+                "id": "lentejas",
+                "tipo": "plato",
+                "dibujo": "plato-lentejas",
+                "nombre": "Las lentejas",
+                "respuesta": "proteinas",
+                "pregunta": "¿En qué parte del plato van las lentejas?",
+                "frases": {
+                  "verduras": "Las lentejas son semillas de una planta, pero tienen muchas más proteínas que una verdura.",
+                  "cereales": "Parecen granitos, pero las lentejas son legumbres, ricas en proteínas."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en lo que más tiene por dentro: vitaminas y fibra, proteínas para crecer o almidón para tener energía.",
+                "bien": "¡Eso es! Las lentejas son legumbres: tienen muchas proteínas, como el huevo o el pescado, y además fibra."
+              },
+              {
+                "id": "huevo",
+                "tipo": "plato",
+                "dibujo": "plato-huevo",
+                "nombre": "El huevo",
+                "respuesta": "proteinas",
+                "pregunta": "¿En qué parte del plato va el huevo?",
+                "frases": {
+                  "verduras": "El huevo no viene de una planta: lo pone la gallina.",
+                  "cereales": "El huevo no es un grano: lo pone la gallina."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en lo que más tiene por dentro: vitaminas y fibra, proteínas para crecer o almidón para tener energía.",
+                "bien": "¡Muy bien! El huevo tiene proteínas de mucha calidad, que ayudan a crecer y a reparar los músculos."
+              },
+              {
+                "id": "arroz",
+                "tipo": "plato",
+                "dibujo": "plato-arroz",
+                "nombre": "El arroz",
+                "respuesta": "cereales",
+                "pregunta": "¿En qué parte del plato va el arroz?",
+                "frases": {
+                  "verduras": "El arroz no es una verdura: es la semilla de una planta, un cereal.",
+                  "proteinas": "El arroz da sobre todo energía, no proteínas."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en lo que más tiene por dentro: vitaminas y fibra, proteínas para crecer o almidón para tener energía.",
+                "bien": "¡Muy bien! El arroz es un cereal: su almidón da energía para moverse y pensar."
+              },
+              {
+                "id": "pan",
+                "tipo": "plato",
+                "dibujo": "plato-pan",
+                "nombre": "El pan integral",
+                "respuesta": "cereales",
+                "pregunta": "¿En qué parte del plato va el pan integral?",
+                "frases": {
+                  "verduras": "El pan se hace con harina de trigo: no es una verdura.",
+                  "proteinas": "El pan da sobre todo energía, no proteínas."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en lo que más tiene por dentro: vitaminas y fibra, proteínas para crecer o almidón para tener energía.",
+                "bien": "¡Eso es! El pan se hace con harina de trigo, un cereal. Integral quiere decir que lleva el grano entero, con más fibra."
+              },
+              {
+                "id": "patata",
+                "tipo": "plato",
+                "dibujo": "plato-patata",
+                "nombre": "La patata",
+                "respuesta": "cereales",
+                "pregunta": "¿En qué parte del plato va la patata?",
+                "frases": {
+                  "verduras": "Crece en la huerta, pero la patata está llena de almidón, como el pan o el arroz. No cuenta como verdura.",
+                  "proteinas": "La patata tiene pocas proteínas: lo que más tiene es almidón."
+                },
+                "mal": "Esa no es su parte del plato.",
+                "pista": "Piensa en lo que más tiene por dentro: ¿agua y vitaminas, proteínas o almidón?",
+                "bien": "¡Muy bien! La patata es un tubérculo lleno de almidón. En el plato no cuenta como verdura: va con el pan y el arroz."
+              },
+              {
+                "id": "falta",
+                "tipo": "pregunta",
+                "pregunta": "Este plato tiene arroz y pescado. ¿Qué le falta para ser un plato que cuida?",
+                "escena": "plato-sin-verdura",
                 "opciones": [
                   {
-                    "id": "chorizo",
-                    "nombre": "Las de chorizo, porque tienen más proteínas"
+                    "id": "cereales",
+                    "nombre": "Más arroz"
                   },
                   {
-                    "id": "solas",
-                    "nombre": "Las lentejas solas, porque tienen menos sal y menos grasa"
+                    "id": "verduras",
+                    "nombre": "Verduras y frutas"
                   },
                   {
-                    "id": "ninguna",
-                    "nombre": "Las dos igual, porque las dos son legumbres"
+                    "id": "proteinas",
+                    "nombre": "Más pescado"
                   }
                 ],
-                "respuesta": "solas",
+                "respuesta": "verduras",
                 "frases": {
-                  "solas": "¡Exacto! Las de chorizo pasan de 1,5 g de sal. Las solas cuidan más.",
-                  "chorizo": "Las dos tienen la proteína de las lentejas. Las de chorizo añaden mucha sal y grasa.",
-                  "ninguna": "Las lentejas son las mismas, pero el chorizo añade sal y grasa: 2 g de sal y 12 g de grasa."
-                }
-              }
-            },
-            {
-              "id": "plato-galletitas",
-              "nombre": "Galletitas saladas",
-              "pregunta": "Etiqueta por cada 100 g: azúcar 4 g, sal 2,5 g, grasa 12 g. ¿Qué destaca?",
-              "respuesta": "etiqueta-sal",
-              "pista": "Mira la sal: más de 1,5 g en 100 g ya es mucho.",
-              "curiosidad": "Tomar mucha sal da sed y hace trabajar de más al corazón y a los riñones.",
-              "frases": {
-                "etiqueta-sal": "¡Eso es! 2,5 g de sal en 100 g es mucho. Ahora compara.",
-                "etiqueta-azucar": "4 g de azúcar es poco. Lo que destaca es la sal: 2,5 g.",
-                "etiqueta-grasa": "12 g de grasa no pasa de 20 g. Fíjate en la sal: 2,5 g.",
-                "etiqueta-equilibrada": "Fíjate en la sal: 2,5 g en 100 g es mucho."
+                  "cereales": "El arroz ya está en su cuarto. Mira qué parte del plato está vacía.",
+                  "proteinas": "El pescado ya está en su cuarto. Mira qué parte del plato está vacía."
+                },
+                "mal": "Eso ya lo tiene.",
+                "pista": "Recuerda cómo se reparte el plato que cuida.",
+                "bien": "¡Eso es! Le falta la mitad más grande: verduras y frutas, con sus vitaminas, minerales y fibra."
               },
-              "adaptacion": {
-                "enunciado": "Comparas con unas tostadas de pan sin sal añadida: azúcar 3 g, sal 0,1 g, grasa 6 g. ¿Cuál tiene menos sal?",
+              {
+                "id": "proteinas",
+                "tipo": "pregunta",
+                "pregunta": "Las lentejas, el huevo y el pescado tienen muchas proteínas. ¿Para qué las usa el cuerpo?",
                 "opciones": [
                   {
-                    "id": "galletitas",
-                    "nombre": "Las galletitas saladas"
+                    "id": "energia",
+                    "nombre": "Para tener energía rápida al correr"
                   },
                   {
-                    "id": "tostadas",
-                    "nombre": "Las tostadas sin sal añadida"
+                    "id": "crecer",
+                    "nombre": "Para crecer y reparar los músculos"
                   },
                   {
-                    "id": "misma",
-                    "nombre": "Las dos tienen la misma sal"
+                    "id": "sed",
+                    "nombre": "Para quitar la sed cuando hace calor"
                   }
                 ],
-                "respuesta": "tostadas",
+                "respuesta": "crecer",
                 "frases": {
-                  "tostadas": "¡Muy bien! 0,1 g de sal frente a 2,5 g: las tostadas tienen muchísima menos.",
-                  "galletitas": "Las galletitas tienen 2,5 g de sal. Las tostadas solo 0,1 g.",
-                  "misma": "Compara los números: 2,5 g de sal en las galletitas y 0,1 g en las tostadas."
-                }
+                  "energia": "La energía rápida viene sobre todo de los cereales y la fruta. Las proteínas se usan para otra cosa.",
+                  "sed": "Para la sed, agua. Las proteínas se usan para otra cosa."
+                },
+                "mal": "Para eso no son las proteínas.",
+                "pista": "Piensa en lo que les pasa a tus músculos cuando creces.",
+                "bien": "¡Eso es! Las proteínas son las piezas con las que el cuerpo construye y repara músculos, piel y huesos."
+              },
+              {
+                "id": "colores",
+                "tipo": "pregunta",
+                "pregunta": "¿Por qué conviene comer verduras y frutas de muchos colores?",
+                "opciones": [
+                  {
+                    "id": "peso",
+                    "nombre": "Porque así el plato pesa un poco más"
+                  },
+                  {
+                    "id": "vitaminas",
+                    "nombre": "Cada color trae vitaminas distintas"
+                  },
+                  {
+                    "id": "energia",
+                    "nombre": "Porque los colores dan más energía"
+                  }
+                ],
+                "respuesta": "vitaminas",
+                "frases": {
+                  "peso": "Lo que importa no es lo que pesa el plato, sino lo que trae cada alimento.",
+                  "energia": "Los colores no dan energía. Piensa en lo que trae cada verdura."
+                },
+                "mal": "Esa no es la razón.",
+                "pista": "Piensa en si la zanahoria y las espinacas llevan lo mismo por dentro.",
+                "bien": "¡Eso es! El naranja de la zanahoria, el verde de las espinacas o el rojo del tomate vienen de sustancias distintas, y cada una cuida algo del cuerpo."
+              },
+              {
+                "id": "aceite",
+                "tipo": "pregunta",
+                "pregunta": "En el plato que cuida, ¿qué grasa es mejor para cocinar y aliñar?",
+                "opciones": [
+                  {
+                    "id": "mantequilla",
+                    "nombre": "La mantequilla"
+                  },
+                  {
+                    "id": "oliva",
+                    "nombre": "El aceite de oliva"
+                  },
+                  {
+                    "id": "manteca",
+                    "nombre": "La manteca de cerdo"
+                  }
+                ],
+                "respuesta": "oliva",
+                "frases": {
+                  "mantequilla": "La mantequilla tiene muchas grasas saturadas: mejor poca y de vez en cuando.",
+                  "manteca": "La manteca de cerdo tiene muchas grasas saturadas: mejor poca y de vez en cuando."
+                },
+                "mal": "Esa grasa es mejor tomarla poco.",
+                "pista": "Piensa en qué grasa sale de una planta y no de un animal.",
+                "bien": "¡Eso es! El aceite de oliva tiene grasas buenas para el corazón. Es la grasa de la dieta mediterránea."
               }
-            }
-          ]
-        }
-      ]
+            ]
+          },
+          {
+            "id": "dificil",
+            "nombre": "Leer una etiqueta",
+            "curso": "5º-6º",
+            "resumen": "Lee etiquetas con el semáforo, compara productos y descubre el azúcar escondido.",
+            "intro": "Los alimentos envasados llevan una etiqueta con lo que tienen en 100 g. Con el semáforo sabrás si tienen poco, algo o mucho de grasas, azúcares y sal.",
+            "despedida": "¡Ya sabes leer una etiqueta! Mira el semáforo, compara por cada 100 g y lee los ingredientes.",
+            "curiosidad": "En la Unión Europea, la etiqueta de información nutricional es obligatoria en casi todos los alimentos envasados desde 2016.",
+            "barajarDesde": 0,
+            "barajarHasta": 4,
+            "pasos": [
+              {
+                "id": "semaforo-cereales",
+                "tipo": "semaforo",
+                "alimento": "cereales-colores",
+                "pregunta": "Cereales de colores: ¿qué filas de su etiqueta están en rojo?",
+                "mal": "Hay alguna fila que pasa del límite rojo. Compara cada número con el semáforo.",
+                "pista": "Ve fila por fila: el número de la etiqueta y, al lado, el límite rojo del semáforo.",
+                "bien": "¡Eso es! 35 g de azúcares en 100 g pasa de 22,5 g: está en rojo. Más de un tercio de estos cereales es azúcar."
+              },
+              {
+                "id": "semaforo-patatas",
+                "tipo": "semaforo",
+                "alimento": "patatas-bolsa",
+                "pregunta": "Patatas fritas de bolsa: ¿qué filas de su etiqueta están en rojo?",
+                "mal": "Hay alguna fila que pasa del límite rojo. Compara cada número con el semáforo.",
+                "pista": "Ve fila por fila: el número de la etiqueta y, al lado, el límite rojo del semáforo.",
+                "bien": "¡Muy bien! 34 g de grasas en 100 g pasa de 17,5 g. Las patatas se empapan de aceite al freírse."
+              },
+              {
+                "id": "semaforo-galletas",
+                "tipo": "semaforo",
+                "alimento": "galletas-chocolate",
+                "pregunta": "Galletas con pepitas de chocolate: ¿qué filas de su etiqueta están en rojo?",
+                "mal": "Hay alguna fila que pasa del límite rojo. Compara cada número con el semáforo.",
+                "pista": "Ve fila por fila: el número de la etiqueta y, al lado, el límite rojo del semáforo.",
+                "bien": "¡Perfecto! Las grasas, las grasas saturadas y los azúcares están en rojo: tres filas. Son para de vez en cuando.",
+                "parcial": "¡Sí, esa está en rojo! Mira si hay alguna más."
+              },
+              {
+                "id": "semaforo-lentejas",
+                "tipo": "semaforo",
+                "alimento": "lentejas-bote",
+                "pregunta": "Lentejas cocidas de bote: ¿qué filas de su etiqueta están en rojo?",
+                "mal": "Hay alguna fila que pasa del límite rojo. Compara cada número con el semáforo.",
+                "pista": "Ve fila por fila: el número de la etiqueta y, al lado, el límite rojo del semáforo.",
+                "bien": "¡Exacto! Ninguna pasa del límite. La sal está en ámbar porque llevan un poco para conservarse; si se enjuagan, pierden parte."
+              },
+              {
+                "id": "por-cien",
+                "tipo": "pregunta",
+                "pregunta": "¿Por qué las etiquetas dicen lo que hay en 100 g y no en todo el paquete?",
+                "opciones": [
+                  {
+                    "id": "siempre",
+                    "nombre": "Porque siempre se comen 100 g justos"
+                  },
+                  {
+                    "id": "comparar",
+                    "nombre": "Para comparar productos de distinto tamaño"
+                  },
+                  {
+                    "id": "pesan",
+                    "nombre": "Porque todos los paquetes pesan 100 g"
+                  }
+                ],
+                "respuesta": "comparar",
+                "frases": {
+                  "siempre": "Cada uno come cantidades distintas. Piensa en dos paquetes de distinto tamaño.",
+                  "pesan": "Los paquetes pesan cosas muy distintas. Por eso hace falta una medida igual para todos."
+                },
+                "mal": "Esa no es la razón.",
+                "pista": "Piensa en un paquete pequeño y otro enorme.",
+                "bien": "¡Eso es! Un paquete de 30 g y otro de 500 g no se pueden comparar a simple vista. Por cada 100 g, sí."
+              },
+              {
+                "id": "yogures",
+                "tipo": "comparar",
+                "candidatos": [
+                  "yogur-natural",
+                  "yogur-fresa"
+                ],
+                "respuesta": "yogur-natural",
+                "pregunta": "Dos yogures para desayunar cada día. Compara sus etiquetas: ¿cuál cuida más?",
+                "frases": {
+                  "yogur-fresa": "Mira la fila de los azúcares: el de fresa tiene 14 g y el natural, 4,7 g."
+                },
+                "mal": "Compara las dos etiquetas fila por fila.",
+                "pista": "Busca en las dos etiquetas la fila de los azúcares.",
+                "bien": "¡Eso es! El natural solo tiene el azúcar de la propia leche. Si lo quieres dulce, añádele fruta troceada."
+              },
+              {
+                "id": "lentejas",
+                "tipo": "comparar",
+                "candidatos": [
+                  "lentejas-chorizo",
+                  "lentejas-bote"
+                ],
+                "respuesta": "lentejas-bote",
+                "pregunta": "Dos botes de lentejas. ¿Cuáles cuidan más para comerlas a menudo?",
+                "frases": {
+                  "lentejas-chorizo": "Mira la sal: las de chorizo llevan 1,6 g en 100 g, que ya está en rojo."
+                },
+                "mal": "Compara las dos etiquetas fila por fila.",
+                "pista": "Mira las filas de la sal y de las grasas.",
+                "bien": "¡Muy bien! Las dos tienen las proteínas y la fibra de las lentejas, pero el chorizo añade sal y grasas."
+              },
+              {
+                "id": "desayuno",
+                "tipo": "comparar",
+                "candidatos": [
+                  "cereales-colores",
+                  "copos-avena"
+                ],
+                "respuesta": "copos-avena",
+                "pregunta": "Para el desayuno de cada día, ¿qué eliges? Compara sus etiquetas.",
+                "frases": {
+                  "cereales-colores": "Mira los azúcares: los de colores tienen 35 g en 100 g, más de un tercio."
+                },
+                "mal": "Compara las dos etiquetas fila por fila.",
+                "pista": "Mira las filas de los azúcares y de la fibra.",
+                "bien": "¡Exacto! La avena casi no tiene azúcar y tiene mucha fibra, que da energía durante más tiempo."
+              },
+              {
+                "id": "ingredientes-galletas",
+                "tipo": "ingredientes",
+                "alimento": "galletas-chocolate",
+                "pregunta": "En la lista de ingredientes, cada uno va en un sitio según lo que hay de él. ¿De qué hay más en estas galletas? Tócalo.",
+                "mal": "De ese hay menos. La lista no va por orden alfabético ni al azar.",
+                "pista": "Piensa en cómo está ordenada la lista.",
+                "bien": "¡Eso es! Los ingredientes van de más a menos: lo que más hay es harina de trigo, después el chocolate y después el azúcar."
+              },
+              {
+                "id": "azucar-escondido",
+                "tipo": "ingredientes",
+                "alimento": "cereales-colores",
+                "orden": [
+                  "azucar",
+                  "glucosa",
+                  "dextrosa"
+                ],
+                "pregunta": "El azúcar a veces se esconde con otros nombres. Toca todos los azúcares de la lista de estos cereales.",
+                "frases": {
+                  "maiz": "La harina de maíz es un cereal: tiene almidón, pero no es un azúcar.",
+                  "trigo": "La harina de trigo es un cereal: tiene almidón, pero no es un azúcar.",
+                  "palma": "El aceite de palma es una grasa, no un azúcar.",
+                  "sal": "La sal no es un azúcar, aunque también sea blanca.",
+                  "colorantes": "Los colorantes dan color, no dulzor."
+                },
+                "parcial": "¡Sí, eso es azúcar! Hay más escondidos.",
+                "mal": "Ese ingrediente no es un azúcar.",
+                "pista": "Muchos azúcares acaban en «-osa» o se llaman jarabe.",
+                "bien": "¡Muy bien! Azúcar, jarabe de glucosa y dextrosa: tres nombres del azúcar. Repartido así, cada uno sale más abajo en la lista."
+              },
+              {
+                "id": "terrones",
+                "tipo": "terrones",
+                "dibujo": "plato-refresco",
+                "envase": 330,
+                "porCien": 10.6,
+                "pregunta": "Una lata de refresco tiene 330 ml y lleva 10,6 g de azúcares en cada 100 ml. Si un terrón tiene unos 4 g, ¿cuántos terrones lleva la lata?",
+                "frases": {
+                  "pocos": "Faltan terrones. Calcula primero los gramos de azúcar de toda la lata.",
+                  "muchos": "Sobran terrones. Calcula primero los gramos de azúcar de toda la lata."
+                },
+                "mal": "Ese no es el número. Calcula primero los gramos de azúcar de toda la lata.",
+                "pista": "330 ml son 3,3 veces 100 ml: multiplica 10,6 por 3,3 y divide entre 4.",
+                "bien": "¡Eso es! Son unos 35 g de azúcar, casi 9 terrones. Los médicos aconsejan que los niños tomen menos de 25 g de azúcares añadidos al día: con una lata ya se pasa."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "habitos",

@@ -43,7 +43,7 @@ El mismo mixin proporciona estas operaciones adicionales:
 | `iniciarPasoEvaluado()` | Adquiere el paso sincrónicamente. Devuelve `false` si ya se está evaluando, confirmando, observando o avanzando; el evento se descarta. Llamar antes del primer `await`. |
 | `confirmarPaso(alContinuar: ..., esperarContinuar: false)` | Ejecuta `mostrarAcierto()` y conserva la escena evaluada hasta que termina el check. Después ejecuta el cambio de presentación dentro de `setState` e inicia un desvanecimiento de 160 ms. |
 | `esperarContinuar: true` | Al terminar el check conserva el resultado sin límite de lectura y ofrece **Siguiente**. No usar en el último paso, que conduce directamente al cierre obligatorio. |
-| `conservarTablero: true` | Retira el check y devuelve el control sin desvanecer el tablero acumulativo. Se usa en las piezas del cuerpo, sentidos y montaje del plato. |
+| `conservarTablero: true` | Retira el check y devuelve el control sin desvanecer el tablero acumulativo. Se usa en las piezas del cuerpo, sentidos y en la merienda y el plato de «Un plato que cuida». |
 | `terminarIntentoConPista()` | Libera un intento evaluado que necesita una pista, sin check ni avance. |
 | `construirContenidoPaso(widget)` | Envuelve el cuerpo del ejercicio, con altura disponible acotada. Bloquea acciones táctiles, semánticas y foco de teclado del tablero durante el paso, dejando fuera la navegación de la cabecera. También presenta la transición y el botón Siguiente, fijo abajo. |
 | `fasePaso` y `pasoBloqueado` | Permiten conservar en pantalla los datos del paso y proteger los manejadores frente a eventos que llegan antes de reconstruir los widgets. |

@@ -727,21 +727,6 @@ class IconoSitio extends StatelessWidget {
       );
     }
 
-    if (idsSitiosPlato.contains(id)) {
-      return Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: context.coloresNaturales.superficie(
-            Colors.white.withValues(alpha: 0.9),
-          ),
-          shape: BoxShape.circle,
-        ),
-        padding: const EdgeInsets.all(5),
-        child: DibujoPlato(id: id, tamano: 38),
-      );
-    }
-
     final datos = switch (id) {
       'desierto' => (Icons.wb_sunny_rounded, const Color(0xFFD97706)),
       'mar' => (Icons.waves_rounded, const Color(0xFF0284C7)),

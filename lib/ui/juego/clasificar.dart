@@ -908,28 +908,6 @@ class _Lugar extends StatelessWidget {
             );
           }
 
-          if (actividad.id == 'plato' && nivelActual?.id != 'dificil') {
-            final bandejaPlato = BandejaPlato(
-              nivel: nivelActual?.id ?? 'facil',
-              retos: retosNivel,
-              resueltos: organosColocados,
-            );
-            if (usarAlturaFija) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [bandejaPlato, rejillaSitios()],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                bandejaPlato,
-                Expanded(child: rejillaSitios()),
-              ],
-            );
-          }
-
           return rejillaSitios();
         }
 

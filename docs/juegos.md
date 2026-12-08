@@ -280,10 +280,14 @@ Las reglas de alcance están en `docs/decisiones.md`. Los temas que cada juego t
 
 ### Un plato que cuida
 - **Prioridad**: MVP.
-- **Mecánica**: montar un plato o una merienda arrastrando alimentos. El plato reacciona según lo equilibrado que esté.
-- **Niveles**: Fácil, elegir entre dos meriendas. Medio, llenar el plato por partes (verdura, proteína, cereal). Difícil, leer una etiqueta inventada y comparar dos productos.
-- **Si no acierta**: «Este plato da mucha energía, pero no tiene verdura. ¿Qué le falta?».
-- **Estado**: implementado (`plato`, tipo `lugar`) en Dentro de mí, con el motor de «Cada uno a su hogar». Fácil separa seis alimentos de merienda en «Para cada día» o «De vez en cuando» y los va poniendo en «Mi merienda»; Medio llena «Mi plato» por partes (la mitad verduras y frutas, un cuarto proteínas, un cuarto cereales); Difícil lee cinco etiquetas inventadas (más de 15 g de azúcar, 1,5 g de sal o 20 g de grasa en 100 g) y compara cada producto con otro. Dibujos y bandeja en `lib/ui/dibujos_plato.dart`. Cromos por nivel: Una merienda que cuida, El plato equilibrado y Leer una etiqueta. No cuenta para la medalla.
+- **Mecánica**: arrastrar cada alimento a su sitio (o tocar el sitio) y ver cómo se llena; en Difícil, tocar las filas de una etiqueta de verdad, comparar dos etiquetas, buscar ingredientes y contar terrones.
+- **Niveles**:
+  - **Fácil, «Una merienda que cuida»:** siete alimentos van a la fiambrera de cada día o al tarro de los caprichos, que se ven llenarse. Después, tres preguntas con dibujo o texto: qué beber con sed, por qué el bollo es de vez en cuando y qué cuida los dientes tras las chuches.
+  - **Medio, «El plato equilibrado»:** el plato que cuida visto desde arriba (la mitad verduras y frutas, un cuarto proteínas, un cuarto cereales). Ocho alimentos van a su parte y se quedan allí; la patata va con los cereales por su almidón. Después, cuatro preguntas: qué le falta a un plato de arroz y pescado, para qué sirven las proteínas, por qué comer de muchos colores y qué grasa usar.
+  - **Difícil, «Leer una etiqueta»:** cuatro etiquetas nutricionales completas por 100 g en las que se tocan las filas en rojo del semáforo; por qué se compara por 100 g; tres comparaciones de dos productos; el orden de los ingredientes y el azúcar escondido (azúcar, jarabe de glucosa y dextrosa); y los terrones de una lata de refresco (330 ml × 10,6 g / 100 ml ≈ 35 g ≈ 9 terrones de 4 g).
+- **El semáforo**: los límites por 100 g del semáforo nutricional británico, el más usado en Europa (grasas 3 / 17,5 g, saturadas 1,5 / 5 g, azúcares 5 / 22,5 g, sal 0,3 / 1,5 g), en `lib/reglas/plato.dart`. Los valores de los productos son realistas y el modelo comprueba que las saturadas no pasan de las grasas ni los azúcares de los hidratos.
+- **Si no acierta**: Natu explica por qué con lo que tiene el alimento o con los números de la etiqueta («0,7 g de sal en 100 g no pasa de 1,5 g: no está en rojo»), sin decir la respuesta, y a la segunda añade la pista.
+- **Estado**: implementado (`plato`, tipo propio) en Dentro de mí: modelo en `lib/modelo/plato.dart`, reglas en `lib/reglas/plato.dart`, pantalla en `lib/ui/plato.dart`, escenas (fiambrera, tarro, plato, terrones y marcas) en `lib/ui/escenas_plato.dart` y alimentos en `lib/ui/dibujos_plato.dart`. Los pasos de colocar y las etiquetas salen barajados; las preguntas, al final. Tras cada acierto sigue solo y lo aprendido se queda escrito encima del paso siguiente. Cromos por nivel: Una merienda que cuida, El plato equilibrado y Leer una etiqueta. No cuenta para la medalla.
 
 ### Un día sano
 - **Estado**: incluido en «Un día con Natu».

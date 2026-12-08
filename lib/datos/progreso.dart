@@ -756,6 +756,7 @@ class Progreso extends ChangeNotifier {
     'sentidos' => [
       for (final n in actividad.sentidos?.niveles ?? const []) n.id,
     ],
+    'plato' => [for (final n in actividad.plato?.niveles ?? const []) n.id],
     // «Así empieza una vida» guarda sus niveles como los de «lugar».
     'orden' => [for (final n in actividad.nivelesLugar) n.id],
     _ => const [],
@@ -816,6 +817,7 @@ class Progreso extends ChangeNotifier {
     'circulacion',
     'savia',
     'sentidos',
+    'plato',
   };
 
   /// Qué niveles de [actividad] están superados, en orden (Fácil, Medio,

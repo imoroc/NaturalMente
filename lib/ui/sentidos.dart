@@ -93,7 +93,7 @@ const _duraciones = {
   'camino': Duration(milliseconds: 1500),
 };
 
-/// Lo que dura la caída entera de la regla (30 cm), en segundos.
+/// Lo que dura la caída entera de la regla (50 cm), en segundos.
 final _caidaEntera = tiempoCaida(PintorRegla.largo);
 
 enum _EstadoRegla { quieta, esperando, cayendo, atrapada, escapada, adelantada }
@@ -850,6 +850,8 @@ class _SentidosPageState extends State<SentidosPage>
 
   // --- El camino del aviso ---
 
+  static double _area(Rect r) => r.width * r.height;
+
   Widget _camino(PartidaSentidos p, double ancho) {
     final paso = p.paso;
     final lado = math.min(ancho * .8, 320.0);
@@ -881,21 +883,29 @@ class _SentidosPageState extends State<SentidosPage>
                     ),
                   ),
                 ),
-                for (final id in nodosNervios)
-                  Positioned(
-                    left: (sitiosNervios[id]!.dx - 8) * s,
-                    top: (sitiosNervios[id]!.dy - 8) * s,
-                    width: 16 * s,
-                    height: 16 * s,
+                // Las zonas pequeñas, encima de las grandes.
+                for (final id in [...nodosNervios]..sort(
+                    (a, b) => _area(zonasNervios[b]!).compareTo(
+                      _area(zonasNervios[a]!),
+                    ),
+                  ))
+                  Positioned.fromRect(
+                    // Algo más holgada que lo dibujado, para el dedo.
+                    rect: Rect.fromLTRB(
+                      (zonasNervios[id]!.left - 2) * s,
+                      (zonasNervios[id]!.top - 2) * s,
+                      (zonasNervios[id]!.right + 2) * s,
+                      (zonasNervios[id]!.bottom + 2) * s,
+                    ),
                     child: Semantics(
                       button: true,
                       label: context.traducir(_nombresNodo[id]!),
                       child: Material(
                         color: Colors.transparent,
-                        shape: const CircleBorder(),
+                        shape: const StadiumBorder(),
                         child: InkWell(
                           key: Key('nodo-$id-zona'),
-                          customBorder: const CircleBorder(),
+                          customBorder: const StadiumBorder(),
                           onTap: quieta && !p.tocadas.contains(id)
                               ? () => _elegir(id)
                               : null,

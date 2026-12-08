@@ -281,19 +281,21 @@ Todo se dibuja hoy con código en `lib/ui/dibujos_germinacion.dart`. Para cambia
 
 ## 12. El viaje de la sangre
 
-Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart` (el niño de la escena del fonendo es el de Explora el cuerpo). El cromo `aparato-excretor` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
+Todo se dibuja hoy con código en `lib/ui/dibujos_circulacion.dart`, con órganos de forma real (corazón con sus vasos, pulmones con lóbulos y bronquios, riñón con corteza y pirámides, músculo en huso, intestino con vellosidades) y animaciones cortas: el corazón late y la línea del monitor se va dibujando, el niño de cada escena se mueve, las flechas del circuito corren y el aire entra y sale por la tráquea. El cromo `aparato-excretor` es provisional, generado con código para que el álbum tenga su imagen: hay que sustituirlo por una ilustración con el estilo común.
 
 | id | Qué dibujar |
 | --- | --- |
 | `aparato-excretor` (cromo, `assets/cromos/aparato-excretor.webp`) | Como el cromo del aparato circulatorio: la silueta de un niño de frente y, dentro, los dos riñones con forma de judía, los dos tubitos (uréteres) que bajan y la vejiga con un poco de orina amarilla. |
 | `fonendo` | Un fonendo infantil de colores, con la campana redonda y los dos auriculares. |
-| `latidos` | Un corazón simpático en tres versiones (tranquilo, normal, acelerado con gotitas de sudor) y una pantallita negra con la línea verde del latido. |
-| `nino-actividades` | El mismo niño del fonendo durmiendo con una luna, andando con la mochila y corriendo (no Natu: el juego habla del cuerpo del jugador). |
+| `latidos` | Un corazón de verdad (con la aorta, la arteria pulmonar y la vena cava) y una pantallita negra con rejilla y la línea verde del latido. |
+| `consulta` | El niño de frente en la consulta, con la pared, una regla de medir y un cartel para la vista, sin nada que diga dónde está el corazón. Mismo encuadre (3:4) que hoy. |
+| `nino-actividades` | Tres escenas apaisadas (5:2) con el mismo niño: durmiendo en su cama con la luna en la ventana, andando al cole con la mochila y corriendo por el parque (no Natu: el juego habla del cuerpo del jugador). La de correr también con gotas de sudor. |
 | `circuito-sangre` | Un esquema amable del cuerpo con los pulmones arriba, el corazón en medio y un músculo de la pierna abajo, unidos por dos circuitos de tubos rojos y azules con flechas. |
-| `globulo-rojo` | Un glóbulo rojo con cara, en dos colores: rojo oscuro (sin oxígeno) y rojo vivo (con oxígeno). |
+| `globulo-rojo` | Un glóbulo rojo sin cara (un disco con el centro hundido), en dos colores: rojo oscuro (sin oxígeno) y rojo vivo (con oxígeno). |
 | `paradas-sangre` | Cuatro órganos grandes (pulmones con alvéolos, intestino delgado con vellosidades, riñón con uréter y vejiga vacía y llena, músculo con fibras) y, para cada uno, un fondo de intercambio en dos franjas: arriba el interior del órgano (aire del alvéolo, comida digerida, riñón, músculo), en medio una pared fina con poros y abajo un capilar con sangre roja. |
-| `sustancias` | Cuatro iconos: oxígeno (burbujita azul), dióxido de carbono (nube gris), nutrientes (granitos dorados) y desechos (motitas verdes). |
+| `sustancias` | Cuatro iconos: oxígeno (dos bolitas azules unidas), dióxido de carbono (una bolita gris entre dos azules), nutrientes (un anillo de azúcar dorado con granitos) y desechos (motitas verdes). |
 | `diafragma` | El tronco por dentro de frente: nariz, tráquea, bronquios, pulmones y el diafragma como una cúpula debajo, en dos posiciones (arriba con los pulmones vacíos y abajo con los pulmones llenos). |
+| `referencias-preguntas` | Imágenes apaisadas (5:3) que acompañan a las preguntas sin dar la respuesta: el tronco de un niño con cada órgano en su sitio (pulmones, intestino, riñones y vejiga, músculos, corazón), el corazón en el pecho con una lupa que lo amplía, el aparato urinario con la aorta y la vena cava, y un niño que corre sudando con un círculo que enseña la piel por dentro (una glándula del sudor con su conducto, un vaso sanguíneo y una gota que sale por el poro). |
 
 ## 13. El viaje de la savia
 

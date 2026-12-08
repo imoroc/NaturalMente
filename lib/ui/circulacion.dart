@@ -14,7 +14,6 @@ import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_circulacion.dart';
-import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -572,7 +571,7 @@ class _CirculacionPageState extends State<CirculacionPage>
             'parada' => _parada(p, ancho),
             'diafragma' => _diafragma(p, ancho),
             'aparato' => _aparato(p, ancho),
-            _ => _pregunta(p),
+            _ => _pregunta(p, ancho),
           },
         ),
         ],
@@ -627,7 +626,7 @@ class _CirculacionPageState extends State<CirculacionPage>
               child: Stack(
                 children: [
                   const Positioned.fill(
-                    child: CustomPaint(painter: EscenaLinternaPintor('nino')),
+                    child: CustomPaint(painter: PintorNinoFonendo()),
                   ),
                   Positioned.fill(
                     child: _animado(
@@ -679,26 +678,44 @@ class _CirculacionPageState extends State<CirculacionPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: colores.superficie(color.withValues(alpha: .1)),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: colores.borde(color), width: 3),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
             children: [
-              Icon(icono, size: 56, color: colores.contenido(color)),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Texto(
-                  nombre,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: colores.contenido(color),
+              // La escena de lo que se está haciendo; el niño se mueve
+              // mientras se escuchan los latidos.
+              AspectRatio(
+                aspectRatio: 200 / 80,
+                child: _animado(
+                  () => CustomPaint(
+                    painter: PintorEscenaActividad(
+                      actividad: p.paso.actividad,
+                      fase: _animando ? _t : _pulso.value,
+                    ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icono, size: 26, color: colores.contenido(color)),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Texto(
+                      nombre,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: colores.contenido(color),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -1073,7 +1090,7 @@ class _CirculacionPageState extends State<CirculacionPage>
 
   /// Una sustancia: se toca o se desliza hacia el otro lado de la pared.
   Widget _burbuja(PartidaSangre p, Opcion s, {required bool enSangre}) {
-    final (simbolo, color, icono) = _simbolos[s.id]!;
+    final (simbolo, color, _) = _simbolos[s.id]!;
     final colores = context.coloresNaturales;
     final fallo = p.ultimaEleccion == s.id && p.resultado?.estado == 'mal';
     final cruzada =
@@ -1136,7 +1153,10 @@ class _CirculacionPageState extends State<CirculacionPage>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icono, size: 22, color: colores.contenido(color)),
+                    SizedBox.square(
+                      dimension: 26,
+                      child: CustomPaint(painter: PintorSustancia(s.id)),
+                    ),
                     if (simbolo.isNotEmpty)
                       Text(
                         simbolo,
@@ -1268,19 +1288,18 @@ class _CirculacionPageState extends State<CirculacionPage>
 
   Widget _aparato(PartidaSangre p, double ancho) {
     final paso = p.paso;
-    final lado = math.min(ancho * .5, 200.0);
+    final lado = math.min(ancho * .8, 330.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Dónde está el órgano dentro del cuerpo.
         Center(
           child: SizedBox(
+            key: const Key('sangre-dibujo-aparato'),
             width: lado,
-            height: lado,
+            height: lado * .6,
             child: CustomPaint(
-              painter: PintorParada(
-                lugar: paso.lugar,
-                vejiga: paso.lugar == 'rinon' ? 1 : 0,
-              ),
+              painter: PintorReferenciaSangre('cuerpo-${paso.lugar}'),
             ),
           ),
         ),
@@ -1332,28 +1351,35 @@ class _CirculacionPageState extends State<CirculacionPage>
         idDe: (o) => o.id,
       );
 
-  /// El dibujo que acompaña a cada pregunta: el órgano del que se habla,
-  /// sin nada que delate la respuesta.
-  CustomPainter _dibujoPregunta(PasoSangre paso) => switch (paso.id) {
-    'sin-rinones' => const PintorParada(lugar: 'rinon', vejiga: .5),
-    'sudor' => const PintorParada(lugar: 'musculo'),
-    'por-que-deprisa' => const PintorLatido(golpes: 8),
-    _ when paso.lugar.isNotEmpty => PintorParada(lugar: paso.lugar),
-    _ => const PintorLatido(golpes: 4),
+  /// La imagen de referencia de cada pregunta: lo que hay que mirar para
+  /// pensarla, sin nada que delate la respuesta.
+  String _referenciaPregunta(PasoSangre paso) => switch (paso.id) {
+    'por-que-deprisa' => 'actividad-correr',
+    'trabajo-corazon' => 'corazon-dentro',
+    'sin-rinones' => 'riñones',
+    'sudor' => 'sudor',
+    _ when paso.lugar.isNotEmpty => 'cuerpo-${paso.lugar}',
+    _ => 'corazon-dentro',
   };
 
-  Widget _pregunta(PartidaSangre p) => PreguntaPrimero(
+  Widget _pregunta(PartidaSangre p, double ancho) => PreguntaPrimero(
     altoDisponible: _altoCentro,
     altoMinimo: 120,
     pregunta: _opcionesPregunta(p),
-    dibujo: (context, alto) => Center(
-      child: SizedBox(
-        key: const Key('sangre-dibujo-pregunta'),
-        width: math.min(alto, 220.0),
-        height: math.min(alto, 220.0),
-        child: CustomPaint(painter: _dibujoPregunta(p.paso)),
-      ),
-    ),
+    dibujo: (context, alto) {
+      // Apaisada (5:3), tan grande como deje el hueco.
+      final a = math.min(math.min(ancho, 380.0), alto * 5 / 3);
+      return Center(
+        child: SizedBox(
+          key: const Key('sangre-dibujo-pregunta'),
+          width: a,
+          height: a * .6,
+          child: CustomPaint(
+            painter: PintorReferenciaSangre(_referenciaPregunta(p.paso)),
+          ),
+        ),
+      );
+    },
   );
 
   Widget _opcionesPregunta(PartidaSangre p) => Column(

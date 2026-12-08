@@ -61,6 +61,25 @@ void main() {
       expect(p.elegir(mejor.id), isNull, reason: 'Ya está hecho');
     });
 
+    test('lo que sube o baja al acertar se sigue viendo en el momento '
+        'siguiente', () {
+      final p = PartidaDia(nivel: nivel('facil'));
+      expect(p.ultimoCambio, isEmpty);
+      final mejor = p.paso.opciones.firstWhere((o) => o.mejor);
+      p.elegir(mejor.id);
+      expect(p.ultimoCambio, mejor.efectos);
+      p.siguiente();
+      expect(
+        p.ultimoCambio,
+        mejor.efectos,
+        reason: 'Al pasar de momento todavía se ve qué cambió',
+      );
+      final peor = p.paso.opciones.firstWhere((o) => !o.mejor);
+      p.elegir(peor.id);
+      expect(p.ultimoCambio, isEmpty, reason: 'Ahora manda la vista previa');
+      expect(p.vistaPrevia, peor.efectos);
+    });
+
     test('en cada momento la mejor opción no empeora ningún medidor', () {
       for (final n in dia.niveles) {
         for (final paso in n.pasos.where((p) => p.tipo == 'momento')) {

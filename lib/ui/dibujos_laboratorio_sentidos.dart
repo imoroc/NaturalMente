@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -47,57 +48,129 @@ void _pintarPiel(Canvas canvas, Path camino, {double grosor = 1}) {
   canvas.drawPath(camino, _trazo(_contorno, grosor));
 }
 
-/// Una mano abierta, con la palma hacia quien mira y los dedos hacia
-/// arriba. [c] es el centro de la palma; [r] su medio ancho.
-void _manoAbierta(Canvas canvas, Offset c, double r) {
-  final dedos = [
-    (c.dx - r * .72, r * 1.55, -.12),
-    (c.dx - r * .24, r * 1.85, -.04),
-    (c.dx + r * .24, r * 1.8, .04),
-    (c.dx + r * .7, r * 1.45, .12),
-  ];
-  for (final (x, largo, giro) in dedos) {
-    canvas.save();
-    canvas.translate(x, c.dy - r * .2);
-    canvas.rotate(giro);
-    final dedo = RRect.fromRectAndRadius(
-      Rect.fromLTWH(-r * .21, -largo, r * .42, largo),
-      Radius.circular(r * .21),
-    );
-    canvas.drawRRect(dedo, _relleno(_piel));
-    canvas.drawRRect(dedo, _trazo(_contorno, r * .09));
-    // La uña.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(-r * .12, -largo + r * .08, r * .24, r * .26),
-        Radius.circular(r * .1),
+/// [camino] girado [angulo] radianes y llevado a [a].
+Path _colocar(Path camino, Offset a, [double angulo = 0]) {
+  final c = math.cos(angulo);
+  final s = math.sin(angulo);
+  return camino.transform(
+    Float64List.fromList([
+      c,
+      s,
+      0,
+      0,
+      -s,
+      c,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      a.dx,
+      a.dy,
+      0,
+      1,
+    ]),
+  );
+}
+
+/// Un tubo de puntas redondas de [desde] a [hasta]: un dedo, un brazo...
+/// Si [anchoFinal] se da, se estrecha hacia [hasta].
+Path _tubo(Offset desde, Offset hasta, double ancho, [double? anchoFinal]) {
+  final d = hasta - desde;
+  final largo = d.distance;
+  final a = ancho / 2;
+  final b = (anchoFinal ?? ancho) / 2;
+  final forma = Path()
+    ..moveTo(0, -a)
+    ..lineTo(largo, -b)
+    ..arcToPoint(Offset(largo, b), radius: Radius.circular(b))
+    ..lineTo(0, a)
+    ..arcToPoint(Offset(0, -a), radius: Radius.circular(a))
+    ..close();
+  return _colocar(forma, desde, d.direction);
+}
+
+Path _unir(Iterable<Path> partes) =>
+    partes.reduce((a, b) => Path.combine(PathOperation.union, a, b));
+
+/// Una mano abierta de frente, con la palma hacia quien mira: la muñeca en
+/// el origen, los dedos hacia arriba y el pulgar hacia la izquierda.
+/// [w] es el ancho de la palma. Devuelve la silueta de una pieza.
+Path _siluetaMano(double w) {
+  final palma = Path()
+    ..addRRect(
+      RRect.fromLTRBAndCorners(
+        -w * .5,
+        -w * 1.02,
+        w * .5,
+        0,
+        topLeft: Radius.circular(w * .28),
+        topRight: Radius.circular(w * .28),
+        bottomLeft: Radius.circular(w * .45),
+        bottomRight: Radius.circular(w * .45),
       ),
-      _relleno(const Color(0xFFFBE3D3)),
     );
-    canvas.restore();
+  return _unir([
+    palma,
+    for (final (x, largo, ancho, giro) in _dedosMano)
+      _tubo(
+        Offset(x * w, -w * .8),
+        Offset(x * w, -w * .8) +
+            Offset.fromDirection(-math.pi / 2 + giro, (largo + .2) * w),
+        ancho * w,
+        ancho * w * .92,
+      ),
+    // El pulgar sale de abajo, hacia fuera.
+    _tubo(
+      Offset(-w * .3, -w * .3),
+      Offset(-w * .86, -w * .82),
+      w * .3,
+      w * .26,
+    ),
+  ]);
+}
+
+/// Los cuatro dedos, del índice al meñique: (x, largo, ancho, giro).
+const _dedosMano = [
+  (-.355, .62, .235, -.1),
+  (-.115, .72, .245, -.03),
+  (.125, .67, .24, .04),
+  (.36, .5, .215, .13),
+];
+
+/// Pinta la mano abierta de [_siluetaMano] con sus pliegues.
+void _pintarManoAbierta(Canvas canvas, double w, {double grosor = 1}) {
+  final mano = _siluetaMano(w);
+  canvas.drawPath(
+    mano,
+    _degradado(
+      mano.getBounds(),
+      const [_pielLuz, _piel, _pielSombra],
+      desde: Alignment.topLeft,
+      hasta: Alignment.bottomRight,
+    ),
+  );
+  canvas.drawPath(mano, _trazo(_contorno, grosor));
+  final pliegue = _trazo(_pielSombra, grosor * .75);
+  // Dónde se separan los dedos.
+  for (var i = 0; i < 3; i++) {
+    final x = (_dedosMano[i].$1 + _dedosMano[i + 1].$1) / 2 * w;
+    canvas.drawLine(Offset(x, -w * 1.06), Offset(x, -w * .9), pliegue);
   }
-  // El pulgar, hacia un lado.
-  canvas.save();
-  canvas.translate(c.dx - r * .9, c.dy + r * .25);
-  canvas.rotate(-.9);
-  final pulgar = RRect.fromRectAndRadius(
-    Rect.fromLTWH(-r * .23, -r * 1.15, r * .46, r * 1.15),
-    Radius.circular(r * .23),
+  // Las rayas de la palma.
+  canvas.drawPath(
+    Path()
+      ..moveTo(-w * .42, -w * .62)
+      ..quadraticBezierTo(-w * .05, -w * .48, w * .4, -w * .7),
+    pliegue,
   );
-  canvas.drawRRect(pulgar, _relleno(_piel));
-  canvas.drawRRect(pulgar, _trazo(_contorno, r * .09));
-  canvas.restore();
-  final palma = RRect.fromRectAndRadius(
-    Rect.fromCenter(center: c, width: r * 2, height: r * 2.1),
-    Radius.circular(r * .75),
+  canvas.drawPath(
+    Path()
+      ..moveTo(-w * .2, -w * .14)
+      ..quadraticBezierTo(-w * .32, -w * .42, -w * .1, -w * .66),
+    pliegue,
   );
-  canvas.drawRRect(palma, _degradado(palma.outerRect, const [_pielLuz, _piel]));
-  canvas.drawRRect(palma, _trazo(_contorno, r * .1));
-  // Las rayas de la mano.
-  final raya = Path()
-    ..moveTo(c.dx - r * .6, c.dy - r * .2)
-    ..quadraticBezierTo(c.dx, c.dy + r * .1, c.dx + r * .65, c.dy - r * .35);
-  canvas.drawPath(raya, _trazo(_pielSombra, r * .08));
 }
 
 /// Una mano abierta con su antebrazo, que baja desde arriba a la derecha
@@ -110,25 +183,27 @@ class PintorMano extends CustomPainter {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s);
-    final manga = Path()
-      ..moveTo(70, 0)
-      ..lineTo(100, 0)
-      ..lineTo(100, 24)
-      ..lineTo(84, 34)
-      ..close();
-    canvas.drawPath(manga, _relleno(_camiseta));
+    const codo = Offset(98, -4);
+    const muneca = Offset(56, 46);
+    final brazo = _tubo(codo, muneca, 21, 15);
+    _pintarPiel(canvas, brazo, grosor: 1.6);
+    // La manga de la camiseta, cortada recta.
+    final manga = _colocar(
+      Path()..addRect(const Rect.fromLTRB(-20, -13.5, 20, 13.5)),
+      codo,
+      (muneca - codo).direction,
+    );
+    canvas.drawPath(
+      manga,
+      _degradado(manga.getBounds(), const [_camiseta, _camisetaSombra]),
+    );
     canvas.drawPath(manga, _trazo(_contorno, 1.6));
-    final antebrazo = Path()
-      ..moveTo(74, 6)
-      ..lineTo(92, 26)
-      ..lineTo(58, 62)
-      ..lineTo(42, 48)
-      ..close();
-    _pintarPiel(canvas, antebrazo, grosor: 1.6);
     canvas.save();
-    canvas.translate(40, 64);
+    canvas.translate(muneca.dx, muneca.dy);
+    // Los dedos apuntan abajo a la izquierda, hacia lo que va a tocar.
     canvas.rotate(-math.pi * .78);
-    _manoAbierta(canvas, Offset.zero, 13);
+    canvas.translate(0, 3);
+    _pintarManoAbierta(canvas, 25, grosor: 1.6);
     canvas.restore();
     canvas.restore();
   }
@@ -140,23 +215,23 @@ class PintorMano extends CustomPainter {
 /// Dónde está cada parte del cuerpo en [PintorCabeza] (rejilla 100 × 80).
 /// Las orejas son dos rectángulos.
 const zonasCabeza = {
-  'ojos': [Rect.fromLTWH(33, 24, 34, 13)],
-  'orejas': [Rect.fromLTWH(18, 25, 13, 23), Rect.fromLTWH(69, 25, 13, 23)],
-  'nariz': [Rect.fromLTWH(44, 37, 12, 7)],
-  'boca': [Rect.fromLTWH(40, 44, 20, 9)],
-  'mano': [Rect.fromLTWH(76, 38, 22, 26)],
+  'ojos': [Rect.fromLTWH(36, 23, 28, 13)],
+  'orejas': [Rect.fromLTWH(24, 22, 11, 19), Rect.fromLTWH(65, 22, 11, 19)],
+  'nariz': [Rect.fromLTWH(45, 33.5, 10, 7)],
+  'boca': [Rect.fromLTWH(42, 40.5, 16, 8)],
+  'mano': [Rect.fromLTWH(79, 27, 19, 28)],
 };
 
 /// El centro de cada parte, adonde vuela lo que se nota.
 const centrosCabeza = {
-  'ojos': Offset(50, 31),
-  'orejas': Offset(27, 37),
-  'nariz': Offset(50, 40),
-  'boca': Offset(50, 48),
-  'mano': Offset(87, 49),
+  'ojos': Offset(50, 29.5),
+  'orejas': Offset(30, 31.5),
+  'nariz': Offset(50, 37),
+  'boca': Offset(50, 44.5),
+  'mano': Offset(88, 40),
 };
 
-/// Tu cabeza y tus hombros, de frente, con una mano levantada.
+/// Tu cabeza y tus hombros, de frente, saludando con una mano.
 class PintorCabeza extends CustomPainter {
   const PintorCabeza({
     this.antifaz = false,
@@ -180,14 +255,19 @@ class PintorCabeza extends CustomPainter {
   /// Cómo va lo que se nota, de 0 a 1.
   final double t;
 
+  static const _muneca = Offset(87, 54);
+  static const _codo = Offset(85, 73.5);
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, 100, alto));
 
-    _cuerpo(canvas);
     _brazo(canvas);
+    _cuerpo(canvas);
+    _cuello(canvas);
     _orejas(canvas);
     _cara(canvas);
     if (antifaz) {
@@ -219,196 +299,284 @@ class PintorCabeza extends CustomPainter {
 
   void _cuerpo(Canvas canvas) {
     final camiseta = Path()
-      ..moveTo(20, 80)
-      ..cubicTo(21, 66, 30, 60.5, 42, 59)
-      ..lineTo(58, 59)
-      ..cubicTo(70, 60.5, 79, 66, 80, 80)
+      ..moveTo(15, 82)
+      ..cubicTo(15, 70, 22, 63.5, 34, 61)
+      ..quadraticBezierTo(40, 59.6, 44, 58)
+      ..lineTo(56, 58)
+      ..quadraticBezierTo(60, 59.6, 66, 61)
+      ..cubicTo(78, 63.5, 85, 70, 85, 82)
       ..close();
-    canvas.drawPath(
-      camiseta,
-      _degradado(camiseta.getBounds(), const [_camiseta, _camisetaSombra]),
+    // La manga corta del brazo que saluda: recta en el borde.
+    const inicio = Offset(67, 63.5);
+    const largoManga = 11.0;
+    final manga = _colocar(
+      Path()
+        ..moveTo(0, -6.6)
+        ..lineTo(largoManga, -5.9)
+        ..lineTo(largoManga, 5.9)
+        ..lineTo(0, 6.6)
+        ..arcToPoint(const Offset(0, -6.6), radius: const Radius.circular(6.6))
+        ..close(),
+      inicio,
+      (_codo - inicio).direction,
     );
-    canvas.drawPath(camiseta, _trazo(_contorno, 1.1));
-    // Las costuras de las mangas y el cuello redondo.
+    final ropa = Path.combine(PathOperation.union, camiseta, manga);
+    canvas.drawPath(
+      ropa,
+      _degradado(ropa.getBounds(), const [_camiseta, _camisetaSombra]),
+    );
+    canvas.drawPath(ropa, _trazo(_contorno, 1));
+    // Las costuras de los hombros, hacia las mangas.
     for (final lado in const [-1.0, 1.0]) {
-      final costura = Path()
-        ..moveTo(50 + lado * 19, 63)
-        ..quadraticBezierTo(50 + lado * 21, 71, 50 + lado * 19.5, 80);
-      canvas.drawPath(costura, _trazo(_camisetaSombra, .8));
+      canvas.drawPath(
+        Path()
+          ..moveTo(50 + lado * 21, 62.5)
+          ..quadraticBezierTo(50 + lado * 23.5, 71, 50 + lado * 22.5, 82),
+        _trazo(_camisetaSombra, .8),
+      );
     }
-    final cuello = Path()
-      ..moveTo(42.5, 59.2)
-      ..quadraticBezierTo(50, 66, 57.5, 59.2);
-    canvas.drawPath(cuello, _relleno(_pielSombra));
-    canvas.drawPath(cuello, _trazo(_contorno, 1));
-    final ribete = Path()
-      ..moveTo(42, 59.5)
-      ..quadraticBezierTo(50, 67.5, 58, 59.5);
-    canvas.drawPath(ribete, _trazo(const Color(0xFF93C5FD), 1.3));
-    // El cuello, con la sombra de la barbilla.
-    final pescuezo = Path()
-      ..moveTo(44.5, 50)
-      ..lineTo(44, 60)
-      ..quadraticBezierTo(50, 64, 56, 60)
-      ..lineTo(55.5, 50)
+    // Un bolsillo con una hoja, para que sea su camiseta.
+    final bolsillo = RRect.fromLTRBAndCorners(
+      34,
+      68,
+      43,
+      77,
+      bottomLeft: const Radius.circular(2.5),
+      bottomRight: const Radius.circular(2.5),
+    );
+    canvas.drawRRect(bolsillo, _relleno(const Color(0xFF3B8BD0)));
+    canvas.drawRRect(bolsillo, _trazo(_camisetaSombra, .7));
+    final hoja = Path()
+      ..moveTo(36.5, 75)
+      ..quadraticBezierTo(36, 70, 41, 70)
+      ..quadraticBezierTo(41.5, 75, 36.5, 75)
       ..close();
-    canvas.drawPath(pescuezo, _relleno(_piel));
+    canvas.drawPath(hoja, _relleno(const Color(0xFF86EFAC)));
+    canvas.drawLine(
+      const Offset(36.5, 75),
+      const Offset(39.5, 72),
+      _trazo(const Color(0xFF16A34A), .5),
+    );
+  }
+
+  void _cuello(Canvas canvas) {
+    final cuello = Path()
+      ..moveTo(44.6, 46)
+      ..lineTo(44.2, 58.4)
+      ..quadraticBezierTo(50, 62.5, 55.8, 58.4)
+      ..lineTo(55.4, 46)
+      ..close();
+    canvas.drawPath(cuello, _relleno(_piel));
+    // La sombra de la barbilla.
     canvas.drawPath(
       Path()
-        ..moveTo(44.4, 52)
-        ..quadraticBezierTo(50, 56.5, 55.6, 52)
-        ..lineTo(55.5, 50)
-        ..lineTo(44.5, 50)
+        ..moveTo(44.5, 49)
+        ..quadraticBezierTo(50, 54.5, 55.5, 49)
+        ..lineTo(55.4, 46)
+        ..lineTo(44.6, 46)
         ..close(),
-      _relleno(_pielSombra.withValues(alpha: .7)),
+      _relleno(_pielSombra.withValues(alpha: .75)),
     );
-    canvas.drawLine(
-      const Offset(44.5, 50),
-      const Offset(44, 59.5),
-      _trazo(_contorno, .9),
-    );
-    canvas.drawLine(
-      const Offset(55.5, 50),
-      const Offset(56, 59.5),
-      _trazo(_contorno, .9),
-    );
+    final borde = _trazo(_contorno, .9);
+    canvas.drawLine(const Offset(44.6, 47), const Offset(44.2, 58.4), borde);
+    canvas.drawLine(const Offset(55.4, 47), const Offset(55.8, 58.4), borde);
+    // El cuello redondo de la camiseta.
+    final ribete = Path()
+      ..moveTo(43.2, 57.8)
+      ..quadraticBezierTo(50, 64.5, 56.8, 57.8);
+    canvas.drawPath(ribete, _trazo(const Color(0xFF93C5FD), 1.6));
+    canvas.drawPath(ribete, _trazo(_contorno, .5));
   }
 
   void _brazo(Canvas canvas) {
-    // La manga y el antebrazo levantado hasta la mano.
-    final manga = Path()
-      ..moveTo(68, 62)
-      ..quadraticBezierTo(74, 60, 79, 64)
-      ..lineTo(76, 72)
-      ..quadraticBezierTo(72, 70, 69, 72)
-      ..close();
-    canvas.drawPath(manga, _relleno(_camiseta));
-    canvas.drawPath(manga, _trazo(_contorno, 1));
-    final antebrazo = Path()
-      ..moveTo(75.5, 63)
-      ..lineTo(82.5, 54)
-      ..lineTo(90, 56)
-      ..lineTo(79, 67)
-      ..close();
-    _pintarPiel(canvas, antebrazo, grosor: .9);
-    _manoAbierta(canvas, const Offset(87.5, 50), 5.4);
+    // Del hombro sale al codo y sube hasta la mano, que saluda.
+    const hombro = Offset(69, 64);
+    final brazo = _unir([
+      _tubo(hombro, _codo, 9, 8),
+      _tubo(_codo, _muneca, 8, 6.6),
+    ]);
+    _pintarPiel(canvas, brazo, grosor: .9);
+    // El pliegue del codo.
+    canvas.drawPath(
+      Path()
+        ..moveTo(_codo.dx - 2.6, _codo.dy - 1.2)
+        ..quadraticBezierTo(
+          _codo.dx - .8,
+          _codo.dy - 1.8,
+          _codo.dx - .2,
+          _codo.dy - 3.6,
+        ),
+      _trazo(_pielSombra, .7),
+    );
+    canvas.save();
+    canvas.translate(_muneca.dx, _muneca.dy + 1.4);
+    canvas.rotate(.08);
+    _pintarManoAbierta(canvas, 12.5, grosor: .85);
+    canvas.restore();
   }
 
   void _orejas(Canvas canvas) {
-    for (final x in const [27.0, 73.0]) {
-      final oreja = Rect.fromCenter(
-        center: Offset(x, 37),
-        width: 9,
-        height: 14,
+    for (final lado in const [-1.0, 1.0]) {
+      final x = 50 + lado * 18.4;
+      final oreja = Path()
+        ..moveTo(x - lado * 1.6, 25.5)
+        ..cubicTo(x + lado * 4.4, 23, x + lado * 5.4, 33.5, x + lado * 1.4, 38)
+        ..quadraticBezierTo(x, 39.4, x - lado * 1.8, 37.6)
+        ..close();
+      canvas.drawPath(
+        oreja,
+        _degradado(oreja.getBounds(), const [_piel, _pielSombra]),
       );
-      canvas.drawOval(oreja, _degradado(oreja, const [_piel, _pielSombra]));
-      canvas.drawOval(oreja, _trazo(_contorno, 1.1));
-      final hueco = Path()
-        ..moveTo(x + (x < 50 ? 1.6 : -1.6), 32)
-        ..quadraticBezierTo(
-          x + (x < 50 ? -2.4 : 2.4),
-          36,
-          x + (x < 50 ? .2 : -.2),
-          42,
-        );
-      canvas.drawPath(hueco, _trazo(_pielSombra, 1.1));
+      canvas.drawPath(oreja, _trazo(_contorno, .95));
+      canvas.drawPath(
+        Path()
+          ..moveTo(x + lado * .4, 28)
+          ..quadraticBezierTo(x + lado * 3, 30.5, x + lado * .6, 35),
+        _trazo(_pielSombra, .9),
+      );
     }
   }
 
   void _cara(Canvas canvas) {
-    const cara = Rect.fromLTWH(29, 13, 42, 44);
-    canvas.drawOval(
+    final cara = Path()
+      ..moveTo(50, 9)
+      ..cubicTo(61.5, 9, 67.5, 17.5, 67.5, 29.5)
+      ..cubicTo(67.5, 41, 60, 50, 50, 50.4)
+      ..cubicTo(40, 50, 32.5, 41, 32.5, 29.5)
+      ..cubicTo(32.5, 17.5, 38.5, 9, 50, 9)
+      ..close();
+    canvas.drawPath(
       cara,
       Paint()
         ..shader = const RadialGradient(
-          center: Alignment(-.25, -.3),
+          center: Alignment(-.2, -.25),
           radius: .95,
           colors: [_pielLuz, _piel, _pielSombra],
-          stops: [0, .6, 1],
-        ).createShader(cara),
+          stops: [0, .62, 1],
+        ).createShader(cara.getBounds()),
     );
-    canvas.drawOval(cara, _trazo(_contorno, 1.1));
-    // Pelo con flequillo de mechones y un brillo.
+    canvas.drawPath(cara, _trazo(_contorno, 1));
+    // Mofletes.
+    for (final x in const [38.8, 61.2]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, 38.6), width: 6, height: 3.6),
+        _relleno(const Color(0x4DF87171)),
+      );
+    }
+    // El pelo: un casco con flequillo de mechones que deja ver la frente.
     final pelo = Path()
-      ..moveTo(29, 33)
-      ..cubicTo(25, 9, 75, 9, 71, 33)
-      ..quadraticBezierTo(69, 23, 64, 20.5)
-      ..quadraticBezierTo(62, 25, 57.5, 23.5)
-      ..quadraticBezierTo(55, 27, 50, 24)
-      ..quadraticBezierTo(45, 27.5, 42, 23.2)
-      ..quadraticBezierTo(37.5, 25.5, 35.5, 21)
-      ..quadraticBezierTo(31, 24, 29, 33)
+      ..moveTo(32, 31)
+      ..cubicTo(28.5, 12, 38, 4.6, 50.5, 4.6)
+      ..cubicTo(63, 4.6, 71.5, 12.5, 68, 31)
+      ..quadraticBezierTo(67.4, 22.5, 63.6, 18.4)
+      ..quadraticBezierTo(61.8, 22.6, 57.8, 21.6)
+      ..quadraticBezierTo(55.4, 17.6, 54.2, 16.6)
+      ..quadraticBezierTo(51.4, 22.4, 45.8, 21.4)
+      ..quadraticBezierTo(43.2, 18.6, 42.6, 17)
+      ..quadraticBezierTo(39.4, 22.6, 36.6, 20.4)
+      ..quadraticBezierTo(33.4, 23.5, 32, 31)
       ..close();
     canvas.drawPath(
       pelo,
       _degradado(pelo.getBounds(), const [
-        Color(0xFF9A6236),
+        Color(0xFFA0683A),
         _pelo,
         _peloOscuro,
       ]),
     );
     canvas.drawPath(pelo, _trazo(_peloOscuro, .9));
-    for (final (a, b) in const [
-      (Offset(38, 14.5), Offset(44, 13.2)),
-      (Offset(47, 12.6), Offset(53, 12.6)),
+    // Mechones y brillo.
+    final mechon = _trazo(_peloOscuro, .6);
+    for (final p in [
+      Path()
+        ..moveTo(45, 8)
+        ..quadraticBezierTo(41, 12, 40.5, 17.5),
+      Path()
+        ..moveTo(53, 7.4)
+        ..quadraticBezierTo(55.6, 11, 56.4, 16),
+      Path()
+        ..moveTo(62, 10.5)
+        ..quadraticBezierTo(64.6, 14, 65.4, 19.5),
     ]) {
-      canvas.drawLine(a, b, _trazo(const Color(0x66FFFFFF), 1.2));
+      canvas.drawPath(p, mechon);
     }
-    // Mofletes.
-    for (final x in const [36.5, 63.5]) {
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, 42), width: 6.5, height: 4.2),
-        _relleno(const Color(0x55F87171)),
-      );
-    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(40, 9.6)
+        ..quadraticBezierTo(45, 6.8, 50, 6.8),
+      _trazo(const Color(0x66FFFFFF), 1.3),
+    );
+    // El remolino de arriba.
+    canvas.drawPath(
+      Path()
+        ..moveTo(50, 4.8)
+        ..quadraticBezierTo(51, 1.6, 54, 2.4),
+      _trazo(_peloOscuro, 1),
+    );
   }
 
   void _ojos(Canvas canvas) {
-    for (final x in const [42.0, 58.0]) {
-      final ceja = Path()
-        ..moveTo(x - 4, 26.4)
-        ..quadraticBezierTo(x, 24.4, x + 4, 26.2);
-      canvas.drawPath(ceja, _trazo(_peloOscuro, 1.3));
+    for (final x in const [43.4, 56.6]) {
+      final dentro = x < 50 ? 1.0 : -1.0;
+      // La ceja, un poco arqueada.
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 3.6, 24.8 + dentro * .4)
+          ..quadraticBezierTo(x, 22.8, x + 3.6, 24.8 - dentro * .4),
+        _trazo(_peloOscuro, 1.25),
+      );
       final ojo = Rect.fromCenter(
-        center: Offset(x, 31),
-        width: 7.6,
-        height: 6.6,
+        center: Offset(x, 30),
+        width: 6.6,
+        height: 6.4,
       );
       canvas.drawOval(ojo, _relleno(Colors.white));
+      canvas.save();
+      canvas.clipPath(Path()..addOval(ojo));
       canvas.drawCircle(
-        Offset(x, 31.4),
-        2.4,
+        Offset(x, 30.5),
+        2.5,
         _relleno(const Color(0xFF7C4A1E)),
       );
       canvas.drawCircle(
-        Offset(x, 31.4),
-        1.3,
+        Offset(x, 30.5),
+        1.35,
         _relleno(const Color(0xFF1F130A)),
       );
-      canvas.drawCircle(Offset(x + .8, 30.5), .7, _relleno(Colors.white));
+      canvas.restore();
+      canvas.drawCircle(Offset(x + .9, 29.5), .75, _relleno(Colors.white));
+      canvas.drawCircle(Offset(x - .8, 31.4), .35, _relleno(Colors.white));
+      // El párpado de arriba, con una pestaña hacia fuera.
       canvas.drawArc(
         ojo,
-        math.pi * 1.05,
-        math.pi * .9,
+        math.pi * 1.08,
+        math.pi * .84,
         false,
-        _trazo(_contorno, 1),
+        _trazo(_contorno, 1.1),
+      );
+      canvas.drawLine(
+        Offset(x - dentro * 3.1, 28.6),
+        Offset(x - dentro * 4.2, 27.6),
+        _trazo(_contorno, .8),
       );
     }
   }
 
   void _antifaz(Canvas canvas) {
-    // La cinta da la vuelta a la cabeza por encima de las orejas.
-    canvas.drawLine(
-      const Offset(29.2, 29.5),
-      const Offset(70.8, 29.5),
-      _trazo(const Color(0xFF1E3A8A), 2.6),
-    );
+    // La cinta rodea la cabeza por encima de las orejas.
+    for (final lado in const [-1.0, 1.0]) {
+      canvas.drawLine(
+        Offset(50 + lado * 13, 29.4),
+        Offset(50 + lado * 17.6, 28.4),
+        _trazo(const Color(0xFF1E3A8A), 2.4),
+      );
+    }
     final mascara = Path()
-      ..moveTo(33, 29)
-      ..cubicTo(33, 23.5, 47, 23.5, 50, 26.5)
-      ..cubicTo(53, 23.5, 67, 23.5, 67, 29)
-      ..cubicTo(67, 36.5, 55, 37.5, 50, 34.2)
-      ..cubicTo(45, 37.5, 33, 36.5, 33, 29)
+      ..moveTo(35.4, 29)
+      ..cubicTo(35.4, 23.4, 47, 23.2, 50, 26.2)
+      ..cubicTo(53, 23.2, 64.6, 23.4, 64.6, 29)
+      ..cubicTo(64.6, 36, 55, 36.8, 50, 33.6)
+      ..cubicTo(45, 36.8, 35.4, 36, 35.4, 29)
       ..close();
     canvas.drawPath(
       mascara,
@@ -418,12 +586,13 @@ class PintorCabeza extends CustomPainter {
       ]),
     );
     canvas.drawPath(mascara, _trazo(const Color(0xFF172554), 1));
-    // Pespunte y dos estrellas de juego.
     canvas.drawPath(
-      mascara.shift(Offset.zero),
-      _trazo(const Color(0x55BFDBFE), .5)..strokeWidth = .45,
+      Path()
+        ..moveTo(38, 26.6)
+        ..quadraticBezierTo(42, 24.6, 46.5, 25.6),
+      _trazo(const Color(0x66BFDBFE), .8),
     );
-    for (final c in const [Offset(41, 29.8), Offset(59, 29.8)]) {
+    for (final c in const [Offset(42.6, 29.4), Offset(57.4, 29.4)]) {
       _estrella(canvas, c, 2.1, const Color(0xFFFDE68A));
     }
   }
@@ -440,64 +609,69 @@ class PintorCabeza extends CustomPainter {
   }
 
   void _nariz(Canvas canvas) {
-    final nariz = Path()
-      ..moveTo(50.4, 35)
-      ..quadraticBezierTo(47, 41, 49.4, 42.2)
-      ..quadraticBezierTo(51.6, 43, 53, 41);
-    canvas.drawPath(nariz, _trazo(_contorno, 1));
+    // Solo la punta: una curva y las dos aletas.
+    canvas.drawPath(
+      Path()
+        ..moveTo(47.6, 37.6)
+        ..quadraticBezierTo(50, 39.4, 52.4, 37.6),
+      _trazo(_contorno, .95),
+    );
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(51, 38.5), width: 2.6, height: 4.6),
-      _relleno(const Color(0x44FFFFFF)),
+      Rect.fromCenter(center: const Offset(50, 35.6), width: 3, height: 3.4),
+      _relleno(const Color(0x40FFFFFF)),
     );
   }
 
   void _boca(Canvas canvas) {
     if (mordiendo) {
-      final boca = Rect.fromCenter(
-        center: const Offset(50, 48.4),
-        width: 10,
-        height: 6.6,
-      );
-      canvas.drawOval(boca, _relleno(const Color(0xFF7F1D1D)));
+      final boca = Path()
+        ..moveTo(45, 42.6)
+        ..quadraticBezierTo(50, 41.2, 55, 42.6)
+        ..quadraticBezierTo(55.4, 48.4, 50, 48.6)
+        ..quadraticBezierTo(44.6, 48.4, 45, 42.6)
+        ..close();
+      canvas.drawPath(boca, _relleno(const Color(0xFF7F1D1D)));
+      canvas.save();
+      canvas.clipPath(boca);
       canvas.drawRect(
-        Rect.fromLTWH(46.3, 45.3, 7.4, 1.7),
+        const Rect.fromLTWH(44, 41, 12, 2.8),
         _relleno(Colors.white),
       );
       canvas.drawOval(
-        Rect.fromCenter(
-          center: const Offset(50, 50.4),
-          width: 5.6,
-          height: 2.4,
-        ),
+        Rect.fromCenter(center: const Offset(50, 48), width: 7, height: 3.6),
         _relleno(const Color(0xFFF87171)),
       );
-      canvas.drawOval(boca, _trazo(_contorno, 1));
+      canvas.restore();
+      canvas.drawPath(boca, _trazo(_contorno, .95));
       return;
     }
     final sonrisa = Path()
-      ..moveTo(44, 46.6)
-      ..quadraticBezierTo(50, 53, 56, 46.6)
-      ..quadraticBezierTo(50, 49, 44, 46.6)
+      ..moveTo(44.6, 42.4)
+      ..quadraticBezierTo(50, 44.2, 55.4, 42.4)
+      ..quadraticBezierTo(54.4, 47.8, 50, 47.8)
+      ..quadraticBezierTo(45.6, 47.8, 44.6, 42.4)
       ..close();
-    canvas.drawPath(sonrisa, _relleno(const Color(0xFFB91C1C)));
-    canvas.drawPath(
-      Path()
-        ..moveTo(44.5, 46.8)
-        ..quadraticBezierTo(50, 48.8, 55.5, 46.8)
-        ..lineTo(55, 47.8)
-        ..quadraticBezierTo(50, 49.6, 45, 47.8)
-        ..close(),
+    canvas.drawPath(sonrisa, _relleno(const Color(0xFF9F1D1D)));
+    canvas.save();
+    canvas.clipPath(sonrisa);
+    canvas.drawRect(
+      const Rect.fromLTWH(44, 41.5, 12, 2.9),
       _relleno(Colors.white),
     );
-    canvas.drawPath(sonrisa, _trazo(_contorno, 1.1));
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(50, 48.2), width: 6.4, height: 3.4),
+      _relleno(const Color(0xFFF87171)),
+    );
+    canvas.restore();
+    canvas.drawPath(sonrisa, _trazo(_contorno, .95));
   }
 
   /// Una pinza de tender de madera, cerrada sobre la nariz.
   void _pinzaEnLaNariz(Canvas canvas) {
     canvas.save();
-    canvas.translate(50.2, 40.2);
+    canvas.translate(50.2, 37);
     canvas.rotate(.5);
-    PintorPinza.pintarPinza(canvas, largo: 15, ancho: 2.6, abierta: 0);
+    PintorPinza.pintarPinza(canvas, largo: 14, ancho: 2.5, abierta: 0);
     canvas.restore();
   }
 
@@ -834,11 +1008,14 @@ class PintorRegla extends CustomPainter {
     final cero = dedos + caida * cm;
     final arriba = cero - largo * cm;
 
-    // Tu índice pasa por detrás de la regla.
-    _dedo(
-      canvas,
-      Rect.fromLTRB(cerrados ? 37 : 27, dedos - 4.5, 72, dedos + 1.5),
-    );
+    // Tu mano espera abajo: el índice pasa por detrás de la regla.
+    final tuya = Offset(83, dedos + 3.8);
+    _indice(canvas, tuya, cerrados ? 40 : 37.5, 0);
+
+    // La mano de arriba: su índice también va por detrás.
+    final abierta = soltada ? 3.2 : 0.0;
+    const suya = Offset(84, 23.4);
+    _indice(canvas, suya, 39, -abierta);
 
     canvas.save();
     canvas.clipRect(const Rect.fromLTWH(0, 0, 100, alto));
@@ -880,77 +1057,129 @@ class PintorRegla extends CustomPainter {
     }
     canvas.restore();
 
-    // La mano de arriba, con su manga: sujeta la regla con dos dedos y la
-    // suelta.
-    final abierta = soltada ? 6.0 : 0.0;
-    final mangaArriba = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(86, 0, 20, 20),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(mangaArriba, _relleno(const Color(0xFF16A34A)));
-    canvas.drawRRect(mangaArriba, _trazo(_contorno, .8));
-    _dedo(
+    // Lo que queda por delante de la regla: la palma, los dedos doblados y
+    // el pulgar. Al soltar, el pulgar de arriba se aparta.
+    _manoDelante(
       canvas,
-      Rect.fromLTRB(36 - abierta, 7 - abierta / 2, 66, 12.5 - abierta / 2),
+      suya,
+      puntaPulgar: soltada ? 60.5 : 51.5,
+      bajaPulgar: soltada ? 7 : 0,
+      manga: const Color(0xFF16A34A),
+      mangaSombra: const Color(0xFF15803D),
     );
-    final palmaArriba = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(60, 1.5, 30, 17),
-      const Radius.circular(8),
-    );
-    canvas.drawRRect(
-      palmaArriba,
-      _degradado(palmaArriba.outerRect, const [_pielLuz, _piel, _pielSombra]),
-    );
-    canvas.drawRRect(palmaArriba, _trazo(_contorno, .9));
-    _dedo(
+    // Tu pulgar se cierra sobre la regla al atraparla.
+    _manoDelante(
       canvas,
-      Rect.fromLTRB(57 + abierta, 12 - abierta / 2, 69, 18 - abierta / 2),
-    );
-
-    // Tu mano, a la derecha, con su manga y el pulgar por delante.
-    final manga = RRect.fromRectAndRadius(
-      Rect.fromLTWH(88, dedos - 9, 16, 24),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(manga, _relleno(_camiseta));
-    canvas.drawRRect(manga, _trazo(_contorno, .8));
-    final palma = RRect.fromRectAndRadius(
-      Rect.fromLTWH(64, dedos - 8.5, 27, 22),
-      const Radius.circular(9),
-    );
-    canvas.drawRRect(
-      palma,
-      _degradado(palma.outerRect, const [_pielLuz, _piel, _pielSombra]),
-    );
-    canvas.drawRRect(palma, _trazo(_contorno, .9));
-    for (var k = 0; k < 3; k++) {
-      _dedo(
-        canvas,
-        Rect.fromLTRB(
-          66,
-          dedos + 4 + k * 3.2,
-          74 - k * 1.5,
-          dedos + 7 + k * 3.2,
-        ),
-      );
-    }
-    _dedo(
-      canvas,
-      Rect.fromLTRB(cerrados ? 57 : 64, dedos + .5, 73, dedos + 6.5),
+      tuya,
+      puntaPulgar: cerrados ? 51 : 59.5,
+      bajaPulgar: cerrados ? 0 : 7.4,
+      manga: _camiseta,
+      mangaSombra: _camisetaSombra,
     );
 
     // La altura de tus dedos.
     final guia = _trazo(const Color(0x88DC2626), .5);
-    for (var x = 4.0; x < 26; x += 3) {
+    for (var x = 4.0; x < 30; x += 3) {
       canvas.drawLine(Offset(x, dedos), Offset(x + 1.6, dedos), guia);
     }
     canvas.restore();
   }
 
-  void _dedo(Canvas canvas, Rect r) {
-    final rr = RRect.fromRectAndRadius(r, Radius.circular(r.height / 2));
-    canvas.drawRRect(rr, _degradado(r, const [_pielLuz, _piel, _pielSombra]));
-    canvas.drawRRect(rr, _trazo(_contorno, .8));
+  /// El índice, estirado hacia la izquierda desde la mano que tiene la
+  /// muñeca en [muneca], hasta [punta] (x). [sube] lo aparta hacia arriba.
+  void _indice(Canvas canvas, Offset muneca, double punta, double sube) {
+    final dedo = _tubo(
+      muneca + Offset(-13, -5.6 + sube),
+      Offset(punta + 2.4, muneca.dy - 5.4 + sube),
+      5.4,
+      4.6,
+    );
+    _pintarPiel(canvas, dedo, grosor: .8);
+    // La uña, en la punta.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(punta + .6, muneca.dy - 7.3 + sube, 3.6, 2),
+        const Radius.circular(1),
+      ),
+      _relleno(const Color(0xFFFDE4D2)),
+    );
+    // Los pliegues de los nudillos.
+    for (final x in const [-21.0, -29.0]) {
+      if (muneca.dx + x < punta + 5) continue;
+      canvas.drawLine(
+        Offset(muneca.dx + x, muneca.dy - 3.6 + sube),
+        Offset(muneca.dx + x + .6, muneca.dy - 2.4 + sube),
+        _trazo(_pielSombra, .6),
+      );
+    }
+  }
+
+  /// La palma con los dedos doblados, el pulgar y la manga de la mano que
+  /// tiene la muñeca en [muneca].
+  void _manoDelante(
+    Canvas canvas,
+    Offset muneca, {
+    required double puntaPulgar,
+    required double bajaPulgar,
+    required Color manga,
+    required Color mangaSombra,
+  }) {
+    final m = muneca;
+    final palma = _unir([
+      Path()..addRRect(
+        RRect.fromLTRBAndCorners(
+          m.dx - 18.5,
+          m.dy - 9,
+          m.dx + 2,
+          m.dy + 10.5,
+          topLeft: const Radius.circular(5),
+          bottomLeft: const Radius.circular(7),
+          topRight: const Radius.circular(2),
+          bottomRight: const Radius.circular(2),
+        ),
+      ),
+      // Los tres dedos doblados, recogidos contra la palma.
+      for (final (dy, r) in const [(-1.4, 3.1), (3.4, 3.0), (7.8, 2.7)])
+        Path()..addOval(
+          Rect.fromCircle(center: Offset(m.dx - 18.8, m.dy + dy), radius: r),
+        ),
+    ]);
+    _pintarPiel(canvas, palma, grosor: .85);
+    for (final dy in const [.9, 5.6]) {
+      canvas.drawLine(
+        Offset(m.dx - 21.6, m.dy + dy),
+        Offset(m.dx - 18, m.dy + dy),
+        _trazo(_pielSombra, .6),
+      );
+    }
+    // El pulgar, por delante.
+    final base = m + const Offset(-7, 7.4);
+    final punta = Offset(puntaPulgar + 2.6, m.dy + 1.2 + bajaPulgar);
+    final pulgar = _tubo(base, punta, 6.2, 5.2);
+    _pintarPiel(canvas, pulgar, grosor: .85);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(puntaPulgar + .6, punta.dy - 2.3, 3.8, 2.2),
+        const Radius.circular(1.1),
+      ),
+      _relleno(const Color(0xFFFDE4D2)),
+    );
+    // La manga, con su puño.
+    final tela = RRect.fromLTRBAndCorners(
+      m.dx,
+      m.dy - 11.5,
+      m.dx + 20,
+      m.dy + 13,
+      topLeft: const Radius.circular(3),
+      bottomLeft: const Radius.circular(3),
+    );
+    canvas.drawRRect(tela, _degradado(tela.outerRect, [manga, mangaSombra]));
+    canvas.drawRRect(tela, _trazo(_contorno, .85));
+    canvas.drawLine(
+      Offset(m.dx + 3.4, m.dy - 11),
+      Offset(m.dx + 3.4, m.dy + 12.5),
+      _trazo(mangaSombra, .9),
+    );
   }
 
   @override
@@ -1026,8 +1255,8 @@ class PintorCompas extends CustomPainter {
 const sitiosCompas = {
   'espalda': Offset(27, 44),
   'brazo': Offset(58, 29),
-  'palma': Offset(78, 30),
-  'yema': Offset(95, 26),
+  'palma': Offset(79, 29.5),
+  'yema': Offset(95, 27),
 };
 
 /// Tú, de espaldas, con el brazo estirado y la palma hacia arriba, para la
@@ -1049,145 +1278,160 @@ class PintorEspalda extends CustomPainter {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, 100, alto));
 
-    // El brazo que cuelga, con la mano.
-    final caido = Path()
-      ..moveTo(12, 25)
-      ..quadraticBezierTo(5, 34, 5.5, 52)
-      ..lineTo(11.5, 52)
-      ..quadraticBezierTo(12, 38, 16, 30)
+    // El cuerpo de una pieza: la espalda, el brazo que cuelga y el que se
+    // estira con la mano abierta, la palma hacia arriba.
+    final espalda = Path()
+      ..moveTo(23, 19.5)
+      ..lineTo(31, 19.5)
+      ..quadraticBezierTo(33, 22.4, 38.5, 23)
+      ..quadraticBezierTo(43, 24, 43, 29)
+      ..quadraticBezierTo(41.6, 36, 40.6, 42)
+      ..quadraticBezierTo(39.8, 50, 40.6, 60)
+      ..lineTo(13.4, 60)
+      ..quadraticBezierTo(14.2, 50, 13.4, 42)
+      ..quadraticBezierTo(12.4, 36, 11, 29)
+      ..quadraticBezierTo(11, 24, 15.5, 23)
+      ..quadraticBezierTo(21, 22.4, 23, 19.5)
       ..close();
-    _pintarPiel(canvas, caido, grosor: .8);
-    canvas.drawOval(
-      const Rect.fromLTWH(4.6, 50.5, 8, 9.5),
-      _degradado(const Rect.fromLTWH(4.6, 50.5, 8, 9.5), const [
+    final cuerpo = _unir([
+      espalda,
+      // El brazo que cuelga, con la mano.
+      _tubo(const Offset(14, 27), const Offset(10.6, 42), 7.4, 6.4),
+      _tubo(const Offset(10.6, 42), const Offset(10, 52), 6.4, 5.6),
+      Path()..addOval(
+        Rect.fromCenter(center: const Offset(10, 54.6), width: 6.4, height: 8),
+      ),
+      // El brazo estirado: hombro, codo y antebrazo.
+      _tubo(const Offset(38, 26.6), const Offset(56, 29.2), 8.6, 7.4),
+      _tubo(const Offset(56, 29.2), const Offset(73, 29.8), 7.4, 6.2),
+      // La mano, de lado: la palma, los dedos juntos y el pulgar.
+      _tubo(const Offset(72, 30), const Offset(82, 29.4), 7.6, 7),
+      _tubo(const Offset(81, 28.1), const Offset(96.4, 27.2), 3.6, 3.2),
+      _tubo(const Offset(81, 30.9), const Offset(94.6, 30.6), 3.6, 3.2),
+      _tubo(const Offset(76, 27.6), const Offset(79.6, 23.2), 3.6, 3.2),
+    ]);
+    canvas.drawPath(
+      cuerpo,
+      _degradado(const Rect.fromLTWH(0, 15, 100, 50), const [
+        _pielLuz,
         _piel,
         _pielSombra,
       ]),
     );
-    canvas.drawOval(
-      const Rect.fromLTWH(4.6, 50.5, 8, 9.5),
-      _trazo(_contorno, .8),
+    canvas.drawPath(cuerpo, _trazo(_contorno, .85));
+    final pliegue = _trazo(_pielSombra, .6);
+    // Los dedos, los nudillos y el codo.
+    canvas.drawLine(const Offset(84, 29.5), const Offset(94, 29.1), pliegue);
+    canvas.drawPath(
+      Path()
+        ..moveTo(78.4, 31.6)
+        ..quadraticBezierTo(80.6, 30.4, 81, 28.4),
+      pliegue,
     );
-
-    // El brazo estirado: hombro, codo y antebrazo hasta la muñeca.
-    final brazo = Path()
-      ..moveTo(38, 22.5)
-      ..quadraticBezierTo(50, 23, 56, 24.6)
-      ..lineTo(72, 25.6)
-      ..lineTo(72, 33.6)
-      ..lineTo(56, 33)
-      ..quadraticBezierTo(46, 33.6, 40, 31)
-      ..close();
-    _pintarPiel(canvas, brazo, grosor: .8);
-    // El pliegue del codo.
-    canvas.drawLine(
-      const Offset(50, 31.6),
-      const Offset(52.5, 29.6),
-      _trazo(_pielSombra, .7),
+    canvas.drawLine(const Offset(55, 32.2), const Offset(57.4, 31), pliegue);
+    canvas.drawPath(
+      Path()
+        ..moveTo(7.8, 55.6)
+        ..quadraticBezierTo(10, 57, 12.2, 55.6),
+      pliegue,
     );
-
-    // La mano con la palma hacia arriba y los dedos estirados.
-    for (var k = 0; k < 4; k++) {
-      final y = 24.2 + k * 2.55;
-      final dedo = RRect.fromRectAndRadius(
-        Rect.fromLTWH(80, y, k == 0 ? 17.5 : 16 - k * 1.4, 2.6),
-        const Radius.circular(1.3),
-      );
-      canvas.drawRRect(dedo, _relleno(_piel));
-      canvas.drawRRect(dedo, _trazo(_contorno, .55));
-      // Las yemas, un poco más rosadas.
-      canvas.drawCircle(
-        Offset(dedo.right - 1.3, y + 1.3),
-        .9,
-        _relleno(const Color(0x55F87171)),
-      );
-    }
-    final palma = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(69.5, 23.4, 15, 12.5),
-      const Radius.circular(4.5),
-    );
-    canvas.drawRRect(
-      palma,
-      _degradado(palma.outerRect, const [_pielLuz, _piel]),
-    );
-    canvas.drawRRect(palma, _trazo(_contorno, .8));
-    canvas.drawArc(
-      const Rect.fromLTWH(72, 25, 9, 8),
-      .4,
-      2,
-      false,
-      _trazo(_pielSombra, .55),
-    );
-    final pulgar = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(73.5, 17.8, 3.2, 7.6),
-      const Radius.circular(1.6),
-    );
-    canvas.drawRRect(pulgar, _relleno(_piel));
-    canvas.drawRRect(pulgar, _trazo(_contorno, .7));
-
-    // La espalda, con los omóplatos y la columna, y el pantalón.
-    final espalda = Path()
-      ..moveTo(13, 22)
-      ..quadraticBezierTo(27, 18.5, 41, 22)
-      ..quadraticBezierTo(44, 26, 42, 36)
-      ..quadraticBezierTo(40, 48, 41, 58)
-      ..lineTo(13, 58)
-      ..quadraticBezierTo(14, 48, 12, 36)
-      ..quadraticBezierTo(10, 26, 13, 22)
-      ..close();
-    _pintarPiel(canvas, espalda, grosor: .9);
+    // Los omóplatos y la columna.
     for (final lado in const [-1.0, 1.0]) {
-      final omoplato = Path()
-        ..moveTo(27 + lado * 4, 26)
-        ..quadraticBezierTo(27 + lado * 11, 27, 27 + lado * 9, 36);
-      canvas.drawPath(omoplato, _trazo(_pielSombra, .8));
+      canvas.drawPath(
+        Path()
+          ..moveTo(27 + lado * 4.4, 27)
+          ..quadraticBezierTo(27 + lado * 11, 27.6, 27 + lado * 9.4, 36.4)
+          ..quadraticBezierTo(27 + lado * 7, 38.6, 27 + lado * 4.6, 37.6),
+        _trazo(_pielSombra, .75),
+      );
     }
-    for (var y = 24.0; y < 56; y += 3) {
-      canvas.drawCircle(Offset(27, y), .45, _relleno(_pielSombra));
-    }
-    final pantalon = Path()
-      ..moveTo(13, 57)
-      ..lineTo(41, 57)
-      ..lineTo(42, 64)
-      ..lineTo(12, 64)
-      ..close();
-    canvas.drawPath(pantalon, _relleno(const Color(0xFF16A34A)));
-    canvas.drawPath(pantalon, _trazo(_contorno, .8));
+    canvas.drawPath(
+      Path()
+        ..moveTo(27, 24)
+        ..quadraticBezierTo(27.6, 40, 27, 58),
+      _trazo(_pielSombra.withValues(alpha: .8), .7),
+    );
 
-    // La cabeza, de espaldas: el cuello, las orejas y el pelo.
-    canvas.drawRect(const Rect.fromLTWH(22.5, 15, 9, 7), _relleno(_pielSombra));
-    for (final x in const [18.4, 35.6]) {
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, 11), width: 3.6, height: 5.6),
-        _relleno(_piel),
+    // El pantalón corto, con su goma.
+    final pantalon = Path()
+      ..moveTo(13.4, 57)
+      ..lineTo(40.6, 57)
+      ..lineTo(41.6, 64.5)
+      ..lineTo(12.4, 64.5)
+      ..close();
+    canvas.drawPath(
+      pantalon,
+      _degradado(pantalon.getBounds(), const [
+        Color(0xFF22C55E),
+        Color(0xFF15803D),
+      ]),
+    );
+    canvas.drawPath(pantalon, _trazo(_contorno, .85));
+    canvas.drawLine(
+      const Offset(13.6, 59),
+      const Offset(40.6, 59),
+      _trazo(const Color(0xFF166534), .6),
+    );
+
+    // La cabeza de espaldas: la nuca, las orejas y el pelo con su remolino.
+    final nuca = Path()
+      ..moveTo(23.2, 14)
+      ..lineTo(23, 21)
+      ..quadraticBezierTo(27, 22.6, 31, 21)
+      ..lineTo(30.8, 14)
+      ..close();
+    canvas.drawPath(nuca, _relleno(_piel));
+    canvas.drawPath(nuca, _trazo(_contorno, .75));
+    for (final lado in const [-1.0, 1.0]) {
+      final oreja = Rect.fromCenter(
+        center: Offset(27 + lado * 8.6, 11.6),
+        width: 3.6,
+        height: 6,
       );
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, 11), width: 3.6, height: 5.6),
-        _trazo(_contorno, .7),
+      canvas.drawOval(oreja, _degradado(oreja, const [_piel, _pielSombra]));
+      canvas.drawOval(oreja, _trazo(_contorno, .7));
+    }
+    final pelo = Path()
+      ..moveTo(18.6, 13)
+      ..cubicTo(17, 2.6, 37, 2.6, 35.4, 13)
+      ..quadraticBezierTo(35, 16.4, 32.4, 17.6)
+      ..quadraticBezierTo(31, 16.4, 29.6, 17.8)
+      ..quadraticBezierTo(28.4, 16.6, 27, 18)
+      ..quadraticBezierTo(25.6, 16.6, 24.4, 17.8)
+      ..quadraticBezierTo(23, 16.4, 21.6, 17.6)
+      ..quadraticBezierTo(19, 16.4, 18.6, 13)
+      ..close();
+    canvas.drawPath(
+      pelo,
+      _degradado(pelo.getBounds(), const [
+        Color(0xFFA0683A),
+        _pelo,
+        _peloOscuro,
+      ]),
+    );
+    canvas.drawPath(pelo, _trazo(_peloOscuro, .75));
+    final mechon = _trazo(_peloOscuro, .5);
+    for (final (a, b, c) in const [
+      (Offset(27.6, 7.4), Offset(23, 9), Offset(21.4, 14.6)),
+      (Offset(27.6, 7.4), Offset(26.6, 11.6), Offset(26.4, 16.4)),
+      (Offset(27.6, 7.4), Offset(32, 9.6), Offset(32.6, 15)),
+    ]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(a.dx, a.dy)
+          ..quadraticBezierTo(b.dx, b.dy, c.dx, c.dy),
+        mechon,
       );
     }
-    final cabeza = Rect.fromCircle(center: const Offset(27, 10), radius: 9);
-    canvas.drawOval(
-      cabeza,
-      _degradado(cabeza, const [Color(0xFF9A6236), _pelo, _peloOscuro]),
-    );
-    canvas.drawOval(cabeza, _trazo(_peloOscuro, .8));
-    // El remolino y unos mechones.
     canvas.drawArc(
-      Rect.fromCircle(center: const Offset(28, 6), radius: 2.2),
+      Rect.fromCircle(center: const Offset(27.6, 7.4), radius: 1.6),
       0,
-      math.pi * 1.5,
+      math.pi * 1.6,
       false,
-      _trazo(_peloOscuro, .6),
+      mechon,
     );
-    for (final x in const [22.0, 27.0, 32.0]) {
-      canvas.drawLine(
-        Offset(x, 14),
-        Offset(x + .8, 18.5),
-        _trazo(_peloOscuro, .6),
-      );
-    }
 
     // Los sitios de prueba.
     for (final MapEntry(key: id, value: c) in sitiosCompas.entries) {
@@ -1231,33 +1475,38 @@ class PintorEspalda extends CustomPainter {
 /// Dónde está cada sitio del camino del aviso en [PintorNervios]
 /// (rejilla 100 × 110).
 const sitiosNervios = {
-  'ojo': Offset(58, 20),
-  'cerebro': Offset(48, 11),
+  'ojo': Offset(53.2, 18),
+  'cerebro': Offset(48, 9.6),
   'medula': Offset(48, 46),
-  'musculo': Offset(70, 46),
-  'piel': Offset(84, 86),
+  'musculo': Offset(69.6, 46.6),
+  'piel': Offset(83.4, 87),
 };
+
+const _hombroNervios = Offset(62.5, 37);
+const _codoNervios = Offset(75.5, 59);
+const _munecaNervios = Offset(81, 77.5);
 
 /// Por dónde va el aviso de un sitio al siguiente.
 List<Offset> tramoNervios(String desde, String hasta) {
-  const hombro = Offset(58, 36);
-  const codo = Offset(76, 60);
-  const muneca = Offset(81, 79);
   const cuello = Offset(48, 28);
   return switch ((desde, hasta)) {
-    ('ojo', 'cerebro') => const [Offset(58, 20), Offset(48, 11)],
-    ('cerebro', 'medula') => const [Offset(48, 11), cuello, Offset(48, 46)],
+    ('ojo', 'cerebro') => const [
+      Offset(53.2, 18),
+      Offset(52, 13.4),
+      Offset(48, 9.6),
+    ],
+    ('cerebro', 'medula') => const [Offset(48, 9.6), cuello, Offset(48, 46)],
     ('medula', 'musculo') => const [
       Offset(48, 46),
       Offset(48, 38),
-      hombro,
-      Offset(70, 46),
+      _hombroNervios,
+      Offset(69.6, 46.6),
     ],
     ('piel', 'medula') => const [
-      Offset(84, 86),
-      muneca,
-      codo,
-      hombro,
+      Offset(83.4, 87),
+      _munecaNervios,
+      _codoNervios,
+      _hombroNervios,
       Offset(48, 38),
       Offset(48, 46),
     ],
@@ -1265,8 +1514,9 @@ List<Offset> tramoNervios(String desde, String hasta) {
   };
 }
 
-/// El cuerpo con el sistema nervioso: el cerebro, la médula espinal, los
-/// nervios del brazo, el ojo, el músculo y la piel de la mano.
+/// Un niño de frente con su sistema nervioso a la vista: el cerebro, la
+/// médula espinal dentro de la columna, los nervios, el ojo, el músculo del
+/// brazo y la piel de la mano.
 class PintorNervios extends CustomPainter {
   const PintorNervios({
     required this.encendidos,
@@ -1294,213 +1544,11 @@ class PintorNervios extends CustomPainter {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s);
-    const silueta = [Color(0xFFFFF1E6), Color(0xFFFBDCC4)];
-    final borde = _trazo(const Color(0xFFC08A63), 1);
 
-    // El brazo extendido, con su mano.
-    final brazo = Path()
-      ..moveTo(56, 31)
-      ..quadraticBezierTo(66, 32, 72, 44)
-      ..lineTo(80, 60)
-      ..quadraticBezierTo(84, 70, 86, 80)
-      ..lineTo(78, 82)
-      ..quadraticBezierTo(76, 72, 72, 62)
-      ..lineTo(62, 46)
-      ..lineTo(60, 44)
-      ..close();
-    canvas.drawPath(brazo, _degradado(brazo.getBounds(), silueta));
-    canvas.drawPath(brazo, borde);
-    final mano = Path()
-      ..addOval(
-        Rect.fromCenter(center: const Offset(83, 85.5), width: 12, height: 11),
-      );
-    canvas.drawPath(mano, _degradado(mano.getBounds(), silueta));
-    canvas.drawPath(mano, borde);
-    for (var k = 0; k < 4; k++) {
-      final dedo = RRect.fromRectAndRadius(
-        Rect.fromLTWH(78 + k * 2.6, 89, 2.2, 6 - (k == 0 || k == 3 ? 1 : 0)),
-        const Radius.circular(1.1),
-      );
-      canvas.drawRRect(dedo, _relleno(silueta.last));
-      canvas.drawRRect(dedo, _trazo(const Color(0xFFC08A63), .6));
-    }
-
-    // El tronco y la cabeza, de perfil hacia la derecha.
-    final tronco = Path()
-      ..moveTo(38, 30)
-      ..quadraticBezierTo(48, 26, 58, 30)
-      ..quadraticBezierTo(63, 34, 62, 50)
-      ..lineTo(61, 76)
-      ..quadraticBezierTo(48, 81, 35, 76)
-      ..lineTo(34, 50)
-      ..quadraticBezierTo(33, 34, 38, 30)
-      ..close();
-    canvas.drawPath(tronco, _degradado(tronco.getBounds(), silueta));
-    canvas.drawPath(tronco, borde);
-    canvas.drawRect(
-      const Rect.fromLTWH(43.5, 24, 9, 7),
-      _relleno(silueta.last),
-    );
-    final cabeza = Path()
-      ..moveTo(36, 16)
-      ..cubicTo(36, 2, 58, 0, 60, 13)
-      ..quadraticBezierTo(60.5, 16, 63, 21)
-      ..quadraticBezierTo(60.5, 22, 60, 23.5)
-      ..quadraticBezierTo(59, 27, 54, 27)
-      ..lineTo(44, 27)
-      ..quadraticBezierTo(36, 26, 36, 16)
-      ..close();
-    canvas.drawPath(cabeza, _degradado(cabeza.getBounds(), silueta));
-    canvas.drawPath(cabeza, borde);
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(44, 16), width: 4, height: 6),
-      _trazo(const Color(0xFFC08A63), .8),
-    );
-
-    // El cerebro, con sus surcos.
-    final cerebro = Rect.fromCenter(
-      center: const Offset(48, 10.5),
-      width: 19,
-      height: 12,
-    );
-    canvas.drawOval(
-      cerebro,
-      _degradado(cerebro, const [Color(0xFFFBCFE8), Color(0xFFF472B6)]),
-    );
-    canvas.drawOval(cerebro, _trazo(const Color(0xFFBE185D), .7));
-    for (final surco in [
-      Path()
-        ..moveTo(41, 9)
-        ..quadraticBezierTo(44, 6, 46, 9)
-        ..quadraticBezierTo(48, 12, 51, 8),
-      Path()
-        ..moveTo(43, 13.5)
-        ..quadraticBezierTo(47, 11, 50, 14)
-        ..quadraticBezierTo(53, 15, 55, 11.5),
-    ]) {
-      canvas.drawPath(surco, _trazo(const Color(0xFFDB2777), .5));
-    }
-    // El ojo.
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(58, 20), width: 5, height: 3.8),
-      _relleno(Colors.white),
-    );
-    canvas.drawCircle(
-      const Offset(58.8, 20),
-      1.3,
-      _relleno(const Color(0xFF1F2937)),
-    );
-    canvas.drawCircle(const Offset(59.2, 19.6), .4, _relleno(Colors.white));
-    // El músculo del brazo, con sus fibras.
-    final musculo = Rect.fromCenter(
-      center: const Offset(67, 48),
-      width: 8.5,
-      height: 14,
-    );
-    canvas.save();
-    canvas.translate(67, 48);
-    canvas.rotate(-.55);
-    canvas.translate(-67, -48);
-    canvas.drawOval(
-      musculo,
-      _degradado(musculo, const [Color(0xFFFCA5A5), Color(0xFFDC2626)]),
-    );
-    canvas.drawOval(musculo, _trazo(const Color(0xFF991B1B), .6));
-    for (final dx in const [-2.0, 0.0, 2.0]) {
-      canvas.drawLine(
-        Offset(67 + dx, 43),
-        Offset(67 + dx, 53),
-        _trazo(const Color(0x66991B1B), .4),
-      );
-    }
-    canvas.restore();
-
-    // La médula espinal dentro de la columna, y los nervios en amarillo.
-    for (var y = 30.0; y < 76; y += 4) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(48, y), width: 6, height: 2.8),
-          const Radius.circular(1.2),
-        ),
-        _relleno(const Color(0xFFE7E5E4)),
-      );
-    }
-    canvas.drawLine(
-      const Offset(48, 20),
-      const Offset(48, 76),
-      _trazo(const Color(0xFFF59E0B), 2.6),
-    );
-    final nervio = _trazo(const Color(0xFFEAB308), 1.1);
-    for (final (a, b) in const [
-      ('ojo', 'cerebro'),
-      ('medula', 'musculo'),
-      ('piel', 'medula'),
-    ]) {
-      canvas.drawPath(_linea(tramoNervios(a, b)), nervio);
-    }
-    // Ramitas de nervios hacia los lados del tronco.
-    for (final y in const [54.0, 62.0, 70.0]) {
-      for (final lado in const [-1.0, 1.0]) {
-        canvas.drawLine(
-          Offset(48, y),
-          Offset(48 + lado * 9, y + 3),
-          _trazo(const Color(0x99EAB308), .6),
-        );
-      }
-    }
-
-    // Lo que se nota.
-    if (estimulo == 'regla') {
-      final regla = const Rect.fromLTWH(70, 4, 5, 28);
-      canvas.drawRect(
-        regla,
-        _degradado(regla, const [Color(0xFFFFF3B0), Color(0xFFFCD34D)]),
-      );
-      canvas.drawRect(regla, _trazo(const Color(0xFFB45309), .6));
-      for (var y = 7.0; y < 32; y += 3) {
-        canvas.drawLine(
-          Offset(70, y),
-          Offset(72, y),
-          _trazo(const Color(0xFF78350F), .4),
-        );
-      }
-      for (final x in const [67.0, 78.0]) {
-        canvas.drawLine(
-          Offset(x, 26),
-          Offset(x, 32),
-          _trazo(const Color(0x8894A3B8), .6),
-        );
-      }
-    } else if (estimulo == 'cazuela') {
-      final olla = Path()
-        ..moveTo(72, 93)
-        ..lineTo(96, 93)
-        ..lineTo(94, 104)
-        ..quadraticBezierTo(84, 107, 74, 104)
-        ..close();
-      canvas.drawPath(
-        olla,
-        _degradado(olla.getBounds(), const [
-          Color(0xFFEF4444),
-          Color(0xFF991B1B),
-        ]),
-      );
-      canvas.drawPath(olla, _trazo(const Color(0xFF7F1D1D), .7));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(70, 91.5, 28, 3),
-          const Radius.circular(1.5),
-        ),
-        _relleno(const Color(0xFF7F1D1D)),
-      );
-      for (final x in const [78.0, 84.0, 90.0]) {
-        final vapor = Path()
-          ..moveTo(x, 90)
-          ..quadraticBezierTo(x - 2, 87.5, x, 85.5)
-          ..quadraticBezierTo(x + 2, 83.5, x, 81.5);
-        canvas.drawPath(vapor, _trazo(const Color(0x99F97316), 1));
-      }
-    }
+    _cuerpo(canvas);
+    _cara(canvas);
+    _dentro(canvas);
+    _estimulo(canvas);
 
     // Lo que ya está encendido.
     for (var i = 0; i + 1 < encendidos.length; i++) {
@@ -1535,6 +1583,322 @@ class PintorNervios extends CustomPainter {
       canvas.drawCircle(p, 2, _relleno(Colors.white));
     }
     canvas.restore();
+  }
+
+  void _cuerpo(Canvas canvas) {
+    final tronco = Path()
+      ..moveTo(44.4, 31)
+      ..quadraticBezierTo(43.8, 33.4, 38, 34.2)
+      ..quadraticBezierTo(32, 35, 32, 40)
+      ..quadraticBezierTo(33.6, 52, 35.6, 62)
+      ..quadraticBezierTo(36.4, 70, 36, 78)
+      ..lineTo(60, 78)
+      ..quadraticBezierTo(59.6, 70, 60.4, 62)
+      ..quadraticBezierTo(62.4, 52, 64, 40)
+      ..quadraticBezierTo(64, 35, 58, 34.2)
+      ..quadraticBezierTo(52.2, 33.4, 51.6, 31)
+      ..close();
+    final cuerpo = _unir([
+      tronco,
+      Path()..addRect(const Rect.fromLTRB(44.4, 26, 51.6, 32)),
+      // El brazo que cuelga, con su mano.
+      _tubo(const Offset(34, 38), const Offset(30.4, 58), 6.8, 6),
+      _tubo(const Offset(30.4, 58), const Offset(29.4, 75), 6, 5.2),
+      Path()..addOval(
+        Rect.fromCenter(
+          center: const Offset(29.2, 78.6),
+          width: 6,
+          height: 7.6,
+        ),
+      ),
+      // El brazo que baja hacia la cazuela.
+      _tubo(_hombroNervios, _codoNervios, 7, 6.2),
+      _tubo(_codoNervios, _munecaNervios, 6.2, 5.4),
+      // Las piernas.
+      _tubo(const Offset(42.4, 80), const Offset(42, 102), 7.6, 6.4),
+      _tubo(const Offset(53.6, 80), const Offset(54, 102), 7.6, 6.4),
+    ]);
+    canvas.drawPath(
+      cuerpo,
+      _degradado(cuerpo.getBounds(), const [_pielLuz, _piel, _pielSombra]),
+    );
+    canvas.drawPath(cuerpo, _trazo(_contorno, .85));
+    // La mano que va a tocar, abierta, con los dedos hacia abajo.
+    canvas.save();
+    canvas.translate(_munecaNervios.dx, _munecaNervios.dy - 1);
+    canvas.rotate(math.pi - .22);
+    _pintarManoAbierta(canvas, 7.6, grosor: .75);
+    canvas.restore();
+    // El pantalón corto y las zapatillas.
+    final pantalon = Path()
+      ..moveTo(36.2, 72)
+      ..lineTo(59.8, 72)
+      ..lineTo(60.6, 86)
+      ..lineTo(49.6, 86)
+      ..lineTo(48, 79)
+      ..lineTo(46.4, 86)
+      ..lineTo(35.4, 86)
+      ..close();
+    canvas.drawPath(
+      pantalon,
+      _degradado(pantalon.getBounds(), const [_camiseta, _camisetaSombra]),
+    );
+    canvas.drawPath(pantalon, _trazo(_contorno, .85));
+    // Las zapatillas apuntan hacia fuera.
+    for (final (x, d) in const [(42.0, -1.0), (54.0, 1.0)]) {
+      final zapatilla = Path()
+        ..moveTo(x - d * 4.6, 108)
+        ..lineTo(x - d * 4.4, 102.6)
+        ..quadraticBezierTo(x, 100.6, x + d * 4.4, 102.6)
+        ..quadraticBezierTo(x + d * 7.6, 104.4, x + d * 7.2, 108)
+        ..close();
+      canvas.drawPath(zapatilla, _relleno(const Color(0xFFEF4444)));
+      canvas.drawPath(zapatilla, _trazo(_contorno, .8));
+    }
+  }
+
+  void _cara(Canvas canvas) {
+    for (final lado in const [-1.0, 1.0]) {
+      final oreja = Rect.fromCenter(
+        center: Offset(48 + lado * 12.6, 17.4),
+        width: 4.2,
+        height: 7,
+      );
+      canvas.drawOval(oreja, _degradado(oreja, const [_piel, _pielSombra]));
+      canvas.drawOval(oreja, _trazo(_contorno, .75));
+    }
+    const cabeza = Rect.fromLTRB(35.6, 1.6, 60.4, 29);
+    canvas.drawOval(
+      cabeza,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-.2, -.2),
+          colors: [_pielLuz, _piel, _pielSombra],
+          stops: [0, .65, 1],
+        ).createShader(cabeza),
+    );
+    canvas.drawOval(cabeza, _trazo(_contorno, .85));
+    // El pelo, solo por detrás y a los lados, para dejar ver el cerebro.
+    canvas.drawArc(
+      cabeza.deflate(.9),
+      math.pi * .92,
+      math.pi * 1.16,
+      false,
+      _trazo(_pelo, 1.8),
+    );
+    for (final x in const [43.0, 53.4]) {
+      final ojo = Rect.fromCenter(center: Offset(x, 18), width: 4.2, height: 4);
+      canvas.drawOval(ojo, _relleno(Colors.white));
+      canvas.drawCircle(
+        Offset(x, 18.3),
+        1.4,
+        _relleno(const Color(0xFF7C4A1E)),
+      );
+      canvas.drawCircle(Offset(x, 18.3), .7, _relleno(const Color(0xFF1F130A)));
+      canvas.drawCircle(Offset(x + .5, 17.7), .35, _relleno(Colors.white));
+      canvas.drawArc(
+        ojo,
+        math.pi * 1.1,
+        math.pi * .8,
+        false,
+        _trazo(_contorno, .7),
+      );
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(47, 21.6)
+        ..quadraticBezierTo(48.2, 22.6, 49.4, 21.6),
+      _trazo(_contorno, .6),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(45.2, 24.4)
+        ..quadraticBezierTo(48.2, 26.6, 51.2, 24.4),
+      _trazo(_contorno, .75),
+    );
+    for (final x in const [40.6, 55.8]) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, 22.4), width: 3.4, height: 2),
+        _relleno(const Color(0x4DF87171)),
+      );
+    }
+  }
+
+  /// El cerebro, la columna con la médula, los nervios y el músculo.
+  void _dentro(Canvas canvas) {
+    final cerebro = Path()
+      ..moveTo(39, 12)
+      ..cubicTo(37.6, 4.6, 45, 3, 48, 4.4)
+      ..cubicTo(51, 3, 58.4, 4.6, 57, 12)
+      ..cubicTo(56.6, 15.4, 52, 15.8, 50, 14.6)
+      ..quadraticBezierTo(48, 16.2, 46, 14.6)
+      ..cubicTo(44, 15.8, 39.4, 15.4, 39, 12)
+      ..close();
+    canvas.drawPath(
+      cerebro,
+      _degradado(cerebro.getBounds(), const [
+        Color(0xFFFBCFE8),
+        Color(0xFFF472B6),
+      ]),
+    );
+    canvas.drawPath(cerebro, _trazo(const Color(0xFFBE185D), .7));
+    final surco = _trazo(const Color(0xFFDB2777), .5);
+    canvas.drawLine(const Offset(48, 4.8), const Offset(48, 13.6), surco);
+    for (final lado in const [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(48 + lado * 1.6, 7)
+          ..quadraticBezierTo(48 + lado * 4, 5.4, 48 + lado * 5, 8)
+          ..quadraticBezierTo(48 + lado * 6, 10.6, 48 + lado * 8.4, 9),
+        surco,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(48 + lado * 2, 11.6)
+          ..quadraticBezierTo(48 + lado * 4.4, 10, 48 + lado * 6.4, 12.6),
+        surco,
+      );
+    }
+
+    // La columna, con sus vértebras, y la médula espinal por dentro.
+    for (var y = 31.0; y < 78; y += 3.6) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(48, y), width: 5.6, height: 2.6),
+          const Radius.circular(1.2),
+        ),
+        _relleno(const Color(0xCCF5F5F4)),
+      );
+    }
+    canvas.drawLine(
+      const Offset(48, 28.6),
+      const Offset(48, 77),
+      _trazo(const Color(0xFFF59E0B), 2.4),
+    );
+
+    // El músculo del brazo, con sus fibras.
+    final eje = (_codoNervios - _hombroNervios).direction;
+    canvas.save();
+    canvas.translate(
+      sitiosNervios['musculo']!.dx,
+      sitiosNervios['musculo']!.dy,
+    );
+    canvas.rotate(eje);
+    final musculo = Rect.fromCenter(
+      center: Offset.zero,
+      width: 15,
+      height: 5.6,
+    );
+    canvas.drawOval(
+      musculo,
+      _degradado(musculo, const [Color(0xFFFCA5A5), Color(0xFFDC2626)]),
+    );
+    canvas.drawOval(musculo, _trazo(const Color(0xFF991B1B), .6));
+    for (final dy in const [-1.2, 0.0, 1.2]) {
+      canvas.drawLine(
+        Offset(-5, dy),
+        Offset(5, dy),
+        _trazo(const Color(0x66991B1B), .35),
+      );
+    }
+    canvas.restore();
+
+    // Los nervios: los del camino, más gruesos, y algunas ramas.
+    final rama = _trazo(const Color(0x99EAB308), .6);
+    for (final camino in const [
+      [Offset(48, 38), Offset(34.4, 38.6), Offset(30.4, 58), Offset(29.4, 76)],
+      [Offset(48, 77), Offset(42.4, 82), Offset(42.2, 101)],
+      [Offset(48, 77), Offset(53.6, 82), Offset(53.8, 101)],
+    ]) {
+      canvas.drawPath(_linea(camino), rama);
+    }
+    for (final y in const [50.0, 58.0, 66.0]) {
+      for (final lado in const [-1.0, 1.0]) {
+        canvas.drawLine(Offset(48, y), Offset(48 + lado * 9, y + 3), rama);
+      }
+    }
+    final nervio = _trazo(const Color(0xFFEAB308), 1.1);
+    for (final (a, b) in const [
+      ('ojo', 'cerebro'),
+      ('medula', 'musculo'),
+      ('piel', 'medula'),
+    ]) {
+      canvas.drawPath(_linea(tramoNervios(a, b)), nervio);
+    }
+    // Del cerebro baja a la médula por detrás de la cara.
+    for (var y = 15.6; y < 28; y += 2.4) {
+      canvas.drawLine(
+        Offset(48, y),
+        Offset(48, y + 1.2),
+        _trazo(const Color(0xAAF59E0B), 1),
+      );
+    }
+  }
+
+  void _estimulo(Canvas canvas) {
+    if (estimulo == 'regla') {
+      // La regla que cae delante de los ojos.
+      const regla = Rect.fromLTWH(68, 4, 5.4, 27);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(regla, const Radius.circular(.8)),
+        _degradado(regla, const [Color(0xFFFFF3B0), Color(0xFFFCD34D)]),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(regla, const Radius.circular(.8)),
+        _trazo(const Color(0xFFB45309), .6),
+      );
+      for (var y = 6.5; y < 31; y += 2.5) {
+        canvas.drawLine(
+          Offset(68, y),
+          Offset(y % 5 < 1 ? 71 : 70, y),
+          _trazo(const Color(0xFF78350F), .4),
+        );
+      }
+      for (final x in const [65.6, 75.8]) {
+        canvas.drawLine(
+          Offset(x, 24),
+          Offset(x, 31),
+          _trazo(const Color(0x8894A3B8), .7),
+        );
+      }
+    } else if (estimulo == 'cazuela') {
+      final olla = Path()
+        ..moveTo(70, 95)
+        ..lineTo(97, 95)
+        ..lineTo(95, 106)
+        ..quadraticBezierTo(83.5, 109, 72, 106)
+        ..close();
+      canvas.drawPath(
+        olla,
+        _degradado(olla.getBounds(), const [
+          Color(0xFFEF4444),
+          Color(0xFF991B1B),
+        ]),
+      );
+      canvas.drawPath(olla, _trazo(const Color(0xFF7F1D1D), .7));
+      // Las asas y el borde.
+      for (final x in const [67.6, 99.4]) {
+        canvas.drawLine(
+          Offset(x, 97.6),
+          Offset(x + (x < 80 ? 3 : -3), 97.6),
+          _trazo(const Color(0xFF7F1D1D), 1.6),
+        );
+      }
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(68.6, 93.4, 30, 3),
+          const Radius.circular(1.5),
+        ),
+        _relleno(const Color(0xFF7F1D1D)),
+      );
+      for (final x in const [76.0, 91.0]) {
+        final vapor = Path()
+          ..moveTo(x, 92)
+          ..quadraticBezierTo(x - 2, 89.5, x, 87.5)
+          ..quadraticBezierTo(x + 2, 85.5, x, 83.5);
+        canvas.drawPath(vapor, _trazo(const Color(0x99F97316), 1));
+      }
+    }
   }
 
   Path _linea(List<Offset> puntos) {

@@ -103,19 +103,6 @@ void main() {
     expect(primera.acierto, isFalse);
   });
 
-  test('la vida no suelta el orden si faltan pasos', () {
-    final vida = catalogo.actividades.firstWhere((a) => a.id == 'vida');
-    final aMedias = resolverOrden(actividad: vida, orden: const ['nace']);
-    expect(aMedias.acierto, isFalse);
-    expect(aMedias.frase, contains('cuatro pasos'));
-    expect(aMedias.frase, isNot(contains('crece')));
-    final bien = resolverOrden(
-      actividad: vida,
-      orden: const ['celulas', 'utero', 'nace', 'cuidados'],
-    );
-    expect(bien.acierto, isTrue);
-  });
-
   test('Natu guía todas las actividades y todas tienen tres niveles', () {
     for (final actividad in catalogo.actividades) {
       expect(actividad.quien, 'Natu dice');
@@ -211,6 +198,11 @@ void main() {
           actividad.respiracion!.niveles.map((n) => n.id).toList(),
           ['facil', 'medio', 'dificil'],
         );
+      } else if (actividad.tipo == 'vida') {
+        expect(
+          actividad.vida!.niveles.map((n) => n.id).toList(),
+          ['facil', 'medio', 'dificil'],
+        );
       } else {
         expect(
           actividad.nivelesLugar.map((n) => n.id).toList(),
@@ -267,18 +259,6 @@ void main() {
       );
     }
 
-    final vida = catalogo.actividades.firstWhere((a) => a.id == 'vida');
-    for (var i = 0; i < 10; i++) {
-      final pasos = BarajadorOpciones.barajarPasos(
-        clave: 'test-vida',
-        pasos: vida.pasos,
-        ordenCorrecto: vida.respuesta,
-      );
-      expect(
-        pasos.map((p) => p.id).toList(),
-        isNot(equals(vida.respuesta)),
-      );
-    }
   });
 
   test('el álbum tiene 102 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
@@ -353,16 +333,16 @@ void main() {
     expect(progreso.fichaDesbloqueada('intestinos'), isTrue);
     expect(progreso.fichaDesbloqueada('sistema-nervioso'), isTrue);
 
-    await progreso.marcarNivelLugar(vida, 'facil');
+    await progreso.marcarNivelJuego(vida, 'facil');
     expect(progreso.fichaDesbloqueada('una-vida'), isTrue);
     expect(progreso.fichaDesbloqueada('etapas-vida'), isFalse);
     expect(progreso.fichaDesbloqueada('celula'), isFalse);
 
-    await progreso.marcarNivelLugar(vida, 'medio');
+    await progreso.marcarNivelJuego(vida, 'medio');
     expect(progreso.fichaDesbloqueada('etapas-vida'), isTrue);
     expect(progreso.fichaDesbloqueada('celula'), isFalse);
 
-    await progreso.marcarNivelLugar(vida, 'dificil');
+    await progreso.marcarNivelJuego(vida, 'dificil');
     expect(progreso.fichaDesbloqueada('celula'), isTrue);
 
     final nacimiento = catalogo.actividades.firstWhere((a) => a.id == 'nacimiento');

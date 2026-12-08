@@ -1,180 +1,216 @@
-import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/vida.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 
-/// Lo que dice Natu al colocar cada etapa en la línea de la vida. Se busca
-/// primero por `nivel/etapa` (la misma etapa puede contarse distinto según el
-/// curso) y después por la etapa sola. No nombra la etapa siguiente: eso es
-/// lo que hay que descubrir.
-const explicacionesVida = <String, String>{
-  'celulas': 'Todo empieza con dos células diminutas que se unen en una sola, la primera célula de una persona nueva.',
-  'facil/celulas': 'Todo empieza con dos células tan pequeñas que no se ven a simple vista. Se unen en una sola.',
-  'division': 'Esa primera célula no se queda sola: se copia una y otra vez. 1, 2, 4, 8… cada vez hay más.',
-  'tejidos': 'Las células se reparten el trabajo: unas forman el corazón, otras el cerebro, otras los huesos.',
-  'embrion': 'Ya es un embrión, del tamaño de una habichuela. ¡Y su corazón diminuto empieza a latir!',
-  'facil/utero':
-      'El bebé crece protegido dentro de su madre durante unos nueve meses.',
-  'utero': 'El feto madura dentro del útero. Por el cordón umbilical le llegan el alimento y el oxígeno desde la placenta.',
-  'feto': 'El feto crece dentro del útero. Por el cordón umbilical le llegan el alimento y el oxígeno.',
-  'nace':
-      'Nace y llena de aire sus pulmones por primera vez: ¡su primer llanto!',
-  'cuidados': 'Un bebé no puede valerse solo: necesita leche, abrigo, sueño y mucho cariño.',
-  'bebe': 'Toma leche, le salen los primeros dientes y, hacia el año, da sus primeros pasos.',
-  'organismo': 'Sigue creciendo: infancia, adolescencia y edad adulta.',
-};
+/// Las células que hay tras [divisiones] divisiones del cigoto.
+int celulasTras(int divisiones) => 1 << divisiones;
 
-/// Cuándo pasa cada etapa. Solo se enseña cuando la etapa ya está en su
-/// sitio: antes delataría el orden.
-const cuandoVida = <String, String>{
-  'celulas': 'Día 1',
-  'division': 'Primeros días',
-  'tejidos': 'Semanas 3-8',
-  'embrion': 'Meses 1-2',
-  'facil/utero': '9 meses',
-  'utero': 'Meses 3-9',
-  'feto': 'Meses 3-9',
-  'nace': 'Mes 9',
-  'cuidados': 'Después',
-  'bebe': 'Años 0-2',
-  'organismo': 'Años y años',
-};
-
-/// Nombre corto de cada etapa para su tarjeta: el dibujo cuenta el resto.
-const titulosVida = <String, String>{
-  'celulas': 'Se unen dos células',
-  'division': 'Copias y más copias',
-  'tejidos': 'Se forman los órganos',
-  'embrion': 'Embrión con latido',
-  'facil/utero': 'Crece en la barriga',
-  'utero': 'Feto con placenta',
-  'feto': 'Feto con cordón',
-  'nace': 'Nace',
-  'cuidados': 'Hay que cuidarlo',
-  'bebe': 'Primeros pasos',
-  'organismo': 'Crece hasta adulto',
-};
-
-String? _deVida(Map<String, String> mapa, String nivel, String etapa) =>
-    mapa['$nivel/$etapa'] ?? mapa[etapa];
-
-String explicacionVida(String nivel, String etapa) =>
-    _deVida(explicacionesVida, nivel, etapa) ?? '';
-String cuandoEtapaVida(String nivel, String etapa) =>
-    _deVida(cuandoVida, nivel, etapa) ?? '';
-String tituloEtapaVida(String nivel, String etapa) =>
-    _deVida(titulosVida, nivel, etapa) ?? etapa;
-
-/// Qué dibujo lleva cada etapa. En Fácil, «el bebé crece dentro» es la
-/// barriga de la madre; en Difícil, el feto con su placenta.
-String dibujoEtapaVida(String nivel, String etapa) => switch ((nivel, etapa)) {
-  ('facil', 'utero') => 'barriga',
-  (_, 'utero') => 'placenta',
-  _ => etapa,
-};
+/// Las tres respuestas que se ofrecen al predecir cuántas células habrá
+/// tras dividirse [celulas]: el doble y dos que se le parecen.
+List<int> prediccionesDivision(int celulas) =>
+    celulas == 1 ? const [2, 3, 4] : [celulas + 1, celulas * 2, celulas * 3];
 
 /// Estado de una partida de «Así empieza una vida», sin widgets.
 ///
-/// Las etapas se colocan una a una en la línea de la vida, de la primera a la
-/// última. Cada colocación se evalúa al momento: la buena se queda en su
-/// hueco; una equivocada vuelve a las tarjetas y Natu da la pista de ese
-/// hueco (`mal0`, `mal1`…). Con la línea completa llega, si la hay, la
-/// pregunta final.
+/// El nivel es una ruta de retos que se hacen de uno en uno. Cada jugada se
+/// evalúa al momento y deja en [resultado] lo que dice Natu: la explicación
+/// al acertar y una pista, sin dar la respuesta, al fallar. Al terminar un
+/// reto, [avanzar] pasa al siguiente.
 class PartidaVida {
-  PartidaVida({
-    required this.nivel,
-    required this.pasos,
-    required this.respuesta,
-    required this.frases,
-    this.preguntaFinal,
-  }) {
-    if (respuesta.isEmpty ||
-        respuesta.length != pasos.length ||
-        !respuesta.every((id) => pasos.any((p) => p.id == id))) {
-      throw ArgumentError('El nivel $nivel de la vida está incompleto.');
-    }
-  }
+  PartidaVida({required this.nivel, required this.meses});
 
-  final String nivel;
-  final List<Opcion> pasos;
-  final List<String> respuesta;
-  final Map<String, String> frases;
-  final PreguntaExtra? preguntaFinal;
+  final NivelVida nivel;
+  final List<MesVida> meses;
 
-  final List<String> colocados = [];
+  int _reto = 0;
   Resultado? resultado;
 
-  /// La última tarjeta que no iba en el hueco que tocaba.
+  // Lo que se lleva hecho del reto actual.
+  final List<String> colocados = [];
+  final Set<String> encontradas = {};
+  final Set<String> descartadas = {};
+  final Map<String, String> clasificados = {};
+  int buenas = 0;
+
+  /// Lo último que se ha tocado sin acertar, para marcarlo.
   String? fallo;
 
-  /// La última respuesta de la pregunta final.
-  String? eleccionFinal;
-  bool _finalAcertada = false;
+  /// El mes que se está mirando en `meses`.
+  int mesVisto = 1;
 
-  bool get lineaCompleta => colocados.length == respuesta.length;
-  bool get completa =>
-      lineaCompleta && (preguntaFinal == null || _finalAcertada);
+  /// La última respuesta elegida de una `pregunta`.
+  String? eleccion;
 
-  /// El hueco que toca rellenar (0, 1, 2…), o null con la línea completa.
-  int? get hueco => lineaCompleta ? null : colocados.length;
-
-  /// Las tarjetas que quedan por colocar.
-  List<Opcion> get pendientes => [
-    for (final p in pasos)
-      if (!colocados.contains(p.id)) p,
-  ];
+  int get indiceReto => _reto;
+  RetoVida get reto => nivel.retos[_reto];
+  bool get esUltimo => _reto == nivel.retos.length - 1;
+  bool get retoCompleto => buenas >= reto.aciertos;
+  bool get completa => esUltimo && retoCompleto;
 
   double get progreso {
-    final total = respuesta.length + (preguntaFinal == null ? 0 : 1);
-    return (colocados.length + (_finalAcertada ? 1 : 0)) / total;
+    var total = 0;
+    var hechas = 0;
+    for (final (i, r) in nivel.retos.indexed) {
+      total += r.aciertos;
+      if (i < _reto) hechas += r.aciertos;
+    }
+    return (hechas + buenas) / total;
   }
 
-  /// Pone [etapa] en el hueco que toca. Devuelve si era la buena.
-  bool colocar(String etapa) {
-    if (lineaCompleta || colocados.contains(etapa)) {
-      throw StateError('La etapa $etapa no se puede colocar ahora.');
-    }
-    final i = colocados.length;
-    if (etapa == respuesta[i]) {
-      colocados.add(etapa);
+  /// Pasa al reto siguiente, si el actual está terminado.
+  void avanzar() {
+    if (!retoCompleto || esUltimo) return;
+    _reto++;
+    colocados.clear();
+    encontradas.clear();
+    descartadas.clear();
+    clasificados.clear();
+    buenas = 0;
+    fallo = null;
+    mesVisto = 1;
+    eleccion = null;
+  }
+
+  bool _evaluar(bool acierto, String frase) {
+    if (acierto) {
+      buenas++;
       fallo = null;
-      resultado = Resultado(
-        acierto: true,
-        estado: 'bien',
-        gesto: 'feliz',
-        frase: lineaCompleta && preguntaFinal == null
-            ? '${explicacionVida(nivel, etapa)} ${frases['bien'] ?? ''}'.trim()
-            : explicacionVida(nivel, etapa),
-      );
-      return true;
     }
-    fallo = etapa;
-    resultado = Resultado(
-      acierto: false,
-      estado: 'mal',
-      gesto: 'pista',
-      frase:
-          frases['mal$i'] ??
-          'Esa etapa todavía no toca. ¿Qué pasa justo después?',
-    );
-    return false;
-  }
-
-  /// Responde la pregunta final. Devuelve si era la buena.
-  bool responderFinal(String opcion) {
-    final pregunta = preguntaFinal;
-    if (pregunta == null || !lineaCompleta || _finalAcertada) {
-      throw StateError('Ahora no hay pregunta final.');
-    }
-    eleccionFinal = opcion;
-    final acierto = opcion == pregunta.respuesta;
-    if (acierto) _finalAcertada = true;
     resultado = Resultado(
       acierto: acierto,
       estado: acierto ? 'bien' : 'mal',
       gesto: acierto ? 'feliz' : 'pista',
-      frase:
-          pregunta.frases[opcion] ??
-          (acierto ? (frases['bien'] ?? '') : 'Piénsalo otra vez.'),
+      frase: frase,
     );
     return acierto;
+  }
+
+  /// La frase de un acierto, con la del reto si es el último.
+  String _explicar(String frase, {required bool ultimo}) =>
+      ultimo && reto.bien.isNotEmpty ? '$frase ${reto.bien}' : frase;
+
+  void _exigir(String tipo) {
+    if (reto.tipo != tipo || retoCompleto) {
+      throw StateError('Ahora no se puede jugar a $tipo.');
+    }
+  }
+
+  bool get _ultimaJugada => buenas == reto.aciertos - 1;
+
+  // ---- linea ----
+
+  /// El hueco que toca rellenar en la línea.
+  int get hueco => colocados.length;
+
+  /// Las etapas que quedan por colocar.
+  List<EtapaVida> get etapasPendientes => [
+    for (final e in reto.etapas)
+      if (!colocados.contains(e.id)) e,
+  ];
+
+  /// Pone [etapa] en el hueco que toca. Devuelve si era la buena.
+  bool colocar(String etapa) {
+    _exigir('linea');
+    final buena = reto.etapas[hueco];
+    if (etapa == buena.id) {
+      final frase = _explicar(buena.bien, ultimo: _ultimaJugada);
+      colocados.add(etapa);
+      return _evaluar(true, frase);
+    }
+    fallo = etapa;
+    return _evaluar(false, buena.pista);
+  }
+
+  // ---- meses ----
+
+  PreguntaMes get preguntaMes =>
+      reto.preguntas[buenas.clamp(0, reto.preguntas.length - 1)];
+
+  void mirarMes(int mes) {
+    if (mes < 1 || mes > 9) throw RangeError.range(mes, 1, 9);
+    mesVisto = mes;
+  }
+
+  /// Responde que lo que se pregunta pasa en el mes que se está mirando.
+  bool responderMes() {
+    _exigir('meses');
+    final pregunta = preguntaMes;
+    if (mesVisto == pregunta.respuesta) {
+      return _evaluar(true, _explicar(pregunta.bien, ultimo: _ultimaJugada));
+    }
+    fallo = '$mesVisto';
+    return _evaluar(false, pregunta.pista);
+  }
+
+  // ---- elegir ----
+
+  /// Toca una opción. Devuelve si era de las buenas.
+  bool elegir(String id) {
+    _exigir('elegir');
+    final opcion = reto.opciones.firstWhere((o) => o.id == id);
+    if (encontradas.contains(id) || descartadas.contains(id)) {
+      throw StateError('La opción $id ya está tocada.');
+    }
+    if (opcion.correcta) {
+      final faltan = reto.aciertos - buenas - 1;
+      encontradas.add(id);
+      return _evaluar(
+        true,
+        _explicar(opcion.frase, ultimo: faltan == 0) + _quedan(faltan),
+      );
+    }
+    descartadas.add(id);
+    fallo = id;
+    return _evaluar(false, opcion.frase);
+  }
+
+  String _quedan(int faltan) => switch (faltan) {
+    0 => '',
+    1 => ' Te falta una.',
+    _ => ' Te faltan $faltan.',
+  };
+
+  // ---- clasificar ----
+
+  /// El elemento que hay que llevar ahora a su grupo.
+  ElementoVida? get elemento => retoCompleto
+      ? null
+      : reto.elementos.firstWhere((e) => !clasificados.containsKey(e.id));
+
+  /// Lleva el elemento actual a [grupo]. Devuelve si era el suyo.
+  bool clasificar(String grupo) {
+    _exigir('clasificar');
+    final e = elemento!;
+    if (e.grupo == grupo) {
+      final frase = _explicar(e.bien, ultimo: _ultimaJugada);
+      clasificados[e.id] = grupo;
+      return _evaluar(true, frase);
+    }
+    fallo = grupo;
+    return _evaluar(false, e.pista);
+  }
+
+  // ---- dividir ----
+
+  /// Las células que hay ahora.
+  int get celulas => celulasTras(buenas);
+
+  /// Predice cuántas células habrá tras la siguiente división.
+  bool predecir(int cuantas) {
+    _exigir('dividir');
+    if (cuantas == celulas * 2) {
+      return _evaluar(true, reto.pasos[buenas]);
+    }
+    fallo = '$cuantas';
+    return _evaluar(false, reto.pista);
+  }
+
+  // ---- pregunta ----
+
+  bool responder(String opcion) {
+    _exigir('pregunta');
+    eleccion = opcion;
+    final acierto = opcion == reto.respuesta;
+    if (!acierto) fallo = opcion;
+    return _evaluar(acierto, reto.frases[opcion] ?? '');
   }
 }

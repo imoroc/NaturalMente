@@ -223,11 +223,6 @@ void _cara(
           ),
           _r(const Color(0xFF2B1B10)),
         );
-        canvas.drawCircle(
-          Offset(x + r * .04, ojoY - r * .06),
-          r * .045,
-          _r(Colors.white),
-        );
     }
   }
   final bocaY = c.dy + r * .46;

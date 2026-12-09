@@ -16229,218 +16229,251 @@
             "id": "facil",
             "nombre": "Fácil",
             "curso": "1º-2º",
-            "resumen": "Encuentra las partes del cuerpo y de la cara con la lupa.",
-            "intro": "Mueve la lupa por el dibujo o toca donde está lo que te pido.",
+            "resumen": "Adivina qué parte del cuerpo hace cada cosa y tócala en el dibujo.",
+            "intro": "Lee la pregunta y toca la parte del cuerpo que la responde. La lupa te ayuda a mirar de cerca.",
             "curiosidad": "Los brazos y las piernas se llaman extremidades. ¡Tienes cuatro!",
-            "despedida": "¡Muy bien! Ya conoces las partes de tu cuerpo.",
+            "despedida": "¡Muy bien! Ya sabes para qué sirve cada parte de tu cuerpo.",
             "herramienta": "linterna",
             "luz": 0.2,
             "escenas": [
               {
                 "id": "facil-1",
                 "dibujo": "nino",
-                "bien": "¡Completo! Cabeza, cuello, tronco y extremidades: las partes grandes del cuerpo.",
+                "bien": "¡Completo! Cabeza, tronco y extremidades: las tres partes grandes del cuerpo. El cuello une la cabeza con el tronco.",
                 "objetivos": [
                   {
                     "id": "cabeza",
                     "nombre": "La cabeza",
-                    "como": "¡La cabeza! Está arriba del todo.",
+                    "como": "¡En la cabeza! El cerebro está dentro, bien protegido.",
                     "aviso": "Eso es la cabeza.",
-                    "pista": "Busca arriba del todo, encima del cuello.",
+                    "pista": "Piensa en la parte más alta del cuerpo.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.175,
-                        "r": 0.14
+                        "y": 0.13,
+                        "r": 0.1
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Dónde está el cerebro, con el que piensas y recuerdas?"
                   },
                   {
                     "id": "cuello",
                     "nombre": "El cuello",
-                    "como": "¡El cuello! Une la cabeza con el tronco.",
+                    "como": "¡El cuello! Une la cabeza con el tronco y la deja girar.",
                     "aviso": "Eso es el cuello.",
-                    "pista": "Está justo debajo de la cabeza.",
+                    "pista": "Es una parte estrecha que sostiene la cabeza.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.29,
-                        "r": 0.06
+                        "y": 0.2975,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué parte giras para mirar a los lados sin mover el cuerpo?"
                   },
                   {
                     "id": "tronco",
                     "nombre": "El tronco",
-                    "como": "¡El tronco! Es la parte del medio.",
+                    "como": "¡En el tronco! Es la parte del medio y guarda muchos órganos por dentro.",
                     "aviso": "Eso es el tronco.",
-                    "pista": "Está en el medio, entre la cabeza y las piernas.",
+                    "pista": "Es la parte más grande, en el medio del cuerpo.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.4,
+                        "y": 0.5,
                         "r": 0.13
                       },
                       {
                         "x": 0.5,
-                        "y": 0.54,
-                        "r": 0.13
+                        "y": 0.625,
+                        "r": 0.1
                       }
-                    ]
+                    ],
+                    "pregunta": "¿En qué parte del cuerpo están el corazón y la barriga?"
                   },
                   {
                     "id": "brazos",
                     "nombre": "Los brazos",
-                    "como": "¡Un brazo! Tenemos dos, uno a cada lado.",
+                    "como": "¡Los brazos! Tenemos dos, uno a cada lado del tronco.",
                     "aviso": "Eso es un brazo.",
-                    "pista": "Salen de los hombros, a los dos lados del tronco.",
+                    "pista": "Salen de los hombros.",
                     "zonas": [
                       {
                         "x": 0.28,
-                        "y": 0.47,
-                        "r": 0.09
+                        "y": 0.5625,
+                        "r": 0.07
                       },
                       {
                         "x": 0.72,
-                        "y": 0.47,
-                        "r": 0.09
+                        "y": 0.5625,
+                        "r": 0.07
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué partes usas para dar un abrazo?"
                   },
                   {
                     "id": "piernas",
                     "nombre": "Las piernas",
-                    "como": "¡Una pierna! Con las piernas andamos y saltamos.",
+                    "como": "¡Las piernas! Con ellas andamos, corremos y saltamos.",
                     "aviso": "Eso es una pierna.",
-                    "pista": "Busca abajo, debajo del tronco.",
+                    "pista": "Son dos y llegan hasta el suelo.",
                     "zonas": [
                       {
-                        "x": 0.44,
-                        "y": 0.75,
-                        "r": 0.08
+                        "x": 0.4367,
+                        "y": 0.74,
+                        "r": 0.06
                       },
                       {
-                        "x": 0.56,
-                        "y": 0.75,
-                        "r": 0.08
+                        "x": 0.5633,
+                        "y": 0.74,
+                        "r": 0.06
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué partes te llevan de un sitio a otro cuando corres?"
                   }
                 ]
               },
               {
                 "id": "facil-2",
                 "dibujo": "nino",
-                "bien": "¡Completo! Hombros, codos y rodillas nos dejan doblarnos; las manos y los pies, coger y andar.",
+                "bien": "¡Completo! Hombros, codos y rodillas se doblan; las manos cogen y los pies nos sostienen.",
                 "objetivos": [
                   {
                     "id": "hombros",
                     "nombre": "Los hombros",
-                    "como": "¡Un hombro! Une el brazo con el tronco.",
+                    "como": "¡Los hombros! Unen los brazos con el tronco.",
                     "aviso": "Eso es un hombro.",
-                    "pista": "Busca donde empieza el brazo, arriba del tronco.",
+                    "pista": "Están arriba, a los dos lados del cuello.",
                     "zonas": [
                       {
                         "x": 0.3733,
-                        "y": 0.35,
-                        "r": 0.0467
+                        "y": 0.345,
+                        "r": 0.05
                       },
                       {
                         "x": 0.6267,
-                        "y": 0.35,
-                        "r": 0.0467
+                        "y": 0.345,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué subes y bajas cuando dices «no lo sé»?"
                   },
                   {
                     "id": "codos",
                     "nombre": "Los codos",
-                    "como": "¡Un codo! Dobla el brazo por la mitad.",
+                    "como": "¡El codo! Dobla el brazo por la mitad.",
                     "aviso": "Eso es un codo.",
-                    "pista": "Está en la mitad del brazo.",
+                    "pista": "Busca dónde se dobla el brazo.",
                     "zonas": [
                       {
-                        "x": 0.2933,
-                        "y": 0.47,
-                        "r": 0.0433
+                        "x": 0.3067,
+                        "y": 0.495,
+                        "r": 0.05
                       },
                       {
-                        "x": 0.7067,
-                        "y": 0.47,
-                        "r": 0.0433
+                        "x": 0.6933,
+                        "y": 0.495,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué parte del brazo doblas para llevarte la cuchara a la boca?"
                   },
                   {
                     "id": "manos",
                     "nombre": "Las manos",
-                    "como": "¡Una mano! Está al final del brazo.",
+                    "como": "¡Con la mano! Tiene cinco dedos para coger cosas.",
                     "aviso": "Eso es una mano.",
-                    "pista": "Sigue el brazo hasta el final.",
+                    "pista": "Está al final del brazo.",
                     "zonas": [
                       {
-                        "x": 0.193,
-                        "y": 0.625,
-                        "r": 0.07
+                        "x": 0.2383,
+                        "y": 0.6683,
+                        "r": 0.0633
                       },
                       {
-                        "x": 0.807,
-                        "y": 0.625,
-                        "r": 0.07
+                        "x": 0.7617,
+                        "y": 0.6683,
+                        "r": 0.0633
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Con qué coges el lápiz para escribir?"
                   },
                   {
                     "id": "rodillas",
                     "nombre": "Las rodillas",
-                    "como": "¡Una rodilla! Dobla la pierna por la mitad.",
+                    "como": "¡La rodilla! Dobla la pierna por la mitad.",
                     "aviso": "Eso es una rodilla.",
-                    "pista": "Está en la mitad de la pierna.",
+                    "pista": "Busca dónde se dobla la pierna.",
                     "zonas": [
                       {
-                        "x": 0.44,
-                        "y": 0.7625,
-                        "r": 0.0467
+                        "x": 0.4333,
+                        "y": 0.8,
+                        "r": 0.05
                       },
                       {
-                        "x": 0.56,
-                        "y": 0.7625,
-                        "r": 0.0467
+                        "x": 0.5667,
+                        "y": 0.8,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué parte de la pierna doblas para agacharte?"
                   },
                   {
                     "id": "pies",
                     "nombre": "Los pies",
-                    "como": "¡Un pie! Está al final de la pierna.",
+                    "como": "¡Con el pie! Los pies nos sostienen cuando estamos de pie.",
                     "aviso": "Eso es un pie.",
-                    "pista": "Baja por la pierna hasta el suelo.",
+                    "pista": "Está al final de la pierna, tocando el suelo.",
                     "zonas": [
                       {
-                        "x": 0.407,
-                        "y": 0.93,
+                        "x": 0.4033,
+                        "y": 0.9525,
                         "r": 0.07
                       },
                       {
-                        "x": 0.593,
-                        "y": 0.93,
+                        "x": 0.5967,
+                        "y": 0.9525,
                         "r": 0.07
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Con qué das una patada al balón?"
                   }
-                ]
+                ],
+                "pregunta": {
+                  "enunciado": "¿En qué se parecen los hombros, los codos y las rodillas?",
+                  "opciones": [
+                    {
+                      "id": "huesos",
+                      "nombre": "Son huesos muy duros"
+                    },
+                    {
+                      "id": "doblan",
+                      "nombre": "Son sitios por donde nos doblamos"
+                    },
+                    {
+                      "id": "musculos",
+                      "nombre": "Son los músculos más fuertes"
+                    }
+                  ],
+                  "respuesta": "doblan",
+                  "frases": {
+                    "doblan": "¡Eso es! Son articulaciones: ahí se unen dos huesos y el cuerpo se puede doblar.",
+                    "huesos": "Dentro hay huesos, pero no es eso lo que tienen en común. Piensa en qué hacen cuando te mueves.",
+                    "musculos": "No son músculos. Piensa en qué hacen cuando te mueves."
+                  }
+                }
               },
               {
                 "id": "facil-3",
                 "dibujo": "cara",
-                "bien": "¡Completo! En la cara están los ojos, las cejas, la nariz, las mejillas y la boca. Las orejas, a los lados.",
+                "bien": "¡Completo! Ojos, orejas, nariz, boca y piel: con ellos usas los cinco sentidos. Las cejas, además, protegen los ojos.",
                 "objetivos": [
                   {
                     "id": "ojos",
                     "nombre": "Los ojos",
-                    "como": "¡Los ojos! Con ellos vemos.",
+                    "como": "¡Con los ojos! Con ellos vemos: es el sentido de la vista.",
                     "aviso": "Eso es un ojo.",
-                    "pista": "Están arriba, uno a cada lado de la nariz.",
+                    "pista": "Es algo que cierras al dormir.",
                     "zonas": [
                       {
                         "x": 0.35,
@@ -16452,31 +16485,33 @@
                         "y": 0.4375,
                         "r": 0.08
                       }
-                    ]
+                    ],
+                    "pregunta": "El semáforo se ha puesto verde. ¿Con qué lo has notado?"
                   },
                   {
-                    "id": "cejas",
-                    "nombre": "Las cejas",
-                    "como": "¡Una ceja! Evita que el sudor caiga en el ojo.",
-                    "aviso": "Eso es una ceja.",
-                    "pista": "Busca justo encima de los ojos.",
+                    "id": "orejas",
+                    "nombre": "Las orejas",
+                    "como": "¡Las orejas! Recogen el sonido y lo llevan hacia dentro: es el sentido del oído.",
+                    "aviso": "Eso es una oreja.",
+                    "pista": "Están a los lados de la cabeza.",
                     "zonas": [
                       {
-                        "x": 0.3467,
-                        "y": 0.365,
-                        "r": 0.04
+                        "x": 0.1,
+                        "y": 0.5125,
+                        "r": 0.07
                       },
                       {
-                        "x": 0.6533,
-                        "y": 0.365,
-                        "r": 0.04
+                        "x": 0.9,
+                        "y": 0.5125,
+                        "r": 0.07
                       }
-                    ]
+                    ],
+                    "pregunta": "Suena el timbre del recreo. ¿Qué parte de tu cuerpo recoge el sonido?"
                   },
                   {
                     "id": "nariz",
                     "nombre": "La nariz",
-                    "como": "¡La nariz! Con ella olemos y respiramos.",
+                    "como": "¡Con la nariz! Con ella olemos: es el sentido del olfato.",
                     "aviso": "Eso es la nariz.",
                     "pista": "Está en el centro de la cara.",
                     "zonas": [
@@ -16485,61 +16520,88 @@
                         "y": 0.565,
                         "r": 0.07
                       }
-                    ]
-                  },
-                  {
-                    "id": "mejillas",
-                    "nombre": "Las mejillas",
-                    "como": "¡Una mejilla! Está a cada lado de la nariz.",
-                    "aviso": "Eso es una mejilla.",
-                    "pista": "Busca a los lados de la nariz, debajo de los ojos.",
-                    "zonas": [
-                      {
-                        "x": 0.2733,
-                        "y": 0.595,
-                        "r": 0.05
-                      },
-                      {
-                        "x": 0.7267,
-                        "y": 0.595,
-                        "r": 0.05
-                      }
-                    ]
+                    ],
+                    "pregunta": "Sin mirar, sabes que hay pan recién hecho. ¿Con qué lo has notado?"
                   },
                   {
                     "id": "boca",
                     "nombre": "La boca",
-                    "como": "¡La boca! Con ella comemos y hablamos.",
+                    "como": "¡En la boca! La lengua nota los sabores: es el sentido del gusto.",
                     "aviso": "Eso es la boca.",
-                    "pista": "Está debajo de la nariz.",
+                    "pista": "Es por donde entra la comida.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.7,
+                        "y": 0.7075,
                         "r": 0.09
                       }
-                    ]
+                    ],
+                    "pregunta": "Sabes que la sopa está salada. ¿Dónde lo notas?"
                   },
                   {
-                    "id": "orejas",
-                    "nombre": "Las orejas",
-                    "como": "¡Una oreja! Con las orejas oímos.",
-                    "aviso": "Eso es una oreja.",
-                    "pista": "Busca a los lados de la cabeza.",
+                    "id": "piel",
+                    "nombre": "La piel",
+                    "como": "¡Con la piel! Nota el frío, el calor y lo que tocas: es el sentido del tacto.",
+                    "aviso": "Eso es la piel.",
+                    "pista": "Cubre todo tu cuerpo, también la cara.",
                     "zonas": [
                       {
-                        "x": 0.1,
-                        "y": 0.51,
-                        "r": 0.08
+                        "x": 0.2667,
+                        "y": 0.6,
+                        "r": 0.05
                       },
                       {
-                        "x": 0.9,
-                        "y": 0.51,
-                        "r": 0.08
+                        "x": 0.7333,
+                        "y": 0.6,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "Notas el viento frío en la cara. ¿Con qué lo notas?"
+                  },
+                  {
+                    "id": "cejas",
+                    "nombre": "Las cejas",
+                    "como": "¡Las cejas! Desvían el sudor hacia los lados de la cara.",
+                    "aviso": "Eso es una ceja.",
+                    "pista": "Son de pelo y están entre la frente y los ojos.",
+                    "zonas": [
+                      {
+                        "x": 0.3467,
+                        "y": 0.3575,
+                        "r": 0.04
+                      },
+                      {
+                        "x": 0.6533,
+                        "y": 0.3575,
+                        "r": 0.04
+                      }
+                    ],
+                    "pregunta": "Cuando sudas, ¿qué frena las gotas de la frente para que no te entren en los ojos?"
                   }
-                ]
+                ],
+                "pregunta": {
+                  "enunciado": "Con los ojos cerrados, ¿cómo sabrías que lo que tienes en la mano es una naranja?",
+                  "opciones": [
+                    {
+                      "id": "nada",
+                      "nombre": "No se puede saber sin mirar"
+                    },
+                    {
+                      "id": "sentidos",
+                      "nombre": "Tocándola, oliéndola y probándola"
+                    },
+                    {
+                      "id": "oido",
+                      "nombre": "Escuchándola con atención"
+                    }
+                  ],
+                  "respuesta": "sentidos",
+                  "frases": {
+                    "sentidos": "¡Eso es! Aunque no veas, el tacto, el olfato y el gusto te dan muchas pistas.",
+                    "nada": "Sí se puede: tienes más sentidos que la vista. Piensa en cuáles te ayudarían.",
+                    "oido": "Una naranja casi no hace ruido. Piensa en qué otros sentidos te ayudarían."
+                  }
+                }
               }
             ]
           },
@@ -16547,166 +16609,177 @@
             "id": "medio",
             "nombre": "Medio",
             "curso": "3º-4º",
-            "resumen": "Una radiografía: busca huesos y articulaciones, descubre qué protege cada hueso y mueve un brazo para ver sus músculos.",
-            "intro": "Mueve el visor de rayos X y toca lo que te pido.",
-            "curiosidad": "El hueso más largo del cuerpo es el fémur, el del muslo.",
+            "resumen": "Pasa el escáner de rayos X por el cuerpo: descubre qué protege cada hueso, dónde se dobla el esqueleto y cómo lo mueven los músculos.",
+            "intro": "Mueve el escáner para ver los huesos bajo la piel y toca el que responde a la pregunta.",
+            "curiosidad": "Al nacer tienes unos 300 huesos. Al crecer, algunos se unen entre sí y de mayor tendrás 206.",
             "despedida": "¡Radiografía terminada! Huesos, articulaciones y músculos trabajan juntos para movernos.",
             "herramienta": "rayos",
             "luz": 0.18,
             "escenas": [
               {
-                "id": "medio-1",
-                "dibujo": "esqueleto",
-                "bien": "¡Radiografía completa! El esqueleto sostiene el cuerpo y protege lo que hay dentro.",
+                "id": "medio-protege",
+                "dibujo": "protege",
+                "bien": "¡Radiografía completa! Los huesos más duros rodean a los órganos más delicados, y los más largos sostienen el cuerpo.",
                 "objetivos": [
                   {
                     "id": "craneo",
                     "nombre": "El cráneo",
-                    "como": "¡El cráneo! Es una caja de hueso que protege el cerebro.",
+                    "pregunta": "¿Qué hueso protege el cerebro?",
+                    "como": "¡El cráneo! Es una caja de hueso duro que rodea el cerebro. Por eso, en bici, el casco lo protege todavía más.",
                     "aviso": "Eso es el cráneo.",
-                    "pista": "Está dentro de la cabeza.",
+                    "pista": "Piensa en dónde está el cerebro.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.17,
-                        "r": 0.13
+                        "y": 0.15,
+                        "r": 0.12
                       }
                     ]
                   },
                   {
                     "id": "costillas",
                     "nombre": "Las costillas",
-                    "como": "¡Las costillas! Forman una jaula que protege el corazón y los pulmones.",
+                    "pregunta": "¿Qué huesos protegen el corazón y los pulmones?",
+                    "como": "¡Las costillas! Forman una jaula alrededor del corazón y los pulmones, y se mueven un poco cada vez que respiras.",
                     "aviso": "Eso son las costillas.",
-                    "pista": "Son huesos curvos en el pecho.",
+                    "pista": "Piensa en dónde late el corazón.",
                     "zonas": [
                       {
-                        "x": 0.4,
-                        "y": 0.425,
-                        "r": 0.075
+                        "x": 0.4067,
+                        "y": 0.44,
+                        "r": 0.07
                       },
                       {
-                        "x": 0.6,
-                        "y": 0.425,
-                        "r": 0.075
+                        "x": 0.5933,
+                        "y": 0.44,
+                        "r": 0.07
                       }
                     ]
                   },
                   {
                     "id": "columna",
                     "nombre": "La columna",
-                    "como": "¡La columna! Son muchos huesos pequeños, las vértebras, uno encima de otro.",
+                    "pregunta": "¿Qué hueso protege la médula espinal, el cable de nervios que baja desde el cerebro?",
+                    "como": "¡La columna! La médula espinal pasa por dentro de las vértebras, como un cable dentro de un tubo.",
                     "aviso": "Eso es la columna.",
-                    "pista": "Baja por el centro de la espalda, debajo de las costillas.",
+                    "pista": "Baja por el centro de la espalda.",
                     "zonas": [
                       {
                         "x": 0.5,
-                        "y": 0.565,
-                        "r": 0.05
-                      }
-                    ]
-                  },
-                  {
-                    "id": "clavicula",
-                    "nombre": "La clavícula",
-                    "como": "¡La clavícula! Une el hombro con el centro del pecho.",
-                    "aviso": "Eso es la clavícula.",
-                    "pista": "Está arriba del pecho, de un hombro al centro.",
-                    "zonas": [
-                      {
-                        "x": 0.4133,
-                        "y": 0.315,
-                        "r": 0.03
-                      },
-                      {
-                        "x": 0.5867,
-                        "y": 0.315,
-                        "r": 0.03
+                        "y": 0.53,
+                        "r": 0.04
                       }
                     ]
                   },
                   {
                     "id": "pelvis",
                     "nombre": "La pelvis",
-                    "como": "¡La pelvis! En ella se apoya la columna y se unen las piernas.",
+                    "pregunta": "¿Qué hueso sostiene la parte de abajo de la barriga, como un cuenco?",
+                    "como": "¡La pelvis! Es como un cuenco de hueso que sujeta la vejiga y el final de los intestinos.",
                     "aviso": "Eso es la pelvis.",
-                    "pista": "Está al final de la columna, donde empiezan las piernas.",
+                    "pista": "Está abajo del todo del tronco, donde empiezan las piernas.",
                     "zonas": [
                       {
-                        "x": 0.4133,
-                        "y": 0.64,
-                        "r": 0.0333
+                        "x": 0.4,
+                        "y": 0.625,
+                        "r": 0.05
                       },
                       {
-                        "x": 0.5867,
-                        "y": 0.64,
-                        "r": 0.0333
+                        "x": 0.6,
+                        "y": 0.625,
+                        "r": 0.05
                       }
                     ]
                   },
                   {
                     "id": "femur",
                     "nombre": "El fémur",
-                    "como": "¡El fémur! Es el hueso del muslo y el más largo del cuerpo.",
+                    "como": "¡El fémur! Va de la cadera a la rodilla y aguanta tu peso al andar y al saltar.",
                     "aviso": "Eso es el fémur.",
-                    "pista": "Está en el muslo, entre la cadera y la rodilla.",
+                    "pista": "Compara los huesos de los brazos con los de las piernas.",
                     "zonas": [
                       {
-                        "x": 0.4433,
-                        "y": 0.725,
-                        "r": 0.03
+                        "x": 0.43,
+                        "y": 0.7375,
+                        "r": 0.04
                       },
                       {
-                        "x": 0.5567,
-                        "y": 0.725,
-                        "r": 0.03
+                        "x": 0.57,
+                        "y": 0.7375,
+                        "r": 0.04
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Cuál es el hueso más largo del cuerpo?"
                   }
-                ]
+                ],
+                "pregunta": {
+                  "enunciado": "¿Por qué el cráneo es una caja cerrada y las costillas una jaula con huecos?",
+                  "opciones": [
+                    {
+                      "id": "pesar",
+                      "nombre": "Para que el cuerpo pese menos"
+                    },
+                    {
+                      "id": "respirar",
+                      "nombre": "Para que el pecho pueda hincharse al respirar"
+                    },
+                    {
+                      "id": "importante",
+                      "nombre": "Porque el cerebro es más importante que el corazón"
+                    }
+                  ],
+                  "respuesta": "respirar",
+                  "frases": {
+                    "respirar": "¡Eso es! Las costillas se mueven cuando entra y sale el aire, y así los pulmones pueden crecer. El cerebro no necesita moverse.",
+                    "pesar": "Los huecos pesan un poco menos, pero esa no es la razón. Pon la mano en el pecho y respira hondo.",
+                    "importante": "El corazón y los pulmones son igual de importantes. Pon la mano en el pecho y respira hondo."
+                  }
+                }
               },
               {
-                "id": "medio-2",
+                "id": "medio-articulaciones",
                 "dibujo": "esqueleto",
                 "bien": "¡Radiografía completa! Las articulaciones son las uniones entre huesos que nos dejan movernos.",
                 "objetivos": [
                   {
                     "id": "hombro",
                     "nombre": "El hombro",
-                    "como": "¡El hombro! Deja mover el brazo en círculo.",
+                    "como": "¡El hombro! Es como una bola en un hueco: por eso el brazo puede girar en círculo.",
                     "aviso": "Eso es el hombro.",
                     "pista": "Está donde el brazo se une al tronco.",
                     "zonas": [
                       {
-                        "x": 0.367,
-                        "y": 0.33,
-                        "r": 0.055
+                        "x": 0.3733,
+                        "y": 0.345,
+                        "r": 0.0533
                       },
                       {
-                        "x": 0.633,
-                        "y": 0.33,
-                        "r": 0.055
+                        "x": 0.6267,
+                        "y": 0.345,
+                        "r": 0.0533
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué articulación te deja dar vueltas al brazo como un molino?"
                   },
                   {
                     "id": "codo",
                     "nombre": "El codo",
-                    "como": "¡El codo! Dobla el brazo por la mitad.",
+                    "como": "¡El codo! Dobla el brazo por la mitad, como una bisagra.",
                     "aviso": "Eso es el codo.",
                     "pista": "Está en la mitad del brazo.",
                     "zonas": [
                       {
-                        "x": 0.293,
-                        "y": 0.48,
-                        "r": 0.055
+                        "x": 0.3067,
+                        "y": 0.495,
+                        "r": 0.05
                       },
                       {
-                        "x": 0.707,
-                        "y": 0.48,
-                        "r": 0.055
+                        "x": 0.6933,
+                        "y": 0.495,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué articulación doblas para llevarte el bocadillo a la boca?"
                   },
                   {
                     "id": "muneca",
@@ -16716,54 +16789,57 @@
                     "pista": "Está al final del brazo, antes de la mano.",
                     "zonas": [
                       {
-                        "x": 0.2233,
-                        "y": 0.595,
-                        "r": 0.0333
+                        "x": 0.2533,
+                        "y": 0.63,
+                        "r": 0.0433
                       },
                       {
-                        "x": 0.7767,
-                        "y": 0.595,
-                        "r": 0.0333
+                        "x": 0.7467,
+                        "y": 0.63,
+                        "r": 0.0433
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué articulación mueves para decir adiós con la mano?"
                   },
                   {
                     "id": "cadera",
                     "nombre": "La cadera",
-                    "como": "¡La cadera! Une la pierna con la pelvis.",
+                    "como": "¡La cadera! Une la pierna con la pelvis y la deja moverse hacia todos los lados.",
                     "aviso": "Eso es la cadera.",
                     "pista": "Está arriba de la pierna, junto a la pelvis.",
                     "zonas": [
                       {
-                        "x": 0.4467,
-                        "y": 0.665,
-                        "r": 0.0333
+                        "x": 0.44,
+                        "y": 0.655,
+                        "r": 0.0433
                       },
                       {
-                        "x": 0.5533,
-                        "y": 0.665,
-                        "r": 0.0333
+                        "x": 0.56,
+                        "y": 0.655,
+                        "r": 0.0433
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué articulación te deja levantar la pierna estirada, como en una patada de kárate?"
                   },
                   {
                     "id": "rodilla",
                     "nombre": "La rodilla",
-                    "como": "¡La rodilla! Dobla la pierna para andar y saltar.",
+                    "como": "¡La rodilla! Dobla la pierna, como una bisagra, para andar y saltar.",
                     "aviso": "Eso es la rodilla.",
                     "pista": "Está en la mitad de la pierna.",
                     "zonas": [
                       {
-                        "x": 0.437,
-                        "y": 0.795,
-                        "r": 0.055
+                        "x": 0.4333,
+                        "y": 0.8,
+                        "r": 0.05
                       },
                       {
-                        "x": 0.563,
-                        "y": 0.795,
-                        "r": 0.055
+                        "x": 0.5667,
+                        "y": 0.8,
+                        "r": 0.05
                       }
-                    ]
+                    ],
+                    "pregunta": "Con la pierna levantada, ¿qué articulación doblas para tocarte el culete con el talón?"
                   },
                   {
                     "id": "tobillo",
@@ -16774,17 +16850,41 @@
                     "zonas": [
                       {
                         "x": 0.4267,
-                        "y": 0.9125,
-                        "r": 0.0333
+                        "y": 0.915,
+                        "r": 0.0433
                       },
                       {
                         "x": 0.5733,
-                        "y": 0.9125,
-                        "r": 0.0333
+                        "y": 0.915,
+                        "r": 0.0433
                       }
-                    ]
+                    ],
+                    "pregunta": "¿Qué articulación mueves para ponerte de puntillas?"
                   }
-                ]
+                ],
+                "pregunta": {
+                  "enunciado": "¿Qué pasaría si la pierna fuera un solo hueso largo, sin rodilla ni tobillo?",
+                  "opciones": [
+                    {
+                      "id": "fuerte",
+                      "nombre": "Correrías más deprisa porque sería más fuerte"
+                    },
+                    {
+                      "id": "doblar",
+                      "nombre": "No podrías doblarla para andar, sentarte o saltar"
+                    },
+                    {
+                      "id": "igual",
+                      "nombre": "Nada, porque los huesos no se mueven"
+                    }
+                  ],
+                  "respuesta": "doblar",
+                  "frases": {
+                    "doblar": "¡Eso es! Sin articulaciones, la pierna sería como un palo: los huesos solo se mueven donde se unen.",
+                    "fuerte": "Una pierna que no se dobla no sirve para correr. Piensa en qué hace la rodilla al dar un paso.",
+                    "igual": "Los huesos sí se mueven, y lo hacen en las articulaciones. Piensa en qué hace la rodilla al dar un paso."
+                  }
+                }
               },
               {
                 "id": "medio-musculos",
@@ -16798,7 +16898,7 @@
                     "pregunta": "¿Qué músculo se ha encogido para doblar el brazo?",
                     "como": "¡El bíceps! Al encogerse se hace más corto y gordo, y tira del antebrazo hacia arriba.",
                     "aviso": "Eso es el bíceps.",
-                    "pista": "Mira qué músculo ha cambiado de forma al doblar el brazo: está delante.",
+                    "pista": "Fíjate en qué músculo ha cambiado de forma al doblar el brazo.",
                     "zonas": [
                       {
                         "x": 0.4333,
@@ -16814,7 +16914,7 @@
                     "pregunta": "¿Qué músculo se ha encogido ahora para estirar el brazo?",
                     "como": "¡El tríceps! Está detrás del brazo y, al encogerse, lo estira. Mientras, el bíceps se relaja.",
                     "aviso": "Eso es el tríceps.",
-                    "pista": "Esta vez ha cambiado el músculo de detrás del brazo.",
+                    "pista": "Fíjate en qué músculo ha cambiado de forma esta vez.",
                     "zonas": [
                       {
                         "x": 0.2667,
@@ -16862,83 +16962,6 @@
                     "fuerza": "El bíceps tiene fuerza de sobra para doblar el brazo. Piensa en qué hace un músculo cuando trabaja."
                   }
                 }
-              },
-              {
-                "id": "medio-protege",
-                "dibujo": "protege",
-                "bien": "¡Radiografía completa! Los huesos más duros rodean a los órganos más delicados.",
-                "objetivos": [
-                  {
-                    "id": "craneo",
-                    "nombre": "El cráneo",
-                    "pregunta": "¿Qué hueso protege el cerebro?",
-                    "como": "¡El cráneo! Es una caja de hueso duro que rodea el cerebro. Por eso, en bici, el casco lo protege todavía más.",
-                    "aviso": "Eso es el cráneo.",
-                    "pista": "Busca la caja de hueso que rodea al cerebro.",
-                    "zonas": [
-                      {
-                        "x": 0.5,
-                        "y": 0.17,
-                        "r": 0.13
-                      }
-                    ]
-                  },
-                  {
-                    "id": "costillas",
-                    "nombre": "Las costillas",
-                    "pregunta": "¿Qué huesos protegen el corazón y los pulmones?",
-                    "como": "¡Las costillas! Forman una jaula alrededor del corazón y los pulmones, y se mueven un poco cada vez que respiras.",
-                    "aviso": "Eso son las costillas.",
-                    "pista": "Son huesos curvos alrededor del pecho.",
-                    "zonas": [
-                      {
-                        "x": 0.4,
-                        "y": 0.425,
-                        "r": 0.075
-                      },
-                      {
-                        "x": 0.6,
-                        "y": 0.425,
-                        "r": 0.075
-                      }
-                    ]
-                  },
-                  {
-                    "id": "columna",
-                    "nombre": "La columna",
-                    "pregunta": "¿Qué hueso protege la médula espinal, el cable de nervios que baja desde el cerebro?",
-                    "como": "¡La columna! La médula espinal pasa por dentro de las vértebras, como un cable dentro de un tubo.",
-                    "aviso": "Eso es la columna.",
-                    "pista": "Baja por el centro de la espalda.",
-                    "zonas": [
-                      {
-                        "x": 0.5,
-                        "y": 0.565,
-                        "r": 0.05
-                      }
-                    ]
-                  },
-                  {
-                    "id": "pelvis",
-                    "nombre": "La pelvis",
-                    "pregunta": "¿Qué hueso sostiene la parte de abajo de la barriga, como un cuenco?",
-                    "como": "¡La pelvis! Es como un cuenco de hueso que sujeta la vejiga y el final de los intestinos.",
-                    "aviso": "Eso es la pelvis.",
-                    "pista": "Está abajo del todo del tronco, donde empiezan las piernas.",
-                    "zonas": [
-                      {
-                        "x": 0.4133,
-                        "y": 0.64,
-                        "r": 0.0333
-                      },
-                      {
-                        "x": 0.5867,
-                        "y": 0.64,
-                        "r": 0.0333
-                      }
-                    ]
-                  }
-                ]
               }
             ]
           },

@@ -10,11 +10,10 @@ import 'package:material_ui/material_ui.dart';
 // Se dibuja sobre 300 × 400 puntos, como el resto de escenas.
 
 const _fondo = Color(0xFF0B2545);
-const _silueta = Color(0xFF1D4E89);
-const _hueso = Color(0xFFE6F1FF);
+const _silueta = Color(0xFF22558F);
+const _hueso = Color(0xFFF4F8FF);
 const _tendon = Color(0xFFF8FAFC);
-const _musculo = Color(0xFFB45353);
-const _musculoTenso = Color(0xFFF43F5E);
+const _rojoMusculo = Color(0xFFC2453F);
 
 /// El hombro (cabeza del húmero) y el codo.
 const hombroBrazo = Offset(100, 78);
@@ -146,96 +145,156 @@ Offset? rotuloParteBrazo(String parte, double codo) {
   };
 }
 
-/// El brazo por dentro. [tenso] es el músculo que acaba de encogerse
-/// (`biceps`, `triceps` o vacío) y se pinta más vivo.
+/// El brazo por dentro, de perfil. Los dos músculos tienen el mismo color:
+/// el que se encoge solo se distingue porque cambia de forma, así que hay
+/// que mirarlo para saber cuál es.
 class PintorBrazo extends CustomPainter {
-  const PintorBrazo({required this.codo, this.tenso = ''});
+  const PintorBrazo({required this.codo});
 
   final double codo;
-  final String tenso;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 300, size.height / 400);
+    const lienzo = Rect.fromLTWH(0, 0, 300, 400);
+    canvas.clipRect(lienzo);
     canvas.drawRect(
-      const Rect.fromLTWH(0, 0, 300, 400),
-      Paint()..color = _fondo,
+      lienzo,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-.2, -.2),
+          radius: .95,
+          colors: [Color(0xFF15406E), _fondo, Color(0xFF061A33)],
+        ).createShader(lienzo),
     );
 
     final d = _direccion(codo);
+    final delante = _delante(codo);
     final muneca = codoBrazo + d * _largoAntebrazo;
     final mano = manoBrazo(codo);
 
-    // Silueta: el tronco a la izquierda y el brazo.
-    final silueta = Paint()..color = _silueta;
+    // El tronco a la izquierda, con las costillas en suave.
+    final carne = Paint()..color = _silueta;
     canvas.drawRRect(
       RRect.fromLTRBR(-40, 40, 62, 420, const Radius.circular(30)),
-      silueta,
+      carne,
     );
-    final piel = Paint()
-      ..color = _silueta
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 66;
-    canvas.drawLine(hombroBrazo, codoBrazo, piel);
-    canvas.drawLine(codoBrazo, muneca, piel..strokeWidth = 46);
-    _mano(canvas, mano, d, silueta, 1.25);
-
-    // Huesos: húmero, cúbito y radio, y los de la mano.
-    final hueso = Paint()
-      ..color = _hueso
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 13;
-    canvas.drawLine(hombroBrazo + const Offset(0, 8), codoBrazo, hueso);
-    canvas.drawCircle(hombroBrazo, 13, Paint()..color = _hueso);
-    canvas.drawCircle(codoBrazo, 10, Paint()..color = _hueso);
-    final delante = _delante(codo);
-    final fino = Paint()
-      ..color = _hueso
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 7;
-    for (final lado in [-5.0, 5.0]) {
-      canvas.drawLine(
-        codoBrazo + delante * lado + d * 6,
-        muneca + delante * lado,
-        fino,
+    final costilla = _linea(_hueso.withValues(alpha: .35), 4);
+    for (var y = 110.0; y < 330; y += 24) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(-10, y)
+          ..quadraticBezierTo(40, y - 6, 54, y + 14),
+        costilla,
       );
     }
-    _mano(canvas, mano, d, Paint()..color = _hueso.withValues(alpha: .85), 1);
+    // La piel del brazo.
+    final piel = _capsula(hombroBrazo, codoBrazo, 70);
+    final antebrazo = _capsula(codoBrazo, muneca, 46);
+    for (final forma in [piel, antebrazo]) {
+      canvas.drawPath(forma, carne);
+    }
+    _mano(canvas, mano, d, carne, 1.25);
+    final borde = _linea(const Color(0x664A86C5), 2);
+    canvas.drawPath(piel, borde);
+    canvas.drawPath(antebrazo, borde);
+
+    // Clavícula y omóplato, en el hombro.
+    _hueso2(
+      canvas,
+      Path()
+        ..moveTo(8, 62)
+        ..quadraticBezierTo(50, 56, 92, 66)
+        ..lineTo(92, 72)
+        ..quadraticBezierTo(50, 64, 8, 70)
+        ..close(),
+    );
+    _hueso2(
+      canvas,
+      Path()
+        ..moveTo(84, 62)
+        ..lineTo(66, 150)
+        ..lineTo(56, 70)
+        ..close(),
+      alfa: .4,
+    );
+    // Húmero, con su cabeza redonda en el hombro.
+    _hueso2(
+      canvas,
+      _unir([
+        _circ(hombroBrazo, 13),
+        _capsula(hombroBrazo + const Offset(0, 8), codoBrazo, 13),
+        _circ(codoBrazo, 10.5),
+      ]),
+    );
+    // Cúbito (con la punta del codo detrás) y radio.
+    _hueso2(
+      canvas,
+      _unir([
+        _circ(codoBrazo - delante * 9, 6.5),
+        _capsula(codoBrazo - delante * 5 + d * 4, muneca - delante * 5, 7),
+      ]),
+    );
+    _hueso2(
+      canvas,
+      _capsula(codoBrazo + delante * 5 + d * 8, muneca + delante * 5, 7),
+    );
+    _huesosMano(canvas, mano, d);
 
     // Músculos y tendones.
-    void musculo(_Musculo m, bool vivo) {
-      canvas.drawPath(
-        m.forma,
-        Paint()..color = vivo ? _musculoTenso : _musculo,
-      );
-      // Las fibras, a lo largo del músculo.
-      final fibra = Paint()
-        ..color = Colors.white.withValues(alpha: vivo ? .45 : .25)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2;
-      for (final f in [-.45, 0.0, .45]) {
-        canvas.drawLine(
-          Offset(m.x + m.medio * f, m.arriba + 14),
-          Offset(m.x + m.medio * f, m.abajo - 14),
-          fibra,
-        );
-      }
-    }
-
-    musculo(_triceps(codo), tenso == 'triceps');
-    musculo(_biceps(codo), tenso == 'biceps');
-    final tendon = Paint()
-      ..color = _tendon
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 4;
+    _musculo(canvas, _triceps(codo));
+    _musculo(canvas, _biceps(codo));
     for (final (a, b) in _tendones(codo)) {
-      canvas.drawLine(a, b, tendon);
+      canvas.drawLine(a, b, _linea(const Color(0xFF94A3B8), 6));
+      canvas.drawLine(a, b, _linea(_tendon, 4));
     }
+    canvas.restore();
+  }
+
+  void _musculo(Canvas canvas, _Musculo m) {
+    final forma = m.forma;
+    final r = forma.getBounds();
+    canvas.drawPath(
+      forma,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFFE0736B), _rojoMusculo, Color(0xFF8E3434)],
+          stops: [0, .5, 1],
+        ).createShader(r),
+    );
+    // Las fibras, a lo largo del músculo.
+    canvas.save();
+    canvas.clipPath(forma);
+    final fibra = _linea(Colors.white.withValues(alpha: .28), 1.1);
+    for (final f in [-.7, -.35, 0.0, .35, .7]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(m.x, m.arriba)
+          ..quadraticBezierTo(
+            m.x + m.medio * f * 2.2,
+            (m.arriba + m.abajo) / 2,
+            m.x,
+            m.abajo,
+          ),
+        fibra,
+      );
+    }
+    canvas.restore();
+    canvas.drawPath(forma, _linea(const Color(0xFF6B2424), 1.4));
+  }
+
+  void _huesosMano(Canvas canvas, Offset centro, Offset d) {
+    canvas.save();
+    canvas.translate(centro.dx, centro.dy);
+    canvas.rotate(math.atan2(d.dy, d.dx) - math.pi / 2);
+    _hueso2(canvas, _caja(-10, -22, 10, -12, 4));
+    final dedo = _linea(_hueso, 3);
+    for (final x in [-7.5, -2.5, 2.5, 7.5]) {
+      canvas.drawLine(Offset(x, -10), Offset(x * 1.1, 18), dedo);
+    }
+    // El pulgar, hacia delante.
+    canvas.drawLine(const Offset(10, -12), const Offset(19, 2), dedo);
     canvas.restore();
   }
 
@@ -263,5 +322,50 @@ class PintorBrazo extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorBrazo old) => old.codo != codo || old.tenso != tenso;
+  bool shouldRepaint(PintorBrazo old) => old.codo != codo;
+}
+
+Paint _linea(Color color, double ancho) => Paint()
+  ..color = color
+  ..style = PaintingStyle.stroke
+  ..strokeCap = StrokeCap.round
+  ..strokeWidth = ancho;
+
+Path _circ(Offset c, double r) =>
+    Path()..addOval(Rect.fromCircle(center: c, radius: r));
+
+Path _caja(double l, double t, double r, double b, double radio) =>
+    Path()..addRRect(RRect.fromLTRBR(l, t, r, b, Radius.circular(radio)));
+
+Path _unir(List<Path> partes) =>
+    partes.reduce((a, b) => Path.combine(PathOperation.union, a, b));
+
+Path _capsula(Offset a, Offset b, double grosor) =>
+    _unir([_tramo(a, b, grosor), _circ(a, grosor / 2), _circ(b, grosor / 2)]);
+
+/// Un hueso con volumen y un brillo suave, como en una radiografía.
+void _hueso2(Canvas canvas, Path forma, {double alfa = 1}) {
+  final r = forma.getBounds();
+  canvas.drawPath(
+    forma,
+    Paint()
+      ..color = Color.fromRGBO(147, 197, 253, .35 * alfa)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+  );
+  canvas.drawPath(
+    forma,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          _hueso.withValues(alpha: alfa),
+          const Color(0xFFC9DCF2).withValues(alpha: alfa),
+        ],
+      ).createShader(r),
+  );
+  canvas.drawPath(
+    forma,
+    _linea(const Color(0xFF8DB2DA).withValues(alpha: alfa), 1),
+  );
 }

@@ -68,6 +68,9 @@ class PartidaLinterna {
 
   bool encontrado(String objetivoId) => _encontrados.contains(objetivoId);
 
+  /// Lo encontrado en la escena actual.
+  Set<String> get encontrados => Set.unmodifiable(_encontrados);
+
   /// Ya se ha encontrado todo y falta contestar la pregunta de la escena.
   bool get enPregunta => _enPregunta;
 

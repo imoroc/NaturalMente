@@ -39,11 +39,12 @@ void main() {
       }
     }
     expect(nivel('facil').escenas.first.objetivos.map((o) => o.id), [
-      'cabeza',
       'cuello',
-      'tronco',
-      'brazos',
-      'piernas',
+      'hombros',
+      'codos',
+      'munecas',
+      'rodillas',
+      'tobillos',
     ]);
     expect(nivel('dificil').escenas.last.objetivos.map((o) => o.id), [
       'celula',
@@ -125,7 +126,7 @@ void main() {
     final partida = PartidaLinterna(nivel: nivel('facil'));
     expect(partida.tocar(.02, .02), ToqueLinterna.nada);
     expect(partida.resultado, isNull);
-    expect(partida.buscado!.id, 'cabeza');
+    expect(partida.buscado!.id, 'cuello');
   });
 
   test('tocar otra cosa explica qué es y a la segunda da la pista', () {
@@ -218,7 +219,7 @@ void main() {
       expect(partida.encontrado(triceps.id), isTrue);
     });
 
-    test('al final, una pregunta: los músculos solo tiran', () {
+    test('al final, una pregunta: los músculos trabajan en pareja', () {
       final partida = enBrazo();
       final escena = partida.escenaActual!;
       for (final objetivo in escena.objetivos) {
@@ -229,9 +230,9 @@ void main() {
       expect(partida.iluminada, isFalse);
       expect(partida.buscado, isNull);
       final pregunta = escena.pregunta!;
-      expect(partida.responder('fuerza'), ToqueLinterna.otro);
-      expect(partida.resultado!.frase, pregunta.frases['fuerza']);
-      expect(partida.responder('tirar'), ToqueLinterna.acierto);
+      expect(partida.responder('empuja'), ToqueLinterna.otro);
+      expect(partida.resultado!.frase, pregunta.frases['empuja']);
+      expect(partida.responder('relaja'), ToqueLinterna.acierto);
       expect(partida.iluminada, isTrue);
       expect(partida.resultado!.frase, contains(escena.bien));
       partida.siguiente();

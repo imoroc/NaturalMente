@@ -37,9 +37,6 @@ class _LinternaPageState extends State<LinternaPage>
     with FeedbackAcierto<LinternaPage>, TickerProviderStateMixin {
   PartidaLinterna? _partida;
 
-  /// El músculo que se encogió en el último movimiento del brazo.
-  String _tenso = '';
-
   /// Mueve el brazo al pulsar «Doblar» o «Estirar».
   late final AnimationController _brazo = AnimationController(
     vsync: this,
@@ -75,7 +72,6 @@ class _LinternaPageState extends State<LinternaPage>
       _vuelta += 1;
       _partida = PartidaLinterna(nivel: nivel);
       _brazo.stop();
-      _tenso = '';
       _aviso = null;
       _visor = const Offset(.5, .5);
       _guardando = false;
@@ -151,11 +147,8 @@ class _LinternaPageState extends State<LinternaPage>
   }
 
   void _ponerCodo(PartidaLinterna partida, double codo) {
-    final antes = partida.codo;
     final postura = partida.postura;
     setState(() {
-      if (codo > antes + .001) _tenso = 'biceps';
-      if (codo < antes - .001) _tenso = 'triceps';
       partida.moverCodo(codo);
       _aviso = null;
     });
@@ -216,7 +209,6 @@ class _LinternaPageState extends State<LinternaPage>
   void _pasarEscena() {
     _partida?.siguiente();
     _brazo.stop();
-    _tenso = '';
     _aviso = null;
     _visor = const Offset(.5, .5);
   }
@@ -955,7 +947,9 @@ class _LinternaPageState extends State<LinternaPage>
               ),
               const SizedBox(width: 6),
               Texto(
-                'Busca',
+                escena.objetivos.any((o) => o.pregunta.isNotEmpty)
+                    ? 'Por descubrir'
+                    : 'Busca',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -994,9 +988,16 @@ class _LinternaPageState extends State<LinternaPage>
     final hecho = partida.encontrado(objetivo.id);
     final tocado = partida.tocado == objetivo.id;
     final nombre = context.traducir(objetivo.nombre);
+    // Lo que se descubre con una pregunta no se nombra hasta encontrarlo:
+    // la lista no puede dar la respuesta.
+    final oculto = !hecho && objetivo.pregunta.isNotEmpty;
     return Semantics(
       label: hecho
           ? context.traducir('Encontrado: {0}').replaceFirst('{0}', nombre)
+          : oculto
+          ? context
+                .traducir('Por descubrir: {0}')
+                .replaceFirst('{0}', '$numero')
           : actual
           ? context.traducir('Busca: {0}').replaceFirst('{0}', nombre)
           : nombre,
@@ -1046,7 +1047,7 @@ class _LinternaPageState extends State<LinternaPage>
             const SizedBox(width: 6),
             Flexible(
               child: Texto(
-                objetivo.nombre,
+                oculto ? '?' : objetivo.nombre,
                 style: TextStyle(
                   fontWeight: actual ? FontWeight.w900 : FontWeight.w700,
                   fontSize: 14,
@@ -1072,6 +1073,10 @@ class _LinternaPageState extends State<LinternaPage>
       container: true,
       label: partida.iluminada || buscado == null
           ? context.traducir('Dibujo terminado.')
+          : buscado.pregunta.isNotEmpty
+          ? context
+                .traducir('Dibujo. Toca la respuesta a: {0}')
+                .replaceFirst('{0}', context.traducir(buscado.pregunta))
           : context
                 .traducir('Dibujo. Toca para buscar {0}.')
                 .replaceFirst('{0}', context.traducir(buscado.nombre)),
@@ -1104,13 +1109,17 @@ class _LinternaPageState extends State<LinternaPage>
               Positioned.fill(
                 child: CustomPaint(
                   painter: escena.brazo
-                      ? PintorBrazo(codo: partida.codo, tenso: _tenso)
-                      : EscenaLinternaPintor(escena.dibujo),
+                      ? PintorBrazo(codo: partida.codo)
+                      : EscenaLinternaPintor(
+                          escena.dibujo,
+                          encontrados: partida.encontrados,
+                        ),
                 ),
               ),
               if (!escena.brazo) _lupa(escena, size),
               // Lo encontrado se rotula: el dibujo se va convirtiendo en un
-              // esquema.
+              // esquema. En la radiografía, además, se abre una ventana a los
+              // huesos.
               for (final objetivo in escena.objetivos)
                 if (partida.encontrado(objetivo.id))
                   _marca(escena, objetivo, size),
@@ -1125,9 +1134,10 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 
-  /// El visor que se arrastra por el dibujo: una lupa en Fácil, rayos X en
-  /// Medio y el objetivo del microscopio en Difícil. Amplía lo que hay debajo
-  /// y marca con una cruz el punto que se señala.
+  /// El visor que se arrastra por el dibujo: una lupa en Fácil, el escáner
+  /// de rayos X en Medio y el objetivo del microscopio en Difícil. Amplía lo
+  /// que hay debajo (el escáner, los huesos que hay bajo la piel) y marca con
+  /// una cruz el punto que se señala.
   Widget _lupa(EscenaLinterna escena, Size size) {
     final lado = (size.width * .32).clamp(84.0, 128.0);
     final centro = Offset(_visor.dx * size.width, _visor.dy * size.height);
@@ -1158,6 +1168,7 @@ class _LinternaPageState extends State<LinternaPage>
                   visor: _visor,
                   escena: size,
                   color: color,
+                  encontrados: _partida?.encontrados ?? const {},
                 ),
               ),
             ),
@@ -1279,12 +1290,14 @@ class _PintorLupa extends CustomPainter {
     required this.visor,
     required this.escena,
     required this.color,
+    required this.encontrados,
   });
 
   final String dibujo;
   final Offset visor;
   final Size escena;
   final Color color;
+  final Set<String> encontrados;
 
   static const _aumento = 2.2;
 
@@ -1295,7 +1308,11 @@ class _PintorLupa extends CustomPainter {
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(_aumento);
     canvas.translate(-visor.dx * escena.width, -visor.dy * escena.height);
-    EscenaLinternaPintor(dibujo).paint(canvas, escena);
+    EscenaLinternaPintor(
+      dibujo,
+      encontrados: encontrados,
+      dentro: escenasRayosLinterna.contains(dibujo),
+    ).paint(canvas, escena);
     canvas.restore();
     final cruz = Paint()
       ..color = color
@@ -1310,5 +1327,8 @@ class _PintorLupa extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorLupa old) =>
-      old.visor != visor || old.dibujo != dibujo || old.escena != escena;
+      old.visor != visor ||
+      old.dibujo != dibujo ||
+      old.escena != escena ||
+      old.encontrados.length != encontrados.length;
 }

@@ -155,11 +155,15 @@ void main() {
       final objetivos = actividad.linterna!.niveles[1].escenas.first.objetivos;
       String mision() =>
           tester.widget<Texto>(find.byKey(const Key('linterna-pregunta'))).data;
-      expect(mision(), contains(objetivos.first.nombre));
+      // Se pregunta para qué sirve y la lista no dice el nombre.
+      expect(mision(), objetivos.first.pregunta);
+      expect(find.text(objetivos.first.nombre), findsNothing);
       await tocar(tester, 'zona-${objetivos.first.id}-0');
-      // Natu explica lo encontrado y la tarjeta ya pide lo siguiente.
+      // Natu explica lo encontrado, la lista ya lo nombra y la tarjeta pide
+      // lo siguiente.
       expect(find.text(objetivos.first.como), findsOneWidget);
-      expect(mision(), contains(objetivos[1].nombre));
+      expect(find.text(objetivos.first.nombre), findsWidgets);
+      expect(mision(), objetivos[1].pregunta);
     },
   );
 
@@ -172,6 +176,7 @@ void main() {
       for (final objetivo in escena.objetivos) {
         await tocar(tester, 'zona-${objetivo.id}-0');
       }
+      await tocar(tester, 'opcion-${escena.pregunta!.respuesta}');
     }
     expect(
       find.text('Primero dobla el brazo: arrastra la mano hacia el hombro.'),

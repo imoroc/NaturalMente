@@ -368,13 +368,13 @@ El cromo «Plantas sin semillas» está en la sección 18.
 
 ## 16. El brazo por dentro («Explora el cuerpo», Medio)
 
-Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de radiografía que el esqueleto. El antebrazo gira en el codo y los músculos cambian de forma mientras se arrastra, así que conviene que la ilustración vaya por piezas sueltas, sobre fondo transparente, que se colocan encima del dibujo:
+Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de radiografía que el esqueleto. Los dos músculos van del mismo color: el que se encoge solo se distingue por su forma. El antebrazo gira en el codo y los músculos cambian de forma mientras se arrastra, así que conviene que la ilustración vaya por piezas sueltas, sobre fondo transparente, que se colocan encima del dibujo:
 
 | id | Qué dibujar |
 | --- | --- |
 | `brazo-superior` | El brazo de perfil, del hombro al codo, en radiografía: el húmero blanco, la silueta azul del brazo y un trozo del tronco a la izquierda. Delante del hueso, el hueco para el bíceps; detrás, el del tríceps. |
 | `brazo-antebrazo` | El antebrazo con el cúbito y el radio, y la mano con el pulgar hacia delante, en la misma radiografía. Se gira desde el codo. |
-| `biceps-relajado`, `biceps-encogido` | El bíceps rojo con sus fibras: largo y delgado (relajado) y corto y abultado (encogido, más vivo). Con sus tendones blancos en las puntas. |
+| `biceps-relajado`, `biceps-encogido` | El bíceps rojo con sus fibras: largo y delgado (relajado) y corto y abultado (encogido), del mismo rojo en los dos. Con sus tendones blancos en las puntas. |
 | `triceps-relajado`, `triceps-encogido` | Lo mismo con el tríceps, detrás del húmero. |
 
 ## 17. Portadas de juegos recientes (4)
@@ -473,16 +473,17 @@ Los corredores usan los dibujos de animales que ya hay. Se pintan con código en
 
 ## 24. Explora el cuerpo
 
-Las escenas se dibujan con código en `lib/ui/dibujos_linterna.dart` (`EscenaLinternaPintor`) sobre un lienzo de 300 × 400. Las partes que se tocan tienen su forma propia en el mismo lienzo, así que la ilustración tiene que respetar las mismas medidas y posiciones:
+Las escenas se dibujan con código en `lib/ui/dibujos_linterna.dart` (`EscenaLinternaPintor`) sobre un lienzo de 300 × 400, con volumen. Las partes que se tocan tienen su forma propia en el mismo lienzo, así que la ilustración tiene que respetar las mismas medidas y posiciones. El niño de fuera y el esqueleto son el mismo cuerpo: hombros en (112, 138) y (188, 138), codos en (92, 198), muñecas en (76, 252), caderas en (132, 262), rodillas en (130, 320) y tobillos en (128, 366), con el lado derecho en espejo. Ningún dibujo lleva rótulos: los nombres salen al encontrar cada parte.
 
 | id | Qué dibujar |
 | --- | --- |
-| `nino` | Un niño de pie en su cuarto, de frente, con camiseta azul y pantalón azul oscuro y los brazos un poco separados del cuerpo. |
-| `cara` | La cara del mismo niño, grande y en su cuarto, con los ojos, la nariz, la boca y las orejas bien marcados. |
-| `esqueleto` | El niño en rayos X: silueta azul sobre fondo azul oscuro y los huesos blancos (cráneo, costillas, columna, pelvis, brazos y piernas). |
-| `protege` | El esqueleto con los órganos detrás de los huesos que los protegen: el cerebro en el cráneo y el corazón y los pulmones tras las costillas. |
-| `celula-animal`, `celula-vegetal` | Sobre el portaobjetos de un microscopio, una célula animal redondeada (membrana, citoplasma y núcleo) y una vegetal rectangular (pared, cloroplastos, vacuola grande y núcleo). |
-| `organizacion` | El cuerpo con el aparato digestivo (estómago e intestinos) y dos lupas que amplían un trozo: una con el tejido y otra con una célula. |
+| `nino` | Un niño de pie en su cuarto (pared clara, ventana y suelo de madera), de frente, con camiseta azul de manga corta, pantalón corto azul oscuro, calcetines blancos y zapatillas rojas, y los brazos un poco separados del cuerpo. Codos y rodillas al aire, para que se vea dónde se doblan. |
+| `nino-consulta` | El mismo niño en la misma postura, delante de la placa de una sala de rayos X (pared verde agua y suelo gris). Es el fondo del escáner de Medio. |
+| `cara` | La cara del mismo niño, grande, con la boca abierta en una sonrisa para que se vean los dientes y la lengua, los ojos sin brillos, la nariz con sus orificios, las cejas y las orejas a los lados. |
+| `esqueleto` | El mismo cuerpo en rayos X: silueta azul sobre fondo azul oscuro y los huesos blancos con un brillo suave (cráneo con mandíbula y dientes, clavículas, costillas con esternón, columna, pelvis, fémur, rótula, tibia y peroné, húmero, cúbito y radio, y los huesos de las manos y los pies). |
+| `protege-<órgano>` | Por piezas, sobre fondo transparente y en el sitio del esqueleto, para que aparezcan solo al encontrar su hueso: el cerebro, los pulmones con el corazón, la médula espinal con sus nervios y la vejiga con el final del intestino. |
+| `celula-animal`, `celula-vegetal` | Sobre el portaobjetos de un microscopio, una célula animal redondeada (membrana, citoplasma con gránulos, mitocondrias con sus crestas y núcleo con nucléolo y poros) y una vegetal rectangular pegada a trozos de sus vecinas (pared con fibras, membrana por dentro, cloroplastos con sus discos, vacuola grande y núcleo). |
+| `organizacion` | El cuerpo con el aparato digestivo (esófago, estómago e intestinos) y dos lupas que amplían un trozo: una con el tejido de la pared del estómago (células iguales pegadas) y otra con una de esas células. |
 
 El brazo de Medio está en la sección 16.
 

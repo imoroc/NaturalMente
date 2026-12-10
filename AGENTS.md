@@ -19,6 +19,6 @@ Todos los juegos deben integrar el feedback y el cierre comunes en cada nivel. L
 
 Si cambias código de juegos, añade o adapta su recorrido en `test/soporte/recorrido_juegos.dart` (lo usan `test/ui/cierres_juegos_test.dart` y `test/ui/sin_pistas_test.dart`) y ejecuta las comprobaciones indicadas en la guía. Verifica también las preguntas finales, la repetición, la navegación y el guardado fallido sin duplicar recompensas.
 
-No hace falta pasar en local la suite completa: la pasa el CI de GitHub en cada PR. En local basta con `dart analyze` y las pruebas del juego que cambias. No lances dos `flutter test` a la vez en la misma carpeta, porque comparten `build/` y fallan. Pon la etiqueta `capturas` en toda PR que cambie algo visible.
+No hace falta pasar en local la suite completa: la pasa el CI de GitHub en cada PR. En local basta con `dart format lib test`, `dart analyze` sin avisos (el CI exige las dos cosas) y las pruebas del juego que cambias. No lances dos `flutter test` a la vez en la misma carpeta, porque comparten `build/` y fallan. Pon la etiqueta `capturas` en toda PR que cambie algo visible.
 
 Si solo cambias documentación, comprueba sus enlaces, nombres de API y correspondencia con el código; no hace falta recompilar la app.

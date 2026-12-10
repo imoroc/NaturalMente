@@ -74,16 +74,6 @@ class DibujoVivo extends StatelessWidget {
   }
 }
 
-String? subtituloSitioVivo(String id) => switch (id) {
-  'vivo' => 'Nace, se alimenta y crece',
-  'no-vivo' => 'No nace ni se alimenta',
-  'reino-animal' => 'Comen otros seres vivos y se desplazan',
-  'reino-plantas' => 'Fabrican su alimento con la luz',
-  'reino-hongos' => 'Setas, mohos y levaduras',
-  'reino-diminutos' => 'Solo se ven al microscopio',
-  _ => null,
-};
-
 Color colorSitioVivo(String id) => switch (id) {
   'vivo' => const Color(0xFFDCFCE7),
   'no-vivo' => const Color(0xFFF1F5F9),

@@ -2,7 +2,7 @@
 
 Organización para todo el proyecto.
 
-La versión actual tiene tres mundos, 105 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
+La versión actual tiene tres mundos, 105 cromos (más 24 de la Enciclopedia de Natu) y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
 
 ## Carpetas
 
@@ -35,11 +35,12 @@ naturalmente/
     ui/              pantallas, cierres de los 30 juegos, pantallas estrechas y capturas
     panel/           panel del profesor
     integracion/     la app contra un Supabase local
-  tool/              iconos de la web
+  tool/              iconos de la web y compilación release para Android
   .github/workflows/ CI, publicación web, capturas de referencia y mantenimiento de Supabase
   android/, ios/     identificador, icono, firma. No se reescribe aquí la app
   web/               versión web (navegador y proyector), publicada en Cloudflare Pages
-  docs/              contexto, organización, decisiones, guías y planes ya hechos
+  docs/              contexto, organización, decisiones y guías
+    historial/       planes y maquetas de mejoras ya hechas (solo historia)
 ```
 
 `lib/ui` es de David. `lib/reglas` es de Iván. `content/` es de Alfredo. `test/` es de Diego. `android/`, `ios/` y la publicación son de Alejandro. `lib/datos` y `lib/modelo` los toca quien necesite un campo nuevo, y se lo dice al dueño del contenido si cambia el JSON.
@@ -55,7 +56,6 @@ Identificador de la app: `com.naturalmente.naturalmente`. Nombre en el móvil: N
 | Alejandro | Proyecto Flutter, Android, iOS, cuentas de las tiendas, envío del 7 de diciembre | unas 70 |
 | Alfredo | Fichas, `catalog.json`, que no falte un tema de `content/cobertura.md` ni sobre uno prohibido | unas 70 |
 | Diego | `flutter test`, el guion en un teléfono real, y la pasada de antes de enviar | unas 70 |
-
 
 ## Fechas
 
@@ -91,9 +91,9 @@ El selector de idioma se abre con el botón **Ajustes**, debajo de Mis cromos y 
 
 `Texto` presenta los textos traducidos y conserva los estilos existentes. Las etiquetas de accesibilidad y ayudas usan `context.traducir`. El catálogo y las reglas conservan sus textos originales e identificadores: al cambiar de idioma se actualiza la presentación de las rutas abiertas sin reiniciar las partidas.
 
-Al añadir un texto visible, añade su traducción a `content/en.json`. Las claves son las frases originales completas; para textos variables se usan `{0}`, `{1}`, etc., en el mismo orden que los valores del original. Las frases más específicas se resuelven antes que sus prefijos. Los contadores, listas, títulos en mayúsculas y respuestas con pista se componen con las mismas traducciones. Los nombres de idioma se muestran siempre como Español y English.
+Al añadir un texto visible, añade su traducción a `content/en.json`. Las claves son las frases originales completas, y una clave que ya no usa ningún texto se borra; para textos variables se usan `{0}`, `{1}`, etc., en el mismo orden que los valores del original. Las frases más específicas se resuelven antes que sus prefijos. Los contadores, listas, títulos en mayúsculas y respuestas con pista se componen con las mismas traducciones. Los nombres de idioma se muestran siempre como Español y English.
 
-Comprobaciones: `flutter analyze`, `flutter test` y `flutter build web`. `test/datos/idioma_test.dart` comprueba la persistencia, las composiciones y la cobertura del catálogo; `test/ui/idioma_test.dart` recorre los cinco juegos, el álbum y los cambios de idioma durante una partida en tamaño móvil. La revisión final en teléfono o Chrome por Diego sigue formando parte de la revisión del equipo.
+Comprobaciones: `dart format lib test`, `dart analyze`, `flutter test` y `flutter build web`. `test/datos/idioma_test.dart` comprueba la persistencia, las composiciones y la cobertura del catálogo; `test/ui/idioma_test.dart` recorre los cinco juegos, el álbum y los cambios de idioma durante una partida en tamaño móvil. La revisión final en teléfono o Chrome por Diego sigue formando parte de la revisión del equipo.
 
 ## Apariencia
 
@@ -103,7 +103,7 @@ Los ajustes del mapa incluyen Claro, Oscuro y Según el teléfono; esta última 
 
 `NaturalmenteApp` mantiene un único `MaterialApp` durante carga, errores y uso normal. Flutter gestiona el cambio automático con `ThemeMode.system`. La preferencia se lee antes del arranque normal; el splash nativo sigue al teléfono y tiene recursos claros/oscuros en Android e iOS.
 
-Las pruebas de apariencia están en `test/datos/apariencia_test.dart` y `test/ui/apariencia_test.dart`. Las capturas de referencia se guardan en `test/ui/goldens/apariencia/`; se actualizan deliberadamente con `flutter test --update-goldens test/ui/apariencia_test.dart`, siempre en Linux: en Windows y macOS las fuentes se pintan distinto. Para no depender de Docker, pon la etiqueta `capturas` en el PR. El workflow `.github/workflows/capturas.yml` las regenera con la misma versión de Flutter que el CI, las sube a la rama y vuelve a lanzar el CI. Las pruebas de feedback, resultado y cierres recorren ambos temas. Véase [el plan y registro de comprobación](plan-modos-apariencia.md).
+Las pruebas de apariencia están en `test/datos/apariencia_test.dart` y `test/ui/apariencia_test.dart`. Las capturas de referencia se guardan en `test/ui/goldens/apariencia/`; se actualizan deliberadamente con `flutter test --update-goldens test/ui/apariencia_test.dart`, siempre en Linux: en Windows y macOS las fuentes se pintan distinto. Para no depender de Docker, pon la etiqueta `capturas` en el PR. El workflow `.github/workflows/capturas.yml` las regenera con la misma versión de Flutter que el CI, las sube a la rama y vuelve a lanzar el CI. Las pruebas de feedback, resultado y cierres recorren ambos temas. Véase [el plan y registro de comprobación](historial/plan-modos-apariencia.md).
 
 
 El panel de ajustes permanece abierto al elegir opciones. Apariencia ofrece tres botones con iconos en la misma fila (Claro, Oscuro y Auto); el nombre completo del modo automático sigue disponible como ayuda y etiqueta accesible. Los botones de idioma y los tres interruptores se actualizan dentro del panel. La selección tiene un check y una respuesta de pulsación breve, que respeta el movimiento reducido. «Listo», la X, atrás y tocar fuera cierran el panel; los errores de guardado se explican dentro de él y permiten volver a elegir. Las operaciones pendientes bloquean únicamente el grupo que se está guardando.

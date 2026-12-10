@@ -117,30 +117,6 @@ Color colorSangre(double oxigeno) =>
 /// Cuántos latidos caben en la tira de cada ritmo.
 const golpesLatido = {'lento': 2, 'normal': 4, 'rapido': 7};
 
-/// Un corazón con forma de corazón, centrado en [c] y de ancho [a].
-Path caminoCorazon(Offset c, double a) {
-  final m = a / 2;
-  return Path()
-    ..moveTo(c.dx, c.dy + m * .95)
-    ..cubicTo(
-      c.dx - m * 1.4,
-      c.dy + m * .1,
-      c.dx - m * .9,
-      c.dy - m * 1.05,
-      c.dx,
-      c.dy - m * .45,
-    )
-    ..cubicTo(
-      c.dx + m * .9,
-      c.dy - m * 1.05,
-      c.dx + m * 1.4,
-      c.dy + m * .1,
-      c.dx,
-      c.dy + m * .95,
-    )
-    ..close();
-}
-
 /// Lo que crece un corazón en cada latido, con [fase] de 0 a 1 y [golpes]
 /// latidos en ese tiempo.
 double escalaLatido(double fase, int golpes) {

@@ -8,7 +8,7 @@ Aplicar la mejora 3 de la revisión de usabilidad a las 26 actividades y al reto
 
 El ejemplo visual debe explicar la mecánica real de cada dificultad. No basta con cambiar de animal o añadir estrellas: hay actividades que pasan de clasificar a ordenar, investigar o explicar. Las tablas de este documento concretan los 81 casos y son el inventario de implementación.
 
-Se mantienen las decisiones de [contexto](contexto.md), [decisiones](decisiones.md), [contribución](../CONTRIBUTING.md) y [feedback y cierre](feedback-y-cierre.md). Este trabajo modifica la entrada a los juegos; los ejercicios conservan sus preguntas, dificultad, contenido, puntuación, persistencia y cierre comunes. La validación pendiente con el colegio de la reproducción sigue vigente.
+Se mantienen las decisiones de [contexto](../contexto.md), [decisiones](../decisiones.md), [contribución](../../CONTRIBUTING.md) y [feedback y cierre](../feedback-y-cierre.md). Este trabajo modifica la entrada a los juegos; los ejercicios conservan sus preguntas, dificultad, contenido, puntuación, persistencia y cierre comunes. La validación pendiente con el colegio de la reproducción sigue vigente.
 
 ## Experiencia común
 
@@ -21,7 +21,7 @@ Se mantienen las decisiones de [contexto](contexto.md), [decisiones](decisiones.
 5. Si un nivel está completado, un check pequeño y la etiqueta accesible «Nivel superado». No sustituir su nombre ni bloquearlo. El estado no depende únicamente del verde.
 6. Pie: **«Todos los niveles están abiertos.»** y enlace **«Sobre los niveles»**. No usar «abiertos» para implicar que el reto diario se puede repetir después de completarlo.
 
-Las tarjetas tienen el mismo peso visual. No se selecciona automáticamente una dificultad. La única recomendación es la etiqueta «Recomendado para ti» del curso elegido (`EtiquetaRecomendado`, véase [decisiones](decisiones.md)), que debe conservarse en las tarjetas nuevas. Eliminar de su superficie cursos, párrafos, estrellas de dificultad, listas de cromos y candados. Evitar que un ejemplo ilustrado parezca un cromo bloqueado o una recompensa por tocarlo.
+Las tarjetas tienen el mismo peso visual. No se selecciona automáticamente una dificultad. La única recomendación es la etiqueta «Recomendado para ti» del curso elegido (`EtiquetaRecomendado`, véase [decisiones](../decisiones.md)), que debe conservarse en las tarjetas nuevas. Eliminar de su superficie cursos, párrafos, estrellas de dificultad, listas de cromos y candados. Evitar que un ejemplo ilustrado parezca un cromo bloqueado o una recompensa por tocarlo.
 
 ### Información secundaria
 
@@ -60,14 +60,14 @@ Cada pantalla adapta su modelo a datos de presentación: id, nombre, curso, resu
 
 | Integración existente | Cobertura | Cambio previsto |
 | --- | --- | --- |
-| [`JuegoPage._selector`](../lib/ui/juego.dart) | 19 actividades: 17 `lugar`, germinación (`controles`) y vida (`orden`). | Sustituir el cuerpo del selector, reutilizar `_empezarNivel` y `nivelLugarHecho`. `nivelesLugar` también contiene los niveles de controles y orden. |
-| [`NacimientoPage`](../lib/ui/nacimiento.dart) | `nacimiento` | Sustituir `_selector` / `_tarjetaNivel`; preservar `_empezar` y el cambio de mecánica según el nivel. |
-| [`ViajePage`](../lib/ui/digestion.dart) | `digestion` | Sustituir `_selector` / `_tarjetaNivel`; conservar el inicio, las paradas y las preguntas. |
-| [`HerbarioPage`](../lib/ui/herbario.dart) | `herbario` | Sustituir `_selector`; representar el número de partes y las funciones del nivel. |
-| [`EcosistemaPage`](../lib/ui/ecosistema.dart) | `ecosistemas` | Sustituir `_selector`; preservar inicio, conexiones y comparación causal. |
-| [`RescatePage`](../lib/ui/rescate.dart) | `cuida-reserva` | Sustituir `_selector` / `_tarjetaNivel`; dar una escena distinta a recoger, reciclar y proteger especies. |
-| [`JuegoPropio._selector`](../lib/ui/juego_propio.dart) | `memoria-plantas`, `quien-soy` | Adaptar `nivelesJuego` y su estado a la tarjeta común; conservar `empezar`. Las `muestras` actuales se revisan y dejan de duplicar imágenes dentro de la nueva tarjeta. |
-| [`ExpedicionDiariaPage._construirPantallaSeleccionDificultad`](../lib/ui/expedicion_diaria.dart) | Reto diario | Compartir tarjetas y hoja, manteniendo el flujo diario y sus estados completado/pendiente. |
+| [`JuegoPage._selector`](../../lib/ui/juego.dart) | 19 actividades: 17 `lugar`, germinación (`controles`) y vida (`orden`). | Sustituir el cuerpo del selector, reutilizar `_empezarNivel` y `nivelLugarHecho`. `nivelesLugar` también contiene los niveles de controles y orden. |
+| [`NacimientoPage`](../../lib/ui/nacimiento.dart) | `nacimiento` | Sustituir `_selector` / `_tarjetaNivel`; preservar `_empezar` y el cambio de mecánica según el nivel. |
+| [`ViajePage`](../../lib/ui/digestion.dart) | `digestion` | Sustituir `_selector` / `_tarjetaNivel`; conservar el inicio, las paradas y las preguntas. |
+| [`HerbarioPage`](../../lib/ui/herbario.dart) | `herbario` | Sustituir `_selector`; representar el número de partes y las funciones del nivel. |
+| [`EcosistemaPage`](../../lib/ui/ecosistema.dart) | `ecosistemas` | Sustituir `_selector`; preservar inicio, conexiones y comparación causal. |
+| [`RescatePage`](../../lib/ui/rescate.dart) | `cuida-reserva` | Sustituir `_selector` / `_tarjetaNivel`; dar una escena distinta a recoger, reciclar y proteger especies. |
+| [`JuegoPropio._selector`](../../lib/ui/juego_propio.dart) | `memoria-plantas`, `quien-soy` | Adaptar `nivelesJuego` y su estado a la tarjeta común; conservar `empezar`. Las `muestras` actuales se revisan y dejan de duplicar imágenes dentro de la nueva tarjeta. |
+| [`ExpedicionDiariaPage._construirPantallaSeleccionDificultad`](../../lib/ui/expedicion_diaria.dart) | Reto diario | Compartir tarjetas y hoja, manteniendo el flujo diario y sus estados completado/pendiente. |
 
 Verificar los nombres privados al iniciar la implementación. Conservar las keys `nivel-$id` y `dificultad-reto-$id`, además de los callbacks de cambiar/repetir/volver. Añadir claves específicas para abrir y cerrar la hoja; no cambiar las existentes para hacer pasar pruebas.
 
@@ -80,13 +80,13 @@ Verificar los nombres privados al iniciar la implementación. Conservar las keys
 - Preparar 27 familias de escenas con tres configuraciones cada una. Compartir piezas cuando sea correcto, pero cada receta debe distinguir visualmente el nivel. Un mismo fondo con más estrellas no cumple.
 - Inventariar primero qué piezas sirven, cuáles necesitan una variante y cuáles faltan. Las escenas propuestas en las tablas son objetivos, no una afirmación de que ya existan todos sus dibujos.
 - Mantener el lenguaje del mock elegido, adaptando sus escenas nuevas a las ilustraciones de la app. No importar automáticamente el camello o la rana generados: el mock define la composición, no reemplaza todos los recursos actuales.
-- Si falta una pieza, extender preferentemente el dibujo nativo correspondiente con una variante propia. Evitar 81 bitmaps y recursos remotos. Cualquier recurso nuevo debe quedar local, con autoría/licencia registrada en [licencias](../content/licencias.md).
+- Si falta una pieza, extender preferentemente el dibujo nativo correspondiente con una variante propia. Evitar 81 bitmaps y recursos remotos. Cualquier recurso nuevo debe quedar local, con autoría/licencia registrada en [licencias](../../content/licencias.md).
 - Las flechas científicas deben ser correctas: alimento hacia quien lo consume; agua desde las raíces; recorrido digestivo sin pasar por corazón/pulmones. No usar flechas decorativas que enseñen otra relación.
 - No hacer depender la comprensión de texto diminuto dentro del dibujo. La frase de la tarjeta explica la acción; la escena es decorativa para el lector de pantalla y se excluye de su árbol semántico.
 
 ### Inventario por actividad
 
-Las frases EN son propuestas de traducción para incorporar a [`content/en.json`](../content/en.json), junto con los textos comunes. Las escenas se identifican por la pareja estable actividad/nivel. Fácil, Medio y Difícil conservan sus traducciones actuales. El curso orientativo se conserva en la hoja secundaria.
+Las frases EN son propuestas de traducción para incorporar a [`content/en.json`](../../content/en.json), junto con los textos comunes. Las escenas se identifican por la pareja estable actividad/nivel. Fácil, Medio y Difícil conservan sus traducciones actuales. El curso orientativo se conserva en la hoja secundaria.
 
 | Texto común ES | Propuesta EN | Uso |
 | --- | --- | --- |
@@ -373,7 +373,7 @@ Tres preguntas de la dificultad elegida. Las escenas representan el banco y los 
 - Comenzar con una columna también en tablet, con ancho máximo legible. No añadir una rejilla diferente antes de validar la composición común.
 - Un único nodo de botón por tarjeta: «Medio. [Frase]. [Nivel superado, si corresponde]». Flecha, ilustración y check decorativo excluidos para evitar anuncios repetidos. Sin anuncios automáticos de las tres escenas.
 - Recorrido de foco: atrás, las tres tarjetas, información secundaria. Soportar Enter/Espacio y lector de pantalla. Al abrir la hoja, el foco entra en su título y vuelve al enlace al cerrar. El título general es encabezado semántico.
-- Usar [`tema.dart`](../lib/ui/tema.dart) y `context.coloresNaturales` para superficies, texto, bordes y foco en claro/oscuro/sistema. Conservar los colores científicos de las ilustraciones. Comprobar contraste de texto, botón y foco en ambos temas; no copiar colores claros fijos del bitmap.
+- Usar [`tema.dart`](../../lib/ui/tema.dart) y `context.coloresNaturales` para superficies, texto, bordes y foco en claro/oscuro/sistema. Conservar los colores científicos de las ilustraciones. Comprobar contraste de texto, botón y foco en ambos temas; no copiar colores claros fijos del bitmap.
 - Mostrar el estado superado con forma y etiqueta, no solo borde verde. Todos los niveles mantienen área táctil de al menos 48 px y acceso aun con cero estrellas/cromos.
 - Ninguna animación de racha o semillas en la cabecera del selector. El estado de completado se actualiza al regresar sin otra celebración.
 
@@ -389,7 +389,7 @@ Cada fase termina con una comprobación concreta. La migración es gradual por f
 | 3. Migrar JuegoPage | Aplicar el adaptador a las 19 actividades. Revisar individualmente las diferencias recogidas en las tablas, incluidos germinación y vida. | Los 57 niveles tienen su escena y frase correctas; la hoja muestra cursos/cromos reales. |
 | 4. Migrar pantallas propias | Completar nacimiento, ecosistemas, rescate y JuegoPropio; consolidar los pilotos de herbario/digestión. | Las 26 actividades usan el mismo selector y conservan sus recorridos. Ninguna copia antigua de tarjeta queda activa. |
 | 5. Adaptar reto diario | Migrar sus tres elecciones y la hoja, preservando el inicio por dificultad y los estados diario completado/guardado pendiente. | No se puede repetir ni cambiar de nivel después de completar; los reintentos no duplican bonos. |
-| 6. Verificar y documentar | Pruebas, goldens deliberados, revisión manual de los 27 selectores y sus 81 entradas. Actualizar [organización](organizacion.md), decisiones y este plan con la implementación real. | Sin errores de layout ni regresiones de cierre; revisión visual y técnica del equipo. |
+| 6. Verificar y documentar | Pruebas, goldens deliberados, revisión manual de los 27 selectores y sus 81 entradas. Actualizar [organización](../organizacion.md), decisiones y este plan con la implementación real. | Sin errores de layout ni regresiones de cierre; revisión visual y técnica del equipo. |
 
 Orden dentro de la fase 3: `hogar` → `plantas`, `piezas` → resto de clasificaciones sencillas → escenas científicas (`dieta`, `grupos`, `polinizacion`, `estaciones`, `huerta`, `respiracion`, `savia`) → `germinacion`, `vida`. Cada actividad se marca terminada únicamente cuando sus tres niveles están adaptados. La fase 4 no deja memoria o adivinanzas fuera por compartir `JuegoPropio`.
 
@@ -403,9 +403,9 @@ Los nombres de archivos nuevos de esta sección son propuestas.
 
 1. `test/ui/presentacion_niveles_test.dart`: construir el inventario desde el catálogo real, incluidos los niveles anidados y los bancos diarios. Exigir exactamente una presentación para cada pareja, sin duplicados, ids desconocidos, recetas vacías ni texto sin traducción. Comprobar 78 entradas de catálogo + 3 diarias. No conformarse con contar 81 si falta un juego y sobra otro.
 2. `test/ui/selector_nivel_test.dart`: pulsación simple/doble, toda la tarjeta accionable, atrás, hoja informativa sin iniciar partidas, restauración del foco y desplazamiento, superado accesible, cero progreso y títulos largos. Probar los tres niveles del adaptador de cada una de las ocho entradas; para las 26 actividades comprobar además la correspondencia entre id pulsado y partida abierta.
-3. Traducciones: ampliar [`test/datos/traducciones_test.dart`](../test/datos/traducciones_test.dart) y [`test/datos/idioma_test.dart`](../test/datos/idioma_test.dart) según su responsabilidad, para que también incluyan los textos del registro visual y de la hoja, que no proceden todos del JSON del catálogo. Recorrer el cambio ES/EN con la hoja abierta.
-4. Apariencia/layout: adaptar [`test/ui/apariencia_test.dart`](../test/ui/apariencia_test.dart). Crear referencias del selector de hábitats y de una escena de planta/cuerpo en ambos temas; añadir el diario. Revisar cada cambio antes de actualizar `selector-oscuro.png`; no regenerar todos los goldens para ocultar diferencias no relacionadas.
-5. Mantener y adaptar [`test/ui/cierres_juegos_test.dart`](../test/ui/cierres_juegos_test.dart): entrada desde cada selector y nivel, preguntas finales, cierre automático, repetir, cambiar y volver. La hoja no debe evaluar respuestas ni afectar el guardado. Mantener fallos de persistencia, salida durante feedback y doble toque.
+3. Traducciones: ampliar [`test/datos/traducciones_test.dart`](../../test/datos/traducciones_test.dart) y [`test/datos/idioma_test.dart`](../../test/datos/idioma_test.dart) según su responsabilidad, para que también incluyan los textos del registro visual y de la hoja, que no proceden todos del JSON del catálogo. Recorrer el cambio ES/EN con la hoja abierta.
+4. Apariencia/layout: adaptar [`test/ui/apariencia_test.dart`](../../test/ui/apariencia_test.dart). Crear referencias del selector de hábitats y de una escena de planta/cuerpo en ambos temas; añadir el diario. Revisar cada cambio antes de actualizar `selector-oscuro.png`; no regenerar todos los goldens para ocultar diferencias no relacionadas.
+5. Mantener y adaptar [`test/ui/cierres_juegos_test.dart`](../../test/ui/cierres_juegos_test.dart): entrada desde cada selector y nivel, preguntas finales, cierre automático, repetir, cambiar y volver. La hoja no debe evaluar respuestas ni afectar el guardado. Mantener fallos de persistencia, salida durante feedback y doble toque.
 6. Diario: probar selector disponible sin completar; cambio antes de terminar según comportamiento actual; completar en cada dificultad; resultado al reabrir; guardado lento/fallido/pendiente; cambio de fecha y vuelta del armario. Exigir una sola recompensa.
 7. Matriz de layout del componente: 320 × 568, 390 × 844, 844 × 390 y tablet; texto 1,0/1,5/2,0; ES/EN; claro/oscuro; movimiento reducido. Usar casos representativos de frase larga y escena ancha para la matriz exhaustiva; recorrer las 81 presentaciones a tamaño normal y ampliar cualquier caso que falle. Afirmar ausencia de overflow y acceso real al último nivel/enlace, no solo que el widget existe fuera de pantalla.
 
@@ -418,7 +418,7 @@ flutter test
 flutter build web
 ```
 
-No se prevén cambios nativos; si aparecen, aplicar también la compilación de plataforma exigida por [la guía](feedback-y-cierre.md). Las pruebas locales no sustituyen la revisión visual ni el lector de pantalla en un dispositivo.
+No se prevén cambios nativos; si aparecen, aplicar también la compilación de plataforma exigida por [la guía](../feedback-y-cierre.md). Las pruebas locales no sustituyen la revisión visual ni el lector de pantalla en un dispositivo.
 
 ### Revisión manual y aceptación
 
@@ -427,7 +427,7 @@ No se prevén cambios nativos; si aparecen, aplicar también la compilación de 
 - Confirmar que el cambio desde el cierre vuelve al selector correcto y actualiza el check. Volver al mundo, reabrir y repetir un nivel completado.
 - Validar en Android/iOS la legibilidad, el desplazamiento y TalkBack/VoiceOver, incluidos el foco y la hoja secundaria. Conservar los ajustes de sonido/vibración; elegir nivel no debe celebrar un acierto.
 - Comparar capturas antes/después del mismo juego, idioma, tamaño y progreso. Elegir al menos un ejemplo de cada familia de selector y las excepciones de mecánica.
-- Diego revisa las pantallas según [contribución](../CONTRIBUTING.md). La revisión de textos/ilustraciones científicos se hace con el responsable de contenido. La reproducción requiere la validación del colegio ya establecida.
+- Diego revisa las pantallas según [contribución](../../CONTRIBUTING.md). La revisión de textos/ilustraciones científicos se hace con el responsable de contenido. La reproducción requiere la validación del colegio ya establecida.
 - Hacer una prueba breve con niños de distintos cursos: pedir que elijan una actividad y expliquen qué creen que harán. Observar necesidad de leer los detalles, intentos de tocar solo la flecha e interpretación de niveles completados. No afirmar una mejora medida antes de realizarla.
 
 El trabajo se considera terminado cuando hay cobertura real de las 81 presentaciones, las tres dificultades siguen accesibles, no se pierde información secundaria, los recorridos/guardados permanecen correctos y la revisión visual valida el resultado. Si falta una ilustración o un caso del diario, queda marcado pendiente; no se da por cubierto por compartir componente.

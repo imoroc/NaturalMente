@@ -13,11 +13,11 @@ El alcance incluye carga y errores de arranque, mapa, tres zonas, fichas, álbum
 
 ## Punto de partida comprobado
 
-- [`main.dart`](../lib/main.dart) crea un solo `ThemeData` claro. Tiene tres ramas con `MaterialApp`: carga, error y aplicación preparada; las tres deben recibir la apariencia adecuada.
-- [`selector_idioma.dart`](../lib/ui/selector_idioma.dart) ya contiene los ajustes de idioma, sonido, música y vibración. Actualmente se monta desde el mapa. Es el punto de entrada para añadir Apariencia.
-- [`Idioma`](../lib/idiomas/idioma.dart) guarda esos ajustes con `SharedPreferences` y notifica los cambios. [`Progreso`](../lib/datos/progreso.dart) guarda las partidas y recompensas por separado.
+- [`main.dart`](../../lib/main.dart) crea un solo `ThemeData` claro. Tiene tres ramas con `MaterialApp`: carga, error y aplicación preparada; las tres deben recibir la apariencia adecuada.
+- [`selector_idioma.dart`](../../lib/ui/selector_idioma.dart) ya contiene los ajustes de idioma, sonido, música y vibración. Actualmente se monta desde el mapa. Es el punto de entrada para añadir Apariencia.
+- [`Idioma`](../../lib/idiomas/idioma.dart) guarda esos ajustes con `SharedPreferences` y notifica los cambios. [`Progreso`](../../lib/datos/progreso.dart) guarda las partidas y recompensas por separado.
 - Hay colores explícitos en casi todos los archivos de `lib/ui`, tanto en widgets como en `CustomPainter`. Añadir solamente `darkTheme` dejaría muchas tarjetas blancas, textos oscuros y fondos claros.
-- Los archivos de dibujo también contienen widgets interactivos: especialmente [`dibujos_nuevos_juegos.dart`](../lib/ui/dibujos_nuevos_juegos.dart). No se puede excluir un archivo entero de la migración por llamarse «dibujos».
+- Los archivos de dibujo también contienen widgets interactivos: especialmente [`dibujos_nuevos_juegos.dart`](../../lib/ui/dibujos_nuevos_juegos.dart). No se puede excluir un archivo entero de la migración por llamarse «dibujos».
 - Android ya tiene `values-night/styles.xml`, pero el fondo `fondo_natu` solo está definido para claro. El launch storyboard de iOS tiene fondo blanco fijo.
 
 ## Decisiones de implementación propuestas
@@ -30,7 +30,7 @@ Mapear la preferencia a `ThemeMode.system`, `ThemeMode.light` o `ThemeMode.dark`
 
 Reorganizar el arranque para mantener un único `MaterialApp` estable, con `theme`, `darkTheme` y `themeMode`, y mostrar carga, error o mapa dentro de él. Leer la preferencia antes de presentar la primera pantalla Flutter; los fallos al leerla deben permitir abrir la app siguiendo el sistema. La carga del catálogo y del progreso conserva su tratamiento de error. No crear nuevos `Future`, controladores de progreso, claves de navegación o identidades de rutas al cambiar el tema. Definir la liberación del controlador en el dueño que lo crea.
 
-El selector de apariencia mostrará las tres opciones y marcará la seleccionada, con etiquetas accesibles y traducciones en [`content/en.json`](../content/en.json). Reutilizar los ajustes existentes; comprobar que el menú sigue cabiendo con texto grande. Si necesita desplazamiento, mantener todas sus opciones accesibles en móvil pequeño.
+El selector de apariencia mostrará las tres opciones y marcará la seleccionada, con etiquetas accesibles y traducciones en [`content/en.json`](../../content/en.json). Reutilizar los ajustes existentes; comprobar que el menú sigue cabiendo con texto grande. Si necesita desplazamiento, mantener todas sus opciones accesibles en móvil pequeño.
 
 ### Temas y colores por función
 
@@ -40,7 +40,7 @@ Usar `ColorScheme` para las funciones de Material: superficies, texto sobre supe
 
 Añadir una `ThemeExtension` llamada `ColoresNaturales` para funciones propias: parejas fondo/texto/borde de acierto y pista, selección, destino de arrastre, tarjeta de zona, semilla y racha. Implementar `copyWith` y `lerp`. Cada color de fondo debe tener su color de contenido definido; cambiar solo el fondo produce combinaciones ilegibles.
 
-Migrar [`EstilosJuego`](../lib/ui/estilos_juego.dart) para obtener los colores del tema en el contexto que lo usa. Mantener constantes los radios y espaciados. Conservar los colores puramente ilustrativos en paletas de ilustración identificadas, con una explicación para los valores que deban permanecer fijos. Evitar condiciones claro/oscuro dispersas por cada widget.
+Migrar [`EstilosJuego`](../../lib/ui/estilos_juego.dart) para obtener los colores del tema en el contexto que lo usa. Mantener constantes los radios y espaciados. Conservar los colores puramente ilustrativos en paletas de ilustración identificadas, con una explicación para los valores que deban permanecer fijos. Evitar condiciones claro/oscuro dispersas por cada widget.
 
 ### Ilustraciones, escenas y repintado
 
@@ -70,7 +70,7 @@ Realizar las fases en este orden; cada una deja una parte revisable. La funciona
 | 6. Escenas y experiencias | Migrar pintores, inspectores, tres laboratorios, evolución de zona y reto diario. | Cambios de tema repintan correctamente y conservan experimentos, selección y límite diario. |
 | 7. Integración y revisión | Splash y barras Android/iOS, contraste, texto grande y revisión visual en dispositivos. | Matriz cerrada, pruebas y compilaciones indicadas aprobadas. |
 
-Responsables orientativos según [`organizacion.md`](organizacion.md): David para temas e interfaz, Diego para pruebas y revisión visual, Alejandro para integración Android/iOS y Alfredo para revisar textos ES/EN. Cualquiera puede implementar una fase siguiendo las normas del repositorio.
+Responsables orientativos según [`organizacion.md`](../organizacion.md): David para temas e interfaz, Diego para pruebas y revisión visual, Alejandro para integración Android/iOS y Alfredo para revisar textos ES/EN. Cualquiera puede implementar una fase siguiendo las normas del repositorio.
 
 ## Matriz mínima de cobertura
 
@@ -103,8 +103,8 @@ Inventario del catálogo revisado, para comprobar que ninguna actividad queda fu
 - Crear `test/datos/apariencia_test.dart`: valor inicial, tres elecciones, restauración, valor desconocido, escritura fallida y elecciones rápidas. Comprobar que no se alteran las claves existentes de idioma o progreso.
 - Crear `test/ui/apariencia_test.dart`: selector traducido, persistencia entre aperturas, modo automático con cambios de brillo del sistema, modos manuales independientes del sistema y cambio con una ruta secundaria abierta. Verificar que una partida empezada conserva respuestas, nivel y preguntas pendientes.
 - Probar cambios de tema con un modal abierto, un inspector activo, animación de acierto en curso y guardado pendiente. Ninguno debe duplicar feedback, recompensas ni cierres.
-- Parametrizar el arnés de [`cierres_juegos_test.dart`](../test/ui/cierres_juegos_test.dart) con los temas reales claro/oscuro: 26 actividades × 3 niveles × 2 temas. Conservar las comprobaciones de preguntas finales, repetición, selector, navegación, guardado lento y fallo con reintento sin recompensas duplicadas. Cubrir también las restricciones del reto diario.
-- Adaptar las pruebas de `FinJuego` y `FeedbackAcierto` a ambos temas. Seguir íntegramente [`feedback-y-cierre.md`](feedback-y-cierre.md) al tocar cualquier juego; preservar el mixin, sus llamadas y el registro inmediato del guardado.
+- Parametrizar el arnés de [`cierres_juegos_test.dart`](../../test/ui/cierres_juegos_test.dart) con los temas reales claro/oscuro: 26 actividades × 3 niveles × 2 temas. Conservar las comprobaciones de preguntas finales, repetición, selector, navegación, guardado lento y fallo con reintento sin recompensas duplicadas. Cubrir también las restricciones del reto diario.
+- Adaptar las pruebas de `FinJuego` y `FeedbackAcierto` a ambos temas. Seguir íntegramente [`feedback-y-cierre.md`](../feedback-y-cierre.md) al tocar cualquier juego; preservar el mixin, sus llamadas y el registro inmediato del guardado.
 - Añadir pruebas visuales representativas de mapa, zona, ficha, ajustes, tablero, laboratorio, armario y resultado en ambos temas; fijar tamaño y detener animaciones para obtener capturas reproducibles. No reemplazan el recorrido funcional de todos los juegos.
 - Comprobar contraste sobre colores compuestos reales: objetivo de al menos 4,5:1 para texto normal y 3:1 para texto grande y elementos de interacción. Cubrir parejas semánticas y revisar manualmente textos sobre escenas y gradientes. No comunicar selección o acierto únicamente mediante color.
 - Repetir los casos críticos con ES/EN, texto ampliado, móvil pequeño, horizontal, movimiento reducido y ajustes independientes de audio/vibración. Evitar multiplicar toda la suite por combinaciones sin valor adicional; mantener siempre la cobertura de los 78 niveles en ambos temas.
@@ -126,7 +126,7 @@ Los dos archivos `apariencia_test.dart` son entregables futuros. Para iOS, compi
 
 Todas las filas de la matriz están verificadas en ambos temas, incluidos modales y estados transitorios. Los modos manuales prevalecen sobre el teléfono y el automático responde a sus cambios. La preferencia se conserva, los fallos de guardado se explican y ningún cambio de tema reinicia la sesión o duplica recompensas. Los matices originales de interfaz se resuelven mediante las funciones de la extensión de tema; los colores que evitan esa adaptación tienen una función ilustrativa justificada.
 
-Actualizar [`organizacion.md`](organizacion.md) con los nuevos archivos y [`decisiones.md`](decisiones.md) con el comportamiento finalmente implementado, manteniendo la distinción entre esta propuesta y las decisiones ya vigentes.
+Actualizar [`organizacion.md`](../organizacion.md) con los nuevos archivos y [`decisiones.md`](../decisiones.md) con el comportamiento finalmente implementado, manteniendo la distinción entre esta propuesta y las decisiones ya vigentes.
 
 ## Referencias de Flutter
 

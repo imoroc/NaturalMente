@@ -375,25 +375,6 @@ class _DibujoDisfraz {
     );
   }
 
-  /// Tela que cubre el torso.
-  void tunica(Color color) {
-    forma(
-      _curvaDisfraz([
-        cue(-0.52, -0.40),
-        cue(-0.28, -0.50),
-        cue(0, -0.47),
-        cue(0.28, -0.50),
-        cue(0.52, -0.40),
-        cue(0.56, 0.0),
-        cue(0.46, 0.42),
-        cue(0, 0.52),
-        cue(-0.46, 0.42),
-        cue(-0.56, 0.0),
-      ]),
-      color,
-    );
-  }
-
   /// Fronda de helecho: `ang` 0 es hacia arriba.
   void fronda(Offset base, double ang, double largo, Color color) {
     final dir = Offset(math.sin(ang), -math.cos(ang));

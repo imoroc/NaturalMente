@@ -6,7 +6,7 @@ Aquí van las decisiones de alcance que ya están tomadas, con la fecha. Si una 
 
 **Confirmar antes de avanzar.** Todos los juegos conservan el reto acertado durante el feedback común y presentan después su siguiente acción. Las explicaciones necesarias pueden esperar a Siguiente; la última respuesta, incluidas sus preguntas finales, mantiene la victoria y el cierre automáticos. Seleccionar o preparar una pieza no celebra un acierto.
 
-**La recompensa se acepta una vez y su guardado se puede reintentar.** El reintento persiste datos ya calculados, sin reevaluar ni sumar puntos. El reto diario conserva un cierre pendiente para recuperar una escritura parcial sin repetir el bono ni las preguntas. Se mantienen el límite diario, los ajustes independientes de sonido/vibración y el movimiento reducido. La implementación se documenta en [feedback-y-cierre.md](feedback-y-cierre.md) y [el plan de transiciones](plan-feedback-y-transiciones.md).
+**La recompensa se acepta una vez y su guardado se puede reintentar.** El reintento persiste datos ya calculados, sin reevaluar ni sumar puntos. El reto diario conserva un cierre pendiente para recuperar una escritura parcial sin repetir el bono ni las preguntas. Se mantienen el límite diario, los ajustes independientes de sonido/vibración y el movimiento reducido. La implementación se documenta en [feedback-y-cierre.md](feedback-y-cierre.md) y [el plan de transiciones](historial/plan-feedback-y-transiciones.md).
 
 ## 8 de octubre de 2026
 
@@ -88,7 +88,7 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 **La interfaz sigue el tema y las ilustraciones conservan su significado.** Fondos, tarjetas, texto, bordes, menús, ayudas y cierres usan los temas comunes. Los colores de animales, plantas, órganos y experimentos se conservan cuando enseñan algo. La luz de los simuladores de día/noche y fotosíntesis depende del experimento; los rayos X conservan su escena oscura. Los controles y rótulos que los rodean sí se adaptan a la apariencia elegida.
 
-**El arranque nativo sigue al sistema.** El splash de Android e iOS usa las variantes del teléfono, antes de leer las preferencias Dart. La primera pantalla Flutter aplica la elección guardada. No se duplica la preferencia en almacenamiento nativo. Los detalles de implementación y comprobación están en [plan-modos-apariencia.md](plan-modos-apariencia.md).
+**El arranque nativo sigue al sistema.** El splash de Android e iOS usa las variantes del teléfono, antes de leer las preferencias Dart. La primera pantalla Flutter aplica la elección guardada. No se duplica la preferencia en almacenamiento nativo. Los detalles de implementación y comprobación están en [plan-modos-apariencia.md](historial/plan-modos-apariencia.md).
 
 
 **Los ajustes permanecen abiertos al cambiar una opción.** Apariencia se elige mediante tres botones pequeños con iconos en una sola fila: Claro, Oscuro y Auto (Según el teléfono). Idioma, sonido, música y vibración se pueden cambiar consecutivamente en el mismo panel. Se cierra mediante Listo, la X, atrás o tocando fuera. La selección y los errores de guardado se muestran en el propio panel, con texto ES/EN y soporte de texto ampliado y movimiento reducido.
@@ -107,7 +107,7 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 **Aula: los juegos del profesor, sin tocar código.** Hay un único profesor (el cliente). Crea los juegos con plantillas desde un panel web y los publica para uno o varios cursos. Aula muestra los juegos publicados para el curso elegido en la app. El profesor no gestiona alumnos ni códigos de clase. El modelo de datos admite códigos de clase por si llegan más profesores. El profesor entra con su nombre de usuario o su correo, o con Microsoft (Educacyl) o Google. La contraseña la generamos nosotros (cuatro palabras y un número) y no hay pantalla para cambiarla.
 
-**Ranking por curso, opcional.** Está dentro de Aula, con las pestañas «Esta semana» y «Siempre». Muestra el mote y la Natu de cada niño, el top 10 y tu posición. Solo puntúan los juegos de Aula. El profesor puede desactivarlo. No hay ranking entre colegios. El plan completo y las fases están en [plan-aula.md](plan-aula.md).
+**Ranking por curso, opcional.** Está dentro de Aula, con las pestañas «Esta semana» y «Siempre». Muestra el mote y la Natu de cada niño, el top 10 y tu posición. Solo puntúan los juegos de Aula. El profesor puede desactivarlo. No hay ranking entre colegios. El plan completo y las fases están en [plan-aula.md](historial/plan-aula.md).
 
 ## 26 de noviembre de 2026
 

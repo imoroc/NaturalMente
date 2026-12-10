@@ -784,12 +784,6 @@ class Progreso extends ChangeNotifier {
   Future<void> marcarJuegoAula(String juegoId, int version) =>
       _marcar('aula/$juegoId/v$version');
 
-  bool nivelNacimientoHecho(Actividad actividad, String nivel) =>
-      nivelJuegoHecho(actividad, nivel);
-
-  Future<void> marcarNivelNacimiento(Actividad actividad, String nivel) =>
-      marcarNivelJuego(actividad, nivel);
-
   Future<void> marcarNivelJuego(Actividad actividad, String nivel) async {
     final niveles = _nivelesJuego(actividad);
     final indice = niveles.indexOf(nivel);
@@ -983,11 +977,6 @@ class Progreso extends ChangeNotifier {
     notifyListeners();
     return cantidad;
   });
-
-  Future<void> romperComboPrecision() async {
-    aplicarFalloPrecision();
-    await guardarPrecision();
-  }
 
   Future<int> registrarAciertoPrecision({
     required bool aLaPrimera,

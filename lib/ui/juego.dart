@@ -815,7 +815,18 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
             children: [
               Row(
                 children: [
-                  _Miniatura(id: reto.id, tamano: 64),
+                  // El mismo dibujo que en el juego: sin las marcas, los
+                  // alimentos del huerto y las plantas a escala saldrían
+                  // con el animal por defecto.
+                  _Miniatura(
+                    id: reto.id,
+                    tamano: 64,
+                    huerto: widget.actividad.id == 'huerta',
+                    porte: const {
+                      'porte-planta',
+                      'plantas',
+                    }.contains(widget.actividad.id),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

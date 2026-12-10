@@ -3,6 +3,7 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_huerto.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 // «Del huerto a la mesa»: la planta entera, de la raíz a las semillas.
@@ -378,15 +379,12 @@ class _Planta extends StatelessWidget {
         final escala = tamano.width / anchoHuerto;
         final dibujo = ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: CustomPaint(
+          child: DibujoPlantaHuerto(
             key: Key('planta-huerto-$planta'),
-            size: tamano,
-            painter: PintorPlantaHuerto(
-              planta: planta,
-              resaltada: resaltada,
-              buena: buena,
-              cosecha: nombrar,
-            ),
+            planta: planta,
+            resaltada: resaltada,
+            buena: buena,
+            cosecha: nombrar,
           ),
         );
         if (nombrar) {
@@ -544,8 +542,20 @@ class _PorDentro extends StatelessWidget {
             width: abierto ? 112 : 52,
             height: abierto ? 70 : 52,
             child: abierto && alimentosPorDentro.contains(reto.id)
-                ? CustomPaint(painter: PintorPorDentroHuerto(reto.id))
-                : CustomPaint(painter: PintorAlimentoHuerto(reto.id)),
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: IlustracionEstatica(
+                      grupo: reto.id == 'patata' ? 'vivero' : 'plantas',
+                      id: reto.id == 'patata'
+                          ? 'patata-pieza-trozo-ojo'
+                          : 'huerto-${reto.id}-dentro',
+                      ajuste: BoxFit.contain,
+                      respaldo: CustomPaint(
+                        painter: PintorPorDentroHuerto(reto.id),
+                      ),
+                    ),
+                  )
+                : DibujoAlimentoHuerto(reto.id),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -619,11 +629,7 @@ class _Producto extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 44,
-            height: 44,
-            child: CustomPaint(painter: PintorAlimentoHuerto(reto.id)),
-          ),
+          SizedBox(width: 44, height: 44, child: DibujoAlimentoHuerto(reto.id)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -680,9 +686,7 @@ class _TarjetaPlanta extends StatelessWidget {
                 aspectRatio: anchoHuerto / altoHuerto,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: CustomPaint(
-                    painter: PintorPlantaHuerto(planta: planta),
-                  ),
+                  child: DibujoPlantaHuerto(planta: planta),
                 ),
               ),
               const SizedBox(height: 4),

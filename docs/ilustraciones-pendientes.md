@@ -12,9 +12,9 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 **Formato del fichero:** WebP con transparencia, 460 × 460 px, de unos 40 KB como máximo.
 
-## Lo que falta por generar
+## Estado de las ilustraciones
 
-Estado de los WebP revisado contra `assets/` y el código. Las secciones indicadas conservan las descripciones. Los recursos pendientes se siguen dibujando con código.
+El estado de los WebP está comprobado contra `assets/` y el código. Las secciones indicadas conservan las descripciones.
 
 Las 27 tarjetas de dificultad que faltaban en los selectores de «Polen y semillas viajeras», «Los árboles y las estaciones», «Del huerto a la mesa», «Cada pieza en su sitio», «Árbol, arbusto o hierba», «Un plato que cuida», «¿Cómo me siento?», «Así empieza una vida» y «Herbario desmontable» reutilizan ilustraciones existentes.
 
@@ -24,10 +24,11 @@ Las 27 tarjetas de dificultad que faltaban en los selectores de «Polen y semill
 - [x] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 3).
 - [x] **Guardas de la reserva:** los cuatro mapas, las 16 fichas, las 12 medidas y los fondos y dibujos de los estados resueltos ya usan WebP (sección 4).
 - [x] **Monta el ecosistema:** fondo del claro, escenas de la red y del equilibrio, 8 recursos, seres de la red, 5 sucesos y el visón americano (sección 5).
-- [ ] **¿Vivo o no vivo?:** el parque, las vistas al microscopio y los emblemas de los reinos son opcionales. `vivo-alga` ya tiene WebP (sección 6).
+- [x] **¿Vivo o no vivo?:** el parque, las 16 vistas al microscopio, los seis emblemas de los reinos y los iconos de alimentación usan WebP (sección 6).
 - [x] **¿Cómo respira?:** los animales, las seis cajas y las 21 vistas de la lupa usan WebP (sección 7).
 - [x] **¿Huevo o barriga?:** `pollito`, `gallina`, `cachorro`, `perro`, `huevo-gallina`, `huevos-saltamontes`, `ninfa`, `tiburon`, `ovoviviparo` → `assets/ilustraciones/nacimiento/<id>.webp`. El saltamontes adulto reutiliza `assets/ilustraciones/retos/saltamontes-prado.webp` (sección 20).
-- [ ] **Picos, dientes y huellas y Grupos de animales:** ya tienen los seis picos o dientes de Medio y las seis vistas de rayos X de Fácil, respectivamente. Quedan las demás vistas y las escenas de temperaturas (sección 21).
+- [x] **Picos, dientes y huellas:** 45 WebP distintos para la lupa de los tres niveles. Fácil comparte el plato y el movimiento de la mandíbula entre los animales que comen lo mismo (sección 21).
+- [x] **Grupos de animales:** 12 vistas de rayos X, 9 primeros planos de la piel y 6 paisajes del diario de temperaturas usan WebP. Las vistas para contar patas, alas y brazos reutilizan el arte de los animales (sección 21).
 - [x] **Carrera de relevos:** los seis tramos, la calle del rival y el arco de meta tienen WebP (sección 23).
 - [x] **Explorar, «La reserva viva»:** el paisaje de fondo (sección 26).
 - [x] **Tarjetas de dificultad de la Reserva:** las de «Monta el ecosistema» salen de la sección 5. `temp-sangre` ya tiene WebP (sección 27).
@@ -39,10 +40,11 @@ Las 27 tarjetas de dificultad que faltaban en los selectores de «Polen y semill
 - [x] **El laboratorio de la luz:** 15 WebP para los tres niveles y sus tarjetas de dificultad (sección 10).
 - [x] **Laboratorio de germinación:** 31 WebP para los tres niveles y sus tarjetas de dificultad (sección 11).
 - [x] **El viaje de la savia:** 15 WebP para los tres niveles y sus tarjetas de dificultad (sección 13).
-- [ ] **Del huerto a la mesa** (sección 19).
+- [x] **Del huerto a la mesa:** las 18 plantas del tablero, sus alimentos y las vistas por dentro usan WebP (sección 19).
 - [x] **La película de la planta:** 18 fotogramas para Fácil y Medio (sección 25), y cuatro madres, doce piezas y cuatro hijas para el vivero de Difícil (sección 15).
 - [x] **Explorar, «El jardín del invernadero»:** el paisaje de fondo (sección 26).
-- [ ] **Polen y semillas viajeras:** primeros planos de la lupa. Los ejemplares `bellota-ardilla`, `trigo-espiga` y `enebro-galbulo` ya tienen WebP (sección 28).
+- [x] **Polen y semillas viajeras:** los ejemplares y las lupas de los tres niveles usan WebP. Las pruebas de viento, agua y animales reutilizan fondos, y cuatro hábitats aprovechan ilustraciones existentes (sección 28).
+- [x] **Los árboles y las estaciones:** el arte de las lupas de los tres niveles usa WebP. El climograma conserva sus datos y trazado por código (sección 29).
 
 **Dentro de mí (cuerpo humano)**
 
@@ -161,13 +163,11 @@ Las cosas y muestras tienen ilustración en `assets/ilustraciones/vivo/`, inclui
 | --- | --- |
 | `vivo-alga` | Un alga verde de una sola célula, ovalada, con un núcleo y dos flagelos para nadar, en una gota de agua. |
 
-Hoy se dibujan con código en `lib/ui/escenas_vivo.dart`:
+El parque usa `assets/ilustraciones/vivo/parque.webp`. El charco y la puesta de la mariquita tienen WebP propios. El brote aprovecha la plántula de Germinación, y el árbol reutiliza las flores del cerezo. Sus tamaños y posiciones cambian a medida que se mueve el control de tiempo.
 
-- **El parque del Fácil** (`PintorParqueVivo`, 4 : 3,7, sin las cosas que se tocan): cielo con sol, colinas con árboles lejanos, césped con matas de hierba y un camino de tierra que se aleja por el centro. Con su sitio para cada cosa: un banco de madera a la derecha del camino (el robot), un arriate de tierra abajo a la izquierda (la semilla), una flor grande blanca abajo a la derecha (la mariquita) y musgo al pie del árbol (la seta). El charco (`PintorCharco`) va sobre el camino; conviene dibujarlo en tres tamaños, del charco lleno a casi seco con vapor.
-- **Lo que cambia con el tiempo**: la plantita que sale de la semilla en tres fases (`PintorBrote`), las flores rosas del árbol (`PintorFloresArbol`) y los huevos amarillos de la mariquita.
-- **Las vistas al microscopio** (`PintorMicroscopioVivo`, redondas, a ×10 y a ×100): tejido de helecho con células como ladrillos, cloroplastos verdes y núcleo morado; hilos de champiñón (hifas) con tabiques y un núcleo en cada trozo; levaduras ovaladas con una yema; bacterias en bastón con un ovillo dentro y sin núcleo; un paramecio con forma de zapatilla, cilios, surco de la boca, núcleo y bolitas de comida; un alga ovalada con dos flagelos, un cloroplasto en copa, núcleo y mancha roja; tejido de mariquita con células redondeadas sin pared; y cubos de sal transparentes.
-- **Los emblemas de los reinos** (`EmblemaReino`, redondos, 120 × 120 px): una boca que se come una hoja (animales), una hoja al sol (plantas), una seta soltando esporas (hongos), una célula con núcleo en una gota de agua (protoctistas), una célula en bastón con flagelo y sin núcleo (bacterias) y un cristal (no es un ser vivo).
-- **Cómo se alimenta** (`PintorAlimentoVivo`, 80 × 80 px): el sol que da en una hoja, una boca que come, y gotitas de alimento que entran en un hilo.
+- **Las vistas al microscopio** (`microscopio-<muestra>-<aumento>.webp`): dos ampliaciones por muestra para el helecho, el champiñón, la levadura, las bacterias, el paramecio, el alga, el tejido de mariquita y la sal. El visor sigue desenfocando la imagen según el ajuste del microscopio.
+- **Los emblemas de los reinos** (`EmblemaReino`): una boca que se come una hoja para los animales, y los WebP existentes del helecho, la seta, el paramecio, la bacteria y el cristal para los demás grupos.
+- **Cómo se alimenta:** la hoja al sol y las gotas que entran en una hifa tienen sus propios WebP. La boca reutiliza el emblema de los animales y la cruz indica que la muestra no se alimenta.
 
 ## 7. ¿Cómo respira?
 
@@ -350,7 +350,7 @@ Los 14 cromos de esta sección tienen su WebP en `assets/cromos/<id>.webp`, regi
 
 ## 19. Del huerto a la mesa
 
-Hoy las plantas se dibujan con código en `lib/ui/dibujos_huerto.dart`. Cada parte (raíz, tallo, hoja, flor, fruto y semilla) es una forma propia, porque se toca justo esa parte: la ilustración tiene que ir **por piezas sueltas, una por parte**, sobre fondo transparente y en un lienzo de 300 × 320 con la tierra a partir de y = 200, cortada para ver lo de abajo.
+Las 18 plantas usan capas WebP transparentes en `assets/ilustraciones/huerto/<planta>-<parte>.webp`. Se renderizaron con la geometría del tablero y una textura de acuarela compartida. Cada capa ocupa el lienzo de 300 × 320 puntos a escala doble y el suelo común empieza en y = 200. Las mismas formas de `lib/ui/dibujos_huerto.dart` sirven para detectar los toques y dibujar los resaltados.
 
 | Nivel | Plantas | Qué dibujar |
 | --- | --- | --- |
@@ -360,8 +360,8 @@ Hoy las plantas se dibujan con código en `lib/ui/dibujos_huerto.dart`. Cada par
 
 Además:
 
-- **Alimentos por dentro (Medio):** el pimiento cortado de través con sus semillas, la patata con un ojo que brota, la cebolla cortada con sus capas, la alcachofa abierta con el corazón y los pelillos morados, la vaina abierta con los guisantes y el boniato cortado, naranja y sin ojos. Hoy se dibujan con código (`PintorPorDentroHuerto`).
-- **Lo que va a la mesa (los tres niveles):** junto a cada pregunta se ve, en pequeño (100 × 100), el alimento o el producto: zanahoria, lechuga, tomate, brócoli, manojo de espárragos, fresa, pimiento, patata, cebolla, alcachofa, vaina de guisantes, boniato y, en el Difícil, una hogaza de pan, una botella de aceite, un cuenco de azúcar con terrones, una mesa de madera, una camiseta y una taza de infusión. Hoy se dibujan con código (`PintorAlimentoHuerto`); los productos se ven también en el cartel del Difícil.
+- **Alimentos por dentro (Medio):** cinco WebP nuevos en `assets/ilustraciones/plantas/huerto-<planta>-dentro.webp` muestran el pimiento, la cebolla, la alcachofa, el guisante y el boniato al abrirlos. La patata reutiliza el trozo con un ojo del vivero.
+- **Lo que va a la mesa (los tres niveles):** seis WebP nuevos en `assets/ilustraciones/plantas/huerto-<planta>-alimento.webp` muestran el pimiento, el boniato, el azúcar, la mesa, la camiseta y la infusión. Las otras doce miniaturas reutilizan los WebP de ejemplares y de «Un plato que cuida». Se ven junto a las preguntas y los productos se usan también en el cartel de Difícil.
 - **Cromo `recursos-plantas`:** «De la planta al producto» ya muestra el trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta.
 
 ## 20. ¿Huevo o barriga? (Medio y Difícil)
@@ -383,13 +383,13 @@ Las ilustraciones están en `assets/ilustraciones/nacimiento/<id>.webp`, cuadrad
 
 ## 21. Picos, dientes y huellas y Grupos de animales
 
-Cada herramienta abre un primer plano dentro de una lupa redonda. Los seis picos o dientes de Medio usan `assets/ilustraciones/lupa/dieta-<animal>-pico.webp` y los seis rayos X de Fácil usan `assets/ilustraciones/lupa/grupos-<animal>-rayos-x.webp`. Las demás vistas se dibujan en `lib/ui/lupa_laboratorio.dart` y sus archivos de apoyo.
+Cada herramienta abre un primer plano dentro de una lupa redonda. «Picos, dientes y huellas» usa `assets/ilustraciones/lupa/dieta-<animal>-<herramienta>.webp` y comparte seis vistas de Fácil por tipo de dieta. «Grupos de animales» usa `grupos-<animal>-rayos-x.webp` y `grupos-piel-<tipo>.webp` en la misma carpeta. El recuento combina el arte de cada animal con las cifras dibujadas encima.
 
 - **Picos, dientes y huellas, Fácil** (herbívoros, lobo, lince, jabalí y oso): la dentadura en rayos X (blanca sobre azul oscuro, con los colmillos, los incisivos y las muelas de cada uno), el plato con lo que come y la mandíbula con flechas que enseñan si corta de arriba abajo o muele de lado a lado.
 - **Picos, dientes y huellas, Medio** (águila, búho, garza, pato cuchara, ardilla y castor): la cabeza de perfil (de frente el búho) con el pico o los dientes señalados por un halo amarillo (el gancho del águila, el pico escondido entre las plumas del búho, la lanza de la garza sobre el agua, el pico en cuchara con su peine, los incisivos naranjas de la ardilla con una avellana y los del castor sobre un palo mordido); la pata (dedos amarillos con uñas negras curvas sobre una rama, los mismos con plumas en el búho, dos zancos en el agua con una flecha que marca lo largos que son, la pata naranja palmeada vista desde abajo, dos manos que agarran una piña, y la mano del castor con una rama y su pata de atrás palmeada bajo el agua); y un plato sobre un mantel de cuadros con su comida (conejo y perdiz, dos ratones, pez y rana, agua con larvas, pulgas de agua y semillas, piña, nuez, bellota y seta, y una rama con hojas, tiras de corteza y una hoja de nenúfar).
 - **Picos, dientes y huellas, Difícil**: la huella en el barro; la pata que la deja (la pezuña partida en dos con los espolones sobre la roca, el casco redondo con el mechón de pelo, la mano de la nutria con la membrana entre los cinco dedos, la almohadilla del lobo con las uñas a la vista y la del lince sin ellas); y el suelo con su rastro (huellas partidas subiendo por la roca, herraduras en el prado, huellas de cinco dedos hacia el río, y el rastro en línea recta del lobo en la nieve y del lince en el monte).
 - **Grupos de animales, Fácil y Medio**: el esqueleto en rayos X (o la armadura de fuera, o nada en los de cuerpo blando), la piel de cerca (pelo, plumas, escamas secas, piel húmeda, escamas mojadas, placas, caparazón, ventosas) y el cuerpo con las patas, alas, brazos o aletas contados.
-- **Grupos de animales, Difícil** (`PintorEscenaTemperatura` en `lib/ui/laboratorio_temperatura.dart`): el sitio de cada animal de día y de noche, con estrellas o nubes, colinas, una roca al sol para la lagartija, el río para la trucha y la charca para la rana. Los termómetros y la gráfica se quedan con código.
+- **Grupos de animales, Difícil** (`assets/ilustraciones/temperatura/<animal>.webp`): el sitio de cada animal, con una roca al sol para la lagartija, el arroyo para la trucha y la charca para la rana. El color del paisaje cambia con la hora y el código dibuja el sol, la luna, las estrellas, la vista térmica, los termómetros y la gráfica.
 - **Portada de Grupos de animales** (`assets/mundos/grupos.webp`): ya usa el libro abierto con vertebrados a la izquierda e invertebrados a la derecha.
 ## 22. Cromos rehechos de La reserva (2)
 
@@ -465,7 +465,7 @@ Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él.
 | `trigo-espiga` | Espiga de trigo dorada con sus granos y sus barbas, y un grano suelto al lado. |
 | `enebro-galbulo` | Rama de enebro con hojas en aguja pinchudas y varias bolitas azuladas (gálbulos), una de ellas cortada con sus semillas. |
 
-**Primeros planos de la lupa.** Cada herramienta del laboratorio abre un dibujo dentro de una lupa redonda. Hoy se hacen con código (`lib/ui/lupa_plantas.dart`); la ilustración iría en `assets/ilustraciones/lupa/polinizacion-<reto>-<herramienta>.webp`, cuadrada y con el fondo claro de la lupa.
+**Primeros planos de la lupa.** Cada herramienta abre un WebP en `assets/ilustraciones/lupa/polinizacion-<reto>-<herramienta>.webp`. Las pruebas de Medio comparten tres fondos y el código dibuja la semilla y su recorrido encima. La cereza y la bellota tienen escenas propias en la prueba de animales. En Fácil se reutilizan el corte de la flor del manzano para ubicar el ovario y la vista de la manzana para mostrar cómo se secan los estambres.
 
 - **Fácil** (sépalos, pétalos, estambres, polen, estigma y ovario): la flor cortada con la parte señalada; lo que hace esa parte (la lluvia sobre el capullo, la abeja siguiendo las líneas de los pétalos, una abeja con granos de polen pegados al pelo, el estigma pegajoso con el tubo del polen, el tubo que llega al óvulo); y en qué se convierte al formarse la manzana (los pétalos marchitos cayendo al suelo).
 - **Medio** (diente de león, arce, coco, nenúfar, cereza, cadillo y bellota): tres pruebas con la misma escena para todas las semillas, para que se puedan comparar. **Soplar viento**: un ventilador de pie sopla sobre un prado; las semillas ligeras se ven en tres momentos del vuelo (las dos primeras transparentes) y las demás siguen en el suelo. **Soltar en el río**: el río visto de lado, con una orilla a la izquierda; las que flotan se quedan en la superficie, medio hundidas, y la corriente se las lleva; las demás bajan al fondo con unas burbujas. **Pasa un animal**: un zorro de perfil pasa junto a la semilla (el cadillo se queda enganchado a su pelo; las demás se quedan atrás en el suelo); la cereza va con un mirlo que se la lleva en el pico y un cerezo pequeño que brota lejos del árbol, y la bellota con una ardilla que la entierra y una encina que nace de otra olvidada. Sin marcas de ✓ o ✗, sin flechas y sin texto: lo que pasa se ve en el dibujo.
@@ -473,7 +473,7 @@ Cada nivel enseña en su tarjeta dos dibujos pequeños de lo que se hace en él.
 
 ## 29. Los árboles y las estaciones
 
-**Primeros planos de la lupa.** Cada herramienta del laboratorio abre un dibujo dentro de una lupa redonda. Hoy se hacen con código (`lib/ui/lupa_estaciones.dart`); la ilustración iría en `assets/ilustraciones/lupa/estaciones-<reto>-<herramienta>.webp`, cuadrada, con lo importante en el centro.
+**Primeros planos de la lupa.** Las escenas y hojas usan `assets/ilustraciones/lupa/estaciones-<reto>-<herramienta>.webp`. En Fácil se reutilizan árboles de los ejemplares en varias escenas. En Medio la vista de cerca reutiliza cada hoja y el código dibuja su fruto cuando no forma parte del WebP. Difícil reutiliza dos inviernos de Fácil y traza el climograma desde sus datos.
 
 - **Fácil** (haya, roble, cerezo, pino, encina y olivo): el árbol entero, con la forma propia de su especie, en tres escenas: **primavera y verano** (cielo azul, prado con flores; el cerezo cubierto de flores blancas y rosadas), **otoño** (cielo gris, viento, suelo pardo; los de hoja caduca con la copa cobriza, roja o amarilla a medio caer y hojas en el aire y en el suelo; los demás igual de verdes, la encina con bellotas y el olivo con aceitunas) e **invierno** (nieve; los de hoja caduca con las ramas desnudas y nieve encima, los demás con la copa llena y nieve sobre ella).
 - **Medio** (roble, castaño, encina, olivo, pino y cedro): **la lupa**, con la hoja grande y su fruto (bellota, erizo con castañas, aceitunas, piña, piña en barril del cedro); la encina y el olivo, por arriba y por debajo. **El calor**: la hoja bajo un sol fuerte con un termómetro muy alto; la hoja ancha arrugada y amarillenta con mucho vapor saliendo, la dura brillando con un solo hilo de vapor y las agujas sin vapor. **El frío**: una ramita en la nieve; desnuda con yemas y la hoja seca en el suelo, con hojas escarchadas o con agujas nevadas.

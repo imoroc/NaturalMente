@@ -10,6 +10,7 @@ import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/ui/digestion.dart';
+import 'package:naturalmente/ui/dibujos_huerto.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/herbario.dart';
@@ -107,22 +108,117 @@ Future<void> jugarNivel(
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
       for (final reto in nivel.retos) {
-        final herramienta = switch ((actividad.id, nivelId)) {
-          ('dieta', 'medio') => 'pico',
-          ('grupos', 'facil') => 'rayos-x',
-          _ => null,
+        final especie = reto.id;
+        final dieta = reto.respuesta.replaceFirst('dieta-', '');
+        final vistas = switch ((actividad.id, nivelId)) {
+          ('dieta', 'facil') => [
+            'dieta-$especie-radiografia',
+            'dieta-$dieta-menu',
+            'dieta-$dieta-mandibula',
+          ],
+          ('dieta', 'medio') => [
+            'dieta-$especie-pico',
+            'dieta-$especie-pata',
+            'dieta-$especie-comida',
+          ],
+          ('dieta', 'dificil') => [
+            'dieta-$especie-huella',
+            'dieta-$especie-pata',
+            'dieta-$especie-rastro',
+          ],
+          ('grupos', 'facil' || 'medio') => [
+            'grupos-$especie-rayos-x',
+            'grupos-piel-${switch (especie) {
+              'caballo-prado' || 'murcielago-cueva' => 'pelo',
+              'gorrion-rama' || 'ciguena-nido' => 'plumas',
+              'lagartija-sol' => 'escamas',
+              'triton-charca' || 'salamandra-musgo' => 'humeda',
+              'atun-oceano' => 'escamas-pez',
+              'caballito-mar' => 'placas',
+              'escarabajo-corteza' => 'coraza',
+              'cangrejo-rio' => 'caparazon',
+              _ => 'blanda',
+            }}',
+            'grupos-$especie-contar',
+          ],
+          ('polinizacion', 'facil') => [
+            especie == 'ovario-flor'
+                ? 'polinizacion-manzano-flor-detalle'
+                : 'polinizacion-$especie-posicion',
+            'polinizacion-$especie-funcion',
+            'polinizacion-${especie == 'saco-polinico' ? 'antena-polen' : especie}-fruto',
+          ],
+          ('polinizacion', 'medio') => [
+            'polinizacion-medio-viento',
+            'polinizacion-medio-agua',
+            especie == 'cereza-pajaro' || especie == 'bellota-ardilla'
+                ? 'polinizacion-$especie-animal'
+                : 'polinizacion-medio-animal',
+          ],
+          ('polinizacion', 'dificil') => [
+            'polinizacion-$especie-corte',
+            'polinizacion-$especie-detalle',
+            'polinizacion-$especie-habitat',
+          ],
+          ('estaciones', 'facil') => [
+            'estaciones-$especie-primavera',
+            'estaciones-$especie-otono',
+            'estaciones-$especie-invierno',
+          ],
+          ('estaciones', 'medio') => [
+            'estaciones-$especie-hoja',
+            'estaciones-$especie-calor',
+            'estaciones-$especie-frio',
+          ],
+          ('estaciones', 'dificil') => [
+            null,
+            'estaciones-$especie-corteza',
+            switch (especie) {
+              'hayedo-niebla' => 'estaciones-haya-otono-invierno',
+              'robledal-humedo' => 'estaciones-roble-bosque-invierno',
+              _ => 'estaciones-$especie-estacion-critica',
+            },
+          ],
+          _ => const <String>[],
         };
-        if (herramienta != null) {
+        for (final (modo, archivo) in vistas.indexed) {
+          final lupa = 'lupa-$especie-$modo';
+          if (archivo != null) {
+            await _comprobarWebp(
+              tester,
+              'assets/ilustraciones/lupa/$archivo.webp',
+              dentroDe: find.byKey(Key(lupa)),
+            );
+          }
+          await tocarClave(tester, lupa);
+        }
+        if (actividad.id == 'huerta' && nivelId == 'medio') {
+          await tocarClave(tester, 'abrir-alimento');
           await _comprobarWebp(
             tester,
-            'assets/ilustraciones/lupa/${actividad.id}-${reto.id}-$herramienta.webp',
-            dentroDe: find.byKey(Key('lupa-${reto.id}-0')),
+            especie == 'patata'
+                ? 'assets/ilustraciones/vivero/patata-pieza-trozo-ojo.webp'
+                : 'assets/ilustraciones/plantas/huerto-$especie-dentro.webp',
           );
         }
-        // «Del huerto a la mesa»: en el Difícil, antes de la parte, se busca
-        // la planta. (En el Medio abrir el alimento es opcional.)
+        // En el Difícil, antes de la parte, se busca la planta.
         if (actividad.id == 'huerta' && nivelId == 'dificil') {
           await tocarClave(tester, 'planta-${reto.id}');
+        }
+        if (actividad.id == 'huerta') {
+          final tablero = find.byKey(Key('planta-huerto-$especie'));
+          await _comprobarWebp(
+            tester,
+            'assets/ilustraciones/huerto/suelo.webp',
+            dentroDe: tablero,
+          );
+          for (final parte in capasPlantaHuerto(especie)) {
+            await _comprobarWebp(
+              tester,
+              'assets/ilustraciones/huerto/$especie-${parte?.name ?? 'base'}.webp',
+              dentroDe: tablero,
+            );
+          }
         }
         await tocarClave(tester, 'sitio-${reto.respuesta}');
         if (nivel.preguntaAdaptacion && reto.adaptacion != null) {
@@ -269,6 +365,39 @@ Future<void> jugarNivel(
       }
     case 'vivo':
       final nivel = actividad.vivo!.niveles.firstWhere((n) => n.id == nivelId);
+      if (nivelId == 'facil') {
+        final parque = find.byKey(const Key('vivo-parque'));
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/vivo/parque.webp',
+          dentroDe: parque,
+        );
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/vivo/parque-charco.webp',
+          dentroDe: parque,
+        );
+        final tiempo = find.byKey(const Key('vivo-tiempo'));
+        await tester.ensureVisible(tiempo);
+        final control = tester.getRect(tiempo);
+        await tester.tapAt(control.centerRight.translate(-20, 0));
+        await tester.pumpAndSettle();
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/vivo/parque-huevos.webp',
+          dentroDe: parque,
+        );
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/germinacion/plantula.webp',
+          dentroDe: parque,
+        );
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/retos/cerezo-flor.webp',
+          dentroDe: parque,
+        );
+      }
       for (final e in nivel.elementos.where((e) => e.vivo)) {
         await tocarClave(tester, 'parque-${e.id}');
       }
@@ -283,6 +412,24 @@ Future<void> jugarNivel(
         );
       }
       for (final muestra in nivel.muestras) {
+        final visor = find.byKey(const Key('vivo-microscopio'));
+        final ruta = 'assets/ilustraciones/vivo/microscopio-${muestra.id}';
+        await _comprobarWebp(tester, '$ruta-10.webp', dentroDe: visor);
+        final ampliar = find.descendant(
+          of: find.byKey(const Key('vivo-aumento')),
+          matching: find.text('×100'),
+        );
+        await tester.ensureVisible(ampliar);
+        await tester.tap(ampliar);
+        await tester.pumpAndSettle();
+        await _comprobarWebp(tester, '$ruta-100.webp', dentroDe: visor);
+        await tocarClave(tester, 'observar-alimento');
+        final icono = switch (muestra.alimento) {
+          'come' => 'reino-animales',
+          '' => 'alimento-ninguno',
+          final tipo => 'alimento-$tipo',
+        };
+        await _comprobarWebp(tester, 'assets/ilustraciones/vivo/$icono.webp');
         await tocarClave(tester, 'reino-${muestra.reino}');
       }
     case 'dia':

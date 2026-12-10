@@ -6,6 +6,7 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/reglas/temperatura.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 // «Grupos de animales» (Difícil): un día con dos termómetros.
@@ -583,20 +584,43 @@ class _Escena extends StatelessWidget {
               child: animal,
             );
           }
+          final pintor = PintorEscenaTemperatura(
+            hora: hora,
+            habitat: habitat,
+            termica: termica,
+            medio: medio,
+          );
+          final paisaje = CustomPaint(size: Size.infinite, painter: pintor);
           return Stack(
             children: [
               Positioned.fill(
                 child: AnimatedSwitcher(
                   duration: Duration(milliseconds: reducido ? 0 : 300),
-                  child: CustomPaint(
-                    key: ValueKey('$hora-$termica-$habitat'),
-                    size: Size.infinite,
-                    painter: PintorEscenaTemperatura(
-                      hora: hora,
-                      habitat: habitat,
-                      termica: termica,
-                      medio: medio,
-                    ),
+                  child: SizedBox.expand(
+                    key: ValueKey((reto.id, hora, termica)),
+                    child: termica
+                        ? paisaje
+                        : IlustracionEstatica(
+                            grupo: 'temperatura',
+                            id: reto.id,
+                            ajuste: BoxFit.cover,
+                            tinte: switch (hora) {
+                              6 => const Color(0x507057A5),
+                              18 => const Color(0x50FF8C4F),
+                              22 => const Color(0xD0122042),
+                              _ => null,
+                            },
+                            respaldo: paisaje,
+                            sobreImagen: CustomPaint(
+                              painter: PintorEscenaTemperatura(
+                                hora: hora,
+                                habitat: habitat,
+                                termica: false,
+                                medio: medio,
+                                soloCielo: true,
+                              ),
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -784,12 +808,14 @@ class PintorEscenaTemperatura extends CustomPainter {
     required this.habitat,
     required this.termica,
     required this.medio,
+    this.soloCielo = false,
   });
 
   final int hora;
   final MedioTemperatura habitat;
   final bool termica;
   final int medio;
+  final bool soloCielo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -812,24 +838,31 @@ class PintorEscenaTemperatura extends CustomPainter {
       18 => (const Color(0xFFF97316), const Color(0xFFFDE68A)),
       _ => (const Color(0xFF0F172A), const Color(0xFF1E3A8A)),
     };
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [arriba, abajo],
-        ).createShader(Offset.zero & size),
-    );
+    if (!soloCielo) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [arriba, abajo],
+          ).createShader(Offset.zero & size),
+      );
+    }
     // El sol recorre el cielo; de noche, la luna.
     if (hora == 22) {
       final c = Offset(w * .22, h * .2);
-      canvas.drawCircle(c, h * .07, Paint()..color = const Color(0xFFFEF9C3));
-      canvas.drawCircle(
-        c + Offset(h * .035, -h * .02),
-        h * .07,
-        Paint()..color = arriba,
+      final luna = Path.combine(
+        PathOperation.difference,
+        Path()..addOval(Rect.fromCircle(center: c, radius: h * .07)),
+        Path()..addOval(
+          Rect.fromCircle(
+            center: c + Offset(h * .035, -h * .02),
+            radius: h * .07,
+          ),
+        ),
       );
+      canvas.drawPath(luna, Paint()..color = const Color(0xFFFEF9C3));
     } else {
       final t = (hora - 6) / 12;
       final c = Offset(
@@ -853,7 +886,7 @@ class PintorEscenaTemperatura extends CustomPainter {
       ]) {
         canvas.drawCircle(Offset(w * x, h * y), 1.4, estrella);
       }
-    } else {
+    } else if (!soloCielo) {
       final nube = Paint()..color = Colors.white.withValues(alpha: .85);
       for (final (x, y) in const [(.36, .16), (.7, .1)]) {
         for (final (dx, dy, r) in const [
@@ -865,6 +898,7 @@ class PintorEscenaTemperatura extends CustomPainter {
         }
       }
     }
+    if (soloCielo) return;
     // Montes lejanos y una ladera más cerca.
     canvas.drawPath(
       Path()
@@ -966,7 +1000,8 @@ class PintorEscenaTemperatura extends CustomPainter {
       old.hora != hora ||
       old.habitat != habitat ||
       old.termica != termica ||
-      old.medio != medio;
+      old.medio != medio ||
+      old.soloCielo != soloCielo;
 }
 
 /// La gráfica del diario: la hora abajo y los grados a la izquierda. Los

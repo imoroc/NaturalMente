@@ -18,6 +18,7 @@ import 'package:naturalmente/ui/escenas_vivo.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -473,8 +474,19 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: CustomPaint(
-                  painter: PintorParqueVivo(tiempo: _tiempo, sitios: sitios),
+                child: IlustracionEstatica(
+                  grupo: 'vivo',
+                  id: 'parque',
+                  respaldo: CustomPaint(
+                    painter: PintorParqueVivo(tiempo: _tiempo, sitios: sitios),
+                  ),
+                  sobreImagen: CustomPaint(
+                    painter: PintorParqueVivo(
+                      tiempo: _tiempo,
+                      sitios: sitios,
+                      soloSitios: true,
+                    ),
+                  ),
                 ),
               ),
               for (final e in p.nivel.elementos)
@@ -550,12 +562,27 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
       _ => Offset.zero,
     };
     final dibujo = e.id == 'vivo-agua'
-        // El charco se dibuja como un charco de verdad en el camino.
-        ? CustomPaint(
-            size: Size.square(tamano),
-            painter: PintorCharco(t),
+        ? SizedBox.square(
+            dimension: tamano,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Transform.scale(
+                  scale: 1 - t * .7,
+                  alignment: const Alignment(0, .24),
+                  child: IlustracionEstatica(
+                    grupo: 'vivo',
+                    id: 'parque-charco',
+                    respaldo: const CustomPaint(painter: PintorCharco(0)),
+                  ),
+                ),
+                CustomPaint(painter: PintorCharco(t, soloVapor: true)),
+              ],
+            ),
           )
         : DibujoVivo(id: e.id, tamano: tamano * .92);
+    final brote = ((t - .2) / .8).clamp(0.0, 1.0);
+    final flores = ((t - .3) / .7).clamp(0.0, 1.0);
     return Positioned.fromRect(
       rect: sitio.shift(desplazamiento),
       child: Semantics(
@@ -587,14 +614,21 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                   ),
                 ),
               // La semilla brota: la plantita sale por encima.
-              if (e.cambio == 'brota')
+              if (e.cambio == 'brota' && brote > 0)
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: tamano * .45,
                   height: tamano * 1.2,
-                  child: CustomPaint(
-                    painter: PintorBrote(((t - .2) / .8).clamp(0, 1)),
+                  child: Transform.scale(
+                    alignment: Alignment.bottomCenter,
+                    scale: brote,
+                    child: IlustracionEstatica(
+                      grupo: 'germinacion',
+                      id: 'plantula',
+                      ajuste: BoxFit.contain,
+                      respaldo: const CustomPaint(painter: PintorBrote(1)),
+                    ),
                   ),
                 ),
               Center(
@@ -605,15 +639,13 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                 ),
               ),
               // El árbol se llena de flores.
-              if (e.cambio == 'crece')
+              if (e.cambio == 'crece' && flores > 0)
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Transform.scale(
                       scale: escala,
                       alignment: Alignment.bottomCenter,
-                      child: CustomPaint(
-                        painter: PintorFloresArbol(((t - .3) / .7).clamp(0, 1)),
-                      ),
+                      child: FloresArbolVivo(cantidad: flores, tamano: tamano),
                     ),
                   ),
                 ),
@@ -643,9 +675,15 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                   top: tamano * .85,
                   child: Opacity(
                     opacity: aparece(.4),
-                    child: CustomPaint(
-                      size: Size(tamano * .6, tamano * .3),
-                      painter: const _PintorHuevos(),
+                    child: SizedBox(
+                      width: tamano * .6,
+                      height: tamano * .3,
+                      child: IlustracionEstatica(
+                        grupo: 'vivo',
+                        id: 'parque-huevos',
+                        ajuste: BoxFit.contain,
+                        respaldo: const CustomPaint(painter: _PintorHuevos()),
+                      ),
                     ),
                   ),
                 ),
@@ -879,9 +917,25 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                 sigmaX: nitida ? 0 : distancia * 20,
                 sigmaY: nitida ? 0 : distancia * 20,
               ),
-              child: CustomPaint(
+              child: ClipOval(
                 key: const Key('vivo-microscopio'),
-                painter: PintorMicroscopioVivo(muestra.id, cerca: _aumento100),
+                child: IlustracionEstatica(
+                  grupo: 'vivo',
+                  id: 'microscopio-${muestra.id}-${_aumento100 ? 100 : 10}',
+                  respaldo: CustomPaint(
+                    painter: PintorMicroscopioVivo(
+                      muestra.id,
+                      cerca: _aumento100,
+                    ),
+                  ),
+                  sobreImagen: CustomPaint(
+                    painter: PintorMicroscopioVivo(
+                      muestra.id,
+                      cerca: _aumento100,
+                      soloAro: true,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -999,8 +1053,17 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
               if (_alimentoVisto)
                 SizedBox.square(
                   dimension: 40,
-                  child: CustomPaint(
-                    painter: PintorAlimentoVivo(muestra.alimento),
+                  child: IlustracionEstatica(
+                    grupo: 'vivo',
+                    id: switch (muestra.alimento) {
+                      'come' => 'reino-animales',
+                      '' => 'alimento-ninguno',
+                      final tipo => 'alimento-$tipo',
+                    },
+                    ajuste: BoxFit.contain,
+                    respaldo: CustomPaint(
+                      painter: PintorAlimentoVivo(muestra.alimento),
+                    ),
                   ),
                 )
               else

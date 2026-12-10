@@ -66,6 +66,7 @@ flutter:
     - assets/ilustraciones/germinacion/
     - assets/ilustraciones/habitats/
     - assets/ilustraciones/habitos/
+    - assets/ilustraciones/huerto/
     - assets/ilustraciones/lupa/
     - assets/ilustraciones/luz/
     - assets/ilustraciones/nacimiento/
@@ -79,6 +80,7 @@ flutter:
     - assets/ilustraciones/savia/
     - assets/ilustraciones/retos/
     - assets/ilustraciones/sentidos/
+    - assets/ilustraciones/temperatura/
     - assets/ilustraciones/vivero/
     - assets/ilustraciones/vivo/
     - assets/fuentes/Nunito-OFL.txt

@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
-// Dibujos hechos con código de «¿Vivo o no vivo?»: el parque del Fácil, lo
-// que se ve al microscopio de cada muestra del Difícil, los emblemas de los
-// reinos y cómo se alimenta cada muestra. Son provisionales hasta que llegue
-// el arte (docs/ilustraciones-pendientes.md).
+// Dibujos de «¿Vivo o no vivo?»: elementos del parque, visor del
+// microscopio, emblemas de los reinos y tipos de alimentación.
 
 const _tinta = Color(0xFF334155);
 
@@ -26,14 +25,18 @@ Paint _relleno(Color color) => Paint()..color = color;
 ///
 /// [sitios] son los rectángulos de cada cosa, para dibujar su sitio debajo.
 class PintorParqueVivo extends CustomPainter {
-  const PintorParqueVivo({required this.tiempo, required this.sitios});
+  const PintorParqueVivo({
+    required this.tiempo,
+    required this.sitios,
+    this.soloSitios = false,
+  });
 
   /// De 0 (hoy) a 1 (un mes después).
   final double tiempo;
   final Map<String, Rect> sitios;
+  final bool soloSitios;
 
-  @override
-  void paint(Canvas canvas, Size size) {
+  void _pintarPaisaje(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final horizonte = h * .36;
     final cielo = Rect.fromLTWH(0, 0, w, horizonte + 2);
@@ -137,7 +140,11 @@ class PintorParqueVivo extends CustomPainter {
         );
       }
     }
+  }
 
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!soloSitios) _pintarPaisaje(canvas, size);
     // El sitio de cada cosa.
     void bajo(String id, void Function(Rect r) pintar) {
       final r = sitios[id];
@@ -275,44 +282,49 @@ class PintorParqueVivo extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorParqueVivo old) =>
-      old.tiempo != tiempo || old.sitios.toString() != sitios.toString();
+      old.tiempo != tiempo ||
+      old.soloSitios != soloSitios ||
+      old.sitios.toString() != sitios.toString();
 }
 
 /// El charco del camino: el sol lo evapora y se hace pequeño.
 class PintorCharco extends CustomPainter {
-  const PintorCharco(this.tiempo);
+  const PintorCharco(this.tiempo, {this.soloVapor = false});
 
   final double tiempo;
+  final bool soloVapor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final escala = 1 - tiempo * .7;
     final c = Offset(w / 2, h * .62);
-    final forma = Path.combine(
-      PathOperation.union,
-      Path()..addOval(
-        Rect.fromCenter(
-          center: c,
-          width: w * .95 * escala,
-          height: h * .42 * escala,
+    if (!soloVapor) {
+      final forma = Path.combine(
+        PathOperation.union,
+        Path()..addOval(
+          Rect.fromCenter(
+            center: c,
+            width: w * .95 * escala,
+            height: h * .42 * escala,
+          ),
         ),
-      ),
-      Path()..addOval(
-        Rect.fromCenter(
-          center: c + Offset(w * .22 * escala, -h * .1 * escala),
-          width: w * .45 * escala,
-          height: h * .3 * escala,
+        Path()..addOval(
+          Rect.fromCenter(
+            center: c + Offset(w * .22 * escala, -h * .1 * escala),
+            width: w * .45 * escala,
+            height: h * .3 * escala,
+          ),
         ),
-      ),
-    );
-    canvas.drawPath(forma, _relleno(const Color(0xFF7DD3FC)));
-    canvas.drawPath(forma, _trazo(2, const Color(0xFF0284C7)));
-    canvas.drawLine(
-      c + Offset(-w * .25 * escala, -h * .04 * escala),
-      c + Offset(-w * .05 * escala, -h * .1 * escala),
-      _trazo(2.4, const Color(0xCCFFFFFF)),
-    );
+      );
+      canvas.drawPath(forma, _relleno(const Color(0xFF7DD3FC)));
+      canvas.drawPath(forma, _trazo(2, const Color(0xFF0284C7)));
+      canvas.drawLine(
+        c + Offset(-w * .25 * escala, -h * .04 * escala),
+        c + Offset(-w * .05 * escala, -h * .1 * escala),
+        _trazo(2.4, const Color(0xCCFFFFFF)),
+      );
+    }
     // Vapor que sube mientras se seca.
     if (tiempo > .15) {
       final vapor = _trazo(1.6, const Color(0x9994A3B8));
@@ -331,7 +343,8 @@ class PintorCharco extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorCharco old) => old.tiempo != tiempo;
+  bool shouldRepaint(PintorCharco old) =>
+      old.tiempo != tiempo || old.soloVapor != soloVapor;
 }
 
 /// El brote que sale de la semilla con el tiempo.
@@ -393,46 +406,52 @@ class PintorBrote extends CustomPainter {
   bool shouldRepaint(PintorBrote old) => old.crecimiento != crecimiento;
 }
 
-/// Las flores que echa el árbol con el paso del tiempo.
-class PintorFloresArbol extends CustomPainter {
-  const PintorFloresArbol(this.cantidad);
+/// Las flores se van abriendo en distintos puntos de la copa.
+class FloresArbolVivo extends StatelessWidget {
+  const FloresArbolVivo({
+    required this.cantidad,
+    required this.tamano,
+    super.key,
+  });
 
-  /// De 0 (ninguna) a 1 (la copa llena de flores).
   final double cantidad;
+  final double tamano;
+
+  static const _sitios = [
+    (.3, .2),
+    (.5, .12),
+    (.7, .22),
+    (.22, .38),
+    (.42, .3),
+    (.62, .34),
+    (.8, .4),
+    (.35, .48),
+    (.58, .5),
+    (.48, .22),
+  ];
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (cantidad <= 0) return;
-    final w = size.width, h = size.height;
-    const sitios = [
-      (.3, .2),
-      (.5, .12),
-      (.7, .22),
-      (.22, .38),
-      (.42, .3),
-      (.62, .34),
-      (.8, .4),
-      (.35, .48),
-      (.58, .5),
-      (.48, .22),
-    ];
-    final n = (sitios.length * cantidad).ceil();
-    for (final (x, y) in sitios.take(n)) {
-      final c = Offset(w * x, h * y);
-      for (var i = 0; i < 5; i++) {
-        final a = i * 2 * math.pi / 5;
-        canvas.drawCircle(
-          c + Offset(math.cos(a), math.sin(a)) * w * .025,
-          w * .022,
-          _relleno(const Color(0xFFFBCFE8)),
-        );
-      }
-      canvas.drawCircle(c, w * .015, _relleno(const Color(0xFFF59E0B)));
-    }
-  }
-
-  @override
-  bool shouldRepaint(PintorFloresArbol old) => old.cantidad != cantidad;
+  Widget build(BuildContext context) => Stack(
+    children: [
+      for (final (x, y) in _sitios.take((_sitios.length * cantidad).ceil()))
+        Positioned(
+          left: tamano * (x - .065),
+          top: tamano * (y - .065),
+          width: tamano * .13,
+          height: tamano * .13,
+          child: const IlustracionEstatica(
+            grupo: 'retos',
+            id: 'cerezo-flor',
+            ajuste: BoxFit.contain,
+            respaldo: Icon(
+              Icons.local_florist,
+              color: Color(0xFFF9A8D4),
+              size: 9,
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 // --- Difícil: el microscopio ---
@@ -440,10 +459,15 @@ class PintorFloresArbol extends CustomPainter {
 /// Lo que se ve al microscopio de cada muestra. A ×10 se ve la forma y
 /// cuántas células hay; a ×100, también el núcleo y los cloroplastos.
 class PintorMicroscopioVivo extends CustomPainter {
-  const PintorMicroscopioVivo(this.id, {required this.cerca});
+  const PintorMicroscopioVivo(
+    this.id, {
+    required this.cerca,
+    this.soloAro = false,
+  });
 
   final String id;
   final bool cerca;
+  final bool soloAro;
 
   static const _nucleo = Color(0xFF7C3AED);
   static const _verde = Color(0xFF16A34A);
@@ -453,36 +477,38 @@ class PintorMicroscopioVivo extends CustomPainter {
     final w = size.width;
     final centro = Offset(w / 2, size.height / 2);
     final radio = w / 2 - 3;
-    final campo = Path()
-      ..addOval(Rect.fromCircle(center: centro, radius: radio));
-    canvas.drawPath(
-      campo,
-      Paint()
-        ..shader = RadialGradient(
-          colors: const [Color(0xFFFFFDF0), Color(0xFFFDF3C7)],
-        ).createShader(Rect.fromCircle(center: centro, radius: radio)),
-    );
-    canvas.save();
-    canvas.clipPath(campo);
-    switch (id) {
-      case 'vivo-helecho':
-        _plantas(canvas, w);
-      case 'vivo-champinon':
-        _hifas(canvas, w);
-      case 'vivo-levadura':
-        _levaduras(canvas, w);
-      case 'vivo-bacteria':
-        _bacterias(canvas, w);
-      case 'vivo-paramecio':
-        _paramecio(canvas, w);
-      case 'vivo-alga':
-        _alga(canvas, w);
-      case 'vivo-mariquita':
-        _animal(canvas, w);
-      default:
-        _cristales(canvas, w);
+    if (!soloAro) {
+      final campo = Path()
+        ..addOval(Rect.fromCircle(center: centro, radius: radio));
+      canvas.drawPath(
+        campo,
+        Paint()
+          ..shader = RadialGradient(
+            colors: const [Color(0xFFFFFDF0), Color(0xFFFDF3C7)],
+          ).createShader(Rect.fromCircle(center: centro, radius: radio)),
+      );
+      canvas.save();
+      canvas.clipPath(campo);
+      switch (id) {
+        case 'vivo-helecho':
+          _plantas(canvas, w);
+        case 'vivo-champinon':
+          _hifas(canvas, w);
+        case 'vivo-levadura':
+          _levaduras(canvas, w);
+        case 'vivo-bacteria':
+          _bacterias(canvas, w);
+        case 'vivo-paramecio':
+          _paramecio(canvas, w);
+        case 'vivo-alga':
+          _alga(canvas, w);
+        case 'vivo-mariquita':
+          _animal(canvas, w);
+        default:
+          _cristales(canvas, w);
+      }
+      canvas.restore();
     }
-    canvas.restore();
     // Sombra del borde del ocular y el aro.
     canvas.drawCircle(
       centro,
@@ -945,7 +971,7 @@ class PintorMicroscopioVivo extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorMicroscopioVivo old) =>
-      old.id != id || old.cerca != cerca;
+      old.id != id || old.cerca != cerca || old.soloAro != soloAro;
 }
 
 // --- Difícil: emblemas de los reinos y forma de alimentarse ---
@@ -967,10 +993,28 @@ class EmblemaReino extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: tamano,
-    child: CustomPaint(painter: _PintorEmblema(id)),
-  );
+  Widget build(BuildContext context) {
+    final archivo = switch (id) {
+      'protoctistas' => 'reino-diminutos',
+      'bacterias' => 'vivo-bacteria',
+      'no-vivo' => 'vivo-cristal',
+      _ => 'reino-$id',
+    };
+    return SizedBox.square(
+      dimension: tamano,
+      child: ClipOval(
+        child: ColoredBox(
+          color: color(id).withValues(alpha: .14),
+          child: IlustracionEstatica(
+            grupo: 'vivo',
+            id: archivo,
+            ajuste: BoxFit.contain,
+            respaldo: CustomPaint(painter: _PintorEmblema(id)),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PintorEmblema extends CustomPainter {

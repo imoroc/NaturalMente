@@ -45,15 +45,59 @@ class LupaLaboratorio extends StatelessWidget {
       painter: _PintorLupa(actividadId, nivel, retoId, modo, color),
       child: const SizedBox.expand(),
     );
-    final herramienta = switch ((actividadId, nivel, modo)) {
-      ('dieta', 'medio', 0) => 'pico',
-      ('grupos', 'facil' || 'medio', 0) => 'rayos-x',
+    final archivo = switch ((actividadId, nivel, modo)) {
+      ('dieta', 'facil', 0) => 'dieta-$retoId-radiografia',
+      ('dieta', 'facil', 1) => 'dieta-${_PintorLupa._dietaFacil(retoId)}-menu',
+      ('dieta', 'facil', 2) =>
+        'dieta-${_PintorLupa._dietaFacil(retoId)}-mandibula',
+      ('dieta', 'medio', 0) => 'dieta-$retoId-pico',
+      ('dieta', 'medio', 1) => 'dieta-$retoId-pata',
+      ('dieta', 'medio', 2) => 'dieta-$retoId-comida',
+      ('dieta', 'dificil', 0) => 'dieta-$retoId-huella',
+      ('dieta', 'dificil', 1) => 'dieta-$retoId-pata',
+      ('dieta', 'dificil', 2) => 'dieta-$retoId-rastro',
+      ('grupos', 'facil' || 'medio', 0) => 'grupos-$retoId-rayos-x',
+      ('grupos', 'facil' || 'medio', 1) =>
+        'grupos-piel-${_PintorLupa._piel(retoId)}',
+      ('grupos', 'facil' || 'medio', 2) => 'grupos-$retoId-contar',
+      ('polinizacion', 'facil', 0) =>
+        retoId == 'ovario-flor'
+            ? 'polinizacion-manzano-flor-detalle'
+            : 'polinizacion-$retoId-posicion',
+      ('polinizacion', 'facil', 1) => 'polinizacion-$retoId-funcion',
+      ('polinizacion', 'facil', 2) =>
+        'polinizacion-${retoId == 'saco-polinico' ? 'antena-polen' : retoId}-fruto',
+      ('polinizacion', 'medio', 0) => 'polinizacion-medio-viento',
+      ('polinizacion', 'medio', 1) => 'polinizacion-medio-agua',
+      ('polinizacion', 'medio', 2) =>
+        retoId == 'cereza-pajaro' || retoId == 'bellota-ardilla'
+            ? 'polinizacion-$retoId-animal'
+            : 'polinizacion-medio-animal',
+      ('polinizacion', 'dificil', 0) => 'polinizacion-$retoId-corte',
+      ('polinizacion', 'dificil', 1) => 'polinizacion-$retoId-detalle',
+      ('polinizacion', 'dificil', 2) => 'polinizacion-$retoId-habitat',
+      ('estaciones', 'facil', 0) => 'estaciones-$retoId-primavera',
+      ('estaciones', 'facil', 1) => 'estaciones-$retoId-otono',
+      ('estaciones', 'facil', 2) => 'estaciones-$retoId-invierno',
+      ('estaciones', 'medio', 0) => 'estaciones-$retoId-hoja',
+      ('estaciones', 'medio', 1) => 'estaciones-$retoId-calor',
+      ('estaciones', 'medio', 2) => 'estaciones-$retoId-frio',
+      ('estaciones', 'dificil', 1) => 'estaciones-$retoId-corteza',
+      ('estaciones', 'dificil', 2) => switch (retoId) {
+        'hayedo-niebla' => 'estaciones-haya-otono-invierno',
+        'robledal-humedo' => 'estaciones-roble-bosque-invierno',
+        _ => 'estaciones-$retoId-estacion-critica',
+      },
       _ => null,
     };
-    if (herramienta == null) return respaldo;
+    if (archivo == null) return respaldo;
+    final fondoCompartido =
+        archivo.startsWith('polinizacion-medio-') ||
+        (actividadId == 'estaciones' && nivel == 'medio' && modo == 0) ||
+        (actividadId == 'grupos' && modo == 2);
     return IlustracionEstatica(
       grupo: 'lupa',
-      id: '$actividadId-$retoId-$herramienta',
+      id: archivo,
       ajuste: BoxFit.contain,
       respaldo: respaldo,
       sobreImagen: CustomPaint(
@@ -63,7 +107,8 @@ class LupaLaboratorio extends StatelessWidget {
           retoId,
           modo,
           color,
-          conContenido: false,
+          conContenido: fondoCompartido,
+          soloDetalles: fondoCompartido,
         ),
       ),
     );
@@ -87,6 +132,7 @@ class _PintorLupa extends CustomPainter {
     this.modo,
     this.color, {
     this.conContenido = true,
+    this.soloDetalles = false,
   });
 
   final String actividadId;
@@ -95,6 +141,7 @@ class _PintorLupa extends CustomPainter {
   final int modo;
   final Color color;
   final bool conContenido;
+  final bool soloDetalles;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -111,9 +158,25 @@ class _PintorLupa extends CustomPainter {
       canvas.save();
       canvas.clipPath(Path()..addOval(circulo));
       canvas.translate(circulo.left, circulo.top);
-      final l = _L(canvas, lado);
+      final l = _L(canvas, lado, conFondo: !soloDetalles);
       _dibujar(l);
       canvas.restore();
+    } else if (actividadId == 'polinizacion' &&
+        nivel == 'facil' &&
+        modo == 0 &&
+        retoId == 'ovario-flor') {
+      final baseFlor = Offset(
+        circulo.left + lado * .55,
+        circulo.top + lado * .63,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: baseFlor,
+          width: lado * .17,
+          height: lado * .25,
+        ),
+        _t(const Color(0xFFFFC533), lado * .017),
+      );
     }
     // Brillo del cristal y aro.
     canvas.drawArc(
@@ -227,7 +290,7 @@ class _PintorLupa extends CustomPainter {
     'murcielago-cueva' => const [('pata', 2), ('ala-piel', 2)],
     'pulpo-roca' => const [('brazo', 8)],
     'cangrejo-rio' => const [('pata', 8), ('pinza', 2)],
-    'atun-oceano' || 'caballito-mar' => const [('aleta', 0)],
+    'atun-oceano' || 'caballito-mar' => const [('pata', 0)],
     _ => const [('pata', 4)],
   };
 
@@ -238,11 +301,14 @@ class _PintorLupa extends CustomPainter {
       old.nivel != nivel ||
       old.actividadId != actividadId ||
       old.color != color ||
-      old.conContenido != conContenido;
+      old.conContenido != conContenido ||
+      old.soloDetalles != soloDetalles;
 }
 
 class _L {
-  _L(this.c, this.s);
+  _L(this.c, this.s, {this.conFondo = true});
+
+  final bool conFondo;
 
   final Canvas c;
   final double s;
@@ -1064,23 +1130,34 @@ class _L {
   }
 
   void contar(List<(String, int)> partes) {
-    fondo(const Color(0xFFF3E5F5));
-    var y = partes.length == 1 ? .5 : .34;
+    if (conFondo) fondo(const Color(0xFFF3E5F5));
+    var y = conFondo ? (partes.length == 1 ? .5 : .34) : .74;
+    var x = conFondo ? .22 : (partes.length == 1 ? .36 : .21);
     for (final (que, n) in partes) {
       final texto = TextPainter(
         text: TextSpan(
           text: '$n',
           style: TextStyle(
-            fontSize: s * .22,
+            fontSize: s * (conFondo ? .22 : .17),
             fontWeight: FontWeight.w900,
             color: const Color(0xFF6A1B9A),
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      texto.paint(c, o(.22, y) - Offset(texto.width / 2, texto.height / 2));
-      _icono(que, o(.62, y));
-      y += .32;
+      texto.paint(c, o(x, y) - Offset(texto.width / 2, texto.height / 2));
+      if (conFondo) {
+        _icono(que, o(.62, y));
+        y += .32;
+      } else {
+        final centro = o(x + .15, y);
+        c.save();
+        c.translate(centro.dx, centro.dy);
+        c.scale(.64);
+        _icono(que, Offset.zero);
+        c.restore();
+        x += .39;
+      }
     }
   }
 

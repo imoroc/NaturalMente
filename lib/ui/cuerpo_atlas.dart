@@ -802,6 +802,11 @@ class _PintorCuerpo extends CustomPainter {
 
 // --- Los órganos pintados con código, en coordenadas del lienzo ---
 
+/// Pinta en su sitio del lienzo [lienzoCuerpo] uno de los órganos dibujados
+/// con código (hígado, riñones con su vejiga, y músculos y huesos de brazos y
+/// piernas). Lo usa el escáner del laboratorio.
+void pintarOrganoCuerpo(Canvas canvas, String id) => _pintarOrgano(canvas, id);
+
 void _pintarOrgano(Canvas canvas, String id) {
   switch (id) {
     case 'higado':

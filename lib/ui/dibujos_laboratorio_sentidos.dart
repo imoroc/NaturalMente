@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-// Dibujos provisionales de «Los cinco sentidos», hechos con código sobre una
-// rejilla de 100 de ancho (s = ancho / 100). Ver
+// Dibujos de «Los cinco sentidos», hechos con código porque cambian al jugar,
+// sobre una rejilla de 100 de ancho (s = ancho / 100). Ver
 // docs/ilustraciones-pendientes.md.
 
 const _piel = Color(0xFFF7CFAA);

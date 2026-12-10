@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-// Dibujos de «El viaje de la sangre». Son provisionales, hechos con código
+// Dibujos de «El viaje de la sangre», hechos con código porque se animan
 // (ver docs/ilustraciones-pendientes.md), con volumen (luz arriba a la
 // izquierda) y órganos con su forma real. Casi todos se dibujan en una
 // rejilla fija que se escala al tamaño del recuadro.

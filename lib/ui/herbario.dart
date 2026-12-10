@@ -680,7 +680,7 @@ class _HerbarioPageState extends State<HerbarioPage>
       Texto(
         diseno
             ? 'Elige una pieza de cada parte. Las que aguantan se quedan puestas.'
-            : 'Elige una pieza: tócala o arrástrala a la planta.',
+            : 'Elige una pieza. Tócala o arrástrala a la planta.',
         textAlign: TextAlign.center,
         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
       ),

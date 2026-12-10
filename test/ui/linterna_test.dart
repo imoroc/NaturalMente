@@ -179,7 +179,7 @@ void main() {
       await tocar(tester, 'opcion-${escena.pregunta!.respuesta}');
     }
     expect(
-      find.text('Primero dobla el brazo: arrastra la mano hacia el hombro.'),
+      find.text('Primero dobla el brazo. Arrastra la mano hacia el hombro.'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('linterna-senalar')), findsNothing);
@@ -188,7 +188,7 @@ void main() {
     await tocar(tester, 'zona-biceps-0');
     expect(find.byKey(const Key('check-acierto')), findsNothing);
     expect(
-      find.text('Primero dobla el brazo: arrastra la mano hacia el hombro.'),
+      find.text('Primero dobla el brazo. Arrastra la mano hacia el hombro.'),
       findsNWidgets(2),
     );
 
@@ -214,7 +214,7 @@ void main() {
     await tocar(tester, 'zona-biceps-0');
     expect(find.byKey(const Key('objetivo-biceps')), findsOneWidget);
     expect(
-      find.text('Primero estira el brazo: arrastra la mano hacia abajo.'),
+      find.text('Primero estira el brazo. Arrastra la mano hacia abajo.'),
       findsOneWidget,
     );
   });

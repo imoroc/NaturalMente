@@ -276,9 +276,9 @@ class _InspectorInteractivoNuevoJuegoState
         }
         if (_modoHerramienta == 1) {
           return id == 'lince-huella'
-              ? '¡Detalle clave! Sus uñas son retráctiles: no aparecen en la huella.'
+              ? '¡Detalle clave! Sus uñas son retráctiles y no aparecen en la huella.'
               : id == 'lobo-huella'
-              ? 'Sus uñas no se esconden: quedan 4 puntitos marcados delante de los dedos.'
+              ? 'Sus uñas no se esconden, así que quedan 4 puntitos marcados delante de los dedos.'
               : resp == 'huella-pezuna'
               ? 'Cubierta de queratina muy dura que protege la punta de los dedos.'
               : 'Membrana interdigital flexible estirada entre los dedos de la pata.';
@@ -353,9 +353,9 @@ class _InspectorInteractivoNuevoJuegoState
       if (_modoHerramienta == 0) {
         return switch (id) {
           'escarabajo-corteza' || 'cangrejo-rio' =>
-            'Dentro no hay ni un hueso: lo que brilla es su armadura de fuera.',
+            'Dentro no hay ni un hueso. Lo que brilla es su exoesqueleto, la armadura de fuera.',
           'pulpo-roca' =>
-            'El escáner no encuentra ningún hueso: todo su cuerpo es blando.',
+            'El escáner no encuentra ningún hueso, porque todo su cuerpo es blando.',
           'caballito-mar' =>
             'Brilla una columna de huesos que se enrolla hasta la cola.',
           _ =>
@@ -389,7 +389,7 @@ class _InspectorInteractivoNuevoJuegoState
         'murcielago-cueva' => '2 patas y 2 alas de piel sobre dedos muy largos.',
         'pulpo-roca' => '8 brazos con ventosas y ninguna pata.',
         'cangrejo-rio' => '10 patas articuladas; las 2 primeras son pinzas.',
-        'atun-oceano' || 'caballito-mar' => 'Ninguna pata: tiene aletas para nadar.',
+        'atun-oceano' || 'caballito-mar' => 'Ninguna pata, porque tiene aletas para nadar.',
         _ => '4 patas cortas a los lados del cuerpo.',
       };
     }
@@ -1333,7 +1333,7 @@ const _observacionesSemillas = <String, List<String>>{
     'Es seca y lisa, sin ganchos ni pulpa que comer.',
   ],
   'coco-costa': [
-    'Es grande y muy pesado: el aire pasa por encima sin moverlo.',
+    'Es grande y muy pesado, y el aire pasa por encima sin moverlo.',
     'Bajo la piel tiene una capa gruesa de fibras con aire dentro y una cáscara que no deja pasar el líquido.',
     'Es demasiado grande y duro para que un animal lo lleve o se lo trague.',
   ],
@@ -1387,12 +1387,12 @@ const _observacionesPlantas = <String, List<String>>{
     'Arbusto pinchudo de laderas secas y pedregosas, a pleno sol. En ninguna época del año se le ven pétalos.',
   ],
   'helecho-soros': [
-    'Al cortar la hoja no aparece ninguna semilla: solo hojitas y, debajo, puntitos marrones.',
+    'Al cortar la hoja no aparece ninguna semilla, solo hojitas y, debajo, puntitos marrones.',
     'Con la lupa: los puntitos marrones se abren y sueltan un polvillo finísimo.',
     'Crece a la sombra, en suelos húmedos del bosque.',
   ],
   'musgo-capsula': [
-    'Al separar el musgo no hay flores ni semillas: hojitas diminutas y, en lo alto de unos hilos, cápsulas.',
+    'Al separar el musgo no hay flores ni semillas, sino hojitas diminutas y, en lo alto de unos hilos, cápsulas.',
     'Con la lupa: la cápsula ha perdido la tapa y sale un polvillo finísimo.',
     'Crece sobre piedras y troncos húmedos, a la sombra.',
   ],
@@ -1461,7 +1461,7 @@ const _observacionesEstaciones = <String, List<String>>{
     'En invierno las hojas siguen en la rama y la nieve resbala por ellas.',
   ],
   'hayedo-niebla': [
-    'Llueve mucho todos los meses y la temperatura es suave: ni mucho frío en invierno ni mucho calor en verano.',
+    'Llueve mucho todos los meses y la temperatura es suave, sin mucho frío en invierno ni mucho calor en verano.',
     'Corteza lisa y gris. Hoja fina, ovalada y de borde ondulado.',
     'En invierno se queda sin hojas, entre la niebla, sobre una capa gruesa de hojarasca.',
   ],

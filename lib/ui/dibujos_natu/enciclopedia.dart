@@ -75,7 +75,7 @@ class DatosEnciclopedicosFicha {
         locomocionOFuncion:
             'Vuela entre las copas y salta de rama en rama con patas prensiles',
         alimentacionOProceso: 'Frugívoro / omnívoro y ovíparo · Alcanza frutos lejanos con su pico',
-        datoCientifico: 'Su enorme pico tiene estructura de panal de aire por dentro: es rígido pero muy ligero.',
+        datoCientifico: 'Su enorme pico tiene por dentro una estructura de panal llena de aire, así que es rígido pero muy ligero.',
         tipoMovimiento: 'vuelo',
       ),
       'pulpo' => const DatosEnciclopedicosFicha(
@@ -103,7 +103,7 @@ class DatosEnciclopedicosFicha {
         locomocionOFuncion: 'Nada ondulando su larga cola antes de desarrollar las cuatro patas',
         alimentacionOProceso:
             'Respira por branquias en el agua y luego desarrolla pulmones',
-        datoCientifico: 'Durante la metamorfosis, su cola no se cae: el cuerpo la reabsorbe para crecer.',
+        datoCientifico: 'Durante la metamorfosis, su cola no se cae, sino que el cuerpo la reabsorbe para crecer.',
         tipoMovimiento: 'nado',
       ),
       'mariposa' => const DatosEnciclopedicosFicha(
@@ -111,7 +111,7 @@ class DatosEnciclopedicosFicha {
         habitatOSistema: 'Praderas floridas, jardines y bosques',
         locomocionOFuncion: 'Vuela batiendo cuatro alas cubiertas de escamas microscópicas de colores',
         alimentacionOProceso: 'Nectarívora con espiritrompa · Metamorfosis: huevo, oruga, crisálida, adulta',
-        datoCientifico: 'Sus sensores del gusto están en las patas: sabe si una hoja es dulce al posarse.',
+        datoCientifico: 'Sus sensores del gusto están en las patas, y sabe si una hoja es dulce al posarse.',
         tipoMovimiento: 'vuelo',
       ),
       'claro-bosque' => const DatosEnciclopedicosFicha(
@@ -177,7 +177,7 @@ class DatosEnciclopedicosFicha {
         habitatOSistema: 'Bajo la tierra del huerto, a poca profundidad',
         locomocionOFuncion: 'Primero brota la raíz hacia abajo y después el tallo hacia arriba',
         alimentacionOProceso: 'Necesita agua justa, aire en la tierra y temperatura templada para germinar',
-        datoCientifico: 'Las semillas germinan a oscuras: la luz solo les hace falta cuando ya tienen hojas.',
+        datoCientifico: 'Las semillas germinan a oscuras, porque la luz solo les hace falta cuando ya tienen hojas.',
         tipoMovimiento: 'pulso',
       ),
       'fotosintesis' => const DatosEnciclopedicosFicha(
@@ -220,7 +220,7 @@ class DatosEnciclopedicosFicha {
         locomocionOFuncion:
             'Dirige el pensamiento, la memoria, las emociones y el movimiento',
         alimentacionOProceso: 'Recibe información de los 5 sentidos y envía órdenes por los nervios',
-        datoCientifico: 'Aunque duermas, tu sistema nervioso sigue activo: el tronco encefálico regula la respiración y el cerebro participa en los sueños.',
+        datoCientifico: 'Aunque duermas, tu sistema nervioso sigue activo. El tronco encefálico regula la respiración y el cerebro participa en los sueños.',
         tipoMovimiento: 'pulso',
       ),
       'pulmones' => const DatosEnciclopedicosFicha(
@@ -255,14 +255,14 @@ class DatosEnciclopedicosFicha {
             'Cavidad abdominal (intestino delgado e intestino grueso)',
         locomocionOFuncion: 'Impulsan los alimentos digeridos mediante movimientos suaves en onda',
         alimentacionOProceso: 'El intestino delgado absorbe la mayoría de los nutrientes; el intestino grueso recupera parte del agua y contribuye a formar las heces',
-        datoCientifico: 'El intestino delgado está muy plegado: si se estirara mediría varios metros de largo.',
+        datoCientifico: 'El intestino delgado está muy plegado, y si se estirara mediría varios metros de largo.',
         tipoMovimiento: 'pulso',
       ),
       'esqueleto' => const DatosEnciclopedicosFicha(
         clasificacion: 'Estructura ósea · Aparato locomotor',
         habitatOSistema: 'Armazón interno de todo el cuerpo humano',
         locomocionOFuncion: 'Sostiene el cuerpo, da forma y se mueve junto con los músculos y articulaciones',
-        alimentacionOProceso: 'Protege órganos delicados: el cráneo al cerebro y las costillas al corazón y pulmones',
+        alimentacionOProceso: 'Protege órganos delicados. El cráneo cubre el cerebro y las costillas, el corazón y los pulmones',
         datoCientifico: 'El esqueleto de una persona adulta suele tener 206 huesos; el fémur es el hueso más largo y uno de los más resistentes.',
         tipoMovimiento: 'pulso',
       ),
@@ -274,7 +274,7 @@ class DatosEnciclopedicosFicha {
         alimentacionOProceso:
             'Cada animal busca su comida moviéndose por el medio en el que vive',
         datoCientifico:
-            'El pato sabe andar, nadar y volar: por eso puede vivir junto al agua y viajar lejos.',
+            'El pato sabe andar, nadar y volar, por eso puede vivir junto al agua y viajar lejos.',
         tipoMovimiento: 'vuelo',
       ),
       'formas-de-moverse' => const DatosEnciclopedicosFicha(
@@ -285,7 +285,7 @@ class DatosEnciclopedicosFicha {
         alimentacionOProceso:
             'Moverse bien ayuda a buscar comida, huir de un peligro y encontrar refugio',
         datoCientifico:
-            'La lombriz no tiene patas: avanza estirando y encogiendo los anillos de su cuerpo.',
+            'La lombriz no tiene patas. Avanza estirando y encogiendo los anillos de su cuerpo.',
         tipoMovimiento: 'salto',
       ),
       'cuerpo-movimiento' => const DatosEnciclopedicosFicha(
@@ -303,11 +303,11 @@ class DatosEnciclopedicosFicha {
         clasificacion: 'Cuerpo humano · Partes del cuerpo',
         habitatOSistema: 'Cabeza, tronco y extremidades',
         locomocionOFuncion:
-            'Los brazos y las piernas son las extremidades: con ellas nos movemos, cogemos cosas y andamos',
+            'Los brazos y las piernas son las extremidades, y con ellas nos movemos, cogemos cosas y andamos',
         alimentacionOProceso:
             'El cuello une la cabeza con el tronco y deja girarla',
         datoCientifico:
-            'Cada mano tiene cinco dedos y cada pie también: en total, veinte dedos.',
+            'Cada mano tiene cinco dedos y cada pie también, así que en total hay veinte dedos.',
         tipoMovimiento: 'paso',
       ),
       'huesos-articulaciones' => const DatosEnciclopedicosFicha(
@@ -417,7 +417,7 @@ class DatosEnciclopedicosFicha {
         alimentacionOProceso:
             'La drosera completa su alimento con los insectos que atrapan sus hojas',
         datoCientifico:
-            'Las plantas carnívoras siguen haciendo la fotosíntesis: los insectos solo les dan lo que no tiene el suelo.',
+            'Las plantas carnívoras siguen haciendo la fotosíntesis. Los insectos solo les dan lo que no tiene el suelo.',
         tipoMovimiento: 'pulso',
       ),
       'platanera' => const DatosEnciclopedicosFicha(
@@ -428,7 +428,7 @@ class DatosEnciclopedicosFicha {
         alimentacionOProceso:
             'Cada tallo da un solo racimo de plátanos y después se seca',
         datoCientifico:
-            'No tiene madera: por eso, aunque mida seis metros, es una hierba y no un árbol.',
+            'No tiene madera, por eso, aunque mida seis metros, es una hierba y no un árbol.',
         tipoMovimiento: 'pulso',
       ),
       _ => const DatosEnciclopedicosFicha(

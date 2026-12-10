@@ -62,7 +62,7 @@ const _patronesReserva = {
   'Diurno': 'Despierto con la luz del sol; duerme de noche.',
   'Nocturno': 'Duerme de día y sale cuando oscurece.',
   'Crepuscular': 'Se mueve sobre todo al amanecer y al atardecer.',
-  'Activo día y noche': 'Nunca duerme del todo: descansa a ratos.',
+  'Activo día y noche': 'Nunca duerme del todo, sino que descansa a ratos.',
 };
 
 const _animalesReserva = <_AnimalReservaInfo>[
@@ -78,7 +78,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
       'Come las últimas frutas antes de volver a su hueco del árbol.',
       'Duerme en un hueco del tronco con el pico apoyado en la espalda.',
     ],
-    porque: 'Su comida, la fruta, se encuentra mirando: por eso la busca cuando hay luz.',
+    porque: 'Su comida, la fruta, se encuentra mirando, por eso la busca cuando hay luz.',
   ),
   _AnimalReservaInfo(
     id: 'aguila',
@@ -87,7 +87,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
     posicion: Offset(.55, .17),
     activo: [false, true, true, false],
     conducta: [
-      'Espera posada en el risco: el aire aún está frío y no la sube.',
+      'Espera posada en el risco, porque el aire aún está frío y no la sube.',
       'El sol calienta el aire, que sube y la eleva sin batir las alas.',
       'Da una última vuelta de caza mirando el suelo desde lo alto.',
       'Duerme posada en una repisa del risco, lejos de todo.',
@@ -118,7 +118,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
       'Vuelve a su madriguera después de cazar toda la noche.',
       'Duerme enroscado, tapándose el hocico con la cola.',
       'Sale de la madriguera y empieza a buscar ratones.',
-      'Caza a oscuras: oye a un ratón moverse bajo la hierba.',
+      'Caza a oscuras, porque oye a un ratón moverse bajo la hierba.',
     ],
     porque: 'Caza ratones, que salen de noche; su oído fino y sus ojos le dejan cazar a oscuras.',
   ),
@@ -129,12 +129,12 @@ const _animalesReserva = <_AnimalReservaInfo>[
     posicion: Offset(.52, .41),
     activo: [false, true, true, false],
     conducta: [
-      'Abre las alas al sol: todavía está fría y no puede volar.',
+      'Abre las alas al sol, porque todavía está fría y no puede volar.',
       'Vuela de flor en flor y chupa el néctar con su trompa.',
       'Se posa en una flor alta para aprovechar el último sol.',
       'Duerme con las alas cerradas bajo una hoja.',
     ],
-    porque: 'Su cuerpo no produce calor: necesita el sol para calentarse antes de volar.',
+    porque: 'Su cuerpo no produce calor, así que necesita el sol para calentarse antes de volar.',
   ),
   _AnimalReservaInfo(
     id: 'raton',
@@ -145,7 +145,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
     conducta: [
       'Ya está en su agujero bajo tierra, listo para dormir.',
       'Duerme en su nido de hierba, bajo tierra.',
-      'Sigue escondido: aún hay luz y las águilas lo verían.',
+      'Sigue escondido, porque aún hay luz y las águilas lo verían.',
       'Sale a buscar semillas guiado por sus ojos grandes y sus bigotes.',
     ],
     porque: 'De noche no lo ven las aves que cazan de día; sus ojos grandes y sus bigotes le guían.',
@@ -158,7 +158,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
     activo: [true, true, true, false],
     conducta: [
       'Come las pocas plantas que hay, aún frescas por el rocío.',
-      'Camina con calor: guarda grasa en la joroba y aguanta días sin beber.',
+      'Camina con calor, guarda grasa en la joroba y aguanta días sin beber.',
       'Sigue buscando hojas espinosas que otros animales no comen.',
       'Se tumba sobre las rodillas a descansar; la noche del desierto es fría.',
     ],
@@ -173,7 +173,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
     conducta: [
       'Recorre el bosque buscando bayas, bellotas y raíces.',
       'Descansa tumbado en un rincón fresco y escondido.',
-      'Vuelve a buscar comida: es cuando más se mueve.',
+      'Vuelve a buscar comida, porque es cuando más se mueve.',
       'Duerme en una cama de hojas entre los arbustos.',
     ],
     porque: 'Al amanecer y al atardecer hace menos calor y hay menos personas en el bosque.',
@@ -204,7 +204,7 @@ const _animalesReserva = <_AnimalReservaInfo>[
       'Caza en equipo rodeando a los peces.',
       'Descansa con medio cerebro dormido y el otro medio despierto.',
     ],
-    porque: 'Tiene que subir a respirar aire: nunca se duerme del todo, ni de noche.',
+    porque: 'Tiene que subir a respirar aire, así que nunca se duerme del todo, ni de noche.',
   ),
   _AnimalReservaInfo(
     id: 'pulpo',

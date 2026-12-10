@@ -11,7 +11,7 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta: '¿Qué animal vuela de noche y es un mamífero?',
     opciones: ['El murciélago', 'El gorrión', 'La mariposa'],
     indiceCorrecto: 0,
-    explicacion: '¡Muy bien! El murciélago tiene pelo y sus crías toman leche: es un mamífero que vuela.',
+    explicacion: '¡Muy bien! El murciélago tiene pelo y sus crías toman leche, así que es un mamífero que vuela.',
   ),
   PreguntaExpedicion(
     id: 'f2-oso-invierno',
@@ -75,7 +75,7 @@ const _masFacil = <PreguntaExpedicion>[
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
     explicacion:
-        '¡Bien visto! Las serpientes no tienen patas: se mueven reptando.',
+        '¡Bien visto! Las serpientes no tienen patas y se mueven reptando.',
   ),
   PreguntaExpedicion(
     id: 'f2-vf-pinguino',
@@ -85,8 +85,7 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta: 'El pingüino vuela por el cielo como la golondrina.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Eso es! El pingüino es un ave que no vuela: usa las alas para nadar.',
+    explicacion: '¡Eso es! El pingüino es un ave que no vuela, sino que usa las alas para nadar.',
   ),
   PreguntaExpedicion(
     id: 'f2-vf-miel',
@@ -312,7 +311,8 @@ const _masFacil = <PreguntaExpedicion>[
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'semilla-brote-planta',
     tipo: FormatoRetoDiario.verdaderoFalso,
-    pregunta: 'Las plantas son seres vivos: nacen, crecen y se reproducen.',
+    pregunta:
+        'Las plantas son seres vivos, porque nacen, crecen y se reproducen.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 0,
     explicacion: '¡Muy bien! Las plantas también son seres vivos, aunque no se muevan de sitio.',
@@ -496,7 +496,7 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta: '¿Con qué parte del cuerpo notamos si algo quema o está frío?',
     opciones: ['Con la piel', 'Con los ojos', 'Con el pelo'],
     indiceCorrecto: 0,
-    explicacion: '¡Genial! La piel es el órgano del tacto: nota el calor, el frío y el dolor.',
+    explicacion: '¡Genial! La piel es el órgano del tacto y nota el calor, el frío y el dolor.',
   ),
   PreguntaExpedicion(
     id: 'f2-sudor',
@@ -534,7 +534,7 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta: 'Los dientes de leche se caen y salen otros nuevos.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 0,
-    explicacion: '¡Muy bien! Los dientes nuevos son para toda la vida: hay que cuidarlos.',
+    explicacion: '¡Muy bien! Los dientes nuevos son para toda la vida, así que hay que cuidarlos.',
   ),
   PreguntaExpedicion(
     id: 'f2-vf-oler-lengua',
@@ -783,7 +783,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'El murciélago es un ave porque vuela.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! El murciélago es un mamífero: tiene pelo y sus crías maman.',
+    explicacion: '¡Bien visto! El murciélago es un mamífero, porque tiene pelo y sus crías maman.',
   ),
   PreguntaExpedicion(
     id: 'm2-vf-tiburon',
@@ -813,7 +813,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'La estrella de mar es un animal vertebrado.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! La estrella de mar no tiene columna vertebral: es un invertebrado.',
+    explicacion: '¡Bien visto! La estrella de mar no tiene columna vertebral, así que es un invertebrado.',
   ),
   PreguntaExpedicion(
     id: 'm2-vf-buitre',
@@ -843,7 +843,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'Tres son reptiles y uno no. ¿Cuál es?',
     opciones: ['Cocodrilo', 'Lagartija', 'Tortuga', 'Salamandra'],
     indiceCorrecto: 3,
-    explicacion: '¡Muy bien! La salamandra es un anfibio: tiene la piel húmeda y sin escamas.',
+    explicacion: '¡Muy bien! La salamandra es un anfibio, con la piel húmeda y sin escamas.',
   ),
   PreguntaExpedicion(
     id: 'm2-intruso-carnivoros',
@@ -853,7 +853,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'Tres son carnívoros y uno no. ¿Cuál es?',
     opciones: ['Lobo', 'Águila', 'Lince', 'Conejo'],
     indiceCorrecto: 3,
-    explicacion: '¡Genial! El conejo es herbívoro: come hierba y brotes.',
+    explicacion: '¡Genial! El conejo es herbívoro y come hierba y brotes.',
   ),
   PreguntaExpedicion(
     id: 'm2-ordenar-cadena-mar',
@@ -876,7 +876,7 @@ const _masMedio = <PreguntaExpedicion>[
       'Ninfa más grande',
       'Adulto con alas',
     ],
-    explicacion: '¡Eso es! El saltamontes no hace crisálida: crece mudando la piel varias veces.',
+    explicacion: '¡Eso es! El saltamontes no hace crisálida, sino que crece mudando la piel varias veces.',
   ),
   PreguntaExpedicion(
     id: 'm2-ordenar-tortuga',
@@ -987,7 +987,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: '¿Cómo es la hoja del pino, que sigue verde todo el invierno?',
     opciones: ['Perenne', 'Caduca', 'No tiene hojas'],
     indiceCorrecto: 0,
-    explicacion: '¡Genial! Las agujas del pino son hojas perennes: se renuevan poco a poco, nunca todas a la vez.',
+    explicacion: '¡Genial! Las agujas del pino son hojas perennes, que se renuevan poco a poco, nunca todas a la vez.',
   ),
   PreguntaExpedicion(
     id: 'm2-coco',
@@ -1074,7 +1074,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'Tres semillas viajan con el viento y una no. ¿Cuál es?',
     opciones: ['Diente de león', 'Arce', 'Cardo', 'Bellota'],
     indiceCorrecto: 3,
-    explicacion: '¡Eso es! La bellota es pesada: cae al suelo y la entierran ardillas y arrendajos.',
+    explicacion: '¡Eso es! La bellota es pesada, cae al suelo y la entierran ardillas y arrendajos.',
   ),
   PreguntaExpedicion(
     id: 'm2-intruso-perennes',
@@ -1084,7 +1084,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'Tres tienen hoja perenne y uno no. ¿Cuál es?',
     opciones: ['Pino', 'Encina', 'Olivo', 'Castaño'],
     indiceCorrecto: 3,
-    explicacion: '¡Muy bien! El castaño es de hoja caduca: se queda sin hojas en invierno.',
+    explicacion: '¡Muy bien! El castaño es de hoja caduca y se queda sin hojas en invierno.',
   ),
   PreguntaExpedicion(
     id: 'm2-intruso-raices',
@@ -1094,8 +1094,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'Tres son raíces que comemos y una no. ¿Cuál es?',
     opciones: ['Zanahoria', 'Rábano', 'Remolacha', 'Patata'],
     indiceCorrecto: 3,
-    explicacion:
-        '¡Genial! La patata es un tallo bajo tierra: tiene yemas, los «ojos».',
+    explicacion: '¡Genial! La patata es un tallo bajo tierra, porque tiene yemas, los «ojos».',
   ),
   PreguntaExpedicion(
     id: 'm2-ordenar-agua',
@@ -1290,7 +1289,7 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta: 'El intestino delgado es más corto que el grueso.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! El delgado es más fino, pero mucho más largo: unos 6 metros, frente a metro y medio del grueso.',
+    explicacion: '¡Bien visto! El delgado es más fino, pero mucho más largo, unos 6 metros, frente a metro y medio del grueso.',
   ),
   PreguntaExpedicion(
     id: 'm2-vf-lengua',
@@ -1378,7 +1377,7 @@ const _masMedio = <PreguntaExpedicion>[
       'Debajo crece piel nueva',
       'La costra se cae sola',
     ],
-    explicacion: '¡Genial! Por eso no hay que arrancar la costra: protege la piel nueva.',
+    explicacion: '¡Genial! Por eso no hay que arrancar la costra, porque protege la piel nueva.',
   ),
   PreguntaExpedicion(
     id: 'm2-adiv-higado',
@@ -1456,7 +1455,7 @@ const _masDificil = <PreguntaExpedicion>[
       'Los peces y los reptiles',
     ],
     indiceCorrecto: 0,
-    explicacion: '¡Muy bien! Son de sangre caliente: el pelo y las plumas les ayudan a no perder calor.',
+    explicacion: '¡Muy bien! Son de sangre caliente, y el pelo y las plumas les ayudan a no perder calor.',
   ),
   PreguntaExpedicion(
     id: 'd2-cnidarios',
@@ -1511,7 +1510,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'Hay mamíferos que ponen huevos, como el ornitorrinco.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 0,
-    explicacion: '¡Correcto! Pone huevos, pero sus crías toman leche: por eso es un mamífero.',
+    explicacion: '¡Correcto! Pone huevos, pero sus crías toman leche, por eso es un mamífero.',
   ),
   PreguntaExpedicion(
     id: 'd2-vf-esponjas',
@@ -1521,7 +1520,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'Las esponjas de mar son plantas.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! Son animales muy sencillos, los poríferos: filtran el agua por sus poros.',
+    explicacion: '¡Bien visto! Son animales muy sencillos, los poríferos, que filtran el agua por sus poros.',
   ),
   PreguntaExpedicion(
     id: 'd2-vf-descomponedores',
@@ -1552,7 +1551,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'Los insectos respiran con pulmones, como nosotros.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! Respiran por tráqueas, unos tubitos que se abren en los espiráculos.',
+    explicacion: '¡Bien visto! Respiran por tráqueas, unos conductos finísimos que se abren en los espiráculos.',
   ),
   PreguntaExpedicion(
     id: 'd2-intruso-moluscos',
@@ -1572,7 +1571,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'Tres respiran por branquias de adultos y uno no. ¿Cuál es?',
     opciones: ['Trucha', 'Tiburón', 'Pulpo', 'Ballena'],
     indiceCorrecto: 3,
-    explicacion: '¡Muy bien! La ballena es un mamífero: respira con pulmones y sube a la superficie.',
+    explicacion: '¡Muy bien! La ballena es un mamífero, respira con pulmones y sube a la superficie.',
   ),
   PreguntaExpedicion(
     id: 'd2-intruso-sangre-fria',
@@ -1591,7 +1590,7 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.ordenar,
     pregunta: 'Ordena esta cadena alimentaria de la Antártida.',
     opciones: ['Fitoplancton', 'Kril', 'Pingüino', 'Foca leopardo'],
-    explicacion: '¡Muy bien! El fitoplancton son algas diminutas: los productores del mar.',
+    explicacion: '¡Muy bien! El fitoplancton son algas diminutas, los productores del mar.',
   ),
   PreguntaExpedicion(
     id: 'd2-ordenar-clasificar',
@@ -1697,7 +1696,7 @@ const _masDificil = <PreguntaExpedicion>[
     fichaIlustracion: 'bosque-clima',
     pregunta: '¿Qué diferencia al pino del manzano?',
     opciones: [
-      'El pino no forma frutos: sus semillas van en piñas',
+      'El pino no forma frutos y sus semillas van en piñas',
       'El pino no tiene raíces',
       'El manzano no hace la fotosíntesis',
     ],
@@ -1733,12 +1732,12 @@ const _masDificil = <PreguntaExpedicion>[
     fichaIlustracion: 'fruto',
     pregunta: '¿Cómo puede la fresa tener plantas hijas sin usar semillas?',
     opciones: [
-      'Con estolones: tallos que corren por el suelo y echan raíces',
+      'Con estolones, tallos que corren por el suelo y echan raíces',
       'Con esporas que vuelan',
       'Con el polen de sus flores',
     ],
     indiceCorrecto: 0,
-    explicacion: '¡Eso es! Es una reproducción asexual: la planta hija es igual que la madre.',
+    explicacion: '¡Eso es! Es una reproducción asexual, y la planta hija es igual que la madre.',
   ),
   PreguntaExpedicion(
     id: 'd2-vf-carnivoras',
@@ -1758,7 +1757,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'Los hongos son plantas sin clorofila.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! Los hongos forman su propio reino: no son plantas ni animales.',
+    explicacion: '¡Bien visto! Los hongos forman su propio reino y no son plantas ni animales.',
   ),
   PreguntaExpedicion(
     id: 'd2-vf-savia-elaborada',
@@ -1810,8 +1809,7 @@ const _masDificil = <PreguntaExpedicion>[
         'Tres los necesita la hoja para la fotosíntesis y uno no. ¿Cuál es?',
     opciones: ['Luz', 'Agua', 'Dióxido de carbono', 'Oxígeno'],
     indiceCorrecto: 3,
-    explicacion:
-        '¡Muy bien! El oxígeno no entra en la fotosíntesis: sale de ella.',
+    explicacion: '¡Muy bien! El oxígeno no entra en la fotosíntesis, sino que sale de ella.',
   ),
   PreguntaExpedicion(
     id: 'd2-intruso-tallos',
@@ -1890,7 +1888,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'Soy la unión de un hongo y un alga; crezco sobre rocas y troncos, y solo vivo donde el aire está limpio. ¿Quién soy?',
     opciones: ['El liquen', 'El musgo', 'El moho'],
     indiceCorrecto: 0,
-    explicacion: '¡Adivinado! El alga fabrica alimento y el hongo da cobijo y agua: se ayudan.',
+    explicacion: '¡Adivinado! El alga fabrica alimento y el hongo da cobijo y agua, así que se ayudan.',
   ),
   PreguntaExpedicion(
     id: 'd2-comp-angiospermas',
@@ -1965,7 +1963,7 @@ const _masDificil = <PreguntaExpedicion>[
     fichaIlustracion: 'aparato-circulatorio',
     pregunta: '¿Por qué decimos que nuestra circulación es doble?',
     opciones: [
-      'Porque la sangre pasa dos veces por el corazón en cada vuelta: una hacia los pulmones y otra hacia el cuerpo',
+      'Porque la sangre pasa dos veces por el corazón en cada vuelta, una hacia los pulmones y otra hacia el cuerpo',
       'Porque tenemos dos corazones',
       'Porque la sangre va y vuelve por el mismo vaso',
     ],
@@ -2013,8 +2011,7 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta: 'La médula espinal va protegida dentro de la columna vertebral.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 0,
-    explicacion:
-        '¡Correcto! Las vértebras forman un tubo de hueso que la protege.',
+    explicacion: '¡Correcto! Las vértebras forman el canal vertebral, un conducto de hueso que la protege.',
   ),
   PreguntaExpedicion(
     id: 'd2-vf-antibioticos',
@@ -2035,7 +2032,7 @@ const _masDificil = <PreguntaExpedicion>[
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
     explicacion:
-        '¡Bien visto! El corazón es un músculo involuntario: late solo.',
+        '¡Bien visto! El corazón es un músculo involuntario y late solo.',
   ),
   PreguntaExpedicion(
     id: 'd2-intruso-excretor',
@@ -2067,7 +2064,7 @@ const _masDificil = <PreguntaExpedicion>[
         'Tres aparatos trabajan en la función de nutrición y uno no. ¿Cuál es?',
     opciones: ['Digestivo', 'Respiratorio', 'Circulatorio', 'Locomotor'],
     indiceCorrecto: 3,
-    explicacion: '¡Genial! El aparato locomotor trabaja en la función de relación: nos permite movernos.',
+    explicacion: '¡Genial! El aparato locomotor trabaja en la función de relación, porque nos permite movernos.',
   ),
   PreguntaExpedicion(
     id: 'd2-ordenar-pulmonar',
@@ -2109,7 +2106,8 @@ const _masDificil = <PreguntaExpedicion>[
       'Llega el microbio de verdad',
       'Las defensas lo vencen deprisa',
     ],
-    explicacion: '¡Genial! Las defensas tienen memoria: recuerdan al microbio.',
+    explicacion:
+        '¡Genial! Las defensas tienen memoria y recuerdan al microbio.',
   ),
   PreguntaExpedicion(
     id: 'd2-adiv-neurona',
@@ -2126,7 +2124,7 @@ const _masDificil = <PreguntaExpedicion>[
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'aparato-digestivo',
     tipo: FormatoRetoDiario.adivinanza,
-    pregunta: 'Soy una tapita de la garganta: cuando tragas, cierro la tráquea para que la comida no se vaya por mal camino. ¿Quién soy?',
+    pregunta: 'Soy una tapita de la garganta. Cuando tragas, cierro la tráquea para que la comida no se vaya por mal camino. ¿Quién soy?',
     opciones: ['La epiglotis', 'La campanilla', 'La amígdala'],
     indiceCorrecto: 0,
     explicacion: '¡Adivinado! Por eso no conviene hablar con la boca llena.',

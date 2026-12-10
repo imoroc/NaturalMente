@@ -116,10 +116,13 @@ void main() {
 
     juego.mover('boca');
     expect(juego.resultado!.frase, contains('hacia delante'));
-    // El tubo del cuello no se salta.
+    // El esófago no se salta.
     juego.mover('barriga');
     expect(juego.posicion, 'boca');
-    expect(juego.resultado!.frase, contains('tubo del cuello'));
+    expect(
+      juego.resultado!.frase,
+      contains('primero tengo que bajar por el esófago'),
+    );
     juego.mover('esofago');
     expect(juego.posicion, 'esofago');
     expect(juego.nombreFaseBocado, 'Bola de comida tragada');
@@ -138,10 +141,10 @@ void main() {
       juego.masticar();
     }
     juego.mover('estomago');
-    expect(juego.resultado!.frase, contains('primero tengo que bajar'));
+    expect(juego.resultado!.frase, contains('Primero tengo que bajar'));
     juego.mover('corazon');
     expect(juego.resultado!.frase, contains('bombea la sangre'));
-    expect(juego.resultado!.frase, contains('Busca el tubo largo'));
+    expect(juego.resultado!.frase, contains('Busca el conducto largo'));
     juego.mover('esofago');
     juego.mover('estomago');
     juego.mover('intestino');

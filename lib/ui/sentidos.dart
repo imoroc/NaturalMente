@@ -1054,7 +1054,7 @@ class _SentidosPageState extends State<SentidosPage>
     }
 
     final indicacion = p.probado
-        ? 'Mira la tabla: ¿qué cambia al ponerte la pinza?'
+        ? 'Mira la tabla. ¿Qué cambia al ponerte la pinza?'
         : _pinza
         ? 'Con la pinza puesta, muerde otra vez un trozo.'
         : libreHecho
@@ -1266,8 +1266,8 @@ class _SentidosPageState extends State<SentidosPage>
       children: [
         _instruccion(
           p.probado
-              ? 'Mira la tabla: ¿dónde notas dos puntas y dónde una?'
-              : 'Apoya el compás en un sitio: arrástralo o toca el sitio.',
+              ? 'Mira la tabla. ¿Dónde notas dos puntas y dónde una?'
+              : 'Apoya el compás en un sitio. Arrástralo o toca el sitio.',
         ),
         Center(
           child: SizedBox(
@@ -1550,7 +1550,7 @@ class _SentidosPageState extends State<SentidosPage>
       _EstadoRegla.cayendo => 'Espera… la regla caerá cuando menos lo esperes.',
       _EstadoRegla.adelantada =>
         '¡Te has adelantado! Espera a ver caer la regla.',
-      _EstadoRegla.escapada => 'Se te ha escapado: ha caído entera.',
+      _EstadoRegla.escapada => 'Se te ha escapado y ha caído entera.',
       _EstadoRegla.atrapada =>
         'La has atrapado a ${_caida.round()} cm: has tardado '
             '${(tiempoCaida(_caida) * 1000).round()} milisegundos.',

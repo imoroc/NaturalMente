@@ -143,7 +143,10 @@ void main() {
 
     // El tubo del cuello es el esófago, no los pulmones, y no se salta.
     await tocar(tester, 'destino-barriga');
-    expect(find.textContaining('tubo del cuello'), findsOneWidget);
+    expect(
+      find.textContaining('primero tengo que bajar por el esófago'),
+      findsOneWidget,
+    );
     await tocar(tester, 'destino-esofago');
     expect(find.text('Paradas recorridas: 2 de 3'), findsOneWidget);
     expect(find.textContaining('Me has tragado'), findsOneWidget);
@@ -211,7 +214,7 @@ void main() {
     await tocar(tester, 'destino-boca');
     await masticarTodo(tester);
     await tocar(tester, 'destino-intestino');
-    expect(find.textContaining('primero tengo que bajar'), findsOneWidget);
+    expect(find.textContaining('Primero tengo que bajar'), findsOneWidget);
     await tocar(tester, 'destino-esofago');
     await tocar(tester, 'destino-estomago');
     await tocar(tester, 'destino-intestino');

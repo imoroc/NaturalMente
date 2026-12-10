@@ -115,13 +115,17 @@ const _partesAparato = <String, List<(String, String, Offset)>>{
     ),
     (
       'Nervios',
-      'Llegan a todo el cuerpo: traen lo que notan los sentidos y llevan las órdenes a los músculos.',
+      'Llegan a todo el cuerpo, traen lo que notan los sentidos y llevan las órdenes a los músculos.',
       Offset(128, 214),
     ),
   ],
   'respiratorio': [
     ('Nariz', 'Calienta y limpia el aire que entra.', Offset(200, 80)),
-    ('Tráquea', 'El tubo que baja el aire hasta el pecho.', Offset(200, 116)),
+    (
+      'Tráquea',
+      'El conducto que lleva el aire hasta los bronquios.',
+      Offset(200, 116),
+    ),
     (
       'Bronquios',
       'Se reparten por dentro de los pulmones como las ramas de un árbol.',
@@ -134,7 +138,7 @@ const _partesAparato = <String, List<(String, String, Offset)>>{
     ),
     (
       'Diafragma',
-      'El músculo de debajo: al bajar entra el aire y al subir sale.',
+      'El músculo de debajo. Al bajar entra el aire y al subir sale.',
       Offset(200, 244),
     ),
   ],
@@ -157,7 +161,11 @@ const _partesAparato = <String, List<(String, String, Offset)>>{
       'Los dientes trocean la comida y la saliva la ablanda.',
       Offset(200, 92),
     ),
-    ('Esófago', 'El tubo que baja la comida al estómago.', Offset(203, 146)),
+    (
+      'Esófago',
+      'El conducto musculoso que baja la comida al estómago.',
+      Offset(203, 146),
+    ),
     (
       'Estómago',
       'Bate la comida con sus jugos hasta hacer una papilla.',
@@ -215,7 +223,7 @@ int _trabajo(String actividad, String organo) =>
 
 String _funcionOrgano(String organo) => switch (organo) {
   'cerebro' =>
-    'Dirige el cuerpo: recibe lo que notan los sentidos y manda órdenes.',
+    'Dirige el cuerpo, recibe lo que notan los sentidos y manda órdenes.',
   'pulmones' => 'Toman el oxígeno del aire y echan el dióxido de carbono.',
   'corazon' => 'Es un músculo que bombea la sangre por todo el cuerpo.',
   'higado' =>
@@ -227,59 +235,61 @@ String _funcionOrgano(String organo) => switch (organo) {
   _ => 'Los huesos sostienen el cuerpo y los músculos tiran de ellos para moverlo.',
 };
 
-String _organoAhora(String organo, String actividad) =>
-    switch ((organo, actividad)) {
-      ('cerebro', 'dormir') =>
-        'No se apaga: ordena lo que has aprendido y crea los sueños.',
-      ('cerebro', 'correr') =>
-        'Manda órdenes a los músculos y cuida de que no pierdas el equilibrio.',
-      ('cerebro', _) => 'Recibe lo que notan tus sentidos y decide qué hacer.',
-      ('pulmones', 'correr') =>
-        'Respiras mucho más deprisa para meter más oxígeno.',
-      ('pulmones', 'dormir') => 'Respiras despacio, sin darte cuenta.',
-      ('pulmones', _) => 'Respiras tranquilo, sin pensar en ello.',
-      ('corazon', 'correr') =>
-        'Late muy deprisa para llevar más oxígeno a los músculos.',
-      ('corazon', 'dormir') =>
-        'Late más despacio: el cuerpo necesita menos oxígeno.',
-      ('corazon', 'comer') =>
-        'Late un poco más deprisa: manda más sangre al aparato digestivo.',
-      ('corazon', _) => 'Late tranquilo, sin parar.',
-      ('estomago', 'comer') =>
-        'Se mueve y bate la comida con sus jugos: trabaja a tope.',
-      ('estomago', 'correr') => 'Casi se para: la sangre se va a los músculos. Por eso no conviene correr nada más comer.',
-      ('estomago', _) => 'Está casi vacío y se mueve poco.',
-      ('intestinos', 'comer') =>
-        'Los nutrientes de la comida pasan a la sangre poco a poco.',
-      ('intestinos', 'correr') =>
-        'La digestión espera: ahora la sangre hace falta en los músculos.',
-      ('intestinos', _) =>
-        'Siguen moviendo despacio lo que queda de la última comida.',
-      ('higado', 'comer') =>
-        'Manda bilis al intestino y guarda la energía que sobra.',
-      ('higado', 'correr') =>
-        'Suelta la energía que tenía guardada para que la usen los músculos.',
-      ('higado', _) => 'Guarda reservas de energía para cuando las necesites.',
-      ('rinones', 'correr') =>
-        'Al sudar pierdes agua y fabrican menos orina. ¡Bebe agua después!',
-      ('rinones', 'dormir') => 'De noche fabrican menos orina; por eso no sueles despertarte para ir al baño.',
-      ('rinones', _) => 'Limpian la sangre sin parar y forman la orina.',
-      (_, 'correr') => 'Los músculos de las piernas tiran de los huesos sin parar y piden mucho oxígeno.',
-      (_, 'dormir') => 'Los músculos se relajan y se reparan.',
-      _ => 'Descansan: solo trabajan un poco para mantenerte derecho.',
-    };
+String _organoAhora(String organo, String actividad) => switch ((
+  organo,
+  actividad,
+)) {
+  ('cerebro', 'dormir') =>
+    'No se apaga, sino que ordena lo que has aprendido y crea los sueños.',
+  ('cerebro', 'correr') =>
+    'Manda órdenes a los músculos y cuida de que no pierdas el equilibrio.',
+  ('cerebro', _) => 'Recibe lo que notan tus sentidos y decide qué hacer.',
+  ('pulmones', 'correr') =>
+    'Respiras mucho más deprisa para meter más oxígeno.',
+  ('pulmones', 'dormir') => 'Respiras despacio, sin darte cuenta.',
+  ('pulmones', _) => 'Respiras tranquilo, sin pensar en ello.',
+  ('corazon', 'correr') =>
+    'Late muy deprisa para llevar más oxígeno a los músculos.',
+  ('corazon', 'dormir') =>
+    'Late más despacio, porque el cuerpo necesita menos oxígeno.',
+  ('corazon', 'comer') =>
+    'Late un poco más deprisa y manda más sangre al aparato digestivo.',
+  ('corazon', _) => 'Late tranquilo, sin parar.',
+  ('estomago', 'comer') =>
+    'Se mueve y bate la comida con sus jugos, así que trabaja a tope.',
+  ('estomago', 'correr') => 'Casi se para, porque la sangre se va a los músculos. Por eso no conviene correr nada más comer.',
+  ('estomago', _) => 'Está casi vacío y se mueve poco.',
+  ('intestinos', 'comer') =>
+    'Los nutrientes de la comida pasan a la sangre poco a poco.',
+  ('intestinos', 'correr') =>
+    'La digestión espera, porque ahora la sangre hace falta en los músculos.',
+  ('intestinos', _) =>
+    'Siguen moviendo despacio lo que queda de la última comida.',
+  ('higado', 'comer') =>
+    'Manda bilis al intestino y guarda la energía que sobra.',
+  ('higado', 'correr') =>
+    'Suelta la energía que tenía guardada para que la usen los músculos.',
+  ('higado', _) => 'Guarda reservas de energía para cuando las necesites.',
+  ('rinones', 'correr') =>
+    'Al sudar pierdes agua y fabrican menos orina. ¡Bebe agua después!',
+  ('rinones', 'dormir') => 'De noche fabrican menos orina; por eso no sueles despertarte para ir al baño.',
+  ('rinones', _) => 'Limpian la sangre sin parar y forman la orina.',
+  (_, 'correr') => 'Los músculos de las piernas tiran de los huesos sin parar y piden mucho oxígeno.',
+  (_, 'dormir') => 'Los músculos se relajan y se reparan.',
+  _ => 'Descansan y solo trabajan un poco para mantenerte derecho.',
+};
 
 String _explicacionActividad(String actividad) => switch (actividad) {
-  'dormir' => 'Durmiendo, el cuerpo necesita poca energía: el corazón y la respiración van despacio. El cerebro, en cambio, sigue trabajando.',
+  'dormir' => 'Durmiendo, el cuerpo necesita poca energía, y el corazón y la respiración van despacio. El cerebro, en cambio, sigue trabajando.',
   'comer' => 'Después de comer trabaja sobre todo el aparato digestivo, y le llega más sangre.',
-  'correr' => 'Los músculos necesitan mucho oxígeno: respiras más deprisa para tomarlo y el corazón late muy rápido para repartirlo. La digestión espera.',
+  'correr' => 'Los músculos necesitan mucho oxígeno. Respiras más deprisa para tomarlo y el corazón late muy rápido para repartirlo. La digestión espera.',
   _ => 'Sentado y tranquilo, cada órgano hace su trabajo de siempre. Compáralo con las otras actividades.',
 };
 
 String _queHaceAparato(String aparato) => switch (aparato) {
   'nervioso' => 'Recoge lo que notan los sentidos, decide qué hacer y manda las órdenes por los nervios.',
   'respiratorio' => 'Mete el aire en los pulmones para tomar oxígeno y echa el dióxido de carbono.',
-  'circulatorio' => 'La sangre da vueltas por todo el cuerpo: lleva oxígeno y nutrientes a cada célula.',
+  'circulatorio' => 'La sangre da vueltas por todo el cuerpo y lleva oxígeno y nutrientes a cada célula.',
   'digestivo' => 'Deshace la comida en nutrientes tan pequeños que pueden pasar a la sangre.',
   'excretor' =>
     'Limpia la sangre de lo que sobra y lo saca del cuerpo con la orina.',
@@ -291,12 +301,13 @@ String _aparatoAhora(String aparato, String actividad) => switch ((
   actividad,
 )) {
   ('circulatorio', 'correr') =>
-    'La sangre corre mucho más deprisa: los músculos piden oxígeno.',
+    'La sangre corre mucho más deprisa, porque los músculos piden oxígeno.',
   ('circulatorio', 'dormir') => 'La sangre circula despacio.',
   ('circulatorio', _) => 'Mira cómo sale la sangre roja y vuelve la azul.',
   ('respiratorio', 'correr') => 'Entra y sale mucho más aire, y más deprisa.',
   ('respiratorio', 'dormir') => 'Respiras despacio y sin darte cuenta.',
-  ('respiratorio', _) => 'Fíjate en el diafragma: baja cuando entra el aire.',
+  ('respiratorio', _) =>
+    'Fíjate en el diafragma, que baja cuando entra el aire.',
   ('digestivo', 'comer') =>
     'La comida baja por el esófago y el estómago la bate.',
   ('digestivo', 'correr') => 'La digestión casi se para mientras corres.',
@@ -2165,7 +2176,7 @@ class _CuadernoCuerpo extends StatelessWidget {
           Texto(
             comparadas
                 ? 'Corriendo, el corazón late más del doble de veces que durmiendo, y respiras más del doble de veces. Así llega mucho más oxígeno a los músculos.'
-                : 'Prueba a dormir y a correr: el cuaderno apunta cada actividad para que las compares.',
+                : 'Prueba a dormir y a correr. El cuaderno apunta cada actividad para que las compares.',
             style: TextStyle(
               fontSize: 12.5,
               height: 1.25,

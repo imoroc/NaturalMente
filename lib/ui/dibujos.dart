@@ -2569,7 +2569,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           ['Pulmones y aire', 'El ombligo', 'Bienvenida'],
           switch (sub) {
             0 => 'Al salir del útero, el recién nacido llena sus pulmones de aire por primera vez.',
-            1 => 'Ya no necesita el cordón umbilical: al cortarlo queda la cicatriz de nuestro ombligo.',
+            1 => 'Ya no necesita el cordón umbilical. Al cortarlo queda la cicatriz de nuestro ombligo.',
             _ => 'Al nacer aún no tiene dientes visibles y necesita el calor y el contacto de su familia.',
           },
         ),
@@ -2601,7 +2601,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           ['1 → 2 copias', '2 → 4 copias', 'Mórula (8+)'],
           switch (sub) {
             0 => '¡La unión no se deshace! Ese cigoto único se duplica y crea 2 células completas iguales.',
-            1 => 'Cada célula vuelve a copiarse: de 2 pasamos a 4 células unidas como un equipo.',
+            1 => 'Cada célula vuelve a copiarse, y de 2 pasamos a 4 células unidas como un equipo.',
             _ => 'Al seguir multiplicándose (8, 16, 32...) forman una esfera de células llamada mórula.',
           },
         ),
@@ -2610,7 +2610,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           ['Tejidos', '1º Latido', 'Embrión'],
           switch (sub) {
             0 => 'Las copias celulares se especializan y se agrupan formando tejidos (muscular, nervioso, óseo).',
-            1 => 'Los tejidos se unen para construir los primeros órganos: ¡el corazón embrionario empieza a latir!',
+            1 => 'Los tejidos se unen para construir los primeros órganos. ¡El corazón embrionario empieza a latir!',
             _ => 'El embrión ya tiene esbozos de cerebro, columna vertebral, ojos y extremidades.',
           },
         ),
@@ -2650,7 +2650,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
         ['2 células', '1ª célula', 'Muchas copias'],
         switch (sub) {
           0 => 'Dos células diminutas se unen y forman la primera célula con toda la información.',
-          1 => 'Esa primera célula no se separa: empieza a hacer copias de sí misma.',
+          1 => 'Esa primera célula no se separa, sino que empieza a hacer copias de sí misma.',
           _ => 'Las células se multiplican (2, 4, 8, 16...) para empezar a formar el cuerpo del bebé.',
         },
       ),
@@ -2668,7 +2668,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
         ['1ª Respiración', 'El ombligo'],
         switch (sub) {
           0 => 'Al salir al exterior, sus pulmones se llenan de aire por primera vez.',
-          _ => 'El cordón umbilical ya no hace falta: al cortarlo deja la cicatriz del ombligo.',
+          _ => 'El cordón umbilical ya no hace falta. Al cortarlo deja la cicatriz del ombligo.',
         },
       ),
       _ => (

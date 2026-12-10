@@ -568,8 +568,8 @@ class _LinternaPageState extends State<LinternaPage>
   }
 
   String _instruccionPostura(String postura) => postura == 'doblado'
-      ? 'Primero dobla el brazo: arrastra la mano hacia el hombro.'
-      : 'Primero estira el brazo: arrastra la mano hacia abajo.';
+      ? 'Primero dobla el brazo. Arrastra la mano hacia el hombro.'
+      : 'Primero estira el brazo. Arrastra la mano hacia abajo.';
 
   /// Los botones para doblar y estirar el brazo sin arrastrar.
   Widget _botonesBrazo(PartidaLinterna partida) {

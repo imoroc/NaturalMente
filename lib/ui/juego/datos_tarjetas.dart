@@ -41,7 +41,7 @@ String? _pistaReto(String id) => switch (id) {
   'estomago' => 'Una bolsa con paredes de músculo',
   'cerebro' => 'Blando, arrugado y con dos mitades',
   'esqueleto' => 'Más de 200 piezas duras unidas entre sí',
-  'intestinos' => 'Un tubo larguísimo y enrollado',
+  'intestinos' => 'Un conducto larguísimo y enrollado',
   'ojos' => 'Dos, protegidos por los párpados y las pestañas',
   'orejas' => 'Dos, a los lados de la cabeza',
   'nariz' => 'En el centro de la cara, con dos agujeros',
@@ -84,7 +84,7 @@ String _explicacionPasoVida(String pasoId, String? nivelId) {
     ('celulas', _) =>
       'Dos células diminutas se unen en una sola para iniciar una nueva vida.',
     ('division', _) =>
-      'No se separan: esa primera célula fabrica copias de sí misma (1 → 2 → 4 → 8 → 16 células).',
+      'No se separan, sino que esa primera célula fabrica copias de sí misma (1 → 2 → 4 → 8 → 16 células).',
     ('tejidos', _) =>
       'Las células multiplicadas se reparten tareas y forman los primeros tejidos y órganos.',
     ('embrion', _) =>

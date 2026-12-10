@@ -94,12 +94,12 @@ class _SimuladorFotosintesisState extends State<_SimuladorFotosintesis>
 
   String get _explicacion {
     if (_luz == 0) {
-      return 'Sin luz la hoja no tiene energía: no fabrica azúcar ni suelta oxígeno. Solo respira y gasta un poco del azúcar que guardó.';
+      return 'Sin luz la hoja no tiene energía, así que no fabrica azúcar ni suelta oxígeno. Solo respira y gasta un poco del azúcar que guardó.';
     }
     return switch (_limitante) {
       'agua' when _agua == 0 => 'Con la tierra seca, la planta cierra los estomas para no perder agua. Así casi no entra CO₂ y la fábrica va muy lenta.',
-      'agua' => 'La tierra encharcada no deja aire a las raíces: la planta sufre y la fábrica va más lenta.',
-      'luz' => 'La luz es lo que falta: con más luz, la hoja tendría más energía para fabricar azúcar.',
+      'agua' => 'La tierra encharcada no deja aire a las raíces, así que la planta sufre y la fábrica va más lenta.',
+      'luz' => 'La luz es lo que falta. Con más luz, la hoja tendría más energía para fabricar azúcar.',
       'co2' => 'Hay luz y agua de sobra; ahora lo que falta es dióxido de carbono. Por eso en algunos invernaderos añaden CO₂ al aire.',
       _ => '¡La fábrica va a tope! Con luz, agua y CO₂, la hoja fabrica azúcar y suelta muchas burbujas de oxígeno.',
     };
@@ -801,7 +801,7 @@ class _CuadernoFotosintesis extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Texto(
-                      'Compara tus barras: con más luz hay más burbujas, pero solo hasta que se acaba otro ingrediente.',
+                      'Compara tus barras. Con más luz hay más burbujas, pero solo hasta que se acaba otro ingrediente.',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,

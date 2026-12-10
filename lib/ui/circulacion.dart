@@ -549,7 +549,7 @@ class _CirculacionPageState extends State<CirculacionPage>
     final zona = _eleccion ?? p.ultimaEleccion;
     return Column(
       children: [
-        _instruccion('Toca el cuerpo para poner el fonendo.'),
+        _instruccion('Toca el cuerpo para poner el fonendoscopio.'),
         Center(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),

@@ -764,7 +764,7 @@ const _bancoMedio = <PreguntaExpedicion>[
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'aparato-digestivo',
     pregunta:
-        'Después de masticar en la boca, ¿por qué tubo baja el bolo alimenticio hasta llegar al estómago?',
+        'Después de masticar en la boca, ¿por qué conducto baja el bolo alimenticio hasta llegar al estómago?',
     opciones: [
       'Por la tráquea hacia los pulmones',
       'Por los nervios ópticos',
@@ -1152,7 +1152,7 @@ const _bancoDificil = <PreguntaExpedicion>[
     ],
     indiceCorrecto: 1,
     explicacion:
-        '¡Exacto! La patata es un tubérculo: un tallo subterráneo donde la planta acumula almidón de reserva.',
+        '¡Exacto! La patata es un tubérculo, un tallo subterráneo donde la planta acumula almidón de reserva.',
   ),
   PreguntaExpedicion(
     id: 'd-cuidar-sentidos',
@@ -1225,7 +1225,7 @@ const _retosFacil = <PreguntaExpedicion>[
     pregunta: 'La ballena es un pez.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 1,
-    explicacion: '¡Bien visto! La ballena es un mamífero: respira con pulmones y da de mamar a sus crías.',
+    explicacion: '¡Bien visto! La ballena es un mamífero, porque respira con pulmones y da de mamar a sus crías.',
   ),
   PreguntaExpedicion(
     id: 'f-vf-renacuajo',
@@ -1245,7 +1245,7 @@ const _retosFacil = <PreguntaExpedicion>[
     pregunta: 'Tres nacen de un huevo y uno no. ¿Cuál es?',
     opciones: ['Gallina', 'Tortuga', 'Pato', 'Perro'],
     indiceCorrecto: 3,
-    explicacion: '¡Eso es! El perro nace de la barriga de su madre: es vivíparo. Los demás son ovíparos.',
+    explicacion: '¡Eso es! El perro nace de la barriga de su madre, así que es vivíparo. Los demás son ovíparos.',
   ),
   PreguntaExpedicion(
     id: 'f-ordenar-mariposa',
@@ -1374,7 +1374,7 @@ const _retosMedio = <PreguntaExpedicion>[
     opciones: ['Águila', 'Lagarto', 'Salmón', 'Caracol'],
     indiceCorrecto: 3,
     explicacion:
-        '¡Eso es! El caracol es invertebrado: no tiene columna vertebral.',
+        '¡Eso es! El caracol es invertebrado, porque no tiene columna vertebral.',
   ),
   PreguntaExpedicion(
     id: 'm-ordenar-rana',
@@ -1393,7 +1393,7 @@ const _retosMedio = <PreguntaExpedicion>[
     pregunta: 'Las hojas fabrican el alimento de la planta con la luz del sol.',
     opciones: ['Verdadero', 'Falso'],
     indiceCorrecto: 0,
-    explicacion: '¡Muy bien! Con la luz del sol, las hojas fabrican el alimento: es la fotosíntesis.',
+    explicacion: '¡Muy bien! Con la luz del sol, las hojas fabrican el alimento. Es la fotosíntesis.',
   ),
   PreguntaExpedicion(
     id: 'm-vf-caduca',
@@ -1499,7 +1499,7 @@ const _retosDificil = <PreguntaExpedicion>[
     pregunta: 'Tres son artrópodos y uno no. ¿Cuál es?',
     opciones: ['Araña', 'Cangrejo', 'Hormiga', 'Lombriz'],
     indiceCorrecto: 3,
-    explicacion: '¡Eso es! La lombriz es un gusano: no tiene patas articuladas ni esqueleto externo.',
+    explicacion: '¡Eso es! La lombriz es un gusano, sin patas articuladas ni exoesqueleto.',
   ),
   PreguntaExpedicion(
     id: 'd-ordenar-cadena',

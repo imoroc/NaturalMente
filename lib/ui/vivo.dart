@@ -1104,7 +1104,7 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
             ],
           ),
           Texto(
-            'Lee de arriba abajo: la primera respuesta con flecha te lleva a su reino.',
+            'Lee de arriba abajo. La primera respuesta con flecha te lleva a su reino.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 6),

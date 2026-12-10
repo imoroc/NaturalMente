@@ -118,8 +118,8 @@ class PartidaViaje {
             : 'Masa blanda formada al masticar y mezclar con saliva, lista para tragar.',
       'esofago' =>
         nivel.id == 'facil'
-            ? 'La bola de comida baja por un tubo, empujada por sus paredes.'
-            : 'El bolo baja por un tubo empujado por sus músculos.',
+            ? 'La bola de comida baja por un conducto, empujada por sus paredes.'
+            : 'El bolo baja por un conducto, empujado por sus músculos.',
       'barriga' => 'El estómago remueve y deshace la comida como una papilla.',
       'estomago' =>
         'Papilla ácida formada al mezclar el bolo con los jugos gástricos.',

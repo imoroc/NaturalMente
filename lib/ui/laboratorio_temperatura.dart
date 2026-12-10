@@ -183,7 +183,7 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
     if (!_diaCompleto) {
       return '$lectura${t('Toca otras horas del día para ver si cambia.')}';
     }
-    return '$lectura${t('Mira la gráfica: ¿la línea roja va recta o sube y baja con la azul?')}';
+    return '$lectura${t('Mira la gráfica. ¿La línea roja va recta o sube y baja con la azul?')}';
   }
 
   @override

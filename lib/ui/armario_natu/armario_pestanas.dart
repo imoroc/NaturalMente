@@ -12,6 +12,7 @@ import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Acabado de cromo que corresponde a cada rareza, para que los objetos de
 /// Natu se vean igual que los cromos de los mundos.
@@ -162,6 +163,7 @@ class PestanasArmario extends StatelessWidget {
                                         height: 38,
                                         child: Icon(icono, color: colores.tinta),
                                       ),
+                                      frameBuilder: aparicionSuave,
                                     ),
                                     Texto(
                                       titulo,
@@ -362,6 +364,7 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
                       height: 56,
                       child: Icon(Icons.redeem_rounded, size: 40),
                     ),
+                    frameBuilder: aparicionSuave,
                   ),
                   const SizedBox(width: 12),
                   Expanded(

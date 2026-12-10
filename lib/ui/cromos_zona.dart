@@ -19,6 +19,7 @@ import 'package:naturalmente/ui/sobre_cromos.dart';
 import 'package:naturalmente/ui/recogida_cromos.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 const _ambar = Color(0xFFF59E0B);
 const _ambarOscuro = Color(0xFF78350F);
@@ -248,6 +249,7 @@ class AlbumPage extends StatelessWidget {
             'assets/inicio/cromos.webp',
             height: 78,
             excludeFromSemantics: true,
+            frameBuilder: aparicionSuave,
           ),
           const SizedBox(height: 8),
           Texto('Elige un mundo', style: _tituloAlbum(context, 28)),
@@ -591,6 +593,7 @@ class _VistaCromo extends StatelessWidget {
                 'assets/mundos/paisaje-${zona.id}.webp',
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
+                frameBuilder: aparicionSuave,
               ),
             ),
           const Positioned.fill(

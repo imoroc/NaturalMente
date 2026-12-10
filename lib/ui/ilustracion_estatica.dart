@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Usa el WebP del grupo cuando está incluido en el paquete de recursos.
 ///
@@ -115,7 +116,7 @@ class AparecerSuave extends StatelessWidget {
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 180),
+      duration: duracionAparicion,
       curve: Curves.easeOut,
       builder: (context, opacidad, hijo) =>
           Opacity(opacity: opacidad, child: hijo),

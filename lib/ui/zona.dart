@@ -38,6 +38,7 @@ import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/vivo.dart';
 import 'package:naturalmente/ui/memoria.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Abre el juego de [actividad]. Con [reemplazar], ocupa el sitio del juego
 /// actual (al recomendar otro desde el cierre), sin volver a sonar.
@@ -661,6 +662,7 @@ class _ArteMundo extends StatelessWidget {
     width: ancho,
     fit: fit,
     excludeFromSemantics: true,
+    frameBuilder: aparicionSuave,
   );
 }
 

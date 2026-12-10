@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
 import 'package:naturalmente/ui/cromos_zona.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 class MapaPage extends StatelessWidget {
   const MapaPage({super.key});
@@ -634,6 +635,7 @@ class _IlustracionInicio extends StatelessWidget {
     height: alto,
     fit: BoxFit.contain,
     excludeFromSemantics: true,
+    frameBuilder: aparicionSuave,
   );
 }
 

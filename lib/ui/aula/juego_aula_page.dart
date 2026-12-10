@@ -17,6 +17,7 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Imagen de un juego de Aula: de la galería de la app o subida por el profe.
 class ImagenDeAula extends StatelessWidget {
@@ -34,13 +35,18 @@ class ImagenDeAula extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (imagen) {
     ImagenEscena(:final id) => EscenaAula(id),
-    ImagenGaleria(:final asset) => Image.asset(asset, fit: ajuste),
+    ImagenGaleria(:final asset) => Image.asset(
+      asset,
+      fit: ajuste,
+      frameBuilder: aparicionSuave,
+    ),
     ImagenSubida(:final url) => Image(
       image: proveedorRed(url),
       fit: ajuste,
       errorBuilder: (_, _, _) => const Center(
         child: Icon(Icons.image_not_supported_outlined, size: 32),
       ),
+      frameBuilder: aparicionSuave,
     ),
   };
 }

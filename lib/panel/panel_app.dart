@@ -12,6 +12,7 @@ import 'package:naturalmente/panel/resultados_page.dart';
 import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Panel web del profesor: crear, publicar y revisar juegos de Aula.
 class PanelApp extends StatelessWidget {
@@ -734,7 +735,11 @@ Widget miniaturaGaleria(String id, {double ancho = 96, double alto = 64}) =>
       child: SizedBox(
         width: ancho,
         height: alto,
-        child: Image.asset(galeriaAula[id]!.$1, fit: BoxFit.cover),
+        child: Image.asset(
+          galeriaAula[id]!.$1,
+          fit: BoxFit.cover,
+          frameBuilder: aparicionSuave,
+        ),
       ),
     );
 

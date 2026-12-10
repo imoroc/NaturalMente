@@ -11,6 +11,7 @@ import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/bienvenida.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/mapa.dart';
@@ -30,6 +31,11 @@ Future<void> main() async {
   final apariencia = await Apariencia.abrir();
   await recursos;
   runApp(NaturalmenteApp(apariencia: apariencia));
+  // Tras el primer fotograma, las imágenes de las pantallas principales se
+  // decodifican en segundo plano para que luego se pinten sin fundido.
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => precargarImagenesComunes(),
+  );
 }
 
 class _Carga {

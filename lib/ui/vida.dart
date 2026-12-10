@@ -57,7 +57,6 @@ class _VidaPageState extends State<VidaPage>
         nombre: nivel.nombre,
         curso: nivel.curso,
         resumen: nivel.resumen,
-        curiosidad: nivel.curiosidad,
         muestras: [
           for (final id in _muestras(nivel)) DibujoVida(id: id, tamano: 38),
         ],

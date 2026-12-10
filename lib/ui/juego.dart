@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/reglas/resolver.dart';
@@ -390,7 +389,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     onSoltar: _soltar,
                     onSeleccionarReto: _seleccionarReto,
                     onResponderAdaptacion: _responderAdaptacion,
-                    onCuriosidad: () => _mostrarCuriosidad(retos[_reto]),
                     onOtraVez: (_retoCompleto && !hayMasRetos)
                         ? () => _empezarNivel(_nivelIdx ?? 0)
                         : null,
@@ -448,9 +446,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     },
                     onComprobar: _comprobar,
                     onResponderFinal: _responderPreguntaFinal,
-                    onCuriosidad: (_nivelActual?.curiosidad.isNotEmpty == true)
-                        ? _mostrarCuriosidadNivel
-                        : null,
                     onOtraVez: _otraVez,
                     onVolver: _volver,
                   ),
@@ -574,10 +569,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     final retos = _retosLugar;
     final idx = retos.indexWhere((r) => r.id == retoId);
     if (idx < 0) return;
-    if (_retosResueltosNivel.contains(retoId)) {
-      _mostrarCuriosidad(retos[idx]);
-      return;
-    }
+    if (_retosResueltosNivel.contains(retoId)) return;
     if (idx == _reto) return;
     context.sonidoSeleccion();
     setState(() {
@@ -794,168 +786,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       terminarIntentoConPista();
       context.sonidoPista();
     }
-  }
-
-  void _mostrarCuriosidad(Reto reto) {
-    if (reto.curiosidad.isEmpty) return;
-    context.sonidoDescubrimiento();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  // El mismo dibujo que en el juego: sin las marcas, los
-                  // alimentos del huerto y las plantas a escala saldrían
-                  // con el animal por defecto.
-                  _Miniatura(
-                    id: reto.id,
-                    tamano: 64,
-                    huerto: widget.actividad.id == 'huerta',
-                    porte: const {
-                      'porte-planta',
-                      'plantas',
-                    }.contains(widget.actividad.id),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          reto.nombre,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: reto.curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _mostrarCuriosidadNivel() {
-    final curiosidad = _nivelActual?.curiosidad ?? '';
-    if (curiosidad.isEmpty) return;
-    context.sonidoDescubrimiento();
-    final fichasNivel = Progreso.fichasDeNivel(
-      widget.actividad.id,
-      _nivelActual?.id ?? 'facil',
-    );
-    final fichaId = fichasNivel.isNotEmpty
-        ? fichasNivel.first
-        : (widget.actividad.id == 'vida' ? 'una-vida' : 'semilla');
-    final fichasCatalogo = Alcance.of(context).catalogo.fichas;
-    final ficha = fichasCatalogo.where((f) => f.id == fichaId).firstOrNull;
-    final tituloModal =
-        ficha?.titulo ??
-        (widget.actividad.sujeto.isNotEmpty
-            ? widget.actividad.sujeto
-            : widget.actividad.titulo);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IlustracionFicha(id: fichaId, alto: 58),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          tituloModal,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   void _volver() {

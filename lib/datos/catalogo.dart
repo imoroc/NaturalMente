@@ -10,11 +10,17 @@ class Catalogo {
     required this.zonas,
     required this.fichas,
     required this.actividades,
+    this.curiosidades = const {},
   });
 
   final List<Zona> zonas;
   final List<Ficha> fichas;
   final List<Actividad> actividades;
+
+  /// Las curiosidades de cada nivel de cada juego, con la clave
+  /// `actividad/nivel`. No se enseñan en el juego, sino en el álbum, con el
+  /// cromo que se gana en ese nivel.
+  final Map<String, List<CuriosidadJuego>> curiosidades;
 
   List<Ficha> fichasDe(String zona) {
     return fichas.where((ficha) => ficha.zona == zona).toList();
@@ -47,6 +53,77 @@ class Catalogo {
           .cast<Map<String, dynamic>>()
           .map(Actividad.desdeMapa)
           .toList(),
+      curiosidades: {
+        for (final actividad
+            in (mapa['actividades'] as List).cast<Map<String, dynamic>>())
+          ..._curiosidadesDe(actividad),
+      },
     );
   }
+
+  /// Reúne las curiosidades de los niveles de un juego: la del nivel y las de
+  /// cada elemento (animal, planta, muestra…) que se juega en él.
+  static Map<String, List<CuriosidadJuego>> _curiosidadesDe(
+    Map<String, dynamic> actividad,
+  ) {
+    final id = actividad['id'] as String;
+    final tipo = actividad['tipo'] as String;
+    final datos = tipo == 'lugar'
+        ? actividad
+        : actividad[tipo] as Map<String, dynamic>?;
+    final niveles = (datos?['niveles'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
+    // En «¿Huevo o barriga?», los animales del Fácil están fuera del nivel.
+    final sueltos = {
+      for (final elemento
+          in (datos?['animales'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>())
+        elemento['id']: elemento,
+    };
+    final resultado = <String, List<CuriosidadJuego>>{};
+    for (final nivel in niveles) {
+      final lista = <CuriosidadJuego>[];
+      void anadir(Map<String, dynamic> elemento, {bool delNivel = false}) {
+        final texto = elemento['curiosidad'] as String? ?? '';
+        if (texto.isEmpty) return;
+        lista.add(
+          CuriosidadJuego(
+            id: delNivel ? '' : elemento['id'] as String? ?? '',
+            titulo: delNivel
+                ? ''
+                : (elemento['nombre'] ?? elemento['titulo'] ?? '') as String,
+            texto: texto,
+          ),
+        );
+      }
+
+      anadir(nivel, delNivel: true);
+      for (final valor in nivel.values) {
+        if (valor is! List) continue;
+        for (final elemento in valor) {
+          if (elemento is Map<String, dynamic>) {
+            anadir(elemento);
+          } else if (sueltos[elemento] case final Map<String, dynamic> suelto) {
+            anadir(suelto);
+          }
+        }
+      }
+      if (lista.isNotEmpty) resultado['$id/${nivel['id']}'] = lista;
+    }
+    return resultado;
+  }
+}
+
+/// Un dato curioso de un juego: del nivel entero (sin título) o de uno de sus
+/// elementos.
+class CuriosidadJuego {
+  const CuriosidadJuego({
+    required this.id,
+    required this.titulo,
+    required this.texto,
+  });
+
+  final String id;
+  final String titulo;
+  final String texto;
 }

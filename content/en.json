@@ -1419,7 +1419,6 @@
   "Progreso de ¿Huevo o barriga?": "Egg or tummy? progress",
   "Elige un animal y toca cómo nace, o arrástralo.": "Choose an animal and tap how it is born, or drag it there.",
   "Seleccionado: {0}. Toca cómo nace.": "Selected: {0}. Tap how it is born.",
-  "Toca un animal colocado para leer su curiosidad.": "Tap a placed animal to read its fun fact.",
   "Animal {0}": "Animal {0}",
   "{0}. Colocados: {1}": "{0}. Placed: {1}",
   "{0}. Prueba otro sitio": "{0}. Try another place",
@@ -11395,5 +11394,6 @@
   "Vasos del brazo": "Blood vessels in the arm",
   "Manos, huesos y células": "Hands, bones and cells",
   "Moverse y descansar": "Moving and resting",
-  "Cara y emociones": "Face and emotions"
+  "Cara y emociones": "Face and emotions",
+  "Lo que has descubierto jugando": "What you discovered while playing"
 }

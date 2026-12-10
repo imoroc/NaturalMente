@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/digestion.dart';
@@ -13,7 +12,6 @@ import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
-import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_digestion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
@@ -187,81 +185,6 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   String _nombre(NivelViaje nivel, String id) => nivel.ruta.contains(id)
       ? nivel.parada(id).nombre
       : _viaje.despiste(id).nombre;
-
-  void _mostrarCuriosidad(NivelViaje nivel) {
-    context.sonidoDescubrimiento();
-    final fichas = Progreso.fichasDeNivel(widget.actividad.id, nivel.id);
-    final fichaId = fichas.isEmpty ? 'aparato-digestivo' : fichas.first;
-    final titulo =
-        Alcance.of(context).catalogo.fichas
-            .where((f) => f.id == fichaId)
-            .firstOrNull
-            ?.titulo ??
-        widget.actividad.titulo;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IlustracionFicha(id: fichaId, alto: 64),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          titulo,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: nivel.curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   DatosFinJuego? construirFinJuego() {
@@ -593,14 +516,6 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
               ),
             ],
             if (partida.completa) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                key: const Key('curiosidad-viaje'),
-                style: EstilosJuego.accion,
-                onPressed: () => _mostrarCuriosidad(nivel),
-                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                label: const Texto('Ver curiosidad'),
-              ),
               const SizedBox(height: 16),
               AnuncioPaso(
                 child: Texto(

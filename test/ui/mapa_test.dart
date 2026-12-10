@@ -309,14 +309,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    // La curiosidad ya no sale en el juego: se lee en el álbum.
     expect(
       find.byKey(const Key('curiosidad-escorpion-desierto'), skipOffstage: false),
-      findsOneWidget,
+      findsNothing,
     );
-    await _tocar(tester, const Key('curiosidad-escorpion-desierto'));
-    expect(find.text('CUADERNO DE NATU'), findsOneWidget);
-    expect(find.textContaining('ultravioleta'), findsOneWidget);
-    await _tocar(tester, const Key('cerrar-curiosidad'));
 
     await _tocar(tester, const Key('adaptacion-escorpion-desierto-caparazon'));
     expect(find.text('Siguiente', skipOffstage: false), findsNothing);

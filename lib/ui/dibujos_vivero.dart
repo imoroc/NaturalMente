@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
-// Dibujos provisionales de las plantas sin semillas de «La película de la
-// planta» (nivel Difícil). Todo se pinta sobre un lienzo de 100 × 100, con
-// volumen (degradados, luces y sombras).
+// Las madres, las piezas y las hijas de «La película de la planta» usan WebP.
+// El vaso, las raíces y el primer brote se componen en un lienzo de 100 × 100.
 //
 // - `madre`: la planta madre entera, con la tierra cortada para ver lo que
 //   hay debajo (las patatas, el bulbo…).
@@ -42,12 +42,63 @@ class DibujoVivero extends StatelessWidget {
   final double tamano;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: tamano,
-    child: CustomPaint(
+  Widget build(BuildContext context) {
+    final respaldo = CustomPaint(
       painter: PintorVivero(planta: planta, fase: fase, trozo: trozo),
-    ),
-  );
+    );
+    if (fase == 'madre' || fase == 'pieza') {
+      return SizedBox.square(
+        dimension: tamano,
+        child: IlustracionEstatica(
+          grupo: 'vivero',
+          id: fase == 'madre' ? '$planta-madre' : '$planta-pieza-$trozo',
+          respaldo: respaldo,
+        ),
+      );
+    }
+
+    final adulta = fase == 'hija';
+    if (!adulta && trozo.isEmpty) {
+      return SizedBox.square(dimension: tamano, child: respaldo);
+    }
+    final id = adulta ? '$planta-hija' : '$planta-pieza-$trozo';
+    return SizedBox.square(
+      dimension: tamano,
+      child: Image.asset(
+        'assets/ilustraciones/vivero/$id.webp',
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
+        color: fase == 'seca' ? const Color(0x88766344) : null,
+        colorBlendMode: BlendMode.srcATop,
+        excludeFromSemantics: true,
+        frameBuilder: (context, imagen, frame, _) {
+          if (frame == null) return respaldo;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(
+                painter: PintorVivero(
+                  planta: planta,
+                  fase: fase,
+                  trozo: trozo,
+                  soloVaso: true,
+                ),
+              ),
+              Align(
+                alignment: Alignment(0, adulta ? -.86 : .21),
+                child: FractionallySizedBox(
+                  widthFactor: adulta ? .67 : .36,
+                  heightFactor: adulta ? .56 : .33,
+                  child: imagen,
+                ),
+              ),
+            ],
+          );
+        },
+        errorBuilder: (context, error, stackTrace) => respaldo,
+      ),
+    );
+  }
 }
 
 class PintorVivero extends CustomPainter {
@@ -55,11 +106,13 @@ class PintorVivero extends CustomPainter {
     required this.planta,
     required this.fase,
     this.trozo = '',
+    this.soloVaso = false,
   });
 
   final String planta;
   final String fase;
   final String trozo;
+  final bool soloVaso;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -78,14 +131,16 @@ class PintorVivero extends CustomPainter {
         _fondoDentro(canvas);
         _vaso(
           canvas,
-          encima: () => _pieza(
-            canvas,
-            planta,
-            trozo,
-            const Offset(50, 56),
-            1.1,
-            seca: true,
-          ),
+          encima: soloVaso
+              ? null
+              : () => _pieza(
+                  canvas,
+                  planta,
+                  trozo,
+                  const Offset(50, 56),
+                  1.1,
+                  seca: true,
+                ),
         );
         _olor(canvas);
       default:
@@ -118,7 +173,10 @@ class PintorVivero extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorVivero old) =>
-      old.planta != planta || old.fase != fase || old.trozo != trozo;
+      old.planta != planta ||
+      old.fase != fase ||
+      old.trozo != trozo ||
+      old.soloVaso != soloVaso;
 }
 
 // --- Pinceles ---

@@ -9,8 +9,11 @@ class EscenaReserva extends StatelessWidget {
   const EscenaReserva({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const CustomPaint(painter: PintorBosqueRio(), size: Size.infinite);
+  Widget build(BuildContext context) => const IlustracionEstatica(
+    grupo: 'reserva',
+    id: 'bosque-rio',
+    respaldo: CustomPaint(painter: PintorBosqueRio(), size: Size.infinite),
+  );
 }
 
 /// Contenedor de reciclaje con su color.

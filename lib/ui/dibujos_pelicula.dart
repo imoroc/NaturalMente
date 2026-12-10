@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/modelo/pelicula.dart';
 import 'package:naturalmente/ui/dibujos_vivero.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de «La película de la planta». Cada fotograma es una planta en un
 // momento de su vida, pintada sobre un lienzo de 100 × 100: el cielo arriba
@@ -35,8 +36,12 @@ class DibujoPelicula extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
-    child: CustomPaint(
-      painter: PintorPelicula(planta: planta, fase: fase),
+    child: IlustracionEstatica(
+      grupo: 'pelicula',
+      id: '$planta-$fase',
+      respaldo: CustomPaint(
+        painter: PintorPelicula(planta: planta, fase: fase),
+      ),
     ),
   );
 }

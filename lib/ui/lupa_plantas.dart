@@ -870,21 +870,23 @@ extension _LupaPlantas on _L {
   }
 
   void _pruebaViento(String id) {
-    degradado(const Color(0xFF9FD8F5), const Color(0xFFE6F5FC));
-    _nube(.5, .13, .8);
-    _f(
-      Path()
-        ..moveTo(-s * .02, s * .8)
-        ..quadraticBezierTo(s * .5, s * .72, s * 1.02, s * .78)
-        ..lineTo(s * 1.02, s * 1.02)
-        ..lineTo(-s * .02, s * 1.02)
-        ..close(),
-      const Color(0xFFA5D46A),
-    );
-    for (final (x, y) in const [(.1, .8), (.5, .76), (.9, .78)]) {
-      hierba(o(x, y), .05);
+    if (conFondo) {
+      degradado(const Color(0xFF9FD8F5), const Color(0xFFE6F5FC));
+      _nube(.5, .13, .8);
+      _f(
+        Path()
+          ..moveTo(-s * .02, s * .8)
+          ..quadraticBezierTo(s * .5, s * .72, s * 1.02, s * .78)
+          ..lineTo(s * 1.02, s * 1.02)
+          ..lineTo(-s * .02, s * 1.02)
+          ..close(),
+        const Color(0xFFA5D46A),
+      );
+      for (final (x, y) in const [(.1, .8), (.5, .76), (.9, .78)]) {
+        hierba(o(x, y), .05);
+      }
+      _ventilador(o(.2, .44));
     }
-    _ventilador(o(.2, .44));
     // El aire que sale del ventilador: igual en todas las pruebas.
     for (final (y, fin) in const [
       (.32, .88),
@@ -937,42 +939,44 @@ extension _LupaPlantas on _L {
   }
 
   void _pruebaAgua(String id) {
-    degradado(const Color(0xFFB3E5FC), const Color(0xFFE6F5FC));
-    const superficie = .42;
-    // El río, visto de lado: arriba el aire y abajo el agua.
-    final agua = r(0, superficie, 1, 1);
-    c.drawRect(
-      agua,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF81D4FA), Color(0xFF29B6F6)],
-        ).createShader(agua),
-    );
-    // Orilla con hierba a la izquierda.
-    _f(
-      _poligono([(-.02, .3), (.2, .3), (.3, .52), (-.02, .58)]),
-      const Color(0xFF8D6E63),
-    );
-    _f(
-      _poligono([(-.02, .27), (.21, .27), (.22, .31), (-.02, .31)]),
-      const Color(0xFF7CB342),
-    );
-    hierba(o(.08, .28), .07);
-    hierba(o(.17, .28), .05);
-    // Fondo del río con piedras.
-    _f(
-      Path()
-        ..moveTo(-s * .02, s * .87)
-        ..quadraticBezierTo(s * .5, s * .82, s * 1.02, s * .86)
-        ..lineTo(s * 1.02, s * 1.02)
-        ..lineTo(-s * .02, s * 1.02)
-        ..close(),
-      const Color(0xFFD7B98E),
-    );
-    for (final (x, y, w) in const [(.3, .88, .08), (.8, .87, .1)]) {
-      _ov(x, y, w, w * .55, const Color(0xFFB0BEC5));
+    final superficie = conFondo ? .42 : .48;
+    if (conFondo) {
+      degradado(const Color(0xFFB3E5FC), const Color(0xFFE6F5FC));
+      // El río, visto de lado: arriba el aire y abajo el agua.
+      final agua = r(0, superficie, 1, 1);
+      c.drawRect(
+        agua,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF81D4FA), Color(0xFF29B6F6)],
+          ).createShader(agua),
+      );
+      // Orilla con hierba a la izquierda.
+      _f(
+        _poligono([(-.02, .3), (.2, .3), (.3, .52), (-.02, .58)]),
+        const Color(0xFF8D6E63),
+      );
+      _f(
+        _poligono([(-.02, .27), (.21, .27), (.22, .31), (-.02, .31)]),
+        const Color(0xFF7CB342),
+      );
+      hierba(o(.08, .28), .07);
+      hierba(o(.17, .28), .05);
+      // Fondo del río con piedras.
+      _f(
+        Path()
+          ..moveTo(-s * .02, s * .87)
+          ..quadraticBezierTo(s * .5, s * .82, s * 1.02, s * .86)
+          ..lineTo(s * 1.02, s * 1.02)
+          ..lineTo(-s * .02, s * 1.02)
+          ..close(),
+        const Color(0xFFD7B98E),
+      );
+      for (final (x, y, w) in const [(.3, .88, .08), (.8, .87, .1)]) {
+        _ov(x, y, w, w * .55, const Color(0xFFB0BEC5));
+      }
     }
     // La corriente.
     for (final (x, y) in const [(.4, .58), (.66, .66), (.3, .74), (.72, .52)]) {
@@ -1048,26 +1052,28 @@ extension _LupaPlantas on _L {
       return;
     }
     // Un zorro pasa rozando la semilla.
-    degradado(const Color(0xFFDDF1FB), const Color(0xFFF1F8E9));
-    _f(
-      Path()
-        ..moveTo(-s * .02, s * .76)
-        ..quadraticBezierTo(s * .5, s * .72, s * 1.02, s * .76)
-        ..lineTo(s * 1.02, s * 1.02)
-        ..lineTo(-s * .02, s * 1.02)
-        ..close(),
-      const Color(0xFFA5D46A),
-    );
-    hierba(o(.08, .76), .07);
-    hierba(o(.93, .76), .06);
+    if (conFondo) {
+      degradado(const Color(0xFFDDF1FB), const Color(0xFFF1F8E9));
+      _f(
+        Path()
+          ..moveTo(-s * .02, s * .76)
+          ..quadraticBezierTo(s * .5, s * .72, s * 1.02, s * .76)
+          ..lineTo(s * 1.02, s * 1.02)
+          ..lineTo(-s * .02, s * 1.02)
+          ..close(),
+        const Color(0xFFA5D46A),
+      );
+      hierba(o(.08, .76), .07);
+      hierba(o(.93, .76), .06);
+    }
     if (viajeSemilla(id) == 'animal') {
-      _zorro(o(.54, .59), .66);
+      if (conFondo) _zorro(o(.54, .59), .66);
       // Se queda enganchada al pelo y se va con el zorro.
       semilla(id, o(.46, .58), .32);
       semilla(id, o(.28, .51), .3);
     } else {
       // El zorro sigue su camino y la semilla se queda atrás, en el suelo.
-      _zorro(o(.56, .59), .66);
+      if (conFondo) _zorro(o(.56, .59), .66);
       final t = _tam(id) * .6;
       semilla(
         id,

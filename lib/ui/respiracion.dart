@@ -302,26 +302,26 @@ class _RespiracionPageState extends State<RespiracionPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: tarjeta),
-              const SizedBox(width: 10),
-              Expanded(child: lupa),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tarjeta),
+                const SizedBox(width: 10),
+                Expanded(child: lupa),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        _observacion(animal),
-        const SizedBox(height: 14),
-        Texto(
-          '¿Cómo respira? Arrastra el animal a su caja o toca la caja.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        ..._cajas(p, ancho),
+          const SizedBox(height: 10),
+          _observacion(animal),
+          const SizedBox(height: 14),
+          Texto(
+            '¿Cómo respira? Arrastra el animal a su caja o toca la caja.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          ..._cajas(p, ancho),
         ],
       ),
       abajo: const [],

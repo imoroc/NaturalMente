@@ -916,6 +916,10 @@ extension _LupaEstaciones on _L {
   }
 
   void _lupaHoja(String e) {
+    if (!conFondo) {
+      if (e != 'olivo') _fruto(e, o(.7, .72), .85);
+      return;
+    }
     degradado(const Color(0xFFF6FBEF), const Color(0xFFE5F1D8));
     if (_tipoHoja(e) == 'dura') {
       // Por arriba y por debajo.

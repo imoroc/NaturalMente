@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -598,12 +599,32 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: CustomPaint(
-                    painter: _PintorClaro(
-                      sol: p.enElClaro.contains('sol'),
-                      lluvia: p.enElClaro.contains('lluvia'),
-                      charca: p.enElClaro.contains('charca'),
-                      madriguera: p.enElClaro.contains('madriguera'),
+                  child: IlustracionEstatica(
+                    grupo: 'claro',
+                    id: 'fondo',
+                    tinte: p.enElClaro.contains('sol') ? null : const Color(0x353C5265),
+                    respaldo: CustomPaint(
+                      painter: _PintorClaro(
+                        sol: p.enElClaro.contains('sol'),
+                        lluvia: p.enElClaro.contains('lluvia'),
+                        charca: p.enElClaro.contains('charca'),
+                        madriguera: p.enElClaro.contains('madriguera'),
+                      ),
+                    ),
+                    sobreImagen: Stack(
+                      children: [
+                        for (final (id, x, y, lado) in const [
+                          ('sol', .86, .16, 62.0),
+                          ('lluvia', .36, .20, 72.0),
+                          ('charca', .66, .84, 76.0),
+                          ('madriguera', .91, .79, 58.0),
+                        ])
+                          if (p.enElClaro.contains(id))
+                            Align(
+                              alignment: Alignment(x * 2 - 1, y * 2 - 1),
+                              child: _DibujoRecurso(id: id, tamano: lado),
+                            ),
+                      ],
                     ),
                   ),
                 ),
@@ -1069,8 +1090,12 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             key: _claveRed,
             children: [
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _PintorEscenaRed(nodos: nodos, radio: tamano * .5),
+                child: IlustracionEstatica(
+                  grupo: 'claro',
+                  id: 'red',
+                  respaldo: CustomPaint(
+                    painter: _PintorEscenaRed(nodos: nodos, radio: tamano * .5),
+                  ),
                 ),
               ),
               Positioned.fill(
@@ -2009,6 +2034,29 @@ class _EcosistemaPageState extends State<EcosistemaPage>
         ),
     ];
     const nombresEstacion = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
+    final fase = estacion == null ? null : estacion % 4;
+    final sequia = estacion == null
+        ? suceso.lluvia < 1
+        : suceso.sequiaEn(estacion);
+    final lluvia = suceso.lluvia < 1 &&
+        estacion != null &&
+        estacion == suceso.duracion;
+    final fondo = sequia
+        ? 'equilibrio-sequia'
+        : switch (fase) {
+            1 => 'equilibrio-verano',
+            2 => 'equilibrio-otono',
+            3 => 'equilibrio-invierno',
+            _ => 'equilibrio',
+          };
+    CustomPainter paisaje({bool soloCambios = false}) => _PintorEscenaEquilibrio(
+      hierba: hierba,
+      sequia: sequia,
+      lluvia: lluvia,
+      rio: suceso.conInvasora && (!soloCambios || fondo != 'equilibrio'),
+      estacion: fase,
+      soloCambios: soloCambios,
+    );
     return ClipRRect(
       key: const Key('eco-escena'),
       borderRadius: BorderRadius.circular(22),
@@ -2018,19 +2066,11 @@ class _EcosistemaPageState extends State<EcosistemaPage>
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(
-                painter: _PintorEscenaEquilibrio(
-                  hierba: hierba,
-                  sequia: estacion == null
-                      ? suceso.lluvia < 1
-                      : suceso.sequiaEn(estacion),
-                  lluvia:
-                      suceso.lluvia < 1 &&
-                      estacion != null &&
-                      estacion == suceso.duracion,
-                  rio: suceso.conInvasora,
-                  estacion: estacion == null ? null : estacion % 4,
-                ),
+              child: IlustracionEstatica(
+                grupo: 'claro',
+                id: fondo,
+                respaldo: CustomPaint(painter: paisaje()),
+                sobreImagen: CustomPaint(painter: paisaje(soloCambios: true)),
               ),
             ),
             ...animales('zorro', _sitiosZorro),
@@ -2252,6 +2292,14 @@ class _DibujoSer extends StatelessWidget {
       [final t, final i] => (t, i),
       _ => ('claro', dibujo),
     };
+    final (grupoArte, idArte) = switch (id) {
+      'bellotas' => ('retos', 'encina-dehesa'),
+      'piedra' => ('vivo', 'vivo-piedra'),
+      'hierba' when !luz => ('claro', 'hierba-seca'),
+      'hierba' when !agua => ('claro', 'hierba-baja'),
+      'hierba' => ('plantas', 'hierba'),
+      _ => ('claro', id),
+    };
     return switch (tipo) {
       'animal' => DibujoAnimalDetallado(
         id: id,
@@ -2262,8 +2310,12 @@ class _DibujoSer extends StatelessWidget {
       'juego' => DibujoNuevoJuego(id: id, tamano: tamano),
       _ => SizedBox.square(
         dimension: tamano,
-        child: CustomPaint(
-          painter: _PintorDibujoClaro(id, luz: luz, agua: agua),
+        child: IlustracionEstatica(
+          grupo: grupoArte,
+          id: idArte,
+          respaldo: CustomPaint(
+            painter: _PintorDibujoClaro(id, luz: luz, agua: agua),
+          ),
         ),
       ),
     };
@@ -2287,7 +2339,7 @@ List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
   _ => const [],
 };
 
-/// Un ser vivo del claro dibujado suelto (para los cromos provisionales).
+/// Un ser vivo o un recurso para una miniatura del claro.
 Widget dibujoSerClaro(String dibujo, double tamano) =>
     _DibujoSer(dibujo: dibujo, tamano: tamano);
 
@@ -2306,10 +2358,7 @@ class _DibujoRecurso extends StatelessWidget {
       alto: tamano,
       sinFondo: true,
     ),
-    _ => SizedBox.square(
-      dimension: tamano,
-      child: CustomPaint(painter: _PintorDibujoClaro(id)),
-    ),
+    _ => _DibujoSer(dibujo: id, tamano: tamano),
   };
 }
 
@@ -2344,7 +2393,7 @@ class _IconoSuceso extends StatelessWidget {
         ],
       ),
     );
-    return switch (id) {
+    final respaldo = switch (id) {
       'enfermedad' => conInsignia(
         Align(
           alignment: Alignment.topLeft,
@@ -2390,6 +2439,17 @@ class _IconoSuceso extends StatelessWidget {
         dimension: tamano,
         child: CustomPaint(painter: _PintorDibujoClaro('suceso-$id')),
       ),
+    };
+    return switch (id) {
+      'sequia' || 'enfermedad' || 'invasora' => SizedBox.square(
+        dimension: tamano,
+        child: IlustracionEstatica(
+          grupo: 'claro',
+          id: 'suceso-$id',
+          respaldo: respaldo,
+        ),
+      ),
+      _ => respaldo,
     };
   }
 }
@@ -3658,6 +3718,7 @@ class _PintorEscenaEquilibrio extends CustomPainter {
     required this.lluvia,
     required this.rio,
     required this.estacion,
+    this.soloCambios = false,
   });
 
   /// Cuánta hierba hay, de 0 a 1.
@@ -3672,9 +3733,15 @@ class _PintorEscenaEquilibrio extends CustomPainter {
 
   /// 0 primavera, 1 verano, 2 otoño, 3 invierno; null antes de simular.
   final int? estacion;
+  final bool soloCambios;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (!soloCambios) _pintarFondo(canvas, size);
+    _pintarCambios(canvas, size);
+  }
+
+  void _pintarFondo(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final horizonte = h * .34;
     final invierno = estacion == 3;
@@ -3723,18 +3790,6 @@ class _PintorEscenaEquilibrio extends CustomPainter {
       _nubeClaro(canvas, Offset(w * .24, h * .1), h * .035, color: gris);
       _nubeClaro(canvas, Offset(w * .74, h * .08), h * .03, color: gris);
     }
-    if (lluvia) {
-      final gota = Paint()
-        ..color = const Color(0xFF38BDF8)
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round;
-      for (var i = 0; i < 18; i++) {
-        final x = w * (.08 + (i * .37) % .9);
-        final y = h * (.18 + (i * .23) % .7);
-        canvas.drawLine(Offset(x, y), Offset(x - 3, y + 9), gota);
-      }
-    }
-
     // Montes lejanos y un bosque del color de la estación.
     canvas.drawPath(
       Path()
@@ -3847,6 +3902,29 @@ class _PintorEscenaEquilibrio extends CustomPainter {
         );
       }
     }
+  }
+
+  void _pintarCambios(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final horizonte = h * .34;
+    final invierno = estacion == 3;
+    final otono = estacion == 2;
+    final tinta = Paint()
+      ..color = _trazoClaro
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    if (lluvia) {
+      final gota = Paint()
+        ..color = const Color(0xFF38BDF8)
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 18; i++) {
+        final x = w * (.08 + (i * .37) % .9);
+        final y = h * (.18 + (i * .23) % .7);
+        canvas.drawLine(Offset(x, y), Offset(x - 3, y + 9), gota);
+      }
+    }
+
     if (rio) {
       final agua = Path()
         ..moveTo(w * .84, horizonte + h * .02)
@@ -3914,5 +3992,6 @@ class _PintorEscenaEquilibrio extends CustomPainter {
       old.sequia != sequia ||
       old.lluvia != lluvia ||
       old.rio != rio ||
-      old.estacion != estacion;
+      old.estacion != estacion ||
+      old.soloCambios != soloCambios;
 }

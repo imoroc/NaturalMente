@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
 import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/dibujos_vivo.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/lupa_respiracion.dart';
 
 export 'package:naturalmente/ui/lupa_respiracion.dart' show LupaRespira;
@@ -10,8 +11,7 @@ export 'package:naturalmente/ui/lupa_respiracion.dart' show LupaRespira;
 const _detallados = {'delfin', 'pinguino', 'serpiente', 'rana'};
 
 /// Un animal de «¿Cómo respira?». Usa los dibujos que ya hay en la app y,
-/// para la ballena y la tortuga marina, un dibujo provisional hecho con
-/// código (están en docs/ilustraciones-pendientes.md).
+/// para la ballena y la tortuga marina, sus ilustraciones de retos.
 class DibujoAnimalRespira extends StatelessWidget {
   const DibujoAnimalRespira({required this.id, this.tamano = 120, super.key});
 
@@ -32,7 +32,11 @@ class DibujoAnimalRespira extends StatelessWidget {
     if (id == 'ballena' || id == 'tortuga-marina') {
       return SizedBox.square(
         dimension: tamano,
-        child: CustomPaint(painter: PintorAnimalMarino(id)),
+        child: IlustracionEstatica(
+          grupo: 'retos',
+          id: id,
+          respaldo: CustomPaint(painter: PintorAnimalMarino(id)),
+        ),
       );
     }
     return DibujoNuevoJuego(id: id, tamano: tamano);
@@ -49,7 +53,11 @@ class IconoFormaRespira extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
-    child: CustomPaint(painter: PintorFormaRespira(forma)),
+    child: IlustracionEstatica(
+      grupo: 'retos',
+      id: forma == 'pulmones' ? 'resp-pulmones' : 'forma-$forma',
+      respaldo: CustomPaint(painter: PintorFormaRespira(forma)),
+    ),
   );
 }
 

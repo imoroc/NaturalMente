@@ -71,9 +71,9 @@ class DibujoVivero extends StatelessWidget {
         color: fase == 'seca' ? const Color(0x88766344) : null,
         colorBlendMode: BlendMode.srcATop,
         excludeFromSemantics: true,
-        frameBuilder: (context, imagen, frame, _) {
-          if (frame == null) return respaldo;
-          return Stack(
+        frameBuilder: (context, imagen, frame, sincrona) {
+          if (frame == null) return huecoIlustracion(respaldo);
+          final escena = Stack(
             fit: StackFit.expand,
             children: [
               CustomPaint(
@@ -94,6 +94,7 @@ class DibujoVivero extends StatelessWidget {
               ),
             ],
           );
+          return sincrona ? escena : AparecerSuave(child: escena);
         },
         errorBuilder: (context, error, stackTrace) => respaldo,
       ),

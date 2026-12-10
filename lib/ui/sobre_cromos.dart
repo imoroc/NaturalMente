@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Escena compartida entre la apertura y la navegación de las cartas.
 class EscenaSobreCromos extends StatelessWidget {
@@ -74,6 +75,7 @@ class EscenaSobreCromos extends StatelessWidget {
       fit: BoxFit.fill,
       cacheWidth: anchoImagen,
       excludeFromSemantics: true,
+      frameBuilder: aparicionSuave,
     );
     final arte = ExcludeSemantics(
       child: RepaintBoundary(
@@ -303,6 +305,7 @@ class _FrentePaquete extends StatelessWidget {
             fit: BoxFit.fill,
             cacheWidth: anchoImagen,
             excludeFromSemantics: true,
+            frameBuilder: aparicionSuave,
           ),
           Positioned(
             top: medidas.maxHeight * .095,

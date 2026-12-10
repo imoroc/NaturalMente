@@ -4,6 +4,7 @@ import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 extension AparienciaCromo on AcabadoCromo {
   Color get acento => switch (this) {
@@ -96,6 +97,7 @@ class ArteCromo extends StatelessWidget {
     cacheWidth: anchoDecodificado,
     fit: BoxFit.contain,
     excludeFromSemantics: true,
+    frameBuilder: aparicionSuave,
   );
 }
 

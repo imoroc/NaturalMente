@@ -12,6 +12,7 @@ import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 String _textoDato(
   BuildContext context,
@@ -816,6 +817,7 @@ class _MaterialOro extends StatelessWidget {
             'assets/cromos/textura-oro.webp',
             fit: BoxFit.fill,
             excludeFromSemantics: true,
+            frameBuilder: aparicionSuave,
           ),
           RepaintBoundary(
             child: ValueListenableBuilder<Offset>(
@@ -840,6 +842,7 @@ class _MaterialOro extends StatelessWidget {
                 color: const Color(0xFFFFF6D2),
                 colorBlendMode: BlendMode.modulate,
                 excludeFromSemantics: true,
+                frameBuilder: aparicionSuave,
               ),
             ),
           ),

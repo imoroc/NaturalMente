@@ -9,7 +9,6 @@ import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Primera vez en la app: Natu presenta el mapa, los cromos y las semillas,
 /// y el niño elige su curso. Se puede saltar en cualquier momento.

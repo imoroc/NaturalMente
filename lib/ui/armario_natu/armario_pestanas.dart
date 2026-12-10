@@ -13,7 +13,6 @@ import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Acabado de cromo que corresponde a cada rareza, para que los objetos de
 /// Natu se vean igual que los cromos de los mundos.

@@ -13,7 +13,6 @@ import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 String _textoDato(
   BuildContext context,

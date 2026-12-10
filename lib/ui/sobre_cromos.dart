@@ -7,7 +7,6 @@ import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Escena compartida entre la apertura y la navegación de las cartas.
 class EscenaSobreCromos extends StatelessWidget {

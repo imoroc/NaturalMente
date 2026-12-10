@@ -19,7 +19,6 @@ import 'package:naturalmente/ui/sobre_cromos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 const _ambar = Color(0xFFF59E0B);
 const _ambarOscuro = Color(0xFF78350F);

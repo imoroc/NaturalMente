@@ -6,7 +6,6 @@ import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 // Dibujos de «El viaje de la comida». El cuerpo es una lámina de 300×400:
 // la silueta, la cabeza, el hígado y los tubos que unen los órganos se pintan

@@ -11,6 +11,7 @@ class Catalogo {
     required this.fichas,
     required this.actividades,
     this.curiosidades = const {},
+    this.enciclopedia = const [],
   });
 
   final List<Zona> zonas;
@@ -21,6 +22,11 @@ class Catalogo {
   /// `actividad/nivel`. No se enseñan en el juego, sino en el álbum, con el
   /// cromo que se gana en ese nivel.
   final Map<String, List<CuriosidadJuego>> curiosidades;
+
+  /// Cromos de la Enciclopedia de Natu: temas del temario que no trata ningún
+  /// juego. No se ganan jugando, sino en sobres (ver `docs/decisiones.md`), y
+  /// no cuentan en los cromos de cada mundo ni en las medallas.
+  final List<Ficha> enciclopedia;
 
   List<Ficha> fichasDe(String zona) {
     return fichas.where((ficha) => ficha.zona == zona).toList();
@@ -52,6 +58,10 @@ class Catalogo {
       actividades: (mapa['actividades'] as List)
           .cast<Map<String, dynamic>>()
           .map(Actividad.desdeMapa)
+          .toList(),
+      enciclopedia: ((mapa['enciclopedia'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>()
+          .map(Ficha.desdeMapa)
           .toList(),
       curiosidades: {
         for (final actividad

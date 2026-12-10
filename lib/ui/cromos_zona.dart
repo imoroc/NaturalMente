@@ -331,6 +331,8 @@ class AlbumPage extends StatelessWidget {
               );
             },
           ),
+          const SizedBox(height: 14),
+          const _EntradaEnciclopedia(),
         ],
       ),
     );
@@ -463,7 +465,31 @@ class _CromosZonaPageState extends State<CromosZonaPage> {
     );
   }
 
-  Widget _rejilla(List<Ficha> fichas, bool conseguidas) => LayoutBuilder(
+  Widget _rejilla(List<Ficha> fichas, bool conseguidas) => _RejillaCromos(
+    fichas: fichas,
+    conseguidas: (_) => conseguidas,
+    destacado: widget.destacado,
+    claveDestacado: _destacado,
+  );
+}
+
+class _RejillaCromos extends StatelessWidget {
+  const _RejillaCromos({
+    required this.fichas,
+    required this.conseguidas,
+    this.destacado,
+    this.claveDestacado,
+  });
+
+  final List<Ficha> fichas;
+
+  /// Si cada cromo de [fichas] está conseguido.
+  final bool Function(Ficha ficha) conseguidas;
+  final String? destacado;
+  final GlobalKey? claveDestacado;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, medidas) {
       const espacio = 10.0;
       final dosColumnas =
@@ -477,36 +503,37 @@ class _CromosZonaPageState extends State<CromosZonaPage> {
         runSpacing: espacio,
         children: [
           for (final ficha in fichas)
-            SizedBox(
-              key: ficha.id == widget.destacado ? _destacado : null,
-              width: ancho,
-              child: Column(
-                children: [
-                  Material(
-                    key: Key('cromo-${ficha.id}'),
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        context.sonidoToque();
-                        Navigator.of(context).push(
-                          _rutaCromo(
-                            context,
-                            _VistaCromo(ficha: ficha, conseguida: conseguidas),
-                          ),
-                        );
-                      },
-                      child: CartaCromo(ficha: ficha, conseguida: conseguidas),
+            if (conseguidas(ficha) case final conseguida)
+              SizedBox(
+                key: ficha.id == destacado ? claveDestacado : null,
+                width: ancho,
+                child: Column(
+                  children: [
+                    Material(
+                      key: Key('cromo-${ficha.id}'),
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
+                          context.sonidoToque();
+                          Navigator.of(context).push(
+                            _rutaCromo(
+                              context,
+                              _VistaCromo(ficha: ficha, conseguida: conseguida),
+                            ),
+                          );
+                        },
+                        child: CartaCromo(ficha: ficha, conseguida: conseguida),
+                      ),
                     ),
-                  ),
-                  if (ficha.id == widget.destacado)
-                    const Texto(
-                      'Recién conseguido',
-                      textAlign: TextAlign.center,
-                    ),
-                ],
+                    if (ficha.id == destacado)
+                      const Texto(
+                        'Recién conseguido',
+                        textAlign: TextAlign.center,
+                      ),
+                  ],
+                ),
               ),
-            ),
         ],
       );
     },
@@ -1089,6 +1116,8 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     final quedanCromos = widget.conSobre && _ultimoRevelado < total - 1;
     final zonas = Alcance.of(context).catalogo.zonas;
     final zona = zonas.where((z) => z.id == ficha.zona).firstOrNull;
+    final deEnciclopedia = Alcance.of(context).catalogo.enciclopedia
+        .any((f) => f.id == ficha.id);
     final zonaPaquete = widget.cromos.first.ficha.zona;
     final altoPantalla =
         pantalla.maxHeight - MediaQuery.paddingOf(context).vertical;
@@ -1304,8 +1333,9 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                     context.sonidoToque();
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) =>
-                            CromosZonaPage(zona: zona, destacado: ficha.id),
+                        builder: (_) => deEnciclopedia
+                            ? EnciclopediaPage(destacado: ficha.id)
+                            : CromosZonaPage(zona: zona, destacado: ficha.id),
                       ),
                     );
                   },
@@ -1389,3 +1419,254 @@ TextStyle _tituloAlbum(BuildContext context, double tamano) => TextStyle(
   fontSize: tamano,
   height: 1.13,
 );
+
+const _violeta = Color(0xFF7C3AED);
+const _violetaOscuro = Color(0xFF5B21B6);
+
+/// Abre un sobre de la Enciclopedia de Natu y enseña el cromo que ha salido.
+/// Con [comprado] se paga en la tienda; si no, gasta un sobre gratis.
+Future<bool> abrirSobreDeEnciclopedia(
+  BuildContext context, {
+  bool comprado = false,
+}) async {
+  final alcance = Alcance.of(context);
+  final fichas = alcance.catalogo.enciclopedia;
+  final id = await alcance.progreso.abrirSobreEnciclopedia(
+    ids: [for (final ficha in fichas) ficha.id],
+    comprado: comprado,
+  );
+  if (!context.mounted) return false;
+  final ficha = fichas.where((f) => f.id == id).firstOrNull;
+  if (ficha == null) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          context.tr('No se ha podido abrir el sobre. No se ha cobrado nada.'),
+        ),
+      ),
+    );
+    return false;
+  }
+  await abrirCelebracionCromos(context, [
+    (ficha: ficha, nueva: true),
+  ], conSobre: true);
+  return true;
+}
+
+String _nombreMundo(String zona) => switch (zona) {
+  'reserva' => 'Animales',
+  'invernadero' => 'Plantas',
+  _ => 'Mi cuerpo',
+};
+
+/// Entrada del álbum a la Enciclopedia de Natu.
+class _EntradaEnciclopedia extends StatelessWidget {
+  const _EntradaEnciclopedia();
+
+  @override
+  Widget build(BuildContext context) {
+    final alcance = Alcance.of(context);
+    final fichas = alcance.catalogo.enciclopedia;
+    if (fichas.isEmpty) return const SizedBox.shrink();
+    final progreso = alcance.progreso;
+    final ids = [for (final ficha in fichas) ficha.id];
+    final conseguidos = ids.where(progreso.fichaDesbloqueada).length;
+    final sobres = progreso.sobresEnciclopedia(ids);
+    final colores = context.coloresNaturales;
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(color: colores.borde(_violeta), width: 2),
+    );
+    return Material(
+      color: colores.superficie(const Color(0xFFEDE9FE)),
+      shape: forma,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('album-enciclopedia'),
+        customBorder: forma,
+        onTap: () {
+          context.sonidoToque();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const EnciclopediaPage()),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.menu_book_rounded,
+                size: 40,
+                color: colores.contenido(_violetaOscuro),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Texto(
+                      'Enciclopedia de Natu',
+                      style: _tituloAlbum(context, 21),
+                    ),
+                    Texto('$conseguidos de ${fichas.length} descubiertos'),
+                    if (sobres > 0)
+                      Texto(
+                        sobres == 1
+                            ? '¡Tienes 1 sobre por abrir!'
+                            : '¡Tienes $sobres sobres por abrir!',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: colores.contenido(_violetaOscuro),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colores.contenido(_violetaOscuro),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cromos de temas del temario que no trata ningún juego. No se ganan
+/// jugando: llegan en sobres que se consiguen con los retos diarios o en la
+/// tienda del armario.
+class EnciclopediaPage extends StatefulWidget {
+  const EnciclopediaPage({this.destacado, super.key});
+
+  final String? destacado;
+
+  @override
+  State<EnciclopediaPage> createState() => _EnciclopediaPageState();
+}
+
+class _EnciclopediaPageState extends State<EnciclopediaPage> {
+  final _destacado = GlobalKey();
+  bool _ocupado = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.destacado != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final destino = _destacado.currentContext;
+        if (mounted && destino != null) {
+          Scrollable.ensureVisible(destino, alignment: .12);
+        }
+      });
+    }
+  }
+
+  Future<void> _abrir() async {
+    if (_ocupado) return;
+    setState(() => _ocupado = true);
+    try {
+      await abrirSobreDeEnciclopedia(context);
+    } finally {
+      if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final alcance = Alcance.of(context);
+    final progreso = alcance.progreso;
+    final catalogo = alcance.catalogo;
+    final fichas = catalogo.enciclopedia;
+    final ids = [for (final ficha in fichas) ficha.id];
+    final conseguidos = ids.where(progreso.fichaDesbloqueada).length;
+    final completa = conseguidos == fichas.length;
+    final sobres = progreso.sobresEnciclopedia(ids);
+    final faltan = progreso.retosParaSiguienteSobre;
+    final colores = context.coloresNaturales;
+
+    return _PantallaAlbum(
+      titulo: 'Enciclopedia de Natu',
+      construir: (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Texto(
+            '$conseguidos de ${fichas.length} descubiertos',
+            style: _tituloAlbum(context, 25),
+          ),
+          const SizedBox(height: 4),
+          const Texto(
+            'Temas que no salen en los juegos. Sus cromos llegan en sobres.',
+          ),
+          const SizedBox(height: 12),
+          Container(
+            key: const Key('sobres-enciclopedia'),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: colores.superficie(const Color(0xFFF5F3FF)),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: colores.borde(_violeta), width: 2),
+            ),
+            child: completa
+                ? const Texto(
+                    '¡Has completado la Enciclopedia de Natu!',
+                    textAlign: TextAlign.center,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Texto(
+                        switch (sobres) {
+                          0 => 'No tienes sobres por abrir.',
+                          1 => 'Tienes 1 sobre por abrir.',
+                          _ => 'Tienes $sobres sobres por abrir.',
+                        },
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          color: colores.contenido(_violetaOscuro),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        key: const Key('abrir-sobre-enciclopedia'),
+                        onPressed: sobres > 0 && !_ocupado ? _abrir : null,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _violetaOscuro,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.redeem_rounded),
+                        label: const Texto('Abrir sobre'),
+                      ),
+                      const SizedBox(height: 8),
+                      Texto(
+                        faltan == 1
+                            ? 'Completa 1 reto diario más para ganar otro sobre.'
+                            : 'Completa $faltan retos diarios más para ganar otro sobre.',
+                      ),
+                      const SizedBox(height: 4),
+                      const Texto(
+                        'En la tienda del armario de Natu puedes comprar un sobre más cada semana.',
+                      ),
+                    ],
+                  ),
+          ),
+          for (final zona in catalogo.zonas)
+            if (fichas.where((f) => f.zona == zona.id).toList()
+                case final delMundo when delMundo.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Texto(_nombreMundo(zona.id), style: _tituloAlbum(context, 21)),
+              const SizedBox(height: 8),
+              _RejillaCromos(
+                fichas: delMundo,
+                conseguidas: (f) => progreso.fichaDesbloqueada(f.id),
+                destacado: widget.destacado,
+                claveDestacado: _destacado,
+              ),
+            ],
+        ],
+      ),
+    );
+  }
+}

@@ -24,6 +24,60 @@ const cromosConArtePendiente = {
   'manos-y-pies',
   'higado',
   'herida-cura',
+  // Enciclopedia de Natu.
+  'domesticos-salvajes',
+  'insectos',
+  'aracnidos',
+  'moluscos',
+  'migracion',
+  'hibernacion',
+  'camuflaje',
+  'vida-en-grupo',
+  'anillos-arbol',
+  'plantas-venenosas',
+  'setas-mohos',
+  'aromaticas',
+  'compost',
+  'trepadoras',
+  'algas',
+  'banco-semillas',
+  'piel-pelo-unas',
+  'huellas-dactilares',
+  'fiebre',
+  'cuerpos-distintos',
+  'la-voz',
+  'hormonas',
+  'pubertad',
+  'tabaco-alcohol',
+};
+
+/// Dibujos que ya existen y sirven, mientras tanto, a los cromos de la
+/// Enciclopedia de Natu: `grupo/id` de `assets/ilustraciones/` o
+/// `cromo:id` de `assets/cromos/`.
+const _arteEnciclopedia = {
+  'domesticos-salvajes': 'retos/caballo-prado',
+  'insectos': 'vivo/vivo-mariquita',
+  'aracnidos': 'retos/arana-tela',
+  'moluscos': 'retos/caracol-huerta',
+  'migracion': 'retos/ciguena-nido',
+  'hibernacion': 'retos/oso-pardo',
+  'camuflaje': 'retos/salamandra-musgo',
+  'vida-en-grupo': 'retos/abeja-colmena',
+  'anillos-arbol': 'retos/roble-bosque',
+  'plantas-venenosas': 'vivo/vivo-seta',
+  'setas-mohos': 'vivo/vivo-champinon',
+  'aromaticas': 'plantas/tomillo',
+  'compost': 'retos/lombriz-tierra',
+  'trepadoras': 'retos/guisante-vaina',
+  'algas': 'vivo/vivo-alga',
+  'banco-semillas': 'retos/guisante-semilla',
+  'piel-pelo-unas': 'sentidos/piel',
+  'fiebre': 'habitos/dormir-diez-horas',
+  'cuerpos-distintos': 'habitos/jugar-parque',
+  'la-voz': 'sentidos/nombre',
+  'hormonas': 'emociones/miedo',
+  'pubertad': 'cromo:etapas-vida',
+  'tabaco-alcohol': 'sentidos/humo',
 };
 
 /// Dibujo provisional del cromo [id], o `null` si no tiene.
@@ -80,7 +134,19 @@ Widget? cromoProvisional(String id, double tamano) {
       child: const FittedBox(child: Criatura(id: 'higado')),
     ),
     'herida-cura' => pintor(PintorEscenaDefensa(escena: 'costra')),
-    _ => null,
+    'huellas-dactilares' => pintor(const _PintorHuella()),
+    _ => switch (_arteEnciclopedia[id]) {
+      null => null,
+      final ruta => Image.asset(
+        ruta.startsWith('cromo:')
+            ? 'assets/cromos/${ruta.substring(6)}.webp'
+            : 'assets/ilustraciones/$ruta.webp',
+        width: tamano,
+        height: tamano,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+      ),
+    },
   };
 }
 
@@ -301,4 +367,64 @@ class _PintorClave extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorClave old) => false;
+}
+
+/// Yema de un dedo con las líneas de su huella (cromo «Huellas únicas»).
+class _PintorHuella extends CustomPainter {
+  const _PintorHuella();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * .52);
+    final yema = Rect.fromCenter(
+      center: c,
+      width: size.width * .62,
+      height: size.height * .8,
+    );
+    final forma = RRect.fromRectAndRadius(
+      yema,
+      Radius.elliptical(yema.width / 2, yema.height * .42),
+    );
+    canvas.drawRRect(forma, Paint()..color = const Color(0xFFF4C7A1));
+    canvas.save();
+    canvas.clipRRect(forma);
+    final linea = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * .022
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFB7794D);
+    // Un lazo: arcos que se cierran arriba y se abren hacia abajo.
+    final centro = c.translate(0, -size.height * .06);
+    for (var i = 1; i <= 9; i++) {
+      final r = size.width * .045 * i;
+      canvas.drawArc(
+        Rect.fromCenter(center: centro, width: r * 1.5, height: r * 2.1),
+        math.pi * .92,
+        math.pi * 1.16,
+        false,
+        linea,
+      );
+      canvas.drawLine(
+        centro + Offset(-r * .74, r * .3),
+        centro + Offset(-r * .9, r * 1.4),
+        linea,
+      );
+      canvas.drawLine(
+        centro + Offset(r * .74, r * .3),
+        centro + Offset(r * .9, r * 1.4),
+        linea,
+      );
+    }
+    canvas.restore();
+    canvas.drawRRect(
+      forma,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width * .025
+        ..color = const Color(0xFF9A5B34),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorHuella oldDelegate) => false;
 }

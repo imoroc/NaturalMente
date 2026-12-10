@@ -85,6 +85,37 @@ Los juegos principales de la zona son «Cada pieza en su sitio» y «Así empiez
 | Cadenas alimentarias, sentido de las flechas y descomponedores | 3º-4º | Monta el ecosistema (Medio): la red del claro | ecosistemas; claro-bosque |
 | Cambios en el ecosistema y especies invasoras | 5º-6º | Monta el ecosistema (Difícil): sequía, enfermedad, cazadores y el visón americano | ecosistemas; especie-invasora |
 
+## Enciclopedia de Natu
+
+Temas que no trata ningún juego. Son cromos que se consiguen en sobres: uno gratis cada 3 retos diarios y uno a la semana en la tienda del armario. Ver `docs/decisiones.md`.
+
+| Tema | Curso | Mundo | Cromo |
+| --- | --- | --- | --- |
+| Domésticos y salvajes | 1º-2º | La reserva | domesticos-salvajes |
+| Los insectos | 3º-4º | La reserva | insectos |
+| Arañas y escorpiones | 3º-4º | La reserva | aracnidos |
+| Los moluscos | 3º-4º | La reserva | moluscos |
+| Animales que viajan | 3º-4º | La reserva | migracion |
+| Dormir el invierno | 3º-4º | La reserva | hibernacion |
+| Esconderse o avisar | 5º-6º | La reserva | camuflaje |
+| Animales que viven en grupo | 5º-6º | La reserva | vida-en-grupo |
+| Los anillos del árbol | 1º-2º | El invernadero | anillos-arbol |
+| Mirar y no tocar | 1º-2º | El invernadero | plantas-venenosas |
+| Setas y mohos | 3º-4º | El invernadero | setas-mohos |
+| Plantas aromáticas | 3º-4º | El invernadero | aromaticas |
+| El compost | 3º-4º | El invernadero | compost |
+| Plantas que trepan | 3º-4º | El invernadero | trepadoras |
+| Las algas | 5º-6º | El invernadero | algas |
+| Guardar las semillas | 5º-6º | El invernadero | banco-semillas |
+| Piel, pelo y uñas | 1º-2º | Dentro de mí | piel-pelo-unas |
+| Huellas únicas | 1º-2º | Dentro de mí | huellas-dactilares |
+| La fiebre | 3º-4º | Dentro de mí | fiebre |
+| Todos los cuerpos son distintos | 3º-4º | Dentro de mí | cuerpos-distintos |
+| La voz | 3º-4º | Dentro de mí | la-voz |
+| Las hormonas | 5º-6º | Dentro de mí | hormonas |
+| El cuerpo cambia | 5º-6º | Dentro de mí | pubertad |
+| Lo que daña el cuerpo | 5º-6º | Dentro de mí | tabaco-alcohol |
+
 ## Fuera de la app
 
 No crear ficha, aunque la guía del colegio lo tenga: planeta Tierra, universo, Luna, Sol, estrellas, relieve, rocas, volcanes, terremotos. Máquinas, electricidad, calor y fuerzas no entran en el MVP. Son ampliación, y solo si sobra tiempo cuando el MVP esté terminado (ver `docs/decisiones.md`).

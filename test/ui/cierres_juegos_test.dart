@@ -929,14 +929,14 @@ void main() {
           expect(find.text(mision.first.pregunta), findsOneWidget);
           expect(find.text(mision[1].pregunta), findsNothing);
           expect(progreso.semillas, 1);
-          await tester.pumpAndSettle();
           expect(find.text(mision.first.explicacion), findsOneWidget);
-          await tester.pump(const Duration(seconds: 10));
-          expect(find.text(mision.first.pregunta), findsOneWidget);
-          await _tocar(tester, 'continuar-paso');
+          await tester.pumpAndSettle();
+          // Pasa sola a la siguiente y lo aprendido sigue a la vista.
+          expect(find.byKey(const Key('continuar-paso')), findsNothing);
+          expect(find.text(mision[1].pregunta), findsOneWidget);
+          expect(find.byKey(const Key('explicacion-anterior')), findsOneWidget);
           for (final pregunta in mision.skip(1)) {
             await _resolverPasoDiario(tester, pregunta);
-            if (pregunta != mision.last) await _tocar(tester, 'continuar-paso');
           }
           expect(find.byType(FinJuego), findsOneWidget);
           expect(
@@ -979,7 +979,6 @@ void main() {
           await _tocar(tester, 'dificultad-reto-facil');
           for (final pregunta in mision) {
             await _resolverPasoDiario(tester, pregunta);
-            if (pregunta != mision.last) await _tocar(tester, 'continuar-paso');
           }
           expect(progreso.expedicionHoyHecha(fecha), isFalse);
           final total = progreso.semillas;
@@ -1100,9 +1099,6 @@ void main() {
               }
               await _resolverPasoDiario(tester, pregunta);
             }
-            if (find.byType(FinJuego).evaluate().isEmpty) {
-              await _tocar(tester, 'continuar-paso');
-            }
           }
           expect(find.byType(FinJuego), findsOneWidget);
           expect(find.byKey(const Key('sorpresa-acertada')), findsOneWidget);
@@ -1127,10 +1123,7 @@ void main() {
               dificultad,
             )) {
               await _resolverPasoDiario(tester, pregunta);
-              if (find.byType(FinJuego).evaluate().isEmpty) {
-                expect(find.byKey(const Key('continuar-paso')), findsOneWidget);
-                await _tocar(tester, 'continuar-paso');
-              }
+              expect(find.byKey(const Key('continuar-paso')), findsNothing);
             }
             expect(find.byType(FinJuego), findsOneWidget);
             expect(find.byKey(const Key('fin-repetir')), findsNothing);

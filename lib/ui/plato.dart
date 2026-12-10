@@ -61,7 +61,6 @@ class _PlatoPageState extends State<PlatoPage>
         nombre: nivel.nombre,
         curso: nivel.curso,
         resumen: nivel.resumen,
-        curiosidad: nivel.curiosidad,
         muestras: [
           for (final id in switch (nivel.id) {
             'facil' => const ['plato-manzana', 'plato-bollo'],

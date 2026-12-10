@@ -43,7 +43,6 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
         nombre: nivel.nombre,
         curso: nivel.curso,
         resumen: nivel.resumen,
-        curiosidad: nivel.curiosidad,
         muestras: [
           for (final ronda in nivel.rondas.take(2))
             DibujoNuevoJuego(

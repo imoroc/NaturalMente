@@ -77,7 +77,7 @@ No basta con retrasar un `setState`: algunas reglas ya avanzan internamente y va
 | Germinación | El gesto de riego o mover un control no se convierte en acierto. Celebrar únicamente la etapa evaluada; mantener visible su efecto antes de habilitar el siguiente día o pregunta final. |
 | Última respuesta del nivel, incluidas las preguntas finales | Victoria y apertura automática de FinJuego; nunca exigir Continuar para poder terminar. |
 
-La política depende del contenido y la mecánica, no solo de Fácil/Medio/Difícil. Un texto necesario no desaparece porque el usuario juegue en Difícil. Las curiosidades opcionales siguen disponibles mediante sus controles actuales y no crean una parada obligatoria.
+La política depende del contenido y la mecánica, no solo de Fácil/Medio/Difícil. Un texto necesario no desaparece porque el usuario juegue en Difícil. Las curiosidades no se enseñan en el juego, sino en el álbum, con el cromo del nivel, así que no crean ninguna parada.
 
 ### Intento que necesita una pista
 

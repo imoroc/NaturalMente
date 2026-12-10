@@ -1419,7 +1419,6 @@
   "Progreso de ¿Huevo o barriga?": "Egg or tummy? progress",
   "Elige un animal y toca cómo nace, o arrástralo.": "Choose an animal and tap how it is born, or drag it there.",
   "Seleccionado: {0}. Toca cómo nace.": "Selected: {0}. Tap how it is born.",
-  "Toca un animal colocado para leer su curiosidad.": "Tap a placed animal to read its fun fact.",
   "Animal {0}": "Animal {0}",
   "{0}. Colocados: {1}": "{0}. Placed: {1}",
   "{0}. Prueba otro sitio": "{0}. Try another place",
@@ -12193,5 +12192,6 @@
   "Ahora trabaja como siempre": "Now it works as usual",
   "¿Quién trabaja más ahora?": "Who's working hardest now?",
   "Corriendo, el corazón late más del doble de veces que durmiendo, y respiras más del doble de veces. Así llega mucho más oxígeno a los músculos.": "When running, the heart beats more than twice as often as when sleeping, and you breathe more than twice as often. That way much more oxygen reaches the muscles.",
-  "Prueba a dormir y a correr: el cuaderno apunta cada actividad para que las compares.": "Try sleeping and running: the notebook records each activity so you can compare them."
+  "Prueba a dormir y a correr: el cuaderno apunta cada actividad para que las compares.": "Try sleeping and running: the notebook records each activity so you can compare them.",
+  "Lo que has descubierto jugando": "What you discovered while playing"
 }

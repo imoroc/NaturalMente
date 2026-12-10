@@ -370,78 +370,6 @@ class _NacimientoPageState extends State<NacimientoPage>
     }
   }
 
-  void _mostrarCuriosidad({
-    required Widget dibujo,
-    required String titulo,
-    required String curiosidad,
-  }) {
-    context.sonidoDescubrimiento();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  dibujo,
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          titulo,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   DatosFinJuego? construirFinJuego() {
     if (!(_completa)) return null;
@@ -863,10 +791,6 @@ class _NacimientoPageState extends State<NacimientoPage>
           ],
         ),
       ],
-      if (partida.colocados.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        const Texto('Toca un animal colocado para leer su curiosidad.'),
-      ],
       const SizedBox(height: 12),
       KeyedSubtree(
         key: _pregunta,
@@ -1036,11 +960,6 @@ class _NacimientoPageState extends State<NacimientoPage>
         child: InkWell(
           key: Key('colocado-${animal.id}'),
           borderRadius: BorderRadius.circular(12),
-          onTap: () => _mostrarCuriosidad(
-            dibujo: _dibujoAnimal(animal.id, 64),
-            titulo: animal.nombre,
-            curiosidad: animal.curiosidad,
-          ),
           child: Padding(
             padding: const EdgeInsets.all(3),
             child: _dibujoAnimal(animal.id, 40),
@@ -1257,20 +1176,6 @@ class _NacimientoPageState extends State<NacimientoPage>
           ],
         ),
       ),
-      if (partida.cicloOrdenado) ...[
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          key: const Key('curiosidad-ciclo'),
-          style: EstilosJuego.accion,
-          onPressed: () => _mostrarCuriosidad(
-            dibujo: DibujoNacimiento(id: ciclo.respuesta[1], tamano: 64),
-            titulo: ciclo.nombre,
-            curiosidad: ciclo.curiosidad,
-          ),
-          icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-          label: const Texto('Ver curiosidad'),
-        ),
-      ],
     ];
   }
 
@@ -1869,11 +1774,6 @@ class _NacimientoPageState extends State<NacimientoPage>
     final tipo = nivel.tipos.firstWhere((t) => t.id == d.tipo).nombre;
     return TarjetaJuego(
       claveAccion: Key('comparado-${d.id}'),
-      onTap: () => _mostrarCuriosidad(
-        dibujo: DibujoNacimiento(id: d.etapas.last.id, tamano: 64),
-        titulo: d.nombre,
-        curiosidad: d.curiosidad,
-      ),
       borde: context.coloresNaturales.borde(EstilosJuego.acierto),
       fondo: context.coloresNaturales.superficie(const Color(0xFFF0FDF4)),
       radio: 16,

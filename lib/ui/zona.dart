@@ -4,6 +4,7 @@ import 'package:naturalmente/ui/accion_natu.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/curiosidades.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -835,6 +836,7 @@ void mostrarDetalleFicha(
                 frase: ficha.curiosidad,
                 gesto: 'feliz',
               ),
+              _CuriosidadesJugando(fichaId: ficha.id),
             ] else
               Burbuja(
                 quien: 'Pista de Natu',
@@ -857,4 +859,89 @@ void mostrarDetalleFicha(
       ),
     ),
   );
+}
+
+/// Las curiosidades que se han ido descubriendo en el juego de este cromo.
+class _CuriosidadesJugando extends StatelessWidget {
+  const _CuriosidadesJugando({required this.fichaId});
+
+  final String fichaId;
+
+  @override
+  Widget build(BuildContext context) {
+    final curiosidades = curiosidadesDeFicha(
+      Alcance.of(context).catalogo,
+      fichaId,
+    );
+    if (curiosidades.isEmpty) return const SizedBox.shrink();
+    final colores = context.coloresNaturales;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Container(
+        key: const Key('curiosidades-jugando'),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        decoration: BoxDecoration(
+          color: colores.superficie(const Color(0xFFFFFBEB)),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: colores.borde(const Color(0xFFF59E0B)),
+            width: 1.6,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 18,
+                  color: colores.contenido(const Color(0xFFB45309)),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Texto(
+                    'Lo que has descubierto jugando',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: colores.contenido(const Color(0xFF92400E)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            for (final curiosidad in curiosidades)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (curiosidad.titulo.isNotEmpty)
+                      Texto(
+                        curiosidad.titulo,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                          color: colores.tinta,
+                        ),
+                      ),
+                    Texto(
+                      curiosidad.texto,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: colores.contenido(const Color(0xFF334155)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

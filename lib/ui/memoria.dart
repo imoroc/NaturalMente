@@ -105,7 +105,6 @@ class _MemoriaPageState extends State<MemoriaPage>
         nombre: nivel.nombre,
         curso: nivel.curso,
         resumen: nivel.resumen,
-        curiosidad: nivel.curiosidad,
         muestras: [
           for (final pareja in _parejasPropias(nivel).take(2))
             DibujoCartaMemoria(carta: pareja.a, tamano: 38),

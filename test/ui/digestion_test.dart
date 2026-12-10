@@ -155,10 +155,8 @@ void main() {
     expect(progreso.fichaDesbloqueada('dientes'), isTrue);
     expect(progreso.fichaDesbloqueada('aparato-digestivo'), isFalse);
 
-    await tocar(tester, 'curiosidad-viaje');
-    expect(find.text('CUADERNO DE NATU'), findsOneWidget);
-    expect(find.textContaining('Masticar despacio'), findsOneWidget);
-    await tocar(tester, 'cerrar-curiosidad');
+    // La curiosidad se lee en el álbum, con el cromo.
+    expect(find.byKey(const Key('curiosidad-viaje')), findsNothing);
 
     await tocar(tester, 'viaje-otra-vez');
     expect(find.text('Paradas recorridas: 0 de 3'), findsOneWidget);
@@ -292,9 +290,7 @@ void main() {
       await recorrer(tester, 'facil');
       await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
-      await tocar(tester, 'curiosidad-viaje');
       expect(tester.takeException(), isNull);
-      await tocar(tester, 'cerrar-curiosidad');
       await tocar(tester, 'viaje-cambiar-nivel');
       await tocar(tester, 'nivel-dificil');
       await tocar(tester, 'destino-pulmones');

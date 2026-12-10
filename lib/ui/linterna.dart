@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/linterna.dart';
@@ -11,7 +10,6 @@ import 'package:naturalmente/reglas/linterna.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
-import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_brazo.dart';
 import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -332,81 +330,6 @@ class _LinternaPageState extends State<LinternaPage>
     }
   }
 
-  void _mostrarCuriosidad(NivelLinterna nivel) {
-    context.sonidoDescubrimiento();
-    final fichas = Progreso.fichasDeNivel(widget.actividad.id, nivel.id);
-    final fichaId = fichas.isEmpty ? 'partes-del-cuerpo' : fichas.first;
-    final titulo =
-        Alcance.of(context).catalogo.fichas
-            .where((f) => f.id == fichaId)
-            .firstOrNull
-            ?.titulo ??
-        widget.actividad.titulo;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IlustracionFicha(id: fichaId, alto: 64),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              const Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          titulo,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: nivel.curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   DatosFinJuego? construirFinJuego() {
     if (!(_partida?.completa == true)) return null;
@@ -576,9 +499,7 @@ class _LinternaPageState extends State<LinternaPage>
       ],
       centro: (context, ancho, alto) {
         if (escena == null) {
-          return partida.completa
-              ? _botonCuriosidad(nivel)
-              : const SizedBox.shrink();
+          return const SizedBox.shrink();
         }
         final lado = _ladoEscena(ancho, alto);
         return Column(
@@ -613,10 +534,6 @@ class _LinternaPageState extends State<LinternaPage>
               ),
             const SizedBox(height: 10),
             _lista(partida, escena),
-            if (partida.completa) ...[
-              const SizedBox(height: 12),
-              _botonCuriosidad(nivel),
-            ],
           ],
         );
       },
@@ -649,14 +566,6 @@ class _LinternaPageState extends State<LinternaPage>
     final porAlto = (alto - 70) / aspectoEscenaLinterna;
     return math.min(maximo, math.max(240.0, porAlto));
   }
-
-  Widget _botonCuriosidad(NivelLinterna nivel) => OutlinedButton.icon(
-    key: const Key('curiosidad-linterna'),
-    style: EstilosJuego.accion,
-    onPressed: () => _mostrarCuriosidad(nivel),
-    icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-    label: const Texto('Ver curiosidad'),
-  );
 
   String _instruccionPostura(String postura) => postura == 'doblado'
       ? 'Primero dobla el brazo: arrastra la mano hacia el hombro.'

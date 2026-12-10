@@ -145,10 +145,7 @@ void main() {
     expect(find.text('Animales colocados: 1 de 6'), findsOneWidget);
     expect(find.byKey(const Key('animal-delfin')), findsNothing);
 
-    await tocar(tester, 'colocado-delfin');
-    expect(find.text('CUADERNO DE NATU'), findsOneWidget);
-    expect(find.textContaining('cola por delante'), findsOneWidget);
-    await tocar(tester, 'cerrar-curiosidad');
+    expect(find.byKey(const Key('colocado-delfin')), findsOneWidget);
 
     final nacimiento = actividad.nacimiento!;
     for (final id in nacimiento.niveles.first.animales) {
@@ -282,10 +279,8 @@ void main() {
     await tocar(tester, 'tipo-mariposa-completa');
     await seguirExplorando(tester);
     expect(find.text('Animal 2 de 3: El saltamontes'), findsOneWidget);
-    // La mariposa queda a la vista para compararla, con su curiosidad.
-    await tocar(tester, 'comparado-mariposa');
-    expect(find.textContaining('escarabajos'), findsWidgets);
-    await tocar(tester, 'cerrar-curiosidad');
+    // La mariposa queda a la vista para compararla.
+    expect(find.byKey(const Key('comparado-mariposa')), findsOneWidget);
     expect(find.text('Ninfa'), findsOneWidget);
     await tocar(tester, 'tipo-saltamontes-incompleta');
     await tocar(tester, 'tipo-gallina-directo');
@@ -351,9 +346,7 @@ void main() {
       await tocar(tester, 'nido-huevo');
       expect(tester.takeException(), isNull);
       await tocar(tester, 'nido-barriga');
-      await tocar(tester, 'colocado-oso');
       expect(tester.takeException(), isNull);
-      await tocar(tester, 'cerrar-curiosidad');
       await tocar(tester, 'nacimiento-cambiar-nivel');
       await tocar(tester, 'nivel-medio');
       await tocar(tester, 'cria-oruga');

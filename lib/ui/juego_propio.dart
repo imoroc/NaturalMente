@@ -1,13 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
-import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
@@ -21,7 +18,6 @@ class NivelJuegoPropio {
     required this.nombre,
     required this.curso,
     required this.resumen,
-    required this.curiosidad,
     required this.muestras,
   });
 
@@ -29,14 +25,13 @@ class NivelJuegoPropio {
   final String nombre;
   final String curso;
   final String resumen;
-  final String curiosidad;
 
   /// Dibujos pequeños que salen en la tarjeta del nivel.
   final List<Widget> muestras;
 }
 
 /// Armazón común de «Memoria de las plantas» y «¿Quién soy?»: selector de
-/// nivel, precisión y semillas, curiosidad, guardado y cierre con
+/// nivel, precisión y semillas, guardado y cierre con
 /// [FeedbackAcierto] y [FinJuego], igual que en los demás juegos propios.
 ///
 /// Cada juego implementa la partida ([construirJuego]) y avisa de cada jugada
@@ -265,16 +260,6 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
         ),
         const SizedBox(height: 12),
         construirJuego(context, ancho.clamp(0, 780).toDouble()),
-        if (partidaCompleta) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: Key('curiosidad-${actividad.id}'),
-            style: EstilosJuego.accion,
-            onPressed: () => _mostrarCuriosidad(context, nivel),
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Texto('Ver curiosidad'),
-          ),
-        ],
       ],
     );
   }
@@ -311,81 +296,6 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
             const SizedBox(height: EstilosJuego.separacion + 4),
           ],
         ],
-      ),
-    );
-  }
-
-  void _mostrarCuriosidad(BuildContext context, NivelJuegoPropio nivel) {
-    context.sonidoDescubrimiento();
-    final fichas = Progreso.fichasDeNivel(actividad.id, nivel.id);
-    final fichaId = fichas.isEmpty ? '' : fichas.first;
-    final titulo =
-        Alcance.of(context).catalogo.fichas
-            .where((f) => f.id == fichaId)
-            .firstOrNull
-            ?.titulo ??
-        actividad.titulo;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IlustracionFicha(id: fichaId, alto: 64),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          titulo,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: nivel.curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

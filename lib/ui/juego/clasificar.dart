@@ -113,7 +113,6 @@ class _Lugar extends StatelessWidget {
     required this.onSoltar,
     this.onSeleccionarReto,
     required this.onResponderAdaptacion,
-    required this.onCuriosidad,
     required this.onPie,
     this.onOtraVez,
     this.progresoPresentado,
@@ -146,7 +145,6 @@ class _Lugar extends StatelessWidget {
   final void Function(String sitio, {String? organoArrastrado}) onSoltar;
   final ValueChanged<String>? onSeleccionarReto;
   final ValueChanged<String> onResponderAdaptacion;
-  final VoidCallback onCuriosidad;
   final VoidCallback onPie;
   final VoidCallback? onOtraVez;
 
@@ -221,7 +219,6 @@ class _Lugar extends StatelessWidget {
               : (actividad.id == 'sentidos'
                     ? 'Estímulo'
                     : ((esPortePlanta || esJuegoInspector) ? 'Espécimen' : 'Reto'));
-          final retoCuriosidad = (retoCompleto || lugarAcertado) ? reto : null;
           return AnuncioPaso(
             anunciar: resultado?.acierto != false,
             child: AnimatedContainer(
@@ -367,59 +364,6 @@ class _Lugar extends StatelessWidget {
                                 height: 1.15,
                               ),
                         ),
-                        if (retoCuriosidad != null &&
-                            retoCuriosidad.curiosidad.isNotEmpty) ...[
-                          const SizedBox(height: 5),
-                          InkWell(
-                            key: Key('curiosidad-${retoCuriosidad.id}'),
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: onCuriosidad,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.coloresNaturales.superficie(
-                                  const Color(0xFFFEF3C7),
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: context.coloresNaturales.borde(
-                                    const Color(0xFFF59E0B),
-                                  ),
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.auto_awesome_rounded,
-                                    size: 15,
-                                    color: context.coloresNaturales.contenido(
-                                      Color(0xFFB45309),
-                                    ),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Flexible(
-                                    child: Texto(
-                                      'Ver curiosidad',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: context.coloresNaturales
-                                            .contenido(Color(0xFF92400E)),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),

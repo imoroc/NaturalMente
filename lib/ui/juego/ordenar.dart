@@ -22,7 +22,6 @@ class _Orden extends StatefulWidget {
     required this.onResponderFinal,
     required this.onOtraVez,
     required this.onVolver,
-    this.onCuriosidad,
   });
 
   final Actividad actividad;
@@ -45,7 +44,6 @@ class _Orden extends StatefulWidget {
   final ValueChanged<String> onResponderFinal;
   final VoidCallback onOtraVez;
   final VoidCallback onVolver;
-  final VoidCallback? onCuriosidad;
 
   @override
   State<_Orden> createState() => _OrdenState();
@@ -530,19 +528,6 @@ class _OrdenState extends State<_Orden> {
                                       ),
                                     ),
                                   ),
-                                  if (widget.baseCompletada &&
-                                      widget.onCuriosidad != null) ...[
-                                    const SizedBox(height: 6),
-                                    OutlinedButton.icon(
-                                      key: const Key('curiosidad-vida'),
-                                      onPressed: widget.onCuriosidad,
-                                      icon: const Icon(
-                                        Icons.auto_awesome_rounded,
-                                        size: 16,
-                                      ),
-                                      label: const Texto('Ver curiosidad'),
-                                    ),
-                                  ],
                                 ],
                               ),
                             )

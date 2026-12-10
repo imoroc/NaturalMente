@@ -175,81 +175,6 @@ class _RescatePageState extends State<RescatePage>
     if (mounted && identical(partida, _partida)) setState(() => _guardando = false);
   }
 
-  void _mostrarCuriosidad(NivelRescate nivel) {
-    context.sonidoDescubrimiento();
-    final fichas = Progreso.fichasDeNivel(widget.actividad.id, nivel.id);
-    final fichaId = fichas.isEmpty ? 'menos-plasticos' : fichas.first;
-    final titulo =
-        Alcance.of(context).catalogo.fichas
-            .where((f) => f.id == fichaId)
-            .firstOrNull
-            ?.titulo ??
-        widget.actividad.titulo;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: context.coloresNaturales.superficie(
-        const Color(0xFFFDFBF7),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IlustracionFicha(id: fichaId, alto: 64),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Texto(
-                          'CUADERNO DE NATU',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.7,
-                            color: context.coloresNaturales.contenido(
-                              Color(0xFF15803D),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Texto(
-                          titulo,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Burbuja(
-                quien: 'Dato curioso de Natu',
-                frase: nivel.curiosidad,
-                gesto: 'feliz',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('cerrar-curiosidad'),
-                onPressed: () {
-                  context.sonidoToque();
-                  Navigator.of(context).pop();
-                },
-                child: const Texto('¡Qué interesante!'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   DatosFinJuego? construirFinJuego() {
     if (!(_partida?.completa == true)) return null;
@@ -540,16 +465,6 @@ class _RescatePageState extends State<RescatePage>
         if (nivel.esContenedores) ..._contenedores(partida, alto),
         if (nivel.esEspecies) ..._especies(partida, ancho),
         const SizedBox(height: 12),
-        if (partida.completa) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const Key('curiosidad-rescate'),
-            style: EstilosJuego.accion,
-            onPressed: () => _mostrarCuriosidad(nivel),
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Texto('Ver curiosidad'),
-          ),
-        ],
         ],
       ),
       abajo: [

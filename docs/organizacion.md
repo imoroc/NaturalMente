@@ -2,7 +2,7 @@
 
 Organización para todo el proyecto.
 
-La versión actual tiene tres mundos, 102 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
+La versión actual tiene tres mundos, 105 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
 
 ## Carpetas
 

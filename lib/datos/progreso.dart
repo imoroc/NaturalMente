@@ -225,8 +225,14 @@ class Progreso extends ChangeNotifier {
     if (fichaId == 'pulpo' && hecho('hogar/dificil/completo')) {
       return true;
     }
-    if ((fichaId == 'intestinos' || fichaId == 'sistema-nervioso') &&
+    if ((fichaId == 'intestinos' ||
+            fichaId == 'sistema-nervioso' ||
+            fichaId == 'higado') &&
         hecho('piezas/dificil/completo')) {
+      return true;
+    }
+    if (fichaId == 'partes-del-cuerpo' &&
+        (hecho('piezas/medio/completo') || hecho('piezas/dificil/completo'))) {
       return true;
     }
     if (fichaId == 'semilla' &&
@@ -323,8 +329,8 @@ class Progreso extends ChangeNotifier {
         'estomago',
         'pulmones',
       ],
-      ('piezas', 'medio') => const ['esqueleto'],
-      ('piezas', 'dificil') => const ['intestinos', 'sistema-nervioso'],
+      ('piezas', 'medio') => const ['esqueleto', 'partes-del-cuerpo'],
+      ('piezas', 'dificil') => const ['intestinos', 'higado'],
       ('vida', 'facil') => const ['una-vida'],
       ('vida', 'medio') => const ['etapas-vida'],
       ('vida', 'dificil') => const ['celula'],
@@ -354,7 +360,7 @@ class Progreso extends ChangeNotifier {
 
       ('sentidos', 'facil') => const ['sentidos'],
       ('sentidos', 'medio') => const ['avisos'],
-      ('sentidos', 'dificil') => const ['reflejo'],
+      ('sentidos', 'dificil') => const ['reflejo', 'sistema-nervioso'],
       ('dieta', 'facil') => const ['herbivoro'],
       ('dieta', 'medio') => const ['pico-garra'],
       ('dieta', 'dificil') => const ['branquias'],
@@ -371,7 +377,7 @@ class Progreso extends ChangeNotifier {
       ('huerta', 'medio') => const ['partes-comestibles'],
       ('huerta', 'dificil') => const ['recursos-plantas'],
       ('cuidados', 'facil') => const ['fruta-verdura'],
-      ('cuidados', 'medio') => const ['respirar-hondo'],
+      ('cuidados', 'medio') => const ['herida-cura', 'respirar-hondo'],
       ('cuidados', 'dificil') => const ['moverse-cada-dia'],
       ('respiracion', 'facil') => const ['trucha-arroyo'],
       ('respiracion', 'medio') => const ['lombriz-galeria'],
@@ -397,7 +403,7 @@ class Progreso extends ChangeNotifier {
       ('carrera', 'facil') => const ['vuela-nada-anda'],
       ('carrera', 'medio') => const ['formas-de-moverse'],
       ('carrera', 'dificil') => const ['cuerpo-movimiento'],
-      ('linterna', 'facil') => const ['partes-del-cuerpo'],
+      ('linterna', 'facil') => const ['manos-y-pies'],
       ('linterna', 'medio') => const ['huesos-articulaciones'],
       ('linterna', 'dificil') => const ['partes-de-la-celula'],
       ('pelicula', 'facil') => const ['semilla-brote-planta'],
@@ -447,9 +453,9 @@ class Progreso extends ChangeNotifier {
       'estomago' ||
       'pulmones' =>
         'Se consigue en «Cada pieza en su sitio» desde el nivel Fácil (1º-2º).',
-      'esqueleto' =>
+      'esqueleto' || 'partes-del-cuerpo' =>
         'Se consigue en «Cada pieza en su sitio» a partir del nivel Medio (3º-4º).',
-      'intestinos' =>
+      'intestinos' || 'higado' =>
         'Se consigue en «Cada pieza en su sitio» en el nivel Difícil (5º-6º).',
       'una-vida' =>
         'Se consigue en «Así empieza una vida» desde el nivel Fácil (1º-2º).',
@@ -532,7 +538,7 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Del huerto a la mesa» en el nivel Difícil (5º-6º).',
       'fruta-verdura' =>
         'Se consigue en «Las defensas del cuerpo» desde el nivel Fácil (1º-2º).',
-      'respirar-hondo' =>
+      'herida-cura' || 'respirar-hondo' =>
         'Se consigue en «Las defensas del cuerpo» a partir del nivel Medio (3º-4º).',
       'moverse-cada-dia' =>
         'Se consigue en «Las defensas del cuerpo» en el nivel Difícil (5º-6º).',
@@ -557,7 +563,7 @@ class Progreso extends ChangeNotifier {
       'aparato-excretor' =>
         'Se consigue en «El viaje de la sangre» en el nivel Difícil (5º-6º).',
       'sistema-nervioso' =>
-        'Se consigue en «Cada pieza en su sitio» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Los cinco sentidos» en el nivel Difícil (5º-6º).',
       'menos-plasticos' =>
         'Se consigue en «Cuida la reserva» desde el nivel Fácil (1º-2º).',
       'separar-residuos' =>
@@ -588,7 +594,7 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Carrera de relevos» a partir del nivel Medio (3º-4º).',
       'cuerpo-movimiento' =>
         'Se consigue en «Carrera de relevos» en el nivel Difícil (5º-6º).',
-      'partes-del-cuerpo' =>
+      'manos-y-pies' =>
         'Se consigue en «Explora el cuerpo» desde el nivel Fácil (1º-2º).',
       'huesos-articulaciones' =>
         'Se consigue en «Explora el cuerpo» a partir del nivel Medio (3º-4º).',

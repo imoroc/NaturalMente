@@ -46,10 +46,11 @@ Lista de todos los WebP que faltan, revisada contra `assets/` y el código. Cada
 **Dentro de mí (cuerpo humano)**
 
 - [ ] **¿Cómo me siento?:** las 12 situaciones nuevas y rehacer el símbolo de la vergüenza `verguenza` (sección 2).
-- [ ] **Cromos con dibujo provisional (5):** `fruta-verdura`, `respirar-hondo`, `moverse-cada-dia`, `cuidar-sentidos`, `celula` (sección 18).
+- [ ] **Cromos con dibujo provisional (8):** `fruta-verdura`, `respirar-hondo`, `moverse-cada-dia`, `cuidar-sentidos`, `celula`, y los nuevos `manos-y-pies`, `higado` y `herida-cura` (sección 18).
 - [ ] **Cromos provisionales generados con código, que hay que sustituir (1):** `aparato-excretor` (sección 12).
 - [ ] **Las defensas del cuerpo** (sección 8), **Un día con Natu** (sección 9), **El viaje de la sangre** (sección 12), **Los cinco sentidos** (sección 14), **El brazo por dentro** (sección 16) y **Explora el cuerpo** (sección 24).
 - [ ] **Explorar, «El cuerpo por dentro»:** el paisaje de fondo (sección 26).
+- [ ] **Laboratorio «El escáner del cuerpo»:** la silueta del niño y sus huesos para la pantalla de rayos X (sección 37).
 - [ ] **Cada pieza en su sitio:** el niño del atlas, el hígado, los riñones con la vejiga y los huesos y músculos de las extremidades (sección 33).
 - [ ] **El viaje de la comida:** el niño abierto, el hígado, el esófago y el duodeno en su sitio, y los bocados `nutrientes` y `restos` (sección 34).
 - [ ] **Así empieza una vida:** las 11 escenas de las etapas de la línea de la vida (sección 35).
@@ -381,7 +382,7 @@ Hoy se dibuja con código en `lib/ui/dibujos_brazo.dart`, con el mismo azul de r
 
 Las portadas de Carrera de relevos, Explora el cuerpo (antes Linterna y microscopio: conviene rehacerla sin la linterna), La película de la planta y La planta a oscuras (ahora El laboratorio de la luz: conviene rehacerla con las dos macetas) están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
 
-## 18. Cromos que han cambiado o son nuevos (16)
+## 18. Cromos que han cambiado o son nuevos (19)
 
 Estos cromos han cambiado de contenido para que encajen con lo que enseña su nivel, o son nuevos. Se ha quitado su ilustración anterior y, mientras tanto, se ven con un dibujo provisional hecho con código (`lib/ui/cromos_provisionales.dart`). Conservan su id para no perder el progreso guardado.
 
@@ -402,6 +403,9 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `planta-adaptada` | Herbario desmontable, Medio | Cada planta, su casa | Tres plantas en fila, cada una en su sitio: un cactus de tallo gordo en la arena, un nenúfar con hojas anchas flotando en una charca y una planta en cojín pegada a las piedras de la alta montaña. (El provisional es el cactus del juego en su desierto.) |
 | `plantas-con-truco` | Herbario desmontable, Difícil | Plantas con truco | Una drosera en primer plano, con sus hojas en cuchara llenas de gotitas pegajosas y un mosquito atrapado; detrás, más pequeñas, una salicornia en el barro salado y una retama de varas verdes. (El provisional es el pliego de la drosera.) |
 | `platanera` | Árbol, arbusto o hierba, Difícil | Platanera | Una platanera muy alta junto a un niño, con su «tronco» de vainas enrolladas, hojas enormes rasgadas por el viento y un racimo de plátanos verdes con la flor morada colgando. (El provisional es la platanera del juego.) |
+| `manos-y-pies` | Explora el cuerpo, Fácil | Manos y pies | Una mano abierta vista por la palma junto a la huella de un pie descalzo en la arena; en la yema del índice se ven las líneas de la huella dactilar. (El provisional es la mano del juego.) |
+| `higado` | Cada pieza en su sitio, Difícil | Hígado | El hígado, granate y grande, debajo de las costillas del lado derecho, con la vesícula verde asomando por debajo; sin cara. (El provisional es el hígado del atlas.) |
+| `herida-cura` | Las defensas del cuerpo, Medio | Una herida que se cura | Una rodilla con un rasguño en tres viñetas: la herida que sangra un poco, la costra oscura y la piel nueva y rosada. (El provisional es la costra del juego.) |
 | `celula` | Así empieza una vida, Difícil | De una célula a billones | Una célula redonda que se divide en dos, en cuatro y en ocho, en fila de izquierda a derecha. |
 | `de-semilla-a-semilla` | La película de la planta, Difícil | Plantas sin semillas | Una fresera con su estolón corriendo por el suelo y una plantita hija enraizando al final. |
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
@@ -501,7 +505,7 @@ Los tres paisajes de Explorar («La reserva viva», «El jardín del invernadero
 
 - **La reserva viva** (`assets/mundos/explorar-reserva.webp`, apaisado 5 : 4, en versión de amanecer, mediodía, atardecer y noche): arriba, la copa de la selva con una rama a la izquierda (el tucán, en 0,11 · 0,20), el cielo abierto (la carrera), un nido en la ladera de la montaña (¿Huevo o barriga?) y la costa helada a la derecha (el pingüino); en medio, el claro del bosque, la pradera y el prado de la montaña; más abajo, las dunas del desierto a la izquierda (el camello), el bosque templado (el oso), la orilla de la pradera (Picos, dientes y huellas), la charca de agua dulce (la rana) y el arroyo de la charca (¿Cómo respira?); y abajo, el mar: océano abierto (el delfín), playa de rocas (Grupos de animales), orilla limpia (Cuida la reserva) y el arrecife (el pulpo). Sin animales: los ponen los cromos.
 - **El jardín del invernadero** (`assets/mundos/explorar-invernadero.webp`): dehesa, pradera con colmena, bosque de hoja caduca, ladera soleada, ribera del arroyo, rincón del herbario, huerta, campo de cultivo y, abajo, la tierra cortada con las raíces.
-- **El cuerpo por dentro** (`assets/mundos/explorar-cuerpo.webp`): el cuerpo de frente en el centro, con los órganos en su sitio, y dos paneles a los lados unidos al cuerpo por líneas (`conexionesCuerpo`).
+- **El cuerpo por dentro** (`assets/mundos/explorar-cuerpo.webp`, vertical 330 × 380): un niño de frente en el centro sobre un fondo de puntos con un foco suave, con una ventana en el tronco que deja ver la columna, las costillas y el diafragma, y los huesos de brazos y piernas en blanco. Los órganos (cerebro, pulmones, corazón, hígado, estómago, intestinos y esqueleto) los ponen los cromos encima, así que su sitio debe quedar libre. Los demás juegos van en dos columnas a los lados (los de la izquierda, en azul; los de la derecha, en verde), unidos por una línea discontinua corta a la parte del cuerpo que tratan: la oreja, la boca, el brazo, la mano y el pie a la izquierda; la cabeza, el ombligo, la otra mano y la rodilla a la derecha (`conexionesCuerpo`).
 
 Para usarlos habría que pintar el WebP debajo de los cromos en `lib/ui/explorar/paisaje_explorar.dart` en lugar del pintor.
 
@@ -652,3 +656,10 @@ Las escenas están en `lib/ui/escenas_plato.dart` y se pintan con código; si se
 - **El plato que cuida** visto desde arriba (100 × 100): un plato llano de loza con el borde azul claro; el fondo partido por la mitad (verduras y frutas, verde suave) y la otra mitad en dos cuartos (proteínas, rosa; cereales, crema). Sin texto: los nombres los pone la app.
 - **Los terrones**: un terrón de azúcar blanco, en perspectiva, para apilarlo sobre un platito.
 - **Las marcas** de un producto: una fresa y unas rodajas de chorizo sobre un círculo blanco, para la esquina del yogur de fresa y de las lentejas con chorizo.
+
+## 37. El escáner del cuerpo (laboratorio)
+
+El laboratorio del cuerpo (`lib/ui/laboratorio/cuerpo.dart`) pinta con código la silueta del niño y sus huesos (`_PintorSiluetaRayos`), y encima pone los órganos del atlas («Cada pieza en su sitio»), que ya tienen su ilustración. Si se dibuja, debe respetar el lienzo del atlas (400 × 440) para que los órganos sigan encajando:
+
+- **La silueta** de un niño de frente, con los brazos un poco separados, en azul de radiografía sobre fondo oscuro con una rejilla suave.
+- **Los huesos** en blanco: cráneo, columna, costillas, pelvis y los de brazos y piernas, en dos versiones: apagada (fuera de la franja del escáner) y brillante (dentro).

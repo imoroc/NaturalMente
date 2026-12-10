@@ -3128,7 +3128,7 @@ class _Ovalo extends StatelessWidget {
 
 /// Escena de cada cromo de «Explora el cuerpo».
 const cromosLinterna = {
-  'partes-del-cuerpo': 'nino',
+  'manos-y-pies': 'mano',
   'huesos-articulaciones': 'esqueleto',
   'partes-de-la-celula': 'celula-animal',
 };
@@ -3319,7 +3319,7 @@ class IlustracionFicha extends StatelessWidget {
       case 'cuerpo-movimiento':
         return DibujoNuevoJuego(id: 'murcielago-noche', tamano: alto);
       // Cromos de «Explora el cuerpo».
-      case 'partes-del-cuerpo' ||
+      case 'manos-y-pies' ||
           'huesos-articulaciones' ||
           'partes-de-la-celula':
         return MiniaturaLinterna(dibujo: cromosLinterna[id]!, alto: alto);

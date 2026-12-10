@@ -56,7 +56,7 @@ void main() {
       test('los sitios de ${zona.id} no se pisan', () {
         // El paisaje más pequeño: 260 px de alto en un móvil estrecho.
         const ancho = 330.0;
-        final alto = zona.id == 'cuerpo' ? 323.0 : 264.0;
+        final alto = zona.id == 'cuerpo' ? 380.0 : 264.0;
         const lado = 38.0;
         final lugares = lugaresExplorar[zona.id]!;
         for (final l in lugares) {

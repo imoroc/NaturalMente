@@ -85,37 +85,40 @@ const lugaresExplorar = <String, List<LugarExplorar>>{
     LugarExplorar.juego('memoria-plantas', .70, .87, 'Raíces profundas'),
   ],
   'cuerpo': [
-    // Panel de la izquierda: cómo sentimos y nos relacionamos.
-    LugarExplorar.juego('emociones', .14, .18, 'Cerebro y emociones'),
-    LugarExplorar.juego('sentidos', .14, .50, 'Los sentidos'),
-    LugarExplorar.juego('linterna', .14, .82, 'Huesos y células'),
+    // A la izquierda, cómo nos relacionamos y nos movemos.
+    LugarExplorar.juego('sentidos', .12, .10, 'Los sentidos'),
+    LugarExplorar.juego('digestion', .12, .30, 'Boca'),
+    LugarExplorar.juego('organos', .12, .50, 'Vasos del brazo'),
+    LugarExplorar.juego('linterna', .12, .70, 'Manos, huesos y células'),
+    LugarExplorar.juego('habitos', .12, .90, 'Moverse y descansar'),
     // El cuerpo, cada órgano en su sitio.
-    LugarExplorar.cromo('cerebro', .50, .13, 'Cabeza'),
-    LugarExplorar.juego('digestion', .50, .28, 'Boca'),
-    LugarExplorar.cromo('pulmones', .41, .45, 'Pecho',
+    LugarExplorar.cromo('cerebro', .50, .10, 'Cabeza'),
+    LugarExplorar.cromo('pulmones', .42, .34, 'Pecho',
         movimiento: Movimiento.latido),
-    LugarExplorar.cromo('corazon', .59, .45, 'Pecho',
+    LugarExplorar.cromo('corazon', .58, .34, 'Pecho',
         movimiento: Movimiento.latido),
-    LugarExplorar.juego('organos', .41, .63, 'Tronco'),
-    LugarExplorar.cromo('estomago', .59, .63, 'Barriga'),
-    LugarExplorar.cromo('intestinos', .50, .78, 'Barriga'),
-    LugarExplorar.cromo('esqueleto', .50, .93, 'Piernas'),
-    // Panel de la derecha: crecer y cuidarse.
-    LugarExplorar.juego('vida', .86, .14, 'Cómo empieza la vida'),
-    LugarExplorar.juego('plato', .86, .38, 'Comer bien'),
-    LugarExplorar.juego('habitos', .86, .62, 'Buenos hábitos'),
-    LugarExplorar.juego('cuidados', .86, .86, 'Defensas del cuerpo'),
+    LugarExplorar.cromo('higado', .42, .48, 'Barriga'),
+    LugarExplorar.cromo('estomago', .58, .48, 'Barriga'),
+    LugarExplorar.cromo('intestinos', .50, .61, 'Barriga'),
+    LugarExplorar.cromo('esqueleto', .50, .82, 'Piernas'),
+    // A la derecha, crecer y cuidarse.
+    LugarExplorar.juego('emociones', .88, .10, 'Cara y emociones'),
+    LugarExplorar.juego('vida', .88, .30, 'Cómo empieza la vida'),
+    LugarExplorar.juego('plato', .88, .50, 'Comer bien'),
+    LugarExplorar.juego('cuidados', .88, .70, 'Defensas del cuerpo'),
   ],
 };
 
-/// Líneas del dibujo del cuerpo que unen cada panel con su parte del cuerpo:
-/// (sitio del panel, punto del cuerpo). No se cruzan entre ellas.
+/// Hilos del dibujo del cuerpo que unen cada juego de los lados con su parte
+/// del cuerpo: (sitio del juego, punto del cuerpo). No se cruzan entre ellos.
 const conexionesCuerpo = <(Offset, Offset)>[
-  (Offset(.23, .18), Offset(.45, .13)),
-  (Offset(.23, .50), Offset(.44, .21)),
-  (Offset(.23, .82), Offset(.43, .88)),
-  (Offset(.77, .14), Offset(.65, .38)),
-  (Offset(.77, .38), Offset(.59, .63)),
-  (Offset(.77, .62), Offset(.62, .72)),
-  (Offset(.77, .86), Offset(.57, .88)),
+  (Offset(.12, .10), Offset(.405, .135)),
+  (Offset(.12, .30), Offset(.47, .2)),
+  (Offset(.12, .50), Offset(.33, .40)),
+  (Offset(.12, .70), Offset(.27, .585)),
+  (Offset(.12, .90), Offset(.415, .955)),
+  (Offset(.88, .10), Offset(.595, .135)),
+  (Offset(.88, .30), Offset(.565, .565)),
+  (Offset(.88, .50), Offset(.73, .585)),
+  (Offset(.88, .70), Offset(.568, .80)),
 ];

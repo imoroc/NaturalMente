@@ -265,9 +265,9 @@ class _PaisajeExplorarState extends State<PaisajeExplorar>
             key: _claveMapa,
             builder: (context, restricciones) {
               final ancho = restricciones.maxWidth;
-              final alto = (ancho * (zonaId == 'cuerpo' ? .98 : .88)).clamp(
+              final alto = (ancho * (zonaId == 'cuerpo' ? 1.15 : .88)).clamp(
                 280.0,
-                560.0,
+                zonaId == 'cuerpo' ? 640.0 : 560.0,
               );
               final lado = (ancho * (zonaId == 'cuerpo' ? .10 : .12)).clamp(
                 40.0,

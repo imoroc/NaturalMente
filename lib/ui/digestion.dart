@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
@@ -22,6 +21,7 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 class ViajePage extends StatefulWidget {
   const ViajePage({required this.actividad, super.key});
@@ -332,11 +332,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   }
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
+    final progreso = Alcance.of(context).progreso;
     final niveles = _viaje.niveles;
     return ListenableBuilder(
       listenable: progreso,
@@ -350,170 +346,31 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < niveles.length; i++) ...[
-            _tarjetaNivel(
-              niveles[i],
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: switch (niveles[i].id) {
+                'facil' => 'Boca, esófago y barriga',
+                'medio' => 'Cuatro paradas y una pregunta',
+                _ => 'Cinco partes y qué pasa en cada una',
+              },
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
               estrellas: i + 1,
               hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
-              progreso: progreso,
-              fichasCatalogo: fichasCatalogo,
+              muestras: [
+                for (final id in switch (niveles[i].id) {
+                  'facil' => const ['boca', 'barriga'],
+                  'medio' => const ['esofago', 'estomago'],
+                  _ => const ['intestino-delgado', 'intestino-grueso'],
+                })
+                  IconoParada(id: id, tamano: 34),
+              ],
+              onTap: () => _empezar(niveles[i]),
             ),
             const SizedBox(height: EstilosJuego.separacion + 4),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _tarjetaNivel(
-    NivelViaje nivel, {
-    required int estrellas,
-    required bool hecho,
-    required Progreso progreso,
-    required Map<String, String> fichasCatalogo,
-  }) {
-    final (etiqueta, muestras) = switch (nivel.id) {
-      'facil' => ('Boca, esófago y barriga', const ['boca', 'barriga']),
-      'medio' => (
-        'Cuatro paradas y una pregunta',
-        const ['esofago', 'estomago'],
-      ),
-      _ => (
-        'Cinco partes y qué pasa en cada una',
-        const ['intestino-delgado', 'intestino-grueso'],
-      ),
-    };
-    return TarjetaJuego(
-      claveAccion: Key('nivel-${nivel.id}'),
-      borde: context.coloresNaturales.borde(
-        hecho ? EstilosJuego.acierto : const Color(0xFF38BDF8),
-      ),
-      sombra: context.coloresNaturales.sombra(
-        hecho ? const Color(0xFF239E56) : const Color(0xFF0284C7),
-      ),
-      radio: 20,
-      onTap: () => _empezar(nivel),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Texto(
-                    nivel.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                for (var s = 0; s < estrellas; s++)
-                  Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: context.coloresNaturales.contenido(
-                      hecho ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-                    ),
-                  ),
-              ],
-            ),
-            Texto(
-              'Pensado para ${nivel.curso}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            EtiquetaRecomendado(nivelId: nivel.id),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final id in muestras) ...[
-                  IconoParada(id: id, tamano: 34),
-                  const SizedBox(width: 6),
-                ],
-                const SizedBox(width: 2),
-                Expanded(
-                  child: Texto(
-                    etiqueta,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-            if (nivel.resumen.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Texto(nivel.resumen),
-            ],
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final fichaId in Progreso.fichasDeNivel(
-                  widget.actividad.id,
-                  nivel.id,
-                ))
-                  _chipCromo(
-                    fichasCatalogo[fichaId] ?? fichaId,
-                    progreso.fichaDesbloqueada(fichaId),
-                  ),
-              ],
-            ),
-            if (hecho) ...[
-              const SizedBox(height: 6),
-              Texto(
-                '✓ Nivel superado',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF15803D)),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipCromo(String titulo, bool desbloqueado) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(
-          desbloqueado ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: context.coloresNaturales.borde(
-            desbloqueado ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            desbloqueado
-                ? Icons.auto_stories_rounded
-                : Icons.lock_outline_rounded,
-            size: 13,
-            color: context.coloresNaturales.contenido(
-              desbloqueado ? const Color(0xFFB45309) : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Texto(
-              'Cromo: $titulo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: context.coloresNaturales.contenido(
-                  desbloqueado
-                      ? const Color(0xFF92400E)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

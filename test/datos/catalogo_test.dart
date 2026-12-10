@@ -35,8 +35,8 @@ void main() {
       for (final acabado in AcabadoCromo.values)
         acabado: catalogo.fichas.where((ficha) => ficha.acabado == acabado).length,
     }, {
-      AcabadoCromo.comun: 50,
-      AcabadoCromo.especial: 29,
+      AcabadoCromo.comun: 51,
+      AcabadoCromo.especial: 31,
       AcabadoCromo.epica: 17,
       AcabadoCromo.legendaria: 6,
     });
@@ -266,11 +266,11 @@ void main() {
 
   });
 
-  test('el álbum tiene 102 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
-    expect(catalogo.fichas.length, 102);
+  test('el álbum tiene 105 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
+    expect(catalogo.fichas.length, 105);
     expect(catalogo.fichasDe('reserva').length, 34);
     expect(catalogo.fichasDe('invernadero').length, 34);
-    expect(catalogo.fichasDe('cuerpo').length, 34);
+    expect(catalogo.fichasDe('cuerpo').length, 37);
 
     SharedPreferences.setMockInitialValues({});
     final progreso = await Progreso.abrir();

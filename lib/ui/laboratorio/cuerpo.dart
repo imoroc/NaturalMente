@@ -1,8 +1,125 @@
 part of '../laboratorio_zona.dart';
 
 // ============================================================================
-// 3. NUESTRO CUERPO: ESCÁNER DE RAYOS X EN VIVO CON FISIOLOGÍA ANIMADA
+// 3. NUESTRO CUERPO: EL ESCÁNER DE RAYOS X
 // ============================================================================
+//
+// Un niño visto con rayos X. Se elige qué está haciendo el cuerpo (dormir,
+// estar en reposo, haber comido o correr) y se pasa la franja del escáner
+// arriba y abajo: dentro de la franja se ven los órganos trabajando (el
+// corazón late a su ritmo, los pulmones se llenan, el estómago bate la
+// comida) y fuera solo se adivinan. Los medidores cuentan los latidos y las
+// respiraciones por minuto, y cada resultado se puede anotar en el cuaderno
+// para comparar actividades.
+
+/// Lo que puede estar haciendo el cuerpo: (id, nombre, icono, latidos por
+/// minuto, respiraciones por minuto). Valores típicos de un niño de primaria.
+const _actividadesCuerpo = [
+  ('dormir', 'Durmiendo', Icons.bedtime_rounded, 70, 16),
+  ('reposo', 'En reposo', Icons.self_improvement_rounded, 85, 20),
+  ('comer', 'Tras comer', Icons.restaurant_rounded, 95, 20),
+  ('correr', 'Corriendo', Icons.directions_run_rounded, 150, 40),
+];
+
+/// Los órganos del escáner, del fondo al frente: (id, nombre, aparato).
+const _organosEscaner = [
+  ('esqueleto', 'Huesos y músculos', 'locomotor'),
+  ('pulmones', 'Pulmones', 'respiratorio'),
+  ('rinones', 'Riñones', 'excretor'),
+  ('intestinos', 'Intestinos', 'digestivo'),
+  ('higado', 'Hígado', 'digestivo'),
+  ('estomago', 'Estómago', 'digestivo'),
+  ('corazon', 'Corazón', 'circulatorio'),
+  ('cerebro', 'Cerebro', 'nervioso'),
+];
+
+/// Los aparatos: (id, nombre corto, nombre completo, color).
+const _aparatosCuerpo = [
+  ('nervioso', 'Nervioso', 'Sistema nervioso', Color(0xFF7C3AED)),
+  ('respiratorio', 'Respiratorio', 'Aparato respiratorio', Color(0xFF0284C7)),
+  ('circulatorio', 'Circulatorio', 'Aparato circulatorio', Color(0xFFE11D48)),
+  ('digestivo', 'Digestivo', 'Aparato digestivo', Color(0xFFD97706)),
+  ('excretor', 'Excretor', 'Aparato excretor', Color(0xFF0D9488)),
+  ('locomotor', 'Locomotor', 'Aparato locomotor', Color(0xFF475569)),
+];
+
+/// Los órganos que más trabajan en cada actividad.
+const _trabajanMas = {
+  'dormir': {'cerebro'},
+  'reposo': <String>{},
+  'comer': {'estomago', 'intestinos', 'higado'},
+  'correr': {'corazon', 'pulmones', 'esqueleto'},
+};
+
+/// Alto de la franja del escáner, en puntos del lienzo del cuerpo.
+const _altoFranja = 96.0;
+
+(String, String, String, Color) _aparatoDe(String organo) {
+  final aparato = _organosEscaner.firstWhere((o) => o.$1 == organo).$3;
+  final datos = _aparatosCuerpo.firstWhere((a) => a.$1 == aparato);
+  return (datos.$1, datos.$2, datos.$3, datos.$4);
+}
+
+String _nombreOrgano(String organo) =>
+    _organosEscaner.firstWhere((o) => o.$1 == organo).$2;
+
+String _funcionOrgano(String organo) => switch (organo) {
+  'cerebro' =>
+    'Dirige el cuerpo: recibe lo que notan los sentidos y manda órdenes.',
+  'pulmones' => 'Toman el oxígeno del aire y echan el dióxido de carbono.',
+  'corazon' => 'Es un músculo que bombea la sangre por todo el cuerpo.',
+  'higado' =>
+    'Fabrica la bilis, que ayuda a digerir las grasas, y guarda reservas.',
+  'estomago' => 'Mezcla la comida con sus jugos hasta deshacerla en papilla.',
+  'intestinos' =>
+    'En el delgado, los nutrientes pasan a la sangre; el grueso recupera agua.',
+  'rinones' => 'Limpian la sangre y fabrican la orina.',
+  _ => 'Los huesos sostienen el cuerpo y los músculos tiran de ellos para moverlo.',
+};
+
+String _organoAhora(String organo, String actividad) => switch ((
+  organo,
+  actividad,
+)) {
+  ('cerebro', 'dormir') =>
+    'No se apaga: ordena lo que has aprendido y crea los sueños.',
+  ('cerebro', 'correr') =>
+    'Manda órdenes a los músculos y cuida de que no pierdas el equilibrio.',
+  ('cerebro', _) => 'Recibe lo que notan tus sentidos y decide qué hacer.',
+  ('pulmones', 'correr') =>
+    'Respiras mucho más deprisa para meter más oxígeno.',
+  ('pulmones', 'dormir') => 'Respiras despacio, sin darte cuenta.',
+  ('pulmones', _) => 'Respiras unas 20 veces por minuto sin pensar en ello.',
+  ('corazon', 'correr') =>
+    'Late muy deprisa para llevar más oxígeno a los músculos.',
+  ('corazon', 'dormir') =>
+    'Late más despacio: el cuerpo necesita menos oxígeno.',
+  ('corazon', 'comer') =>
+    'Late un poco más deprisa: manda más sangre al aparato digestivo.',
+  ('corazon', _) => 'Late tranquilo, unas 85 veces por minuto.',
+  ('estomago', 'comer') =>
+    'Se mueve y bate la comida con sus jugos: trabaja a tope.',
+  ('estomago', _) => 'Está casi vacío y se mueve poco.',
+  ('intestinos', 'comer') =>
+    'Los nutrientes de la comida pasan a la sangre poco a poco.',
+  ('intestinos', _) =>
+    'Siguen moviendo despacio lo que queda de la última comida.',
+  ('higado', 'comer') => 'Manda bilis al intestino para digerir las grasas.',
+  ('higado', _) => 'Guarda reservas de energía para cuando las necesites.',
+  ('rinones', 'correr') =>
+    'Al sudar pierdes agua y fabrican menos orina. ¡Bebe agua después!',
+  ('rinones', _) => 'Limpian la sangre sin parar y forman la orina.',
+  (_, 'correr') => 'Los músculos de las piernas tiran de los huesos sin parar y piden mucho oxígeno.',
+  (_, 'dormir') => 'Los músculos se relajan y se reparan.',
+  _ => 'Los huesos te sostienen y los músculos te mantienen derecho.',
+};
+
+String _explicacionActividad(String actividad) => switch (actividad) {
+  'dormir' => 'Durmiendo, el cuerpo necesita poca energía: el corazón y la respiración van despacio. El cerebro, en cambio, sigue trabajando.',
+  'comer' => 'Después de comer trabaja el aparato digestivo y le llega más sangre: el corazón late un poco más deprisa.',
+  'correr' => 'Los músculos necesitan mucho oxígeno: respiras más deprisa para tomarlo y el corazón late muy rápido para repartirlo.',
+  _ => 'Sentado y tranquilo, el corazón de un niño late unas 85 veces por minuto y respira unas 20 veces.',
+};
 
 class _LaboratorioRayosX extends StatefulWidget {
   const _LaboratorioRayosX();
@@ -13,532 +130,358 @@ class _LaboratorioRayosX extends StatefulWidget {
 
 class _LaboratorioRayosXState extends State<_LaboratorioRayosX>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _fisioCtrl;
-  String _estadoCuerpo = 'reposo'; // 'reposo', 'comer', 'correr', 'estudiar'
-  String _capaSistema =
-      'todos'; // 'todos', 'circulatorio', 'digestivo', 'nervioso', 'excretor'
-  String _organoInspeccionado = 'corazon';
-  double _scannerYRelativo = 0.36;
+  /// Un reloj de un minuto: los latidos y las respiraciones se cuentan
+  /// sobre él para que vayan a su ritmo de verdad.
+  late final AnimationController _reloj = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 60),
+  );
+  String _actividad = 'reposo';
+  String _organo = 'corazon';
+  String _aparato = 'todos';
+  double _franjaY = 196;
+  final _anotaciones = <String>[];
 
   @override
-  void initState() {
-    super.initState();
-    _fisioCtrl = AnimationController(
-      duration: const Duration(milliseconds: 2400),
-      vsync: this,
-    )..repeat();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _reloj.stop();
+    } else if (!_reloj.isAnimating) {
+      _reloj.repeat();
+    }
   }
 
   @override
   void dispose() {
-    _fisioCtrl.dispose();
+    _reloj.dispose();
     super.dispose();
   }
 
-  int get _pulsacionesPorMinuto => switch (_estadoCuerpo) {
-    'correr' => 145,
-    'comer' => 86,
-    'estudiar' => 76,
-    _ => 68,
-  };
+  (String, String, IconData, int, int) get _datos =>
+      _actividadesCuerpo.firstWhere((a) => a.$1 == _actividad);
 
-  int get _respiracionesPorMinuto => switch (_estadoCuerpo) {
-    'correr' => 34,
-    'comer' => 17,
-    'estudiar' => 16,
-    _ => 14,
-  };
-
-  int get _saturacionOxigeno => switch (_estadoCuerpo) {
-    'correr' => 97,
-    _ => 99,
-  };
-
-  String get _temperaturaCorporal => switch (_estadoCuerpo) {
-    'correr' => '37.4 °C',
-    'comer' => '36.8 °C',
-    _ => '36.6 °C',
-  };
-
-  int get _glucosaSangre => switch (_estadoCuerpo) {
-    'comer' => 128,
-    'correr' => 82,
-    'estudiar' => 88,
-    _ => 92,
-  };
-
-  int get _filtradoRenal => switch (_estadoCuerpo) {
-    'correr' => 45,
-    'comer' => 65,
-    _ => 60,
-  };
-
-  (String, String) _infoOrganoEnVivo(String id) {
-    return switch ((id, _estadoCuerpo)) {
-      ('corazon', 'correr') => (
-        'Corazón (145 latidos/min)',
-        '¡Bombeo máximo! Al correr, tus músculos necesitan mucho más oxígeno y nutrientes, por lo que el miocardio impulsa la sangre a gran velocidad',
-      ),
-      ('corazon', _) => (
-        'Corazón ($_pulsacionesPorMinuto latidos/min)',
-        'Órgano muscular con cuatro cavidades (aurículas y ventrículos) que impulsa la sangre por arterias, capilares y venas',
-      ),
-      ('pulmones', 'correr') => (
-        'Pulmones y Diafragma (34 resp/min)',
-        'Los bronquios y millones de alvéolos pulmonares aceleran el intercambio de gases: entra O₂ a la sangre y sale CO₂',
-      ),
-      ('pulmones', _) => (
-        'Pulmones y árbol bronquial ($_respiracionesPorMinuto resp/min)',
-        'El aire baja por la tráquea y los bronquios hasta los alvéolos. El músculo diafragma sube y baja para ventilar el pecho',
-      ),
-      ('higado', 'comer') => (
-        'Hígado y Páncreas (Glándulas digestivas)',
-        'El hígado produce bilis, que la vesícula almacena y libera; el páncreas vierte jugo pancreático al duodeno, donde ayudan a digerir grasas y carbohidratos',
-      ),
-      ('higado', _) => (
-        'Hígado, Vesícula y Páncreas (Órganos accesorios)',
-        'El hígado produce bilis, almacena glucógeno y procesa nutrientes; el páncreas libera enzimas digestivas y hormonas como la insulina',
-      ),
-      ('estomago', 'comer') => (
-        'Estómago (Quimo gástrico en acción)',
-        'Las paredes musculares del estómago baten el bolo alimenticio con los jugos gástricos hasta convertirlo en quimo',
-      ),
-      ('estomago', _) => (
-        'Esófago y Estómago',
-        'El esófago conduce el bolo alimenticio hasta el estómago, donde la digestión continúa con los jugos gástricos',
-      ),
-      ('intestinos', 'comer') => (
-        'Intestino Delgado y Grueso (Absorbiendo nutrientes)',
-        'Las vellosidades del intestino delgado pasan glucosa y aminoácidos a la sangre ($glucosaTexto mg/dL); el colon absorbe el agua',
-      ),
-      ('intestinos', _) => (
-        'Intestino Delgado (7 m) e Intestino Grueso',
-        'La mayor parte de los nutrientes se absorbe en el intestino delgado y pasa a la sangre; el intestino grueso recupera parte del agua y ayuda a formar las heces.',
-      ),
-      ('rinones', _) => (
-        'Riñones y Aparato Excretor ($_filtradoRenal mL/h)',
-        'Los dos riñones filtran la sangre continuamente para limpiar las sustancias de desecho y formar la orina que baja por los uréteres a la vejiga',
-      ),
-      ('cerebro', 'estudiar') => (
-        'Cerebro, Cerebelo y Médula Espinal',
-        '¡Neuronas a pleno rendimiento! La corteza cerebral procesa la atención, la memoria y el razonamiento consumiendo glucosa y oxígeno',
-      ),
-      ('cerebro', _) => (
-        'Cerebro, Cerebelo y Médula Espinal',
-        'El cerebro dirige los pensamientos y sentidos, el cerebelo coordina el equilibrio y la médula espinal transmite impulsos nerviosos',
-      ),
-      _ => (
-        'Esqueleto, Articulaciones y Musculatura',
-        'Los huesos, unidos por articulaciones y movidos por los músculos esqueléticos, sostienen el cuerpo y protegen los órganos vitales',
-      ),
-    };
+  void _cambiar(VoidCallback cambio) {
+    context.sonidoSeleccion();
+    setState(cambio);
   }
 
-  String get glucosaTexto => '$_glucosaSangre';
+  /// Elige el órgano [id] y lleva la franja hasta él.
+  void _elegirOrgano(String id) {
+    final sitio = sitioOrganoCuerpo(id)!;
+    _cambiar(() {
+      _organo = id;
+      _franjaY = id == 'esqueleto' ? 330 : sitio.center.dy;
+    });
+  }
 
-  void _actualizarEscannerPorPosicion(Offset localPos, Size size) {
-    final ry = (localPos.dy / size.height).clamp(0.10, 0.90);
-    final rx = localPos.dx / size.width;
-    String organoDetectado = _organoInspeccionado;
-    if (ry < 0.22) {
-      organoDetectado = 'cerebro';
-    } else if (ry < 0.42) {
-      organoDetectado = rx < 0.42 ? 'pulmones' : 'corazon';
-    } else if (ry < 0.54) {
-      organoDetectado = rx < 0.40 ? 'higado' : 'estomago';
-    } else if (ry < 0.63) {
-      organoDetectado = 'rinones';
-    } else if (ry < 0.74) {
-      organoDetectado = 'intestinos';
-    } else {
-      organoDetectado = 'esqueleto';
+  /// Mueve la franja hasta [punto] (en el lienzo del cuerpo) y escanea el
+  /// órgano que haya debajo.
+  void _escanear(Offset punto, {bool sonar = false}) {
+    final y = punto.dy.clamp(_altoFranja / 2, lienzoCuerpo.height - 30);
+    String? encontrado;
+    for (final (id, _, _) in _organosEscaner.reversed) {
+      if (sitioOrganoCuerpo(id)!.contains(Offset(punto.dx, y))) {
+        encontrado = id;
+        break;
+      }
+    }
+    if (sonar && encontrado != null && encontrado != _organo) {
+      context.sonidoSeleccion();
     }
     setState(() {
-      _scannerYRelativo = ry;
-      _organoInspeccionado = organoDetectado;
+      _franjaY = y;
+      if (encontrado != null) _organo = encontrado;
+    });
+  }
+
+  void _anotar() {
+    context.sonidoToque();
+    setState(() {
+      _anotaciones.add(_actividad);
+      if (_anotaciones.length > 6) _anotaciones.removeAt(0);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final (tituloOrgano, detalleOrgano) = _infoOrganoEnVivo(
-      _organoInspeccionado,
-    );
-    final idEnciclopedia = switch (_organoInspeccionado) {
-      'higado' => 'aparato-digestivo',
-      'rinones' => 'nutrientes',
-      _ => _organoInspeccionado,
-    };
-
+    final datos = _datos;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Monitor biomédico multiparamétrico con 6 constantes fisiológicas en vivo
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(
-                const Color(0xFF0F172A),
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFF38BDF8)),
-                width: 2.2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const DibujoMascota(
-                      gesto: 'hola',
-                      tamano: 50,
-                      traje: 'doctor',
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.tr(
-                              'Monitor Biomédico y Fluoroscopia de 6.º Primaria',
-                            ),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w900,
-                              color: context.coloresNaturales.contenido(
-                                Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            context.tr(
-                              'Desliza el haz de rayos X o selecciona un órgano para inspeccionar la nutrición, relación y locomoción en vivo.',
-                            ),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: context.coloresNaturales.contenido(
-                                Color(0xFF94A3B8),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _ChipConstanteVital(
-                      texto: '♥ $_pulsacionesPorMinuto LPM',
-                      fondo: context.coloresNaturales.superficie(
-                        const Color(0xFF881337),
-                      ),
-                      colorTexto: context.coloresNaturales.contenido(
-                        const Color(0xFFFDA4AF),
-                      ),
-                    ),
-                    _ChipConstanteVital(
-                      texto: '≈ $_respiracionesPorMinuto RPM',
-                      fondo: context.coloresNaturales.superficie(
-                        const Color(0xFF0C4A6E),
-                      ),
-                      colorTexto: context.coloresNaturales.contenido(
-                        const Color(0xFF7DD3FC),
-                      ),
-                    ),
-                    _ChipConstanteVital(
-                      texto: 'O₂ $_saturacionOxigeno %',
-                      fondo: context.coloresNaturales.superficie(
-                        const Color(0xFF064E3B),
-                      ),
-                      colorTexto: context.coloresNaturales.contenido(
-                        const Color(0xFF6EE7B7),
-                      ),
-                    ),
-                    _ChipConstanteVital(
-                      texto: '🌡️ $_temperaturaCorporal',
-                      fondo: context.coloresNaturales.superficie(
-                        const Color(0xFF78350F),
-                      ),
-                      colorTexto: context.coloresNaturales.contenido(
-                        const Color(0xFFFDE68A),
-                      ),
-                    ),
-                    _ChipConstanteVital(
-                      texto: '⚡ Glucosa $_glucosaSangre mg/dL',
-                      fondo: context.coloresNaturales.superficie(
-                        const Color(0xFF4C1D95),
-                      ),
-                      colorTexto: context.coloresNaturales.contenido(
-                        const Color(0xFFDDD6FE),
-                      ),
-                    ),
-                    _ChipConstanteVital(
-                      texto: '💧 Riñón $_filtradoRenal mL/h',
-                      fondo: context.coloresNaturales.superficie(
-                        const Color(0xFF1E3A8A),
-                      ),
-                      colorTexto: context.coloresNaturales.contenido(
-                        const Color(0xFF93C5FD),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          const _GuiaEscaner(),
+          const SizedBox(height: 10),
+          _PanelActividades(
+            elegida: _actividad,
+            onElegir: (id) => _cambiar(() => _actividad = id),
+          ),
+          const SizedBox(height: 10),
+          _visor(),
+          const SizedBox(height: 8),
+          _ChipsOrganos(elegido: _organo, onElegir: _elegirOrgano),
+          const SizedBox(height: 10),
+          _FichaOrganoEscaner(
+            organo: _organo,
+            actividad: _actividad,
+            trabajaMas: _trabajanMas[_actividad]!.contains(_organo),
+          ),
+          const SizedBox(height: 10),
+          AnimatedBuilder(
+            animation: _reloj,
+            builder: (context, _) => _MedidoresCuerpo(
+              latidos: datos.$4,
+              respiraciones: datos.$5,
+              segundos: _reloj.value * 60,
+              explicacion: _explicacionActividad(_actividad),
+              onAnotar: _anotar,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          _FiltroAparatos(
+            elegido: _aparato,
+            onElegir: (id) => _cambiar(() => _aparato = id),
+          ),
+          const SizedBox(height: 10),
+          _CuadernoCuerpo(anotaciones: _anotaciones),
+        ],
+      ),
+    );
+  }
 
-          // Escáner anatómico interactivo en tiempo real
-          Container(
+  Widget _visor() {
+    final colores = context.coloresNaturales;
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final escala = math.min(
+          (restricciones.maxWidth - 6) / lienzoCuerpo.width,
+          520 / lienzoCuerpo.height,
+        );
+        final ancho = lienzoCuerpo.width * escala;
+        final alto = lienzoCuerpo.height * escala;
+        Offset aLienzo(Offset local) => Offset(
+          (local.dx - (restricciones.maxWidth - ancho) / 2) / escala,
+          local.dy / escala,
+        );
+        return Semantics(
+          label: context.tr(
+            'Escáner de rayos X. Arrastra la franja para mirar dentro del cuerpo.',
+          ),
+          child: Container(
             key: const Key('visor-rayos-x'),
-            height: 365,
             decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(
-                const Color(0xFF071022),
-              ),
-              borderRadius: BorderRadius.circular(24),
+              color: colores.superficie(const Color(0xFF071022)),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFF0284C7)),
+                color: colores.borde(const Color(0xFF0284C7)),
                 width: 3,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: context.coloresNaturales.sombra(Color(0x330284C7)),
-                  offset: Offset(0, 5),
-                  blurRadius: 8,
-                ),
-              ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(21),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final size = Size(
-                    constraints.maxWidth,
-                    constraints.maxHeight,
-                  );
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (d) =>
-                        _actualizarEscannerPorPosicion(d.localPosition, size),
-                    onPanUpdate: (d) =>
-                        _actualizarEscannerPorPosicion(d.localPosition, size),
+              borderRadius: BorderRadius.circular(19),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) =>
+                    _escanear(aLienzo(d.localPosition), sonar: true),
+                onVerticalDragUpdate: (d) =>
+                    _escanear(aLienzo(d.localPosition), sonar: true),
+                child: Center(
+                  child: SizedBox(
+                    width: ancho,
+                    height: alto,
                     child: AnimatedBuilder(
-                      animation: _fisioCtrl,
-                      builder: (context, _) {
-                        return Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            CustomPaint(
-                              painter: _PintorEscannerRayosXVivo(
-                                estadoCuerpo: _estadoCuerpo,
-                                capaSistema: _capaSistema,
-                                organoActivo: _organoInspeccionado,
-                                scannerYRelativo: _scannerYRelativo,
-                                fase: _fisioCtrl.value,
-                              ),
-                            ),
-                            Positioned(
-                              right: 8,
-                              top: 8,
-                              bottom: 8,
-                              child: Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  for (final (id, nombre) in [
-                                    ('cerebro', 'Cerebro'),
-                                    ('pulmones', 'Pulmones'),
-                                    ('corazon', 'Corazón'),
-                                    ('higado', 'Hígado'),
-                                    ('estomago', 'Estómago'),
-                                    ('rinones', 'Riñones'),
-                                    ('intestinos', 'Intestinos'),
-                                    ('esqueleto', 'Esqueleto'),
-                                  ])
-                                    _BotonOrganoEscanner(
-                                      id: id,
-                                      etiqueta: context.tr(nombre),
-                                      activo: _organoInspeccionado == id,
-                                      alTocar: () => setState(() {
-                                        _organoInspeccionado = id;
-                                        _scannerYRelativo = switch (id) {
-                                          'cerebro' => 0.14,
-                                          'pulmones' => 0.33,
-                                          'corazon' => 0.37,
-                                          'higado' => 0.47,
-                                          'estomago' => 0.49,
-                                          'rinones' => 0.57,
-                                          'intestinos' => 0.65,
-                                          _ => 0.80,
-                                        };
-                                      }),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                      animation: _reloj,
+                      builder: (context, _) => _escena(escala),
                     ),
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Tarjeta de inspección del órgano enfocado
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(Colors.white),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFF38BDF8)),
-                width: 2,
-              ),
-            ),
-            child: Row(
-              children: [
-                IconoOrgano(id: _organoInspeccionado, size: 54),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr(tituloOrgano),
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF0F172A),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${context.tr(detalleOrgano)} • ${DatosEnciclopedicosFicha.de(idEnciclopedia).datoCientifico}',
-                        style: TextStyle(
-                          fontSize: 12.2,
-                          fontWeight: FontWeight.w700,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF334155),
-                          ),
-                          height: 1.24,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Controles de actividad física y filtro de aparatos del cuerpo
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(Colors.white),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFFBAE6FD)),
-                width: 2,
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _escena(double escala) {
+    final segundos = _reloj.value * 60;
+    final datos = _datos;
+    // Fase de 0 a 1 de cada latido y de cada respiración.
+    final latido = (segundos * datos.$4 / 60) % 1;
+    final respiro = (segundos * datos.$5 / 60) % 1;
+    final franja = Rect.fromLTWH(
+      0,
+      (_franjaY - _altoFranja / 2) * escala,
+      lienzoCuerpo.width * escala,
+      _altoFranja * escala,
+    );
+    final trabajan = _trabajanMas[_actividad]!;
+    // Los huesos ya los pinta la silueta: los demás órganos van encima.
+    final dibujados = [
+      for (final (id, _, _) in _organosEscaner)
+        if (id != 'esqueleto') id,
+    ];
+
+    Widget organo(String id, {required bool dentro}) {
+      final sitio = sitioOrganoCuerpo(id)!;
+      final (aparato, _, _, _) = _aparatoDe(id);
+      final apagado = _aparato != 'todos' && _aparato != aparato;
+      final double escalaOrgano = switch (id) {
+        // El corazón se encoge un momento en cada latido.
+        'corazon' => 1 + .09 * math.max(0, math.sin(latido * 2 * math.pi)),
+        // Los pulmones se hinchan al coger aire y se deshinchan al soltarlo.
+        'pulmones' => 1 + .06 * math.sin(respiro * 2 * math.pi),
+        'estomago' when _actividad == 'comer' =>
+          1 + .04 * math.sin(segundos * 2 * math.pi / 2.5),
+        'intestinos' when _actividad == 'comer' =>
+          1 + .03 * math.sin(segundos * 2 * math.pi / 3),
+        _ => 1.0,
+      };
+      return Positioned(
+        left: sitio.left * escala,
+        top: sitio.top * escala,
+        width: sitio.width * escala,
+        height: sitio.height * escala,
+        child: Opacity(
+          opacity: dentro ? (apagado ? .25 : 1) : (apagado ? .05 : .16),
+          child: Transform.scale(
+            scale: escalaOrgano,
+            child: IconoOrgano(
+              id: id,
+              size: math.max(sitio.width, sitio.height) * escala,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _PintorSiluetaRayos(franja: franja, escala: escala),
+          ),
+        ),
+        for (final id in dibujados) organo(id, dentro: false),
+        Positioned.fill(
+          child: ClipRect(
+            clipper: _RecorteFranja(franja),
+            child: Stack(
+              children: [for (final id in dibujados) organo(id, dentro: true)],
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _PintorFranjaEscaner(
+                franja: franja,
+                escala: escala,
+                elegido: _organo == 'esqueleto'
+                    ? null
+                    : sitioOrganoCuerpo(_organo)!,
+                trabajan: [for (final id in trabajan) _insignia(id)],
+                colorElegido: _aparatoDe(_organo).$4,
+                pulso: (segundos / 1.4) % 1,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 6,
+          top: (franja.top - 22).clamp(4.0, double.infinity),
+          child: _RotuloFranja(texto: _nombreOrgano(_organo)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Dónde va la insignia de «trabaja más» de cada órgano, en el lienzo.
+Offset _insignia(String id) => id == 'esqueleto'
+    ? const Offset(250, 372)
+    : sitioOrganoCuerpo(id)!.topRight.translate(-6, 6);
+
+class _RecorteFranja extends CustomClipper<Rect> {
+  const _RecorteFranja(this.franja);
+
+  final Rect franja;
+
+  @override
+  Rect getClip(Size size) => franja;
+
+  @override
+  bool shouldReclip(_RecorteFranja old) => old.franja != franja;
+}
+
+class _RotuloFranja extends StatelessWidget {
+  const _RotuloFranja({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: const Color(0xFF0C4A6E),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: const Color(0xFF7DD3FC), width: 1.2),
+    ),
+    child: Texto(
+      texto,
+      style: const TextStyle(
+        fontSize: 11.5,
+        fontWeight: FontWeight.w900,
+        color: Colors.white,
+      ),
+    ),
+  );
+}
+
+/// Natu con bata explica el experimento.
+class _GuiaEscaner extends StatelessWidget {
+  const _GuiaEscaner();
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colores.borde(const Color(0xFF7DD3FC)),
+          width: 2,
+        ),
+      ),
+      child: Row(
+        children: [
+          const DibujoMascota(gesto: 'pista', tamano: 50, traje: 'doctor'),
+          const SizedBox(width: 10),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.tr('1. ¿Qué está haciendo el cuerpo ahora?'),
+                Texto(
+                  'El escáner del cuerpo',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF0C4A6E),
-                    ),
+                    color: colores.contenido(const Color(0xFF0C4A6E)),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (final (id, label, icon) in [
-                      ('reposo', 'En reposo', Icons.self_improvement_rounded),
-                      ('comer', 'Digiriendo', Icons.restaurant_rounded),
-                      ('correr', 'Corriendo', Icons.directions_run_rounded),
-                      ('estudiar', 'Estudiando', Icons.psychology_rounded),
-                    ])
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2.5),
-                          child: _BotonControlLaboratorio(
-                            key: Key('accion-cuerpo-$id'),
-                            icono: icon,
-                            etiqueta: context.tr(label),
-                            activo: _estadoCuerpo == id,
-                            colorActivo: const Color(0xFFE11D48),
-                            alPulsar: () => setState(() => _estadoCuerpo = id),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  context.tr('2. Filtro de Aparatos y Sistemas del Cuerpo'),
+                const SizedBox(height: 2),
+                Texto(
+                  'Elige qué hace el cuerpo y pasa el escáner arriba y abajo. ¿Qué órganos trabajan más? ¿Cuándo late más deprisa el corazón?',
                   style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      Color(0xFF0C4A6E),
-                    ),
+                    fontSize: 12,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: colores.tenue,
                   ),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final (id, label) in [
-                      ('todos', 'Todos los sistemas'),
-                      ('circulatorio', 'Respiratorio y Circulatorio'),
-                      ('digestivo', 'Digestivo y Glándulas'),
-                      ('excretor', 'Aparato Excretor'),
-                      ('nervioso', 'Nervioso y Locomotor'),
-                    ])
-                      ChoiceChip(
-                        key: Key('capa-rayos-$id'),
-                        label: Text(context.tr(label)),
-                        selected: _capaSistema == id,
-                        selectedColor: context.coloresNaturales.contenido(
-                          const Color(0xFF0284C7),
-                        ),
-                        labelStyle: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
-                          color: context.coloresNaturales.contenido(
-                            _capaSistema == id
-                                ? Colors.white
-                                : const Color(0xFF1E293B),
-                          ),
-                        ),
-                        onSelected: (_) => setState(() => _capaSistema = id),
-                      ),
-                  ],
                 ),
               ],
             ),
@@ -549,719 +492,956 @@ class _LaboratorioRayosXState extends State<_LaboratorioRayosX>
   }
 }
 
-class _ChipConstanteVital extends StatelessWidget {
-  const _ChipConstanteVital({
-    required this.texto,
-    required this.fondo,
-    required this.colorTexto,
-  });
+class _PanelActividades extends StatelessWidget {
+  const _PanelActividades({required this.elegida, required this.onElegir});
 
-  final String texto;
-  final Color fondo;
-  final Color colorTexto;
+  final String elegida;
+  final ValueChanged<String> onElegir;
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(fondo),
-        borderRadius: BorderRadius.circular(999),
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colores.borde(const Color(0xFFE2E8F0))),
       ),
-      child: Text(
-        context.tr(texto),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          color: context.coloresNaturales.contenido(colorTexto),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.accessibility_new_rounded,
+                size: 18,
+                color: colores.contenido(const Color(0xFFE11D48)),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Texto(
+                  '¿Qué está haciendo el cuerpo?',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    color: colores.tinta,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (id, nombre, icono, _, _) in _actividadesCuerpo)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                    child: _BotonControlLaboratorio(
+                      key: Key('accion-cuerpo-$id'),
+                      icono: icono,
+                      etiqueta: context.tr(nombre),
+                      activo: elegida == id,
+                      colorActivo: const Color(0xFFE11D48),
+                      alPulsar: () => onElegir(id),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _BotonOrganoEscanner extends StatelessWidget {
-  const _BotonOrganoEscanner({
-    required this.id,
-    required this.etiqueta,
-    required this.activo,
-    required this.alTocar,
-  });
+/// Los órganos en fila, para elegirlos sin tener que acertar en el dibujo.
+class _ChipsOrganos extends StatelessWidget {
+  const _ChipsOrganos({required this.elegido, required this.onElegir});
 
-  final String id;
-  final String etiqueta;
-  final bool activo;
-  final VoidCallback alTocar;
+  final String elegido;
+  final ValueChanged<String> onElegir;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: context.coloresNaturales.superficie(
-        activo ? const Color(0xFF0284C7) : const Color(0xFF1E293B),
-      ),
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: alTocar,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: context.coloresNaturales.borde(
-                activo ? const Color(0xFF7DD3FC) : const Color(0xFF334155),
+    final colores = context.coloresNaturales;
+    const orden = [
+      'cerebro',
+      'pulmones',
+      'corazon',
+      'higado',
+      'estomago',
+      'intestinos',
+      'rinones',
+      'esqueleto',
+    ];
+    return SizedBox(
+      height: 64,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final id in orden)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Semantics(
+                button: true,
+                selected: id == elegido,
+                label: context.tr(_nombreOrgano(id)),
+                child: Material(
+                  color: colores.superficie(
+                    id == elegido ? const Color(0xFFE0F2FE) : Colors.white,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    key: Key('organo-escaner-$id'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => onElegir(id),
+                    child: Container(
+                      width: 60,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: colores.borde(
+                            id == elegido
+                                ? const Color(0xFF0284C7)
+                                : const Color(0xFFE2E8F0),
+                          ),
+                          width: id == elegido ? 2.2 : 1.2,
+                        ),
+                      ),
+                      child: ExcludeSemantics(
+                        child: IconoOrgano(id: id, size: 52),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              width: 1.4,
             ),
-          ),
-          child: Text(
-            etiqueta,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w900,
-              color: context.coloresNaturales.contenido(
-                activo ? Colors.white : const Color(0xFFCBD5E1),
-              ),
-            ),
-          ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _PintorEscannerRayosXVivo extends CustomPainter {
-  const _PintorEscannerRayosXVivo({
-    required this.estadoCuerpo,
-    required this.capaSistema,
-    required this.organoActivo,
-    required this.scannerYRelativo,
-    required this.fase,
+class _FichaOrganoEscaner extends StatelessWidget {
+  const _FichaOrganoEscaner({
+    required this.organo,
+    required this.actividad,
+    required this.trabajaMas,
   });
 
-  final String estadoCuerpo;
-  final String capaSistema;
-  final String organoActivo;
-  final double scannerYRelativo;
-  final double fase;
+  final String organo;
+  final String actividad;
+  final bool trabajaMas;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    final (_, _, aparato, color) = _aparatoDe(organo);
+    final icono = _actividadesCuerpo.firstWhere((a) => a.$1 == actividad).$3;
+    return Container(
+      key: const Key('ficha-organo-escaner'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colores.borde(color), width: 2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconoOrgano(id: organo, size: 60),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Texto(
+                      _nombreOrgano(organo),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: colores.tinta,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colores.superficie(color.withValues(alpha: .12)),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Texto(
+                        aparato,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          color: colores.contenido(color),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Texto(
+                  _funcionOrgano(organo),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: colores.tenue,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colores.superficie(
+                      trabajaMas
+                          ? const Color(0xFFFFF1F2)
+                          : const Color(0xFFF8FAFC),
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        icono,
+                        size: 18,
+                        color: colores.contenido(
+                          trabajaMas
+                              ? const Color(0xFFE11D48)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Texto(
+                          _organoAhora(organo, actividad),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                            color: colores.tinta,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Los latidos y las respiraciones por minuto, con un corazón que late y
+/// unos pulmones que respiran a ese ritmo.
+class _MedidoresCuerpo extends StatelessWidget {
+  const _MedidoresCuerpo({
+    required this.latidos,
+    required this.respiraciones,
+    required this.segundos,
+    required this.explicacion,
+    required this.onAnotar,
+  });
+
+  final int latidos;
+  final int respiraciones;
+  final double segundos;
+  final String explicacion;
+  final VoidCallback onAnotar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    final latido = (segundos * latidos / 60) % 1;
+    final respiro = (segundos * respiraciones / 60) % 1;
+    Widget medidor({
+      required Key clave,
+      required IconData icono,
+      required double escala,
+      required int valor,
+      required String unidad,
+      required double maximo,
+      required Color color,
+    }) => Expanded(
+      child: Container(
+        key: clave,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colores.superficie(color.withValues(alpha: .07)),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox.square(
+                  dimension: 30,
+                  child: Transform.scale(
+                    scale: escala,
+                    child: Icon(
+                      icono,
+                      size: 26,
+                      color: colores.contenido(color),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$valor',
+                  style: TextStyle(
+                    fontSize: 28,
+                    height: 1,
+                    fontWeight: FontWeight.w900,
+                    color: colores.contenido(color),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Texto(
+              unidad,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: colores.tenue,
+              ),
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: valor / maximo,
+                minHeight: 7,
+                color: colores.contenido(color),
+                backgroundColor: colores.superficie(
+                  color.withValues(alpha: .15),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFBAE6FD)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              medidor(
+                clave: const Key('medidor-latidos'),
+                icono: Icons.favorite_rounded,
+                escala: 1 + .18 * math.max(0, math.sin(latido * 2 * math.pi)),
+                valor: latidos,
+                unidad: 'latidos por minuto',
+                maximo: 170,
+                color: const Color(0xFFE11D48),
+              ),
+              const SizedBox(width: 8),
+              medidor(
+                clave: const Key('medidor-respiraciones'),
+                icono: Icons.air_rounded,
+                escala: 1 + .12 * math.sin(respiro * 2 * math.pi),
+                valor: respiraciones,
+                unidad: 'respiraciones por minuto',
+                maximo: 45,
+                color: const Color(0xFF0284C7),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Texto(
+            explicacion,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              fontWeight: FontWeight.w800,
+              color: colores.tinta,
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('anotar-cuerpo'),
+            onPressed: onAnotar,
+            icon: const Icon(Icons.edit_note_rounded),
+            label: Texto('Anotar este resultado'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FiltroAparatos extends StatelessWidget {
+  const _FiltroAparatos({required this.elegido, required this.onElegir});
+
+  final String elegido;
+  final ValueChanged<String> onElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    Widget chip(String id, String nombre, Color color) => ChoiceChip(
+      key: Key('capa-rayos-$id'),
+      avatar: CircleAvatar(
+        backgroundColor: colores.contenido(color),
+        radius: 6,
+      ),
+      label: Texto(nombre),
+      selected: elegido == id,
+      showCheckmark: false,
+      selectedColor: colores.superficie(color.withValues(alpha: .18)),
+      side: BorderSide(
+        color: colores.borde(elegido == id ? color : const Color(0xFFE2E8F0)),
+        width: elegido == id ? 2 : 1,
+      ),
+      labelStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w900,
+        color: colores.tinta,
+      ),
+      onSelected: (_) => onElegir(id),
+    );
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colores.superficie(Colors.white),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colores.borde(const Color(0xFFE2E8F0))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Texto(
+            'Ver un solo aparato',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w900,
+              color: colores.tinta,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Texto(
+            'Los órganos que trabajan juntos forman un aparato. Elige uno y el escáner solo enseñará los suyos.',
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.25,
+              fontWeight: FontWeight.w700,
+              color: colores.tenue,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              chip('todos', 'Todos', const Color(0xFF0F172A)),
+              for (final (id, nombre, _, color) in _aparatosCuerpo)
+                chip(id, nombre, color),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CuadernoCuerpo extends StatelessWidget {
+  const _CuadernoCuerpo({required this.anotaciones});
+
+  final List<String> anotaciones;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      key: const Key('cuaderno-cuerpo'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFFFBEB)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFFCD34D)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.menu_book_rounded,
+                color: colores.contenido(const Color(0xFFB45309)),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Texto(
+                  'Cuaderno del experimento',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: colores.tinta,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (anotaciones.isEmpty)
+            Texto(
+              'Anota el resultado durmiendo y corriendo. ¿Cuántas veces más late el corazón al correr?',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: colores.tenue,
+              ),
+            )
+          else
+            for (final (i, id) in anotaciones.indexed)
+              Padding(
+                key: Key('anotacion-cuerpo-$i'),
+                padding: const EdgeInsets.only(bottom: 6),
+                child: _FilaCuadernoCuerpo(actividad: id),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilaCuadernoCuerpo extends StatelessWidget {
+  const _FilaCuadernoCuerpo({required this.actividad});
+
+  final String actividad;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    final (_, nombre, icono, latidos, respiraciones) = _actividadesCuerpo
+        .firstWhere((a) => a.$1 == actividad);
+    Widget barra(int valor, double maximo, Color color, IconData simbolo) =>
+        Row(
+          children: [
+            Icon(simbolo, size: 13, color: colores.contenido(color)),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: valor / maximo,
+                  child: Container(
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: colores.contenido(color),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 30,
+              child: Text(
+                '$valor',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: colores.contenido(color),
+                ),
+              ),
+            ),
+          ],
+        );
+    return Row(
+      children: [
+        Icon(
+          icono,
+          size: 20,
+          color: colores.contenido(const Color(0xFFB45309)),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 96,
+          child: Texto(
+            nombre,
+            maxLines: 2,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: colores.tinta,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              barra(
+                latidos,
+                170,
+                const Color(0xFFE11D48),
+                Icons.favorite_rounded,
+              ),
+              const SizedBox(height: 3),
+              barra(
+                respiraciones,
+                45,
+                const Color(0xFF0284C7),
+                Icons.air_rounded,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// --- Dibujos del escáner ---
+
+/// El cuerpo visto con rayos X, en el lienzo [lienzoCuerpo]: la silueta
+/// azul oscura y, dentro de la [franja], los huesos del tronco y la cabeza
+/// brillando.
+class _PintorSiluetaRayos extends CustomPainter {
+  const _PintorSiluetaRayos({required this.franja, required this.escala});
+
+  final Rect franja;
+  final double escala;
+
+  static const _brazo = [Offset(152, 146), Offset(124, 222), Offset(110, 288)];
+  static const _pierna = [Offset(178, 314), Offset(175, 368), Offset(172, 410)];
+
+  static List<Offset> _espejo(List<Offset> puntos) => [
+    for (final p in puntos) Offset(lienzoCuerpo.width - p.dx, p.dy),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final cx = w * 0.42;
-
-    // 1. Cuadrícula médica de fluoroscopia
-    final pGrid = Paint()
-      ..color = const Color(0xFF13233F)
+    // La rejilla del monitor.
+    final rejilla = Paint()
+      ..color = const Color(0xFF10223F)
       ..strokeWidth = 1;
-    for (double x = 0; x < w; x += 26) {
-      canvas.drawLine(Offset(x, 0), Offset(x, h), pGrid);
+    for (var x = 0.0; x < size.width; x += 22) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), rejilla);
     }
-    for (double y = 0; y < h; y += 26) {
-      canvas.drawLine(Offset(0, y), Offset(w, y), pGrid);
+    for (var y = 0.0; y < size.height; y += 22) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rejilla);
     }
 
-    final multRitmo = switch (estadoCuerpo) {
-      'correr' => 2.8,
-      'comer' => 1.4,
-      'estudiar' => 1.3,
-      _ => 1.0,
-    };
-    final ondaLatido = math.sin(fase * 2 * math.pi * multRitmo);
-    final ondaResp = math.sin(fase * 2 * math.pi * (multRitmo * 0.55));
+    canvas.save();
+    canvas.scale(escala);
+    final silueta = _silueta();
+    canvas.drawPath(
+      silueta,
+      Paint()
+        ..color = const Color(0xFF38BDF8).withValues(alpha: .18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawPath(silueta, Paint()..color = const Color(0xFF0D2140));
+    canvas.drawPath(
+      silueta,
+      Paint()
+        ..color = const Color(0xFF38BDF8).withValues(alpha: .7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+    // Fuera de la franja los huesos apenas se adivinan; dentro, brillan.
+    _huesos(canvas, .18);
+    canvas.restore();
 
-    // 2. Silueta anatómica proporcionada del cuerpo humano (cabeza, cuello, hombros, brazos, tronco, pelvis y piernas)
-    final pSiluetaRelleno = Paint()..color = const Color(0xFF0D213F);
-    final pSiluetaBorde = Paint()
-      ..color = const Color(0xFF38BDF8).withValues(alpha: 0.65)
+    canvas.save();
+    canvas.clipRect(franja);
+    canvas.drawRect(
+      franja,
+      Paint()..color = const Color(0xFF38BDF8).withValues(alpha: .08),
+    );
+    canvas.scale(escala);
+    _huesos(canvas, .9);
+    canvas.restore();
+  }
+
+  /// La silueta del niño: cabeza, cuello, tronco y extremidades.
+  Path _silueta() {
+    var silueta = Path()
+      ..addOval(
+        Rect.fromCenter(center: const Offset(200, 52), width: 116, height: 104),
+      )
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(184, 92, 32, 36),
+          const Radius.circular(8),
+        ),
+      );
+    final tronco = Path()
+      ..moveTo(176, 118)
+      ..lineTo(224, 118)
+      ..quadraticBezierTo(262, 120, 268, 150)
+      ..quadraticBezierTo(266, 250, 256, 330)
+      ..lineTo(144, 330)
+      ..quadraticBezierTo(134, 250, 132, 150)
+      ..quadraticBezierTo(138, 120, 176, 118)
+      ..close();
+    silueta = Path.combine(PathOperation.union, silueta, tronco);
+    for (final (puntos, ancho) in [
+      (_brazo, 30.0),
+      (_espejo(_brazo), 30.0),
+      (_pierna, 42.0),
+      (_espejo(_pierna), 42.0),
+    ]) {
+      // Cada tramo del brazo o de la pierna es una cápsula.
+      for (var i = 0; i < puntos.length - 1; i++) {
+        silueta = Path.combine(
+          PathOperation.union,
+          silueta,
+          _capsula(puntos[i], puntos[i + 1], ancho / 2),
+        );
+      }
+    }
+    for (final s in [-1.0, 1.0]) {
+      silueta = Path.combine(
+        PathOperation.union,
+        silueta,
+        Path()..addOval(
+          Rect.fromCenter(
+            center: Offset(200 + s * 92, 300),
+            width: 30,
+            height: 34,
+          ),
+        ),
+      );
+    }
+    return silueta;
+  }
+
+  static Path _capsula(Offset a, Offset b, double radio) {
+    final d = b - a;
+    final largo = d.distance;
+    final angulo = math.atan2(d.dy, d.dx);
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(-radio, -radio, largo + radio * 2, radio * 2),
+      Radius.circular(radio),
+    );
+    final matriz = Matrix4.identity()
+      ..translateByDouble(a.dx, a.dy, 0, 1)
+      ..rotateZ(angulo);
+    return (Path()..addRRect(rect)).transform(matriz.storage);
+  }
+
+  void _huesos(Canvas canvas, double brillo) {
+    final relleno = Paint()
+      ..color = const Color(0xFFE0F2FE).withValues(alpha: brillo);
+    final trazo = Paint()
+      ..color = const Color(0xFFE0F2FE).withValues(alpha: brillo)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2;
-
-    // Cabeza y orejas
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    final fino = Paint()
+      ..color = const Color(0xFFE0F2FE).withValues(alpha: brillo * .9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.4
+      ..strokeCap = StrokeCap.round;
+    // Cráneo y mandíbula.
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(cx, h * 0.13),
-        width: h * 0.16,
-        height: h * 0.18,
-      ),
-      pSiluetaRelleno,
+      Rect.fromCenter(center: const Offset(200, 48), width: 104, height: 90),
+      fino,
     );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(cx, h * 0.13),
-        width: h * 0.16,
-        height: h * 0.18,
-      ),
-      pSiluetaBorde,
+    canvas.drawArc(
+      Rect.fromCenter(center: const Offset(200, 70), width: 64, height: 50),
+      .25,
+      math.pi - .5,
+      false,
+      fino,
     );
-    // Cuello
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(cx, h * 0.23),
-          width: h * 0.065,
-          height: h * 0.055,
-        ),
-        const Radius.circular(6),
-      ),
-      pSiluetaRelleno,
-    );
-    // Brazos a ambos lados del tronco
-    for (final dir in [-1.0, 1.0]) {
-      final brazo = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(cx + dir * h * 0.22, h * 0.45),
-          width: h * 0.065,
-          height: h * 0.36,
-        ),
-        const Radius.circular(18),
-      );
-      canvas.drawRRect(brazo, pSiluetaRelleno);
-      canvas.drawRRect(brazo, pSiluetaBorde);
-    }
-    // Tronco y pelvis
-    final torsoRect = RRect.fromRectAndCorners(
-      Rect.fromCenter(
-        center: Offset(cx, h * 0.48),
-        width: h * 0.34,
-        height: h * 0.46,
-      ),
-      topLeft: const Radius.circular(32),
-      topRight: const Radius.circular(32),
-      bottomLeft: const Radius.circular(24),
-      bottomRight: const Radius.circular(24),
-    );
-    canvas.drawRRect(torsoRect, pSiluetaRelleno);
-    canvas.drawRRect(torsoRect, pSiluetaBorde);
-    // Piernas
-    for (final dx in [-h * 0.085, h * 0.085]) {
-      final pierna = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(cx + dx, h * 0.83),
-          width: h * 0.105,
-          height: h * 0.26,
-        ),
-        const Radius.circular(16),
-      );
-      canvas.drawRRect(pierna, pSiluetaRelleno);
-      canvas.drawRRect(pierna, pSiluetaBorde);
-    }
-
-    final verTodos = capaSistema == 'todos';
-
-    // 3. CAPA ESQUELETO Y SISTEMA NERVIOSO (Cráneo, Clavículas, Costillas, Pelvis, Fémures, Cerebro y Nervios)
-    if (verTodos || capaSistema == 'nervioso') {
-      final activoEsq = organoActivo == 'esqueleto';
-      final pHueso = Paint()
-        ..color = const Color(0xFFE2E8F0)
-            .withValues(alpha: activoEsq ? 0.95 : 0.42)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = activoEsq ? 3.4 : 2.6
-        ..strokeCap = StrokeCap.round;
-
-      // Columna vertebral con vértebras y esternón
-      canvas.drawLine(Offset(cx, h * 0.21), Offset(cx, h * 0.69), pHueso);
-      // Clavículas
-      canvas.drawLine(
-        Offset(cx - h * 0.15, h * 0.27),
-        Offset(cx + h * 0.15, h * 0.27),
-        pHueso,
-      );
-      // 5 pares de costillas arqueadas formando la caja torácica
-      for (var i = 0; i < 5; i++) {
-        final ry = h * (0.30 + i * 0.032);
-        final anchoCostilla = h * (0.26 - i * 0.012);
-        canvas.drawArc(
-          Rect.fromCenter(
-            center: Offset(cx, ry),
-            width: anchoCostilla,
-            height: 15,
-          ),
-          0.1,
-          math.pi - 0.2,
-          false,
-          pHueso,
-        );
-      }
-      // Cintura pélvica (ilion) y fémures con cabeza articular
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx - h * 0.07, h * 0.69),
-          width: h * 0.10,
-          height: h * 0.06,
-        ),
-        pHueso,
-      );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx + h * 0.07, h * 0.69),
-          width: h * 0.10,
-          height: h * 0.06,
-        ),
-        pHueso,
-      );
-      for (final dir in [-1.0, 1.0]) {
-        // Húmero en el brazo
-        canvas.drawLine(
-          Offset(cx + dir * h * 0.22, h * 0.30),
-          Offset(cx + dir * h * 0.22, h * 0.58),
-          pHueso,
-        );
-        // Fémur y rodilla en la pierna
-        canvas.drawLine(
-          Offset(cx + dir * h * 0.085, h * 0.71),
-          Offset(cx + dir * h * 0.085, h * 0.93),
-          pHueso,
-        );
-        canvas.drawCircle(
-          Offset(cx + dir * h * 0.085, h * 0.84),
-          3.8,
-          Paint()..color = pHueso.color,
-        );
-      }
-
-      // Cerebro bilobulado con circunvoluciones, cerebelo y nervios periféricos
-      final activoCer = organoActivo == 'cerebro';
-      final colorCerebro = activoCer
-          ? const Color(0xFFF472B6)
-          : const Color(0xFFEC4899).withValues(alpha: 0.88);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx - h * 0.028, h * 0.115),
-          width: h * 0.075,
-          height: h * 0.082,
-        ),
-        Paint()..color = colorCerebro,
-      );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx + h * 0.028, h * 0.115),
-          width: h * 0.075,
-          height: h * 0.082,
-        ),
-        Paint()..color = colorCerebro,
-      );
-      // Cerebelo en la base posterior
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx, h * 0.155),
-          width: h * 0.085,
-          height: h * 0.032,
-        ),
-        Paint()..color = const Color(0xFFDB2777),
-      );
-      // Surcos cerebrales
-      final pSurco = Paint()
-        ..color = const Color(0xFF831843)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeCap = StrokeCap.round;
-      for (final dx in [-h * 0.026, h * 0.026]) {
-        canvas.drawArc(
-          Rect.fromCenter(
-            center: Offset(cx + dx, h * 0.11),
-            width: h * 0.042,
-            height: h * 0.034,
-          ),
-          0.2,
-          2.6,
-          false,
-          pSurco,
-        );
-      }
-      // Impulsos nerviosos dorados viajando por la médula y nervios
-      final numImpulsos = estadoCuerpo == 'estudiar' ? 7 : 4;
-      final pImpulso = Paint()..color = const Color(0xFFFDE047);
-      for (var i = 0; i < numImpulsos; i++) {
-        final t =
-            (fase * (estadoCuerpo == 'estudiar' ? 3.2 : 1.8) +
-                i / numImpulsos) %
-            1.0;
-        final iy = h * (0.15 + t * 0.52);
-        canvas.drawCircle(Offset(cx, iy), 3.4, pImpulso);
-      }
-    }
-
-    // 4. CAPA EXCRETORA (Riñones en forma de alubia + Uréteres + Vejiga urinaria)
-    if (verTodos || capaSistema == 'excretor' || organoActivo == 'rinones') {
-      final activoRin = organoActivo == 'rinones';
-      final colorRinon = activoRin
-          ? const Color(0xFFC084FC)
-          : const Color(0xFF9333EA).withValues(alpha: 0.85);
-      final pUreter = Paint()
-        ..color = const Color(0xFFFDE047).withValues(alpha: 0.78)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0;
-
-      // Uréteres bajando de cada riñón a la vejiga
-      canvas.drawLine(
-        Offset(cx - h * 0.06, h * 0.56),
-        Offset(cx - h * 0.015, h * 0.67),
-        pUreter,
-      );
-      canvas.drawLine(
-        Offset(cx + h * 0.06, h * 0.56),
-        Offset(cx + h * 0.015, h * 0.67),
-        pUreter,
-      );
-      // Dos riñones laterales
-      for (final dx in [-h * 0.068, h * 0.068]) {
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(cx + dx, h * 0.56),
-            width: h * 0.046,
-            height: h * 0.068,
-          ),
-          Paint()..color = colorRinon,
-        );
-      }
-      // Vejiga urinaria
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx, h * 0.675),
-          width: h * 0.052,
-          height: h * 0.042,
-        ),
-        Paint()..color = const Color(0xFFFACC15).withValues(alpha: 0.88),
-      );
-    }
-
-    // 5. CAPA RESPIRATORIA Y CIRCULATORIA (Tráquea, Pulmones, Diafragma, Corazón con Aorta/Cava)
-    if (verTodos || capaSistema == 'circulatorio') {
-      // Arteria aorta (roja) y vena cava (azul) recorriendo el cuerpo
-      canvas.drawLine(
-        Offset(cx - 3, h * 0.20),
-        Offset(cx - 3, h * 0.66),
-        Paint()
-          ..color = const Color(0xFF38BDF8).withValues(alpha: 0.65)
-          ..strokeWidth = 2.4,
-      );
-      canvas.drawLine(
-        Offset(cx + 3, h * 0.18),
-        Offset(cx + 3, h * 0.66),
-        Paint()
-          ..color = const Color(0xFFEF4444).withValues(alpha: 0.75)
-          ..strokeWidth = 2.6,
-      );
-
-      // Tráquea con anillos cartilaginosos y bronquios principales
-      final pTraquea = Paint()
-        ..color = const Color(0xFFBAE6FD)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.2
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(Offset(cx, h * 0.20), Offset(cx, h * 0.30), pTraquea);
-      canvas.drawLine(
-        Offset(cx, h * 0.30),
-        Offset(cx - h * 0.06, h * 0.35),
-        pTraquea,
-      );
-      canvas.drawLine(
-        Offset(cx, h * 0.30),
-        Offset(cx + h * 0.06, h * 0.35),
-        pTraquea,
-      );
-
-      // Pulmones derecho e izquierdo expandiéndose con la respiración
-      final escalaPulmon = 1.0 + 0.08 * ondaResp;
-      final activoPul = organoActivo == 'pulmones';
-      final pPulmon = Paint()
-        ..color = activoPul
-            ? const Color(0xFF38BDF8)
-            : const Color(0xFF0284C7).withValues(alpha: 0.84);
-
-      for (final dir in [-1.0, 1.0]) {
-        final centroP = Offset(cx + dir * h * 0.072, h * 0.35);
-        canvas.drawRRect(
-          RRect.fromRectAndCorners(
-            Rect.fromCenter(
-              center: centroP,
-              width: h * 0.095 * escalaPulmon,
-              height: h * 0.145 * escalaPulmon,
-            ),
-            topLeft: Radius.circular(dir < 0 ? 28 : 12),
-            topRight: Radius.circular(dir > 0 ? 28 : 12),
-            bottomLeft: const Radius.circular(14),
-            bottomRight: const Radius.circular(14),
-          ),
-          pPulmon,
-        );
-        // Bronquiolos ramificados dentro del pulmón
-        final pBronquiolo = Paint()
-          ..color = const Color(0xFFE0F2FE).withValues(alpha: 0.70)
-          ..strokeWidth = 1.4
-          ..style = PaintingStyle.stroke;
-        canvas.drawLine(
-          centroP.translate(-dir * 8, -6),
-          centroP.translate(dir * 10, -14),
-          pBronquiolo,
-        );
-        canvas.drawLine(
-          centroP.translate(-dir * 8, 2),
-          centroP.translate(dir * 12, 12),
-          pBronquiolo,
-        );
-      }
-
-      // Músculo diafragma en forma de cúpula bajo los pulmones
-      final yDiafragma = h * 0.425 - ondaResp * 3.5;
-      canvas.drawArc(
-        Rect.fromCenter(
-          center: Offset(cx, yDiafragma + 10),
-          width: h * 0.25,
-          height: 22,
-        ),
-        math.pi,
-        math.pi,
-        false,
-        Paint()
-          ..color = const Color(0xFFF43F5E).withValues(alpha: 0.85)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.2
-          ..strokeCap = StrokeCap.round,
-      );
-
-      // Corazón anatómico con cayado aórtico, vena cava y ventrículos latiendo
-      final escalaCorazon = 1.0 + 0.16 * math.max(0.0, ondaLatido);
-      final centroCorazon = Offset(cx + h * 0.022, h * 0.37);
-      canvas.save();
-      canvas.translate(centroCorazon.dx, centroCorazon.dy);
-      canvas.scale(escalaCorazon);
-
-      final rCor = h * 0.044;
-      // Cayado de la aorta (rojo) y vena cava superior (azul)
-      canvas.drawLine(
-        Offset(-rCor * 0.35, -rCor * 0.6),
-        Offset(-rCor * 0.35, -rCor * 1.15),
-        Paint()
-          ..color = const Color(0xFF38BDF8)
-          ..strokeWidth = 4.0
-          ..strokeCap = StrokeCap.round,
-      );
-      canvas.drawLine(
-        Offset(rCor * 0.2, -rCor * 0.6),
-        Offset(rCor * 0.35, -rCor * 1.20),
-        Paint()
-          ..color = const Color(0xFFEF4444)
-          ..strokeWidth = 4.5
-          ..strokeCap = StrokeCap.round,
-      );
-
-      final pathCorazon = Path()
-        ..moveTo(0, rCor * 0.95)
-        ..cubicTo(
-          -rCor * 1.15,
-          rCor * 0.25,
-          -rCor * 0.95,
-          -rCor * 0.85,
-          0,
-          -rCor * 0.35,
-        )
-        ..cubicTo(
-          rCor * 0.95,
-          -rCor * 0.85,
-          rCor * 1.15,
-          rCor * 0.25,
-          0,
-          rCor * 0.95,
-        )
-        ..close();
-      canvas.drawPath(
-        pathCorazon,
-        Paint()
-          ..color = organoActivo == 'corazon'
-              ? const Color(0xFFF43F5E)
-              : const Color(0xFFE11D48),
-      );
-      canvas.drawPath(
-        pathCorazon,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6,
-      );
-      canvas.restore();
-    }
-
-    // 6. CAPA DIGESTIVA (Hígado, Vesícula, Páncreas, Estómago en J, Colon e Intestino Delgado)
-    if (verTodos || capaSistema == 'digestivo') {
-      // Hígado bilobulado a la izquierda del visor (derecha anatómica) + vesícula verde
-      final activoHig = organoActivo == 'higado';
-      final pathHigado = Path()
-        ..moveTo(cx - h * 0.11, h * 0.45)
-        ..quadraticBezierTo(cx - h * 0.04, h * 0.43, cx + h * 0.01, h * 0.46)
-        ..quadraticBezierTo(cx - h * 0.05, h * 0.50, cx - h * 0.11, h * 0.51)
-        ..close();
-      canvas.drawPath(
-        pathHigado,
-        Paint()
-          ..color = activoHig
-              ? const Color(0xFFDC2626)
-              : const Color(0xFF991B1B).withValues(alpha: 0.90),
-      );
-      // Vesícula biliar verde bajo el hígado
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx - h * 0.055, h * 0.50),
-          width: 11,
-          height: 7,
-        ),
-        Paint()..color = const Color(0xFF22C55E),
-      );
-      // Páncreas alargado dorado detrás del estómago
+    // Columna: una vértebra tras otra hasta la pelvis.
+    for (var y = 96.0; y < 318; y += 11) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(cx + h * 0.01, h * 0.53),
-            width: h * 0.09,
-            height: h * 0.025,
-          ),
-          const Radius.circular(6),
+          Rect.fromCenter(center: Offset(200, y), width: 14, height: 8),
+          const Radius.circular(2.5),
         ),
-        Paint()..color = const Color(0xFFFACC15).withValues(alpha: 0.85),
+        relleno,
       );
-
-      // Estómago en forma de J a la derecha del visor
-      final activoEst = organoActivo == 'estomago';
-      final estomagoRect = RRect.fromRectAndCorners(
-        Rect.fromCenter(
-          center: Offset(cx + h * 0.048, h * 0.49),
-          width: h * 0.10,
-          height: h * 0.075,
-        ),
-        topLeft: const Radius.circular(18),
-        topRight: const Radius.circular(26),
-        bottomLeft: const Radius.circular(24),
-        bottomRight: const Radius.circular(16),
-      );
-      canvas.drawRRect(
-        estomagoRect,
-        Paint()
-          ..color = activoEst
-              ? const Color(0xFFFB923C)
-              : const Color(0xFFEA580C).withValues(alpha: 0.90),
-      );
-
-      // Marco cólico (intestino grueso) rodeando las asas del intestino delgado
-      final activoInt = organoActivo == 'intestinos';
-      final rectColon = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(cx, h * 0.62),
-          width: h * 0.19,
-          height: h * 0.105,
-        ),
-        const Radius.circular(16),
-      );
-      canvas.drawRRect(
-        rectColon,
-        Paint()
-          ..color = activoInt
-              ? const Color(0xFF4ADE80)
-              : const Color(0xFF16A34A).withValues(alpha: 0.78)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 7.0,
-      );
-      canvas.drawRRect(
-        rectColon.deflate(5),
-        Paint()
-          ..color = activoInt
-              ? const Color(0xFFFBBF24)
-              : const Color(0xFFD97706).withValues(alpha: 0.88),
-      );
-      // Pliegues serpenteantes del intestino delgado
-      final pPliegueInt = Paint()
-        ..color = const Color(0xFF78350F).withValues(alpha: 0.65)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round;
-      for (var k = -1; k <= 1; k++) {
-        canvas.drawLine(
-          Offset(cx - h * 0.055, h * (0.62 + k * 0.022)),
-          Offset(cx + h * 0.055, h * (0.62 + k * 0.022)),
-          pPliegueInt,
-        );
-      }
-
-      // Nutrientes animados recorriendo el tubo digestivo
-      final numNutrientes = estadoCuerpo == 'comer' ? 7 : 3;
-      for (var i = 0; i < numNutrientes; i++) {
-        final t = (fase + i / numNutrientes) % 1.0;
-        final ny = h * (0.25 + t * 0.40);
-        final nx = cx + math.sin(t * math.pi * 4) * (t > 0.5 ? 16 : 5);
-        canvas.drawCircle(
-          Offset(nx, ny),
-          3.6,
-          Paint()..color = const Color(0xFFFEF08A),
-        );
-      }
     }
-
-    // 7. Barra horizontal láser del Escáner de Rayos X arrastrable
-    final scanY = h * scannerYRelativo;
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(cx, scanY), width: h * 0.46, height: 34),
-      Paint()
-        ..shader =
-            LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFF38BDF8).withValues(alpha: 0.0),
-                const Color(0xFF38BDF8).withValues(alpha: 0.25),
-                const Color(0xFF38BDF8).withValues(alpha: 0.0),
-              ],
-            ).createShader(
-              Rect.fromCenter(
-                center: Offset(cx, scanY),
-                width: h * 0.46,
-                height: 34,
-              ),
+    // Clavículas y costillas.
+    for (final s in [-1.0, 1.0]) {
+      canvas.drawLine(
+        Offset(200 + s * 10, 128),
+        Offset(200 + s * 58, 132),
+        trazo,
+      );
+      for (var i = 0; i < 7; i++) {
+        final y = 142.0 + i * 14;
+        final ancho = 52.0 - (i - 2).abs() * 3;
+        canvas.drawPath(
+          Path()
+            ..moveTo(200 + s * 8, y)
+            ..quadraticBezierTo(
+              200 + s * (ancho + 8),
+              y - 6,
+              200 + s * ancho,
+              y + 22,
             ),
-    );
-    canvas.drawLine(
-      Offset(cx - h * 0.23, scanY),
-      Offset(cx + h * 0.23, scanY),
-      Paint()
-        ..color = const Color(0xFF38BDF8)
-        ..strokeWidth = 2.0,
-    );
-
-    // 8. Monitor ECG en vivo en la esquina superior izquierda
-    final ecgRect = Rect.fromLTWH(10, 10, 108, 42);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(ecgRect, const Radius.circular(10)),
-      Paint()..color = const Color(0xCC020617),
-    );
-    final ecgPath = Path();
-    for (var i = 0; i <= 50; i++) {
-      final t = i / 50.0;
-      final x = ecgRect.left + 6 + t * (ecgRect.width - 12);
-      final pulso = ((t + fase * multRitmo) % 0.5) * 2;
-      double dy = 0;
-      if (pulso > 0.40 && pulso < 0.48) dy = -13;
-      if (pulso >= 0.48 && pulso < 0.55) dy = 9;
-      final y = ecgRect.center.dy + dy;
-      if (i == 0) {
-        ecgPath.moveTo(x, y);
-      } else {
-        ecgPath.lineTo(x, y);
+          fino,
+        );
       }
+      // Pelvis.
+      canvas.drawPath(
+        Path()
+          ..moveTo(200 + s * 8, 300)
+          ..quadraticBezierTo(200 + s * 56, 280, 200 + s * 50, 322)
+          ..quadraticBezierTo(200 + s * 34, 330, 200 + s * 14, 326),
+        fino,
+      );
     }
-    canvas.drawPath(
-      ecgPath,
-      Paint()
-        ..color = const Color(0xFF22C55E)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
-    );
+    // Huesos largos de brazos y piernas, con sus articulaciones.
+    for (final puntos in [_brazo, _espejo(_brazo), _pierna, _espejo(_pierna)]) {
+      for (var i = 0; i < puntos.length - 1; i++) {
+        final a = Offset.lerp(puntos[i], puntos[i + 1], .1)!;
+        final b = Offset.lerp(puntos[i], puntos[i + 1], .9)!;
+        canvas.drawLine(a, b, trazo);
+      }
+      canvas.drawCircle(puntos[1], 5, relleno);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _PintorEscannerRayosXVivo oldDelegate) =>
-      oldDelegate.estadoCuerpo != estadoCuerpo ||
-      oldDelegate.capaSistema != capaSistema ||
-      oldDelegate.organoActivo != organoActivo ||
-      oldDelegate.scannerYRelativo != scannerYRelativo ||
-      oldDelegate.fase != fase;
+  bool shouldRepaint(_PintorSiluetaRayos old) =>
+      old.franja != franja || old.escala != escala;
+}
+
+/// La franja del escáner con su luz, el órgano elegido rodeado y un pulso en
+/// los órganos que más trabajan.
+class _PintorFranjaEscaner extends CustomPainter {
+  const _PintorFranjaEscaner({
+    required this.franja,
+    required this.escala,
+    required this.elegido,
+    required this.trabajan,
+    required this.colorElegido,
+    required this.pulso,
+  });
+
+  final Rect franja;
+  final double escala;
+  final Rect? elegido;
+  final List<Offset> trabajan;
+  final Color colorElegido;
+  final double pulso;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Bordes de la franja con un brillo de láser.
+    for (final y in [franja.top, franja.bottom]) {
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = const Color(0xFF38BDF8).withValues(alpha: .45)
+          ..strokeWidth = 6
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = const Color(0xFFBAE6FD)
+          ..strokeWidth = 1.6,
+      );
+    }
+    // Asa para arrastrar la franja.
+    final asa = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(18, franja.center.dy),
+        width: 14,
+        height: 40,
+      ),
+      const Radius.circular(7),
+    );
+    canvas.drawRRect(asa, Paint()..color = const Color(0xFF0284C7));
+    for (final d in [-8.0, 0.0, 8.0]) {
+      canvas.drawLine(
+        Offset(14, franja.center.dy + d),
+        Offset(22, franja.center.dy + d),
+        Paint()
+          ..color = Colors.white
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    canvas.save();
+    canvas.scale(escala);
+    // El órgano elegido, rodeado con el color de su aparato.
+    if (elegido case final sitio?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(sitio.inflate(4), const Radius.circular(12)),
+        Paint()
+          ..color = colorElegido
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6,
+      );
+    }
+    // Los órganos que más trabajan llevan una insignia que late.
+    for (final centro in trabajan) {
+      canvas.drawCircle(
+        centro,
+        8 + pulso * 12,
+        Paint()
+          ..color = const Color(0xFFFB7185).withValues(alpha: (1 - pulso) * .6),
+      );
+      canvas.drawCircle(centro, 8, Paint()..color = const Color(0xFFE11D48));
+      canvas.drawCircle(
+        centro,
+        8,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8,
+      );
+      // Un rayo pequeño: «a tope».
+      canvas.drawPath(
+        Path()
+          ..moveTo(centro.dx + 1.5, centro.dy - 5)
+          ..lineTo(centro.dx - 3, centro.dy + 1)
+          ..lineTo(centro.dx, centro.dy + 1)
+          ..lineTo(centro.dx - 1.5, centro.dy + 5)
+          ..lineTo(centro.dx + 3, centro.dy - 1)
+          ..lineTo(centro.dx, centro.dy - 1)
+          ..close(),
+        Paint()..color = Colors.white,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PintorFranjaEscaner old) => true;
 }

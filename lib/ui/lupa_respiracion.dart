@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 // Dibujos con código de «¿Cómo respira?»: lo que enseña la lupa de cada
-// animal, el dibujo de cada caja y la ballena y la tortuga marina. Son
-// provisionales hasta que llegue el arte (docs/ilustraciones-pendientes.md).
+// animal, el dibujo de cada caja y la ballena y la tortuga marina. La lupa y
+// las cajas se quedan con código porque se mueven; la ballena y la tortuga
+// son provisionales hasta que llegue su arte (docs/ilustraciones-pendientes.md).
 //
 // Todo se pinta en un lienzo de 100 × 100.
 

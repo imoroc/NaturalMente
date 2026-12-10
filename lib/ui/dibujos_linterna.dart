@@ -5,8 +5,8 @@ import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/ui/dibujos_brazo.dart';
 
 // Dibujos de «Explora el cuerpo»: las escenas y la forma de cada parte que
-// se busca. Son provisionales, hechos con código (ver
-// docs/ilustraciones-pendientes.md), con volumen (luz arriba a la izquierda).
+// se busca. Se hacen con código porque cada parte se encuentra por su forma
+// (ver docs/ilustraciones-pendientes.md), con volumen (luz arriba a la izquierda).
 // Todas las escenas se dibujan sobre 300 × 400 puntos; las zonas del catálogo
 // usan esas mismas medidas (x = puntos / 300, y = puntos / 400,
 // r = puntos / 300).

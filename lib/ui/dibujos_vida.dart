@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 // Dibujos de «Así empieza una vida», hechos con código sobre una rejilla de
-// 100 × 100 (s = ancho / 100). Son provisionales: ver la sección 35 de
+// 100 × 100 (s = ancho / 100). Son provisionales: ver la sección 15 de
 // docs/ilustraciones-pendientes.md.
 //
 // Las figuras se construyen como siluetas de una pieza (Path.combine) para

@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-// Dibujos provisionales de «Las defensas del cuerpo», hechos con código y con
-// volumen (luz arriba a la izquierda). Los definitivos están descritos en
+// Dibujos de «Las defensas del cuerpo», hechos con código porque se animan, y
+// con volumen (luz arriba a la izquierda); ver
 // docs/ilustraciones-pendientes.md. Los microbios son bacterias de verdad
 // (bacilos con flagelos y cocos en racimo), sin cara.
 

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 // Dibujos de respaldo de «¿Cómo respira?» y flechas sobre la lupa de la trucha.
 // Dibujos con código de «¿Cómo respira?»: lo que enseña la lupa de cada

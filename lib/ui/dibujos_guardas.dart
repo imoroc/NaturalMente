@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Dibujos de «Guardas de la reserva» (Cuida la reserva, Difícil): lo que hay
 /// en el mapa de cada hábitat y las medidas para protegerlo. El pintor sirve

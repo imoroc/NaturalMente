@@ -12,6 +12,7 @@ import 'package:naturalmente/ui/dibujos_porte.dart';
 import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/escena_ecosistema.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 // Dibujos provisionales de los cromos que todavía no tienen su ilustración
 // (ver «Cromos» en docs/ilustraciones-pendientes.md). Reutilizan los dibujos

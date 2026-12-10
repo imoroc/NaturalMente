@@ -17,6 +17,7 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Imagen de un juego de Aula: de la galería de la app o subida por el profe.
 class ImagenDeAula extends StatelessWidget {

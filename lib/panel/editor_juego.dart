@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/editor_retos.dart';
 import 'package:naturalmente/panel/imagenes_panel.dart';
@@ -68,7 +69,8 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
       return await widget.elegirImagen(widget.repositorio);
     } on ErrorPanel catch (e) {
       if (mounted) setState(() => _mensaje = e.mensaje);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_EditorJuegoPageState._subirImagen');
       if (mounted) {
         setState(
           () => _mensaje = 'No se ha podido subir la imagen. Prueba otra vez.',
@@ -201,7 +203,8 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
           _mensaje = e.mensaje;
         });
       }
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_EditorJuegoPageState._guardar');
       if (mounted) {
         setState(() {
           _guardado = _Guardado.error;

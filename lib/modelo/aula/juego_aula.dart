@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 
 /// Cómo se guardan los retos de un juego. Los juegos nuevos son libres:
 /// cada reto puede ser de un tipo distinto. Los antiguos eran de un solo tipo.
@@ -829,7 +830,8 @@ class JuegoAula {
         mostrarNatu: tema['natu'] as bool? ?? true,
       );
       return !validar || juego.errores().isEmpty ? juego : null;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'JuegoAula.desdeFila');
       return null;
     }
   }

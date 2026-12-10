@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:naturalmente/datos/enciclopedia.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
@@ -44,7 +45,8 @@ class Progreso extends ChangeNotifier {
         jsonDecode(texto) as Map<String, dynamic>,
       );
       return hecho('expedicion/${cierre.fecha}') ? null : cierre;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._leerCierreDiario');
       return null;
     }
   }
@@ -89,7 +91,8 @@ class Progreso extends ChangeNotifier {
     try {
       await _escribirPrecision();
       return true;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.guardarPrecision');
       return false;
     }
   });
@@ -150,7 +153,8 @@ class Progreso extends ChangeNotifier {
       }
       notifyListeners();
       return true;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.aplicarSincronizacion');
       return false;
     }
   });
@@ -658,7 +662,8 @@ class Progreso extends ChangeNotifier {
     }
     try {
       return await _prefs.setString('ecosistemas/ultimo-nivel', nivel);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.recordarNivelEcosistema');
       return false;
     }
   }
@@ -924,7 +929,8 @@ class Progreso extends ChangeNotifier {
     _semillasActuales += cantidad;
     try {
       await _escribirPrecision();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.sumarSemillas');
       _semillasActuales -= cantidad;
       return 0;
     }
@@ -1083,7 +1089,8 @@ class Progreso extends ChangeNotifier {
       await _escribirPrecision();
       await _marcar('traje/$trajeId');
       await _guardarTrajeEnSlot(trajeId, alternarSiYaEsta: false);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._desbloquearTraje');
       _semillasActuales += coste;
       return false;
     }
@@ -1157,7 +1164,8 @@ class Progreso extends ChangeNotifier {
         _prefs.setInt(_claveSobresSinLegendario, _sobresSinLegendario),
       );
       await _escribirPrecision();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._abrirSobre');
       _semillasActuales = semillasAntes;
       _sobresSinLegendario = sobresSinAntes;
       _hechos.removeAll(claves);
@@ -1165,7 +1173,8 @@ class Progreso extends ChangeNotifier {
         await _prefs.setStringList(_clave, _hechos.toList());
         await _prefs.setInt(_claveSobresSinLegendario, sobresSinAntes);
         await _escribirPrecision();
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Progreso._abrirSobre');
         // Sin más remedio: el siguiente guardado deja todo como está en memoria.
       }
       return null;
@@ -1269,13 +1278,15 @@ class Progreso extends ChangeNotifier {
       // Primero el cromo y después el cobro, como en el sobre de Natu.
       await _marcarVarios(claves);
       if (comprado) await _escribirPrecision();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._abrirSobreEnciclopedia');
       _semillasActuales = semillasAntes;
       _hechos.removeAll(claves);
       try {
         await _prefs.setStringList(_clave, _hechos.toList());
         if (comprado) await _escribirPrecision();
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Progreso._abrirSobreEnciclopedia');
         // El siguiente guardado deja todo como está en memoria.
       }
       return null;
@@ -1289,7 +1300,8 @@ class Progreso extends ChangeNotifier {
     try {
       final ok = await _guardarTrajeEnSlot(trajeId, alternarSiYaEsta: false);
       if (!ok) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.equiparTraje');
       return false;
     }
     notifyListeners();
@@ -1301,7 +1313,8 @@ class Progreso extends ChangeNotifier {
     try {
       final ok = await _guardarTrajeEnSlot(trajeId, alternarSiYaEsta: true);
       if (!ok) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.alternarTraje');
       return false;
     }
     notifyListeners();
@@ -1363,7 +1376,8 @@ class Progreso extends ChangeNotifier {
     try {
       final ok = await _prefs.setString(_clavePoseEquipada, pose);
       if (!ok) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.equiparPose');
       return false;
     }
     notifyListeners();
@@ -1399,7 +1413,8 @@ class Progreso extends ChangeNotifier {
     if (curso < 1 || curso > 6) return false;
     try {
       if (!await _prefs.setInt(_claveCurso, curso)) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.guardarCurso');
       return false;
     }
     notifyListeners();
@@ -1409,7 +1424,8 @@ class Progreso extends ChangeNotifier {
   Future<bool> marcarBienvenidaVista() async {
     try {
       if (!await _prefs.setBool(_claveBienvenida, true)) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso.marcarBienvenidaVista');
       return false;
     }
     notifyListeners();
@@ -1563,7 +1579,8 @@ class Progreso extends ChangeNotifier {
       await _marcar('expedicion/${cierre.fecha}');
       notifyListeners();
       return true;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._guardarExpedicionSinCola');
       return false;
     }
   }
@@ -1616,7 +1633,8 @@ class Progreso extends ChangeNotifier {
     _hechos.addAll(nuevos);
     try {
       await _exigirGuardado(_prefs.setStringList(_clave, _hechos.toList()));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._marcarVarios');
       _hechos.removeAll(nuevos);
       rethrow;
     }
@@ -1647,7 +1665,8 @@ class Progreso extends ChangeNotifier {
     try {
       final guardado = await _prefs.setStringList(_clave, _hechos.toList());
       if (!guardado) throw StateError('No se ha podido guardar el progreso.');
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Progreso._marcar');
       _hechos.remove(id);
       rethrow;
     }

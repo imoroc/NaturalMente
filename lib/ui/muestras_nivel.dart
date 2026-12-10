@@ -34,7 +34,7 @@ const muestrasNivelLugar = <String, List<String>>{
   'huerta/dificil': ['huerto:trigo', 'huerto:algodonero'],
   'piezas/facil': ['corazon', 'pulmones'],
   'piezas/medio': ['esqueleto', 'cerebro'],
-  'piezas/dificil': ['intestinos', 'estomago'],
+  'piezas/dificil': ['higado', 'rinones'],
   'emociones/facil': ['columpio', 'tormenta'],
   'emociones/medio': ['funcion-cole', 'dibujo-roto'],
   'emociones/dificil': ['examen', 'ruidos-noche'],

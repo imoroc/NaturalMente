@@ -5,6 +5,7 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_defensas.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
 import 'package:naturalmente/ui/dibujos_herbario.dart';
+import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/dibujos_pelicula.dart';
 import 'package:naturalmente/ui/dibujos_porte.dart';
 import 'package:naturalmente/ui/dibujos_savia.dart';
@@ -33,6 +34,9 @@ const cromosConArtePendiente = {
   'especie-invasora',
   'de-semilla-a-semilla',
   'artropodo',
+  'manos-y-pies',
+  'higado',
+  'herida-cura',
 };
 
 /// Dibujo provisional del cromo [id], o `null` si no tiene.
@@ -83,6 +87,12 @@ Widget? cromoProvisional(String id, double tamano) {
     'especie-invasora' => _EquilibrioClaro(tamano: tamano),
     'de-semilla-a-semilla' => MiniaturaPelicula(cromo: id, alto: tamano),
     'artropodo' => DibujoNuevoJuego(id: 'temp-sangre', tamano: tamano),
+    'manos-y-pies' => MiniaturaLinterna(dibujo: 'mano', alto: tamano),
+    'higado' => SizedBox.square(
+      dimension: tamano,
+      child: const FittedBox(child: Criatura(id: 'higado')),
+    ),
+    'herida-cura' => pintor(PintorEscenaDefensa(escena: 'costra')),
     _ => null,
   };
 }

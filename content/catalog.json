@@ -423,7 +423,22 @@
       "juego": "Cada pieza en su sitio",
       "titulo": "Músculos y huesos",
       "frase": "Los huesos sostienen el cuerpo y los músculos tiran de ellos para mover las extremidades.",
-      "curiosidad": "Donde se juntan dos huesos móviles hay una articulación: un hueso y un músculo pueden mover el brazo de un modo parecido a una palanca."
+      "curiosidad": "El fémur, el hueso del muslo, es el más largo del cuerpo: mide más o menos una cuarta parte de lo que mides tú."
+    },
+    {
+      "id": "partes-del-cuerpo",
+      "resumenCromo": [
+        { "etiqueta": "Parte", "valor": "Tronco" },
+        { "etiqueta": "Ejemplo", "valor": "Extremidades" }
+      ],
+      "zona": "cuerpo",
+      "acabado": "comun",
+      "arteCromo": true,
+      "curso": "3º-4º",
+      "juego": "Cada pieza en su sitio",
+      "titulo": "Las partes del cuerpo",
+      "frase": "El cuerpo tiene tres partes grandes: la cabeza, el tronco y las extremidades. El tronco tiene dos zonas, el pecho y el abdomen, y en cada una se guardan órganos distintos.",
+      "curiosidad": "Entre el pecho y el abdomen hay un músculo con forma de cúpula, el diafragma, que además te ayuda a respirar."
     },
     {
       "id": "intestinos",
@@ -439,6 +454,21 @@
       "titulo": "Intestinos",
       "frase": "El intestino delgado absorbe la mayor parte de los nutrientes; el intestino grueso recupera parte del agua y ayuda a formar las heces.",
       "curiosidad": "Si pudiéramos estirar el intestino delgado y el grueso, medirían varios metros, pero caben en el abdomen porque están muy bien doblados."
+    },
+    {
+      "id": "higado",
+      "resumenCromo": [
+        { "etiqueta": "Sistema", "valor": "Digestivo" },
+        { "etiqueta": "Función", "valor": "Fabricar bilis" }
+      ],
+      "zona": "cuerpo",
+      "acabado": "especial",
+      "arteCromo": false,
+      "curso": "5º-6º",
+      "juego": "Cada pieza en su sitio",
+      "titulo": "Hígado",
+      "frase": "Es el órgano interno más grande. Fabrica la bilis, que ayuda a digerir las grasas, y guarda reservas de energía y de vitaminas.",
+      "curiosidad": "En un adulto pesa alrededor de kilo y medio: más que el cerebro."
     },
     {
       "id": "dientes",
@@ -993,6 +1023,21 @@
       "curiosidad": "Casi todos los microbios son inofensivos, y algunos hasta nos ayudan: los del intestino ayudan a digerir la comida."
     },
     {
+      "id": "herida-cura",
+      "resumenCromo": [
+        { "etiqueta": "Proceso", "valor": "Cicatrizar" },
+        { "etiqueta": "Ejemplo", "valor": "Costra" }
+      ],
+      "zona": "cuerpo",
+      "acabado": "especial",
+      "arteCromo": false,
+      "curso": "3º-4º",
+      "juego": "Las defensas del cuerpo",
+      "titulo": "Una herida que se cura",
+      "frase": "La piel es la primera barrera contra los microbios. Si se rompe, las plaquetas tapan la herida y forman la costra, y los glóbulos blancos cazan los microbios que han entrado.",
+      "curiosidad": "Debajo de la costra está creciendo piel nueva. Si la arrancas, la herida tarda más en cerrarse."
+    },
+    {
       "id": "respirar-hondo",
       "resumenCromo": [
         { "etiqueta": "Acción", "valor": "Llamar al 112" },
@@ -1173,7 +1218,7 @@
       "acabado": "epica",
       "arteCromo": true,
       "curso": "5º-6º",
-      "juego": "Cada pieza en su sitio",
+      "juego": "Los cinco sentidos",
       "titulo": "Sistema nervioso",
       "frase": "El cerebro, la médula y los nervios mandan y reciben mensajes para que el cuerpo se mueva y sienta.",
       "curiosidad": "Los mensajes de los nervios viajan tan rápido que notas un pinchazo casi al instante."
@@ -1286,33 +1331,33 @@
       "curiosidad": "Un gesto pequeño, como invitar a alguien a jugar, puede cambiarle el día."
     },
     {
-      "id": "partes-del-cuerpo",
+      "id": "manos-y-pies",
       "resumenCromo": [
-        { "etiqueta": "Parte", "valor": "Tronco" },
-        { "etiqueta": "Ejemplo", "valor": "Extremidades" }
+        { "etiqueta": "Parte", "valor": "Extremidades" },
+        { "etiqueta": "Ejemplo", "valor": "Huella dactilar" }
       ],
       "zona": "cuerpo",
       "acabado": "comun",
-      "arteCromo": true,
+      "arteCromo": false,
       "curso": "1º-2º",
       "juego": "Explora el cuerpo",
-      "titulo": "Las partes del cuerpo",
-      "frase": "El cuerpo tiene tres partes grandes: la cabeza, el tronco y las extremidades, que son los brazos y las piernas.",
-      "curiosidad": "El cuello une la cabeza con el tronco y te deja girarla para mirar a los lados."
+      "titulo": "Manos y pies",
+      "frase": "Nos doblamos por las articulaciones, como el cuello, el codo o el tobillo. El pulgar deja a la mano agarrar cosas, y el arco del pie hace de muelle al andar.",
+      "curiosidad": "Las huellas de los dedos son únicas: ni siquiera dos gemelos las tienen iguales."
     },
     {
       "id": "huesos-articulaciones",
       "resumenCromo": [
         { "etiqueta": "Sistema", "valor": "Locomotor" },
-        { "etiqueta": "Función", "valor": "Sostener, proteger y mover" }
+        { "etiqueta": "Ejemplo", "valor": "Rodilla" }
       ],
       "zona": "cuerpo",
       "acabado": "especial",
       "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Explora el cuerpo",
-      "titulo": "Huesos, articulaciones y músculos",
-      "frase": "Los huesos sostienen el cuerpo y protegen los órganos: el cráneo guarda el cerebro, y las costillas, el corazón y los pulmones. Los músculos tiran de los huesos y las articulaciones dejan que se doblen.",
+      "titulo": "Articulaciones y músculos",
+      "frase": "Hay articulaciones que no se mueven, como las del cráneo; otras se doblan como una bisagra, como el codo y la rodilla; y otras giran hacia todos los lados, como el hombro y la cadera.",
       "curiosidad": "Un músculo solo sabe tirar, nunca empujar. Por eso trabajan en pareja, como el bíceps y el tríceps del brazo."
     },
     {

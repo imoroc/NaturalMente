@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 // Dibujos hechos con código de «¿Vivo o no vivo?»: el parque del Fácil, lo
 // que se ve al microscopio de cada muestra del Difícil, los emblemas de los
-// reinos y cómo se alimenta cada muestra. Son provisionales hasta que llegue
-// el arte (docs/ilustraciones-pendientes.md).
+// reinos y cómo se alimenta cada muestra. Se quedan con código porque
+// cambian con el tiempo y con el aumento (docs/ilustraciones-pendientes.md).
 
 const _tinta = Color(0xFF334155);
 

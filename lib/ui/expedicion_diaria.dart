@@ -14,6 +14,8 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 
+part 'expedicion_diaria_retos.dart';
+
 Future<void> mostrarArmarioNatu(BuildContext context, [Progreso? progreso]) {
   final alcance = Alcance.maybeOf(context);
   final prog = progreso ?? alcance!.progreso;
@@ -337,7 +339,16 @@ class _ChipSlotResumen extends StatelessWidget {
 }
 
 /// Formatos de reto que se mezclan en el reto diario.
-enum FormatoRetoDiario { test, verdaderoFalso, intruso, ordenar }
+/// «adivinanza» y «completa» se contestan como un test, pero se presentan
+/// distinto (pistas que describen sin nombrar, o una frase con un hueco).
+enum FormatoRetoDiario {
+  test,
+  verdaderoFalso,
+  intruso,
+  ordenar,
+  adivinanza,
+  completa,
+}
 
 class PreguntaExpedicion {
   const PreguntaExpedicion({
@@ -456,7 +467,7 @@ const _bancoFacil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'f-raiz',
     zonaNombre: 'Invernadero Botánico',
-    fichaIlustracion: 'raiz',
+    fichaIlustracion: 'semilla-brote-planta',
     pregunta: '¿Qué parte de la planta está bajo tierra y bebe agua?',
     opciones: ['La flor', 'La raíz', 'El fruto'],
     indiceCorrecto: 1,
@@ -466,7 +477,7 @@ const _bancoFacil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'f-corazon',
     zonaNombre: 'Nuestro Cuerpo',
-    fichaIlustracion: 'corazon',
+    fichaIlustracion: 'partes-del-cuerpo',
     pregunta: '¿Qué órgano late sin parar en el pecho para impulsar la sangre?',
     opciones: ['El estómago', 'El esqueleto', 'El corazón'],
     indiceCorrecto: 2,
@@ -545,7 +556,7 @@ const _bancoFacil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'f-dientes',
     zonaNombre: 'Nuestro Cuerpo',
-    fichaIlustracion: 'dientes',
+    fichaIlustracion: 'merienda',
     pregunta:
         '¿Dónde empieza el viaje de la comida cuando mordemos y masticamos una manzana?',
     opciones: [
@@ -627,7 +638,7 @@ const _bancoFacil = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'f-cerebro',
     zonaNombre: 'Nuestro Cuerpo',
-    fichaIlustracion: 'cerebro',
+    fichaIlustracion: 'partes-del-cuerpo',
     pregunta:
         '¿Qué órgano protegido dentro de la cabeza piensa, aprende y dirige nuestros movimientos?',
     opciones: ['El estómago', 'La rodilla', 'El cerebro'],
@@ -710,7 +721,7 @@ const _bancoMedio = <PreguntaExpedicion>[
   PreguntaExpedicion(
     id: 'm-pulmones',
     zonaNombre: 'Nuestro Cuerpo',
-    fichaIlustracion: 'pulmones',
+    fichaIlustracion: 'partes-del-cuerpo',
     pregunta:
         'Al inspirar aire por la nariz, ¿qué órganos esponjosos recogen el oxígeno para nuestro cuerpo?',
     opciones: ['Los intestinos', 'Los huesos del cráneo', 'Los pulmones'],
@@ -1608,63 +1619,176 @@ class ExpedicionDiariaPage extends StatefulWidget {
 
   static List<PreguntaExpedicion> bancoDe(String dificultad) =>
       switch (dificultad) {
-        'medio' => const [..._bancoMedio, ..._retosMedio],
-        'dificil' => const [..._bancoDificil, ..._retosDificil],
-        _ => const [..._bancoFacil, ..._retosFacil],
+        'medio' => const [..._bancoMedio, ..._retosMedio, ..._masMedio],
+        'dificil' => const [
+          ..._bancoDificil,
+          ..._retosDificil,
+          ..._masDificil,
+        ],
+        _ => const [..._bancoFacil, ..._retosFacil, ..._masFacil],
       };
 
+  /// Día desde el que se reparten las preguntas. Cambiarlo cambia las
+  /// misiones de todos los días, así que no se toca.
+  static final inicioReparto = DateTime.utc(2026, 1, 5);
+
+  static int _numeroDia(DateTime fecha) =>
+      DateTime.utc(fecha.year, fecha.month, fecha.day)
+          .difference(inicioReparto)
+          .inDays;
+
+  static int _semillaDificultad(String dificultad) => switch (dificultad) {
+    'medio' => 1,
+    'dificil' => 2,
+    _ => 0,
+  };
+
+  /// Mundo de cada paso: el tema pone tres pasos de su mundo y uno de cada
+  /// uno de los otros. El domingo hay de todos y el mundo que pone tres
+  /// cambia cada semana.
+  static List<String> _planDelDia(
+    int dia,
+    TemaDelDia tema,
+    List<String> zonas,
+    int semilla,
+  ) {
+    final azar = Random(dia * 31 + semilla * 7 + 3);
+    if (tema.zona != null && zonas.contains(tema.zona)) {
+      final otras = zonas.where((z) => z != tema.zona).toList()..shuffle(azar);
+      return [tema.zona!, otras.first, tema.zona!, otras.last, tema.zona!];
+    }
+    final principal = zonas[(dia ~/ 7) % zonas.length];
+    final otras = zonas.where((z) => z != principal).toList()..shuffle(azar);
+    return [principal, otras.first, principal, otras.last, principal];
+  }
+
   /// Misma misión para la misma fecha y nivel: se puede reabrir y comprobar.
-  /// El tema del día pone tres pasos de su mundo y uno de cada uno de los
-  /// otros; se procura no repetir formato y las opciones salen barajadas.
+  /// Cada mundo recorre todas sus preguntas, en un orden barajado, antes de
+  /// repetir ninguna; al acabar la vuelta empieza otra con otro orden. Para
+  /// saber por dónde va, se repasan los días desde [inicioReparto]. Cada día
+  /// tiene al menos tres formatos y las opciones salen barajadas.
   static List<PreguntaExpedicion> generarMisionDelDia([
     DateTime? fecha,
     String dificultad = 'facil',
   ]) {
     final banco = bancoDe(dificultad);
     final ref = fecha ?? DateTime.now();
-    final semillaDia = ref.year * 372 + ref.month * 31 + ref.day;
-    final azar = Random(
-      semillaDia * 7 +
-          switch (dificultad) {
-            'medio' => 1,
-            'dificil' => 2,
-            _ => 0,
-          },
-    );
+    final semilla = _semillaDificultad(dificultad);
     final zonas = <String>{for (final p in banco) p.zonaNombre}.toList();
     final porZona = {
       for (final zona in zonas)
         zona: [
           for (final p in banco)
             if (p.zonaNombre == zona) p,
-        ]..shuffle(azar),
+        ],
     };
-    final tema = TemaDelDia.deFecha(ref).zona;
-    final List<String> plan;
-    if (tema != null && porZona.containsKey(tema)) {
-      final otras = zonas.where((z) => z != tema).toList()..shuffle(azar);
-      plan = [tema, otras.first, tema, otras.last, tema];
-    } else {
-      final mezcla = [...zonas]..shuffle(azar);
-      plan = [for (var i = 0; i < pasosPorDia; i++) mezcla[i % mezcla.length]];
+    final vueltas = {for (final zona in zonas) zona: 0};
+    final pendientes = <String, List<PreguntaExpedicion>>{
+      for (final zona in zonas) zona: [],
+    };
+    final salidas = <String, List<PreguntaExpedicion>>{
+      for (final zona in zonas) zona: [],
+    };
+
+    // Ordena una vuelta nueva. Dentro de cada formato se mantiene el orden
+    // en que salieron en la vuelta anterior, para que ninguna vuelva
+    // enseguida. Después se intercalan los formatos de modo que tres
+    // seguidas del mismo mundo sean siempre de formatos distintos.
+    List<PreguntaExpedicion> nuevaVuelta(String zona) {
+      final z = zonas.indexOf(zona);
+      final vuelta = vueltas[zona]!;
+      vueltas[zona] = vuelta + 1;
+      final azar = Random(vuelta * 1009 + z * 101 + semilla * 13 + 1);
+      final anterior = salidas[zona]!;
+      salidas[zona] = [];
+      final grupos = <FormatoRetoDiario, List<PreguntaExpedicion>>{};
+      for (final tipo in FormatoRetoDiario.values) {
+        final mismos = [
+          for (final p in porZona[zona]!)
+            if (p.tipo == tipo) p,
+        ];
+        if (mismos.isEmpty) continue;
+        if (anterior.length == porZona[zona]!.length) {
+          grupos[tipo] = mismos
+            ..sort(
+              (a, b) => anterior.indexOf(a).compareTo(anterior.indexOf(b)),
+            );
+        } else {
+          grupos[tipo] = mismos..shuffle(azar);
+        }
+      }
+      final orden = <PreguntaExpedicion>[];
+      while (grupos.isNotEmpty) {
+        final recientes = {
+          for (final p in orden.skip(max(0, orden.length - 2))) p.tipo,
+        };
+        final tipos = grupos.keys.toList()..shuffle(azar);
+        final posibles = tipos.where((t) => !recientes.contains(t)).toList();
+        final candidatos = posibles.isEmpty ? tipos : posibles;
+        final tipo = candidatos.reduce(
+          (a, b) => grupos[b]!.length > grupos[a]!.length ? b : a,
+        );
+        orden.add(grupos[tipo]!.removeAt(0));
+        if (grupos[tipo]!.isEmpty) grupos.remove(tipo);
+      }
+      return orden;
     }
-    final usadas = <String>{};
-    final formatos = <FormatoRetoDiario>{};
-    final mision = <PreguntaExpedicion>[];
-    for (var paso = 0; paso < plan.length; paso++) {
-      final candidatas = porZona[plan[paso]]!
-          .where((p) => !usadas.contains(p.id))
-          .toList();
-      final elegida = candidatas.firstWhere(
-        (p) => !formatos.contains(p.tipo),
-        orElse: () => candidatas.first,
+
+    final hoy = _numeroDia(ref);
+    final desde = min(hoy, 0);
+    var mision = <PreguntaExpedicion>[];
+    for (var dia = desde; dia <= hoy; dia++) {
+      final fechaDia = inicioReparto.add(Duration(days: dia));
+      final plan = _planDelDia(
+        dia,
+        TemaDelDia.deFecha(fechaDia),
+        zonas,
+        semilla,
       );
-      usadas.add(elegida.id);
-      formatos.add(elegida.tipo);
-      if (formatos.length == FormatoRetoDiario.values.length) formatos.clear();
-      mision.add(_barajar(elegida, azar, sorpresa: paso == plan.length - 1));
+      final usadas = <String>{};
+      final elegidas = <PreguntaExpedicion>[];
+      for (final zona in plan) {
+        var cola = pendientes[zona]!;
+        if (cola.every((p) => usadas.contains(p.id))) {
+          cola = pendientes[zona] = [...cola, ...nuevaVuelta(zona)];
+        }
+        final elegida = cola.firstWhere((p) => !usadas.contains(p.id));
+        cola.remove(elegida);
+        salidas[zona]!.add(elegida);
+        usadas.add(elegida.id);
+        elegidas.add(elegida);
+      }
+      // Casi nunca, al cambiar de vuelta, el día se queda con menos de tres
+      // formatos: entonces una pregunta de un formato repetido se cambia por
+      // una de las siguientes de su mundo que sea de un formato nuevo.
+      for (var i = plan.length - 1; i >= 0; i--) {
+        final tipos = [for (final p in elegidas) p.tipo];
+        if (tipos.toSet().length >= 3) break;
+        final quitada = elegidas[i];
+        if (tipos.where((t) => t == quitada.tipo).length < 2) continue;
+        final cola = pendientes[plan[i]]!;
+        final cambio = cola
+            .take(6)
+            .where((p) => !usadas.contains(p.id) && !tipos.contains(p.tipo))
+            .firstOrNull;
+        if (cambio == null) continue;
+        cola
+          ..remove(cambio)
+          ..insert(0, quitada);
+        salidas[plan[i]]!
+          ..remove(quitada)
+          ..add(cambio);
+        usadas.add(cambio.id);
+        elegidas[i] = cambio;
+      }
+      if (dia == hoy) mision = elegidas;
     }
-    return mision;
+    final semillaDia = ref.year * 372 + ref.month * 31 + ref.day;
+    final azar = Random(semillaDia * 7 + semilla);
+    return [
+      for (var paso = 0; paso < mision.length; paso++)
+        _barajar(mision[paso], azar, sorpresa: paso == mision.length - 1),
+    ];
   }
 
   static PreguntaExpedicion _barajar(
@@ -1724,6 +1848,10 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
   int _semillasSesion = 0;
   bool _completada = false;
   bool _completadaAlAbrir = false;
+
+  /// Explicación del paso anterior, que se sigue viendo al pasar solo al
+  /// siguiente.
+  String? _explicacionAnterior;
 
   /// Tarjetas ya colocadas en un paso de «ordenar», por índice de opción.
   final List<int> _ordenHecho = [];
@@ -1823,6 +1951,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
       _semillasSesion = 0;
       _bonoSorpresa = 0;
       _ordenHecho.clear();
+      _explicacionAnterior = null;
       _completada = false;
     });
   }
@@ -1840,6 +1969,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
       _pasoResuelto = false;
       _falloEnPasoActual = false;
       _ordenHecho.clear();
+      _explicacionAnterior = null;
     });
   }
 
@@ -1922,7 +2052,9 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
       }
     });
     if (_pasoActual + 1 < _mision.length) {
-      confirmarPaso(alContinuar: _siguientePaso, esperarContinuar: true);
+      // Al acertar se pasa sola a la siguiente; lo aprendido se queda a la
+      // vista encima de la pregunta nueva hasta contestarla.
+      confirmarPaso(alContinuar: _siguientePaso);
       return;
     }
     final cierre = _progreso.prepararExpedicionDiaria(
@@ -1945,6 +2077,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
   }
 
   void _siguientePaso() {
+    _explicacionAnterior = _mision[_pasoActual].explicacion;
     _pasoActual++;
     _opcionElegida = null;
     _pasoResuelto = false;
@@ -2415,6 +2548,60 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
               ],
             ),
           ),
+          if (_explicacionAnterior != null && !_pasoResuelto) ...[
+            const SizedBox(height: 10),
+            Container(
+              key: const Key('explicacion-anterior'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: context.coloresNaturales.superficie(
+                  const Color(0xFFF0FDF4),
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: context.coloresNaturales.borde(
+                    const Color(0xFFBBF7D0),
+                  ),
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.lightbulb_rounded,
+                    size: 18,
+                    color: context.coloresNaturales.contenido(
+                      const Color(0xFF15803D),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text:
+                                '${context.tr('Lo último que has descubierto')}: ',
+                            style: const TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                          TextSpan(text: context.tr(_explicacionAnterior!)),
+                        ],
+                      ),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                        color: context.coloresNaturales.contenido(
+                          const Color(0xFF166534),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(18),
@@ -2514,11 +2701,16 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                 ),
               ),
               child: Text(
-                context.tr(
-                  pregunta.tipo == FormatoRetoDiario.ordenar
-                      ? '¡Casi! Esa no va ahora. Piensa qué pasa antes.'
-                      : '¡Casi! Fíjate bien en la ilustración y prueba con otra opción.',
-                ),
+                context.tr(switch (pregunta.tipo) {
+                  FormatoRetoDiario.ordenar =>
+                    '¡Casi! Esa no va ahora. Piensa qué pasa antes.',
+                  FormatoRetoDiario.adivinanza =>
+                    '¡Casi! Vuelve a leer la adivinanza y prueba con otra opción.',
+                  FormatoRetoDiario.completa =>
+                    '¡Casi! Lee la frase entera con esa palabra y prueba con otra.',
+                  _ =>
+                    '¡Casi! Fíjate bien en la ilustración y prueba con otra opción.',
+                }),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -2526,7 +2718,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                 ),
               ),
             ),
-          if (_pasoResuelto && fasePaso != FasePaso.confirmando) ...[
+          if (_pasoResuelto) ...[
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -2653,7 +2845,9 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
             ],
           ],
         );
-      case FormatoRetoDiario.test:
+      case FormatoRetoDiario.test ||
+          FormatoRetoDiario.adivinanza ||
+          FormatoRetoDiario.completa:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -3045,6 +3239,16 @@ class _EtiquetaTipoReto extends StatelessWidget {
         'Ordena los pasos',
         Icons.format_list_numbered_rounded,
         Color(0xFFB45309),
+      ),
+      FormatoRetoDiario.adivinanza => (
+        'Adivinanza',
+        Icons.psychology_alt_rounded,
+        Color(0xFFBE185D),
+      ),
+      FormatoRetoDiario.completa => (
+        'Completa la frase',
+        Icons.edit_note_rounded,
+        Color(0xFF4D7C0F),
       ),
     };
     final colores = context.coloresNaturales;

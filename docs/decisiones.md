@@ -78,6 +78,8 @@ Los textos originales siguen en español en el catálogo y en las reglas; sus tr
 
 **Las opciones aparecen automáticamente tras la victoria.** El resultado usa `FinJuego` con resumen, repetición, selector de nivel y vuelta al mundo. Se puede cerrar para seguir explorando las explicaciones. El reto diario conserva su límite diario y ofrece vuelta al mapa y armario, sin repetir una misión ya completada.
 
+**El reto diario tarda semanas en repetirse.** Cada nivel tiene 96 preguntas, 32 por mundo, en seis formatos: pregunta, verdadero o falso, intruso, ordenar, adivinanza y completa la frase. Cada mundo recorre todas sus preguntas antes de repetir ninguna, y en la vuelta siguiente salen en el mismo orden dentro de cada formato. Así ninguna vuelve antes de dos semanas; lo normal son unos 19 días. Cada día trae cinco preguntas de los tres mundos, con tres del mundo del tema del día (el domingo, uno distinto cada semana) y al menos tres formatos. Al acertar se pasa sola a la siguiente, y lo aprendido sigue a la vista encima de ella. El reparto está en `ExpedicionDiariaPage.generarMisionDelDia` y las preguntas en `lib/ui/expedicion_diaria.dart` y `lib/ui/expedicion_diaria_retos.dart`.
+
 **El guardado no repite la jugada.** Las acciones esperan a que se guarde el progreso y, si falla, se ofrece reintentar solo la persistencia, sin volver a puntuar. Se reutilizan `FeedbackAcierto`, `DatosFinJuego` y `registrarGuardadoFinal`; no se duplican los efectos ni se encadenan mediante temporizadores por juego. La referencia de implementación es [feedback-y-cierre.md](feedback-y-cierre.md).
 
 ## 13 de noviembre de 2026

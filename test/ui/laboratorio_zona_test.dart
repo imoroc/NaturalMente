@@ -132,7 +132,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final zona in ['reserva', 'invernadero']) {
+  testWidgets('rayos X: cada actividad cambia lo que trabaja cada órgano', (
+    tester,
+  ) async {
+    await abrir(tester, 'cuerpo');
+    Finder en(String clave, String texto) => find.descendant(
+      of: find.byKey(Key(clave)),
+      matching: find.textContaining(texto),
+    );
+    // Empieza en reposo, con el corazón elegido.
+    expect(en('medidor-latidos', '85'), findsOneWidget);
+    expect(en('ficha-organo-escaner', 'como siempre'), findsOneWidget);
+    await tocar(tester, 'accion-cuerpo-correr');
+    expect(en('medidor-latidos', '150'), findsOneWidget);
+    expect(en('ficha-organo-escaner', 'trabaja mucho'), findsOneWidget);
+    // Al correr, la digestión espera.
+    await tocar(tester, 'organo-escaner-estomago');
+    expect(en('ficha-organo-escaner', 'trabaja poco'), findsOneWidget);
+    // Tras dormir y correr, el cuaderno saca la conclusión.
+    await tocar(tester, 'accion-cuerpo-dormir');
+    expect(en('anotacion-cuerpo-correr', '150'), findsOneWidget);
+    expect(en('anotacion-cuerpo-dormir', '70'), findsOneWidget);
+    expect(en('cuaderno-cuerpo', 'más del doble'), findsOneWidget);
+    // Un aparato entero, con sus partes numeradas.
+    await tocar(tester, 'capa-rayos-digestivo');
+    expect(find.byKey(const Key('ficha-organo-escaner')), findsNothing);
+    expect(en('panel-aparato', 'Esófago'), findsOneWidget);
+    await tocar(tester, 'capa-rayos-todos');
+    expect(find.byKey(const Key('ficha-organo-escaner')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final zona in ['reserva', 'invernadero', 'cuerpo']) {
     testWidgets('en inglés no desborda ($zona)', (tester) async {
       await abrir(tester, zona, idioma: 'en');
       expect(tester.takeException(), isNull);

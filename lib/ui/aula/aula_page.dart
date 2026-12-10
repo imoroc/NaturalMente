@@ -199,7 +199,7 @@ class _ListaJuegos extends StatelessWidget {
             _Banda(
               clave: 'aula-sin-conexion',
               icono: Icons.cloud_off_rounded,
-              texto: 'Sin conexión: puedes jugar a los juegos guardados.',
+              texto: 'Sin conexión, puedes jugar a los juegos guardados.',
             ),
           if (pendientes > 0)
             _Banda(

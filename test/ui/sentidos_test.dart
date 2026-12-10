@@ -154,7 +154,7 @@ void main() {
     // Antes de que caiga, atraparla es adelantarse y no cuenta.
     await tocar(tester, 'regla-soltar');
     expect(find.byKey(const Key('opcion-camino')), findsOneWidget);
-    expect(find.text('Se te ha escapado: ha caído entera.'), findsOneWidget);
+    expect(find.text('Se te ha escapado y ha caído entera.'), findsOneWidget);
 
     await tester.ensureVisible(soltar);
     await tester.pumpAndSettle();

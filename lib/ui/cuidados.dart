@@ -305,7 +305,7 @@ class _CuidadosPageState extends State<CuidadosPage>
       context.sonidoToque();
       setState(
         () =>
-            _aviso = 'Por esa mesa llega el virus: ya es tarde para vacunarla.',
+            _aviso = 'Por esa mesa llega el virus y ya es tarde para vacunarla.',
       );
       return;
     }

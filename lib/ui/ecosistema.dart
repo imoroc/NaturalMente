@@ -1149,7 +1149,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
           Expanded(
             child: Texto(
               origen == null
-                  ? 'Elige un alimento: tócalo o arrastra desde él.'
+                  ? 'Elige un alimento. Tócalo o arrastra desde él.'
                   : 'Ahora toca a quien se lo come.',
               key: const Key('eco-guia-red'),
               style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1573,7 +1573,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                 _leyendaGrafica(suceso, seres),
                 const SizedBox(height: 6),
                 Texto(
-                  'Es un modelo sencillo: en un claro de verdad influyen muchas más cosas.',
+                  'Es un modelo sencillo, porque en un claro de verdad influyen muchas más cosas.',
                   key: const Key('eco-nota-modelo'),
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontStyle: FontStyle.italic),

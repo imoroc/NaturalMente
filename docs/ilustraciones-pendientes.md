@@ -15,6 +15,14 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 **Formato del fichero:** WebP con transparencia, 460 × 460 px, de unos 40 KB como máximo, salvo que la sección diga otra cosa.
 
+## Ilustraciones incorporadas
+
+- **Del huerto a la mesa:** las 18 plantas usan capas transparentes en `assets/ilustraciones/huerto/`. El fondo y las capas comparten las coordenadas del tablero. Los resaltados de la cosecha se calculan con las formas que sirven para tocar las partes.
+- **¿Vivo o no vivo?:** el parque, los dos aumentos de cada muestra, los emblemas y los iconos de alimentación usan WebP.
+- **Picos, dientes y huellas, Polen y semillas viajeras y Los árboles y las estaciones:** las lupas usan WebP. El climograma, las semillas que se mueven y los indicadores se dibujan encima cuando la herramienta los necesita.
+- **Grupos de animales:** las lupas de huesos, piel y recuento usan WebP. El recuento conserva el resaltado de las extremidades. El diario de temperaturas combina seis paisajes con el cielo, la cámara térmica y la gráfica del juego.
+- **Guardas de la reserva, Monta el ecosistema, Carrera de relevos y Laboratorio de germinación:** los fondos y piezas de los juegos tienen ilustraciones WebP.
+
 ## Lo que falta por generar
 
 Cada línea dice dónde va el fichero y en qué sección está la descripción. Mientras no estén, la app usa el dibujo provisional, así que se pueden ir añadiendo de uno en uno.
@@ -22,23 +30,23 @@ Cada línea dice dónde va el fichero y en qué sección está la descripción. 
 **Cromos del álbum**
 
 - [ ] **Con dibujo provisional (19):** los de la sección 1 → `assets/cromos/<id>.webp`.
-- [ ] **Generados con código, para sustituir (2):** `aparato-excretor` y `transpiracion` (sección 1).
-- [ ] **Para rehacer (3):** `herbivoro`, `pico-garra` y `recursos-plantas` (sección 2).
+- [x] **Generados con código, para sustituir (2):** `aparato-excretor` y `transpiracion` (sección 1).
+- [x] **Para rehacer (3):** `herbivoro`, `pico-garra` y `recursos-plantas` (sección 2).
 - [ ] **Enciclopedia de Natu (24):** los cromos extra de la sección 17 → `assets/cromos/<id>.webp`.
 
 **La reserva (animales)**
 
-- [ ] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 4).
-- [ ] **Guardas de la reserva:** los mapas `mapa-monte`, `mapa-bosque`, `mapa-dehesa`, `mapa-rio` y el fondo `bosque-rio` → `assets/ilustraciones/reserva/` (nueva carpeta, hay que declararla en `pubspec.yaml`) (sección 5).
-- [ ] **Monta el ecosistema:** el fondo del claro, los 8 recursos, los seres de la red y el visón americano (sección 6).
-- [ ] **¿Vivo o no vivo?:** `vivo-alga` → `assets/ilustraciones/vivo/vivo-alga.webp` (sección 7).
-- [ ] **¿Cómo respira?:** `ballena` y `tortuga-marina` (sección 8).
-- [ ] **¿Huevo o barriga?:** `pollito`, `gallina`, `cachorro`, `perro`, `huevo-gallina`, `huevos-saltamontes`, `ninfa`, `tiburon`, `ovoviviparo` → `assets/ilustraciones/nacimiento/<id>.webp` (sección 9).
-- [ ] **Tarjetas de dificultad:** el icono `temp-sangre` → `assets/ilustraciones/retos/temp-sangre.webp` (sección 10).
+- [x] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 4).
+- [x] **Guardas de la reserva:** los mapas `mapa-monte`, `mapa-bosque`, `mapa-dehesa`, `mapa-rio` y el fondo `bosque-rio` → `assets/ilustraciones/reserva/` (nueva carpeta, hay que declararla en `pubspec.yaml`) (sección 5).
+- [x] **Monta el ecosistema:** el fondo del claro, los 8 recursos, los seres de la red y el visón americano (sección 6).
+- [x] **¿Vivo o no vivo?:** `vivo-alga` → `assets/ilustraciones/vivo/vivo-alga.webp` (sección 7).
+- [x] **¿Cómo respira?:** `ballena` y `tortuga-marina` (sección 8).
+- [x] **¿Huevo o barriga?:** `pollito`, `gallina`, `cachorro`, `perro`, `huevo-gallina`, `huevos-saltamontes`, `ninfa`, `tiburon`, `ovoviviparo` → `assets/ilustraciones/nacimiento/<id>.webp` (sección 9).
+- [x] **Tarjetas de dificultad:** el icono `temp-sangre` → `assets/ilustraciones/retos/temp-sangre.webp` (sección 10).
 
 **El invernadero (plantas)**
 
-- [ ] **Polen y semillas viajeras:** `bellota-ardilla` y `enebro-galbulo` → `assets/ilustraciones/retos/<id>.webp` (sección 11).
+- [x] **Polen y semillas viajeras:** `bellota-ardilla` y `enebro-galbulo` → `assets/ilustraciones/retos/<id>.webp` (sección 11).
 
 **Dentro de mí (cuerpo humano)**
 
@@ -50,7 +58,7 @@ Cada línea dice dónde va el fichero y en qué sección está la descripción. 
 
 **Portadas**
 
-- [ ] Rehacer `assets/mundos/hogar.webp`, `assets/mundos/grupos.webp` y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 3).
+- [x] Rehacer `assets/mundos/hogar.webp`, `assets/mundos/grupos.webp` y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 3).
 
 ## 1. Cromos con dibujo provisional (21)
 
@@ -320,7 +328,7 @@ Cromos extra de temas que no trata ningún juego; se consiguen en sobres (ver `d
 | `aromaticas` | Plantas aromáticas | `plantas/tomillo` | Una maceta de barro con tomillo, otra con menta y un ramito de lavanda, con unas líneas suaves de olor. |
 | `compost` | El compost | `retos/lombriz-tierra` | Un compostador de madera abierto con cáscaras, hojas y una lombriz, y una pala con tierra oscura delante. |
 | `trepadoras` | Plantas que trepan | `retos/guisante-vaina` | Una mata de guisantes subiendo por una caña, con los zarcillos enroscados y alguna vaina. |
-| `algas` | Las algas | con código | Algas verdes y pardas meciéndose bajo el agua del mar, con burbujas de oxígeno y rayos de sol que entran desde arriba. |
+| `algas` | Las algas | `vivo/vivo-alga` | Algas verdes y pardas meciéndose bajo el agua del mar, con burbujas de oxígeno y rayos de sol que entran desde arriba. |
 | `banco-semillas` | Guardar las semillas | `retos/guisante-semilla` | Estanterías con sobres y tarros de semillas etiquetados en un almacén frío, con escarcha en el borde. |
 | `piel-pelo-unas` | Piel, pelo y uñas | `sentidos/piel` | Una mano y un antebrazo con la piel en corte: el pelo saliendo de su raíz, una gota de sudor y la uña del dedo. |
 | `huellas-dactilares` | Huellas únicas | con código | La yema de un dedo muy ampliada con las líneas de su huella y, al lado, una huella estampada en tinta azul. |
@@ -357,7 +365,7 @@ Estos dibujos no se piden como WebP. O ya tienen volumen y se ven bien, o se ani
 | Los cinco sentidos | `lib/ui/dibujos_laboratorio_sentidos.dart` | El niño se pone el antifaz y la pinza, la regla cae, el compás toca la piel. |
 | Plantas sin semillas | `lib/ui/dibujos_vivero.dart` | Cada trozo se planta y crece en el vaso en varios fotogramas. |
 | El brazo por dentro | `lib/ui/dibujos_brazo.dart` | El antebrazo gira en el codo y los músculos cambian de forma al arrastrar. |
-| Del huerto a la mesa | `lib/ui/dibujos_huerto.dart` | Cada parte de la planta se toca por separado y tiene su propia forma. |
+| Del huerto a la mesa | `lib/ui/dibujos_huerto.dart` | Las capas WebP comparten las formas con las que se detectan los toques y se resaltan las partes. |
 | Picos, dientes y huellas; Grupos de animales | `lib/ui/lupa_laboratorio.dart`, `lib/ui/lupa_dieta.dart`, `lib/ui/dibujos_grupos.dart`, `lib/ui/laboratorio_temperatura.dart` | Los primeros planos de la lupa y los rayos X se animan al abrirse; los termómetros y la gráfica cambian con la hora. |
 | ¿Cómo respira? | `lib/ui/lupa_respiracion.dart` | Las vistas de la lupa se mueven (branquias, chorro, piel que respira). |
 | ¿Vivo o no vivo? | `lib/ui/escenas_vivo.dart` | El parque cambia con el tiempo (la semilla brota, el charco se seca), el microscopio enfoca y aumenta. |
@@ -365,7 +373,7 @@ Estos dibujos no se piden como WebP. O ya tienen volumen y se ven bien, o se ani
 | Explora el cuerpo | `lib/ui/dibujos_linterna.dart` | Cada parte se encuentra por su forma real, con el visor que amplía encima. |
 | La película de la planta | `lib/ui/dibujos_pelicula.dart` | 28 fotogramas que se pasan como una película, con el mismo encuadre. |
 | Paisajes de Explorar | `lib/ui/explorar/mapa_explorar.dart`, `lib/ui/dibujos_natu/paisajes_explorar.dart` | Cambian con la hora del día y dejan libre el sitio de cada cromo. |
-| Los árboles y las estaciones; Polen y semillas viajeras | `lib/ui/lupa_estaciones.dart`, `lib/ui/lupa_plantas.dart` | Los primeros planos de cada herramienta se animan (viento, río, calor, frío) y el climograma se dibuja. |
+| Los árboles y las estaciones; Polen y semillas viajeras | `lib/ui/lupa_estaciones.dart`, `lib/ui/lupa_plantas.dart` | Los elementos que se mueven y el climograma se dibujan con código. |
 | Herbario desmontable | `lib/ui/dibujos_herbario.dart` | Las piezas encajan unas con otras en la escena y la planta se estropea o florece al probarla. |
 | Árbol, arbusto o hierba | `lib/ui/dibujos_porte.dart`, `lib/ui/dibujos_porte_especies.dart` | Cada planta se pone a escala real junto al niño. |
 | Memoria de las plantas | `lib/ui/dibujos_memoria.dart` | Las cartas se dan la vuelta; los dibujos ya están hechos para no parecerse a su pareja. |

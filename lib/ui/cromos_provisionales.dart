@@ -18,22 +18,9 @@ import 'package:naturalmente/ui/escena_ecosistema.dart';
 
 /// Cromos que todavía no tienen su ilustración en `assets/cromos/`.
 const cromosConArtePendiente = {
-  'fruta-verdura',
-  'respirar-hondo',
-  'moverse-cada-dia',
-  'cuidar-sentidos',
-  'huerto',
-  'fotosintesis',
-  'vertebrados-invertebrados',
-  'fotosintesis-hoja',
   'planta-adaptada',
   'plantas-con-truco',
   'platanera',
-  'celula',
-  'necesidades-seres-vivos',
-  'especie-invasora',
-  'de-semilla-a-semilla',
-  'artropodo',
   'manos-y-pies',
   'higado',
   'herida-cura',
@@ -82,6 +69,7 @@ const _arteEnciclopedia = {
   'aromaticas': 'plantas/tomillo',
   'compost': 'retos/lombriz-tierra',
   'trepadoras': 'retos/guisante-vaina',
+  'algas': 'vivo/vivo-alga',
   'banco-semillas': 'retos/guisante-semilla',
   'piel-pelo-unas': 'sentidos/piel',
   'fiebre': 'habitos/dormir-diez-horas',
@@ -147,7 +135,6 @@ Widget? cromoProvisional(String id, double tamano) {
     ),
     'herida-cura' => pintor(PintorEscenaDefensa(escena: 'costra')),
     'huellas-dactilares' => pintor(const _PintorHuella()),
-    'algas' => pintor(const _PintorAlgas()),
     _ => switch (_arteEnciclopedia[id]) {
       null => null,
       final ruta => Image.asset(
@@ -440,82 +427,4 @@ class _PintorHuella extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorHuella oldDelegate) => false;
-}
-
-/// Algas bajo el agua del mar, con burbujas (cromo «Las algas»).
-class _PintorAlgas extends CustomPainter {
-  const _PintorAlgas();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final marco = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(w * .14),
-    );
-    canvas.save();
-    canvas.clipRRect(marco);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF7DD3FC), Color(0xFF0E7490)],
-        ).createShader(Offset.zero & size),
-    );
-    final arena = Path()
-      ..moveTo(0, h * .86)
-      ..quadraticBezierTo(w * .5, h * .78, w, h * .88)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(arena, Paint()..color = const Color(0xFFE9D3A0));
-    const tallos = [
-      (.2, .5, Color(0xFF15803D)),
-      (.38, .3, Color(0xFF65A30D)),
-      (.58, .42, Color(0xFF92400E)),
-      (.78, .34, Color(0xFF16A34A)),
-    ];
-    for (final (x, alto, color) in tallos) {
-      final tallo = Path()..moveTo(w * x, h * .86);
-      var y = h * .86;
-      var lado = 1.0;
-      while (y > h * alto) {
-        final siguiente = y - h * .12;
-        tallo.quadraticBezierTo(
-          w * (x + .07 * lado),
-          (y + siguiente) / 2,
-          w * x,
-          siguiente,
-        );
-        y = siguiente;
-        lado = -lado;
-      }
-      canvas.drawPath(
-        tallo,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w * .06
-          ..strokeCap = StrokeCap.round
-          ..color = color,
-      );
-    }
-    final burbuja = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * .015
-      ..color = const Color(0xCCFFFFFF);
-    for (final (x, y, r) in const [
-      (.44, .22, .03),
-      (.48, .13, .022),
-      (.66, .26, .026),
-      (.25, .3, .02),
-    ]) {
-      canvas.drawCircle(Offset(w * x, h * y), w * r, burbuja);
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_PintorAlgas oldDelegate) => false;
 }

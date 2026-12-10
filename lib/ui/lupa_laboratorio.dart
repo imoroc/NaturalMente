@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/dibujos_grupos.dart';
 
 part 'lupa_dieta.dart';
@@ -11,7 +12,7 @@ part 'lupa_plantas.dart';
 /// y huellas» (`dieta`), «Grupos de animales» (`grupos`) y «Polen y semillas
 /// viajeras» (`polinizacion`): la dentadura, el pico, la pata, la huella en el
 /// barro, el esqueleto o la piel de cada animal, y la flor, la semilla o la
-/// planta por dentro. Son dibujos provisionales hechos con código.
+/// planta por dentro. Usa el WebP cuando existe para esa herramienta.
 class LupaLaboratorio extends StatelessWidget {
   const LupaLaboratorio({
     required this.actividadId,
@@ -40,10 +41,78 @@ class LupaLaboratorio extends StatelessWidget {
       (actividadId == 'grupos' && nivel != 'dificil');
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _PintorLupa(actividadId, nivel, retoId, modo, color),
-    child: const SizedBox.expand(),
-  );
+  Widget build(BuildContext context) {
+    final respaldo = CustomPaint(
+      painter: _PintorLupa(actividadId, nivel, retoId, modo, color),
+      child: const SizedBox.expand(),
+    );
+    final archivo = switch ((actividadId, nivel, modo)) {
+      ('dieta', 'facil', 0) => 'dieta-$retoId-radiografia',
+      ('dieta', 'facil', 1) => 'dieta-${_PintorLupa._dietaFacil(retoId)}-menu',
+      ('dieta', 'facil', 2) =>
+        'dieta-${_PintorLupa._dietaFacil(retoId)}-mandibula',
+      ('dieta', 'medio', 0) => 'dieta-$retoId-pico',
+      ('dieta', 'medio', 1) => 'dieta-$retoId-pata',
+      ('dieta', 'medio', 2) => 'dieta-$retoId-comida',
+      ('dieta', 'dificil', 0) => 'dieta-$retoId-huella',
+      ('dieta', 'dificil', 1) => 'dieta-$retoId-pata',
+      ('dieta', 'dificil', 2) => 'dieta-$retoId-rastro',
+      ('grupos', 'facil' || 'medio', 0) => 'grupos-$retoId-rayos-x',
+      ('grupos', 'facil' || 'medio', 1) =>
+        'grupos-piel-${_PintorLupa._piel(retoId)}',
+      ('grupos', 'facil' || 'medio', 2) => 'grupos-$retoId-contar',
+      ('polinizacion', 'facil', 0) =>
+        retoId == 'ovario-flor'
+            ? 'polinizacion-manzano-flor-detalle'
+            : 'polinizacion-$retoId-posicion',
+      ('polinizacion', 'facil', 1) => 'polinizacion-$retoId-funcion',
+      ('polinizacion', 'facil', 2) =>
+        'polinizacion-${retoId == 'saco-polinico' ? 'antena-polen' : retoId}-fruto',
+      ('polinizacion', 'medio', 0) => 'polinizacion-medio-viento',
+      ('polinizacion', 'medio', 1) => 'polinizacion-medio-agua',
+      ('polinizacion', 'medio', 2) =>
+        retoId == 'cereza-pajaro' || retoId == 'bellota-ardilla'
+            ? 'polinizacion-$retoId-animal'
+            : 'polinizacion-medio-animal',
+      ('polinizacion', 'dificil', 0) => 'polinizacion-$retoId-corte',
+      ('polinizacion', 'dificil', 1) => 'polinizacion-$retoId-detalle',
+      ('polinizacion', 'dificil', 2) => 'polinizacion-$retoId-habitat',
+      ('estaciones', 'facil', 0) => 'estaciones-$retoId-primavera',
+      ('estaciones', 'facil', 1) => 'estaciones-$retoId-otono',
+      ('estaciones', 'facil', 2) => 'estaciones-$retoId-invierno',
+      ('estaciones', 'medio', 0) => 'estaciones-$retoId-hoja',
+      ('estaciones', 'medio', 1) => 'estaciones-$retoId-calor',
+      ('estaciones', 'medio', 2) => 'estaciones-$retoId-frio',
+      ('estaciones', 'dificil', 1) => 'estaciones-$retoId-corteza',
+      ('estaciones', 'dificil', 2) => switch (retoId) {
+        'hayedo-niebla' => 'estaciones-haya-otono-invierno',
+        'robledal-humedo' => 'estaciones-roble-bosque-invierno',
+        _ => 'estaciones-$retoId-estacion-critica',
+      },
+      _ => null,
+    };
+    if (archivo == null) return respaldo;
+    final fondoCompartido =
+        archivo.startsWith('polinizacion-medio-') ||
+        (actividadId == 'estaciones' && nivel == 'medio' && modo == 0);
+    return IlustracionEstatica(
+      grupo: 'lupa',
+      id: archivo,
+      ajuste: BoxFit.contain,
+      respaldo: respaldo,
+      sobreImagen: CustomPaint(
+        painter: _PintorLupa(
+          actividadId,
+          nivel,
+          retoId,
+          modo,
+          color,
+          conContenido: fondoCompartido,
+          soloDetalles: fondoCompartido,
+        ),
+      ),
+    );
+  }
 }
 
 Paint _r(Color c) => Paint()..color = c;
@@ -61,14 +130,18 @@ class _PintorLupa extends CustomPainter {
     this.nivel,
     this.retoId,
     this.modo,
-    this.color,
-  );
+    this.color, {
+    this.conContenido = true,
+    this.soloDetalles = false,
+  });
 
   final String actividadId;
   final String nivel;
   final String retoId;
   final int modo;
   final Color color;
+  final bool conContenido;
+  final bool soloDetalles;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -81,12 +154,30 @@ class _PintorLupa extends CustomPainter {
       centro + Offset(lado * .5, lado * .5),
       _t(const Color(0xFF5D4037), lado * .07),
     );
-    canvas.save();
-    canvas.clipPath(Path()..addOval(circulo));
-    canvas.translate(circulo.left, circulo.top);
-    final l = _L(canvas, lado);
-    _dibujar(l);
-    canvas.restore();
+    if (conContenido) {
+      canvas.save();
+      canvas.clipPath(Path()..addOval(circulo));
+      canvas.translate(circulo.left, circulo.top);
+      final l = _L(canvas, lado, conFondo: !soloDetalles);
+      _dibujar(l);
+      canvas.restore();
+    } else if (actividadId == 'polinizacion' &&
+        nivel == 'facil' &&
+        modo == 0 &&
+        retoId == 'ovario-flor') {
+      final baseFlor = Offset(
+        circulo.left + lado * .55,
+        circulo.top + lado * .63,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: baseFlor,
+          width: lado * .17,
+          height: lado * .25,
+        ),
+        _t(const Color(0xFFFFC533), lado * .017),
+      );
+    }
     // Brillo del cristal y aro.
     canvas.drawArc(
       circulo.deflate(lado * .08),
@@ -160,17 +251,33 @@ class _PintorLupa extends CustomPainter {
     _ => 'herbivoro',
   };
 
+  static String _piel(String id) => switch (id) {
+    'caballo-prado' || 'murcielago-cueva' => 'pelo',
+    'gorrion-rama' || 'ciguena-nido' => 'plumas',
+    'lagartija-sol' => 'escamas',
+    'triton-charca' || 'salamandra-musgo' => 'humeda',
+    'atun-oceano' => 'escamas-pez',
+    'caballito-mar' => 'placas',
+    'escarabajo-corteza' => 'coraza',
+    'cangrejo-rio' => 'caparazon',
+    _ => 'blanda',
+  };
+
   @override
   bool shouldRepaint(_PintorLupa old) =>
       old.retoId != retoId ||
       old.modo != modo ||
       old.nivel != nivel ||
       old.actividadId != actividadId ||
-      old.color != color;
+      old.color != color ||
+      old.conContenido != conContenido ||
+      old.soloDetalles != soloDetalles;
 }
 
 class _L {
-  _L(this.c, this.s);
+  _L(this.c, this.s, {this.conFondo = true});
+
+  final bool conFondo;
 
   final Canvas c;
   final double s;

@@ -595,6 +595,7 @@ class _CarreraPageState extends State<CarreraPage>
     final columna = ancho / tramos.length;
     final figura = _tamanoFigura(partida, columna);
     final altoCarril = figura + 84;
+    final arco = (columna - 10).clamp(0.0, 48.0).toDouble();
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: SizedBox(
@@ -633,6 +634,15 @@ class _CarreraPageState extends State<CarreraPage>
                   bottom: 0,
                   width: 10,
                   child: ExcludeSemantics(child: LineaMeta()),
+                ),
+                Positioned(
+                  right: 10,
+                  bottom: _altoRival + 2,
+                  width: arco,
+                  height: arco,
+                  child: const IgnorePointer(
+                    child: ExcludeSemantics(child: PorticoMeta()),
+                  ),
                 ),
                 for (var i = 0; i < tramos.length; i++)
                   Positioned(

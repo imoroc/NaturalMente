@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 /// Dibujos de «Guardas de la reserva» (Cuida la reserva, Difícil): lo que hay
-/// en el mapa de cada hábitat y las medidas para protegerlo. Son provisionales
-/// hechos con código hasta que lleguen sus ilustraciones.
+/// en el mapa de cada hábitat y las medidas para protegerlo. El pintor sirve
+/// de respaldo mientras se carga la ilustración.
 ///
 /// Las amenazas y lo sano se dibujan con el mismo estilo: hay que reconocer
 /// qué es cada cosa por lo que se ve, no por el aspecto de la ficha.
@@ -26,9 +27,69 @@ class DibujoGuardas extends StatelessWidget {
   final double alto;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size(ancho, alto),
-    painter: _PintorGuardas(id, remedio),
+  Widget build(BuildContext context) {
+    final respaldo = CustomPaint(painter: _PintorGuardas(id, remedio));
+    final (grupo, arte) = switch ((id, remedio)) {
+      ('encina', _) => ('retos', 'encina-dehesa'),
+      ('hayedo', _) => ('retos', 'hayedo-niebla'),
+      ('conejos', _) => ('animales-sin-fondo', 'conejo'),
+      ('presa', 'escala') => ('reserva', 'guarda-presa-escala'),
+      ('vertido', 'depuradora') => ('reserva', 'guarda-vertido-depuradora'),
+      (_, final String medida) => ('reserva', 'guarda-$medida'),
+      _ => ('reserva', 'guarda-$id'),
+    };
+    final conMadriguera = id == 'madrigueras' && remedio == 'conejos';
+    return SizedBox(
+      width: ancho,
+      height: alto,
+      child: conMadriguera || id == 'conejos-dehesa'
+          ? _ConejosEnElMapa(conMadriguera: conMadriguera)
+          : IlustracionEstatica(grupo: grupo, id: arte, respaldo: respaldo),
+    );
+  }
+}
+
+/// Usa los conejos existentes en la dehesa y en las madrigueras recuperadas.
+class _ConejosEnElMapa extends StatelessWidget {
+  const _ConejosEnElMapa({required this.conMadriguera});
+
+  final bool conMadriguera;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (conMadriguera)
+        const IlustracionEstatica(
+          grupo: 'reserva',
+          id: 'guarda-madrigueras',
+          respaldo: CustomPaint(painter: _PintorGuardas('madrigueras', null)),
+        ),
+      for (final (alineacion, ruta, escala) in [
+        (
+          const Alignment(-.7, .85),
+          'animales-sin-fondo/conejo',
+          conMadriguera ? .36 : .58,
+        ),
+        (
+          const Alignment(.82, .76),
+          'retos/conejo-prado',
+          conMadriguera ? .29 : .45,
+        ),
+      ])
+        Align(
+          alignment: alineacion,
+          child: FractionallySizedBox(
+            heightFactor: escala,
+            widthFactor: escala,
+            child: Image.asset(
+              'assets/ilustraciones/$ruta.webp',
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+    ],
   );
 }
 

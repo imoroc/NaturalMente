@@ -11,9 +11,7 @@ import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-// Piezas visuales de «Un día con Natu». Las escenas, los emblemas de cada
-// momento y algunas opciones se pintan con código (escenas_dia_natu.dart)
-// hasta que haya ilustraciones; ver docs/ilustraciones-pendientes.md.
+// Piezas visuales de «Un día con Natu»: fondos, horas e indicadores.
 
 const _contorno = Color(0xFF4A3426);
 
@@ -123,7 +121,12 @@ class EscenaMomento extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             ExcludeSemantics(
-              child: CustomPaint(painter: PintorEscenaDia(momento)),
+              child: IlustracionEstatica(
+                grupo: 'habitos',
+                id: 'escena-$momento',
+                ajuste: BoxFit.cover,
+                respaldo: CustomPaint(painter: PintorEscenaDia(momento)),
+              ),
             ),
             if (hora.isNotEmpty)
               Positioned(

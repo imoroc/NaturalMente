@@ -403,27 +403,30 @@ const huecosPlato = {
 /// Terrones de azúcar apilados en un platito (rejilla 100 × 45): hasta cinco
 /// por fila, de abajo arriba.
 class PintorTerrones extends CustomPainter {
-  const PintorTerrones(this.cuantos);
+  const PintorTerrones(this.cuantos, {this.soloTerrones = false});
 
   final int cuantos;
+  final bool soloTerrones;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s);
-    // El platito donde se van poniendo.
-    _sombra(canvas, const Rect.fromLTRB(4, 38, 96, 45), opacidad: .14);
-    final platito = Rect.fromLTRB(3, 31, 97, 43);
-    canvas.drawOval(
-      platito,
-      _degradado(platito, const [Colors.white, Color(0xFFDDE3EA)]),
-    );
-    canvas.drawOval(platito, _trazo(const Color(0xFF94A3B8), .7));
-    canvas.drawOval(
-      platito.deflate(4),
-      _trazo(const Color(0xFF7DD3FC).withValues(alpha: .5), .6),
-    );
+    if (!soloTerrones) {
+      // El platito donde se van poniendo.
+      _sombra(canvas, const Rect.fromLTRB(4, 38, 96, 45), opacidad: .14);
+      final platito = Rect.fromLTRB(3, 31, 97, 43);
+      canvas.drawOval(
+        platito,
+        _degradado(platito, const [Colors.white, Color(0xFFDDE3EA)]),
+      );
+      canvas.drawOval(platito, _trazo(const Color(0xFF94A3B8), .7));
+      canvas.drawOval(
+        platito.deflate(4),
+        _trazo(const Color(0xFF7DD3FC).withValues(alpha: .5), .6),
+      );
+    }
     const lado = 12.0;
     for (var i = 0; i < cuantos; i++) {
       final fila = i ~/ 5;
@@ -473,7 +476,8 @@ class PintorTerrones extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant PintorTerrones old) => old.cuantos != cuantos;
+  bool shouldRepaint(covariant PintorTerrones old) =>
+      old.cuantos != cuantos || old.soloTerrones != soloTerrones;
 }
 
 /// Un detalle que distingue un producto de otro parecido, para pintarlo en

@@ -266,7 +266,7 @@ class _PeliculaPageState extends State<PeliculaPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final partida = _partida;
     return Scaffold(
       appBar: AppBar(

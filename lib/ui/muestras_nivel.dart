@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_habitats.dart';
 import 'package:naturalmente/ui/dibujos_huerto.dart';
@@ -58,6 +59,7 @@ class MuestraNivelLugar extends StatelessWidget {
       final planta = id.substring(id.indexOf(':') + 1);
       return MiniaturaPintor(
         tamano: tamano,
+        arte: porte ? ('porte', planta) : null,
         pintor: porte
             ? PintorPortePlanta(id: planta, retrato: true)
             : PintorAlimentoHuerto(planta),
@@ -139,6 +141,7 @@ class MiniaturaPintor extends StatelessWidget {
   const MiniaturaPintor({
     required this.pintor,
     this.alto = 100,
+    this.arte,
     this.tamano = 38,
     this.fondo = const Color(0xFFF0FDF4),
     this.borde = const Color(0xFFBBF7D0),
@@ -146,6 +149,7 @@ class MiniaturaPintor extends StatelessWidget {
   });
 
   final CustomPainter pintor;
+  final (String, String)? arte;
   final double alto;
   final double tamano;
   final Color fondo;
@@ -167,7 +171,14 @@ class MiniaturaPintor extends StatelessWidget {
         child: SizedBox(
           width: 100,
           height: alto,
-          child: CustomPaint(painter: pintor),
+          child: switch (arte) {
+            (final grupo, final id) => IlustracionEstatica.pintada(
+              grupo: grupo,
+              id: id,
+              pintor: pintor,
+            ),
+            null => CustomPaint(painter: pintor),
+          },
         ),
       ),
     );

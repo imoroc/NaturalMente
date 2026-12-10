@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de «Así empieza una vida», hechos con código sobre una rejilla de
 // 100 × 100 (s = ancho / 100). Son provisionales: ver la sección 15 de
@@ -721,7 +722,11 @@ class DibujoVida extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     key: ValueKey('dibujo-vida-$id'),
     dimension: tamano,
-    child: CustomPaint(painter: PintorVida(id)),
+    child: IlustracionEstatica.pintada(
+      grupo: 'vida',
+      id: id,
+      pintor: PintorVida(id),
+    ),
   );
 }
 

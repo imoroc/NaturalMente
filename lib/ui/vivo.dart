@@ -214,7 +214,7 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final p = _partida;
     return Scaffold(
       appBar: AppBar(

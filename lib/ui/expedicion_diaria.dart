@@ -2131,7 +2131,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     return Scaffold(
       backgroundColor: context.coloresNaturales.superficie(
         const Color(0xFFFDFBF5),

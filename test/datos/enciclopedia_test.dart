@@ -2,11 +2,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/enciclopedia.dart';
 import 'package:naturalmente/datos/progreso.dart';
-import 'package:naturalmente/ui/cromos_provisionales.dart';
+import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -36,21 +35,17 @@ void main() {
       expect(catalogo.enciclopedia.every((f) => f.juego.isEmpty), isTrue);
     });
 
-    test('tienen resumen, pista propia y un dibujo provisional', () {
+    test('tienen resumen, pista propia y su WebP en el álbum', () {
       for (final ficha in catalogo.enciclopedia) {
         expect(ficha.resumenCromo, hasLength(inInclusiveRange(1, 2)));
-        expect(ficha.arteCromo, isFalse, reason: ficha.id);
-        expect(cromosConArtePendiente, contains(ficha.id));
+        expect(ficha.arteCromo, isTrue, reason: ficha.id);
+        expect(hayCromoWebp(ficha.id), isTrue, reason: ficha.id);
         expect(
           Progreso.pistaDesbloqueoFicha(ficha.id),
           contains('Enciclopedia'),
         );
-        final dibujo = cromoProvisional(ficha.id, 60);
-        expect(dibujo, isNotNull, reason: ficha.id);
-        if (dibujo is Image) {
-          final ruta = (dibujo.image as AssetImage).assetName;
-          expect(File(ruta).existsSync(), isTrue, reason: ruta);
-        }
+        final ruta = 'assets/cromos/${ficha.id}.webp';
+        expect(File(ruta).existsSync(), isTrue, reason: ruta);
       }
     });
   });

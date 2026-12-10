@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de «El viaje de la sangre», hechos con código porque se animan
 // (ver docs/ilustraciones-pendientes.md), con volumen (luz arriba a la
@@ -1742,6 +1743,7 @@ class PintorIntercambio extends CustomPainter {
     required this.oxigeno,
     this.t = 0,
     this.vejiga = 0,
+    this.soloIntercambio = false,
   });
 
   final String lugar;
@@ -1754,6 +1756,7 @@ class PintorIntercambio extends CustomPainter {
 
   /// En el riñón, lo llena que está la vejiga.
   final double vejiga;
+  final bool soloIntercambio;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1766,25 +1769,27 @@ class PintorIntercambio extends CustomPainter {
     final u = math.min(w, h) / 100;
     switch (lugar) {
       case 'pulmones':
-        canvas.drawRect(
-          arriba,
-          Paint()
-            ..shader = const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFE0F2FE), Color(0xFFBAE6FD)],
-            ).createShader(arriba),
-        );
-        // Las paredes de los alvéolos: bolsitas de aire, una junto a otra.
-        for (var i = 0; i < 5; i++) {
-          final c = Offset(w * (i + .5) / 5, pared * (i.isEven ? .48 : .38));
-          final r = w * .11;
-          canvas.drawCircle(
-            c,
-            r,
-            _relleno(Colors.white.withValues(alpha: .35)),
+        if (!soloIntercambio) {
+          canvas.drawRect(
+            arriba,
+            Paint()
+              ..shader = const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFE0F2FE), Color(0xFFBAE6FD)],
+              ).createShader(arriba),
           );
-          canvas.drawCircle(c, r, _trazo(const Color(0xFFF9A8D4), 2.4 * u));
+          // Las paredes de los alvéolos: bolsitas de aire, una junto a otra.
+          for (var i = 0; i < 5; i++) {
+            final c = Offset(w * (i + .5) / 5, pared * (i.isEven ? .48 : .38));
+            final r = w * .11;
+            canvas.drawCircle(
+              c,
+              r,
+              _relleno(Colors.white.withValues(alpha: .35)),
+            );
+            canvas.drawCircle(c, r, _trazo(const Color(0xFFF9A8D4), 2.4 * u));
+          }
         }
         // El aire que entra y sale.
         for (var i = 0; i < 4; i++) {
@@ -1798,42 +1803,46 @@ class PintorIntercambio extends CustomPainter {
           );
         }
       case 'intestino':
-        canvas.drawRect(arriba, _relleno(const Color(0xFFFDF2F8)));
-        // Las vellosidades bajan hasta la pared, con la comida digerida
-        // entre ellas.
-        for (var i = 0; i < 18; i++) {
-          final x = (i * 37 % 100) / 100;
-          final y = .06 + (i * 53 % 34) / 100;
-          canvas.drawCircle(
-            Offset(w * x, pared * y * 1.6),
-            (1.4 + (i % 3)) * u,
-            _relleno(
-              i % 2 == 0 ? const Color(0xFFFBCFE8) : const Color(0xFFFDE68A),
-            ),
-          );
-        }
-        for (var i = 0; i < 7; i++) {
-          final x = w * (i + .5) / 7;
-          final dedo = _capsula(
-            Offset(x, pared * .55),
-            Offset(x, pared + 2 * u),
-            w * .07,
-          );
-          _pintar(
-            canvas,
-            dedo,
-            const Color(0xFFF9A8D4),
-            grosor: 1 * u,
-            borde: const Color(0xFFDB2777),
-          );
-          canvas.drawLine(
-            Offset(x, pared * .62),
-            Offset(x, pared),
-            _trazo(_arteria.withValues(alpha: .4), 1 * u),
-          );
+        if (!soloIntercambio) {
+          canvas.drawRect(arriba, _relleno(const Color(0xFFFDF2F8)));
+          // Las vellosidades bajan hasta la pared, con la comida digerida
+          // entre ellas.
+          for (var i = 0; i < 18; i++) {
+            final x = (i * 37 % 100) / 100;
+            final y = .06 + (i * 53 % 34) / 100;
+            canvas.drawCircle(
+              Offset(w * x, pared * y * 1.6),
+              (1.4 + (i % 3)) * u,
+              _relleno(
+                i % 2 == 0 ? const Color(0xFFFBCFE8) : const Color(0xFFFDE68A),
+              ),
+            );
+          }
+          for (var i = 0; i < 7; i++) {
+            final x = w * (i + .5) / 7;
+            final dedo = _capsula(
+              Offset(x, pared * .55),
+              Offset(x, pared + 2 * u),
+              w * .07,
+            );
+            _pintar(
+              canvas,
+              dedo,
+              const Color(0xFFF9A8D4),
+              grosor: 1 * u,
+              borde: const Color(0xFFDB2777),
+            );
+            canvas.drawLine(
+              Offset(x, pared * .62),
+              Offset(x, pared),
+              _trazo(_arteria.withValues(alpha: .4), 1 * u),
+            );
+          }
         }
       case 'rinon':
-        canvas.drawRect(arriba, _relleno(const Color(0xFFFFF7ED)));
+        if (!soloIntercambio) {
+          canvas.drawRect(arriba, _relleno(const Color(0xFFFFF7ED)));
+        }
         // El tubito donde se forma la orina, que baja a la vejiga.
         final tubo = Path()
           ..moveTo(w * .05, pared * .55)
@@ -1878,50 +1887,54 @@ class PintorIntercambio extends CustomPainter {
         canvas.restore();
         canvas.drawOval(bolsa, _trazo(const Color(0xFFCA8A04), w * .008));
       default:
-        canvas.drawRect(arriba, _relleno(const Color(0xFFF7D6CB)));
-        // Fibras del músculo, largas, con sus bandas, y mitocondrias.
-        final alto = pared / 4.2;
-        for (var i = 0; i < 4; i++) {
-          final y = alto * (.4 + i * 1.02);
-          final fibra = RRect.fromLTRBR(
-            -10,
-            y,
-            w + 10,
-            y + alto * .86,
-            Radius.circular(alto * .4),
-          );
-          canvas.drawRRect(fibra, _relleno(const Color(0xFFE88B7D)));
-          canvas.save();
-          canvas.clipRRect(fibra);
-          for (var x = (i * 7) % 9 * u; x < w; x += 4.5 * u) {
-            canvas.drawLine(
-              Offset(x, y),
-              Offset(x, y + alto),
-              _trazo(const Color(0xFFC0584A), 1.2 * u),
+        if (!soloIntercambio) {
+          canvas.drawRect(arriba, _relleno(const Color(0xFFF7D6CB)));
+          // Fibras del músculo, largas, con sus bandas, y mitocondrias.
+          final alto = pared / 4.2;
+          for (var i = 0; i < 4; i++) {
+            final y = alto * (.4 + i * 1.02);
+            final fibra = RRect.fromLTRBR(
+              -10,
+              y,
+              w + 10,
+              y + alto * .86,
+              Radius.circular(alto * .4),
+            );
+            canvas.drawRRect(fibra, _relleno(const Color(0xFFE88B7D)));
+            canvas.save();
+            canvas.clipRRect(fibra);
+            for (var x = (i * 7) % 9 * u; x < w; x += 4.5 * u) {
+              canvas.drawLine(
+                Offset(x, y),
+                Offset(x, y + alto),
+                _trazo(const Color(0xFFC0584A), 1.2 * u),
+              );
+            }
+            canvas.restore();
+            canvas.drawRRect(fibra, _trazo(const Color(0xFFB4483C), .8 * u));
+            final mito = Offset(w * ((i * .31 + .15) % 1), y + alto * .43);
+            _pintar(
+              canvas,
+              _ovalo(mito, 9 * u, 4.5 * u),
+              const Color(0xFFF59E0B),
+              grosor: .6 * u,
             );
           }
-          canvas.restore();
-          canvas.drawRRect(fibra, _trazo(const Color(0xFFB4483C), .8 * u));
-          final mito = Offset(w * ((i * .31 + .15) % 1), y + alto * .43);
-          _pintar(
-            canvas,
-            _ovalo(mito, 9 * u, 4.5 * u),
-            const Color(0xFFF59E0B),
-            grosor: .6 * u,
-          );
         }
     }
-    // La sangre, abajo.
-    final abajo = Rect.fromLTRB(0, pared, w, h);
-    canvas.drawRect(
-      abajo,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFE4E6), Color(0xFFFECDD3)],
-        ).createShader(abajo),
-    );
+    if (!soloIntercambio) {
+      // La sangre, abajo.
+      final abajo = Rect.fromLTRB(0, pared, w, h);
+      canvas.drawRect(
+        abajo,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFE4E6), Color(0xFFFECDD3)],
+          ).createShader(abajo),
+      );
+    }
     // La pared del capilar: células planas con su núcleo, muy finas.
     final grueso = h * .028;
     final celulas = 7;
@@ -1966,6 +1979,7 @@ class PintorIntercambio extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorIntercambio old) =>
+      old.soloIntercambio != soloIntercambio ||
       old.lugar != lugar ||
       old.oxigeno != oxigeno ||
       old.t != t ||
@@ -2483,6 +2497,10 @@ class IconoLugarSangre extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
-    child: CustomPaint(painter: PintorParada(lugar: lugar)),
+    child: IlustracionEstatica.pintada(
+      grupo: 'sangre',
+      id: lugar,
+      pintor: PintorParada(lugar: lugar),
+    ),
   );
 }

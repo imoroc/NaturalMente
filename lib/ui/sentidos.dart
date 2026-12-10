@@ -368,7 +368,7 @@ class _SentidosPageState extends State<SentidosPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final p = _partida;
     return Scaffold(
       appBar: AppBar(
@@ -434,8 +434,12 @@ class _SentidosPageState extends State<SentidosPage>
               estrellas: i + 1,
               hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
               muestras: [
-                for (final (pintor, alto) in _muestrasNivel(niveles[i].id))
-                  MiniaturaPintor(pintor: pintor, alto: alto),
+                for (final (pintor, alto, id) in _muestrasNivel(niveles[i].id))
+                  MiniaturaPintor(
+                    pintor: pintor,
+                    alto: alto,
+                    arte: ('sentidos', id),
+                  ),
               ],
               onTap: () => _empezar(niveles[i]),
             ),
@@ -486,19 +490,19 @@ class _SentidosPageState extends State<SentidosPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-        KeyedSubtree(
-          key: ValueKey('sentidos-paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'organo' => _organo(p, ancho),
-            'camino' => _camino(p, ancho),
-            'experimento' => _experimento(p, ancho),
-            _ => _pregunta(p),
-          },
-        ),
-        ],
-      );
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeyedSubtree(
+              key: ValueKey('sentidos-paso-${paso.id}'),
+              child: switch (paso.tipo) {
+                'organo' => _organo(p, ancho),
+                'camino' => _camino(p, ancho),
+                'experimento' => _experimento(p, ancho),
+                _ => _pregunta(p),
+              },
+            ),
+          ],
+        );
       },
       abajo: const [],
     );
@@ -791,11 +795,12 @@ class _SentidosPageState extends State<SentidosPage>
                   ),
                 ),
                 // Las zonas pequeñas, encima de las grandes.
-                for (final id in [...nodosNervios]..sort(
-                    (a, b) => _area(zonasNervios[b]!).compareTo(
-                      _area(zonasNervios[a]!),
-                    ),
-                  ))
+                for (final id
+                    in [...nodosNervios]..sort(
+                      (a, b) =>
+                          _area(zonasNervios[b]!)
+                              .compareTo(_area(zonasNervios[a]!)),
+                    ))
                   Positioned.fromRect(
                     // Algo más holgada que lo dibujado, para el dedo.
                     rect: Rect.fromLTRB(
@@ -951,7 +956,10 @@ class _SentidosPageState extends State<SentidosPage>
             activo ? const Color(0xFFF3E8FF) : Colors.white,
           ),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: colores.borde(color), width: activo ? 2.5 : 1.5),
+          border: Border.all(
+            color: colores.borde(color),
+            width: activo ? 2.5 : 1.5,
+          ),
         ),
         child: Row(
           children: [
@@ -959,7 +967,11 @@ class _SentidosPageState extends State<SentidosPage>
               radius: 11,
               backgroundColor: colores.contenido(color),
               child: hecho
-                  ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 15,
+                      color: Colors.white,
+                    )
                   : Text(
                       numero,
                       style: const TextStyle(
@@ -973,7 +985,10 @@ class _SentidosPageState extends State<SentidosPage>
             Expanded(
               child: Texto(
                 texto,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                ),
               ),
             ),
           ],
@@ -1037,7 +1052,11 @@ class _SentidosPageState extends State<SentidosPage>
               children: [
                 SizedBox.square(
                   dimension: 48,
-                  child: CustomPaint(painter: PintorTrozo(mordido: mordido)),
+                  child: IlustracionEstatica.pintada(
+                    grupo: 'sentidos',
+                    id: mordido ? 'trozo-mordido' : 'trozo',
+                    pintor: PintorTrozo(mordido: mordido),
+                  ),
                 ),
                 const SizedBox(width: 4),
                 Flexible(
@@ -1081,7 +1100,10 @@ class _SentidosPageState extends State<SentidosPage>
                 child: Texto(
                   titulo,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
           ],
@@ -1093,7 +1115,10 @@ class _SentidosPageState extends State<SentidosPage>
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 child: Texto(
                   'Trozo $id',
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
               Padding(
@@ -1195,7 +1220,12 @@ class _SentidosPageState extends State<SentidosPage>
                   },
             icon: const SizedBox.square(
               dimension: 28,
-              child: CustomPaint(painter: PintorPinza()),
+              child: IlustracionEstatica(
+                grupo: 'sentidos',
+                id: 'pinza',
+                ajuste: BoxFit.contain,
+                respaldo: CustomPaint(painter: PintorPinza()),
+              ),
             ),
             label: Texto(_pinza ? 'Quitar la pinza' : 'Poner la pinza'),
           ),
@@ -1538,7 +1568,9 @@ class _SentidosPageState extends State<SentidosPage>
     final lado = math.min(
       math.min(ancho * .55, 220.0),
       // Debajo van el botón para atraparla, el de empezar y el mensaje.
-      alto == null ? 220.0 : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
+      alto == null
+          ? 220.0
+          : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
     );
     final enMarcha =
         _estadoRegla == _EstadoRegla.esperando ||
@@ -1585,16 +1617,7 @@ class _SentidosPageState extends State<SentidosPage>
                 SizedBox(
                   width: lado,
                   height: PintorRegla.alto * lado / 100,
-                  child: CustomPaint(
-                    painter: PintorRegla(
-                      caida: _caida,
-                      cerrados: _estadoRegla == _EstadoRegla.atrapada,
-                      soltada:
-                          _estadoRegla != _EstadoRegla.quieta &&
-                          _estadoRegla != _EstadoRegla.esperando &&
-                          _estadoRegla != _EstadoRegla.adelantada,
-                    ),
-                  ),
+                  child: ClipRect(child: _ilustrarRegla(lado / 100)),
                 ),
                 AnimatedOpacity(
                   opacity: enMarcha ? 1 : .35,
@@ -1736,6 +1759,54 @@ class _SentidosPageState extends State<SentidosPage>
     ),
   );
 
+  Widget _ilustrarRegla(double escala) {
+    final pintor = _pintorRegla();
+    Widget mano(String id, double centro, double alto, double ancla) =>
+        Positioned(
+          left: 47 * escala,
+          top: (centro - alto * ancla) * escala,
+          width: 53 * escala,
+          height: alto * escala,
+          child: IlustracionEstatica(
+            grupo: 'sentidos',
+            id: id,
+            respaldo: const SizedBox.shrink(),
+          ),
+        );
+
+    return IlustracionEstatica(
+      grupo: 'sentidos',
+      id: 'regla',
+      marco: PintorRegla.posicion(_caida, escala),
+      respaldo: CustomPaint(painter: pintor),
+      sobreImagen: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(painter: _pintorRegla(usarWebp: true)),
+          ),
+          if (pintor.soltada)
+            mano('mano-suelta', PintorRegla.manoArriba, 28, .4)
+          else
+            mano('mano-sujeta', PintorRegla.manoArriba, 26, .45),
+          if (pintor.cerrados)
+            mano('mano-atrapa', PintorRegla.dedos, 28, .46)
+          else
+            mano('mano-espera', PintorRegla.dedos, 39, .53),
+        ],
+      ),
+    );
+  }
+
+  PintorRegla _pintorRegla({bool usarWebp = false}) => PintorRegla(
+    caida: _caida,
+    cerrados: _estadoRegla == _EstadoRegla.atrapada,
+    soltada:
+        _estadoRegla != _EstadoRegla.quieta &&
+        _estadoRegla != _EstadoRegla.esperando &&
+        _estadoRegla != _EstadoRegla.adelantada,
+    usarWebp: usarWebp,
+  );
+
   /// La pregunta y sus respuestas, primero y enteras; debajo, un dibujo de
   /// lo que se pregunta, que no da la respuesta.
   Widget _pregunta(PartidaSentidos p) => PreguntaPrimero(
@@ -1782,8 +1853,13 @@ class _SentidosPageState extends State<SentidosPage>
                     child: SizedBox(
                       width: 100,
                       height: PintorCabeza.alto,
-                      child: CustomPaint(
-                        painter: PintorCabeza(antifaz: true),
+                      child: IlustracionEstatica(
+                        grupo: 'sentidos',
+                        id: 'antifaz',
+                        ajuste: BoxFit.contain,
+                        respaldo: CustomPaint(
+                          painter: PintorCabeza(antifaz: true),
+                        ),
                       ),
                     ),
                   ),
@@ -1815,7 +1891,12 @@ class _SentidosPageState extends State<SentidosPage>
                 alignment: Alignment.topRight,
                 child: SizedBox.square(
                   dimension: alto * .62,
-                  child: const CustomPaint(painter: PintorMano()),
+                  child: IlustracionEstatica(
+                    grupo: 'sentidos',
+                    id: 'mano-espera',
+                    ajuste: BoxFit.contain,
+                    respaldo: const CustomPaint(painter: PintorMano()),
+                  ),
                 ),
               ),
             ],
@@ -1824,20 +1905,31 @@ class _SentidosPageState extends State<SentidosPage>
         // El cuerpo con sus nervios y la cazuela que quema.
         'atajo' => const AspectRatio(
           aspectRatio: 100 / PintorNervios.alto,
-          child: CustomPaint(
-            painter: PintorNervios(
-              encendidos: [],
-              orden: [],
-              estimulo: 'cazuela',
+          child: IlustracionEstatica(
+            grupo: 'sentidos',
+            id: 'nervios',
+            ajuste: BoxFit.contain,
+            respaldo: CustomPaint(
+              painter: PintorNervios(
+                encendidos: [],
+                orden: [],
+                estimulo: 'cazuela',
+              ),
             ),
           ),
         ),
-        _ => paso.estimulo.isEmpty
-            ? const AspectRatio(
-                aspectRatio: 100 / PintorCabeza.alto,
-                child: CustomPaint(painter: PintorCabeza()),
-              )
-            : _webpSentido(paso.estimulo, alto),
+        _ =>
+          paso.estimulo.isEmpty
+              ? const AspectRatio(
+                  aspectRatio: 100 / PintorCabeza.alto,
+                  child: IlustracionEstatica(
+                    grupo: 'sentidos',
+                    id: 'cabeza',
+                    ajuste: BoxFit.contain,
+                    respaldo: CustomPaint(painter: PintorCabeza()),
+                  ),
+                )
+              : _webpSentido(paso.estimulo, alto),
       };
     },
   );
@@ -1845,24 +1937,26 @@ class _SentidosPageState extends State<SentidosPage>
 
 /// Dibujos de cada nivel para la tarjeta del selector: la cabeza con el
 /// antifaz, la nariz tapada y el compás, y la regla que cae.
-List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
+List<(CustomPainter, double, String)> _muestrasNivel(String nivelId) =>
     switch (nivelId) {
       'facil' => const [
-        (PintorCabeza(antifaz: true), PintorCabeza.alto),
-        (PintorMano(), 100.0),
+        (PintorCabeza(antifaz: true), PintorCabeza.alto, 'antifaz'),
+        (PintorMano(), 100.0, 'mano-sujeta'),
       ],
       'medio' => const [
-        (PintorCabeza(antifaz: true, pinza: true), PintorCabeza.alto),
-        (PintorCompas(milimetros: 20), 53.0),
+        (PintorCabeza(antifaz: true, pinza: true), PintorCabeza.alto, 'pinza'),
+        (PintorCompas(milimetros: 20), 53.0, 'compas-pata'),
       ],
       _ => const [
         (
           PintorRegla(caida: 0, cerrados: false, soltada: false),
           PintorRegla.alto,
+          'regla',
         ),
         (
           PintorNervios(encendidos: [], orden: [], estimulo: 'regla'),
           PintorNervios.alto,
+          'nervios',
         ),
       ],
     };

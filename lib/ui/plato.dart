@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -186,9 +187,6 @@ class _PlatoPageState extends State<PlatoPage>
       alContinuar: _siguiente,
     );
   }
-
-  @override
-  Widget build(BuildContext context) => construirPagina(context);
 
   @override
   Widget construirJuego(BuildContext context, double ancho) {
@@ -429,8 +427,12 @@ class _PlatoPageState extends State<PlatoPage>
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: PintorFiambrera(resaltada: encima),
+                          child: IlustracionEstatica.pintada(
+                            grupo: 'plato',
+                            id: encima
+                                ? 'escena-fiambrera-fondo-activo'
+                                : 'escena-fiambrera-fondo',
+                            pintor: PintorFiambrera(resaltada: encima),
                           ),
                         ),
                         for (var i = 0; i < enFiambrera.length; i++)
@@ -441,8 +443,12 @@ class _PlatoPageState extends State<PlatoPage>
                             lado * .24,
                           ),
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: PintorFiambrera(
+                          child: IlustracionEstatica.pintada(
+                            grupo: 'plato',
+                            id: encima
+                                ? 'escena-fiambrera-frente-activo'
+                                : 'escena-fiambrera-frente',
+                            pintor: PintorFiambrera(
                               resaltada: encima,
                               delante: true,
                             ),
@@ -469,8 +475,12 @@ class _PlatoPageState extends State<PlatoPage>
                     child: Stack(
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: PintorTarro(resaltado: encima),
+                          child: IlustracionEstatica.pintada(
+                            grupo: 'plato',
+                            id: encima
+                                ? 'escena-tarro-fondo-activo'
+                                : 'escena-tarro-fondo',
+                            pintor: PintorTarro(resaltado: encima),
                           ),
                         ),
                         for (var i = 0; i < enTarro.length; i++)
@@ -481,8 +491,12 @@ class _PlatoPageState extends State<PlatoPage>
                             lado * .2,
                           ),
                         const Positioned.fill(
-                          child: CustomPaint(
-                            painter: PintorTarro(delante: true),
+                          child: IlustracionEstatica(
+                            grupo: 'plato',
+                            id: 'escena-tarro-frente',
+                            respaldo: CustomPaint(
+                              painter: PintorTarro(delante: true),
+                            ),
                           ),
                         ),
                       ],
@@ -1030,9 +1044,19 @@ class _PlatoPageState extends State<PlatoPage>
                 constraints: const BoxConstraints(maxWidth: 300),
                 child: AspectRatio(
                   aspectRatio: 100 / 45,
-                  child: CustomPaint(
+                  child: IlustracionEstatica(
                     key: const Key('terrones-dibujo'),
-                    painter: PintorTerrones(partida.terrones),
+                    grupo: 'plato',
+                    id: 'escena-platito',
+                    respaldo: CustomPaint(
+                      painter: PintorTerrones(partida.terrones),
+                    ),
+                    sobreImagen: CustomPaint(
+                      painter: PintorTerrones(
+                        partida.terrones,
+                        soloTerrones: true,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1184,13 +1208,19 @@ class PlatoConComida extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: CustomPaint(
-              painter: PintorPlatoQueCuida(
-                resaltado: resaltado,
-                acertado: acertado,
-                conPartes: conPartes,
-              ),
-            ),
+            child: resaltado != null || acertado != null
+                ? CustomPaint(
+                    painter: PintorPlatoQueCuida(
+                      resaltado: resaltado,
+                      acertado: acertado,
+                      conPartes: conPartes,
+                    ),
+                  )
+                : IlustracionEstatica.pintada(
+                    grupo: 'plato',
+                    id: conPartes ? 'escena-plato-partes' : 'escena-plato',
+                    pintor: PintorPlatoQueCuida(conPartes: conPartes),
+                  ),
           ),
           if (conPartes)
             for (final MapEntry(key: id, value: c) in _etiquetas.entries)

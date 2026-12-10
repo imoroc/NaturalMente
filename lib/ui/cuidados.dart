@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -304,8 +305,8 @@ class _CuidadosPageState extends State<CuidadosPage>
     if (mesa == p.nivel.clase!.cero) {
       context.sonidoToque();
       setState(
-        () =>
-            _aviso = 'Por esa mesa llega el virus y ya es tarde para vacunarla.',
+        () => _aviso =
+            'Por esa mesa llega el virus y ya es tarde para vacunarla.',
       );
       return;
     }
@@ -410,7 +411,7 @@ class _CuidadosPageState extends State<CuidadosPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final p = _partida;
     return Scaffold(
       appBar: AppBar(
@@ -492,7 +493,11 @@ class _CuidadosPageState extends State<CuidadosPage>
       DibujoCelulaDefensa(tipo: 'microbio', tamano: 48),
     ],
     'medio' => [
-      MiniaturaPintor(pintor: PintorEscenaDefensa(escena: 'herida'), alto: 55),
+      MiniaturaPintor(
+        pintor: PintorEscenaDefensa(escena: 'herida'),
+        alto: 55,
+        arte: ('defensas', 'herida'),
+      ),
       const DibujoCelulaDefensa(tipo: 'blanco', tamano: 48),
     ],
     _ => const [
@@ -541,25 +546,25 @@ class _CuidadosPageState extends State<CuidadosPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        const SizedBox(height: 8),
-        Texto(
-          'Reto ${p.indice + 1} de ${p.total}',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 8),
-        KeyedSubtree(
-          key: ValueKey('reto-${reto.id}'),
-          child: switch (reto.tipo) {
-            'buscar' => _buscar(p, math.min(ancho, 520)),
-            'lavar' => _lavar(p, math.min(ancho, 420)),
-            'taponar' => _taponar(p, math.min(ancho, 460)),
-            'cazar' => _cazar(p, math.min(ancho, 520)),
-            'elegir' || 'predecir' => _pregunta(p, ancho),
-            'emergencia' => _emergencia(p, math.min(ancho, 520)),
-            _ => _contagio(p, ancho),
-          },
-        ),
+          const SizedBox(height: 8),
+          Texto(
+            'Reto ${p.indice + 1} de ${p.total}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          KeyedSubtree(
+            key: ValueKey('reto-${reto.id}'),
+            child: switch (reto.tipo) {
+              'buscar' => _buscar(p, math.min(ancho, 520)),
+              'lavar' => _lavar(p, math.min(ancho, 420)),
+              'taponar' => _taponar(p, math.min(ancho, 460)),
+              'cazar' => _cazar(p, math.min(ancho, 520)),
+              'elegir' || 'predecir' => _pregunta(p, ancho),
+              'emergencia' => _emergencia(p, math.min(ancho, 520)),
+              _ => _contagio(p, ancho),
+            },
+          ),
         ],
       ),
       abajo: const [],
@@ -738,12 +743,22 @@ class _CuidadosPageState extends State<CuidadosPage>
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 700),
-                builder: (context, fase, _) => CustomPaint(
-                  painter: PintorLavado(
+                builder: (context, fase, _) => IlustracionEstatica.pintada(
+                  grupo: 'defensas',
+                  id: 'lavabo',
+                  ajuste: BoxFit.fill,
+                  pintor: PintorLavado(
                     microbios: p.microbios,
                     herramienta: p.herramienta,
                     frotes: p.frotes,
                     fase: fase,
+                  ),
+                  capa: PintorLavado(
+                    microbios: p.microbios,
+                    herramienta: p.herramienta,
+                    frotes: p.frotes,
+                    fase: fase,
+                    soloLavado: true,
                   ),
                 ),
               ),
@@ -815,11 +830,20 @@ class _CuidadosPageState extends State<CuidadosPage>
                   duration: MediaQuery.disableAnimationsOf(context)
                       ? Duration.zero
                       : const Duration(milliseconds: 500),
-                  builder: (context, llegada, _) => CustomPaint(
-                    painter: PintorCorte(
+                  builder: (context, llegada, _) => IlustracionEstatica.pintada(
+                    grupo: 'defensas',
+                    id: 'corte-piel',
+                    ajuste: BoxFit.fill,
+                    pintor: PintorCorte(
                       colocadas: p.colocadas,
                       huecos: reto.huecos,
                       llegada: llegada,
+                    ),
+                    capa: PintorCorte(
+                      colocadas: p.colocadas,
+                      huecos: reto.huecos,
+                      llegada: llegada,
+                      soloCierre: true,
                     ),
                   ),
                 ),
@@ -1003,12 +1027,10 @@ class _CuidadosPageState extends State<CuidadosPage>
             child: SizedBox(
               width: anchoEscena,
               height: anchoEscena * .55,
-              child: CustomPaint(
-                painter: PintorEscenaDefensa(
-                  escena: escena,
-                  eleccion: p.elegida,
-                  t: viendo ? _animacion.value : 1,
-                ),
+              child: _ilustrarEscenaDefensa(
+                escena,
+                eleccion: p.elegida,
+                t: viendo ? _animacion.value : 1,
               ),
             ),
           ),
@@ -1037,6 +1059,25 @@ class _CuidadosPageState extends State<CuidadosPage>
             ),
           ),
       ],
+    );
+  }
+
+  Widget _ilustrarEscenaDefensa(
+    String escena, {
+    String? eleccion,
+    double t = 1,
+  }) {
+    final pintor = PintorEscenaDefensa(
+      escena: escena,
+      eleccion: eleccion,
+      t: t,
+    );
+    // Las elecciones cambian la acción que se representa.
+    if (eleccion != null) return CustomPaint(painter: pintor);
+    return IlustracionEstatica.pintada(
+      grupo: 'defensas',
+      id: escena,
+      pintor: pintor,
     );
   }
 

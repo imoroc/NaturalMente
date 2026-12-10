@@ -552,9 +552,8 @@ class _OrdenState extends State<_Orden> {
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w800,
-                                        color: context.coloresNaturales.contenido(
-                                          Color(0xFF0369A1),
-                                        ),
+                                        color: context.coloresNaturales
+                                            .contenido(Color(0xFF0369A1)),
                                       ),
                                     ),
                                   ),
@@ -567,12 +566,16 @@ class _OrdenState extends State<_Orden> {
                                   data: paso.id,
                                   delay: const Duration(milliseconds: 220),
                                   dragAnchorStrategy: pointerDragAnchorStrategy,
-                                  onDragStarted: () => context.sonidoSeleccion(),
+                                  onDragStarted: () =>
+                                      context.sonidoSeleccion(),
                                   feedback: Material(
                                     color: context.coloresNaturales.superficie(
                                       Colors.transparent,
                                     ),
-                                    child: DibujoPasoVida(id: paso.id, tamano: 52),
+                                    child: DibujoPasoVida(
+                                      id: paso.id,
+                                      tamano: 52,
+                                    ),
                                   ),
                                   childWhenDragging: Opacity(
                                     opacity: 0.4,
@@ -833,21 +836,23 @@ class _Miniatura extends StatelessWidget {
       child: huerto
           ? DibujoAlimentoHuerto(id)
           : porte
-          ? CustomPaint(painter: PintorPortePlanta(id: id, retrato: true))
-          : FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),
+          ? IlustracionEstatica.pintada(
+              grupo: 'porte',
+              id: id,
+              pintor: PintorPortePlanta(id: id, retrato: true),
+            )
+          : FittedBox(
+              fit: BoxFit.contain,
+              child: Criatura(id: id),
+            ),
     );
   }
 }
 
-
 /// Los pasos de la historia en orden, solo con sus dibujos y unidos por
 /// flechas, para la pregunta final.
 class _HistoriaOrdenada extends StatelessWidget {
-  const _HistoriaOrdenada({
-    required this.pasos,
-    required this.alto,
-    super.key,
-  });
+  const _HistoriaOrdenada({required this.pasos, required this.alto, super.key});
 
   final List<String> pasos;
   final double alto;

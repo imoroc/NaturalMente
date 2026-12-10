@@ -61,14 +61,13 @@ void main() {
   }
 
   Future<void> tocar(WidgetTester tester, String key) async {
-    await seguirExplorando(tester);
     final finder = find.byKey(Key(key));
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     // Con el texto ampliado una tarjeta puede ser más alta que la pantalla:
     // se toca su parte visible, como haría el niño.
     final rect = tester.getRect(finder);
-    final alto = tester.getSize(find.byType(Scaffold).first).height;
+    final alto = MediaQuery.sizeOf(tester.element(finder)).height;
     if (rect.center.dy > alto) {
       await tester.tapAt(rect.topLeft + const Offset(24, 24));
     } else {
@@ -153,7 +152,7 @@ void main() {
 
     await tocar(tester, 'destino-barriga');
     await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
+    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
     expect(progreso.fichaDesbloqueada('dientes'), isTrue);
     expect(progreso.fichaDesbloqueada('aparato-digestivo'), isFalse);
@@ -161,7 +160,7 @@ void main() {
     // La curiosidad se lee en el álbum, con el cromo.
     expect(find.byKey(const Key('curiosidad-viaje')), findsNothing);
 
-    await tocar(tester, 'viaje-otra-vez');
+    await tocar(tester, 'fin-repetir');
     expect(find.text('Paradas recorridas: 0 de 3'), findsOneWidget);
     await tocar(tester, 'viaje-cambiar-nivel');
     expect(find.text('✓ Nivel superado'), findsOneWidget);
@@ -201,7 +200,7 @@ void main() {
     await gesto.up();
     await tester.pumpAndSettle();
     await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
+    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
   });
 
   testWidgets('Medio: avisa al saltar paradas y termina con la pregunta', (
@@ -219,12 +218,12 @@ void main() {
     await tocar(tester, 'destino-estomago');
     await tocar(tester, 'destino-intestino');
     expect(find.byKey(const Key('pregunta-final')), findsOneWidget);
-    expect(find.byKey(const Key('viaje-completo')), findsNothing);
+    expect(find.byKey(const Key('fin-juego')), findsNothing);
     await tocar(tester, 'respuesta-final-aire');
     expect(find.textContaining('hacer sitio'), findsOneWidget);
     await tocar(tester, 'respuesta-final-energia');
     await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
+    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('aparato-digestivo'), isTrue);
     expect(progreso.fichaDesbloqueada('nutrientes'), isFalse);
   });
@@ -256,7 +255,7 @@ void main() {
       );
     }
     await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
+    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('nutrientes'), isTrue);
     expect(progreso.nivelesSuperadosDe(actividad), 1);
   });
@@ -292,20 +291,20 @@ void main() {
       await tocar(tester, 'nivel-facil');
       await recorrer(tester, 'facil');
       await omitirSobreSiAparece(tester);
-      expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
+      expect(find.byKey(const Key('fin-juego')), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tocar(tester, 'viaje-cambiar-nivel');
+      await tocar(tester, 'fin-nivel');
       await tocar(tester, 'nivel-dificil');
       await tocar(tester, 'destino-pulmones');
       expect(tester.takeException(), isNull);
       await recorrer(tester, 'dificil');
       await omitirSobreSiAparece(tester);
-      expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
-      await tocar(tester, 'viaje-cambiar-nivel');
+      expect(find.byKey(const Key('fin-juego')), findsOneWidget);
+      await tocar(tester, 'fin-nivel');
       await tocar(tester, 'nivel-medio');
       await recorrer(tester, 'medio');
       await omitirSobreSiAparece(tester);
-      expect(find.byKey(const Key('viaje-completo')), findsOneWidget);
+      expect(find.byKey(const Key('fin-juego')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -20,7 +20,6 @@ enum AccionFinJuego {
   otroJuego,
   nivel,
   volver,
-  explorar,
   extra,
 }
 
@@ -102,14 +101,16 @@ class FinJuego extends StatefulWidget {
     required this.datos,
     required this.guardado,
     required this.onGuardarDeNuevo,
+    required this.onElegir,
     this.cromosDelSobre,
     this.otroJuego,
     super.key,
   });
 
-  final DatosFinJuego Function() datos;
+  final DatosFinJuego datos;
   final Future<bool> guardado;
   final Future<bool> Function() onGuardarDeNuevo;
+  final ValueChanged<AccionFinJuego> onElegir;
   final List<CromoDelSobre> Function()? cromosDelSobre;
 
   /// El juego de la zona que se recomienda si no hay nivel siguiente.
@@ -133,7 +134,7 @@ class _FinJuegoState extends State<FinJuego> {
   Future<void> _esperarGuardado(Future<bool> tarea) async {
     final guardado = await tarea;
     if (!mounted) return;
-    final sobre = guardado && widget.datos().onRepetir != null
+    final sobre = guardado && widget.datos.onRepetir != null
         ? List<CromoDelSobre>.unmodifiable(
             widget.cromosDelSobre?.call() ?? const [],
           )
@@ -153,12 +154,12 @@ class _FinJuegoState extends State<FinJuego> {
 
   void _elegir(AccionFinJuego accion) {
     context.sonidoToque();
-    Navigator.of(context).pop(accion);
+    widget.onElegir(accion);
   }
 
   @override
   Widget build(BuildContext context) {
-    final datos = widget.datos();
+    final datos = widget.datos;
     final color = Theme.of(context).colorScheme.primary;
     final esPartida = datos.onRepetir != null;
     final siguiente = datos.siguiente;
@@ -180,17 +181,6 @@ class _FinJuegoState extends State<FinJuego> {
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(
                 children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                      key: const Key('fin-seguir'),
-                      tooltip: context.tr('Seguir explorando'),
-                      onPressed: _guardando
-                          ? null
-                          : () => _elegir(AccionFinJuego.explorar),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ),
                   Expanded(
                     child: _ContenidoFinJuego(
                       centrar: esPartida,
@@ -356,7 +346,7 @@ class _FinJuegoState extends State<FinJuego> {
                                 titulo: datos.textoVolver,
                                 fondo: const Color(0xFFDDF2FC),
                                 borde: const Color(0xFF249ACD),
-                                onTap: habilitado
+                                onTap: !_guardando
                                     ? () => _elegir(AccionFinJuego.volver)
                                     : null,
                               ),
@@ -429,7 +419,7 @@ class _FinJuegoState extends State<FinJuego> {
                           ],
                           FilledButton.tonalIcon(
                             key: const Key('fin-volver'),
-                            onPressed: _guardado && !_guardando
+                            onPressed: !_guardando
                                 ? () => _elegir(AccionFinJuego.volver)
                                 : null,
                             icon: const Icon(Icons.map_rounded),
@@ -456,10 +446,11 @@ class _ContenidoFinJuego extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reducido = MediaQuery.disableAnimationsOf(context);
     final margen = centrar
         ? const EdgeInsets.fromLTRB(24, 8, 24, 8)
-        : const EdgeInsets.fromLTRB(24, 0, 24, 16);
-    return LayoutBuilder(
+        : const EdgeInsets.fromLTRB(24, 16, 24, 16);
+    final contenido = LayoutBuilder(
       builder: (context, medidas) => SingleChildScrollView(
         padding: margen,
         child: ConstrainedBox(
@@ -476,6 +467,19 @@ class _ContenidoFinJuego extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (reducido) return contenido;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 280),
+      builder: (_, avance, child) => Opacity(
+        opacity: avance,
+        child: Transform.scale(
+          scale: .97 + .03 * Curves.easeOutCubic.transform(avance),
+          child: child,
+        ),
+      ),
+      child: contenido,
     );
   }
 }

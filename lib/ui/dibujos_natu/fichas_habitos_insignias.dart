@@ -777,7 +777,11 @@ class InsigniaIlustradaZona extends StatelessWidget {
           ),
         ],
       ),
-      child: CustomPaint(painter: _PintorInsigniaZona(id: id)),
+      child: IlustracionEstatica.pintada(
+        grupo: 'insignias',
+        id: id,
+        pintor: _PintorInsigniaZona(id: id),
+      ),
     );
   }
 }

@@ -207,7 +207,8 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
     );
   }
 
-  Widget construirPagina(BuildContext context) {
+  @override
+  Widget construirPantalla(BuildContext context) {
     final enJuego = nivelActual != null;
     return Scaffold(
       appBar: AppBar(

@@ -397,7 +397,7 @@ class _NacimientoPageState extends State<NacimientoPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final nivel = _nivel;
     return Scaffold(
       appBar: AppBar(

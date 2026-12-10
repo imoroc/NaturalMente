@@ -268,7 +268,7 @@
       ],
       "zona": "invernadero",
       "acabado": "especial",
-      "arteCromo": false,
+      "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Herbario desmontable",
       "titulo": "Cada planta, su casa",
@@ -283,7 +283,7 @@
       ],
       "zona": "invernadero",
       "acabado": "epica",
-      "arteCromo": false,
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Herbario desmontable",
       "titulo": "Plantas con truco",
@@ -343,7 +343,7 @@
       ],
       "zona": "invernadero",
       "acabado": "especial",
-      "arteCromo": false,
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Árbol, arbusto o hierba",
       "titulo": "Platanera",
@@ -463,7 +463,7 @@
       ],
       "zona": "cuerpo",
       "acabado": "especial",
-      "arteCromo": false,
+      "arteCromo": true,
       "curso": "5º-6º",
       "juego": "Cada pieza en su sitio",
       "titulo": "Hígado",
@@ -1030,7 +1030,7 @@
       ],
       "zona": "cuerpo",
       "acabado": "especial",
-      "arteCromo": false,
+      "arteCromo": true,
       "curso": "3º-4º",
       "juego": "Las defensas del cuerpo",
       "titulo": "Una herida que se cura",
@@ -1338,7 +1338,7 @@
       ],
       "zona": "cuerpo",
       "acabado": "comun",
-      "arteCromo": false,
+      "arteCromo": true,
       "curso": "1º-2º",
       "juego": "Explora el cuerpo",
       "titulo": "Manos y pies",
@@ -1603,6 +1603,7 @@
   "enciclopedia": [
     {
       "id": "domesticos-salvajes",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Doméstico o salvaje" },
         { "etiqueta": "Ejemplo", "valor": "Caballo" }
@@ -1616,6 +1617,7 @@
     },
     {
       "id": "insectos",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Artrópodo" },
         { "etiqueta": "Ejemplo", "valor": "Mariquita" }
@@ -1629,6 +1631,7 @@
     },
     {
       "id": "aracnidos",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Artrópodo" },
         { "etiqueta": "Ejemplo", "valor": "Araña" }
@@ -1642,6 +1645,7 @@
     },
     {
       "id": "moluscos",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Invertebrado" },
         { "etiqueta": "Ejemplo", "valor": "Caracol" }
@@ -1655,6 +1659,7 @@
     },
     {
       "id": "migracion",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Acción", "valor": "Migrar" },
         { "etiqueta": "Ejemplo", "valor": "Cigüeña" }
@@ -1668,6 +1673,7 @@
     },
     {
       "id": "hibernacion",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Acción", "valor": "Hibernar" },
         { "etiqueta": "Ejemplo", "valor": "Oso pardo" }
@@ -1681,6 +1687,7 @@
     },
     {
       "id": "camuflaje",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Acción", "valor": "Esconderse o avisar" },
         { "etiqueta": "Ejemplo", "valor": "Salamandra" }
@@ -1694,6 +1701,7 @@
     },
     {
       "id": "vida-en-grupo",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Animal social" },
         { "etiqueta": "Ejemplo", "valor": "Abeja" }
@@ -1707,6 +1715,7 @@
     },
     {
       "id": "anillos-arbol",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Parte", "valor": "Tronco del árbol" },
         { "etiqueta": "Ejemplo", "valor": "Roble" }
@@ -1720,6 +1729,7 @@
     },
     {
       "id": "plantas-venenosas",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Venenosa" },
         { "etiqueta": "Ejemplo", "valor": "Algunas setas" }
@@ -1733,6 +1743,7 @@
     },
     {
       "id": "setas-mohos",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Grupo", "valor": "Hongo" },
         { "etiqueta": "Ejemplo", "valor": "Champiñón" }
@@ -1746,6 +1757,7 @@
     },
     {
       "id": "aromaticas",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Parte", "valor": "Hoja" },
         { "etiqueta": "Ejemplo", "valor": "Tomillo" }
@@ -1759,6 +1771,7 @@
     },
     {
       "id": "compost",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Proceso", "valor": "Descomponer" },
         { "etiqueta": "Ejemplo", "valor": "Lombriz" }
@@ -1772,6 +1785,7 @@
     },
     {
       "id": "trepadoras",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Tipo", "valor": "Trepadora" },
         { "etiqueta": "Ejemplo", "valor": "Guisante" }
@@ -1785,6 +1799,7 @@
     },
     {
       "id": "algas",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Lugar", "valor": "Agua" },
         { "etiqueta": "Proceso", "valor": "Fotosíntesis" }
@@ -1798,6 +1813,7 @@
     },
     {
       "id": "banco-semillas",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Proceso", "valor": "Conservar" }
       ],
@@ -1810,6 +1826,7 @@
     },
     {
       "id": "piel-pelo-unas",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Lugar", "valor": "Todo el cuerpo" },
         { "etiqueta": "Función", "valor": "Proteger" }
@@ -1823,6 +1840,7 @@
     },
     {
       "id": "huellas-dactilares",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Parte", "valor": "Dedos" }
       ],
@@ -1835,6 +1853,7 @@
     },
     {
       "id": "fiebre",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Función", "valor": "Defender" },
         { "etiqueta": "Ejemplo", "valor": "Termómetro" }
@@ -1848,6 +1867,7 @@
     },
     {
       "id": "cuerpos-distintos",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Lugar", "valor": "Todo el cuerpo" }
       ],
@@ -1860,6 +1880,7 @@
     },
     {
       "id": "la-voz",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Lugar", "valor": "Garganta" },
         { "etiqueta": "Sistema", "valor": "Respiratorio" }
@@ -1873,6 +1894,7 @@
     },
     {
       "id": "hormonas",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Sistema", "valor": "Endocrino" },
         { "etiqueta": "Función", "valor": "Dar mensajes" }
@@ -1886,6 +1908,7 @@
     },
     {
       "id": "pubertad",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Proceso", "valor": "Crecer" }
       ],
@@ -1898,6 +1921,7 @@
     },
     {
       "id": "tabaco-alcohol",
+      "arteCromo": true,
       "resumenCromo": [
         { "etiqueta": "Lugar", "valor": "Pulmones y cerebro" }
       ],

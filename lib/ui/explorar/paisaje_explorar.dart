@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -283,21 +284,41 @@ class _PaisajeExplorarState extends State<PaisajeExplorar>
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: zonaId == 'cuerpo'
-                                ? PintorBiomasSantuarioDetallado(
-                                    zonaId: zonaId,
-                                    progresoAnim: _vida.value,
-                                    efectoActivo: _efecto,
-                                    modoAmbiente: _ambiente,
-                                    conexiones: conexionesCuerpo,
-                                  )
-                                : PintorMapaExplorar(
-                                    zonaId: zonaId,
-                                    t: _vida.value,
-                                    momento: const [1, 2, 3, 0][_ambiente],
-                                    fiesta: _efecto,
-                                  ),
+                          child: IlustracionEstatica(
+                            grupo: 'explorar',
+                            id: zonaId,
+                            tinte: const [
+                              null,
+                              Color(0x38FB923C),
+                              Color(0x7017203F),
+                              Color(0x30FBBF92),
+                            ][_ambiente],
+                            sobreImagen: CustomPaint(
+                              painter: PintorBiomasSantuarioDetallado(
+                                zonaId: zonaId,
+                                progresoAnim: _vida.value,
+                                efectoActivo: _efecto,
+                                modoAmbiente: _ambiente,
+                                conexiones: conexionesCuerpo,
+                                soloAnimacion: true,
+                              ),
+                            ),
+                            respaldo: CustomPaint(
+                              painter: zonaId == 'cuerpo'
+                                  ? PintorBiomasSantuarioDetallado(
+                                      zonaId: zonaId,
+                                      progresoAnim: _vida.value,
+                                      efectoActivo: _efecto,
+                                      modoAmbiente: _ambiente,
+                                      conexiones: conexionesCuerpo,
+                                    )
+                                  : PintorMapaExplorar(
+                                      zonaId: zonaId,
+                                      t: _vida.value,
+                                      momento: const [1, 2, 3, 0][_ambiente],
+                                      fiesta: _efecto,
+                                    ),
+                            ),
                           ),
                         ),
                         for (final (i, h) in habitantes.indexed)

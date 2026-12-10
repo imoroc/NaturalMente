@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 export 'package:naturalmente/modelo/aula/juego_aula.dart' show escenasAula;
 
@@ -11,7 +12,16 @@ class EscenaAula extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(painter: PintorEscena(id), size: Size.infinite),
+    child: SizedBox.expand(
+      child: LayoutBuilder(
+        builder: (context, c) => IlustracionEstatica.pintada(
+          grupo: 'aula',
+          id: c.maxWidth < c.maxHeight ? '$id-vertical' : id,
+          ajuste: BoxFit.cover,
+          pintor: PintorEscena(id),
+        ),
+      ),
+    ),
   );
 }
 
@@ -985,7 +995,9 @@ class FondoEscena extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ExcludeSemantics(child: EscenaAula(escena)),
-        ColoredBox(color: oscuro ? const Color(0x8C000000) : const Color(0x33FFFFFF)),
+        ColoredBox(
+          color: oscuro ? const Color(0x8C000000) : const Color(0x33FFFFFF),
+        ),
         child,
       ],
     );
@@ -994,7 +1006,11 @@ class FondoEscena extends StatelessWidget {
 
 /// Tarjeta para leer bien el contenido encima de una escena.
 class TarjetaSobreEscena extends StatelessWidget {
-  const TarjetaSobreEscena({required this.child, this.anchoMaximo = 640, super.key});
+  const TarjetaSobreEscena({
+    required this.child,
+    this.anchoMaximo = 640,
+    super.key,
+  });
 
   final Widget child;
   final double anchoMaximo;
@@ -1009,9 +1025,16 @@ class TarjetaSobreEscena extends StatelessWidget {
           margin: const EdgeInsets.all(12),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: (oscuro ? const Color(0xFF18291F) : const Color(0xFFFFFDF7)).withValues(alpha: 0.96),
+            color: (oscuro ? const Color(0xFF18291F) : const Color(0xFFFFFDF7))
+                .withValues(alpha: 0.96),
             borderRadius: BorderRadius.circular(24),
-            boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))],
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x33000000),
+                blurRadius: 18,
+                offset: Offset(0, 6),
+              ),
+            ],
           ),
           child: child,
         ),

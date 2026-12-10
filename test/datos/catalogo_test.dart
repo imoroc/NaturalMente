@@ -8,7 +8,6 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
-import 'package:naturalmente/ui/cromos_provisionales.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -16,7 +15,9 @@ void main() {
   late Catalogo catalogo;
 
   setUpAll(() {
-    catalogo = Catalogo.desdeTexto(File('content/catalog.json').readAsStringSync());
+    catalogo = Catalogo.desdeTexto(
+      File('content/catalog.json').readAsStringSync(),
+    );
   });
 
   test('todos los cromos tienen su propio arte incluido en la app', () async {
@@ -31,29 +32,28 @@ void main() {
       legendarias.map((ficha) => ficha.id),
       containsAll(['pulpo', 'fotosintesis', 'intestinos']),
     );
-    expect({
-      for (final acabado in AcabadoCromo.values)
-        acabado: catalogo.fichas.where((ficha) => ficha.acabado == acabado).length,
-    }, {
-      AcabadoCromo.comun: 51,
-      AcabadoCromo.especial: 31,
-      AcabadoCromo.epica: 17,
-      AcabadoCromo.legendaria: 6,
-    });
+    expect(
+      {
+        for (final acabado in AcabadoCromo.values)
+          acabado: catalogo.fichas
+              .where((ficha) => ficha.acabado == acabado)
+              .length,
+      },
+      {
+        AcabadoCromo.comun: 51,
+        AcabadoCromo.especial: 31,
+        AcabadoCromo.epica: 17,
+        AcabadoCromo.legendaria: 6,
+      },
+    );
     final recursos = (await AssetManifest.loadFromAssetBundle(rootBundle))
         .listAssets()
         .toSet();
-    // Los cromos que han cambiado de contenido o son nuevos llevan un dibujo
-    // provisional hasta que llegue su ilustración (docs/ilustraciones-pendientes.md).
-    for (final ficha in catalogo.fichas) {
-      final pendiente = cromosConArtePendiente.contains(ficha.id);
-      expect(ficha.arteCromo, !pendiente, reason: ficha.id);
-      expect(hayCromoWebp(ficha.id), !pendiente, reason: ficha.id);
+    for (final ficha in [...catalogo.fichas, ...catalogo.enciclopedia]) {
+      expect(ficha.arteCromo, isTrue, reason: ficha.id);
+      expect(hayCromoWebp(ficha.id), isTrue, reason: ficha.id);
       final ruta = 'assets/cromos/${ficha.id}.webp';
-      expect(recursos.contains(ruta), !pendiente, reason: ruta);
-      if (pendiente) {
-        expect(cromoProvisional(ficha.id, 60), isNotNull, reason: ficha.id);
-      }
+      expect(recursos, contains(ruta));
       expect(ficha.resumenCromo, hasLength(inInclusiveRange(1, 2)));
     }
     final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');
@@ -79,10 +79,7 @@ void main() {
       pregunta: '¿Dónde vive?',
       respuesta: 'bosque',
       pista: 'Entre árboles.',
-      frases: {
-        'bosque': 'Sí, el bosque.',
-        'desierto': 'Aquí no hay sombra.',
-      },
+      frases: {'bosque': 'Sí, el bosque.', 'desierto': 'Aquí no hay sombra.'},
     );
     final mal = resolverLugar(reto: reto, eleccion: 'desierto', intento: 2);
     expect(mal.acierto, isFalse);
@@ -107,112 +104,137 @@ void main() {
     for (final actividad in catalogo.actividades) {
       expect(actividad.quien, 'Natu dice');
       if (actividad.tipo == 'herbario') {
-        expect(
-          actividad.herbario!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.herbario!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.ecosistema != null) {
-        expect(actividad.ecosistema!.niveles.map((n) => n.id), ['facil', 'medio', 'dificil']);
+        expect(actividad.ecosistema!.niveles.map((n) => n.id), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'nacimiento') {
-        expect(
-          actividad.nacimiento!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.nacimiento!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'memoria') {
-        expect(
-          actividad.memoria!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.memoria!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'adivinanza') {
-        expect(
-          actividad.adivinanza!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.adivinanza!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'rescate') {
-        expect(
-          actividad.rescate!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.rescate!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'linterna') {
-        expect(
-          actividad.linterna!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.linterna!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'pelicula') {
-        expect(
-          actividad.pelicula!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.pelicula!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'oscuras') {
-        expect(
-          actividad.oscuras!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.oscuras!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'germinacion') {
-        expect(
-          actividad.germinacion!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.germinacion!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'carrera') {
-        expect(
-          actividad.carrera!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.carrera!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'viaje') {
-        expect(
-          actividad.viaje!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.viaje!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'vivo') {
-        expect(
-          actividad.vivo!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.vivo!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'cuidados') {
-        expect(
-          actividad.cuidados!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.cuidados!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'sentidos') {
-        expect(
-          actividad.sentidos!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.sentidos!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'circulacion') {
-        expect(
-          actividad.circulacion!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.circulacion!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'savia') {
-        expect(
-          actividad.savia!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.savia!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'dia') {
-        expect(
-          actividad.dia!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.dia!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'plato') {
-        expect(
-          actividad.plato!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.plato!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'respiracion') {
-        expect(
-          actividad.respiracion!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.respiracion!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else if (actividad.tipo == 'vida') {
-        expect(
-          actividad.vida!.niveles.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.vida!.niveles.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       } else {
-        expect(
-          actividad.nivelesLugar.map((n) => n.id).toList(),
-          ['facil', 'medio', 'dificil'],
-        );
+        expect(actividad.nivelesLugar.map((n) => n.id).toList(), [
+          'facil',
+          'medio',
+          'dificil',
+        ]);
       }
     }
     final hogar = catalogo.actividades.firstWhere((a) => a.id == 'hogar');
@@ -238,10 +260,16 @@ void main() {
     }
 
     final escorpion = medio.retos.first;
-    final malAdaptacion = resolverAdaptacion(reto: escorpion, eleccion: 'charcos');
+    final malAdaptacion = resolverAdaptacion(
+      reto: escorpion,
+      eleccion: 'charcos',
+    );
     expect(malAdaptacion.acierto, isFalse);
     expect(malAdaptacion.gesto, 'pista');
-    final bienAdaptacion = resolverAdaptacion(reto: escorpion, eleccion: 'caparazon');
+    final bienAdaptacion = resolverAdaptacion(
+      reto: escorpion,
+      eleccion: 'caparazon',
+    );
     expect(bienAdaptacion.acierto, isTrue);
     expect(bienAdaptacion.gesto, 'feliz');
   });
@@ -263,7 +291,6 @@ void main() {
         primera,
       );
     }
-
   });
 
   test('el álbum tiene 105 cromos y cada dificultad de cada juego desbloquea los suyos', () async {
@@ -276,7 +303,9 @@ void main() {
     final progreso = await Progreso.abrir();
     final hogar = catalogo.actividades.firstWhere((a) => a.id == 'hogar');
     final herbario = catalogo.actividades.firstWhere((a) => a.id == 'herbario');
-    final germinacion = catalogo.actividades.firstWhere((a) => a.id == 'germinacion');
+    final germinacion = catalogo.actividades.firstWhere(
+      (a) => a.id == 'germinacion',
+    );
     final vida = catalogo.actividades.firstWhere((a) => a.id == 'vida');
 
     expect(progreso.fichaDesbloqueada('camello'), isFalse);
@@ -350,7 +379,9 @@ void main() {
     await progreso.marcarNivelJuego(vida, 'dificil');
     expect(progreso.fichaDesbloqueada('celula'), isTrue);
 
-    final nacimiento = catalogo.actividades.firstWhere((a) => a.id == 'nacimiento');
+    final nacimiento = catalogo.actividades.firstWhere(
+      (a) => a.id == 'nacimiento',
+    );
     await progreso.marcarNivelJuego(nacimiento, 'facil');
     expect(progreso.fichaDesbloqueada('huevo'), isTrue);
     expect(progreso.fichaDesbloqueada('renacuajo'), isFalse);
@@ -363,7 +394,9 @@ void main() {
     await progreso.marcarNivelJuego(nacimiento, 'dificil');
     expect(progreso.fichaDesbloqueada('mariposa'), isTrue);
 
-    final digestion = catalogo.actividades.firstWhere((a) => a.id == 'digestion');
+    final digestion = catalogo.actividades.firstWhere(
+      (a) => a.id == 'digestion',
+    );
     await progreso.marcarNivelJuego(digestion, 'facil');
     expect(progreso.fichaDesbloqueada('dientes'), isTrue);
     expect(progreso.fichaDesbloqueada('aparato-digestivo'), isFalse);
@@ -391,10 +424,26 @@ void main() {
 
     for (final (juegoId, cromos) in const [
       ('memoria-plantas', ['cada-parte-su-trabajo', 'flor', 'fruto']),
-      ('quien-soy', ['pelo-plumas-escamas', 'como-viven-animales', 'vertebrados-invertebrados']),
-      ('carrera', ['vuela-nada-anda', 'formas-de-moverse', 'cuerpo-movimiento']),
-      ('linterna', ['partes-del-cuerpo', 'huesos-articulaciones', 'partes-de-la-celula']),
-      ('pelicula', ['semilla-brote-planta', 'ciclo-de-la-planta', 'de-semilla-a-semilla']),
+      (
+        'quien-soy',
+        [
+          'pelo-plumas-escamas',
+          'como-viven-animales',
+          'vertebrados-invertebrados',
+        ],
+      ),
+      (
+        'carrera',
+        ['vuela-nada-anda', 'formas-de-moverse', 'cuerpo-movimiento'],
+      ),
+      (
+        'linterna',
+        ['partes-del-cuerpo', 'huesos-articulaciones', 'partes-de-la-celula'],
+      ),
+      (
+        'pelicula',
+        ['semilla-brote-planta', 'ciclo-de-la-planta', 'de-semilla-a-semilla'],
+      ),
       ('oscuras', ['planta-y-luz', 'crece-hacia-la-luz', 'hoja-fabrica']),
     ]) {
       final juego = catalogo.actividades.firstWhere((a) => a.id == juegoId);
@@ -405,7 +454,9 @@ void main() {
       expect(cromos.every(progreso.fichaDesbloqueada), isTrue);
     }
 
-    final emociones = catalogo.actividades.firstWhere((a) => a.id == 'emociones');
+    final emociones = catalogo.actividades.firstWhere(
+      (a) => a.id == 'emociones',
+    );
     await progreso.marcarNivelLugar(emociones, 'facil');
     expect(progreso.fichaDesbloqueada('emociones'), isTrue);
     expect(progreso.fichaDesbloqueada('nombrar-emociones'), isFalse);
@@ -415,7 +466,9 @@ void main() {
     await progreso.marcarNivelLugar(emociones, 'dificil');
     expect(progreso.fichaDesbloqueada('empatia'), isTrue);
 
-    final reserva = catalogo.actividades.firstWhere((a) => a.id == 'cuida-reserva');
+    final reserva = catalogo.actividades.firstWhere(
+      (a) => a.id == 'cuida-reserva',
+    );
     await progreso.marcarNivelJuego(reserva, 'facil');
     expect(progreso.fichaDesbloqueada('menos-plasticos'), isTrue);
     expect(progreso.fichaDesbloqueada('separar-residuos'), isFalse);
@@ -423,7 +476,9 @@ void main() {
     expect(progreso.fichaDesbloqueada('separar-residuos'), isTrue);
     expect(progreso.fichaDesbloqueada('especies-amenazadas'), isTrue);
 
-    final ecosistemas = catalogo.actividades.firstWhere((a) => a.id == 'ecosistemas');
+    final ecosistemas = catalogo.actividades.firstWhere(
+      (a) => a.id == 'ecosistemas',
+    );
     await progreso.marcarNivelEcosistema(ecosistemas, 'facil');
     expect(progreso.fichaDesbloqueada('necesidades-seres-vivos'), isTrue);
     expect(progreso.fichaDesbloqueada('claro-bosque'), isFalse);
@@ -451,7 +506,19 @@ void main() {
     expect(progreso.fichaDesbloqueada('avisos'), isTrue);
     expect(progreso.fichaDesbloqueada('reflejo'), isTrue);
 
-    for (final nuevoId in ['dieta', 'grupos', 'polinizacion', 'estaciones', 'huerta', 'vivo', 'plato', 'cuidados', 'respiracion', 'savia', 'organos']) {
+    for (final nuevoId in [
+      'dieta',
+      'grupos',
+      'polinizacion',
+      'estaciones',
+      'huerta',
+      'vivo',
+      'plato',
+      'cuidados',
+      'respiracion',
+      'savia',
+      'organos',
+    ]) {
       final act = catalogo.actividades.firstWhere((a) => a.id == nuevoId);
       await progreso.marcarNivelLugar(act, 'dificil');
     }
@@ -468,7 +535,11 @@ void main() {
       'cuidados': ['fruta-verdura', 'respirar-hondo', 'moverse-cada-dia'],
       'respiracion': ['trucha-arroyo', 'lombriz-galeria', 'rana-charca'],
       'savia': ['savia-planta', 'transpiracion', 'savia-elaborada'],
-      'organos': ['aparato-circulatorio', 'aparato-respiratorio', 'aparato-excretor'],
+      'organos': [
+        'aparato-circulatorio',
+        'aparato-respiratorio',
+        'aparato-excretor',
+      ],
     };
     for (final entrada in cromos.entries) {
       final juego = catalogo.actividades.firstWhere((a) => a.id == entrada.key);
@@ -488,11 +559,23 @@ void main() {
   });
 
   test('ningún texto del catálogo usa palabras prohibidas ni temas fuera de alcance', () {
-    final textoCrudo = File('content/catalog.json').readAsStringSync().toLowerCase();
-    for (final prohibida in ['error', 'incorrecto', 'has fallado', 'mal hecho']) {
+    final textoCrudo = File('content/catalog.json')
+        .readAsStringSync()
+        .toLowerCase();
+    for (final prohibida in [
+      'error',
+      'incorrecto',
+      'has fallado',
+      'mal hecho',
+    ]) {
       expect(textoCrudo, isNot(contains(prohibida)));
     }
-    for (final fueraDeAlcance in ['universo', 'terremoto', 'volcán', 'volcanes']) {
+    for (final fueraDeAlcance in [
+      'universo',
+      'terremoto',
+      'volcán',
+      'volcanes',
+    ]) {
       expect(textoCrudo, isNot(contains(fueraDeAlcance)));
     }
   });
@@ -514,104 +597,127 @@ void main() {
     expect(tipos('dificil'), {'diario', 'semana'});
   });
 
-  test('«¿Vivo o no vivo?» es un detective: pruebas, microscopio y seis reinos', () async {
-    final actividad = catalogo.actividades.firstWhere((a) => a.id == 'vivo');
-    expect(actividad.zona, 'reserva');
-    expect(actividad.tipo, 'vivo');
-    expect(actividad.medalla, isFalse);
-    final vivo = actividad.vivo!;
-    final niveles = {for (final n in vivo.niveles) n.id: n};
-    expect(niveles['facil']!.curso, '1º-2º');
-    expect(niveles['medio']!.curso, '3º-4º');
-    expect(niveles['dificil']!.curso, '5º-6º');
-    // Fácil: en el parque, lo vivo cambia como un ser vivo con el tiempo;
-    // lo demás sigue igual o cambia por otra causa.
-    final parque = niveles['facil']!.elementos;
-    expect(parque.where((e) => e.vivo), hasLength(5));
-    expect(parque.map((e) => e.cambio), containsAll(['evapora', 'viento']));
-    // Medio: cosas que despistan, la mitad vivas y la mitad no.
-    final casos = niveles['medio']!.casos;
-    expect(casos.length, greaterThanOrEqualTo(8));
-    expect(casos.where((c) => c.vivo).length, casos.length ~/ 2);
-    final dificil = niveles['dificil']!;
-    expect(dificil.reinos.map((r) => r.id), [
-      'animales',
-      'plantas',
-      'hongos',
-      'protoctistas',
-      'bacterias',
-      'no-vivo',
-    ]);
-    // Clave de los reinos: lo que se ve al microscopio y cómo se alimenta.
-    for (final m in dificil.muestras) {
-      final esperado = m.celulas == 'ninguna'
-          ? 'no-vivo'
-          : !m.nucleo
-          ? 'bacterias'
-          : m.alimento == 'absorbe'
-          ? 'hongos'
-          : m.celulas == 'una'
-          ? 'protoctistas'
-          : m.cloroplastos
-          ? 'plantas'
-          : 'animales';
-      expect(m.reino, esperado, reason: m.id);
-    }
-    // La levadura es una sola célula, pero es un hongo.
-    expect(dificil.muestras.firstWhere((m) => m.id == 'vivo-levadura').reino, 'hongos');
-
-    SharedPreferences.setMockInitialValues({});
-    final progreso = await Progreso.abrir();
-    await progreso.marcarNivelJuego(actividad, 'facil');
-    expect(progreso.fichaDesbloqueada('ser-vivo'), isTrue);
-    expect(progreso.fichaDesbloqueada('funciones-vitales'), isFalse);
-    await progreso.marcarNivelJuego(actividad, 'dificil');
-    expect(progreso.fichaDesbloqueada('funciones-vitales'), isTrue);
-    expect(progreso.fichaDesbloqueada('reinos'), isTrue);
-  });
-
-  test('«Un plato que cuida» separa la merienda, llena el plato y lee etiquetas', () async {
-    final plato = catalogo.actividades.firstWhere((a) => a.id == 'plato');
-    expect(plato.zona, 'cuerpo');
-    expect(plato.tipo, 'plato');
-    expect(plato.medalla, isFalse);
-
-    final niveles = {for (final n in plato.plato!.niveles) n.id: n};
-    expect(niveles['facil']!.curso, '1º-2º');
-    expect(niveles['medio']!.curso, '3º-4º');
-    expect(niveles['dificil']!.curso, '5º-6º');
-    expect(niveles['facil']!.pasos.map((p) => p.tipo).toSet(),
-        {'merienda', 'pregunta'});
-    expect(niveles['medio']!.pasos.map((p) => p.tipo).toSet(),
-        {'plato', 'pregunta'});
-    expect(niveles['dificil']!.pasos.map((p) => p.tipo).toSet(), {
-      'semaforo',
-      'pregunta',
-      'comparar',
-      'ingredientes',
-      'terrones',
-    });
-    for (final nivel in niveles.values) {
-      for (final paso in nivel.pasos.where((p) => p.opciones.isNotEmpty)) {
-        expect(paso.opciones.first.id, isNot(paso.respuesta),
-            reason: 'En ${paso.id} la respuesta no se escribe la primera');
+  test(
+    '«¿Vivo o no vivo?» es un detective: pruebas, microscopio y seis reinos',
+    () async {
+      final actividad = catalogo.actividades.firstWhere((a) => a.id == 'vivo');
+      expect(actividad.zona, 'reserva');
+      expect(actividad.tipo, 'vivo');
+      expect(actividad.medalla, isFalse);
+      final vivo = actividad.vivo!;
+      final niveles = {for (final n in vivo.niveles) n.id: n};
+      expect(niveles['facil']!.curso, '1º-2º');
+      expect(niveles['medio']!.curso, '3º-4º');
+      expect(niveles['dificil']!.curso, '5º-6º');
+      // Fácil: en el parque, lo vivo cambia como un ser vivo con el tiempo;
+      // lo demás sigue igual o cambia por otra causa.
+      final parque = niveles['facil']!.elementos;
+      expect(parque.where((e) => e.vivo), hasLength(5));
+      expect(parque.map((e) => e.cambio), containsAll(['evapora', 'viento']));
+      // Medio: cosas que despistan, la mitad vivas y la mitad no.
+      final casos = niveles['medio']!.casos;
+      expect(casos.length, greaterThanOrEqualTo(8));
+      expect(casos.where((c) => c.vivo).length, casos.length ~/ 2);
+      final dificil = niveles['dificil']!;
+      expect(dificil.reinos.map((r) => r.id), [
+        'animales',
+        'plantas',
+        'hongos',
+        'protoctistas',
+        'bacterias',
+        'no-vivo',
+      ]);
+      // Clave de los reinos: lo que se ve al microscopio y cómo se alimenta.
+      for (final m in dificil.muestras) {
+        final esperado = m.celulas == 'ninguna'
+            ? 'no-vivo'
+            : !m.nucleo
+            ? 'bacterias'
+            : m.alimento == 'absorbe'
+            ? 'hongos'
+            : m.celulas == 'una'
+            ? 'protoctistas'
+            : m.cloroplastos
+            ? 'plantas'
+            : 'animales';
+        expect(m.reino, esperado, reason: m.id);
       }
-    }
+      // La levadura es una sola célula, pero es un hongo.
+      expect(
+        dificil.muestras.firstWhere((m) => m.id == 'vivo-levadura').reino,
+        'hongos',
+      );
 
-    SharedPreferences.setMockInitialValues({});
-    final progreso = await Progreso.abrir();
-    await progreso.marcarNivelJuego(plato, 'facil');
-    expect(progreso.fichaDesbloqueada('merienda'), isTrue);
-    expect(progreso.fichaDesbloqueada('plato-equilibrado'), isFalse);
-    await progreso.marcarNivelJuego(plato, 'dificil');
-    expect(progreso.fichaDesbloqueada('plato-equilibrado'), isTrue);
-    expect(progreso.fichaDesbloqueada('etiqueta'), isTrue);
-  });
+      SharedPreferences.setMockInitialValues({});
+      final progreso = await Progreso.abrir();
+      await progreso.marcarNivelJuego(actividad, 'facil');
+      expect(progreso.fichaDesbloqueada('ser-vivo'), isTrue);
+      expect(progreso.fichaDesbloqueada('funciones-vitales'), isFalse);
+      await progreso.marcarNivelJuego(actividad, 'dificil');
+      expect(progreso.fichaDesbloqueada('funciones-vitales'), isTrue);
+      expect(progreso.fichaDesbloqueada('reinos'), isTrue);
+    },
+  );
+
+  test(
+    '«Un plato que cuida» separa la merienda, llena el plato y lee etiquetas',
+    () async {
+      final plato = catalogo.actividades.firstWhere((a) => a.id == 'plato');
+      expect(plato.zona, 'cuerpo');
+      expect(plato.tipo, 'plato');
+      expect(plato.medalla, isFalse);
+
+      final niveles = {for (final n in plato.plato!.niveles) n.id: n};
+      expect(niveles['facil']!.curso, '1º-2º');
+      expect(niveles['medio']!.curso, '3º-4º');
+      expect(niveles['dificil']!.curso, '5º-6º');
+      expect(niveles['facil']!.pasos.map((p) => p.tipo).toSet(), {
+        'merienda',
+        'pregunta',
+      });
+      expect(niveles['medio']!.pasos.map((p) => p.tipo).toSet(), {
+        'plato',
+        'pregunta',
+      });
+      expect(niveles['dificil']!.pasos.map((p) => p.tipo).toSet(), {
+        'semaforo',
+        'pregunta',
+        'comparar',
+        'ingredientes',
+        'terrones',
+      });
+      for (final nivel in niveles.values) {
+        for (final paso in nivel.pasos.where((p) => p.opciones.isNotEmpty)) {
+          expect(
+            paso.opciones.first.id,
+            isNot(paso.respuesta),
+            reason: 'En ${paso.id} la respuesta no se escribe la primera',
+          );
+        }
+      }
+
+      SharedPreferences.setMockInitialValues({});
+      final progreso = await Progreso.abrir();
+      await progreso.marcarNivelJuego(plato, 'facil');
+      expect(progreso.fichaDesbloqueada('merienda'), isTrue);
+      expect(progreso.fichaDesbloqueada('plato-equilibrado'), isFalse);
+      await progreso.marcarNivelJuego(plato, 'dificil');
+      expect(progreso.fichaDesbloqueada('plato-equilibrado'), isTrue);
+      expect(progreso.fichaDesbloqueada('etiqueta'), isTrue);
+    },
+  );
 
   test('«¿Cómo me siento?» sube de cuatro a seis emociones y en Difícil pregunta qué ayuda', () {
-    final emociones = catalogo.actividades.firstWhere((a) => a.id == 'emociones');
+    final emociones = catalogo.actividades.firstWhere(
+      (a) => a.id == 'emociones',
+    );
     final niveles = {for (final n in emociones.nivelesLugar) n.id: n};
-    expect(niveles['facil']!.opciones.map((o) => o.id), ['alegria', 'tristeza', 'enfado', 'miedo']);
+    expect(niveles['facil']!.opciones.map((o) => o.id), [
+      'alegria',
+      'tristeza',
+      'enfado',
+      'miedo',
+    ]);
     expect(niveles['medio']!.opciones, hasLength(6));
     expect(niveles['dificil']!.preguntaAdaptacion, isTrue);
     for (final nivel in niveles.values) {
@@ -646,18 +752,22 @@ void main() {
     expect(pulpo.frase, contains('ocho brazos'));
     expect(pulpo.frase, isNot(contains('tentáculos')));
 
-    final vertebrados = catalogo.fichas.firstWhere(
-      (f) => f.id == 'vertebrado',
-    );
+    final vertebrados = catalogo.fichas.firstWhere((f) => f.id == 'vertebrado');
     expect(vertebrados.frase, contains('columna vertebral'));
   });
 
-  test('las funciones vitales no excluyen a individuos que no pueden reproducirse', () {
-    final funciones = catalogo.fichas.firstWhere(
-      (f) => f.id == 'funciones-vitales',
-    );
-    expect(funciones.frase, contains('no todos los individuos puedan reproducirse'));
-  });
+  test(
+    'las funciones vitales no excluyen a individuos que no pueden reproducirse',
+    () {
+      final funciones = catalogo.fichas.firstWhere(
+        (f) => f.id == 'funciones-vitales',
+      );
+      expect(
+        funciones.frase,
+        contains('no todos los individuos puedan reproducirse'),
+      );
+    },
+  );
 
   test('la ficha de intestinos distingue absorción de nutrientes y agua', () {
     final intestinos = catalogo.fichas.firstWhere((f) => f.id == 'intestinos');
@@ -679,7 +789,10 @@ void main() {
 
   test('las características generales de los seres vivos no exigen que cada individuo se reproduzca', () {
     final serVivo = catalogo.fichas.firstWhere((f) => f.id == 'ser-vivo');
-    expect(serVivo.frase, contains('La reproducción permite que su especie continúe'));
+    expect(
+      serVivo.frase,
+      contains('La reproducción permite que su especie continúe'),
+    );
     expect(serVivo.frase, isNot(contains('se reproducen')));
   });
 

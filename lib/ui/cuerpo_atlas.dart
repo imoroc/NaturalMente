@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/atencion_paso.dart';
@@ -145,7 +146,11 @@ class IconoOrgano extends StatelessWidget {
     }
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _PintorIconoOrgano(id)),
+      child: IlustracionEstatica.pintada(
+        grupo: 'cuerpo',
+        id: id,
+        pintor: _PintorIconoOrgano(id),
+      ),
     );
   }
 }
@@ -443,7 +448,12 @@ class _OrganoColocado extends StatelessWidget {
   Widget build(BuildContext context) {
     final dibujo = _conIlustracion.contains(id)
         ? arteWebp(id)
-        : CustomPaint(painter: _PintorOrganoEnSitio(id));
+        : IlustracionEstatica.pintada(
+            grupo: 'cuerpo',
+            id: '$id-sitio',
+            ajuste: BoxFit.fill,
+            pintor: _PintorOrganoEnSitio(id),
+          );
     final conHalo = resaltado
         ? DecoratedBox(
             decoration: BoxDecoration(

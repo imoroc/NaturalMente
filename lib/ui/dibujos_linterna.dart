@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/ui/dibujos_brazo.dart';
 
@@ -1434,8 +1435,11 @@ class MiniaturaLinterna extends StatelessWidget {
     child: SizedBox(
       width: alto / aspectoEscenaLinterna,
       height: alto,
-      child: CustomPaint(
-        painter: EscenaLinternaPintor(
+      child: IlustracionEstatica.pintada(
+        grupo: 'cuerpo',
+        id: dibujo,
+        ajuste: BoxFit.cover,
+        pintor: EscenaLinternaPintor(
           dibujo,
           dentro: escenasRayosLinterna.contains(dibujo),
         ),

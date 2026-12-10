@@ -6,7 +6,6 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/zona.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'soporte_cierre.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -322,7 +321,6 @@ void main() {
 }
 
 Future<void> _tocar(WidgetTester tester, Key key) async {
-  await seguirExplorando(tester);
   final finder = find.byKey(key, skipOffstage: false);
   await tester.ensureVisible(finder);
   await tester.pump();

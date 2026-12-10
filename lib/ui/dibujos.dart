@@ -1,6 +1,5 @@
 import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/cuerpo_atlas.dart';
-import 'package:naturalmente/ui/cromos_provisionales.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -2314,7 +2313,11 @@ class DibujoPasoVida extends StatelessWidget {
     if (sinFondo) {
       return SizedBox.square(
         dimension: tamano,
-        child: CustomPaint(painter: _PintorPasoVida(id: id, variante: 1)),
+        child: IlustracionEstatica.pintada(
+          grupo: 'vida',
+          id: 'paso-$id',
+          pintor: _PintorPasoVida(id: id, variante: 1),
+        ),
       );
     }
     final (fondo, borde) = switch (id) {
@@ -2351,7 +2354,11 @@ class DibujoPasoVida extends StatelessWidget {
         ),
       ),
       padding: EdgeInsets.all(tamano * 0.08),
-      child: CustomPaint(painter: _PintorPasoVida(id: id, variante: 1)),
+      child: IlustracionEstatica.pintada(
+        grupo: 'vida',
+        id: 'paso-$id',
+        pintor: _PintorPasoVida(id: id, variante: 1),
+      ),
     );
   }
 }
@@ -3183,8 +3190,6 @@ class SpriteEspecieSantuario extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = alto ?? tamano;
     if (hayCromoWebp(id)) return arteWebp(id, ancho: t, alto: t);
-    final provisional = cromoProvisional(id, t);
-    if (provisional != null) return provisional;
     if (_animales.contains(id)) {
       return DibujoAnimalDetallado(
         id: id,
@@ -3299,8 +3304,6 @@ class IlustracionFicha extends StatelessWidget {
   Widget build(BuildContext context) {
     // Si el cromo ya tiene su ilustración, se enseña la misma que en el álbum.
     if (hayCromoWebp(id)) return arteWebp(id, ancho: alto, alto: alto);
-    final provisional = cromoProvisional(id, alto);
-    if (provisional != null) return provisional;
     // Cromos de «Memoria de las plantas» y «¿Quién soy?».
     switch (id) {
       case 'cada-parte-su-trabajo':

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -362,7 +363,7 @@ class _CirculacionPageState extends State<CirculacionPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final p = _partida;
     return Scaffold(
       appBar: AppBar(
@@ -441,11 +442,18 @@ class _CirculacionPageState extends State<CirculacionPage>
   List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
     'facil' => const [
       IconoLugarSangre(lugar: 'corazon', tamano: 44),
-      MiniaturaPintor(pintor: PintorEscenaActividad(actividad: 'correr')),
+      MiniaturaPintor(
+        pintor: PintorEscenaActividad(actividad: 'correr'),
+        arte: ('sangre', 'correr'),
+      ),
     ],
     'medio' => const [
       IconoLugarSangre(lugar: 'pulmones', tamano: 44),
-      MiniaturaPintor(pintor: PintorDiafragma(llenado: .8), alto: 105),
+      MiniaturaPintor(
+        pintor: PintorDiafragma(llenado: .8),
+        alto: 105,
+        arte: ('sangre', 'tronco-respiracion'),
+      ),
     ],
     _ => const [
       IconoLugarSangre(lugar: 'rinon', tamano: 44),
@@ -549,7 +557,26 @@ class _CirculacionPageState extends State<CirculacionPage>
     final zona = _eleccion ?? p.ultimaEleccion;
     return Column(
       children: [
-        _instruccion('Toca el cuerpo para poner el fonendoscopio.'),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox.square(
+              dimension: 30,
+              child: IlustracionEstatica(
+                grupo: 'sangre',
+                id: 'fonendo',
+                ajuste: BoxFit.contain,
+                respaldo: SizedBox.shrink(),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: _instruccion(
+                'Toca el cuerpo para poner el fonendoscopio.',
+              ),
+            ),
+          ],
+        ),
         Center(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
@@ -559,7 +586,11 @@ class _CirculacionPageState extends State<CirculacionPage>
               child: Stack(
                 children: [
                   const Positioned.fill(
-                    child: CustomPaint(painter: PintorNinoFonendo()),
+                    child: IlustracionEstatica(
+                      grupo: 'sangre',
+                      id: 'nino',
+                      respaldo: CustomPaint(painter: PintorNinoFonendo()),
+                    ),
                   ),
                   Positioned.fill(
                     child: _animado(
@@ -636,7 +667,19 @@ class _CirculacionPageState extends State<CirculacionPage>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icono, size: 26, color: colores.contenido(color)),
+                  SizedBox.square(
+                    dimension: 32,
+                    child: IlustracionEstatica(
+                      grupo: 'sangre',
+                      id: p.paso.actividad,
+                      ajuste: BoxFit.contain,
+                      respaldo: Icon(
+                        icono,
+                        size: 26,
+                        color: colores.contenido(color),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Texto(
@@ -972,18 +1015,40 @@ class _CirculacionPageState extends State<CirculacionPage>
                 Positioned.fill(
                   child: _colorSangre(
                     p,
-                    (oxigeno) => _animado(
-                      () => CustomPaint(
-                        painter: PintorIntercambio(
-                          lugar: paso.lugar,
-                          oxigeno: oxigeno,
-                          t: _t,
-                          vejiga: paso.lugar == 'rinon'
-                              ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
-                              : 0,
+                    (oxigeno) => _animado(() {
+                      PintorIntercambio pintar({
+                        bool soloIntercambio = false,
+                      }) => PintorIntercambio(
+                        lugar: paso.lugar,
+                        oxigeno: oxigeno,
+                        t: _t,
+                        vejiga: paso.lugar == 'rinon'
+                            ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
+                            : 0,
+                        soloIntercambio: soloIntercambio,
+                      );
+                      return IlustracionEstatica(
+                        grupo: 'sangre',
+                        id: 'intercambio-${paso.lugar}',
+                        marco: Rect.fromLTWH(0, 0, ancho, alto * .47),
+                        respaldo: CustomPaint(painter: pintar()),
+                        fondo: const Align(
+                          alignment: Alignment.bottomCenter,
+                          child: FractionallySizedBox(
+                            heightFactor: .53,
+                            widthFactor: 1,
+                            child: IlustracionEstatica(
+                              grupo: 'sangre',
+                              id: 'capilar',
+                              respaldo: ColoredBox(color: Color(0xFFFFE4E6)),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                        sobreImagen: CustomPaint(
+                          painter: pintar(soloIntercambio: true),
+                        ),
+                      );
+                    }),
                   ),
                 ),
                 Positioned(
@@ -1088,7 +1153,11 @@ class _CirculacionPageState extends State<CirculacionPage>
                   children: [
                     SizedBox.square(
                       dimension: 26,
-                      child: CustomPaint(painter: PintorSustancia(s.id)),
+                      child: IlustracionEstatica.pintada(
+                        grupo: 'sangre',
+                        id: s.id,
+                        pintor: PintorSustancia(s.id),
+                      ),
                     ),
                     if (simbolo.isNotEmpty)
                       Text(

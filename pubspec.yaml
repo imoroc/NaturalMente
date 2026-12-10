@@ -55,6 +55,7 @@ flutter:
     - assets/ilustraciones/accesorios/
     - assets/ilustraciones/animales/
     - assets/ilustraciones/animales-sin-fondo/
+    - assets/ilustraciones/aula/
     - assets/ilustraciones/bocados/
     - assets/ilustraciones/carrera/
     - assets/ilustraciones/claro/
@@ -65,15 +66,19 @@ flutter:
     - assets/ilustraciones/explorar/
     - assets/ilustraciones/germinacion/
     - assets/ilustraciones/habitats/
+    - assets/ilustraciones/herbario/
     - assets/ilustraciones/habitos/
     - assets/ilustraciones/huerto/
+    - assets/ilustraciones/insignias/
     - assets/ilustraciones/lupa/
     - assets/ilustraciones/luz/
+    - assets/ilustraciones/memoria/
     - assets/ilustraciones/nacimiento/
     - assets/ilustraciones/paradas/
     - assets/ilustraciones/pelicula/
     - assets/ilustraciones/plantas/
     - assets/ilustraciones/plato/
+    - assets/ilustraciones/porte/
     - assets/ilustraciones/residuos/
     - assets/ilustraciones/reserva/
     - assets/ilustraciones/sangre/
@@ -81,6 +86,7 @@ flutter:
     - assets/ilustraciones/retos/
     - assets/ilustraciones/sentidos/
     - assets/ilustraciones/temperatura/
+    - assets/ilustraciones/vida/
     - assets/ilustraciones/vivero/
     - assets/ilustraciones/vivo/
     - assets/fuentes/Nunito-OFL.txt

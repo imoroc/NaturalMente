@@ -281,7 +281,7 @@ void main() {
     // Con el texto ampliado una tarjeta de nivel puede ser más alta que la
     // pantalla: se toca su parte visible, como haría el niño.
     final rect = tester.getRect(finder);
-    final alto = tester.getSize(find.byType(Scaffold).first).height;
+    final alto = MediaQuery.sizeOf(tester.element(finder)).height;
     if (rect.center.dy > alto) {
       await tester.tapAt(rect.topLeft + const Offset(24, 24));
     } else {

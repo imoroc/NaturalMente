@@ -11,12 +11,18 @@ class IconoSemilla extends StatelessWidget {
     return SizedBox(
       width: tamano,
       height: tamano,
-      child: CustomPaint(painter: _PintorIconoSemilla()),
+      child: const IlustracionEstatica(
+        grupo: 'insignias',
+        id: 'semilla',
+        respaldo: CustomPaint(painter: _PintorIconoSemilla()),
+      ),
     );
   }
 }
 
 class _PintorIconoSemilla extends CustomPainter {
+  const _PintorIconoSemilla();
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -147,8 +153,10 @@ class IconoLlamaRacha extends StatelessWidget {
     return SizedBox(
       width: tamano,
       height: tamano,
-      child: CustomPaint(
-        painter: _PintorLlamaRacha(activa: activa, intensa: intensa),
+      child: IlustracionEstatica.pintada(
+        grupo: 'insignias',
+        id: !activa ? 'llama-inactiva' : (intensa ? 'llama-intensa' : 'llama'),
+        pintor: _PintorLlamaRacha(activa: activa, intensa: intensa),
       ),
     );
   }
@@ -549,16 +557,32 @@ class PintorAccesorioNatu extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.022
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(w * 0.50, h * 0.085), Offset(w * 0.86, h * 0.10), oro);
-    canvas.drawLine(Offset(w * 0.86, h * 0.10), Offset(w * 0.87, h * 0.24), oro);
+    canvas.drawLine(
+      Offset(w * 0.50, h * 0.085),
+      Offset(w * 0.86, h * 0.10),
+      oro,
+    );
+    canvas.drawLine(
+      Offset(w * 0.86, h * 0.10),
+      Offset(w * 0.87, h * 0.24),
+      oro,
+    );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(w * 0.87, h * 0.27), width: w * 0.06, height: h * 0.08),
+        Rect.fromCenter(
+          center: Offset(w * 0.87, h * 0.27),
+          width: w * 0.06,
+          height: h * 0.08,
+        ),
         Radius.circular(w * 0.02),
       ),
       Paint()..color = const Color(0xFFF5C518),
     );
-    canvas.drawCircle(Offset(w * 0.50, h * 0.085), w * 0.03, Paint()..color = const Color(0xFFF5C518));
+    canvas.drawCircle(
+      Offset(w * 0.50, h * 0.085),
+      w * 0.03,
+      Paint()..color = const Color(0xFFF5C518),
+    );
   }
 
   /// Medalla dorada con estrella, colgada de una cinta azul y roja.
@@ -592,7 +616,11 @@ class PintorAccesorioNatu extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * 0.018,
     );
-    canvas.drawCircle(centro, r * 0.72, Paint()..color = const Color(0xFFFFE07A));
+    canvas.drawCircle(
+      centro,
+      r * 0.72,
+      Paint()..color = const Color(0xFFFFE07A),
+    );
     final estrella = Path();
     for (var i = 0; i < 10; i++) {
       final radio = i.isEven ? r * 0.55 : r * 0.24;
@@ -600,7 +628,10 @@ class PintorAccesorioNatu extends CustomPainter {
       final p = centro + Offset(math.cos(a), math.sin(a)) * radio;
       i == 0 ? estrella.moveTo(p.dx, p.dy) : estrella.lineTo(p.dx, p.dy);
     }
-    canvas.drawPath(estrella..close(), Paint()..color = const Color(0xFFE08E0B));
+    canvas.drawPath(
+      estrella..close(),
+      Paint()..color = const Color(0xFFE08E0B),
+    );
   }
 
   void _pintarEstrellaDestello(Canvas canvas, Offset c, double r) {
@@ -1698,9 +1729,16 @@ class LogoNaturalMente extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        CustomPaint(
-          size: Size(anchoHojas, altoHojas),
-          painter: const _PintorHojasLogoNaturalMente(izquierda: true),
+        SizedBox(
+          width: anchoHojas,
+          height: altoHojas,
+          child: const IlustracionEstatica(
+            grupo: 'insignias',
+            id: 'logo-hojas-izquierda',
+            respaldo: CustomPaint(
+              painter: _PintorHojasLogoNaturalMente(izquierda: true),
+            ),
+          ),
         ),
         const SizedBox(width: 4),
         Flexible(
@@ -1773,9 +1811,16 @@ class LogoNaturalMente extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        CustomPaint(
-          size: Size(anchoHojas, altoHojas),
-          painter: const _PintorHojasLogoNaturalMente(izquierda: false),
+        SizedBox(
+          width: anchoHojas,
+          height: altoHojas,
+          child: const IlustracionEstatica(
+            grupo: 'insignias',
+            id: 'logo-hojas-derecha',
+            respaldo: CustomPaint(
+              painter: _PintorHojasLogoNaturalMente(izquierda: false),
+            ),
+          ),
         ),
       ],
     );

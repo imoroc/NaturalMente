@@ -943,6 +943,7 @@ class PintorRegla extends CustomPainter {
     required this.caida,
     required this.cerrados,
     required this.soltada,
+    this.usarWebp = false,
   });
 
   /// Lo que ha caído, en centímetros (de 0 a [largo]).
@@ -953,6 +954,7 @@ class PintorRegla extends CustomPainter {
 
   /// Si la mano de arriba ya ha soltado la regla.
   final bool soltada;
+  final bool usarWebp;
 
   static const largo = 50.0;
 
@@ -964,11 +966,18 @@ class PintorRegla extends CustomPainter {
   static const cm = 2.2;
 
   /// Dónde sujeta la regla la mano de arriba.
-  static const _arriba = 21.5;
+  static const manoArriba = 21.5;
 
   /// Los bordes de la regla.
   static const _izquierda = 44.0;
   static const _derecha = 56.0;
+
+  static Rect posicion(double caida, double escala) => Rect.fromLTWH(
+    _izquierda * escala,
+    (dedos + (caida - largo) * cm) * escala,
+    (_derecha - _izquierda) * escala,
+    largo * cm * escala,
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -983,30 +992,34 @@ class PintorRegla extends CustomPainter {
     // Las dos manos pellizcan la regla: el índice pasa por detrás y el
     // pulgar por delante. Al soltar, el pulgar de arriba se levanta; el
     // tuyo espera levantado hasta que la atrapas.
-    const suya = Offset(50, _arriba);
+    const suya = Offset(50, manoArriba);
     const tuya = Offset(50, dedos);
-    _indice(canvas, suya);
-    _indice(canvas, tuya);
+    if (!usarWebp) {
+      _indice(canvas, suya);
+      _indice(canvas, tuya);
+    }
 
     canvas.save();
     canvas.clipRect(const Rect.fromLTWH(0, 0, 100, alto));
     final regla = Rect.fromLTRB(_izquierda, arriba, _derecha, cero);
-    final cuerpo = RRect.fromRectAndRadius(regla, const Radius.circular(1.4));
-    canvas.drawRRect(
-      cuerpo,
-      _degradado(
-        regla,
-        const [Color(0xFFFFF3B0), Color(0xFFFCD34D)],
-        desde: Alignment.centerLeft,
-        hasta: Alignment.centerRight,
-      ),
-    );
-    canvas.drawRRect(cuerpo, _trazo(const Color(0xFFB45309), .7));
-    canvas.drawLine(
-      Offset(_derecha - 1.4, arriba + 1),
-      Offset(_derecha - 1.4, cero - 1),
-      _trazo(const Color(0x66FFFFFF), 1),
-    );
+    if (!usarWebp) {
+      final cuerpo = RRect.fromRectAndRadius(regla, const Radius.circular(1.4));
+      canvas.drawRRect(
+        cuerpo,
+        _degradado(
+          regla,
+          const [Color(0xFFFFF3B0), Color(0xFFFCD34D)],
+          desde: Alignment.centerLeft,
+          hasta: Alignment.centerRight,
+        ),
+      );
+      canvas.drawRRect(cuerpo, _trazo(const Color(0xFFB45309), .7));
+      canvas.drawLine(
+        Offset(_derecha - 1.4, arriba + 1),
+        Offset(_derecha - 1.4, cero - 1),
+        _trazo(const Color(0x66FFFFFF), 1),
+      );
+    }
     final marca = _trazo(const Color(0xFF78350F), .4);
     for (var i = 0; i <= largo; i++) {
       final y = cero - i * cm;
@@ -1032,20 +1045,22 @@ class PintorRegla extends CustomPainter {
     }
     canvas.restore();
 
-    _manoDelante(
-      canvas,
-      suya,
-      abierta: soltada,
-      manga: const Color(0xFF16A34A),
-      mangaSombra: const Color(0xFF15803D),
-    );
-    _manoDelante(
-      canvas,
-      tuya,
-      abierta: !cerrados,
-      manga: _camiseta,
-      mangaSombra: _camisetaSombra,
-    );
+    if (!usarWebp) {
+      _manoDelante(
+        canvas,
+        suya,
+        abierta: soltada,
+        manga: const Color(0xFF16A34A),
+        mangaSombra: const Color(0xFF15803D),
+      );
+      _manoDelante(
+        canvas,
+        tuya,
+        abierta: !cerrados,
+        manga: _camiseta,
+        mangaSombra: _camisetaSombra,
+      );
+    }
 
     // La altura de tus dedos.
     final guia = _trazo(const Color(0x88DC2626), .5);
@@ -1154,7 +1169,10 @@ class PintorRegla extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PintorRegla old) =>
-      old.caida != caida || old.cerrados != cerrados || old.soltada != soltada;
+      old.usarWebp != usarWebp ||
+      old.caida != caida ||
+      old.cerrados != cerrados ||
+      old.soltada != soltada;
 }
 
 /// El compás con sus dos puntas separadas [milimetros]. Con [conMedida],

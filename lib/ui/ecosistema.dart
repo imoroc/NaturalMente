@@ -270,7 +270,7 @@ class _EcosistemaPageState extends State<EcosistemaPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final p = _partida;
     return Scaffold(
       appBar: AppBar(

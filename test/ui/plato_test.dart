@@ -147,9 +147,9 @@ void main() {
       for (final nivel in juego.niveles) {
         await tocarClave(tester, 'nivel-${nivel.id}');
         await jugarNivel(tester, actividad, nivel.id);
-        await seguirExplorando(tester);
+        await omitirSobreSiAparece(tester);
         expect(progreso.nivelJuegoHecho(actividad, nivel.id), isTrue);
-        await tocarClave(tester, 'plato-cambiar-nivel');
+        await tocarClave(tester, 'fin-nivel');
       }
       expect(progreso.fichaDesbloqueada('merienda'), isTrue);
       expect(progreso.fichaDesbloqueada('plato-equilibrado'), isTrue);

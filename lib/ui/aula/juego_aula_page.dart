@@ -272,7 +272,7 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final colores = context.coloresNaturales;
     final fondo = _juego.fondo;
     _leerSiToca();

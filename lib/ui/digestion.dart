@@ -216,7 +216,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final partida = _partida;
     return Scaffold(
       appBar: AppBar(

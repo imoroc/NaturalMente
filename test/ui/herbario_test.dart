@@ -13,6 +13,7 @@ import 'package:naturalmente/ui/dibujos_herbario.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/herbario.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'soporte_cierre.dart';
@@ -58,7 +59,6 @@ void main() {
   }
 
   Future<void> tocar(WidgetTester tester, String key) async {
-    await seguirExplorando(tester);
     final finder = find.byKey(Key(key));
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -311,7 +311,12 @@ void main() {
     expect(find.text(reto.nombre), findsNothing);
     PintorEjemplar pintor() =>
         tester
-                .widget<CustomPaint>(find.byKey(Key('ejemplar-${reto.id}')))
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.byKey(Key('ejemplar-${reto.id}')),
+                    matching: find.byType(CustomPaint),
+                  ),
+                )
                 .painter!
             as PintorEjemplar;
     Finder nota(String lugar) =>
@@ -328,7 +333,16 @@ void main() {
     expect(nota('hojas'), findsOneWidget);
     expect(nota('raiz'), findsNothing);
     await tocar(tester, 'observar-hojas');
-    expect(pintor().observando, isNull);
+    expect(
+      find.descendant(
+        of: find.byKey(Key('ejemplar-${reto.id}')),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is IlustracionEstatica && widget.grupo == 'herbario',
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(nota('hojas'), findsNothing);
     await tocar(tester, 'observar-raiz');
     expect(avance(tester), 0);
@@ -352,8 +366,8 @@ void main() {
     await jugarRetos(tester, n);
     expect(progreso.nivelHerbarioHecho(actividad(), 'dificil'), isFalse);
     await tocar(tester, 'final-herbario-${n.pregunta.respuesta}');
-    await seguirExplorando(tester);
-    expect(avance(tester), 1);
+    await omitirSobreSiAparece(tester);
+    expect(find.byType(FinJuego), findsOneWidget);
     expect(progreso.nivelHerbarioHecho(actividad(), 'dificil'), isTrue);
     expect(progreso.fichaDesbloqueada('plantas-con-truco'), isTrue);
     expect(progreso.fichaDesbloqueada('planta-adaptada'), isTrue);
@@ -392,9 +406,9 @@ void main() {
         await jugarRetos(tester, nivel(id));
         expect(tester.takeException(), isNull, reason: id);
         await tocar(tester, 'final-herbario-${nivel(id).pregunta.respuesta}');
-        await seguirExplorando(tester);
         expect(tester.takeException(), isNull, reason: id);
-        await tocar(tester, 'herbario-cambiar-nivel');
+        await omitirSobreSiAparece(tester);
+        await tocar(tester, 'fin-nivel');
       }
     });
   }

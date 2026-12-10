@@ -43,7 +43,7 @@ class _JuegoFinalState extends State<_JuegoFinal>
       : null;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget construirPantalla(BuildContext context) => Scaffold(
     body: Column(
       children: [
         Text('Aciertos: $aciertos'),
@@ -91,6 +91,7 @@ void main() {
         double escala = 1,
         bool reducido = false,
         String codigo = 'es',
+        TargetPlatform plataforma = TargetPlatform.android,
       }) async {
         await tester.binding.setSurfaceSize(size);
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -110,7 +111,7 @@ void main() {
           IdiomaScope(
             idioma: idioma,
             child: MaterialApp(
-              theme: TemaNatural.crear(brillo),
+              theme: TemaNatural.crear(brillo).copyWith(platform: plataforma),
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(
                   textScaler: TextScaler.linear(escala),
@@ -118,10 +119,24 @@ void main() {
                 ),
                 child: child!,
               ),
-              home: _JuegoFinal(guardar: guardar ?? () async => true),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => FilledButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            _JuegoFinal(guardar: guardar ?? () async => true),
+                      ),
+                    ),
+                    child: const Text('Mundo de prueba'),
+                  ),
+                ),
+              ),
             ),
           ),
         );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Mundo de prueba'));
         await tester.pumpAndSettle();
       }
 
@@ -175,8 +190,6 @@ void main() {
           expect(intentos, 2);
           expect(estado.aciertos, 1);
           expect(find.byType(FinJuego), findsOneWidget);
-          await tester.tap(find.byKey(const Key('fin-seguir')));
-          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         },
       );
@@ -339,10 +352,10 @@ void main() {
                 .onTap,
             isNotNull,
           );
-          await tester.tap(find.byKey(const Key('fin-seguir')));
+          await tester.tap(find.byKey(const Key('fin-volver')));
           await tester.pumpAndSettle();
           expect(find.byType(FinJuego), findsNothing);
-          expect(find.text('Aciertos: 1'), findsOneWidget);
+          expect(find.text('Mundo de prueba'), findsOneWidget);
         },
       );
 
@@ -365,6 +378,43 @@ void main() {
           expect(tester.takeException(), isNull);
         },
       );
+
+      for (final plataforma in [TargetPlatform.android, TargetPlatform.iOS]) {
+        testWidgets('Atrás en ${plataforma.name} vuelve al mundo', (tester) async {
+          final guardado = Completer<bool>();
+          await abrir(
+            tester,
+            plataforma: plataforma,
+            guardar: () => guardado.future,
+          );
+          await completar(tester);
+
+          Future<void> atras() async {
+            if (plataforma == TargetPlatform.iOS) {
+              await tester.flingFrom(
+                const Offset(2, 300),
+                const Offset(300, 0),
+                1000,
+              );
+            } else {
+              await tester.binding.handlePopRoute();
+            }
+            await tester.pumpAndSettle();
+          }
+
+          await atras();
+          expect(find.byType(FinJuego), findsOneWidget);
+          expect(find.byKey(const Key('fin-seguir')), findsNothing);
+          expect(find.byKey(const Key('completar')), findsNothing);
+          guardado.complete(true);
+          await tester.pumpAndSettle();
+
+          await atras();
+          expect(find.text('Mundo de prueba'), findsOneWidget);
+          expect(find.byType(_JuegoFinal, skipOffstage: false), findsNothing);
+          expect(find.byType(FinJuego), findsNothing);
+        });
+      }
 
       for (final size in [const Size(320, 568), const Size(700, 360)]) {
         testWidgets(

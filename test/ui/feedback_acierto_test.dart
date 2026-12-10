@@ -21,7 +21,7 @@ class _JuegoPruebaState extends State<_JuegoPrueba>
   int toques = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget construirPantalla(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Ejercicio'),
       actions: [
@@ -78,7 +78,7 @@ class _PasoPruebaState extends State<_PasoPrueba>
   int avances = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget construirPantalla(BuildContext context) => Scaffold(
     appBar: AppBar(
       actions: [
         TextButton(onPressed: ocultarAcierto, child: const Text('Cancelar')),

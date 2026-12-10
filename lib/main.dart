@@ -12,6 +12,7 @@ import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/bienvenida.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/perfiles/candado.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -24,7 +25,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // En el navegador, los efectos y la música suenan con Web Audio.
   registrarAudioWeb();
+  // La lista de recursos se lee ya, para que las ilustraciones no esperen.
+  final recursos = IlustracionEstatica.precargar();
   final apariencia = await Apariencia.abrir();
+  await recursos;
   runApp(NaturalmenteApp(apariencia: apariencia));
 }
 

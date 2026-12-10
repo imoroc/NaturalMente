@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/atencion_paso.dart';
@@ -115,7 +116,12 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         bool guardado;
         try {
           guardado = await guardarConCromos();
-        } catch (_) {
+        } catch (error, pila) {
+          registrarError(
+            error,
+            pila,
+            'FeedbackAcierto.registrarGuardadoIntermedio',
+          );
           guardado = false;
         }
         if (guardado) {
@@ -335,7 +341,8 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
           guardados[fallo.key] = Future.value(true);
         }
         return await guardarConCromos();
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'FeedbackAcierto.registrarGuardadoFinal');
         return false;
       }
     });

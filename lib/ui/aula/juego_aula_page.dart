@@ -6,6 +6,7 @@ import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/idiomas/voz.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
@@ -252,7 +253,8 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
           return await aula.guardarResultado(perfilId, resultado);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_JuegoAulaPageState._registrarGuardado');
         return false;
       }
     });

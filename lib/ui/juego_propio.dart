@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/burbuja.dart';
@@ -154,7 +155,8 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
         await progreso.marcarNivelJuego(actividadGuardada, nivelGuardado);
         if (mounted && partida == nivelActual) setState(() => _guardado = true);
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'JuegoPropio._guardarSiCompleta');
         return false;
       } finally {
         if (mounted && partida == nivelActual) {

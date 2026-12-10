@@ -15,3 +15,6 @@ part 'dibujos_natu/fichas_habitos_insignias.dart';
 part 'dibujos_natu/bandeja_habitos.dart';
 part 'dibujos_natu/enciclopedia.dart';
 part 'dibujos_natu/paisajes_explorar.dart';
+part 'dibujos_natu/disfraces_animales.dart';
+part 'dibujos_natu/disfraces_plantas.dart';
+part 'dibujos_natu/disfraces_cuerpo_y_oficios.dart';

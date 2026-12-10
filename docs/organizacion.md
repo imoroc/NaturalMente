@@ -123,8 +123,14 @@ Los iconos de la web (`web/icons`, `web/favicon.png`, `web/favicon.ico`) se gene
 Los ficheros grandes se parten con `part`/`part of` en una carpeta con su mismo nombre, sin cambiar su API:
 
 - `lib/ui/juego.dart` guarda la página y su estado; en `lib/ui/juego/` están clasificar, controles, ordenar, los datos de las tarjetas y el inspector de porte.
-- `lib/ui/dibujos_nuevos_juegos.dart` deja en `lib/ui/dibujos_nuevos_juegos/` el pintor de iconos y los laboratorios.
-- `lib/ui/dibujos_natu.dart` es solo el índice de `lib/ui/dibujos_natu/`: mascota, accesorios y logo, animales, fichas, hábitos e insignias, estudio botánico, enciclopedia y paisajes de Explorar.
+- `lib/ui/dibujos_nuevos_juegos.dart` deja en `lib/ui/dibujos_nuevos_juegos/` el pintor de iconos y los laboratorios. Los iconos van por secciones (`iconos_*.dart`), cada una como una extensión del pintor que devuelve `false` si el id no es suyo.
+- `lib/ui/dibujos_natu.dart` es solo el índice de `lib/ui/dibujos_natu/`: mascota, accesorios y logo, animales, disfraces (por tipo: `disfraces_animales.dart`, `disfraces_plantas.dart`, `disfraces_cuerpo_y_oficios.dart`), fichas, hábitos e insignias, estudio botánico, enciclopedia y paisajes de Explorar.
+- `lib/ui/dibujos.dart` deja en `lib/ui/dibujos/` la semilla, los animales del santuario y el ciclo de vida.
+- `lib/ui/dibujos_herbario.dart`, `dibujos_huerto.dart` y `dibujos_savia.dart` guardan las formas comunes, y en su carpeta están los escenarios, las plantas por nivel y los pintores de cada nivel.
+- `lib/ui/ecosistema.dart` guarda la página, y `lib/ui/ecosistema/` los dibujos del claro y las escenas de la red y el equilibrio.
+- `lib/ui/expedicion_diaria.dart` guarda la página del reto diario; al lado están la hoja del armario (`expedicion_diaria_armario.dart`), las preguntas (`expedicion_diaria_bancos.dart` y `expedicion_diaria_retos.dart`) y los botones y etiquetas (`expedicion_diaria_botones.dart`).
+
+Ningún fichero de `lib/` pasa de 3000 líneas. Al partir uno se mueven declaraciones enteras, sin renombrarlas, para no cambiar lo que hace.
 
 Los widgets se importan de `package:material_ui/material_ui.dart` (y de `package:cupertino_ui/cupertino_ui.dart` las traducciones de Cupertino), no de `package:flutter/material.dart`, que está obsoleto desde Flutter 3.50.
 

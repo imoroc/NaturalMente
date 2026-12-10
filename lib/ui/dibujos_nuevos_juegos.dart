@@ -15,6 +15,11 @@ part 'dibujos_nuevos_juegos/inspector_laboratorio.dart';
 part 'dibujos_nuevos_juegos/pintor_hogar.dart';
 part 'dibujos_nuevos_juegos/pintor_iconos.dart';
 part 'dibujos_nuevos_juegos/pintor_laboratorio.dart';
+part 'dibujos_nuevos_juegos/iconos_cuerpo_y_cromos.dart';
+part 'dibujos_nuevos_juegos/iconos_animales_dieta.dart';
+part 'dibujos_nuevos_juegos/iconos_animales_grupos.dart';
+part 'dibujos_nuevos_juegos/iconos_polinizacion.dart';
+part 'dibujos_nuevos_juegos/iconos_estaciones.dart';
 
 const Set<String> idsNuevosJuegos = {
   // Cromos

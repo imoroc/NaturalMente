@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -358,7 +359,8 @@ class RepositorioPanelSupabase implements RepositorioPanel {
     if (rutas.isEmpty) return;
     try {
       await _cliente.storage.from(_bucket).remove(rutas);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'RepositorioPanelSupabase.borrar');
       // El juego ya está borrado; una foto suelta no molesta a nadie.
     }
   }

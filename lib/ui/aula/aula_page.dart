@@ -3,6 +3,7 @@ import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/ui/aula/escenas.dart';
@@ -374,7 +375,8 @@ class _RankingState extends State<_Ranking> {
     if (activo != true) return (activo, const <FilaRanking>[]);
     try {
       return (true, await widget.aula.ranking(widget.curso, semana: _semana));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_RankingState._cargar');
       return (null, const <FilaRanking>[]);
     }
   }

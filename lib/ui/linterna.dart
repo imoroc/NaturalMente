@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/linterna.dart';
@@ -316,7 +317,8 @@ class _LinternaPageState extends State<LinternaPage>
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_LinternaPageState._guardarSiCompleta');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {

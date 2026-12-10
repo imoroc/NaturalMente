@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// La elección del usuario; el brillo del teléfono nunca se persiste.
@@ -30,7 +31,8 @@ class Apariencia extends ChangeNotifier {
   static Future<Apariencia> abrir() async {
     try {
       return Apariencia(await SharedPreferences.getInstance());
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Apariencia.abrir');
       // La apariencia no debe impedir abrir el catálogo ni el progreso.
       return Apariencia(null);
     }
@@ -51,7 +53,8 @@ class Apariencia extends ChangeNotifier {
         _modo = modo;
         notifyListeners();
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Apariencia.elegir');
         return false;
       }
     });

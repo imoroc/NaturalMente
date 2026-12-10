@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -61,7 +62,8 @@ class Aula extends ChangeNotifier {
         for (final fila in jsonDecode(texto) as List<dynamic>)
           ?JuegoAula.desdeFila(fila as Map<String, dynamic>),
       ];
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._leerCache');
       return const [];
     }
   }
@@ -81,11 +83,13 @@ class Aula extends ChangeNotifier {
           _claveCache(curso),
           jsonEncode([for (final j in nuevos) j.toFila()]),
         );
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Aula.refrescar');
         // Sin caché solo se pierde poder jugar sin conexión la próxima vez.
       }
       unawaited(_precargar(nuevos));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.refrescar');
       _estados[curso] = EstadoAula.sinConexion;
     }
     notifyListeners();
@@ -105,7 +109,9 @@ class Aula extends ChangeNotifier {
     for (final url in urls) {
       try {
         await precargar(url);
-      } catch (_) {}
+      } catch (error, pila) {
+        registrarError(error, pila, 'Aula._precargar');
+      }
     }
   }
 
@@ -128,7 +134,8 @@ class Aula extends ChangeNotifier {
         for (final r in jsonDecode(texto) as List<dynamic>)
           ResultadoAula.desdeJson(r as Map<String, dynamic>),
       ];
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.pendientes');
       return const [];
     }
   }
@@ -144,7 +151,8 @@ class Aula extends ChangeNotifier {
             _clavePendientes,
             jsonEncode([for (final r in lista) r.toJson()]),
           );
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._escribirPendientes');
       return false;
     }
   }
@@ -169,7 +177,8 @@ class Aula extends ChangeNotifier {
     try {
       final texto = perfiles.preferenciasDe(perfilId).getString(_claveNube);
       return texto == null ? null : PerfilNube.desdeJson(jsonDecode(texto));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.perfilNube');
       return null;
     }
   }
@@ -234,7 +243,9 @@ class Aula extends ChangeNotifier {
       await perfiles
           .preferenciasDe(perfilId)
           .setBool(_claveDesvinculado, valor);
-    } catch (_) {}
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._marcarDesvinculado');
+    }
     notifyListeners();
   }
 
@@ -248,7 +259,8 @@ class Aula extends ChangeNotifier {
     if (nube != null && repo != null) {
       try {
         await repo.desvincular(nube.id);
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Aula.quitarDeEsteDispositivo');
         // Sin conexión el vínculo se queda en la nube, pero sin el perfil en
         // este dispositivo no sirve para nada.
       }
@@ -267,7 +279,8 @@ class Aula extends ChangeNotifier {
       final nube = await _asegurarPerfilNube(repo, perfil);
       await sincronizar(perfilId);
       return nube;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.crearLlave');
       return null;
     }
   }
@@ -285,7 +298,8 @@ class Aula extends ChangeNotifier {
           .setString(_claveNube, jsonEncode(nuevo.toJson()));
       notifyListeners();
       return nuevo;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.cambiarLlave');
       return null;
     }
   }
@@ -304,7 +318,8 @@ class Aula extends ChangeNotifier {
       encontrado = await repo.canjearLlave(animal, adjetivo, llave.texto);
     } on LlaveBloqueada {
       return ResultadoCanje.bloqueado;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.canjearLlave');
       return ResultadoCanje.sinConexion;
     }
     if (encontrado == null) return ResultadoCanje.noCoincide;
@@ -391,7 +406,8 @@ class Aula extends ChangeNotifier {
     final Map<String, dynamic> respuesta;
     try {
       respuesta = await repo.sincronizar(nube.id, local);
-    } catch (e) {
+    } catch (e, pila) {
+      registrarError(e, pila, 'Aula.sincronizar');
       if (_esPerfilAjeno(e)) await _marcarDesvinculado(perfilId, true);
       return false;
     }
@@ -430,7 +446,8 @@ class Aula extends ChangeNotifier {
           'curso': respuesta['curso'],
         }),
       );
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.sincronizar');
       return false;
     }
     notifyListeners();
@@ -449,7 +466,8 @@ class Aula extends ChangeNotifier {
             e as String,
         ],
       };
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._leerUltimo');
       return const {};
     }
   }
@@ -464,7 +482,8 @@ class Aula extends ChangeNotifier {
     try {
       await repo.borrarPerfil(nube.id);
       return true;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.borrarPerfilNube');
       return false;
     }
   }
@@ -489,7 +508,8 @@ class Aula extends ChangeNotifier {
           lista = lista.sublist(1);
           if (!await _escribirPendientes(perfil.id, lista)) break;
         }
-      } catch (e) {
+      } catch (e, pila) {
+        registrarError(e, pila, 'Aula._enviar');
         if (_esPerfilAjeno(e)) await _marcarDesvinculado(perfil.id, true);
         // Sin conexión: se reintentará al volver a abrir Aula.
       }
@@ -503,7 +523,8 @@ class Aula extends ChangeNotifier {
     if (repo == null) return false;
     try {
       return await repo.rankingActivo();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.rankingActivo');
       return null;
     }
   }

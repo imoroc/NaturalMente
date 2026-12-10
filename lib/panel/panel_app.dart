@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/editor_juego.dart';
 import 'package:naturalmente/panel/ejemplos.dart';
@@ -133,7 +134,8 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
       if (mounted) widget.alEntrar(nombre);
     } on ErrorPanel catch (e) {
       if (mounted) setState(() => _error = e.mensaje);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_PantallaEntrarState._entrar');
       if (mounted) {
         setState(
           () => _error =
@@ -148,7 +150,8 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
   Future<void> _proveedor(OAuthProvider proveedor) async {
     try {
       await widget.repositorio.entrarConProveedor(proveedor);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_PantallaEntrarState._proveedor');
       if (mounted) {
         setState(
           () => _error = 'Ese botón todavía no está activado. Entra con tu usuario y contraseña.',
@@ -446,7 +449,8 @@ class _InicioPanelState extends State<InicioPanel> {
     setState(() => _ranking = activo);
     try {
       await widget.repositorio.cambiarRanking(activo);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_InicioPanelState._cambiarRanking');
       if (!mounted) return;
       setState(() => _ranking = anterior);
       ScaffoldMessenger.of(context).showSnackBar(

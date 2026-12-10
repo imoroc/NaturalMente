@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/repositorio_panel.dart';
 
@@ -64,7 +65,8 @@ Future<ImagenSubida?> elegirYSubirImagen(RepositorioPanel repositorio) async {
     }
   } on ErrorPanel {
     rethrow;
-  } catch (_) {
+  } catch (error, pila) {
+    registrarError(error, pila, 'elegirYSubirImagen');
     // Si no se puede consultar, se intenta igual: Supabase lo rechazará si no cabe.
   }
   final elegidas = await FilePicker.pickFiles(type: FileType.image);

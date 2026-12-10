@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
@@ -25,6 +24,7 @@ import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'juego/clasificar.dart';
@@ -461,11 +461,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   }
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
+    final progreso = Alcance.of(context).progreso;
     final niveles = widget.actividad.nivelesLugar;
     return ListenableBuilder(
       listenable: progreso,
@@ -480,156 +476,22 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < niveles.length; i++) ...[
-            TarjetaJuego(
-              claveAccion: Key('nivel-${niveles[i].id}'),
-              borde: context.coloresNaturales.borde(
-                progreso.nivelLugarHecho(widget.actividad, niveles[i].id)
-                    ? EstilosJuego.acierto
-                    : const Color(0xFF38BDF8),
-              ),
-              sombra: context.coloresNaturales.sombra(
-                progreso.nivelLugarHecho(widget.actividad, niveles[i].id)
-                    ? const Color(0xFF239E56)
-                    : const Color(0xFF0284C7),
-              ),
-              radio: 20,
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelLugarHecho(widget.actividad, niveles[i].id),
+              muestras: [
+                for (final id
+                    in muestrasNivelLugar['${widget.actividad.id}/${niveles[i].id}'] ??
+                        const <String>[])
+                  MuestraNivelLugar(id: id),
+              ],
               onTap: () => _empezarNivel(i),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Texto(
-                            niveles[i].nombre,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              color: context.coloresNaturales.contenido(
-                                Color(0xFF1B3022),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: context.coloresNaturales.contenido(
-                                  progreso.nivelLugarHecho(
-                                        widget.actividad,
-                                        niveles[i].id,
-                                      )
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Texto('Pensado para ${niveles[i].curso}'),
-                    EtiquetaRecomendado(nivelId: niveles[i].id),
-                    if (niveles[i].resumen.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      MuestrasYResumen(
-                        muestras: [
-                          for (final id
-                              in muestrasNivelLugar['${widget.actividad.id}/${niveles[i].id}'] ??
-                                  const <String>[])
-                            MuestraNivelLugar(id: id),
-                        ],
-                        resumen: Texto(niveles[i].resumen),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final fichaId in Progreso.fichasDeNivel(
-                          widget.actividad.id,
-                          niveles[i].id,
-                        ))
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.coloresNaturales.superficie(
-                                progreso.fichaDesbloqueada(fichaId)
-                                    ? const Color(0xFFFEF3C7)
-                                    : const Color(0xFFF1F5F9),
-                              ),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: context.coloresNaturales.borde(
-                                  progreso.fichaDesbloqueada(fichaId)
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  progreso.fichaDesbloqueada(fichaId)
-                                      ? Icons.auto_stories_rounded
-                                      : Icons.lock_outline_rounded,
-                                  size: 13,
-                                  color: context.coloresNaturales.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFFB45309)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Texto(
-                                    'Cromo: ${fichasCatalogo[fichaId] ?? fichaId}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: context.coloresNaturales.contenido(
-                                        progreso.fichaDesbloqueada(fichaId)
-                                            ? const Color(0xFF92400E)
-                                            : const Color(0xFF475569),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (progreso.nivelLugarHecho(
-                      widget.actividad,
-                      niveles[i].id,
-                    )) ...[
-                      const SizedBox(height: 6),
-                      Texto(
-                        '✓ Nivel superado',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF15803D),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
             ),
             const SizedBox(height: 12),
           ],

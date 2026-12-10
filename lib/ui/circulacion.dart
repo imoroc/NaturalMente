@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/circulacion.dart';
@@ -17,10 +16,11 @@ import 'package:naturalmente/ui/dibujos_circulacion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «El viaje de la sangre»: se escucha el corazón, se lleva un glóbulo rojo
 /// por el circuito y se sigue a la sangre por los órganos que trabajan en
@@ -404,15 +404,8 @@ class _CirculacionPageState extends State<CirculacionPage>
   // --- Selector ---
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
-    const iconos = {
-      'facil': 'corazon',
-      'medio': 'pulmones',
-      'dificil': 'rinon',
-    };
+    final progreso = Alcance.of(context).progreso;
+    final niveles = _circulacion.niveles;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -424,110 +417,41 @@ class _CirculacionPageState extends State<CirculacionPage>
             gesto: 'hola',
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < _circulacion.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _circulacion.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFFFB7185),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFFBE123C),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            IconoLugarSangre(
-                              lugar: iconos[nivel.id] ?? 'corazon',
-                              tamano: 44,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+          for (var i = 0; i < niveles.length; i++) ...[
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
+              muestras: _muestrasNivel(niveles[i].id),
+              onTap: () => _empezar(niveles[i]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: EstilosJuego.separacion + 4),
           ],
         ],
       ),
     );
   }
+
+  /// Dos dibujos de lo que tiene cada nivel, para su tarjeta.
+  List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
+    'facil' => const [
+      IconoLugarSangre(lugar: 'corazon', tamano: 44),
+      MiniaturaPintor(pintor: PintorEscenaActividad(actividad: 'correr')),
+    ],
+    'medio' => const [
+      IconoLugarSangre(lugar: 'pulmones', tamano: 44),
+      MiniaturaPintor(pintor: PintorDiafragma(llenado: .8), alto: 105),
+    ],
+    _ => const [
+      IconoLugarSangre(lugar: 'rinon', tamano: 44),
+      IconoLugarSangre(lugar: 'intestino', tamano: 44),
+    ],
+  };
 
   // --- Partida ---
 
@@ -569,22 +493,22 @@ class _CirculacionPageState extends State<CirculacionPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-        KeyedSubtree(
-          key: ValueKey('sangre-paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'buscar' => _buscar(p, ancho),
-            'ritmo' => _ritmo(p, ancho),
-            'ruta' => _ruta(p, ancho),
-            'parada' => _parada(p, ancho),
-            'diafragma' => _diafragma(p, ancho),
-            'aparato' => _aparato(p, ancho),
-            _ => _pregunta(p, ancho),
-          },
-        ),
-        ],
-      );
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeyedSubtree(
+              key: ValueKey('sangre-paso-${paso.id}'),
+              child: switch (paso.tipo) {
+                'buscar' => _buscar(p, ancho),
+                'ritmo' => _ritmo(p, ancho),
+                'ruta' => _ruta(p, ancho),
+                'parada' => _parada(p, ancho),
+                'diafragma' => _diafragma(p, ancho),
+                'aparato' => _aparato(p, ancho),
+                _ => _pregunta(p, ancho),
+              },
+            ),
+          ],
+        );
       },
       abajo: const [],
     );

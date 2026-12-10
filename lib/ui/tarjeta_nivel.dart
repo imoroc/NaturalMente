@@ -206,3 +206,17 @@ class ChipCromoNivel extends StatelessWidget {
     );
   }
 }
+
+/// El nombre de la dificultad de un nivel: «Fácil», «Medio» o «Difícil».
+String nombreDificultad(String nivelId) => switch (nivelId) {
+  'facil' => 'Fácil',
+  'medio' => 'Medio',
+  'dificil' => 'Difícil',
+  _ => nivelId,
+};
+
+/// El título propio de un nivel, o null si su nombre es solo la dificultad.
+/// Las tarjetas ponen siempre la dificultad arriba y este título en negrita
+/// junto al resumen.
+String? tituloPropioNivel(String nivelId, String nombre) =>
+    nombre == nombreDificultad(nivelId) ? null : nombre;

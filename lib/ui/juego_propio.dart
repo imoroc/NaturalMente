@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
@@ -12,6 +11,7 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 /// Datos de un nivel que necesita el armazón común de los juegos propios.
@@ -280,11 +280,7 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
   }
 
   Widget _selector(BuildContext context) {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
+    final progreso = Alcance.of(context).progreso;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -297,152 +293,23 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < nivelesJuego.length; i++) ...[
-            _tarjetaNivel(
-              context,
-              nivelesJuego[i],
+            TarjetaNivel(
+              actividadId: actividad.id,
+              nivelId: nivelesJuego[i].id,
+              nombre: nombreDificultad(nivelesJuego[i].id),
+              titulo: tituloPropioNivel(
+                nivelesJuego[i].id,
+                nivelesJuego[i].nombre,
+              ),
+              curso: nivelesJuego[i].curso,
+              resumen: nivelesJuego[i].resumen,
               estrellas: i + 1,
               hecho: progreso.nivelJuegoHecho(actividad, nivelesJuego[i].id),
-              progreso: progreso,
-              fichasCatalogo: fichasCatalogo,
+              muestras: nivelesJuego[i].muestras,
+              onTap: () => empezar(nivelesJuego[i].id),
             ),
             const SizedBox(height: EstilosJuego.separacion + 4),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _tarjetaNivel(
-    BuildContext context,
-    NivelJuegoPropio nivel, {
-    required int estrellas,
-    required bool hecho,
-    required Progreso progreso,
-    required Map<String, String> fichasCatalogo,
-  }) {
-    return TarjetaJuego(
-      claveAccion: Key('nivel-${nivel.id}'),
-      borde: context.coloresNaturales.borde(
-        hecho ? EstilosJuego.acierto : const Color(0xFF4ADE80),
-      ),
-      sombra: context.coloresNaturales.sombra(
-        hecho ? const Color(0xFF239E56) : const Color(0xFF15803D),
-      ),
-      radio: 20,
-      onTap: () => empezar(nivel.id),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Texto(
-                    nivel.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                for (var s = 0; s < estrellas; s++)
-                  Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: context.coloresNaturales.contenido(
-                      hecho ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-                    ),
-                  ),
-              ],
-            ),
-            Texto(
-              'Pensado para ${nivel.curso}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            EtiquetaRecomendado(nivelId: nivel.id),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final m in nivel.muestras) ...[
-                  m,
-                  const SizedBox(width: 4),
-                ],
-                const SizedBox(width: 6),
-                Expanded(child: Texto(nivel.resumen)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final fichaId in Progreso.fichasDeNivel(
-                  actividad.id,
-                  nivel.id,
-                ))
-                  _chipCromo(
-                    fichasCatalogo[fichaId] ?? fichaId,
-                    progreso.fichaDesbloqueada(fichaId),
-                  ),
-              ],
-            ),
-            if (hecho) ...[
-              const SizedBox(height: 6),
-              Texto(
-                '✓ Nivel superado',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF15803D)),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipCromo(String titulo, bool desbloqueado) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(
-          desbloqueado ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: context.coloresNaturales.borde(
-            desbloqueado ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            desbloqueado
-                ? Icons.auto_stories_rounded
-                : Icons.lock_outline_rounded,
-            size: 13,
-            color: context.coloresNaturales.contenido(
-              desbloqueado ? const Color(0xFFB45309) : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Texto(
-              'Cromo: $titulo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: context.coloresNaturales.contenido(
-                  desbloqueado
-                      ? const Color(0xFF92400E)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

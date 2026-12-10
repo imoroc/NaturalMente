@@ -28,6 +28,10 @@ const _sitiosOrgano = <String, Rect>{
   'esqueleto': Rect.fromLTWH(84, 132, 232, 298),
 };
 
+/// Dónde va el órgano [id] en el lienzo [lienzoCuerpo], o null si no es
+/// uno de los del atlas. Lo usa también el escáner del laboratorio.
+Rect? sitioOrganoCuerpo(String id) => _sitiosOrgano[id];
+
 /// Recorte del lienzo con el que se pinta cada órgano como icono.
 const _recortesIcono = <String, Rect>{
   'higado': Rect.fromLTWH(142, 220, 88, 56),

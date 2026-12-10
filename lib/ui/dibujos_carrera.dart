@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/carrera.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 // Dibujos de «Carrera de relevos»: los corredores, la lupa de Difícil y el
@@ -101,8 +102,15 @@ class FondoTramo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final oscuro = context.coloresNaturales.oscuro;
     return CustomPaint(
-      painter: _PintorTramo(id, oscuro: context.coloresNaturales.oscuro),
+      foregroundPainter: _SeparadorTramo(oscuro: oscuro),
+      child: IlustracionEstatica(
+        grupo: 'carrera',
+        id: 'tramo-$id',
+        tinte: oscuro ? const Color(0x700F172A) : null,
+        respaldo: CustomPaint(painter: _PintorTramo(id, oscuro: oscuro)),
+      ),
     );
   }
 }
@@ -171,17 +179,6 @@ class _PintorTramo extends CustomPainter {
         canvas.drawRect(Offset.zero & size, _p(0xFFF1F5F9));
     }
     canvas.restore();
-    // Separación entre tramos.
-    final meta = Paint()
-      ..color = Colors.white.withValues(alpha: oscuro ? .35 : .8)
-      ..strokeWidth = 3;
-    for (var y = 0.0; y < h; y += 10) {
-      canvas.drawLine(
-        Offset(w - 1.5, y),
-        Offset(w - 1.5, math.min(h, y + 5)),
-        meta,
-      );
-    }
   }
 
   // ── Piezas comunes ─────────────────────────────────────────────────────
@@ -858,14 +855,45 @@ class _PintorTramo extends CustomPainter {
   bool shouldRepaint(_PintorTramo old) => old.id != id || old.oscuro != oscuro;
 }
 
+class _SeparadorTramo extends CustomPainter {
+  const _SeparadorTramo({required this.oscuro});
+
+  final bool oscuro;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final meta = Paint()
+      ..color = oscuro ? const Color(0x99788294) : const Color(0xCCFFFFFF)
+      ..strokeWidth = 3;
+    final x = size.width - 2;
+    for (var y = 0.0; y < size.height; y += 10) {
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(x, math.min(size.height, y + 5)),
+        meta,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SeparadorTramo oldDelegate) =>
+      oldDelegate.oscuro != oscuro;
+}
+
 /// La calle del equipo rival: una pista de atletismo con su raya.
 class CalleRival extends StatelessWidget {
   const CalleRival({super.key});
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _PintorCalle(oscuro: context.coloresNaturales.oscuro),
-  );
+  Widget build(BuildContext context) {
+    final oscuro = context.coloresNaturales.oscuro;
+    return IlustracionEstatica(
+      grupo: 'carrera',
+      id: 'calle-rival',
+      tinte: oscuro ? const Color(0x700F172A) : null,
+      respaldo: CustomPaint(painter: _PintorCalle(oscuro: oscuro)),
+    );
+  }
 }
 
 class _PintorCalle extends CustomPainter {
@@ -903,6 +931,18 @@ class LineaMeta extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const CustomPaint(painter: _PintorMeta());
+}
+
+/// El arco de llegada queda detrás de los corredores y de los controles.
+class PorticoMeta extends StatelessWidget {
+  const PorticoMeta({super.key});
+
+  @override
+  Widget build(BuildContext context) => const IlustracionEstatica(
+    grupo: 'carrera',
+    id: 'meta',
+    respaldo: SizedBox.shrink(),
+  );
 }
 
 class _PintorMeta extends CustomPainter {

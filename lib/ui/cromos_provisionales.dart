@@ -18,22 +18,9 @@ import 'package:naturalmente/ui/escena_ecosistema.dart';
 
 /// Cromos que todavía no tienen su ilustración en `assets/cromos/`.
 const cromosConArtePendiente = {
-  'fruta-verdura',
-  'respirar-hondo',
-  'moverse-cada-dia',
-  'cuidar-sentidos',
-  'huerto',
-  'fotosintesis',
-  'vertebrados-invertebrados',
-  'fotosintesis-hoja',
   'planta-adaptada',
   'plantas-con-truco',
   'platanera',
-  'celula',
-  'necesidades-seres-vivos',
-  'especie-invasora',
-  'de-semilla-a-semilla',
-  'artropodo',
   'manos-y-pies',
   'higado',
   'herida-cura',

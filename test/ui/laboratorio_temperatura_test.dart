@@ -52,6 +52,12 @@ void main() {
   ) async {
     await abrir(tester);
     expect(find.byType(LaboratorioTemperatura), findsOneWidget);
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage('assets/ilustraciones/temperatura/lagartija-sol.webp'),
+        tester.element(find.byType(LaboratorioTemperatura)),
+      ),
+    );
     // No hay que medir a mano: al elegir el animal pasa el día entero.
     expect(find.byKey(const Key('medir-temperatura')), findsNothing);
     expect(nota(tester), contains('Mira la gráfica'));
@@ -62,6 +68,17 @@ void main() {
     // muy caliente, pero al amanecer está fría como el aire.
     await tocarClave(tester, 'hora-14');
     expect(nota(tester), contains('34 °C'));
+    final fondo = find.byWidgetPredicate(
+      (w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName ==
+              'assets/ilustraciones/temperatura/lagartija-sol.webp',
+    );
+    expect(fondo, findsOneWidget);
+    await tocarClave(tester, 'hora-22');
+    expect(fondo, findsOneWidget);
+    expect(tester.widget<Image>(fondo).color, isNotNull);
     await tocarClave(tester, 'hora-6');
     expect(nota(tester), contains('8 °C'));
     await tocarClave(tester, 'sitio-temp-variable');

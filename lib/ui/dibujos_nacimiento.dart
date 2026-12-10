@@ -57,8 +57,8 @@ class DibujoNacimiento extends StatelessWidget {
       child: webp
           ? arteWebp(id, ancho: tamano, alto: tamano)
           : IlustracionEstatica(
-              grupo: 'nacimiento',
-              id: id,
+              grupo: id == 'saltamontes' ? 'retos' : 'nacimiento',
+              id: id == 'saltamontes' ? 'saltamontes-prado' : id,
               respaldo: CustomPaint(painter: _PintorNacimiento(id)),
             ),
     );

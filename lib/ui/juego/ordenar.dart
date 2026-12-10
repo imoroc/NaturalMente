@@ -846,7 +846,7 @@ class _Miniatura extends StatelessWidget {
       width: tamano,
       height: tamano,
       child: huerto
-          ? CustomPaint(painter: PintorAlimentoHuerto(id))
+          ? DibujoAlimentoHuerto(id)
           : porte
           ? CustomPaint(painter: PintorPortePlanta(id: id, retrato: true))
           : FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),

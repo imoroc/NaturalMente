@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/tarjeta_nivel.dart';
@@ -345,28 +346,43 @@ class _GerminacionPageState extends State<GerminacionPage>
   List<Widget> _muestras(String nivel) {
     final dibujos = switch (nivel) {
       'facil' => [
-        (const PintorJudia() as CustomPainter, aspectoJudia),
-        (const PintorJudia(pelado: 1, abierto: 1, piel: true), aspectoJudia),
+        (_grano(hinchada: false), aspectoJudia),
+        (_judiaAbierta(1), aspectoJudia),
       ],
       'medio' => [
-        (const PintorMaceta(problema: 'pajaro', lupa: true), 1 / aspectoMaceta),
-        (const PintorDesierto() as CustomPainter, 100 / 62),
+        (
+          const PintorMaceta(problema: 'pajaro', lupa: true).construirEscena(),
+          1 / aspectoMaceta,
+        ),
+        (
+          const IlustracionEstatica(
+            grupo: 'germinacion',
+            id: 'desierto',
+            respaldo: CustomPaint(painter: PintorDesierto()),
+          ),
+          100 / 62,
+        ),
       ],
       _ => [
-        (const PintorGerminador(giro: 90, crecido: 1) as CustomPainter, 1.0),
-        (const PintorPlantula(cotiledones: 2, altura: 3), 1 / aspectoPlantula),
+        (
+          const PintorGerminador(
+            giro: 90,
+            crecido: 1,
+          ).construirEscena(_grano(hinchada: true)),
+          1.0,
+        ),
+        (
+          const CustomPaint(painter: PintorPlantula(cotiledones: 2, altura: 3)),
+          1 / aspectoPlantula,
+        ),
       ],
     };
     const alto = TarjetaNivel.ladoMuestra;
     return [
-      for (final (pintor, aspecto) in dibujos)
+      for (final (dibujo, aspecto) in dibujos)
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
-          child: SizedBox(
-            width: alto * aspecto,
-            height: alto,
-            child: CustomPaint(painter: pintor),
-          ),
+          child: SizedBox(width: alto * aspecto, height: alto, child: dibujo),
         ),
     ];
   }
@@ -411,23 +427,23 @@ class _GerminacionPageState extends State<GerminacionPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-        KeyedSubtree(
-          key: ValueKey('reto-${reto.id}'),
-          child: switch (reto.tipo) {
-            'remojar' => _remojar(p, ancho),
-            'pelar' => _pelar(p, ancho),
-            'abrir' => _abrir(p, ancho),
-            'buscar' => _buscar(p),
-            'detective' => _detective(p),
-            'girar' => _girar(p),
-            'cotiledones' => _experimentoCotiledones(p),
-            _ => _pregunta(p),
-          },
-        ),
-        ],
-      );
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeyedSubtree(
+              key: ValueKey('reto-${reto.id}'),
+              child: switch (reto.tipo) {
+                'remojar' => _remojar(p, ancho),
+                'pelar' => _pelar(p, ancho),
+                'abrir' => _abrir(p, ancho),
+                'buscar' => _buscar(p),
+                'detective' => _detective(p),
+                'girar' => _girar(p),
+                'cotiledones' => _experimentoCotiledones(p),
+                _ => _pregunta(p),
+              },
+            ),
+          ],
+        );
       },
       abajo: const [],
     );
@@ -471,6 +487,67 @@ class _GerminacionPageState extends State<GerminacionPage>
 
   // Fácil.
 
+  Widget _grano({required bool hinchada, bool pelada = false}) =>
+      IlustracionEstatica(
+        grupo: 'germinacion',
+        id: pelada
+            ? 'judia-pelada'
+            : (hinchada ? 'judia-hinchada' : 'judia-seca'),
+        ajuste: BoxFit.contain,
+        respaldo: CustomPaint(
+          painter: _PintorGranoSuelto(hinchada: hinchada, pelada: pelada),
+        ),
+      );
+
+  Widget _judiaParaPelar(double pelado, {bool pielEnPlato = false}) => Stack(
+    fit: StackFit.expand,
+    children: [
+      CustomPaint(painter: PintorPlatoJudia(piel: pielEnPlato)),
+      Center(
+        child: FractionallySizedBox(
+          widthFactor: .79,
+          heightFactor: .8,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (pelado > 0) _grano(hinchada: true, pelada: true),
+              if (pelado < 1)
+                ClipRect(
+                  clipper: _PielRestante(pelado),
+                  child: _grano(hinchada: true),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _judiaAbierta(double apertura) => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / 100;
+      Widget mitad({required bool embrion}) => Positioned(
+        left: (28 + (embrion ? -22 : 22) * apertura) * s,
+        top: 14 * s,
+        width: 44 * s,
+        height: 32 * s,
+        child: IlustracionEstatica(
+          grupo: 'germinacion',
+          id: embrion ? 'cotiledon-izquierdo' : 'cotiledon-derecho',
+          respaldo: CustomPaint(painter: PintorCotiledon(embrion: embrion)),
+        ),
+      );
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const CustomPaint(painter: PintorPlatoJudia(piel: true)),
+          mitad(embrion: true),
+          mitad(embrion: false),
+        ],
+      );
+    },
+  );
+
   Widget _remojar(PartidaSemilla p, double ancho) {
     final reto = p.reto;
     final hecho = p.hecho;
@@ -478,7 +555,7 @@ class _GerminacionPageState extends State<GerminacionPage>
     final judia = SizedBox(
       width: 86,
       height: 60,
-      child: CustomPaint(painter: _PintorGranoSuelto(hinchada: false)),
+      child: _grano(hinchada: false),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -555,13 +632,36 @@ class _GerminacionPageState extends State<GerminacionPage>
                                           ? 0
                                           : 900,
                                     ),
-                                    builder: (context, v, _) => CustomPaint(
-                                      painter: PintorSitio(
-                                        sitio: o.id,
-                                        judia: aqui,
-                                        hinchada: v > .5,
-                                      ),
-                                    ),
+                                    builder: (context, v, _) =>
+                                        IlustracionEstatica(
+                                          grupo: 'germinacion',
+                                          id: 'sitio-${o.id}',
+                                          respaldo: CustomPaint(
+                                            painter: PintorSitio(
+                                              sitio: o.id,
+                                              judia: aqui,
+                                              hinchada: v > .5,
+                                            ),
+                                          ),
+                                          sobreImagen: aqui
+                                              ? Align(
+                                                  alignment: const Alignment(
+                                                    0,
+                                                    .66,
+                                                  ),
+                                                  child: FractionallySizedBox(
+                                                    widthFactor: .31 + .07 * v,
+                                                    heightFactor: .28,
+                                                    child: Opacity(
+                                                      opacity: .8,
+                                                      child: _grano(
+                                                        hinchada: v > .5,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                )
+                                              : null,
+                                        ),
                                   ),
                                 ),
                               ),
@@ -616,7 +716,7 @@ class _GerminacionPageState extends State<GerminacionPage>
               _cambiar(() => p.pelar(cuanto), sonido: false);
             }
           },
-          child: _marco(CustomPaint(painter: PintorJudia(pelado: p.pelado))),
+          child: _marco(_judiaParaPelar(p.pelado)),
         ),
       ),
       _indicacion(Icons.touch_app_rounded, 'Frota la judía con el dedo.'),
@@ -638,9 +738,9 @@ class _GerminacionPageState extends State<GerminacionPage>
             sonido: false,
           ),
           child: _marco(
-            CustomPaint(
-              painter: PintorJudia(pelado: 1, abierto: p.abierto, piel: true),
-            ),
+            p.abierto == 0
+                ? _judiaParaPelar(1, pielEnPlato: true)
+                : _judiaAbierta(p.abierto),
           ),
         ),
       ),
@@ -659,13 +759,7 @@ class _GerminacionPageState extends State<GerminacionPage>
           final s = c.maxWidth / 100;
           return Stack(
             children: [
-              const Positioned.fill(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: PintorJudia(pelado: 1, abierto: 1, piel: true),
-                  ),
-                ),
-              ),
+              Positioned.fill(child: ExcludeSemantics(child: _judiaAbierta(1))),
               for (final zona in orden)
                 if (zonasSemilla[zona] case final r?)
                   Builder(
@@ -736,7 +830,7 @@ class _GerminacionPageState extends State<GerminacionPage>
 
   /// Lo que se ve en la maceta: el problema, la herramienta que se usa y, si
   /// la arregla, la plantita que sale.
-  CustomPainter _pintorMaceta(PartidaSemilla p) {
+  Widget _escenaMaceta(PartidaSemilla p) {
     final reto = p.reto;
     final usando = p.hecho ? reto.respuesta : _usando;
     return PintorMaceta(
@@ -745,7 +839,7 @@ class _GerminacionPageState extends State<GerminacionPage>
       herramienta: usando,
       arregla: usando == reto.respuesta,
       t: p.hecho ? 1 : (_animando ? _brote.value : 0),
-    );
+    ).construirEscena();
   }
 
   Widget _detective(PartidaSemilla p) {
@@ -788,8 +882,7 @@ class _GerminacionPageState extends State<GerminacionPage>
                             label: context.traducir('Maceta'),
                             child: AnimatedBuilder(
                               animation: _brote,
-                              builder: (context, _) =>
-                                  CustomPaint(painter: _pintorMaceta(p)),
+                              builder: (context, _) => _escenaMaceta(p),
                             ),
                           ),
                         ),
@@ -868,10 +961,22 @@ class _GerminacionPageState extends State<GerminacionPage>
       ),
       child: Row(
         children: [
-          Icon(
-            _iconoHerramienta(h.id),
-            size: 22,
-            color: const Color(0xFF475569),
+          SizedBox.square(
+            dimension: 24,
+            child: IlustracionEstatica(
+              grupo: h.id == 'regar' || h.id == 'luz' ? 'luz' : 'germinacion',
+              id: switch (h.id) {
+                'regar' => 'regadera',
+                'luz' => 'lampara',
+                _ => 'herramienta-${h.id}',
+              },
+              ajuste: BoxFit.contain,
+              respaldo: Icon(
+                _iconoHerramienta(h.id),
+                size: 22,
+                color: const Color(0xFF475569),
+              ),
+            ),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -1013,14 +1118,12 @@ class _GerminacionPageState extends State<GerminacionPage>
                                     : null,
                                 child: AnimatedBuilder(
                                   animation: _brote,
-                                  builder: (context, _) => CustomPaint(
-                                    painter: PintorGerminador(
-                                      giro: reto.giro,
-                                      crecido: p.hecho
-                                          ? 1
-                                          : (_animando ? _brote.value : 0),
-                                    ),
-                                  ),
+                                  builder: (context, _) => PintorGerminador(
+                                    giro: reto.giro,
+                                    crecido: p.hecho
+                                        ? 1
+                                        : (_animando ? _brote.value : 0),
+                                  ).construirEscena(_grano(hinchada: true)),
                                 ),
                               ),
                             ),
@@ -1189,13 +1292,11 @@ class _GerminacionPageState extends State<GerminacionPage>
                           : null,
                       child: AnimatedBuilder(
                         animation: _brote,
-                        builder: (context, _) => CustomPaint(
-                          painter: PintorPlantula(
-                            cotiledones: _cotiledones[id]!,
-                            altura: _alturaPlantula(p, id),
-                            prediccion: prediccion,
-                          ),
-                        ),
+                        builder: (context, _) => PintorPlantula(
+                          cotiledones: _cotiledones[id]!,
+                          altura: _alturaPlantula(p, id),
+                          prediccion: prediccion,
+                        ).construirEscena(),
                       ),
                     ),
                   );
@@ -1257,7 +1358,7 @@ class _GerminacionPageState extends State<GerminacionPage>
 
   // Preguntas.
 
-  Widget _cuadro(CustomPainter pintor, double aspecto, {double maximo = 360}) =>
+  Widget _cuadro(Widget dibujo, double aspecto, {double maximo = 360}) =>
       Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maximo),
@@ -1265,7 +1366,7 @@ class _GerminacionPageState extends State<GerminacionPage>
             borderRadius: BorderRadius.circular(16),
             child: AspectRatio(
               aspectRatio: aspecto,
-              child: ExcludeSemantics(child: CustomPaint(painter: pintor)),
+              child: ExcludeSemantics(child: dibujo),
             ),
           ),
         ),
@@ -1287,9 +1388,10 @@ class _GerminacionPageState extends State<GerminacionPage>
               width: 120,
               height: 70,
               child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: PintorFichaSemilla(semilla: semilla, tamano: tamano),
-                ),
+                child: PintorFichaSemilla(
+                  semilla: semilla,
+                  tamano: tamano,
+                ).construirEscena(),
               ),
             ),
             const SizedBox(height: 4),
@@ -1305,26 +1407,41 @@ class _GerminacionPageState extends State<GerminacionPage>
   }
 
   Widget _dibujoPregunta(PartidaSemilla p) => switch (p.reto.escena) {
-    'abierta' => _marco(
-      const ExcludeSemantics(
-        child: CustomPaint(
-          painter: PintorJudia(pelado: 1, abierto: 1, piel: true),
-        ),
-      ),
-    ),
+    'abierta' => _marco(ExcludeSemantics(child: _judiaAbierta(1))),
     'mitad' => _marco(
       const ExcludeSemantics(
-        child: CustomPaint(painter: PintorMitadSembrada()),
+        child: IlustracionEstatica(
+          grupo: 'germinacion',
+          id: 'mitad-sembrada',
+          ajuste: BoxFit.cover,
+          respaldo: CustomPaint(painter: PintorMitadSembrada()),
+        ),
       ),
       aspecto: 100 / 62,
     ),
     'bajo-tierra' => _cuadro(
-      const PintorMaceta(problema: 'bien', lupa: true),
+      const PintorMaceta(problema: 'bien', lupa: true).construirEscena(),
       1 / aspectoMaceta,
       maximo: 300,
     ),
-    'desierto' => _cuadro(const PintorDesierto(), 100 / 62),
-    'surco' => _cuadro(const PintorSurco(), 100 / 50),
+    'desierto' => _cuadro(
+      const IlustracionEstatica(
+        grupo: 'germinacion',
+        id: 'desierto',
+        ajuste: BoxFit.cover,
+        respaldo: CustomPaint(painter: PintorDesierto()),
+      ),
+      100 / 62,
+    ),
+    'surco' => _cuadro(
+      const IlustracionEstatica(
+        grupo: 'germinacion',
+        id: 'surco',
+        ajuste: BoxFit.cover,
+        respaldo: CustomPaint(painter: PintorSurco()),
+      ),
+      100 / 50,
+    ),
     'tamanos' => Row(
       children: [
         _fichaTamano('calabaza', 1.5, 'Pipa de calabaza'),
@@ -1333,14 +1450,21 @@ class _GerminacionPageState extends State<GerminacionPage>
       ],
     ),
     _ => _cuadro(
-      const PintorSiembra(
-        semilla: 'judia',
-        tamano: 1.5,
-        profundidad: 3.5,
-        subido: 3.5,
-        salio: true,
-        hojas: 1,
-        reserva: 0,
+      const IlustracionEstatica(
+        grupo: 'germinacion',
+        id: 'corte-tierra',
+        ajuste: BoxFit.cover,
+        respaldo: CustomPaint(
+          painter: PintorSiembra(
+            semilla: 'judia',
+            tamano: 1.5,
+            profundidad: 3.5,
+            subido: 3.5,
+            salio: true,
+            hojas: 1,
+            reserva: 0,
+          ),
+        ),
       ),
       1 / aspectoSiembra,
     ),
@@ -1375,20 +1499,48 @@ class _GerminacionPageState extends State<GerminacionPage>
 }
 
 class _PintorGranoSuelto extends CustomPainter {
-  const _PintorGranoSuelto({required this.hinchada});
+  const _PintorGranoSuelto({required this.hinchada, this.pelada = false});
 
   final bool hinchada;
+  final bool pelada;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final centro = size.center(Offset.zero);
+    if (pelada) {
+      final forma = rinon(centro, size.width * .94, size.height * .9);
+      canvas.drawPath(forma, Paint()..color = const Color(0xFFF9E5BC));
+      canvas.drawLine(
+        centro - Offset(0, size.height * .25),
+        centro + Offset(0, size.height * .44),
+        Paint()
+          ..color = const Color(0xFFC79D6B)
+          ..strokeWidth = 2,
+      );
+      return;
+    }
     pintarGrano(
       canvas,
-      size.center(Offset.zero),
-      size.width / 50,
+      centro,
+      math.min(size.width / 50, size.height / 34),
       hinchada: hinchada,
     );
   }
 
   @override
-  bool shouldRepaint(_PintorGranoSuelto old) => old.hinchada != hinchada;
+  bool shouldRepaint(_PintorGranoSuelto old) =>
+      old.hinchada != hinchada || old.pelada != pelada;
+}
+
+class _PielRestante extends CustomClipper<Rect> {
+  const _PielRestante(this.pelado);
+
+  final double pelado;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(size.width * pelado, 0, size.width, size.height);
+
+  @override
+  bool shouldReclip(_PielRestante oldClipper) => oldClipper.pelado != pelado;
 }

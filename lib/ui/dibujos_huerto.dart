@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Las plantas enteras de «Del huerto a la mesa»: raíz, tallo, hojas, flores,
 // frutos y semillas, cada parte con su forma. La forma con la que se pinta
@@ -2886,17 +2887,90 @@ void _pintarTrazo(Canvas canvas, _Trazo t) {
   );
 }
 
-/// La planta entera, con la tierra cortada para ver lo de abajo.
-///
-/// - [cosecha]: ilumina en amarillo lo que se cosecha.
-/// - [resaltada]: una parte señalada: en verde si es la buena ([buena]) y
-///   en naranja si no, para ver dónde está de verdad esa parte.
-class PintorPlantaHuerto extends CustomPainter {
-  const PintorPlantaHuerto({
+/// Las piezas de los WebP y sus formas pulsables usan el mismo lienzo.
+class DibujoPlantaHuerto extends StatelessWidget {
+  const DibujoPlantaHuerto({
     required this.planta,
     this.resaltada,
     this.buena = false,
     this.cosecha = false,
+    super.key,
+  });
+
+  final String planta;
+  final ParteHuerto? resaltada;
+  final bool buena;
+  final bool cosecha;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const IlustracionEstatica(
+        grupo: 'huerto',
+        id: 'suelo',
+        respaldo: CustomPaint(painter: _PintorSueloHuerto()),
+      ),
+      for (final capa in capasPlantaHuerto(planta))
+        IlustracionEstatica(
+          grupo: 'huerto',
+          id: '$planta-${capa?.name ?? 'base'}',
+          respaldo: CustomPaint(
+            painter: PintorCapaHuerto(planta: planta, parte: capa),
+          ),
+        ),
+      if (cosecha || resaltada != null)
+        CustomPaint(
+          painter: _PintorMarcasHuerto(
+            planta: planta,
+            cosecha: cosecha,
+            resaltada: resaltada,
+            buena: buena,
+          ),
+        ),
+    ],
+  );
+}
+
+/// Orden de fondo a frente. Los adornos se pintan bajo las partes que se tocan.
+List<ParteHuerto?> capasPlantaHuerto(String planta) {
+  final partes = _trazos(planta).map((trazo) => trazo.parte).toSet();
+  return [
+    if (partes.contains(null)) null,
+    for (final parte in ParteHuerto.values.reversed)
+      if (partes.contains(parte)) parte,
+  ];
+}
+
+/// Dibuja una pieza en su posición original en el lienzo de la planta.
+class PintorCapaHuerto extends CustomPainter {
+  const PintorCapaHuerto({required this.planta, required this.parte});
+
+  final String planta;
+  final ParteHuerto? parte;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / anchoHuerto, size.height / altoHuerto);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, anchoHuerto, altoHuerto));
+    for (final trazo in _trazos(planta)) {
+      if (trazo.parte == parte) _pintarTrazo(canvas, trazo);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorCapaHuerto old) =>
+      old.planta != planta || old.parte != parte;
+}
+
+class _PintorMarcasHuerto extends CustomPainter {
+  const _PintorMarcasHuerto({
+    required this.planta,
+    required this.resaltada,
+    required this.buena,
+    required this.cosecha,
   });
 
   final String planta;
@@ -2909,30 +2983,6 @@ class PintorPlantaHuerto extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / anchoHuerto, size.height / altoHuerto);
     canvas.clipRect(const Rect.fromLTWH(0, 0, anchoHuerto, altoHuerto));
-    _fondo(canvas);
-    final trazos = _trazos(planta);
-    // La sombra de la planta sobre el suelo.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: const Offset(150, _suelo + 1),
-        width: 150,
-        height: 12,
-      ),
-      Paint()
-        ..color = const Color(0x33203010)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-    );
-    // Primero lo grande y al final lo pequeño, que va encima; dentro de
-    // cada parte, en el orden en que se ha escrito.
-    final orden = [for (var i = 0; i < trazos.length; i++) i]
-      ..sort((a, b) {
-        final pa = trazos[a].parte?.index ?? 99;
-        final pb = trazos[b].parte?.index ?? 99;
-        return pa != pb ? pb.compareTo(pa) : a.compareTo(b);
-      });
-    for (final i in orden) {
-      _pintarTrazo(canvas, trazos[i]);
-    }
     if (cosecha) {
       // Un halo amarillo alrededor de lo que se cosecha.
       final forma = formaCosechaHuerto(planta);
@@ -2972,7 +3022,21 @@ class PintorPlantaHuerto extends CustomPainter {
     canvas.restore();
   }
 
-  void _fondo(Canvas canvas) {
+  @override
+  bool shouldRepaint(_PintorMarcasHuerto old) =>
+      old.planta != planta ||
+      old.resaltada != resaltada ||
+      old.buena != buena ||
+      old.cosecha != cosecha;
+}
+
+class _PintorSueloHuerto extends CustomPainter {
+  const _PintorSueloHuerto();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / anchoHuerto, size.height / altoHuerto);
     const cielo = Rect.fromLTWH(0, 0, anchoHuerto, _suelo);
     canvas.drawRect(
       cielo,
@@ -3066,14 +3130,11 @@ class PintorPlantaHuerto extends CustomPainter {
               : const Color(0xFF79B648),
       );
     }
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(PintorPlantaHuerto old) =>
-      old.planta != planta ||
-      old.resaltada != resaltada ||
-      old.buena != buena ||
-      old.cosecha != cosecha;
+  bool shouldRepaint(_PintorSueloHuerto old) => false;
 }
 
 // ---------------------------------------------------------------- Por dentro
@@ -3451,6 +3512,40 @@ class PintorPorDentroHuerto extends CustomPainter {
 
 /// Lo que se lleva a la mesa de cada planta, sobre 100 × 100: el alimento
 /// en el Fácil y el Medio, y el producto (pan, aceite, mesa…) en el Difícil.
+class DibujoAlimentoHuerto extends StatelessWidget {
+  const DibujoAlimentoHuerto(this.planta, {super.key});
+
+  final String planta;
+
+  @override
+  Widget build(BuildContext context) {
+    final (grupo, id) = switch (planta) {
+      'zanahoria' => ('retos', 'zanahoria-raiz'),
+      'lechuga' => ('retos', 'lechuga-hoja'),
+      'tomatera' => ('retos', 'tomate-fruto'),
+      'brocoli' => ('plato', 'plato-brocoli'),
+      'esparrago' => ('retos', 'esparrago-tallo'),
+      'fresera' => ('retos', 'fresa-fruto'),
+      'patata' => ('retos', 'patata-tuberculo'),
+      'cebolla' => ('retos', 'cebolla-bulbo'),
+      'alcachofa' => ('retos', 'alcachofa-flor'),
+      'guisante' => ('retos', 'guisante-vaina'),
+      'trigo' => ('plato', 'plato-pan'),
+      'olivo' => ('retos', 'aceituna-aceite'),
+      _ => ('plantas', 'huerto-$planta-alimento'),
+    };
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: IlustracionEstatica(
+        grupo: grupo,
+        id: id,
+        ajuste: BoxFit.contain,
+        respaldo: CustomPaint(painter: PintorAlimentoHuerto(planta)),
+      ),
+    );
+  }
+}
+
 class PintorAlimentoHuerto extends CustomPainter {
   const PintorAlimentoHuerto(this.planta);
 

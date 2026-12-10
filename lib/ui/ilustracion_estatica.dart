@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Usa el WebP del grupo cuando está incluido en el paquete de recursos.

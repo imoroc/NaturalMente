@@ -1,18 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/zona.dart';
 import 'package:naturalmente/ui/cuerpo_atlas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/explorar/mapa_explorar.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-part 'laboratorio/reserva.dart';
-part 'laboratorio/invernadero.dart';
 part 'laboratorio/cuerpo.dart';
+part 'laboratorio/invernadero.dart';
+part 'laboratorio/reserva.dart';
 
 class LaboratorioZonaPage extends StatelessWidget {
   const LaboratorioZonaPage({required this.zona, super.key});

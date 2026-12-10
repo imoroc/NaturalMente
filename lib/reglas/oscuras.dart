@@ -74,10 +74,6 @@ class PartidaOscuras {
   bool get completa => _indice == total - 1 && _hecho;
   double get progreso => (_indice + (_hecho ? 1 : 0)) / total;
 
-  /// El sitio de cada maceta en el reto actual.
-  String? sitioDe(String maceta) =>
-      reto.tipo == 'colocar' ? sitios[maceta] : montaje[maceta];
-
   /// La maceta que está en [sitio].
   String macetaEn(String sitio) =>
       montaje.entries.firstWhere((e) => e.value == sitio).key;

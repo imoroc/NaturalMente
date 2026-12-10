@@ -52,42 +52,45 @@ void main() {
       }
     });
 
-    test('un disfraz se equipa, no se combina y un accesorio lo quita', () async {
-      SharedPreferences.setMockInitialValues({});
-      final progreso = await Progreso.abrir();
-      await progreso.sumarSemillas(100000);
-      const config = ConfigSobre(
-        precio: 1,
-        pesoRareza: {RarezaNatu.epico: 1},
-        pesoCantidad: {4: 1},
-        devolucionRepetido: {},
-      );
-      var disfraz = '';
-      for (var i = 0; i < 20 && disfraz.isEmpty; i++) {
-        await progreso.abrirSobre(config: config);
-        for (final clave in progreso.clavesObjetosNatu) {
-          if (clave.startsWith('disfraz/')) {
-            disfraz = clave.substring('disfraz/'.length);
-            break;
+    test(
+      'un disfraz se equipa, no se combina y un accesorio lo quita',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final progreso = await Progreso.abrir();
+        await progreso.sumarSemillas(100000);
+        const config = ConfigSobre(
+          precio: 1,
+          pesoRareza: {RarezaNatu.epico: 1},
+          pesoCantidad: {4: 1},
+          devolucionRepetido: {},
+        );
+        var disfraz = '';
+        for (var i = 0; i < 20 && disfraz.isEmpty; i++) {
+          await progreso.abrirSobre(config: config);
+          for (final clave in progreso.clavesObjetosNatu) {
+            if (clave.startsWith('disfraz/')) {
+              disfraz = clave.substring('disfraz/'.length);
+              break;
+            }
           }
         }
-      }
-      expect(disfraz, isNotEmpty);
+        expect(disfraz, isNotEmpty);
 
-      final traje = trajeIdDeDisfraz(disfraz);
-      expect(progreso.trajeDesbloqueado(traje), isTrue);
-      expect(await progreso.equiparTraje(traje), isTrue);
-      expect(progreso.trajeEstaEquipado(traje), isTrue);
+        final traje = trajeIdDeDisfraz(disfraz);
+        expect(progreso.trajeDesbloqueado(traje), isTrue);
+        expect(await progreso.equiparTraje(traje), isTrue);
+        expect(progreso.trajeEstaEquipado(traje), isTrue);
 
-      // Un accesorio comprado quita el disfraz.
-      expect(await progreso.desbloquearTraje('explorador', 0), isTrue);
-      expect(progreso.trajeEstaEquipado('explorador'), isTrue);
-      expect(progreso.trajeEstaEquipado(traje), isFalse);
+        // Un accesorio comprado quita el disfraz.
+        expect(await progreso.desbloquearTraje('explorador', 0), isTrue);
+        expect(progreso.trajeEstaEquipado('explorador'), isTrue);
+        expect(progreso.trajeEstaEquipado(traje), isFalse);
 
-      // Y el disfraz quita los accesorios.
-      expect(await progreso.equiparTraje(traje), isTrue);
-      expect(progreso.trajesEquipados, {traje});
-    });
+        // Y el disfraz quita los accesorios.
+        expect(await progreso.equiparTraje(traje), isTrue);
+        expect(progreso.trajesEquipados, {traje});
+      },
+    );
 
     test('un disfraz que no se tiene no se puede equipar', () async {
       SharedPreferences.setMockInitialValues({});

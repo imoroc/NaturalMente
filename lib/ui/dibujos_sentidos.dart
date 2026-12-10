@@ -164,10 +164,7 @@ class _Oreja extends CustomPainter {
       ..cubicTo(w * 0.24, h * 0.12, w * 0.72, h * 0.12, w * 0.68, h * 0.46)
       ..cubicTo(w * 0.66, h * 0.68, w * 0.56, h * 0.86, w * 0.38, h * 0.80)
       ..quadraticBezierTo(w * 0.28, h * 0.74, w * 0.32, h * 0.62);
-    canvas.drawPath(
-      pabellon,
-      Paint()..color = const Color(0xFFFFCCBC),
-    );
+    canvas.drawPath(pabellon, Paint()..color = const Color(0xFFFFCCBC));
     canvas.drawPath(pabellon, trazo);
 
     final pliegue = Path()
@@ -377,12 +374,7 @@ class _Mano extends CustomPainter {
     const hs = [0.24, 0.29, 0.27, 0.21];
     for (var i = 0; i < xs.length; i++) {
       final dedo = RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          w * xs[i],
-          h * (0.46 - hs[i]),
-          w * 0.09,
-          h * hs[i],
-        ),
+        Rect.fromLTWH(w * xs[i], h * (0.46 - hs[i]), w * 0.09, h * hs[i]),
         Radius.circular(w * 0.045),
       );
       canvas.drawRRect(dedo, relleno);
@@ -557,7 +549,11 @@ class _PintorSituacionSentido extends CustomPainter {
         ..strokeWidth = w * 0.045
         ..strokeCap = StrokeCap.round,
     );
-    canvas.drawCircle(bulbo, w * 0.065, Paint()..color = const Color(0xFF0288D1));
+    canvas.drawCircle(
+      bulbo,
+      w * 0.065,
+      Paint()..color = const Color(0xFF0288D1),
+    );
   }
 
   void _pintarTimbre(Canvas canvas, double w, double h, Paint trazo) {

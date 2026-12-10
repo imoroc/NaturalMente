@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
@@ -54,7 +54,7 @@ void main() {
     const titulo = 'Intestines';
     final parrafo = tester.renderObject<RenderParagraph>(find.text(titulo));
     final cajas = parrafo.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: titulo.length),
+      const TextSelection(baseOffset: 0, extentOffset: titulo.length),
     );
     expect(cajas.map((caja) => caja.top).toSet(), hasLength(1));
 

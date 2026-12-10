@@ -3,41 +3,41 @@
 /// preguntas sin pistas.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/modelo/plato.dart';
 import 'package:naturalmente/reglas/digestion.dart';
-import 'package:naturalmente/reglas/plato.dart';
-import 'package:naturalmente/ui/digestion.dart';
-import 'package:naturalmente/ui/dibujos_huerto.dart';
-import 'package:naturalmente/ui/ecosistema.dart';
-import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/herbario.dart';
-import 'package:naturalmente/ui/juego.dart';
-import 'package:naturalmente/ui/nacimiento.dart';
-import 'package:naturalmente/ui/rescate.dart';
-import 'package:naturalmente/ui/carrera.dart';
-import 'package:naturalmente/ui/linterna.dart';
-import 'package:naturalmente/ui/oscuras.dart';
-import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
+import 'package:naturalmente/reglas/plato.dart';
 import 'package:naturalmente/reglas/vida.dart';
-import 'package:naturalmente/ui/pelicula.dart';
-import 'package:naturalmente/ui/plato.dart';
-import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
+import 'package:naturalmente/ui/carrera.dart';
+import 'package:naturalmente/ui/circulacion.dart';
 import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
-import 'package:naturalmente/ui/circulacion.dart';
+import 'package:naturalmente/ui/dibujos_huerto.dart';
+import 'package:naturalmente/ui/digestion.dart';
+import 'package:naturalmente/ui/ecosistema.dart';
+import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/germinacion.dart';
+import 'package:naturalmente/ui/herbario.dart';
+import 'package:naturalmente/ui/juego.dart';
+import 'package:naturalmente/ui/linterna.dart';
+import 'package:naturalmente/ui/memoria.dart';
+import 'package:naturalmente/ui/nacimiento.dart';
+import 'package:naturalmente/ui/oscuras.dart';
+import 'package:naturalmente/ui/pelicula.dart';
+import 'package:naturalmente/ui/plato.dart';
+import 'package:naturalmente/ui/rescate.dart';
+import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/savia.dart';
 import 'package:naturalmente/ui/sentidos.dart';
-import 'package:naturalmente/ui/respiracion.dart';
+import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/vivo.dart';
-import 'package:naturalmente/ui/memoria.dart';
 
 /// Se llama justo antes de pulsar cada clave; la prueba de pistas lo usa para
 /// mirar lo que hay en pantalla en ese momento.

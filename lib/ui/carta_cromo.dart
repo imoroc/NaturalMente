@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 extension AparienciaCromo on AcabadoCromo {
   Color get acento => switch (this) {
@@ -216,7 +216,6 @@ class CartaCromo extends StatelessWidget {
                     height: 90,
                     width: double.infinity,
                     child: FittedBox(
-                      fit: BoxFit.contain,
                       child: conseguida
                           ? IlustracionCromo(ficha, alto: 90)
                           : Semantics(

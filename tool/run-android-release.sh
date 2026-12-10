@@ -14,9 +14,9 @@ if (( $# > 1 )) || [[ "${1:-}" == -* ]]; then
   exit 1
 fi
 
-project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd -- "$project_dir"
-export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/home/david/Android/Sdk}}"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 flutter_bin="${FLUTTER_BIN:-$(command -v flutter || true)}"
 if [[ -z "$flutter_bin" ]]; then
   # El SDK no debe depender de /tmp, que puede vaciarse al reiniciar.
@@ -35,7 +35,7 @@ adb_bin="$ANDROID_HOME/platform-tools/adb"
 
 if [[ ! -x "$flutter_bin" ]]; then
   echo "No encuentro Flutter. Configura FLUTTER_BIN con la ruta a bin/flutter." >&2
-  echo 'Ejemplo: FLUTTER_BIN="$HOME/develop/flutter/bin/flutter" ./run-android-release.sh' >&2
+  echo 'Ejemplo: FLUTTER_BIN="$HOME/develop/flutter/bin/flutter" ./tool/run-android-release.sh' >&2
   exit 1
 fi
 if [[ ! -x "$adb_bin" ]]; then

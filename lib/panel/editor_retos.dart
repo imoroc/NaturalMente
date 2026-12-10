@@ -75,14 +75,20 @@ class RetoEditable {
         e.grupos = [for (final g in r.grupos) OpcionEditable.desde(g)];
         e.elementos = [
           for (final el in r.elementos)
-            ElementoEditable(opcion: OpcionEditable.desde(el.elemento), grupo: el.grupo),
+            ElementoEditable(
+              opcion: OpcionEditable.desde(el.elemento),
+              grupo: el.grupo,
+            ),
         ];
       case OrdenarAula():
         e.pasos = [for (final p in r.pasos) OpcionEditable.desde(p)];
       case ParejasAula():
         e.parejas = [
           for (final (a, b) in r.parejas)
-            ParejaEditable(a: OpcionEditable.desde(a), b: OpcionEditable.desde(b)),
+            ParejaEditable(
+              a: OpcionEditable.desde(a),
+              b: OpcionEditable.desde(b),
+            ),
         ];
       case HuecosAula():
         e.frase = r.frase;
@@ -135,7 +141,10 @@ class RetoEditable {
         tipo: TipoReto.verdaderoFalso,
         enunciado: e,
         imagen: imagen,
-        opciones: const [OpcionAula(texto: 'Verdadero'), OpcionAula(texto: 'Falso')],
+        opciones: const [
+          OpcionAula(texto: 'Verdadero'),
+          OpcionAula(texto: 'Falso'),
+        ],
         correcta: correcta > 1 ? -1 : correcta,
         pista: p,
         explicacion: x,
@@ -144,7 +153,9 @@ class RetoEditable {
         enunciado: e,
         imagen: imagen,
         grupos: [for (final g in grupos) g.opcion],
-        elementos: [for (final el in elementos) ElementoGrupo(el.opcion.opcion, el.grupo)],
+        elementos: [
+          for (final el in elementos) ElementoGrupo(el.opcion.opcion, el.grupo),
+        ],
         pista: p,
         explicacion: x,
       ),
@@ -194,7 +205,11 @@ class RetoEditable {
         pista: p,
         explicacion: x,
       ),
-      TipoReto.lectura => LecturaAula(enunciado: e, imagen: imagen, texto: texto.trim()),
+      TipoReto.lectura => LecturaAula(
+        enunciado: e,
+        imagen: imagen,
+        texto: texto.trim(),
+      ),
     };
   }
 
@@ -202,27 +217,28 @@ class RetoEditable {
 }
 
 /// Hoja para elegir el tipo de un reto nuevo, con un ejemplo de cada uno.
-Future<TipoReto?> elegirTipoReto(BuildContext context) => showModalBottomSheet<TipoReto>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (hoja) => SafeArea(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            '¿Qué tipo de reto añadimos?',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+Future<TipoReto?> elegirTipoReto(BuildContext context) =>
+    showModalBottomSheet<TipoReto>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (hoja) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                '¿Qué tipo de reto añadimos?',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 12),
+              RejillaTiposReto(onElegir: (t) => Navigator.of(hoja).pop(t)),
+            ],
           ),
-          const SizedBox(height: 12),
-          RejillaTiposReto(onElegir: (t) => Navigator.of(hoja).pop(t)),
-        ],
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 /// Los 10 tipos de reto en tarjetas grandes.
 class RejillaTiposReto extends StatelessWidget {
@@ -252,13 +268,23 @@ class RejillaTiposReto extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(iconoReto(tipo), size: 36, color: Theme.of(context).colorScheme.primary),
+                        Icon(
+                          iconoReto(tipo),
+                          size: 36,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(tipo.nombre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                              Text(
+                                tipo.nombre,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Text(tipo.descripcion),
                             ],
@@ -291,7 +317,10 @@ Future<ImagenAula?> elegirImagenAula(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Elige una imagen', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+            const Text(
+              'Elige una imagen',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 12),
             FilledButton.icon(
               key: const Key('imagen-subir'),
@@ -310,7 +339,10 @@ Future<ImagenAula?> elegirImagenAula(
                   InkWell(
                     key: Key('imagen-galeria-$id'),
                     onTap: () => Navigator.of(hoja).pop(ImagenGaleria(id)),
-                    child: Tooltip(message: galeriaAula[id]!.$2, child: miniaturaGaleria(id)),
+                    child: Tooltip(
+                      message: galeriaAula[id]!.$2,
+                      child: miniaturaGaleria(id),
+                    ),
                   ),
               ],
             ),
@@ -452,7 +484,10 @@ class EditorCamposReto extends StatelessWidget {
               etiqueta: etiqueta,
               denso: true,
               alCambiar: (v) => opcion.texto = v,
-              error: marcarErrores && opcion.texto.trim().isEmpty && opcion.imagen == null
+              error:
+                  marcarErrores &&
+                      opcion.texto.trim().isEmpty &&
+                      opcion.imagen == null
                   ? 'Escribe algo o pon una imagen'
                   : null,
             ),
@@ -518,7 +553,9 @@ class EditorCamposReto extends StatelessWidget {
                     clave: 'editor-opcion-$n-$j',
                     etiqueta: 'Respuesta ${j + 1}',
                     puedeQuitar: r.opciones.length > 2,
-                    antes: [Radio<int>(key: Key('editor-correcta-$n-$j'), value: j)],
+                    antes: [
+                      Radio<int>(key: Key('editor-correcta-$n-$j'), value: j),
+                    ],
                     onQuitar: () => onCambio(() {
                       r.opciones.removeAt(j);
                       if (r.correcta == j) {
@@ -532,12 +569,20 @@ class EditorCamposReto extends StatelessWidget {
             ),
           ),
         );
-        if (marcarErrores && (r.correcta < 0 || r.correcta >= r.opciones.length)) {
-          hijos.add(Text('Marca la respuesta correcta', style: TextStyle(color: rojo)));
+        if (marcarErrores &&
+            (r.correcta < 0 || r.correcta >= r.opciones.length)) {
+          hijos.add(
+            Text('Marca la respuesta correcta', style: TextStyle(color: rojo)),
+          );
         }
         if (r.opciones.length < 4) {
-          hijos.add(_anadir('editor-anadir-opcion-$n', 'Añadir respuesta',
-              () => onCambio(() => r.opciones.add(OpcionEditable()))));
+          hijos.add(
+            _anadir(
+              'editor-anadir-opcion-$n',
+              'Añadir respuesta',
+              () => onCambio(() => r.opciones.add(OpcionEditable())),
+            ),
+          );
         }
       case TipoReto.verdaderoFalso:
         hijos.add(
@@ -554,7 +599,9 @@ class EditorCamposReto extends StatelessWidget {
                     ButtonSegment(value: 0, label: Text('Verdadera')),
                     ButtonSegment(value: 1, label: Text('Falsa')),
                   ],
-                  selected: {if (r.correcta == 0 || r.correcta == 1) r.correcta},
+                  selected: {
+                    if (r.correcta == 0 || r.correcta == 1) r.correcta,
+                  },
                   onSelectionChanged: (s) {
                     if (s.isNotEmpty) onCambio(() => r.correcta = s.first);
                   },
@@ -564,188 +611,262 @@ class EditorCamposReto extends StatelessWidget {
           ),
         );
         if (marcarErrores && r.correcta != 0 && r.correcta != 1) {
-          hijos.add(Text('Elige si es verdadera o falsa', style: TextStyle(color: rojo)));
+          hijos.add(
+            Text(
+              'Elige si es verdadera o falsa',
+              style: TextStyle(color: rojo),
+            ),
+          );
         }
       case TipoReto.clasificar:
         ayuda('Grupos (de 2 a 4)');
         for (var g = 0; g < r.grupos.length; g++) {
-          hijos.add(_fila(
-            opcion: r.grupos[g],
-            clave: 'editor-grupo-$n-$g',
-            etiqueta: 'Grupo ${g + 1}',
-            puedeQuitar: r.grupos.length > 2,
-            onQuitar: () => onCambio(() {
-              r.grupos.removeAt(g);
-              for (final el in r.elementos) {
-                if (el.grupo == g) {
-                  el.grupo = -1;
-                } else if (el.grupo > g) {
-                  el.grupo--;
+          hijos.add(
+            _fila(
+              opcion: r.grupos[g],
+              clave: 'editor-grupo-$n-$g',
+              etiqueta: 'Grupo ${g + 1}',
+              puedeQuitar: r.grupos.length > 2,
+              onQuitar: () => onCambio(() {
+                r.grupos.removeAt(g);
+                for (final el in r.elementos) {
+                  if (el.grupo == g) {
+                    el.grupo = -1;
+                  } else if (el.grupo > g) {
+                    el.grupo--;
+                  }
                 }
-              }
-            }),
-          ));
+              }),
+            ),
+          );
         }
         if (r.grupos.length < 4) {
-          hijos.add(_anadir('editor-anadir-grupo-$n', 'Añadir grupo',
-              () => onCambio(() => r.grupos.add(OpcionEditable()))));
+          hijos.add(
+            _anadir(
+              'editor-anadir-grupo-$n',
+              'Añadir grupo',
+              () => onCambio(() => r.grupos.add(OpcionEditable())),
+            ),
+          );
         }
         ayuda('Cosas para clasificar (de 2 a 12) y su grupo');
         for (var i = 0; i < r.elementos.length; i++) {
           final el = r.elementos[i];
-          hijos.add(KeyedSubtree(
-            key: ValueKey(el.id),
-            child: _fila(
-              opcion: el.opcion,
-              clave: 'editor-elemento-$n-$i',
-              etiqueta: 'Cosa ${i + 1}',
-              puedeQuitar: r.elementos.length > 2,
-              onQuitar: () => onCambio(() => r.elementos.removeAt(i)),
-              despues: [
-                const SizedBox(width: 8),
-                DropdownButton<int>(
-                  key: Key('editor-elemento-grupo-$n-$i'),
-                  hint: Text('¿Grupo?', style: TextStyle(color: marcarErrores && el.grupo < 0 ? rojo : null)),
-                  value: el.grupo >= 0 && el.grupo < r.grupos.length ? el.grupo : null,
-                  items: [
-                    for (var g = 0; g < r.grupos.length; g++)
-                      DropdownMenuItem(
-                        value: g,
-                        child: Text(r.grupos[g].texto.trim().isEmpty ? 'Grupo ${g + 1}' : r.grupos[g].texto.trim()),
+          hijos.add(
+            KeyedSubtree(
+              key: ValueKey(el.id),
+              child: _fila(
+                opcion: el.opcion,
+                clave: 'editor-elemento-$n-$i',
+                etiqueta: 'Cosa ${i + 1}',
+                puedeQuitar: r.elementos.length > 2,
+                onQuitar: () => onCambio(() => r.elementos.removeAt(i)),
+                despues: [
+                  const SizedBox(width: 8),
+                  DropdownButton<int>(
+                    key: Key('editor-elemento-grupo-$n-$i'),
+                    hint: Text(
+                      '¿Grupo?',
+                      style: TextStyle(
+                        color: marcarErrores && el.grupo < 0 ? rojo : null,
                       ),
-                  ],
-                  onChanged: (g) => onCambio(() => el.grupo = g ?? -1),
-                ),
-              ],
+                    ),
+                    value: el.grupo >= 0 && el.grupo < r.grupos.length
+                        ? el.grupo
+                        : null,
+                    items: [
+                      for (var g = 0; g < r.grupos.length; g++)
+                        DropdownMenuItem(
+                          value: g,
+                          child: Text(
+                            r.grupos[g].texto.trim().isEmpty
+                                ? 'Grupo ${g + 1}'
+                                : r.grupos[g].texto.trim(),
+                          ),
+                        ),
+                    ],
+                    onChanged: (g) => onCambio(() => el.grupo = g ?? -1),
+                  ),
+                ],
+              ),
             ),
-          ));
+          );
         }
         if (r.elementos.length < 12) {
-          hijos.add(_anadir('editor-anadir-elemento-$n', 'Añadir cosa',
-              () => onCambio(() => r.elementos.add(ElementoEditable()))));
+          hijos.add(
+            _anadir(
+              'editor-anadir-elemento-$n',
+              'Añadir cosa',
+              () => onCambio(() => r.elementos.add(ElementoEditable())),
+            ),
+          );
         }
       case TipoReto.ordenar:
-        ayuda('Escribe los pasos en el orden correcto (de 3 a 8). La app los desordena.');
+        ayuda(
+          'Escribe los pasos en el orden correcto (de 3 a 8). La app los desordena.',
+        );
         for (var i = 0; i < r.pasos.length; i++) {
-          hijos.add(_fila(
-            opcion: r.pasos[i],
-            clave: 'editor-paso-$n-$i',
-            etiqueta: 'Paso ${i + 1}',
-            puedeQuitar: r.pasos.length > 3,
-            onQuitar: () => onCambio(() => r.pasos.removeAt(i)),
-            antes: [
-              IconButton(
-                tooltip: 'Subir',
-                onPressed: i == 0 ? null : () => onCambio(() => r.pasos.insert(i - 1, r.pasos.removeAt(i))),
-                icon: const Icon(Icons.arrow_upward_rounded, size: 20),
-              ),
-            ],
-          ));
-        }
-        if (r.pasos.length < 8) {
-          hijos.add(_anadir('editor-anadir-paso-$n', 'Añadir paso',
-              () => onCambio(() => r.pasos.add(OpcionEditable()))));
-        }
-      case TipoReto.parejas:
-        ayuda('Parejas (de 2 a 8): cada cosa con la suya. La app las desordena.');
-        for (var i = 0; i < r.parejas.length; i++) {
-          final par = r.parejas[i];
-          hijos.add(KeyedSubtree(
-            key: ValueKey(par.id),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _fila(
-                    opcion: par.a,
-                    clave: 'editor-pareja-a-$n-$i',
-                    etiqueta: 'Esto…',
-                    puedeQuitar: false,
-                    onQuitar: () {},
-                  ),
-                ),
-                const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.link_rounded)),
-                Expanded(
-                  child: _fila(
-                    opcion: par.b,
-                    clave: 'editor-pareja-b-$n-$i',
-                    etiqueta: '…va con esto',
-                    puedeQuitar: r.parejas.length > 2,
-                    onQuitar: () => onCambio(() => r.parejas.removeAt(i)),
-                  ),
+          hijos.add(
+            _fila(
+              opcion: r.pasos[i],
+              clave: 'editor-paso-$n-$i',
+              etiqueta: 'Paso ${i + 1}',
+              puedeQuitar: r.pasos.length > 3,
+              onQuitar: () => onCambio(() => r.pasos.removeAt(i)),
+              antes: [
+                IconButton(
+                  tooltip: 'Subir',
+                  onPressed: i == 0
+                      ? null
+                      : () => onCambio(
+                          () => r.pasos.insert(i - 1, r.pasos.removeAt(i)),
+                        ),
+                  icon: const Icon(Icons.arrow_upward_rounded, size: 20),
                 ),
               ],
             ),
-          ));
+          );
+        }
+        if (r.pasos.length < 8) {
+          hijos.add(
+            _anadir(
+              'editor-anadir-paso-$n',
+              'Añadir paso',
+              () => onCambio(() => r.pasos.add(OpcionEditable())),
+            ),
+          );
+        }
+      case TipoReto.parejas:
+        ayuda(
+          'Parejas (de 2 a 8): cada cosa con la suya. La app las desordena.',
+        );
+        for (var i = 0; i < r.parejas.length; i++) {
+          final par = r.parejas[i];
+          hijos.add(
+            KeyedSubtree(
+              key: ValueKey(par.id),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _fila(
+                      opcion: par.a,
+                      clave: 'editor-pareja-a-$n-$i',
+                      etiqueta: 'Esto…',
+                      puedeQuitar: false,
+                      onQuitar: () {},
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Icon(Icons.link_rounded),
+                  ),
+                  Expanded(
+                    child: _fila(
+                      opcion: par.b,
+                      clave: 'editor-pareja-b-$n-$i',
+                      etiqueta: '…va con esto',
+                      puedeQuitar: r.parejas.length > 2,
+                      onQuitar: () => onCambio(() => r.parejas.removeAt(i)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
         if (r.parejas.length < 8) {
-          hijos.add(_anadir('editor-anadir-pareja-$n', 'Añadir pareja',
-              () => onCambio(() => r.parejas.add(ParejaEditable()))));
+          hijos.add(
+            _anadir(
+              'editor-anadir-pareja-$n',
+              'Añadir pareja',
+              () => onCambio(() => r.parejas.add(ParejaEditable())),
+            ),
+          );
         }
       case TipoReto.huecos:
         hijos.add(const SizedBox(height: 8));
-        hijos.add(_campo(
-          clave: 'editor-frase-$n',
-          valor: r.frase,
-          etiqueta: 'Frase con huecos',
-          lineas: null,
-          ayuda: 'Pon entre corchetes las palabras que faltan. Ejemplo: El [corazón] bombea la [sangre].',
-          error: marcarErrores && !r.frase.contains('[') ? 'Marca al menos un hueco con [ ]' : null,
-          alCambiar: (v) => r.frase = v,
-        ));
+        hijos.add(
+          _campo(
+            clave: 'editor-frase-$n',
+            valor: r.frase,
+            etiqueta: 'Frase con huecos',
+            lineas: null,
+            ayuda: 'Pon entre corchetes las palabras que faltan. Ejemplo: El [corazón] bombea la [sangre].',
+            error: marcarErrores && !r.frase.contains('[')
+                ? 'Marca al menos un hueco con [ ]'
+                : null,
+            alCambiar: (v) => r.frase = v,
+          ),
+        );
         hijos.add(const SizedBox(height: 10));
-        hijos.add(_campo(
-          clave: 'editor-distractores-$n',
-          valor: r.distractores,
-          etiqueta: 'Palabras de más para despistar (opcional)',
-          ayuda: 'Separadas por comas. Ejemplo: pulmón, agua',
-          alCambiar: (v) => r.distractores = v,
-        ));
+        hijos.add(
+          _campo(
+            clave: 'editor-distractores-$n',
+            valor: r.distractores,
+            etiqueta: 'Palabras de más para despistar (opcional)',
+            ayuda: 'Separadas por comas. Ejemplo: pulmón, agua',
+            alCambiar: (v) => r.distractores = v,
+          ),
+        );
       case TipoReto.buscar:
         ayuda('Imagen donde buscar (obligatoria)');
-        hijos.add(_EditorZonas(
-          reto: r,
-          numero: n,
-          onCambio: onCambio,
-          marcarErrores: marcarErrores,
-          elegirImagen: elegirImagen,
-        ));
+        hijos.add(
+          _EditorZonas(
+            reto: r,
+            numero: n,
+            onCambio: onCambio,
+            marcarErrores: marcarErrores,
+            elegirImagen: elegirImagen,
+          ),
+        );
       case TipoReto.numero:
         hijos.add(const SizedBox(height: 8));
-        hijos.add(SizedBox(
-          width: 260,
-          child: _campo(
-            clave: 'editor-numero-$n',
-            valor: r.numero,
-            etiqueta: 'Respuesta (un número)',
-            teclado: TextInputType.number,
-            error: marcarErrores && int.tryParse(r.numero.trim()) == null ? 'Escribe un número' : null,
-            alCambiar: (v) => r.numero = v,
+        hijos.add(
+          SizedBox(
+            width: 260,
+            child: _campo(
+              clave: 'editor-numero-$n',
+              valor: r.numero,
+              etiqueta: 'Respuesta (un número)',
+              teclado: TextInputType.number,
+              error: marcarErrores && int.tryParse(r.numero.trim()) == null
+                  ? 'Escribe un número'
+                  : null,
+              alCambiar: (v) => r.numero = v,
+            ),
           ),
-        ));
+        );
       case TipoReto.palabra:
         hijos.add(const SizedBox(height: 8));
-        hijos.add(SizedBox(
-          width: 320,
-          child: _campo(
-            clave: 'editor-palabra-$n',
-            valor: r.palabra,
-            etiqueta: 'Palabra que hay que formar',
-            ayuda: 'De 2 a 12 letras. La app desordena las letras.',
-            alCambiar: (v) => r.palabra = v,
+        hijos.add(
+          SizedBox(
+            width: 320,
+            child: _campo(
+              clave: 'editor-palabra-$n',
+              valor: r.palabra,
+              etiqueta: 'Palabra que hay que formar',
+              ayuda: 'De 2 a 12 letras. La app desordena las letras.',
+              alCambiar: (v) => r.palabra = v,
+            ),
           ),
-        ));
+        );
       case TipoReto.lectura:
         hijos.add(const SizedBox(height: 8));
-        hijos.add(_campo(
-          clave: 'editor-texto-$n',
-          valor: r.texto,
-          etiqueta: 'Texto para leer',
-          lineas: null,
-          alCambiar: (v) => r.texto = v,
-        ));
+        hijos.add(
+          _campo(
+            clave: 'editor-texto-$n',
+            valor: r.texto,
+            etiqueta: 'Texto para leer',
+            lineas: null,
+            alCambiar: (v) => r.texto = v,
+          ),
+        );
     }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: hijos);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: hijos,
+    );
   }
 }
 
@@ -788,7 +909,9 @@ class _EditorZonas extends StatelessWidget {
       children: [
         Text(
           'Toca en la imagen los sitios correctos (hasta 5). Toca un círculo para quitarlo.',
-          style: TextStyle(color: marcarErrores && reto.zonas.isEmpty ? rojo : null),
+          style: TextStyle(
+            color: marcarErrores && reto.zonas.isEmpty ? rojo : null,
+          ),
         ),
         const SizedBox(height: 8),
         ConstrainedBox(
@@ -804,9 +927,12 @@ class _EditorZonas extends StatelessWidget {
                     key: Key('editor-zonas-$numero'),
                     behavior: HitTestBehavior.opaque,
                     onTapUp: (d) {
-                      final x = d.localPosition.dx / t.width, y = d.localPosition.dy / t.height;
+                      final x = d.localPosition.dx / t.width,
+                          y = d.localPosition.dy / t.height;
                       onCambio(() {
-                        final i = reto.zonas.indexWhere((z) => ZonaAula(z.x, z.y, reto.radio).contiene(x, y));
+                        final i = reto.zonas.indexWhere(
+                          (z) => ZonaAula(z.x, z.y, reto.radio).contiene(x, y),
+                        );
                         if (i >= 0) {
                           reto.zonas.removeAt(i);
                         } else if (reto.zonas.length < 5) {
@@ -821,7 +947,9 @@ class _EditorZonas extends StatelessWidget {
                         for (var i = 0; i < reto.zonas.length; i++)
                           Positioned(
                             left: (reto.zonas[i].x - reto.radio) * t.width,
-                            top: reto.zonas[i].y * t.height - reto.radio * t.width,
+                            top:
+                                reto.zonas[i].y * t.height -
+                                reto.radio * t.width,
                             child: IgnorePointer(
                               child: Container(
                                 width: reto.radio * 2 * t.width,
@@ -830,11 +958,18 @@ class _EditorZonas extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: const Color(0x4440BE70),
-                                  border: Border.all(color: const Color(0xFF2E9E57), width: 4),
+                                  border: Border.all(
+                                    color: const Color(0xFF2E9E57),
+                                    width: 4,
+                                  ),
                                 ),
                                 child: Text(
                                   '${i + 1}',
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 20,
+                                  ),
                                 ),
                               ),
                             ),

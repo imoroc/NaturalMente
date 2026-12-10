@@ -40,10 +40,10 @@ class _PintorIconoSemilla extends CustomPainter {
     canvas.drawPath(
       cuerpoPath,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: const [Color(0xFFF59E0B), Color(0xFFB45309)],
+          colors: [Color(0xFFF59E0B), Color(0xFFB45309)],
         ).createShader(Rect.fromLTWH(0, 0, w, h)),
     );
     canvas.drawPath(
@@ -549,16 +549,32 @@ class PintorAccesorioNatu extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.022
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(w * 0.50, h * 0.085), Offset(w * 0.86, h * 0.10), oro);
-    canvas.drawLine(Offset(w * 0.86, h * 0.10), Offset(w * 0.87, h * 0.24), oro);
+    canvas.drawLine(
+      Offset(w * 0.50, h * 0.085),
+      Offset(w * 0.86, h * 0.10),
+      oro,
+    );
+    canvas.drawLine(
+      Offset(w * 0.86, h * 0.10),
+      Offset(w * 0.87, h * 0.24),
+      oro,
+    );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(w * 0.87, h * 0.27), width: w * 0.06, height: h * 0.08),
+        Rect.fromCenter(
+          center: Offset(w * 0.87, h * 0.27),
+          width: w * 0.06,
+          height: h * 0.08,
+        ),
         Radius.circular(w * 0.02),
       ),
       Paint()..color = const Color(0xFFF5C518),
     );
-    canvas.drawCircle(Offset(w * 0.50, h * 0.085), w * 0.03, Paint()..color = const Color(0xFFF5C518));
+    canvas.drawCircle(
+      Offset(w * 0.50, h * 0.085),
+      w * 0.03,
+      Paint()..color = const Color(0xFFF5C518),
+    );
   }
 
   /// Medalla dorada con estrella, colgada de una cinta azul y roja.
@@ -592,7 +608,11 @@ class PintorAccesorioNatu extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * 0.018,
     );
-    canvas.drawCircle(centro, r * 0.72, Paint()..color = const Color(0xFFFFE07A));
+    canvas.drawCircle(
+      centro,
+      r * 0.72,
+      Paint()..color = const Color(0xFFFFE07A),
+    );
     final estrella = Path();
     for (var i = 0; i < 10; i++) {
       final radio = i.isEven ? r * 0.55 : r * 0.24;
@@ -600,7 +620,10 @@ class PintorAccesorioNatu extends CustomPainter {
       final p = centro + Offset(math.cos(a), math.sin(a)) * radio;
       i == 0 ? estrella.moveTo(p.dx, p.dy) : estrella.lineTo(p.dx, p.dy);
     }
-    canvas.drawPath(estrella..close(), Paint()..color = const Color(0xFFE08E0B));
+    canvas.drawPath(
+      estrella..close(),
+      Paint()..color = const Color(0xFFE08E0B),
+    );
   }
 
   void _pintarEstrellaDestello(Canvas canvas, Offset c, double r) {
@@ -703,10 +726,10 @@ class PintorAccesorioNatu extends CustomPainter {
     canvas.drawPath(
       copa,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: const [Color(0xFF854D0E), Color(0xFF422006)],
+          colors: [Color(0xFF854D0E), Color(0xFF422006)],
         ).createShader(Rect.fromLTWH(0, 0, w, h * 0.24)),
     );
     canvas.drawPath(
@@ -1253,10 +1276,10 @@ class PintorAccesorioNatu extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: const [Color(0xFFFDE047), Color(0xFFF59E0B)],
+            colors: [Color(0xFFFDE047), Color(0xFFF59E0B)],
           ).createShader(Rect.fromLTWH(0, 0, w, h * 0.25)),
       );
       canvas.drawPath(
@@ -1290,10 +1313,10 @@ class PintorAccesorioNatu extends CustomPainter {
     canvas.drawPath(
       manto,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: const [Color(0xFF047857), Color(0xFF064E3B)],
+          colors: [Color(0xFF047857), Color(0xFF064E3B)],
         ).createShader(Rect.fromLTWH(0, h * 0.68, w, h * 0.30)),
     );
     canvas.drawPath(
@@ -1696,7 +1719,6 @@ class LogoNaturalMente extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         CustomPaint(
           size: Size(anchoHojas, altoHojas),
@@ -1720,8 +1742,10 @@ class LogoNaturalMente extends StatelessWidget {
                   height: 1.02,
                   shadows: [
                     Shadow(
-                      color: context.coloresNaturales.sombra(Color(0xFFFDF6E2)),
-                      offset: Offset(0, 1.5),
+                      color: context.coloresNaturales.sombra(
+                        const Color(0xFFFDF6E2),
+                      ),
+                      offset: const Offset(0, 1.5),
                       blurRadius: 0,
                     ),
                   ],

@@ -819,7 +819,7 @@ void _fondo(Canvas c, String habitat) {
         ..lineTo(100, altoEscena)
         ..lineTo(0, altoEscena)
         ..close();
-      final zonaRoca = Rect.fromLTRB(0, _rocaDesierto, 100, altoEscena);
+      const zonaRoca = Rect.fromLTRB(0, _rocaDesierto, 100, altoEscena);
       c.drawPath(
         roca,
         _g(zonaRoca, const [Color(0xFFA8A29E), Color(0xFF6B6560)]),
@@ -888,7 +888,7 @@ void _fondo(Canvas c, String habitat) {
         _matojo(c, Offset(x, 19.5), const Color(0xFF4F8A3A), e: .6);
       }
       // El agua: clara arriba, más honda y oscura abajo.
-      final agua = Rect.fromLTRB(0, _aguaCharca, 100, 61);
+      const agua = Rect.fromLTRB(0, _aguaCharca, 100, 61);
       c.drawRect(
         agua,
         _g(agua, const [
@@ -1044,7 +1044,7 @@ void _fondo(Canvas c, String habitat) {
         _t(const Color(0xFF3F3F46), .7),
       );
       // Debajo, roca con capas y una grieta con algo de tierra.
-      final zona = const Rect.fromLTRB(0, 52, 100, altoEscena);
+      const zona = Rect.fromLTRB(0, 52, 100, altoEscena);
       c.drawRect(zona, _g(zona, const [Color(0xFF9AA1AB), Color(0xFF5F6670)]));
       final capaRoca = _t(const Color(0x22FFFFFF), .5);
       for (final y in [60.0, 67.0, 74.0]) {
@@ -1270,7 +1270,7 @@ void _fondo(Canvas c, String habitat) {
         c.save();
         c.translate(x, y);
         c.rotate(a);
-        final concha = const Rect.fromLTWH(-1.2, -1, 2.4, 2);
+        const concha = Rect.fromLTWH(-1.2, -1, 2.4, 2);
         c.drawArc(concha, _pi, _pi, true, _r(const Color(0xFFF3E4D7)));
         c.drawArc(concha, _pi, _pi, true, _t(const Color(0xFFB59A86), .2));
         c.restore();
@@ -1360,7 +1360,6 @@ void _fondo(Canvas c, String habitat) {
         c,
         const Rect.fromLTRB(0, 64, 100, 75),
         const [Color(0x44000000), Color(0x33FFD7B0)],
-        n: 60,
         semilla: 41,
         tam: .4,
       );
@@ -3050,7 +3049,7 @@ class PintorPieza extends CustomPainter {
         c.restore();
       default:
         // Una ramita con tres hojas.
-        final o = const Offset(23, 34);
+        const o = Offset(23, 34);
         c.drawLine(o + const Offset(0, 8), o, _t(_verdeTallo, .9));
         final e = switch (pieza) {
           'hojas-grandes' => 1.1,
@@ -3059,7 +3058,7 @@ class PintorPieza extends CustomPainter {
           _ => 2.8,
         };
         for (final a in [
-          _Ancla(o, -_pi / 2),
+          const _Ancla(o, -_pi / 2),
           _Ancla(o + const Offset(0, 3), -_pi + .6),
           _Ancla(o + const Offset(0, 3), -.6),
         ]) {
@@ -3504,7 +3503,7 @@ class PintorEjemplar extends CustomPainter {
           q + Offset(-w / 5, -.8),
           q + Offset(w / 3, -.6),
           q + Offset(w / 2, .2),
-          q + Offset(0, .8),
+          q + const Offset(0, .8),
         ]),
         _r(const Color(0xEEFFFFFF)),
       );
@@ -3584,7 +3583,7 @@ class PintorEjemplar extends CustomPainter {
       final pelo = _t(const Color(0x88A0805A), .12);
       for (var k = 1; k <= 3; k++) {
         final q = o + Offset(dx * k / 4, 1.6 * k / 2);
-        c.drawLine(q, q + Offset(0, .9), pelo);
+        c.drawLine(q, q + const Offset(0, .9), pelo);
       }
     }
     // Cepa leñosa.

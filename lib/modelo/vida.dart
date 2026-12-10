@@ -1,5 +1,3 @@
-import 'package:naturalmente/modelo/actividad.dart';
-
 // Datos de «Así empieza una vida»: cada nivel es una ruta de retos.
 //
 // - `linea`: se colocan las etapas en la línea de la vida, de la primera a la
@@ -452,11 +450,4 @@ class LaboratorioVida {
       }
     }
   }
-}
-
-/// Las opciones de una `pregunta`, como [Opcion].
-extension OpcionesPreguntaVida on RetoVida {
-  List<Opcion> get opcionesTest => [
-    for (final o in opciones) Opcion(id: o.id, nombre: o.nombre),
-  ];
 }

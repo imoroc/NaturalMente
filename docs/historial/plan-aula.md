@@ -12,9 +12,9 @@ Además queremos:
 
 **Situación actual:**
 
-- La app es 100 % local: todo va en SharedPreferences dentro de `Progreso` ([lib/datos/progreso.dart](../lib/datos/progreso.dart)), el contenido sale de `content/catalog.json` y no hay código de red.
-- El curso (1º-6º) ya existe en `Progreso.curso` / `perfil/curso`, y se elige con `mostrarSelectorCurso` ([lib/ui/selector_idioma.dart](../lib/ui/selector_idioma.dart)).
-- La documentación dice "sin servidor ni cuentas" ([docs/contexto.md](contexto.md)).
+- La app es 100 % local: todo va en SharedPreferences dentro de `Progreso` ([lib/datos/progreso.dart](../../lib/datos/progreso.dart)), el contenido sale de `content/catalog.json` y no hay código de red.
+- El curso (1º-6º) ya existe en `Progreso.curso` / `perfil/curso`, y se elige con `mostrarSelectorCurso` ([lib/ui/selector_idioma.dart](../../lib/ui/selector_idioma.dart)).
+- La documentación dice "sin servidor ni cuentas" ([docs/contexto.md](../contexto.md)).
 
 **Nueva decisión:** la app sigue funcionando sin conexión y la nube es opcional. Los niños no tienen cuentas ni dan datos personales.
 
@@ -113,13 +113,13 @@ Se puede jugar sin conexión en varios dispositivos sin perder ni duplicar nada:
 
 ## Plantillas del editor
 
-Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_acierto.dart](../lib/ui/feedback_acierto.dart), [lib/ui/fin_juego.dart](../lib/ui/fin_juego.dart)) y reutilizan las mecánicas que ya existen:
+Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_acierto.dart](../../lib/ui/feedback_acierto.dart), [lib/ui/fin_juego.dart](../../lib/ui/fin_juego.dart)) y reutilizan las mecánicas que ya existen:
 
-1. **Test de opción múltiple**, con texto o imagen y una explicación. Base: `PreguntaExtra` y la pantalla del reto diario ([lib/ui/expedicion_diaria.dart](../lib/ui/expedicion_diaria.dart)).
+1. **Test de opción múltiple**, con texto o imagen y una explicación. Base: `PreguntaExtra` y la pantalla del reto diario ([lib/ui/expedicion_diaria.dart](../../lib/ui/expedicion_diaria.dart)).
 2. **Verdadero o falso.**
-3. **Clasificar en grupos** (2-4 cajas). Base: la mecánica `lugar` de [lib/ui/juego.dart](../lib/ui/juego.dart).
+3. **Clasificar en grupos** (2-4 cajas). Base: la mecánica `lugar` de [lib/ui/juego.dart](../../lib/ui/juego.dart).
 4. **Ordenar pasos.** Base: `orden`.
-5. **Parejas.** Base: `MemoriaPage` / `JuegoPropio` ([lib/ui/juego_propio.dart](../lib/ui/juego_propio.dart)).
+5. **Parejas.** Base: `MemoriaPage` / `JuegoPropio` ([lib/ui/juego_propio.dart](../../lib/ui/juego_propio.dart)).
 6. Más adelante: **adivinanza por pistas** y **señalar en una imagen**.
 
 **Opciones para el profesor:**
@@ -146,7 +146,7 @@ Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_aci
 
 ## En la app
 
-- **Inicio** ([lib/ui/mapa.dart](../lib/ui/mapa.dart)):
+- **Inicio** ([lib/ui/mapa.dart](../../lib/ui/mapa.dart)):
   - una única tarjeta nueva, **Aula**;
   - el avatar del perfil en la cabecera, junto a `_AccesoCurso` y `_AccesoRacha`. Al pulsarlo se abre "¿Quién juega?", la llave mágica y la cuenta familiar.
 - **Aula** (`lib/ui/aula/`):
@@ -155,7 +155,7 @@ Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_aci
 - **Sin conexión:**
   - los juegos ya descargados se pueden jugar;
   - el resultado se guarda en local y entra en una cola de envío (outbox).
-- **Guardado al terminar:** el callback de `registrarGuardadoFinal` guarda en local, encola el envío y devuelve `true`. Cumple el contrato de [AGENTS.md](../AGENTS.md).
+- **Guardado al terminar:** el callback de `registrarGuardadoFinal` guarda en local, encola el envío y devuelve `true`. Cumple el contrato de [AGENTS.md](../../AGENTS.md).
 - **Semillas:** solo la **primera vez** que se completa cada juego (y versión), para que no se puedan acumular repitiendo.
 - **Textos:** los nuevos de la interfaz van a `content/en.json`. Los textos del profesor se muestran tal cual.
 
@@ -169,7 +169,7 @@ Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_aci
 - **Para el profesor**, un panel de resultados con el % de aciertos por pregunta y los juegos más y menos jugados.
 
 ## Privacidad (antes de tiendas)
-- **Documentación:** nueva entrada fechada en [docs/decisiones.md](decisiones.md) y actualizar `contexto.md`, `README.md` y `organizacion.md`.
+- **Documentación:** nueva entrada fechada en [docs/decisiones.md](../decisiones.md) y actualizar `contexto.md`, `README.md` y `organizacion.md`.
 - **Política de privacidad:**
   - del niño solo se guardan el mote generado, el avatar y el curso;
   - los datos se guardan en la UE;
@@ -200,13 +200,13 @@ Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_aci
 
 ## Archivos críticos
 - **Se modifican:**
-  - [lib/datos/progreso.dart](../lib/datos/progreso.dart)
-  - [lib/main.dart](../lib/main.dart), donde se inicializa Supabase y un `SesionScope` junto a `Alcance`
-  - [lib/ui/mapa.dart](../lib/ui/mapa.dart)
-  - [android/app/src/main/AndroidManifest.xml](../android/app/src/main/AndroidManifest.xml)
+  - [lib/datos/progreso.dart](../../lib/datos/progreso.dart)
+  - [lib/main.dart](../../lib/main.dart), donde se inicializa Supabase y un `SesionScope` junto a `Alcance`
+  - [lib/ui/mapa.dart](../../lib/ui/mapa.dart)
+  - [android/app/src/main/AndroidManifest.xml](../../android/app/src/main/AndroidManifest.xml)
   - `pubspec.yaml`
   - `content/en.json`
-  - [.github/workflows/ci.yml](../.github/workflows/ci.yml)
+  - [.github/workflows/ci.yml](../../.github/workflows/ci.yml)
 - **Se crean:**
   - `lib/datos/{sesion,sincronizacion,repositorio_aula}.dart`, con una interfaz y una versión falsa para tests
   - `lib/modelo/aula/*`
@@ -228,7 +228,7 @@ Todas usan `FeedbackAcierto`, `DatosFinJuego` y `FinJuego` ([lib/ui/feedback_aci
   - outbox;
   - generador de motes y llave.
 - **Tests de widgets:**
-  - cada plantilla en [test/ui/cierres_juegos_test.dart](../test/ui/cierres_juegos_test.dart) con un `RepositorioAula` falso;
+  - cada plantilla en [test/ui/cierres_juegos_test.dart](../../test/ui/cierres_juegos_test.dart) con un `RepositorioAula` falso;
   - preguntas finales, repetición, navegación y guardado fallido sin duplicar semillas;
   - ES/EN, modo claro y oscuro, y movimiento reducido.
 - **pgTAP sobre Supabase local** (`supabase start` + `supabase test db`):

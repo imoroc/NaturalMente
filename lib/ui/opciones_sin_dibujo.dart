@@ -7,9 +7,25 @@ import 'package:naturalmente/ui/dibujos_vivo.dart';
 /// la misma imagen que la pregunta. La tarjeta enseña solo el nombre.
 bool opcionSinDibujo(String id) =>
     const [
-      'dieta-', 'adaptacion-', 'huella-', 'grupo-', 'vert-', 'inv-',
-      'flor-', 'viaje-', 'planta-', 'arbol-', 'hoja-', 'bosque-', 'huerta-',
-      'huerto-', 'recurso-', 'proceso-', 'parte-', 'tubo-', 'poro-',
+      'dieta-',
+      'adaptacion-',
+      'huella-',
+      'grupo-',
+      'vert-',
+      'inv-',
+      'flor-',
+      'viaje-',
+      'planta-',
+      'arbol-',
+      'hoja-',
+      'bosque-',
+      'huerta-',
+      'huerto-',
+      'recurso-',
+      'proceso-',
+      'parte-',
+      'tubo-',
+      'poro-',
       'temp-',
     ].any(id.startsWith) ||
     idsSitiosVivo.contains(id);

@@ -1,18 +1,17 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
-import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
+import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/tema.dart';
 
 part 'expedicion_diaria_retos.dart';
 
@@ -67,11 +66,11 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
             maxHeight: MediaQuery.sizeOf(context).height * 0.88,
           ),
           decoration: BoxDecoration(
-            color: context.coloresNaturales.superficie(Color(0xFFFDF6E2)),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            color: context.coloresNaturales.superficie(const Color(0xFFFDF6E2)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(
               top: BorderSide(
-                color: context.coloresNaturales.borde(Color(0xFF3B2314)),
+                color: context.coloresNaturales.borde(const Color(0xFF3B2314)),
                 width: 3.5,
               ),
             ),
@@ -101,8 +100,8 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: ([
-                          Color(0xFFFEFBF0),
-                          Color(0xFFF5EBD0),
+                          const Color(0xFFFEFBF0),
+                          const Color(0xFFF5EBD0),
                         ]).map(context.coloresNaturales.superficie).toList(),
                       ),
                       borderRadius: BorderRadius.circular(22),
@@ -139,7 +138,9 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
                                             fontSize: 17,
                                             fontWeight: FontWeight.w900,
                                             color: context.coloresNaturales
-                                                .contenido(Color(0xFF3B2314)),
+                                                .contenido(
+                                                  const Color(0xFF3B2314),
+                                                ),
                                           ),
                                         ),
                                       ),
@@ -172,7 +173,7 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
                                                 fontWeight: FontWeight.w900,
                                                 color: context.coloresNaturales
                                                     .contenido(
-                                                      Color(0xFF92400E),
+                                                      const Color(0xFF92400E),
                                                     ),
                                               ),
                                             ),
@@ -331,7 +332,7 @@ class _ChipSlotResumen extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
-          color: context.coloresNaturales.contenido(Color(0xFF14532D)),
+          color: context.coloresNaturales.contenido(const Color(0xFF14532D)),
         ),
       ),
     );
@@ -460,9 +461,7 @@ const _bancoFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'camello',
     pregunta: '¿Dónde vive el camello, donde apenas llueve y hace mucho calor?',
     opciones: ['En el desierto', 'En el hielo polar', 'En el fondo del mar'],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Muy bien! El camello vive en el desierto y aguanta muchos días con poca agua.',
+    explicacion: '¡Muy bien! El camello vive en el desierto y aguanta muchos días con poca agua.',
   ),
   PreguntaExpedicion(
     id: 'f-raiz',
@@ -471,8 +470,7 @@ const _bancoFacil = <PreguntaExpedicion>[
     pregunta: '¿Qué parte de la planta está bajo tierra y bebe agua?',
     opciones: ['La flor', 'La raíz', 'El fruto'],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Exacto! La raíz sujeta la planta al suelo y absorbe el agua con sales minerales.',
+    explicacion: '¡Exacto! La raíz sujeta la planta al suelo y absorbe el agua con sales minerales.',
   ),
   PreguntaExpedicion(
     id: 'f-corazon',
@@ -481,8 +479,7 @@ const _bancoFacil = <PreguntaExpedicion>[
     pregunta: '¿Qué órgano late sin parar en el pecho para impulsar la sangre?',
     opciones: ['El estómago', 'El esqueleto', 'El corazón'],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Genial! El corazón funciona como una bomba que lleva la sangre a todo el cuerpo.',
+    explicacion: '¡Genial! El corazón funciona como una bomba que lleva la sangre a todo el cuerpo.',
   ),
   PreguntaExpedicion(
     id: 'f-huevo',
@@ -494,20 +491,16 @@ const _bancoFacil = <PreguntaExpedicion>[
       'Nacen de la barriga de su madre',
       'Brotan de una semilla',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Eso es! Las aves y los reptiles son animales ovíparos porque nacen de un huevo.',
+    explicacion: '¡Eso es! Las aves y los reptiles son animales ovíparos porque nacen de un huevo.',
   ),
   PreguntaExpedicion(
     id: 'f-encina',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'encina',
-    pregunta:
-        'La encina tiene un tronco grueso y duro de madera. ¿Qué tipo de planta es?',
+    pregunta: 'La encina tiene un tronco grueso y duro de madera. ¿Qué tipo de planta es?',
     opciones: ['Una hierba blanda', 'Un árbol', 'Un alga marina'],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Correcto! Los árboles tienen un tronco leñoso, grueso y alto del que salen las ramas.',
+    explicacion: '¡Correcto! Los árboles tienen un tronco leñoso, grueso y alto del que salen las ramas.',
   ),
   PreguntaExpedicion(
     id: 'f-sentidos',
@@ -534,65 +527,54 @@ const _bancoFacil = <PreguntaExpedicion>[
       'Un insecto con alas',
       'Un árbol acuático',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Muy bien! Aunque vive en el mar, el delfín es un mamífero vivíparo que respira con pulmones.',
+    explicacion: '¡Muy bien! Aunque vive en el mar, el delfín es un mamífero vivíparo que respira con pulmones.',
   ),
   PreguntaExpedicion(
     id: 'f-semilla',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'semilla',
-    pregunta:
-        '¿Qué necesita una semilla en la maceta para germinar y empezar a crecer?',
+    pregunta: '¿Qué necesita una semilla en la maceta para germinar y empezar a crecer?',
     opciones: [
       'Estar guardada en hielo seco',
       'Agua, aire y una temperatura adecuada',
       'Pintura de colores y ruido fuerte',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Exacto! Para germinar, la semilla necesita agua, oxígeno y una temperatura adecuada; después emerge la primera raíz.',
+    explicacion: '¡Exacto! Para germinar, la semilla necesita agua, oxígeno y una temperatura adecuada; después emerge la primera raíz.',
   ),
   PreguntaExpedicion(
     id: 'f-dientes',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'merienda',
-    pregunta:
-        '¿Dónde empieza el viaje de la comida cuando mordemos y masticamos una manzana?',
+    pregunta: '¿Dónde empieza el viaje de la comida cuando mordemos y masticamos una manzana?',
     opciones: [
       'En los tobillos',
       'En los pulmones',
       'En la boca, con los dientes y la saliva',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Genial! En la boca los dientes trituran el alimento y la lengua lo mezcla con la saliva.',
+    explicacion: '¡Genial! En la boca los dientes trituran el alimento y la lengua lo mezcla con la saliva.',
   ),
   PreguntaExpedicion(
     id: 'f-herbivoro',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'herbivoro',
-    pregunta:
-        'La vaca, la oveja y el conejo se alimentan de hierba, hojas y plantas. ¿Cómo se llaman?',
+    pregunta: 'La vaca, la oveja y el conejo se alimentan de hierba, hojas y plantas. ¿Cómo se llaman?',
     opciones: ['Herbívoros', 'Carnívoros', 'Minerales'],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Bravo! Los animales que comen únicamente plantas, hojas o frutos son herbívoros.',
+    explicacion: '¡Bravo! Los animales que comen únicamente plantas, hojas o frutos son herbívoros.',
   ),
   PreguntaExpedicion(
     id: 'f-hoja-caduca',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'hoja-caduca',
-    pregunta:
-        '¿Cómo llamamos a los árboles como el haya o el chopo que tiran todas sus hojas en otoño?',
+    pregunta: '¿Cómo llamamos a los árboles como el haya o el chopo que tiran todas sus hojas en otoño?',
     opciones: [
       'Árboles de plástico',
       'Árboles de hoja caduca',
       'Plantas sin raíces',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Eso es! Los árboles de hoja caduca pierden sus hojas en otoño y brotan de nuevo en primavera.',
+    explicacion: '¡Eso es! Los árboles de hoja caduca pierden sus hojas en otoño y brotan de nuevo en primavera.',
   ),
   PreguntaExpedicion(
     id: 'f-higiene',
@@ -606,45 +588,37 @@ const _bancoFacil = <PreguntaExpedicion>[
       'Cepillarnos los dientes dos veces al día con pasta fluorada',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Muy bien! Cepillarse dos veces al día con pasta con flúor ayuda a prevenir las caries y a cuidar la boca.',
+    explicacion: '¡Muy bien! Cepillarse dos veces al día con pasta con flúor ayuda a prevenir las caries y a cuidar la boca.',
   ),
   PreguntaExpedicion(
     id: 'f-vertebrado',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'vertebrado',
-    pregunta:
-        'El caballo y el gorrión tienen huesos y columna vertebral por dentro. ¿Qué son?',
+    pregunta: 'El caballo y el gorrión tienen huesos y columna vertebral por dentro. ¿Qué son?',
     opciones: [
       'Animales vertebrados',
       'Animales invertebrados sin huesos',
       'Rocas del río',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Perfecto! Los animales con esqueleto interno y columna vertebral son vertebrados.',
+    explicacion: '¡Perfecto! Los animales con esqueleto interno y columna vertebral son vertebrados.',
   ),
   PreguntaExpedicion(
     id: 'f-abeja-polen',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'abeja-polen',
-    pregunta:
-        'Cuando una abeja viaja de flor en flor buscando néctar, ¿qué polvillo amarillo transporta en su cuerpo?',
+    pregunta: 'Cuando una abeja viaja de flor en flor buscando néctar, ¿qué polvillo amarillo transporta en su cuerpo?',
     opciones: ['Arena de la playa', 'El polen de las flores', 'Copos de nieve'],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Fantástico! Las abejas transportan polen entre flores y pueden facilitar la fecundación y la formación de frutos y semillas.',
+    explicacion: '¡Fantástico! Las abejas transportan polen entre flores y pueden facilitar la fecundación y la formación de frutos y semillas.',
   ),
   PreguntaExpedicion(
     id: 'f-cerebro',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'partes-del-cuerpo',
-    pregunta:
-        '¿Qué órgano protegido dentro de la cabeza piensa, aprende y dirige nuestros movimientos?',
+    pregunta: '¿Qué órgano protegido dentro de la cabeza piensa, aprende y dirige nuestros movimientos?',
     opciones: ['El estómago', 'La rodilla', 'El cerebro'],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Así es! El cerebro está protegido por el cráneo y dirige lo que pensamos, sentimos y hacemos.',
+    explicacion: '¡Así es! El cerebro está protegido por el cráneo y dirige lo que pensamos, sentimos y hacemos.',
   ),
   PreguntaExpedicion(
     id: 'f-pinguino',
@@ -656,24 +630,20 @@ const _bancoFacil = <PreguntaExpedicion>[
       'Un pez con escamas',
       'Un anfibio de charca',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Excelente! Aunque no vuela por el aire, el pingüino es un ave adaptada a nadar en aguas muy frías.',
+    explicacion: '¡Excelente! Aunque no vuela por el aire, el pingüino es un ave adaptada a nadar en aguas muy frías.',
   ),
   PreguntaExpedicion(
     id: 'f-huerta-organos',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'huerta-organos',
-    pregunta:
-        'Cuando comemos una zanahoria fresca de la huerta, ¿qué parte de la planta nos estamos comiendo?',
+    pregunta: 'Cuando comemos una zanahoria fresca de la huerta, ¿qué parte de la planta nos estamos comiendo?',
     opciones: [
       'Una flor con pétalos azules',
       'Una raíz que crece bajo tierra',
       'La corteza de un tronco gigante',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Muy bien! La zanahoria es una raíz gruesa donde la planta guarda alimento bajo el suelo.',
+    explicacion: '¡Muy bien! La zanahoria es una raíz gruesa donde la planta guarda alimento bajo el suelo.',
   ),
   PreguntaExpedicion(
     id: 'f-una-vida',
@@ -682,8 +652,7 @@ const _bancoFacil = <PreguntaExpedicion>[
     pregunta: 'Las personas, los animales y las plantas nacen, crecen, se alimentan y se relacionan. ¿Qué son?',
     opciones: ['Objetos inertes sin vida', 'Juguetes de cuerda', 'Seres vivos'],
     indiceCorrecto: 2,
-    explicacion:
-        'La nutrición y la relación son funciones vitales; la reproducción permite que las especies continúen, aunque no todos los individuos se reproduzcan.',
+    explicacion: 'La nutrición y la relación son funciones vitales; la reproducción permite que las especies continúen, aunque no todos los individuos se reproduzcan.',
   ),
 ];
 
@@ -692,263 +661,221 @@ const _bancoMedio = <PreguntaExpedicion>[
     id: 'm-rana',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'rana',
-    pregunta:
-        '¿Por qué muchas ranas viven cerca de charcas o zonas húmedas?',
+    pregunta: '¿Por qué muchas ranas viven cerca de charcas o zonas húmedas?',
     opciones: [
       'Porque su piel permeable necesita humedad y muchas especies ponen allí sus huevos',
       'Porque tiene plumas impermeables de ave marina',
       'Porque solo se alimenta de cactus del desierto',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Exacto! La piel húmeda facilita el intercambio de gases y muchas especies de anfibios ponen sus huevos en el agua dulce.',
+    explicacion: '¡Exacto! La piel húmeda facilita el intercambio de gases y muchas especies de anfibios ponen sus huevos en el agua dulce.',
   ),
   PreguntaExpedicion(
     id: 'm-flor',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'flor',
-    pregunta:
-        'Tras la fecundación de una flor de manzano, ¿qué estructura se desarrolla y protege las semillas?',
+    pregunta: 'Tras la fecundación de una flor de manzano, ¿qué estructura se desarrolla y protege las semillas?',
     opciones: [
       'Una raíz secundaria subterránea',
       'El ovario de la flor, que se desarrolla en fruto y protege las semillas',
       'El tallo leñoso principal',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Genial! Tras la fecundación, el ovario de la flor puede desarrollarse en fruto y los óvulos fecundados dan lugar a semillas.',
+    explicacion: '¡Genial! Tras la fecundación, el ovario de la flor puede desarrollarse en fruto y los óvulos fecundados dan lugar a semillas.',
   ),
   PreguntaExpedicion(
     id: 'm-pulmones',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'partes-del-cuerpo',
-    pregunta:
-        'Al inspirar aire por la nariz, ¿qué órganos esponjosos recogen el oxígeno para nuestro cuerpo?',
+    pregunta: 'Al inspirar aire por la nariz, ¿qué órganos esponjosos recogen el oxígeno para nuestro cuerpo?',
     opciones: ['Los intestinos', 'Los huesos del cráneo', 'Los pulmones'],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Muy bien! Los pulmones toman el oxígeno del aire y expulsan el dióxido de carbono.',
+    explicacion: '¡Muy bien! Los pulmones toman el oxígeno del aire y expulsan el dióxido de carbono.',
   ),
   PreguntaExpedicion(
     id: 'm-renacuajo',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'renacuajo',
-    pregunta:
-        '¿Cómo respira el renacuajo mientras vive dentro del agua antes de convertirse en rana adulta?',
+    pregunta: '¿Cómo respira el renacuajo mientras vive dentro del agua antes de convertirse en rana adulta?',
     opciones: [
       'Por branquias, igual que los peces',
       'Por estomas como las hojas de las plantas',
       'No necesita oxígeno en el agua',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Fantástico! Al nacer del huevo, el renacuajo vive en el agua y respira por branquias.',
+    explicacion: '¡Fantástico! Al nacer del huevo, el renacuajo vive en el agua y respira por branquias.',
   ),
   PreguntaExpedicion(
     id: 'm-romero',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'romero',
-    pregunta:
-        'El romero tiene tallos leñosos pero se ramifica desde el mismo suelo sin un tronco único. ¿Qué es?',
+    pregunta: 'El romero tiene tallos leñosos pero se ramifica desde el mismo suelo sin un tronco único. ¿Qué es?',
     opciones: [
       'Un árbol gigante',
       'Un arbusto',
       'Una hierba de tallo flexible',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Muy bien! Los arbustos tienen tallos leñosos que nacen directamente desde la base del suelo.',
+    explicacion: '¡Muy bien! Los arbustos tienen tallos leñosos que nacen directamente desde la base del suelo.',
   ),
   PreguntaExpedicion(
     id: 'm-aparato',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'aparato-digestivo',
-    pregunta:
-        'Después de masticar en la boca, ¿por qué conducto baja el bolo alimenticio hasta llegar al estómago?',
+    pregunta: 'Después de masticar en la boca, ¿por qué conducto baja el bolo alimenticio hasta llegar al estómago?',
     opciones: [
       'Por la tráquea hacia los pulmones',
       'Por los nervios ópticos',
       'Por el esófago',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Así se hace! El esófago empuja el bolo alimenticio desde la boca hasta el estómago.',
+    explicacion: '¡Así se hace! El esófago empuja el bolo alimenticio desde la boca hasta el estómago.',
   ),
   PreguntaExpedicion(
     id: 'm-pico-garra',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'pico-garra',
-    pregunta:
-        'El águila tiene un pico curvo y ganchudo y fuertes garras afiladas. ¿Qué tipo de alimentación tiene?',
+    pregunta: 'El águila tiene un pico curvo y ganchudo y fuertes garras afiladas. ¿Qué tipo de alimentación tiene?',
     opciones: [
       'Es un ave rapaz carnívora que caza sus presas',
       'Solo filtra barro del fondo con pico plano',
       'Se alimenta únicamente de polen líquido',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Exacto! Las aves rapaces usan sus garras para sujetar la presa y su pico ganchudo para desgarrar.',
+    explicacion: '¡Exacto! Las aves rapaces usan sus garras para sujetar la presa y su pico ganchudo para desgarrar.',
   ),
   PreguntaExpedicion(
     id: 'm-semilla-viajera',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'semilla-viajera',
-    pregunta:
-        '¿Por qué las semillas del diente de león tienen un penacho blanco parecido a un paracaídas?',
+    pregunta: '¿Por qué las semillas del diente de león tienen un penacho blanco parecido a un paracaídas?',
     opciones: [
       'Para hundirse en las rocas del río',
       'Para flotar en el viento y viajar lejos de la planta madre',
       'Para dar calor al tronco en invierno',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Bravo! Su vilano ligero permite que la brisa disperse las semillas hacia nuevos suelos.',
+    explicacion: '¡Bravo! Su vilano ligero permite que la brisa disperse las semillas hacia nuevos suelos.',
   ),
   PreguntaExpedicion(
     id: 'm-esqueleto',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'esqueleto',
-    pregunta:
-        '¿Qué dos partes trabajan juntas en el aparato locomotor para sostenernos y producir el movimiento?',
+    pregunta: '¿Qué dos partes trabajan juntas en el aparato locomotor para sostenernos y producir el movimiento?',
     opciones: [
       'Los dientes y la saliva',
       'Las pestañas y el oído interno',
       'Los huesos del esqueleto y los músculos',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Genial! Los músculos tiran de los huesos en las articulaciones para que podamos movernos.',
+    explicacion: '¡Genial! Los músculos tiran de los huesos en las articulaciones para que podamos movernos.',
   ),
   PreguntaExpedicion(
     id: 'm-anfibio',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'anfibio',
-    pregunta:
-        '¿Qué dos grupos de vertebrados tienen el cuerpo cubierto de pelo o de plumas para mantener su calor?',
+    pregunta: '¿Qué dos grupos de vertebrados tienen el cuerpo cubierto de pelo o de plumas para mantener su calor?',
     opciones: [
       'Los mamíferos (pelo) y las aves (plumas)',
       'Los peces y las medusas',
       'Los reptiles y las lombrices',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Muy bien! Los mamíferos tienen pelo y las aves plumas, lo que les ayuda a conservar su temperatura.',
+    explicacion: '¡Muy bien! Los mamíferos tienen pelo y las aves plumas, lo que les ayuda a conservar su temperatura.',
   ),
   PreguntaExpedicion(
     id: 'm-formas-hoja',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'formas-hoja',
-    pregunta:
-        '¿Cómo se llama el borde de una hoja cuando tiene pequeños picos parecidos a los dientes de una sierra?',
+    pregunta: '¿Cómo se llama el borde de una hoja cuando tiene pequeños picos parecidos a los dientes de una sierra?',
     opciones: ['Borde lobulado redondo', 'Borde aserrado', 'Raíz principal'],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Correcto! Los botánicos observan el limbo y el borde (liso, aserrado o lobulado) para identificar cada árbol.',
+    explicacion: '¡Correcto! Los botánicos observan el limbo y el borde (liso, aserrado o lobulado) para identificar cada árbol.',
   ),
   PreguntaExpedicion(
     id: 'm-estomago',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'estomago',
-    pregunta:
-        'Cuando el bolo alimenticio se mezcla y se bate con los jugos gástricos en el estómago, ¿en qué se transforma?',
+    pregunta: 'Cuando el bolo alimenticio se mezcla y se bate con los jugos gástricos en el estómago, ¿en qué se transforma?',
     opciones: [
       'En aire puro de los pulmones',
       'En saliva fresca de la boca',
       'En una papilla llamada quimo',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Estupendo! En el estómago los jugos gástricos transforman el bolo alimenticio en quimo.',
+    explicacion: '¡Estupendo! En el estómago los jugos gástricos transforman el bolo alimenticio en quimo.',
   ),
   PreguntaExpedicion(
     id: 'm-tucan',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'tucan',
-    pregunta:
-        '¿En qué ecosistema cálido, lluvioso y lleno de árboles altos vive el tucán alcanzando frutos de las ramas?',
+    pregunta: '¿En qué ecosistema cálido, lluvioso y lleno de árboles altos vive el tucán alcanzando frutos de las ramas?',
     opciones: [
       'En la selva tropical',
       'En el desierto de dunas secas',
       'En el hielo de los polos',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Así es! En la selva tropical llueve mucho todo el año y abundan los árboles con frutos.',
+    explicacion: '¡Así es! En la selva tropical llueve mucho todo el año y abundan los árboles con frutos.',
   ),
   PreguntaExpedicion(
     id: 'm-partes-comestibles',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'partes-comestibles',
-    pregunta:
-        'El tomate y la calabaza se forman a partir de la flor y guardan semillas dentro. ¿Qué órgano vegetal son?',
+    pregunta: 'El tomate y la calabaza se forman a partir de la flor y guardan semillas dentro. ¿Qué órgano vegetal son?',
     opciones: [
       'Raíces subterráneas sin semillas',
       'Frutos de la planta',
       'Hojas aciculares de pino',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Exacto! En botánica, cualquier parte que procede de la flor y encierra las semillas es un fruto.',
+    explicacion: '¡Exacto! En botánica, cualquier parte que procede de la flor y encierra las semillas es un fruto.',
   ),
   PreguntaExpedicion(
     id: 'm-avisos',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'avisos',
-    pregunta:
-        '¿Qué órgano del sentido del oído vibra cuando llegan las ondas sonoras y envía el aviso hacia el cerebro?',
+    pregunta: '¿Qué órgano del sentido del oído vibra cuando llegan las ondas sonoras y envía el aviso hacia el cerebro?',
     opciones: [
       'La pupila del ojo',
       'Las papilas gustativas de la lengua',
       'El tímpano y el caracol en el oído',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Muy bien! El sonido entra por la oreja, hace vibrar el tímpano y el oído interno avisa al cerebro.',
+    explicacion: '¡Muy bien! El sonido entra por la oreja, hace vibrar el tímpano y el oído interno avisa al cerebro.',
   ),
   PreguntaExpedicion(
     id: 'm-oso',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'oso',
-    pregunta:
-        'El oso pardo come frutos del bosque, raíces, miel y también peces del río. ¿Qué tipo de dieta tiene?',
+    pregunta: 'El oso pardo come frutos del bosque, raíces, miel y también peces del río. ¿Qué tipo de dieta tiene?',
     opciones: [
       'Es omnívoro porque come alimentos de origen vegetal y animal',
       'Es exclusivamente herbívoro de hierba seca',
       'Fabrica su alimento con luz solar como las plantas',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Perfecto! Los animales omnívoros aprovechan tanto plantas y frutos como otros animales.',
+    explicacion: '¡Perfecto! Los animales omnívoros aprovechan tanto plantas y frutos como otros animales.',
   ),
   PreguntaExpedicion(
     id: 'm-huerto',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'savia-planta',
-    pregunta:
-        '¿Por dónde sube el agua con sales minerales desde la raíz hasta las hojas de una planta?',
+    pregunta: '¿Por dónde sube el agua con sales minerales desde la raíz hasta las hojas de una planta?',
     opciones: [
       'Por los pétalos caídos en el suelo',
       'Por los vasos conductores dentro del tallo',
       'Saltando por fuera de las ramas',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Genial! El tallo sostiene la planta y reparte el agua y el alimento por sus conductos internos.',
+    explicacion: '¡Genial! El tallo sostiene la planta y reparte el agua y el alimento por sus conductos internos.',
   ),
   PreguntaExpedicion(
     id: 'm-descanso',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'descanso',
-    pregunta:
-        '¿Por qué es fundamental dormir suficientes horas cada noche durante la infancia?',
+    pregunta: '¿Por qué es fundamental dormir suficientes horas cada noche durante la infancia?',
     opciones: [
       'Para que los huesos se vuelvan blandos como gelatina',
       'Para no tener que respirar oxígeno',
       'Porque mientras dormimos el cuerpo descansa, crece y el cerebro afianza lo aprendido',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Exacto! El descanso nocturno repara la energía, ayuda al crecimiento y cuida el sistema nervioso.',
+    explicacion: '¡Exacto! El descanso nocturno repara la energía, ayuda al crecimiento y cuida el sistema nervioso.',
   ),
 ];
 
@@ -957,173 +884,145 @@ const _bancoDificil = <PreguntaExpedicion>[
     id: 'd-ecosistema',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'claro-bosque',
-    pregunta:
-        'En una cadena alimentaria del bosque, ¿qué papel cumplen las plantas verdes como la encina o el trébol?',
+    pregunta: 'En una cadena alimentaria del bosque, ¿qué papel cumplen las plantas verdes como la encina o el trébol?',
     opciones: [
       'Son los productores porque fabrican su propio alimento con la luz solar',
       'Son consumidores secundarios depredadores',
       'Solo intervienen cuando no hay luz del sol',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Brillante! Las plantas son los productores del ecosistema y la base de toda la cadena alimentaria.',
+    explicacion: '¡Brillante! Las plantas son los productores del ecosistema y la base de toda la cadena alimentaria.',
   ),
   PreguntaExpedicion(
     id: 'd-fotosintesis',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'hoja-fabrica',
-    pregunta:
-        'Durante la fotosíntesis, la hoja combina savia bruta, luz solar y dióxido de carbono. ¿Qué gas libera al aire?',
+    pregunta: 'Durante la fotosíntesis, la hoja combina savia bruta, luz solar y dióxido de carbono. ¿Qué gas libera al aire?',
     opciones: [
       'Vapor de gasolina',
       'Oxígeno, imprescindible para la respiración de los seres vivos',
       'Sales minerales sólidas',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Excelente! Al fabricar savia elaborada en los cloroplastos, las hojas liberan oxígeno al aire.',
+    explicacion: '¡Excelente! Al fabricar savia elaborada en los cloroplastos, las hojas liberan oxígeno al aire.',
   ),
   PreguntaExpedicion(
     id: 'd-nutrientes',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'nutrientes',
-    pregunta:
-        '¿En qué parte del aparato digestivo se absorbe la mayor parte de los nutrientes?',
+    pregunta: '¿En qué parte del aparato digestivo se absorbe la mayor parte de los nutrientes?',
     opciones: [
       'En los dientes incisivos al morder',
       'En el intestino grueso al expulsar las heces',
       'En el intestino delgado, a través de sus vellosidades',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Impecable! En el intestino delgado se completa la digestión y se absorbe la mayor parte de los nutrientes. La mayoría pasa a la sangre; parte de las grasas entra primero en la linfa.',
+    explicacion: '¡Impecable! En el intestino delgado se completa la digestión y se absorbe la mayor parte de los nutrientes. La mayoría pasa a la sangre; parte de las grasas entra primero en la linfa.',
   ),
   PreguntaExpedicion(
     id: 'd-mariposa',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'mariposa',
-    pregunta:
-        '¿Cómo se llama el proceso de transformación por el que una oruga pasa por crisálida hasta ser mariposa?',
+    pregunta: '¿Cómo se llama el proceso de transformación por el que una oruga pasa por crisálida hasta ser mariposa?',
     opciones: ['Metamorfosis', 'Fotosíntesis', 'Germinación'],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Sobresaliente! Los insectos como la mariposa y los anfibios como la rana realizan la metamorfosis.',
+    explicacion: '¡Sobresaliente! Los insectos como la mariposa y los anfibios como la rana realizan la metamorfosis.',
   ),
   PreguntaExpedicion(
     id: 'd-helecho-espora',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'helecho-espora',
-    pregunta:
-        'Los helechos y los musgos son plantas que nunca tienen flores ni semillas. ¿Cómo se reproducen?',
+    pregunta: 'Los helechos y los musgos son plantas que nunca tienen flores ni semillas. ¿Cómo se reproducen?',
     opciones: [
       'Dando frutos carnosos como el melocotón',
       'Mediante esporas diminutas que en los helechos se forman en los soros',
       'Mediante piñas leñosas como los pinos',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Magnífico! Los musgos y los helechos se reproducen por esporas en lugares húmedos y sombríos.',
+    explicacion: '¡Magnífico! Los musgos y los helechos se reproducen por esporas en lugares húmedos y sombríos.',
   ),
   PreguntaExpedicion(
     id: 'd-reflejo',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'reflejo',
-    pregunta:
-        'En la función de relación, ¿quién lleva los impulsos desde los órganos de los sentidos hasta el cerebro y los músculos?',
+    pregunta: 'En la función de relación, ¿quién lleva los impulsos desde los órganos de los sentidos hasta el cerebro y los músculos?',
     opciones: [
       'Los huesos del esqueleto',
       'Los jugos gástricos del estómago',
       'Los nervios del sistema nervioso',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Perfecto! Los sentidos captan la información y los nervios transmiten las señales al cerebro y al aparato locomotor.',
+    explicacion: '¡Perfecto! Los sentidos captan la información y los nervios transmiten las señales al cerebro y al aparato locomotor.',
   ),
   PreguntaExpedicion(
     id: 'd-artropodo',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'vertebrados-invertebrados',
-    pregunta:
-        '¿Cómo diferenciamos científicamente a un insecto como la abeja de un arácnido como la araña dentro de los artrópodos?',
+    pregunta: '¿Cómo diferenciamos científicamente a un insecto como la abeja de un arácnido como la araña dentro de los artrópodos?',
     opciones: [
       'Los insectos tienen 6 patas y 2 antenas; los arácnidos tienen 8 patas y carecen de antenas',
       'Los insectos tienen columna vertebral ósea y las arañas tienen concha de caracol',
       'Los arácnidos respiran por branquias de pez y tienen plumas',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Exacto! Ambos son artrópodos con patas articuladas, pero los insectos tienen 6 patas y los arácnidos 8.',
+    explicacion: '¡Exacto! Ambos son artrópodos con patas articuladas, pero los insectos tienen 6 patas y los arácnidos 8.',
   ),
   PreguntaExpedicion(
     id: 'd-bosque-clima',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'bosque-clima',
-    pregunta:
-        '¿Por qué la encina del bosque mediterráneo tiene hojas pequeñas, duras y coriáceas durante todo el año?',
+    pregunta: '¿Por qué la encina del bosque mediterráneo tiene hojas pequeñas, duras y coriáceas durante todo el año?',
     opciones: [
       'Para absorber sal marina bajo el océano',
       'Para resistir los veranos largos, secos y calurosos perdiendo muy poca agua',
       'Porque pierde todas sus hojas al llegar octubre',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Sobresaliente! Sus hojas perennes y duras evitan que el árbol se seque durante la sequía estival.',
+    explicacion: '¡Sobresaliente! Sus hojas perennes y duras evitan que el árbol se seque durante la sequía estival.',
   ),
   PreguntaExpedicion(
     id: 'd-celula',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'partes-de-la-celula',
-    pregunta:
-        '¿Cómo se agrupan las células del mismo tipo cuando trabajan juntas en nuestro cuerpo (como en un músculo)?',
+    pregunta: '¿Cómo se agrupan las células del mismo tipo cuando trabajan juntas en nuestro cuerpo (como en un músculo)?',
     opciones: [
       'En rocas minerales inertes',
       'En semillas con cáscara',
       'Forman tejidos, que a su vez se unen formando órganos, aparatos y sistemas',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Científico experto! Células → tejidos → órganos → aparatos y sistemas → organismo completo.',
+    explicacion: '¡Científico experto! Células → tejidos → órganos → aparatos y sistemas → organismo completo.',
   ),
   PreguntaExpedicion(
     id: 'd-branquias',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'branquias',
-    pregunta:
-        '¿Cómo obtienen los peces como el atún o la trucha el oxígeno que necesitan sin salir del agua?',
+    pregunta: '¿Cómo obtienen los peces como el atún o la trucha el oxígeno que necesitan sin salir del agua?',
     opciones: [
       'El agua entra por la boca y pasa por las branquias, que filtran el oxígeno disuelto',
       'Tienen pulmones de ave escondidos en la aleta caudal',
       'No necesitan oxígeno para vivir',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Muy bien! Las branquias tienen superficies finas y muchos capilares que permiten que el oxígeno disuelto en el agua pase a la sangre.',
+    explicacion: '¡Muy bien! Las branquias tienen superficies finas y muchos capilares que permiten que el oxígeno disuelto en el agua pase a la sangre.',
   ),
   PreguntaExpedicion(
     id: 'd-trigo',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'trigo',
-    pregunta:
-        '¿Cómo se llaman los poros microscópicos de las hojas por donde la planta intercambia gases con el aire?',
+    pregunta: '¿Cómo se llaman los poros microscópicos de las hojas por donde la planta intercambia gases con el aire?',
     opciones: ['Alvéolos pulmonares', 'Estomas', 'Tubérculos subterráneos'],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Brillante! A través de los estomas de las hojas entran y salen el dióxido de carbono, el oxígeno y el vapor de agua.',
+    explicacion: '¡Brillante! A través de los estomas de las hojas entran y salen el dióxido de carbono, el oxígeno y el vapor de agua.',
   ),
   PreguntaExpedicion(
     id: 'd-intestinos',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'intestinos',
-    pregunta:
-        '¿Qué ocurre en el intestino grueso con los restos de alimentos que el cuerpo no puede aprovechar?',
+    pregunta: '¿Qué ocurre en el intestino grueso con los restos de alimentos que el cuerpo no puede aprovechar?',
     opciones: [
       'Se convierten de nuevo en bolo alimenticio y suben al esófago',
       'Pasan directamente a los pulmones para convertirse en aire',
       'Se absorbe el agua sobrante y se compactan formando las heces para su expulsión',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Excelente! El intestino grueso recupera el agua y transforma los desechos no digeridos en heces.',
+    explicacion: '¡Excelente! El intestino grueso recupera el agua y transforma los desechos no digeridos en heces.',
   ),
   PreguntaExpedicion(
     id: 'd-pulpo',
@@ -1135,84 +1034,71 @@ const _bancoDificil = <PreguntaExpedicion>[
       'A los vertebrados anfibios',
       'A los insectos con seis patas',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Genial! Todos ellos son moluscos, aunque unos tengan concha externa y otros como el pulpo no.',
+    explicacion: '¡Genial! Todos ellos son moluscos, aunque unos tengan concha externa y otros como el pulpo no.',
   ),
   PreguntaExpedicion(
     id: 'd-recursos-plantas',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'recursos-plantas',
-    pregunta:
-        'La patata crece bajo tierra, tiene yemas y almacena reservas, pero no es una raíz. ¿Qué órgano vegetal es?',
+    pregunta: 'La patata crece bajo tierra, tiene yemas y almacena reservas, pero no es una raíz. ¿Qué órgano vegetal es?',
     opciones: [
       'Un fruto carnoso de árbol',
       'Un tallo subterráneo engrosado llamado tubérculo',
       'Una hoja flotante de charca',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Exacto! La patata es un tubérculo, un tallo subterráneo donde la planta acumula almidón de reserva.',
+    explicacion: '¡Exacto! La patata es un tubérculo, un tallo subterráneo donde la planta acumula almidón de reserva.',
   ),
   PreguntaExpedicion(
     id: 'd-cuidar-sentidos',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'sentidos',
-    pregunta:
-        '¿Por qué no debemos escuchar música con auriculares a un volumen muy alto durante mucho tiempo?',
+    pregunta: '¿Por qué no debemos escuchar música con auriculares a un volumen muy alto durante mucho tiempo?',
     opciones: [
       'Porque gasta el esmalte de los dientes incisivos',
       'Porque impide que el estómago produzca jugos gástricos',
       'Porque las vibraciones intensas pueden dañar el tímpano y las células del oído interno',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Muy bien! Cuidar la salud auditiva moderando el volumen protege el tímpano y el oído interno.',
+    explicacion: '¡Muy bien! Cuidar la salud auditiva moderando el volumen protege el tímpano y el oído interno.',
   ),
   PreguntaExpedicion(
     id: 'd-cadena-equilibrio',
     zonaNombre: 'Reserva de Animales',
     fichaIlustracion: 'claro-bosque',
-    pregunta:
-        'En un ecosistema, ¿qué ocurriría primero con la hierba si desaparecieran todos los herbívoros como los conejos?',
+    pregunta: 'En un ecosistema, ¿qué ocurriría primero con la hierba si desaparecieran todos los herbívoros como los conejos?',
     opciones: [
       'Al principio crecería más hierba al no ser consumida, alterando el equilibrio de toda la red trófica',
       'Los depredadores carnívoros empezarían a hacer la fotosíntesis con sus hojas',
       'Las rocas se transformarían en mamíferos acuáticos',
     ],
-    indiceCorrecto: 0,
-    explicacion:
-        '¡Gran razonamiento! En un ecosistema todos los eslabones dependen unos de otros para mantener el equilibrio.',
+    explicacion: '¡Gran razonamiento! En un ecosistema todos los eslabones dependen unos de otros para mantener el equilibrio.',
   ),
   PreguntaExpedicion(
     id: 'd-fruto',
     zonaNombre: 'Invernadero Botánico',
     fichaIlustracion: 'fruto',
-    pregunta:
-        '¿Qué diferencia hay entre la savia bruta y la savia elaborada que circulan por el interior de una planta?',
+    pregunta: '¿Qué diferencia hay entre la savia bruta y la savia elaborada que circulan por el interior de una planta?',
     opciones: [
       'Son exactamente lo mismo y solo circulan por las flores secas',
       'La savia bruta es agua y sales de la raíz; la savia elaborada lleva los nutrientes fabricados en la hoja',
       'La savia bruta la fabrican las abejas y la savia elaborada cae de la lluvia',
     ],
     indiceCorrecto: 1,
-    explicacion:
-        '¡Sobresaliente! El xilema sube la savia bruta hasta las hojas y el floema reparte la savia elaborada a toda la planta.',
+    explicacion: '¡Sobresaliente! El xilema sube la savia bruta hasta las hojas y el floema reparte la savia elaborada a toda la planta.',
   ),
   PreguntaExpedicion(
     id: 'd-etapas-vida',
     zonaNombre: 'Nuestro Cuerpo',
     fichaIlustracion: 'etapas-vida',
-    pregunta:
-        '¿Cómo cooperan el aparato digestivo, el respiratorio y el circulatorio en la función de nutrición humana?',
+    pregunta: '¿Cómo cooperan el aparato digestivo, el respiratorio y el circulatorio en la función de nutrición humana?',
     opciones: [
       'Solo funciona uno cada día de la semana mientras los demás se apagan',
       'Se encargan únicamente de mover los huesos del codo al saltar',
       'El digestivo aporta nutrientes y el respiratorio oxígeno, y la sangre del circulatorio los reparte a las células',
     ],
     indiceCorrecto: 2,
-    explicacion:
-        '¡Brillante! La nutrición requiere el trabajo coordinado de varios aparatos para llevar nutrientes y oxígeno a cada célula.',
+    explicacion: '¡Brillante! La nutrición requiere el trabajo coordinado de varios aparatos para llevar nutrientes y oxígeno a cada célula.',
   ),
 ];
 
@@ -1234,7 +1120,6 @@ const _retosFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'La rana empieza su vida como renacuajo dentro del agua.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Exacto! La rana nace de un huevo en el agua, es renacuajo y luego se convierte en rana.',
   ),
   PreguntaExpedicion(
@@ -1263,7 +1148,6 @@ const _retosFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las plantas necesitan agua, luz y aire para vivir.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! Sin agua, luz y aire las plantas no pueden crecer.',
   ),
@@ -1318,7 +1202,6 @@ const _retosFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Lavarse las manos antes de comer nos ayuda a no enfermar.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! El agua y el jabón quitan los microbios de las manos.',
   ),
@@ -1352,7 +1235,6 @@ const _retosMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los insectos tienen seis patas.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Exacto! Los insectos son artrópodos con seis patas y el cuerpo en cabeza, tórax y abdomen.',
   ),
   PreguntaExpedicion(
@@ -1373,8 +1255,7 @@ const _retosMedio = <PreguntaExpedicion>[
     pregunta: 'Tres son vertebrados y uno no. ¿Cuál es?',
     opciones: ['Águila', 'Lagarto', 'Salmón', 'Caracol'],
     indiceCorrecto: 3,
-    explicacion:
-        '¡Eso es! El caracol es invertebrado, porque no tiene columna vertebral.',
+    explicacion: '¡Eso es! El caracol es invertebrado, porque no tiene columna vertebral.',
   ),
   PreguntaExpedicion(
     id: 'm-ordenar-rana',
@@ -1392,7 +1273,6 @@ const _retosMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las hojas fabrican el alimento de la planta con la luz del sol.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Con la luz del sol, las hojas fabrican el alimento. Es la fotosíntesis.',
   ),
   PreguntaExpedicion(
@@ -1436,7 +1316,6 @@ const _retosMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los pulmones toman el oxígeno del aire.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Exacto! En los pulmones el oxígeno pasa a la sangre y sale el dióxido de carbono.',
   ),
   PreguntaExpedicion(
@@ -1478,7 +1357,6 @@ const _retosDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'En una cadena alimentaria, las plantas son los productores.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Exacto! Las plantas fabrican su alimento y son el primer eslabón de la cadena.',
   ),
   PreguntaExpedicion(
@@ -1518,7 +1396,6 @@ const _retosDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'En la fotosíntesis la planta toma dióxido de carbono y expulsa oxígeno.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Por eso las plantas son tan importantes para el aire que respiramos.',
   ),
   PreguntaExpedicion(
@@ -1562,7 +1439,6 @@ const _retosDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las neuronas son las células del sistema nervioso.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Exacto! Las neuronas llevan los mensajes entre el cerebro y el resto del cuerpo.',
   ),
   PreguntaExpedicion(
@@ -1620,11 +1496,7 @@ class ExpedicionDiariaPage extends StatefulWidget {
   static List<PreguntaExpedicion> bancoDe(String dificultad) =>
       switch (dificultad) {
         'medio' => const [..._bancoMedio, ..._retosMedio, ..._masMedio],
-        'dificil' => const [
-          ..._bancoDificil,
-          ..._retosDificil,
-          ..._masDificil,
-        ],
+        'dificil' => const [..._bancoDificil, ..._retosDificil, ..._masDificil],
         _ => const [..._bancoFacil, ..._retosFacil, ..._masFacil],
       };
 
@@ -1632,10 +1504,11 @@ class ExpedicionDiariaPage extends StatefulWidget {
   /// misiones de todos los días, así que no se toca.
   static final inicioReparto = DateTime.utc(2026, 1, 5);
 
-  static int _numeroDia(DateTime fecha) =>
-      DateTime.utc(fecha.year, fecha.month, fecha.day)
-          .difference(inicioReparto)
-          .inDays;
+  static int _numeroDia(DateTime fecha) => DateTime.utc(
+    fecha.year,
+    fecha.month,
+    fecha.day,
+  ).difference(inicioReparto).inDays;
 
   static int _semillaDificultad(String dificultad) => switch (dificultad) {
     'medio' => 1,
@@ -2099,7 +1972,6 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
         children: [
           CelebracionRachaDiariaDuolingo(
             rachaDias: _progreso.rachaActiva(widget.fechaReferencia),
-            completadoHoy: true,
           ),
           const SizedBox(height: 12),
           ResumenPrecisionFinal(
@@ -2146,7 +2018,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
         elevation: 0,
         title: Row(
           children: [
-            const IconoLlamaRacha(tamano: 22, activa: true, intensa: true),
+            const IconoLlamaRacha(tamano: 22, intensa: true),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -2165,14 +2037,18 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
               icon: Icon(
                 Icons.tune_rounded,
                 size: 16,
-                color: context.coloresNaturales.contenido(Color(0xFF9A3412)),
+                color: context.coloresNaturales.contenido(
+                  const Color(0xFF9A3412),
+                ),
               ),
               label: Text(
                 context.tr('Nivel'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF9A3412)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF9A3412),
+                  ),
                 ),
               ),
             ),
@@ -2268,7 +2144,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
               children: [
                 Row(
                   children: [
-                    const DibujoMascota(gesto: 'hola', tamano: 60),
+                    const DibujoMascota(tamano: 60),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -2280,7 +2156,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                               fontSize: 17,
                               fontWeight: FontWeight.w900,
                               color: context.coloresNaturales.contenido(
-                                Color(0xFF1E293B),
+                                const Color(0xFF1E293B),
                               ),
                             ),
                           ),
@@ -2293,7 +2169,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                               color: context.coloresNaturales.contenido(
-                                Color(0xFF475569),
+                                const Color(0xFF475569),
                               ),
                               height: 1.3,
                             ),
@@ -2390,7 +2266,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
                                         color: context.coloresNaturales
-                                            .contenido(Color(0xFF334155)),
+                                            .contenido(const Color(0xFF334155)),
                                       ),
                                     ),
                                   ],
@@ -2486,7 +2362,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                         fontSize: 13.5,
                         fontWeight: FontWeight.w900,
                         color: context.coloresNaturales.contenido(
-                          Color(0xFF9A3412),
+                          const Color(0xFF9A3412),
                         ),
                       ),
                     ),
@@ -2515,7 +2391,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
                             color: context.coloresNaturales.contenido(
-                              Color(0xFF9A3412),
+                              const Color(0xFF9A3412),
                             ),
                           ),
                         ),
@@ -2614,8 +2490,10 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-                  offset: Offset(0, 4),
+                  color: context.coloresNaturales.sombra(
+                    const Color(0xFFD0C9B8),
+                  ),
+                  offset: const Offset(0, 4),
                   blurRadius: 0,
                 ),
               ],
@@ -2649,7 +2527,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                           fontSize: 16.5,
                           fontWeight: FontWeight.w900,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF1E293B),
+                            const Color(0xFF1E293B),
                           ),
                           height: 1.25,
                         ),
@@ -2704,17 +2582,16 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                 context.tr(switch (pregunta.tipo) {
                   FormatoRetoDiario.ordenar =>
                     '¡Casi! Esa no va ahora. Piensa qué pasa antes.',
-                  FormatoRetoDiario.adivinanza =>
-                    '¡Casi! Vuelve a leer la adivinanza y prueba con otra opción.',
-                  FormatoRetoDiario.completa =>
-                    '¡Casi! Lee la frase entera con esa palabra y prueba con otra.',
-                  _ =>
-                    '¡Casi! Fíjate bien en la ilustración y prueba con otra opción.',
+                  FormatoRetoDiario.adivinanza => '¡Casi! Vuelve a leer la adivinanza y prueba con otra opción.',
+                  FormatoRetoDiario.completa => '¡Casi! Lee la frase entera con esa palabra y prueba con otra.',
+                  _ => '¡Casi! Fíjate bien en la ilustración y prueba con otra opción.',
                 }),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
-                  color: context.coloresNaturales.contenido(Color(0xFF92400E)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF92400E),
+                  ),
                 ),
               ),
             ),
@@ -2742,7 +2619,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF065F46),
+                        const Color(0xFF065F46),
                       ),
                     ),
                   ),
@@ -2876,8 +2753,8 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0x33F59E0B)),
-              offset: Offset(0, 6),
+              color: context.coloresNaturales.sombra(const Color(0x33F59E0B)),
+              offset: const Offset(0, 6),
               blurRadius: 0,
             ),
           ],
@@ -2885,10 +2762,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CelebracionRachaDiariaDuolingo(
-              rachaDias: rachaDias,
-              completadoHoy: true,
-            ),
+            CelebracionRachaDiariaDuolingo(rachaDias: rachaDias),
             const SizedBox(height: 14),
             const DibujoMascota(gesto: 'racha', tamano: 84),
             const SizedBox(height: 10),
@@ -2898,7 +2772,9 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
-                color: context.coloresNaturales.contenido(Color(0xFF1B4332)),
+                color: context.coloresNaturales.contenido(
+                  const Color(0xFF1B4332),
+                ),
               ),
             ),
             const SizedBox(height: 6),
@@ -2910,7 +2786,9 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
-                color: context.coloresNaturales.contenido(Color(0xFF475569)),
+                color: context.coloresNaturales.contenido(
+                  const Color(0xFF475569),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -2931,7 +2809,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                       ),
                       side: BorderSide(
                         color: context.coloresNaturales.borde(
-                          Color(0xFF1B5E20),
+                          const Color(0xFF1B5E20),
                         ),
                         width: 2,
                       ),
@@ -3224,31 +3102,35 @@ class _EtiquetaTipoReto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (texto, icono, base) = switch (tipo) {
-      FormatoRetoDiario.test => ('Pregunta', Icons.quiz_rounded, Color(0xFF0369A1)),
+      FormatoRetoDiario.test => (
+        'Pregunta',
+        Icons.quiz_rounded,
+        const Color(0xFF0369A1),
+      ),
       FormatoRetoDiario.verdaderoFalso => (
         'Verdadero o falso',
         Icons.rule_rounded,
-        Color(0xFF0F766E),
+        const Color(0xFF0F766E),
       ),
       FormatoRetoDiario.intruso => (
         '¿Cuál es el intruso?',
         Icons.search_rounded,
-        Color(0xFF7C3AED),
+        const Color(0xFF7C3AED),
       ),
       FormatoRetoDiario.ordenar => (
         'Ordena los pasos',
         Icons.format_list_numbered_rounded,
-        Color(0xFFB45309),
+        const Color(0xFFB45309),
       ),
       FormatoRetoDiario.adivinanza => (
         'Adivinanza',
         Icons.psychology_alt_rounded,
-        Color(0xFFBE185D),
+        const Color(0xFFBE185D),
       ),
       FormatoRetoDiario.completa => (
         'Completa la frase',
         Icons.edit_note_rounded,
-        Color(0xFF4D7C0F),
+        const Color(0xFF4D7C0F),
       ),
     };
     final colores = context.coloresNaturales;

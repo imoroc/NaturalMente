@@ -294,11 +294,11 @@ class _OrdenState extends State<_Orden> {
     }
 
     Widget flechaPaso() => Padding(
-      padding: EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Icon(
         Icons.arrow_forward_rounded,
         size: 13,
-        color: context.coloresNaturales.contenido(Color(0xFF64748B)),
+        color: context.coloresNaturales.contenido(const Color(0xFF64748B)),
       ),
     );
 
@@ -401,7 +401,7 @@ class _OrdenState extends State<_Orden> {
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.4,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF0369A1),
+                        const Color(0xFF0369A1),
                       ),
                     ),
                   ),
@@ -413,7 +413,7 @@ class _OrdenState extends State<_Orden> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF15803D),
+                      const Color(0xFF15803D),
                     ),
                   ),
                 ),
@@ -524,7 +524,7 @@ class _OrdenState extends State<_Orden> {
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
                                       color: context.coloresNaturales.contenido(
-                                        Color(0xFF1E293B),
+                                        const Color(0xFF1E293B),
                                       ),
                                     ),
                                   ),
@@ -540,7 +540,7 @@ class _OrdenState extends State<_Orden> {
                                     Icons.swipe_vertical_rounded,
                                     size: 14,
                                     color: context.coloresNaturales.contenido(
-                                      Color(0xFF0284C7),
+                                      const Color(0xFF0284C7),
                                     ),
                                   ),
                                   const SizedBox(width: 4),
@@ -552,9 +552,8 @@ class _OrdenState extends State<_Orden> {
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w800,
-                                        color: context.coloresNaturales.contenido(
-                                          Color(0xFF0369A1),
-                                        ),
+                                        color: context.coloresNaturales
+                                            .contenido(const Color(0xFF0369A1)),
                                       ),
                                     ),
                                   ),
@@ -567,12 +566,16 @@ class _OrdenState extends State<_Orden> {
                                   data: paso.id,
                                   delay: const Duration(milliseconds: 220),
                                   dragAnchorStrategy: pointerDragAnchorStrategy,
-                                  onDragStarted: () => context.sonidoSeleccion(),
+                                  onDragStarted: () =>
+                                      context.sonidoSeleccion(),
                                   feedback: Material(
                                     color: context.coloresNaturales.superficie(
                                       Colors.transparent,
                                     ),
-                                    child: DibujoPasoVida(id: paso.id, tamano: 52),
+                                    child: DibujoPasoVida(
+                                      id: paso.id,
+                                      tamano: 52,
+                                    ),
                                   ),
                                   childWhenDragging: Opacity(
                                     opacity: 0.4,
@@ -720,7 +723,7 @@ class _TarjetaPasoVida extends StatelessWidget {
         children: [
           Icon(
             Icons.add_circle_rounded,
-            color: context.coloresNaturales.contenido(Color(0xFF0284C7)),
+            color: context.coloresNaturales.contenido(const Color(0xFF0284C7)),
             size: 15,
           ),
           const SizedBox(width: 3),
@@ -729,7 +732,9 @@ class _TarjetaPasoVida extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.2,
               fontWeight: FontWeight.w900,
-              color: context.coloresNaturales.contenido(Color(0xFF0369A1)),
+              color: context.coloresNaturales.contenido(
+                const Color(0xFF0369A1),
+              ),
             ),
           ),
         ],
@@ -752,8 +757,8 @@ class _TarjetaPasoVida extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: context.coloresNaturales.sombra(Color(0xFFE2E8F0)),
-                offset: Offset(0, 2),
+                color: context.coloresNaturales.sombra(const Color(0xFFE2E8F0)),
+                offset: const Offset(0, 2),
                 blurRadius: 0,
               ),
             ],
@@ -772,7 +777,7 @@ class _TarjetaPasoVida extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                         fontSize: 12.8,
                         color: context.coloresNaturales.contenido(
-                          Color(0xFF0F172A),
+                          const Color(0xFF0F172A),
                         ),
                       ),
                     ),
@@ -786,7 +791,7 @@ class _TarjetaPasoVida extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         height: 1.15,
                         color: context.coloresNaturales.contenido(
-                          Color(0xFF475569),
+                          const Color(0xFF475569),
                         ),
                       ),
                     ),
@@ -834,20 +839,15 @@ class _Miniatura extends StatelessWidget {
           ? DibujoAlimentoHuerto(id)
           : porte
           ? CustomPaint(painter: PintorPortePlanta(id: id, retrato: true))
-          : FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),
+          : FittedBox(child: Criatura(id: id)),
     );
   }
 }
 
-
 /// Los pasos de la historia en orden, solo con sus dibujos y unidos por
 /// flechas, para la pregunta final.
 class _HistoriaOrdenada extends StatelessWidget {
-  const _HistoriaOrdenada({
-    required this.pasos,
-    required this.alto,
-    super.key,
-  });
+  const _HistoriaOrdenada({required this.pasos, required this.alto, super.key});
 
   final List<String> pasos;
   final double alto;

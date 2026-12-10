@@ -308,20 +308,17 @@ class _InspectorInteractivoNuevoJuegoState
             'Dedos con uñas largas y curvas que aprietan con mucha fuerza.',
           (1, 'buho-nocturno') =>
             'Patas con plumas hasta los dedos y uñas curvas y afiladas.',
-          (1, 'garza-charca') =>
-            'Patas muy largas y finas para andar por el agua sin mojarse el cuerpo.',
+          (1, 'garza-charca') => 'Patas muy largas y finas para andar por el agua sin mojarse el cuerpo.',
           (1, 'pato-cuchara') =>
             'Dedos unidos por una membrana, como unas aletas.',
           (1, 'ardilla-pinar') =>
             'Manos con dedos ágiles que sujetan las piñas mientras come.',
-          (1, _) =>
-            'Manos que sujetan las ramas y patas de atrás palmeadas para nadar.',
+          (1, _) => 'Manos que sujetan las ramas y patas de atrás palmeadas para nadar.',
           (_, 'aguila-real') =>
             'Conejos, perdices y otros animales que caza desde el aire.',
           (_, 'buho-nocturno') =>
             'Ratones y otros animales pequeños que caza de noche.',
-          (_, 'garza-charca') =>
-            'Peces y ranas que atrapa de un golpe rápido.',
+          (_, 'garza-charca') => 'Peces y ranas que atrapa de un golpe rápido.',
           (_, 'pato-cuchara') =>
             'Bichitos y semillas diminutas que cuela del agua.',
           (_, 'ardilla-pinar') => 'Piñones, nueces, bellotas y setas.',
@@ -352,14 +349,11 @@ class _InspectorInteractivoNuevoJuegoState
     if (widget.actividadId == 'grupos') {
       if (_modoHerramienta == 0) {
         return switch (id) {
-          'escarabajo-corteza' || 'cangrejo-rio' =>
-            'Dentro no hay ni un hueso. Lo que brilla es su exoesqueleto, la armadura de fuera.',
-          'pulpo-roca' =>
-            'El escáner no encuentra ningún hueso, porque todo su cuerpo es blando.',
+          'escarabajo-corteza' || 'cangrejo-rio' => 'Dentro no hay ni un hueso. Lo que brilla es su exoesqueleto, la armadura de fuera.',
+          'pulpo-roca' => 'El escáner no encuentra ningún hueso, porque todo su cuerpo es blando.',
           'caballito-mar' =>
             'Brilla una columna de huesos que se enrolla hasta la cola.',
-          _ =>
-            'Brilla una columna de huesos que va de la cabeza a la cola, con costillas.',
+          _ => 'Brilla una columna de huesos que va de la cabeza a la cola, con costillas.',
         };
       }
       if (_modoHerramienta == 1) {
@@ -384,12 +378,15 @@ class _InspectorInteractivoNuevoJuegoState
       }
       return switch (id) {
         'caballo-prado' => '4 patas.',
-        'escarabajo-corteza' => '6 patas articuladas y 2 alas bajo una tapa dura.',
+        'escarabajo-corteza' =>
+          '6 patas articuladas y 2 alas bajo una tapa dura.',
         'gorrion-rama' || 'ciguena-nido' => '2 patas y 2 alas con plumas.',
-        'murcielago-cueva' => '2 patas y 2 alas de piel sobre dedos muy largos.',
+        'murcielago-cueva' =>
+          '2 patas y 2 alas de piel sobre dedos muy largos.',
         'pulpo-roca' => '8 brazos con ventosas y ninguna pata.',
         'cangrejo-rio' => '10 patas articuladas; las 2 primeras son pinzas.',
-        'atun-oceano' || 'caballito-mar' => 'Ninguna pata, porque tiene aletas para nadar.',
+        'atun-oceano' ||
+        'caballito-mar' => 'Ninguna pata, porque tiene aletas para nadar.',
         _ => '4 patas cortas a los lados del cuerpo.',
       };
     }
@@ -815,7 +812,10 @@ class _InspectorInteractivoNuevoJuegoState
       children: [
         // 1. Selector compacto de muestras del nivel
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: movil ? 4 : 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: movil ? 4 : 6,
+          ),
           decoration: BoxDecoration(
             color: context.coloresNaturales.superficie(Colors.white),
             borderRadius: BorderRadius.circular(14),
@@ -826,14 +826,17 @@ class _InspectorInteractivoNuevoJuegoState
           ),
           child: Row(
             children: [
-              if (!movil) Text(
-                context.traducir('Muestras:'),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF475569)),
+              if (!movil)
+                Text(
+                  context.traducir('Muestras:'),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: context.coloresNaturales.contenido(
+                      const Color(0xFF475569),
+                    ),
+                  ),
                 ),
-              ),
               if (!movil) const SizedBox(width: 8),
               Expanded(
                 child: SingleChildScrollView(
@@ -924,8 +927,8 @@ class _InspectorInteractivoNuevoJuegoState
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: ([
-                  Color(0xFFF8FAFC),
-                  Color(0xFFF0F9FF),
+                  const Color(0xFFF8FAFC),
+                  const Color(0xFFF0F9FF),
                 ]).map(context.coloresNaturales.superficie).toList(),
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -945,37 +948,44 @@ class _InspectorInteractivoNuevoJuegoState
                     retoActual: retoActual,
                   )
                 : Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Visor gráfico interactivo a la izquierda
-                Expanded(
-                  flex: 6,
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _modoHerramienta =
-                            (_modoHerramienta + 1) % herramientas.length;
-                      });
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: context.coloresNaturales.superficie(
-                          Colors.white,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: context.coloresNaturales.borde(
-                            herramientaActiva.color.withValues(alpha: 0.55),
-                          ),
-                          width: 2,
-                        ),
-                      ),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(10, 26, 10, 24),
-                              child: CustomPaint(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Visor gráfico interactivo a la izquierda
+                      Expanded(
+                        flex: 6,
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _modoHerramienta =
+                                  (_modoHerramienta + 1) % herramientas.length;
+                            });
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: context.coloresNaturales.superficie(
+                                Colors.white,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: context.coloresNaturales.borde(
+                                  herramientaActiva.color.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                ),
+                                width: 2,
+                              ),
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      10,
+                                      26,
+                                      10,
+                                      24,
+                                    ),
+                                    child: CustomPaint(
                                       painter: _PintorLaboratorioInteractivo(
                                         colores: context.coloresNaturales,
                                         actividadId: widget.actividadId,
@@ -985,192 +995,58 @@ class _InspectorInteractivoNuevoJuegoState
                                         modo: modoSeguro,
                                       ),
                                     ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 6,
-                            left: 8,
-                            right: 8,
-                            child: Row(
-                              children: [
-                                Icon(
-                                  herramientaActiva.icono,
-                                  size: 14,
-                                  color: context.coloresNaturales.contenido(
-                                    herramientaActiva.color,
                                   ),
                                 ),
-                                const SizedBox(width: 4),
-                                Expanded(
+                                Positioned(
+                                  top: 6,
+                                  left: 8,
+                                  right: 8,
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        herramientaActiva.icono,
+                                        size: 14,
+                                        color: context.coloresNaturales
+                                            .contenido(herramientaActiva.color),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          context.traducir(
+                                            _tituloLaboratorio(),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w900,
+                                            color: context.coloresNaturales
+                                                .contenido(
+                                                  herramientaActiva.color,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Positioned(
+                                  bottom: 4,
+                                  left: 8,
+                                  right: 8,
                                   child: Text(
-                                    context.traducir(_tituloLaboratorio()),
+                                    context.traducir(
+                                      'Toca el visor o las herramientas para investigar',
+                                    ),
+                                    textAlign: TextAlign.center,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w900,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
                                       color: context.coloresNaturales.contenido(
-                                        herramientaActiva.color,
+                                        const Color(0xFF64748B),
                                       ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Positioned(
-                            bottom: 4,
-                            left: 8,
-                            right: 8,
-                            child: Text(
-                              context.traducir(
-                                'Toca el visor o las herramientas para investigar',
-                              ),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: context.coloresNaturales.contenido(
-                                  Color(0xFF64748B),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-
-                // Panel derecho: herramientas de prueba + observación científica
-                Expanded(
-                  flex: 6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (int i = 0; i < herramientas.length; i++)
-                            InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () => setState(() => _modoHerramienta = i),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: context.coloresNaturales.superficie(
-                                    modoSeguro == i
-                                        ? herramientas[i].color
-                                        : Colors.white,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: context.coloresNaturales.borde(
-                                      herramientas[i].color,
-                                    ),
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      herramientas[i].icono,
-                                      size: 13,
-                                      color: context.coloresNaturales.contenido(
-                                        modoSeguro == i
-                                            ? Colors.white
-                                            : herramientas[i].color,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        context.traducir(herramientas[i].etiqueta),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: context.coloresNaturales
-                                              .contenido(
-                                                modoSeguro == i
-                                                    ? Colors.white
-                                                    : const Color(0xFF1E293B),
-                                              ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: context.coloresNaturales.superficie(
-                              Colors.white,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: context.coloresNaturales.borde(
-                                const Color(0xFFE2E8F0),
-                              ),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.biotech_rounded,
-                                      size: 16,
-                                      color: context.coloresNaturales.contenido(
-                                        Color(0xFF0284C7),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Expanded(
-                                      child: Text(
-                                        context.traducir(retoActual.nombre),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w900,
-                                          color: context.coloresNaturales
-                                              .contenido(Color(0xFF0F172A)),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  context.traducir(
-                                    _observacionHerramienta(retoActual),
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    height: 1.28,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.coloresNaturales.contenido(
-                                      Color(0xFF334155),
                                     ),
                                   ),
                                 ),
@@ -1179,11 +1055,163 @@ class _InspectorInteractivoNuevoJuegoState
                           ),
                         ),
                       ),
+                      const SizedBox(width: 10),
+
+                      // Panel derecho: herramientas de prueba + observación científica
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (int i = 0; i < herramientas.length; i++)
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: () =>
+                                        setState(() => _modoHerramienta = i),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 160,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: context.coloresNaturales
+                                            .superficie(
+                                              modoSeguro == i
+                                                  ? herramientas[i].color
+                                                  : Colors.white,
+                                            ),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: context.coloresNaturales.borde(
+                                            herramientas[i].color,
+                                          ),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            herramientas[i].icono,
+                                            size: 13,
+                                            color: context.coloresNaturales
+                                                .contenido(
+                                                  modoSeguro == i
+                                                      ? Colors.white
+                                                      : herramientas[i].color,
+                                                ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              context.traducir(
+                                                herramientas[i].etiqueta,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w800,
+                                                color: context.coloresNaturales
+                                                    .contenido(
+                                                      modoSeguro == i
+                                                          ? Colors.white
+                                                          : const Color(
+                                                              0xFF1E293B,
+                                                            ),
+                                                    ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: context.coloresNaturales.superficie(
+                                    Colors.white,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: context.coloresNaturales.borde(
+                                      const Color(0xFFE2E8F0),
+                                    ),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.biotech_rounded,
+                                            size: 16,
+                                            color: context.coloresNaturales
+                                                .contenido(
+                                                  const Color(0xFF0284C7),
+                                                ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Expanded(
+                                            child: Text(
+                                              context.traducir(
+                                                retoActual.nombre,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w900,
+                                                color: context.coloresNaturales
+                                                    .contenido(
+                                                      const Color(0xFF0F172A),
+                                                    ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        context.traducir(
+                                          _observacionHerramienta(retoActual),
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          height: 1.28,
+                                          fontWeight: FontWeight.w700,
+                                          color: context.coloresNaturales
+                                              .contenido(
+                                                const Color(0xFF334155),
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -1306,7 +1334,7 @@ class _TarjetaDestinoNuevoJuego extends StatelessWidget {
                       height: 1.12,
                       fontWeight: FontWeight.w900,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF0F172A),
+                        const Color(0xFF0F172A),
                       ),
                     ),
                   ),

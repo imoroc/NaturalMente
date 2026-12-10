@@ -1337,7 +1337,7 @@ void _sentado(Canvas canvas) {
     );
     _pintarPiel(canvas, _circulo(Offset(50 + lado * 13.4, 71.6), 3.4));
   }
-  _cara(canvas, const Offset(50, 35), 14, gesto: 'mira');
+  _cara(canvas, const Offset(50, 35), 14);
   _mechon(canvas, const Offset(50, 35), 14, const Color(0xFF7C4A21));
   // Un sonajero al lado.
   canvas.drawLine(
@@ -2491,7 +2491,6 @@ void _molecula(Canvas canvas, Offset c, List<Color> atomos, String formula) {
         Color.lerp(atomos[i], Colors.white, .5)!,
         atomos[i],
       ]),
-      grosor: 1.2,
     );
   }
   _rotuloSuelto(

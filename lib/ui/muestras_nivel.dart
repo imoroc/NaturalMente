@@ -69,10 +69,7 @@ class MuestraNivelLugar extends StatelessWidget {
     }
     return SizedBox.square(
       dimension: tamano,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: Criatura(id: id),
-      ),
+      child: FittedBox(child: Criatura(id: id)),
     );
   }
 

@@ -4,13 +4,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
-
 import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 enum EstadoAula { sinCargar, cargando, listo, sinConexion }
 
@@ -232,7 +231,9 @@ class Aula extends ChangeNotifier {
 
   Future<void> _marcarDesvinculado(String perfilId, bool valor) async {
     try {
-      await perfiles.preferenciasDe(perfilId).setBool(_claveDesvinculado, valor);
+      await perfiles
+          .preferenciasDe(perfilId)
+          .setBool(_claveDesvinculado, valor);
     } catch (_) {}
     notifyListeners();
   }
@@ -318,7 +319,9 @@ class Aula extends ChangeNotifier {
           .preferenciasDe(yaEsta.id)
           .setString(
             _claveNube,
-            jsonEncode(PerfilNube(id: encontrado.id, llave: llave.texto).toJson()),
+            jsonEncode(
+              PerfilNube(id: encontrado.id, llave: llave.texto).toJson(),
+            ),
           );
       await sincronizar(yaEsta.id);
       unawaited(enviarPendientes());

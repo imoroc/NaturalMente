@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lo que dura el fundido con el que aparece una imagen recién decodificada.
 const duracionAparicion = Duration(milliseconds: 180);

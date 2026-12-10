@@ -289,7 +289,7 @@ Path _maceta(
     ),
   );
   // El hueco de la tierra (la maceta cortada deja ver dentro).
-  final g = 2.6;
+  const g = 2.6;
   final hueco = Path()
     ..moveTo((x0 + g) * s, (y0 + 4) * s)
     ..lineTo((x1 - g) * s, (y0 + 4) * s)
@@ -1008,7 +1008,7 @@ class PintorClavel extends CustomPainter {
             (a.abs() - math.pi / 2).abs() < .02 && r != 'separados';
         final tono = izquierda ? izq : der;
         final l = largo * s * encoge;
-        final w = .26;
+        const w = .26;
         final borde = Path()..moveTo(0, -1 * s);
         // Pétalo en cuña, con el borde dentado.
         const dientes = 5;
@@ -1934,14 +1934,10 @@ class PintorVasos extends CustomPainter {
     canvas.drawOval(
       Rect.fromCenter(center: fruto, width: 15.5 * s, height: 13.5 * s),
       Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-.4, -.45),
-          colors: const [
-            Color(0xFFFF7A6B),
-            Color(0xFFE53935),
-            Color(0xFFA51B1B),
-          ],
-          stops: const [0, .55, 1],
+        ..shader = const RadialGradient(
+          center: Alignment(-.4, -.45),
+          colors: [Color(0xFFFF7A6B), Color(0xFFE53935), Color(0xFFA51B1B)],
+          stops: [0, .55, 1],
         ).createShader(Rect.fromCircle(center: fruto, radius: 7.5 * s)),
     );
     canvas.drawOval(
@@ -2227,7 +2223,7 @@ class PintorAnillado extends CustomPainter {
     // La copa: grupos de hojas con luz y sombra.
     final hoja = Color.lerp(_verde, const Color(0xFFB08850), seca)!;
     final encoge = 1 - .15 * seca;
-    final grupos = const [
+    const grupos = [
       (32.0, 30.0, 14.0),
       (68.0, 30.0, 14.0),
       (50.0, 20.0, 18.0),
@@ -3053,8 +3049,8 @@ class PintorCorteRama extends CustomPainter {
       c,
       _madera * s,
       Paint()
-        ..shader = RadialGradient(
-          colors: const [Color(0xFFF3DFAE), Color(0xFFE2C487)],
+        ..shader = const RadialGradient(
+          colors: [Color(0xFFF3DFAE), Color(0xFFE2C487)],
         ).createShader(Rect.fromCircle(center: c, radius: _madera * s)),
     );
     for (final r in const [9.5, 13.0, 16.5, 19.6]) {
@@ -3110,7 +3106,7 @@ class PintorCorteRama extends CustomPainter {
     if (e == 'medula') return;
     // La lupa: los vasos vistos a lo largo.
     final madera = e == 'madera';
-    final lupa = Offset(79, 31) * s;
+    final lupa = const Offset(79, 31) * s;
     final radio = 19 * s * u;
     final desde = c + Offset((r0 + r1) / 2 * s, 0);
     canvas.drawLine(

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/main.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
@@ -83,7 +83,9 @@ void main() {
     }
   });
 
-  testWidgets('la tarjeta se hunde y vuelve al cancelar el toque', (tester) async {
+  testWidgets('la tarjeta se hunde y vuelve al cancelar el toque', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(360, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
@@ -140,7 +142,7 @@ void main() {
     expect(find.byKey(const Key('dificultad-reto-facil')), findsOneWidget);
     await _atras(tester);
 
-    await tester.runAsync(() => progreso.completarExpedicionDiaria());
+    await tester.runAsync(progreso.completarExpedicionDiaria);
     await tester.pump();
     expect(find.text('Completado por hoy'), findsOneWidget);
     expect(find.byTooltip('Racha: 1 día'), findsOneWidget);
@@ -255,8 +257,14 @@ void main() {
 
     // Una etapa fuera de sitio da la pista y se puede seguir.
     await _tocar(tester, const Key('paso-nace'));
-    expect(find.textContaining('solo se ve con un microscopio'), findsOneWidget);
-    expect(find.byKey(const Key('paso-nace'), skipOffstage: false), findsOneWidget);
+    expect(
+      find.textContaining('solo se ve con un microscopio'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('paso-nace'), skipOffstage: false),
+      findsOneWidget,
+    );
 
     await _tocar(tester, const Key('paso-celulas'));
     expect(find.text('Al principio'), findsOneWidget);
@@ -267,58 +275,73 @@ void main() {
     expect(find.textContaining('Reto 2 de'), findsOneWidget);
   });
 
-  testWidgets('la dificultad se elige antes de empezar y se puede cambiar de nivel', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 700));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(
+    'la dificultad se elige antes de empezar y se puede cambiar de nivel',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
-    await _hasta(tester, find.byKey(const Key('zona-reserva')));
+      await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+      await _hasta(tester, find.byKey(const Key('zona-reserva')));
 
-    await _tocar(tester, const Key('tarjeta-album-principal'));
-    expect(find.byKey(const Key('album-reserva')), findsOneWidget);
-    expect(find.byKey(const Key('album-invernadero')), findsOneWidget);
-    expect(find.byKey(const Key('album-cuerpo')), findsOneWidget);
-    await _atras(tester);
+      await _tocar(tester, const Key('tarjeta-album-principal'));
+      expect(find.byKey(const Key('album-reserva')), findsOneWidget);
+      expect(find.byKey(const Key('album-invernadero')), findsOneWidget);
+      expect(find.byKey(const Key('album-cuerpo')), findsOneWidget);
+      await _atras(tester);
 
-    await _tocar(tester, const Key('zona-reserva'));
-    await _tocar(tester, const Key('juego-hogar'));
+      await _tocar(tester, const Key('zona-reserva'));
+      await _tocar(tester, const Key('juego-hogar'));
 
-    expect(find.byKey(const Key('nivel-facil')), findsOneWidget);
-    expect(find.byKey(const Key('nivel-medio')), findsOneWidget);
-    expect(find.byKey(const Key('nivel-dificil')), findsOneWidget);
-    expect(find.byKey(const Key('sitio-desierto')), findsNothing);
+      expect(find.byKey(const Key('nivel-facil')), findsOneWidget);
+      expect(find.byKey(const Key('nivel-medio')), findsOneWidget);
+      expect(find.byKey(const Key('nivel-dificil')), findsOneWidget);
+      expect(find.byKey(const Key('sitio-desierto')), findsNothing);
 
-    await _tocar(tester, const Key('nivel-facil'));
+      await _tocar(tester, const Key('nivel-facil'));
 
-    await _tocar(tester, const Key('sitio-desierto'));
-    expect(find.text('Siguiente', skipOffstage: false), findsNothing);
-    expect(find.textContaining('Reto 2 de '), findsOneWidget);
+      await _tocar(tester, const Key('sitio-desierto'));
+      expect(find.text('Siguiente', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Reto 2 de '), findsOneWidget);
 
-    await _tocar(tester, const Key('cambiar-nivel'));
-    expect(find.byKey(const Key('nivel-medio')), findsOneWidget);
+      await _tocar(tester, const Key('cambiar-nivel'));
+      expect(find.byKey(const Key('nivel-medio')), findsOneWidget);
 
-    await _tocar(tester, const Key('nivel-medio'));
-    expect(find.byKey(const Key('sitio-selva'), skipOffstage: false), findsOneWidget);
-    expect(find.byKey(const Key('sitio-rio'), skipOffstage: false), findsOneWidget);
+      await _tocar(tester, const Key('nivel-medio'));
+      expect(
+        find.byKey(const Key('sitio-selva'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('sitio-rio'), skipOffstage: false),
+        findsOneWidget,
+      );
 
-    await _tocar(tester, const Key('sitio-desierto'));
-    expect(
-      find.byKey(
-        const Key('pregunta-adaptacion-escorpion-desierto'),
-        skipOffstage: false,
-      ),
-      findsOneWidget,
-    );
-    // La curiosidad ya no sale en el juego: se lee en el álbum.
-    expect(
-      find.byKey(const Key('curiosidad-escorpion-desierto'), skipOffstage: false),
-      findsNothing,
-    );
+      await _tocar(tester, const Key('sitio-desierto'));
+      expect(
+        find.byKey(
+          const Key('pregunta-adaptacion-escorpion-desierto'),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      // La curiosidad ya no sale en el juego: se lee en el álbum.
+      expect(
+        find.byKey(
+          const Key('curiosidad-escorpion-desierto'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
 
-    await _tocar(tester, const Key('adaptacion-escorpion-desierto-caparazon'));
-    expect(find.text('Siguiente', skipOffstage: false), findsNothing);
-    expect(find.textContaining('Reto 2 de '), findsOneWidget);
-  });
+      await _tocar(
+        tester,
+        const Key('adaptacion-escorpion-desierto-caparazon'),
+      );
+      expect(find.text('Siguiente', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Reto 2 de '), findsOneWidget);
+    },
+  );
 }
 
 Future<void> _tocar(WidgetTester tester, Key key) async {

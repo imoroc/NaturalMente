@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
@@ -170,7 +170,7 @@ void main() {
       }
       final reto = p.reto;
       expect(p.faseDivision, FaseDivision.predecir);
-      expect(() => p.pasarDia(), throwsStateError);
+      expect(p.pasarDia, throwsStateError);
       expect(p.predecir(3), isFalse);
       expect(p.resultado!.frase, reto.pista);
       expect(p.predecir(2), isTrue);

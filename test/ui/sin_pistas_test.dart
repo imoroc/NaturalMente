@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
@@ -183,18 +183,50 @@ class _Foto {
 
 /// Claves que no son una respuesta: navegar, elegir pieza o confirmar.
 const _navegacion = [
-  'nivel-', 'continuar-paso', 'comprobar', 'avanzar', 'luz-empezar',
-  'carrera-ya', 'pieza-', 'corredor-', 'animal-', 'objeto-', 'ingrediente-',
-  'masticar', 'abrir', 'fin-', 'eco-pieza-', 'eco-restaurar', 'prueba-',
-  'observar-', 'ver-pista', 'luz-probar', 'maceta-', 'hueco-', 'dia-mas',
-  'lampara-', 'sitio-', 'regadera', 'luz-seguir',
-  'ficha-', 'ranura-', 'semilla-', 'lupa', 'altura-', 'germinador-',
+  'nivel-',
+  'continuar-paso',
+  'comprobar',
+  'avanzar',
+  'luz-empezar',
+  'carrera-ya',
+  'pieza-',
+  'corredor-',
+  'animal-',
+  'objeto-',
+  'ingrediente-',
+  'masticar',
+  'abrir',
+  'fin-',
+  'eco-pieza-',
+  'eco-restaurar',
+  'prueba-',
+  'observar-',
+  'ver-pista',
+  'luz-probar',
+  'maceta-',
+  'hueco-',
+  'dia-mas',
+  'lampara-',
+  'sitio-',
+  'regadera',
+  'luz-seguir',
+  'ficha-',
+  'ranura-',
+  'semilla-',
+  'lupa',
+  'altura-',
+  'germinador-',
 ];
 
 /// Familias de claves en las que el grupo de opciones se distingue por los dos
 /// primeros trozos (`control-agua-…`, `respuesta-boca-…`).
 const _dobles = {
-  'control', 'eco', 'respuesta', 'funcion', 'adaptacion', 'final',
+  'control',
+  'eco',
+  'respuesta',
+  'funcion',
+  'adaptacion',
+  'final',
 };
 
 final _rotulos = RegExp(
@@ -206,13 +238,13 @@ final _rotulos = RegExp(
 _Foto? _fotografiar(WidgetTester tester, String clave) {
   if (_navegacion.any(clave.startsWith)) return null;
   final claves = <String>{
-    for (final e in find
-        .byWidgetPredicate((w) => w.key is ValueKey<String>)
-        .evaluate())
+    for (final e
+        in find.byWidgetPredicate((w) => w.key is ValueKey<String>).evaluate())
       (e.widget.key! as ValueKey<String>).value,
   };
   final partes = clave.split('-');
-  final grupo = '${partes.take(_dobles.contains(partes.first) ? 2 : 1).join('-')}-';
+  final grupo =
+      '${partes.take(_dobles.contains(partes.first) ? 2 : 1).join('-')}-';
   final familia = claves.where((k) => k.startsWith(grupo)).toList();
   if (familia.length < 2) return null;
 
@@ -228,9 +260,12 @@ _Foto? _fotografiar(WidgetTester tester, String clave) {
     opciones[k] = _textos(textos.evaluate());
     sitio[k] = tester.getTopLeft(find.byKey(ValueKey(k)).first);
   }
-  final pregunta = _textos(
-    find.byType(Text).evaluate().where((e) => !enOpciones.contains(e)),
-  ).where((t) => !_rotulos.hasMatch(t) && !RegExp(r' · \d+ de \d+$').hasMatch(t));
+  final pregunta =
+      _textos(
+        find.byType(Text).evaluate().where((e) => !enOpciones.contains(e)),
+      ).where(
+        (t) => !_rotulos.hasMatch(t) && !RegExp(r' · \d+ de \d+$').hasMatch(t),
+      );
   final orden = familia.toList()
     ..sort((a, b) {
       final pa = sitio[a]!, pb = sitio[b]!;
@@ -245,12 +280,56 @@ List<String> _textos(Iterable<Element> elementos) => {
 }.toList();
 
 const _vacias = {
-  'para', 'pero', 'como', 'cuando', 'donde', 'esta', 'este', 'esto', 'estos',
-  'estas', 'sobre', 'entre', 'hasta', 'desde', 'tiene', 'tienen', 'hace',
-  'hacen', 'puede', 'pueden', 'cada', 'todo', 'toda', 'todos', 'todas', 'otro',
-  'otra', 'otros', 'otras', 'porque', 'solo', 'mucho', 'mucha', 'muchos',
-  'muchas', 'tambien', 'antes', 'despues', 'mismo', 'misma', 'nada', 'algo',
-  'bien', 'parte', 'partes', 'cual', 'cuales', 'tras', 'unas', 'unos',
+  'para',
+  'pero',
+  'como',
+  'cuando',
+  'donde',
+  'esta',
+  'este',
+  'esto',
+  'estos',
+  'estas',
+  'sobre',
+  'entre',
+  'hasta',
+  'desde',
+  'tiene',
+  'tienen',
+  'hace',
+  'hacen',
+  'puede',
+  'pueden',
+  'cada',
+  'todo',
+  'toda',
+  'todos',
+  'todas',
+  'otro',
+  'otra',
+  'otros',
+  'otras',
+  'porque',
+  'solo',
+  'mucho',
+  'mucha',
+  'muchos',
+  'muchas',
+  'tambien',
+  'antes',
+  'despues',
+  'mismo',
+  'misma',
+  'nada',
+  'algo',
+  'bien',
+  'parte',
+  'partes',
+  'cual',
+  'cuales',
+  'tras',
+  'unas',
+  'unos',
 };
 
 String _limpia(String t) {

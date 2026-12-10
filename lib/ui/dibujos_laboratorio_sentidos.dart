@@ -665,7 +665,7 @@ class PintorTrozo extends CustomPainter {
       const Rect.fromLTWH(8, 70, 84, 22),
       _relleno(const Color(0x22000000)),
     );
-    final plato = const Rect.fromLTWH(8, 66, 84, 22);
+    const plato = Rect.fromLTWH(8, 66, 84, 22);
     canvas.drawOval(
       plato,
       _degradado(plato, const [Colors.white, Color(0xFFE2E8F0)]),
@@ -1206,7 +1206,7 @@ class PintorCompas extends CustomPainter {
     canvas.drawCircle(arriba, 3.6, _relleno(const Color(0xFF475569)));
     canvas.drawCircle(arriba, 1.4, _relleno(const Color(0xFFCBD5E1)));
     if (conMedida) {
-      final y = 49.0;
+      const y = 49.0;
       final medida = _trazo(const Color(0xFF7C3AED), .9);
       canvas.drawLine(Offset(izq.dx, y), Offset(der.dx, y), medida);
       for (final x in [izq.dx, der.dx]) {

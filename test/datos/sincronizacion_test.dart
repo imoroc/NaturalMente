@@ -179,7 +179,11 @@ void main() {
   });
 
   test('si se cambia la llave en otro dispositivo, este lo avisa y no duplica al niño', () async {
-    final clase = _Dispositivo('clase', nube, valores: {'economia/semillas': 10});
+    final clase = _Dispositivo(
+      'clase',
+      nube,
+      valores: {'economia/semillas': 10},
+    );
     final perfil = clase.perfiles.activo;
     final llave = Llave.leer((await clase.aula.crearLlave(perfil.id))!.llave)!;
     final casa = _Dispositivo('casa', nube);
@@ -209,47 +213,81 @@ void main() {
 
     // Con la llave nueva vuelve a su mismo Natu y se envía lo pendiente.
     expect(
-      await casa.aula.canjearLlave(perfil.animal, perfil.adjetivo, Llave.leer(nueva!.llave)!),
+      await casa.aula.canjearLlave(
+        perfil.animal,
+        perfil.adjetivo,
+        Llave.leer(nueva!.llave)!,
+      ),
       ResultadoCanje.recuperado,
     );
     await casa.aula.enviarPendientes();
-    expect(casa.perfiles.lista, hasLength(2), reason: 'el mismo Natu, no uno nuevo');
+    expect(
+      casa.perfiles.lista,
+      hasLength(2),
+      reason: 'el mismo Natu, no uno nuevo',
+    );
     expect(casa.aula.desvinculado(enCasa), isFalse);
     expect(casa.aula.pendientes(enCasa), isEmpty);
     expect(nube.totalRecibidos, 1);
   });
 
-  test('quitar un jugador de un dispositivo no borra su progreso de la nube', () async {
-    final clase = _Dispositivo('clase', nube, valores: {'economia/semillas': 30});
-    final perfil = clase.perfiles.activo;
-    final llave = Llave.leer((await clase.aula.crearLlave(perfil.id))!.llave)!;
-    final tablet = _Dispositivo('tablet-cole', nube);
-    await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave);
-    final enTablet = tablet.perfiles.activo.id;
+  test(
+    'quitar un jugador de un dispositivo no borra su progreso de la nube',
+    () async {
+      final clase = _Dispositivo(
+        'clase',
+        nube,
+        valores: {'economia/semillas': 30},
+      );
+      final perfil = clase.perfiles.activo;
+      final llave = Llave.leer(
+        (await clase.aula.crearLlave(perfil.id))!.llave,
+      )!;
+      final tablet = _Dispositivo('tablet-cole', nube);
+      await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave);
+      final enTablet = tablet.perfiles.activo.id;
 
-    expect(await tablet.aula.quitarDeEsteDispositivo(enTablet), ResultadoQuitar.quitado);
-    expect(tablet.perfiles.lista, hasLength(1));
-    expect(nube.perfilesBorrados, isEmpty);
-    // En la otra tablet sigue igual y esta puede volver a traerlo.
-    expect(await clase.aula.sincronizar(perfil.id), isTrue);
-    expect(clase.semillas, 30);
-    expect(
-      await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave),
-      ResultadoCanje.recuperado,
-    );
-    expect(tablet.semillas, 30);
-  });
+      expect(
+        await tablet.aula.quitarDeEsteDispositivo(enTablet),
+        ResultadoQuitar.quitado,
+      );
+      expect(tablet.perfiles.lista, hasLength(1));
+      expect(nube.perfilesBorrados, isEmpty);
+      // En la otra tablet sigue igual y esta puede volver a traerlo.
+      expect(await clase.aula.sincronizar(perfil.id), isTrue);
+      expect(clase.semillas, 30);
+      expect(
+        await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave),
+        ResultadoCanje.recuperado,
+      );
+      expect(tablet.semillas, 30);
+    },
+  );
 
   test('no se quita un jugador con partidas sin enviar', () async {
     final clase = _Dispositivo('clase', nube);
-    final otro = await clase.perfiles.crear(animal: 'lobo', adjetivo: 'feliz', color: 'azul');
+    final otro = await clase.perfiles.crear(
+      animal: 'lobo',
+      adjetivo: 'feliz',
+      color: 'azul',
+    );
     await clase.aula.crearLlave(otro!.id);
     clase.repo.sinConexion = true;
     await clase.aula.guardarResultado(
       otro.id,
-      ResultadoAula(idLocal: 'p1', juegoId: 'j', version: 1, aciertos: 1, total: 1, jugado: DateTime(2026)),
+      ResultadoAula(
+        idLocal: 'p1',
+        juegoId: 'j',
+        version: 1,
+        aciertos: 1,
+        total: 1,
+        jugado: DateTime(2026),
+      ),
     );
-    expect(await clase.aula.quitarDeEsteDispositivo(otro.id), ResultadoQuitar.pendientes);
+    expect(
+      await clase.aula.quitarDeEsteDispositivo(otro.id),
+      ResultadoQuitar.pendientes,
+    );
     expect(clase.perfiles.lista, hasLength(2));
   });
 }

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/main.dart';
@@ -344,7 +344,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('con la voz activada, la pregunta tiene botón para escucharla', (tester) async {
+  testWidgets('con la voz activada, la pregunta tiene botón para escucharla', (
+    tester,
+  ) async {
     await abrirAula(
       tester,
       repositorio: RepositorioAulaFalso(),

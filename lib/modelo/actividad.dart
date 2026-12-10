@@ -1,27 +1,24 @@
-import 'package:naturalmente/modelo/digestion.dart';
-import 'package:naturalmente/modelo/herbario.dart';
-
-import 'package:naturalmente/modelo/ecosistema.dart';
-
 import 'package:naturalmente/modelo/adivinanza.dart';
-import 'package:naturalmente/modelo/memoria.dart';
-import 'package:naturalmente/modelo/nacimiento.dart';
-import 'package:naturalmente/modelo/rescate.dart';
 import 'package:naturalmente/modelo/carrera.dart';
-import 'package:naturalmente/modelo/linterna.dart';
-import 'package:naturalmente/modelo/oscuras.dart';
-import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/modelo/circulacion.dart';
-import 'package:naturalmente/modelo/savia.dart';
-import 'package:naturalmente/modelo/plato.dart';
-import 'package:naturalmente/modelo/sentidos.dart';
-import 'package:naturalmente/modelo/vida.dart';
-import 'package:naturalmente/modelo/pelicula.dart';
 import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
+import 'package:naturalmente/modelo/digestion.dart';
+import 'package:naturalmente/modelo/ecosistema.dart';
+import 'package:naturalmente/modelo/germinacion.dart';
+import 'package:naturalmente/modelo/herbario.dart';
+import 'package:naturalmente/modelo/linterna.dart';
+import 'package:naturalmente/modelo/memoria.dart';
+import 'package:naturalmente/modelo/nacimiento.dart';
+import 'package:naturalmente/modelo/oscuras.dart';
+import 'package:naturalmente/modelo/pelicula.dart';
+import 'package:naturalmente/modelo/plato.dart';
+import 'package:naturalmente/modelo/rescate.dart';
 import 'package:naturalmente/modelo/respiracion.dart';
+import 'package:naturalmente/modelo/savia.dart';
+import 'package:naturalmente/modelo/sentidos.dart';
+import 'package:naturalmente/modelo/vida.dart';
 import 'package:naturalmente/modelo/vivo.dart';
-
 
 class Opcion {
   const Opcion({required this.id, required this.nombre});
@@ -107,10 +104,7 @@ class Reto {
   final List<PreguntaExtra> masPreguntas;
 
   /// Todas las preguntas que se hacen después de colocar el reto, en orden.
-  List<PreguntaExtra> get preguntasTras => [
-    ?adaptacion,
-    ...masPreguntas,
-  ];
+  List<PreguntaExtra> get preguntasTras => [?adaptacion, ...masPreguntas];
 
   factory Reto.desdeMapa(Map<String, dynamic> mapa) {
     return Reto(
@@ -272,7 +266,6 @@ class Actividad {
   final LaboratorioVida? vida;
   final JuegoPlato? plato;
 
-
   bool get tieneFrases {
     if (tipo == 'ecosistema') return ecosistema != null;
     if (tipo == 'herbario') return herbario != null;
@@ -369,22 +362,16 @@ class Actividad {
           : Vivo.desdeMapa(mapa['vivo'] as Map<String, dynamic>),
       respiracion: mapa['respiracion'] == null
           ? null
-          : Respiracion.desdeMapa(
-              mapa['respiracion'] as Map<String, dynamic>,
-            ),
+          : Respiracion.desdeMapa(mapa['respiracion'] as Map<String, dynamic>),
       cuidados: mapa['cuidados'] == null
           ? null
-          : CuidadosCuerpo.desdeMapa(
-              mapa['cuidados'] as Map<String, dynamic>,
-            ),
+          : CuidadosCuerpo.desdeMapa(mapa['cuidados'] as Map<String, dynamic>),
       dia: mapa['dia'] == null
           ? null
           : DiaNatu.desdeMapa(mapa['dia'] as Map<String, dynamic>),
       circulacion: mapa['circulacion'] == null
           ? null
-          : Circulacion.desdeMapa(
-              mapa['circulacion'] as Map<String, dynamic>,
-            ),
+          : Circulacion.desdeMapa(mapa['circulacion'] as Map<String, dynamic>),
       savia: mapa['savia'] == null
           ? null
           : LaboratorioSavia.desdeMapa(mapa['savia'] as Map<String, dynamic>),

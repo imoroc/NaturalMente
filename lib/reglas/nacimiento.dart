@@ -20,7 +20,6 @@ Resultado resolverCiclo({
       acierto: false,
       frase: ciclo.frases['incompleto']!,
       estado: 'incompleto',
-      gesto: 'pensando',
     );
   }
   for (var i = 0; i < ciclo.respuesta.length; i++) {
@@ -164,12 +163,7 @@ class PartidaParejas {
     } else {
       seleccionada = cria;
       adultoFallido = adulto;
-      resultado = Resultado(
-        acierto: false,
-        frase: datos.pista,
-        estado: 'otra',
-        gesto: 'pensando',
-      );
+      resultado = Resultado(acierto: false, frase: datos.pista, estado: 'otra');
     }
   }
 }

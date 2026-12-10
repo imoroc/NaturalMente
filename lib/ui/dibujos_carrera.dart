@@ -25,7 +25,6 @@ class DibujoCorredor extends StatelessWidget {
         width: tamano,
         height: tamano,
         child: FittedBox(
-          fit: BoxFit.contain,
           child: SpriteEspecieSantuario(id: id, tamano: tamano),
         ),
       );
@@ -65,7 +64,6 @@ class LupaParte extends StatelessWidget {
       ),
       child: ClipOval(
         child: Stack(
-          clipBehavior: Clip.hardEdge,
           children: [
             Positioned(
               left: tamano / 2 - lupa.x * grande,
@@ -548,7 +546,7 @@ class _PintorTramo extends CustomPainter {
     ]) {
       final base = Offset(w * x, h * .92);
       final p = Path()..moveTo(base.dx, base.dy);
-      final pasos = 4;
+      const pasos = 4;
       for (var i = 1; i <= pasos; i++) {
         final y = base.dy - h * alto * i / pasos;
         final dx = (i.isOdd ? 1 : -1) * u * .05;

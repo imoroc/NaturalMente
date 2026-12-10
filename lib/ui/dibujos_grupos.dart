@@ -1562,7 +1562,7 @@ void _piel(Canvas c, String id) {
         final y = rnd.nextDouble() * 1.1 - .05;
         final l = caballo ? .06 : .035;
         final color = switch (i % 4) {
-          0 => _oscuro(base, .35),
+          0 => _oscuro(base),
           1 => Color.lerp(base, Colors.white, .2)!,
           2 => Color.lerp(base, const Color(0xFFFFCC80), .25)!,
           _ => base,

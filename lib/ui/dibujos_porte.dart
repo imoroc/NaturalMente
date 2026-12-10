@@ -67,8 +67,7 @@ const _datos = <String, _Datos>{
   'boj': _Datos(1.1, 1.1, _Porte.arbusto, .015),
 };
 
-_Datos _de(String id) =>
-    _datos[id] ?? const _Datos(1, 1, _Porte.hierba, .3, anual: false);
+_Datos _de(String id) => _datos[id] ?? const _Datos(1, 1, _Porte.hierba, .3);
 
 /// Altura real de la planta, en metros.
 double alturaPorte(String id) => _de(id).alto;
@@ -466,7 +465,7 @@ class PintorPortePlanta extends CustomPainter {
 
     // Escala: cabe la planta, el niño y un poco de cielo.
     const regla = 30.0;
-    final arriba = 18.0;
+    const arriba = 18.0;
     final altoVisto = math.max(d.alto * 1.08, 1.6);
     final ppmAlto = (suelo - arriba) / altoVisto;
     final ninoX = -d.ancho / 2 - math.max(.55, d.ancho * .08);
@@ -607,9 +606,9 @@ class PintorPortePlanta extends CustomPainter {
 
   void _nino(Canvas c, Offset pies, double ppm, String etiqueta) {
     Offset q(double x, double y) => pies + Offset(x * ppm, -y * ppm);
-    final piel = const Color(0xFFF1C27D);
-    final camiseta = const Color(0xFF14B8A6);
-    final pantalon = const Color(0xFF3B5B92);
+    const piel = Color(0xFFF1C27D);
+    const camiseta = Color(0xFF14B8A6);
+    const pantalon = Color(0xFF3B5B92);
     final borde = _linea(const Color(0xFF1E293B), math.max(.6, ppm * .012));
     // Piernas y zapatillas.
     for (final s in [-1.0, 1.0]) {
@@ -1804,7 +1803,7 @@ void _talloVerde(Canvas c, String id) {
         }
       }
     case 'trigo':
-      final g = const Color(0xFFB5B33A);
+      const g = Color(0xFFB5B33A);
       c.drawRect(const Rect.fromLTWH(36, 0, 28, 100), _relleno(g));
       c.drawRect(
         const Rect.fromLTWH(40, 0, 6, 100),

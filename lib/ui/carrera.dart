@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -10,12 +9,12 @@ import 'package:naturalmente/modelo/carrera.dart';
 import 'package:naturalmente/reglas/carrera.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_carrera.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -547,25 +546,25 @@ class _CarreraPageState extends State<CarreraPage>
       centro: (context, ancho, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        if (ronda != null) ...[
-          _pista(partida, ancho),
-          if (_carreraVista && !_enMarcha) ...[
+          if (ronda != null) ...[
+            _pista(partida, ancho),
+            if (_carreraVista && !_enMarcha) ...[
+              const SizedBox(height: 10),
+              _podio(partida),
+            ],
             const SizedBox(height: 10),
-            _podio(partida),
+            _salida(partida, ronda),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              key: const Key('carrera-ya'),
+              style: EstilosJuego.accion,
+              onPressed: partida.listo && !partida.completa && !_enMarcha
+                  ? _salir
+                  : null,
+              icon: const Icon(Icons.flag_rounded),
+              label: const Texto('¡Ya!'),
+            ),
           ],
-          const SizedBox(height: 10),
-          _salida(partida, ronda),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            key: const Key('carrera-ya'),
-            style: EstilosJuego.accion,
-            onPressed: partida.listo && !partida.completa && !_enMarcha
-                ? _salir
-                : null,
-            icon: const Icon(Icons.flag_rounded),
-            label: const Texto('¡Ya!'),
-          ),
-        ],
         ],
       ),
       abajo: const [],
@@ -1112,12 +1111,12 @@ class _CarreraPageState extends State<CarreraPage>
             ),
             const SizedBox(height: 6),
             if (enSalida.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 10),
                 child: Texto(
                   '¡Todos en su sitio!',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: TextStyle(fontWeight: FontWeight.w800),
                 ),
               )
             else

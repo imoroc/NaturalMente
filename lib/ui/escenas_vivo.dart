@@ -483,8 +483,8 @@ class PintorMicroscopioVivo extends CustomPainter {
       canvas.drawPath(
         campo,
         Paint()
-          ..shader = RadialGradient(
-            colors: const [Color(0xFFFFFDF0), Color(0xFFFDF3C7)],
+          ..shader = const RadialGradient(
+            colors: [Color(0xFFFFFDF0), Color(0xFFFDF3C7)],
           ).createShader(Rect.fromCircle(center: centro, radius: radio)),
       );
       canvas.save();

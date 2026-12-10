@@ -8,7 +8,7 @@ Implementado el coordinador común en FeedbackAcierto: adquisición síncrona de
 
 El piloto está aplicado a las 17 actividades de tipo `lugar` que usan JuegoPage, en sus tres dificultades. Conserva el reto acertado durante el check, retrasa las preguntas de comprensión y el progreso presentado y descarta respuestas repetidas. Los tableros del cuerpo, sentidos y montaje del plato conservan la escena sin desvanecerla. Durante estos ejercicios la insignia de precisión es compacta, sin efectos ni escucha directa del combo global; su número se presenta después de confirmar.
 
-La API disponible y su contrato están documentados en [la guía común](feedback-y-cierre.md). Hay pruebas temporales de conservación del reto, comprensión, doble toque, Continuar, cancelación, movimiento reducido y segundo plano, además del recorrido de cierre existente de todos los juegos.
+La API disponible y su contrato están documentados en [la guía común](../feedback-y-cierre.md). Hay pruebas temporales de conservación del reto, comprensión, doble toque, Continuar, cancelación, movimiento reducido y segundo plano, además del recorrido de cierre existente de todos los juegos.
 
 Validación de este incremento: `dart analyze --fatal-infos` sin incidencias y `flutter test` con 263 pruebas correctas, incluidas las suites compartidas de feedback, resultado y cierres. No se ha realizado todavía la validación manual en teléfono ni con niños.
 
@@ -38,7 +38,7 @@ Que el niño entienda qué acaba de acertar y cuál es su siguiente acción, sin
 
 Se aplica a los 26 juegos del catálogo, sus tres dificultades y el reto diario. Compartimos la secuencia y los criterios de atención; cada mecánica conserva su forma de jugar. También se revisan las animaciones ambientales que estén visibles dentro de esos ejercicios. El mapa y los laboratorios libres quedan para una tarea posterior, salvo los componentes reutilizados por los juegos.
 
-Este plan desarrolla el apartado 5 de la revisión de usabilidad. No incluye rediseñar menús, añadir lectura por voz, cambiar puntuaciones, reducir contenido curricular ni rediseñar la pantalla de resultados. Respeta [las decisiones de producto](decisiones.md), [la guía obligatoria de feedback y cierre](feedback-y-cierre.md) y [las instrucciones del repositorio](../AGENTS.md).
+Este plan desarrolla el apartado 5 de la revisión de usabilidad. No incluye rediseñar menús, añadir lectura por voz, cambiar puntuaciones, reducir contenido curricular ni rediseñar la pantalla de resultados. Respeta [las decisiones de producto](../decisiones.md), [la guía obligatoria de feedback y cierre](../feedback-y-cierre.md) y [las instrucciones del repositorio](../../AGENTS.md).
 
 ## Punto de partida antes de la migración
 
@@ -46,14 +46,14 @@ La tabla conserva el diagnóstico que motivó el plan; sus problemas de coordina
 
 | Superficie | Comportamiento comprobado | Cambio necesario |
 | --- | --- | --- |
-| [Feedback compartido](../lib/ui/feedback_acierto.dart) | El check normal dura 1250 ms y la victoria 2350 ms. El overlay normal ignora los toques; solo la victoria con cierre introduce una barrera. | Añadir coordinación del paso y protección de entradas, además del efecto visual existente. |
-| [Clasificación y preguntas](../lib/ui/juego.dart) | `_soltar` y `_responderAdaptacion` pueden cambiar `_reto`, limpiar el resultado y barajar antes de `mostrarAcierto()`. | Conservar el reto acertado durante la confirmación y posponer el avance visible. |
-| [Nacimiento](../lib/ui/nacimiento.dart) y [ecosistemas](../lib/ui/ecosistema.dart) | Hay llamadas a `siguiente()` o `seguir()` en el mismo cambio de estado que evalúa la respuesta. | Separar evaluación y avance; retrasar las preguntas y el desplazamiento hasta terminar el feedback. |
-| [Herbario](../lib/ui/herbario.dart) y [digestión](../lib/ui/digestion.dart) | La respuesta cambia la partida y puede iniciar `ensureVisible` inmediatamente. | Mantener la pieza o parada confirmada y desplazar a la pregunta posterior en un segundo momento. |
-| [Adivinanzas](../lib/reglas/adivinanza.dart) | `adivinar` incrementa la ronda al acertar; la vista usa el armazón [JuegoPropio](../lib/ui/juego_propio.dart). | Separar la resolución de la ronda de la apertura de la siguiente. |
-| [Memoria](../lib/reglas/memoria.dart) y [rescate](../lib/ui/rescate.dart) | El resultado puede permanecer sobre un tablero acumulativo; no requieren siempre cambiar de pantalla o ronda. | Confirmar sobre el tablero, sin introducir un botón de continuar en cada pieza. |
-| [Reto diario](../lib/ui/expedicion_diaria.dart) | `_elegirOpcion` tiene esperas de persistencia y llama a `_siguientePaso` inmediatamente después de iniciar el check. | Bloquear la evaluación antes del primer `await`, conservar respuesta y explicación, separar avance y guardado. |
-| [Insignia de precisión](../lib/ui/componentes_juego.dart) | Lee el combo global y lanza pulso, giro y partículas durante 620 ms al cambiar. | Reservar su espacio, quitar las explosiones durante el juego y controlar cuándo se actualiza visualmente. |
+| [Feedback compartido](../../lib/ui/feedback_acierto.dart) | El check normal dura 1250 ms y la victoria 2350 ms. El overlay normal ignora los toques; solo la victoria con cierre introduce una barrera. | Añadir coordinación del paso y protección de entradas, además del efecto visual existente. |
+| [Clasificación y preguntas](../../lib/ui/juego.dart) | `_soltar` y `_responderAdaptacion` pueden cambiar `_reto`, limpiar el resultado y barajar antes de `mostrarAcierto()`. | Conservar el reto acertado durante la confirmación y posponer el avance visible. |
+| [Nacimiento](../../lib/ui/nacimiento.dart) y [ecosistemas](../../lib/ui/ecosistema.dart) | Hay llamadas a `siguiente()` o `seguir()` en el mismo cambio de estado que evalúa la respuesta. | Separar evaluación y avance; retrasar las preguntas y el desplazamiento hasta terminar el feedback. |
+| [Herbario](../../lib/ui/herbario.dart) y [digestión](../../lib/ui/digestion.dart) | La respuesta cambia la partida y puede iniciar `ensureVisible` inmediatamente. | Mantener la pieza o parada confirmada y desplazar a la pregunta posterior en un segundo momento. |
+| [Adivinanzas](../../lib/reglas/adivinanza.dart) | `adivinar` incrementa la ronda al acertar; la vista usa el armazón [JuegoPropio](../../lib/ui/juego_propio.dart). | Separar la resolución de la ronda de la apertura de la siguiente. |
+| [Memoria](../../lib/reglas/memoria.dart) y [rescate](../../lib/ui/rescate.dart) | El resultado puede permanecer sobre un tablero acumulativo; no requieren siempre cambiar de pantalla o ronda. | Confirmar sobre el tablero, sin introducir un botón de continuar en cada pieza. |
+| [Reto diario](../../lib/ui/expedicion_diaria.dart) | `_elegirOpcion` tiene esperas de persistencia y llama a `_siguientePaso` inmediatamente después de iniciar el check. | Bloquear la evaluación antes del primer `await`, conservar respuesta y explicación, separar avance y guardado. |
+| [Insignia de precisión](../../lib/ui/componentes_juego.dart) | Lee el combo global y lanza pulso, giro y partículas durante 620 ms al cambiar. | Reservar su espacio, quitar las explosiones durante el juego y controlar cuándo se actualiza visualmente. |
 
 No basta con retrasar un `setState`: algunas reglas ya avanzan internamente y varios componentes escuchan directamente el progreso global.
 
@@ -141,7 +141,7 @@ Actualizar los números visibles al terminar la confirmación, aunque el dato ya
 - Movimiento reducido: selección y resultado mediante borde/icono; sin escala, giro, partículas, desplazamiento decorativo ni scroll animado. Mantener la confirmación legible y el mismo flujo. Reutilizar `MediaQuery.disableAnimationsOf(context)` y no introducir un ajuste distinto por juego.
 - El check, el audio y la vibración siguen coordinados exclusivamente por FeedbackAcierto e Idioma, con sonido y vibración independientes. Mantener los sonidos funcionales de selección y pistas; no añadir fanfarrias intermedias.
 - Un único anuncio accesible por resultado. Anunciar después la nueva pregunta; no anunciarla mientras aún se confirma la anterior. El indicador de semillas no produce otro anuncio simultáneo. El tablero debe quedar protegido también frente a teclado y lector de pantalla, no solo frente a toques.
-- La pista, selección y respuesta correcta se distinguen por forma/icono/texto, además del color. Los textos nuevos se traducen en [content/en.json](../content/en.json); comprobar ES/EN, tamaños de letra y temas claro/oscuro con [el tema actual](../lib/ui/tema.dart).
+- La pista, selección y respuesta correcta se distinguen por forma/icono/texto, además del color. Los textos nuevos se traducen en [content/en.json](../../content/en.json); comprobar ES/EN, tamaños de letra y temas claro/oscuro con [el tema actual](../../lib/ui/tema.dart).
 - Volver, cambiar nivel o repetir invalidan el paso pendiente y llaman a `ocultarAcierto()` antes del reinicio. Una finalización tardía no puede cambiar el nivel siguiente ni abrir otro resultado.
 - Al poner la app en segundo plano, pausar la presentación y los efectos. Al volver, retomar el mismo resultado sin volver a puntuar ni reproducir el sonido inicial; si se destruyó la ruta, cancelar. No añadir recuperación de partidas tras cerrar el proceso en esta tarea.
 - Si se solicita volver durante un acierto intermedio, cancelar su transición y respetar la navegación existente. La victoria y el guardado final mantienen las protecciones de FinJuego. No convertir todo el acierto intermedio en una barrera modal global.
@@ -170,7 +170,7 @@ El callback de avance solo cambia la presentación/fase; no evalúa, suma puntos
 
 En final de nivel, llamar a `mostrarAcierto(finalDeNivel: true)` y registrar inmediatamente el guardado final, antes de cualquier espera. El callback de guardado solo persiste y devuelve el estado real. En el reto diario, separar `_siguientePaso` de la persistencia final para que un reintento de guardado no avance fases ni recalcule bonos.
 
-Auditar `registrarAciertoPrecision` y `completarExpedicionDiaria` en [Progreso](../lib/datos/progreso.dart): no añadir una nueva entrega de recompensa en los callbacks de animación. Para un fallo de guardado intermedio, conservar el resultado ya evaluado y reintentar solo su persistencia, con una indicación recuperable común; no reenviar la respuesta. Mantener cada operación asociada al paso original y serializar escrituras que comparten progreso.
+Auditar `registrarAciertoPrecision` y `completarExpedicionDiaria` en [Progreso](../../lib/datos/progreso.dart): no añadir una nueva entrega de recompensa en los callbacks de animación. Para un fallo de guardado intermedio, conservar el resultado ya evaluado y reintentar solo su persistencia, con una indicación recuperable común; no reenviar la respuesta. Mantener cada operación asociada al paso original y serializar escrituras que comparten progreso.
 
 ## Adaptación por mecánica
 
@@ -202,7 +202,7 @@ Cada entrega debe quedar utilizable y probada. No hacer un cambio masivo de todo
 
 ## Pruebas y criterios de aceptación
 
-Adaptar [feedback_acierto_test.dart](../test/ui/feedback_acierto_test.dart), [fin_juego_test.dart](../test/ui/fin_juego_test.dart), [cierres_juegos_test.dart](../test/ui/cierres_juegos_test.dart) y las pruebas de cada mecánica. El recorrido compartido debe contemplar Continuar donde corresponda, sin pulsarlo indiscriminadamente para ocultar un flujo incorrecto.
+Adaptar [feedback_acierto_test.dart](../../test/ui/feedback_acierto_test.dart), [fin_juego_test.dart](../../test/ui/fin_juego_test.dart), [cierres_juegos_test.dart](../../test/ui/cierres_juegos_test.dart) y las pruebas de cada mecánica. El recorrido compartido debe contemplar Continuar donde corresponda, sin pulsarlo indiscriminadamente para ocultar un flujo incorrecto.
 
 Pruebas temporales con `pump` en puntos concretos: al aceptar, durante el check, al retirarlo y al abrir la siguiente acción. `pumpAndSettle` por sí solo no detecta el problema de mostrar la pregunta nueva demasiado pronto.
 
@@ -218,6 +218,6 @@ Pruebas temporales con `pump` en puntos concretos: al aceptar, durante el check,
 - [ ] Cabecera estable, texto ampliado, ES/EN, temas claro/oscuro, móvil pequeño y horizontal sin controles esenciales ocultos.
 - [ ] Las 26 actividades y el reto diario usan el contrato común, con recorridos en sus tres niveles.
 
-En cada incremento se ejecutan las comprobaciones de [la guía](feedback-y-cierre.md): `dart analyze --fatal-infos`, las tres suites compartidas y `flutter test`. Compilar Android si se modifica código nativo. Comprobar también referencias y correspondencia de esta documentación con las APIs implementadas.
+En cada incremento se ejecutan las comprobaciones de [la guía](../feedback-y-cierre.md): `dart analyze --fatal-infos`, las tres suites compartidas y `flutter test`. Compilar Android si se modifica código nativo. Comprobar también referencias y correspondencia de esta documentación con las APIs implementadas.
 
 La validación con niños debe observar si pueden señalar qué acaban de acertar, encontrar la siguiente acción sin ayuda y leer una explicación sin que desaparezca. Comparar con el comportamiento anterior mediante sesiones supervisadas, sin añadir analítica ni recogida de datos a la app.

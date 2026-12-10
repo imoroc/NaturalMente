@@ -3,10 +3,9 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:naturalmente/datos/preferencias_perfil.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Animales del mote. Se guardan por id para poder mostrarlos en ES o EN.
 const animalesMote = <String, (String, String)>{
@@ -135,6 +134,7 @@ class Perfiles extends ChangeNotifier {
   Perfiles._(this._prefs, this._lista, this._activoId, this._azar);
 
   static const idPrincipal = 'principal';
+
   /// Una tablet de clase la comparten muchos niños.
   static const maximo = 30;
   static const _claveLista = 'perfiles/lista';

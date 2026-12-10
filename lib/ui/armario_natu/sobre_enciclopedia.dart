@@ -27,7 +27,7 @@ class _TarjetaSobreEnciclopediaState extends State<TarjetaSobreEnciclopedia> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Texto('Sobre de la Enciclopedia'),
-        content: Texto(
+        content: const Texto(
           '¿Quieres comprarlo por $precio semillas? Solo puedes comprar uno por semana.',
         ),
         actions: [

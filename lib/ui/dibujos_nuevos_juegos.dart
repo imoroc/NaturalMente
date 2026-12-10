@@ -1,22 +1,20 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/tema.dart';
-import 'package:naturalmente/ui/arte_webp.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/opciones_sin_dibujo.dart';
+import 'package:naturalmente/ui/tema.dart';
 
-part 'dibujos_nuevos_juegos/pintor_iconos.dart';
 part 'dibujos_nuevos_juegos/inspector_laboratorio.dart';
-part 'dibujos_nuevos_juegos/pintor_laboratorio.dart';
 part 'dibujos_nuevos_juegos/pintor_hogar.dart';
-
+part 'dibujos_nuevos_juegos/pintor_iconos.dart';
+part 'dibujos_nuevos_juegos/pintor_laboratorio.dart';
 
 const Set<String> idsNuevosJuegos = {
   // Cromos
@@ -225,7 +223,8 @@ bool esDibujoNuevoJuego(String id) => idsNuevosJuegos.contains(id);
 String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'ciervo-bellota' => 'Muelas anchas para moler hojas y bellotas',
   'conejo-prado' => 'Incisivos largos que cortan hierba y tréboles',
-  'lobo-iberico' => 'Colmillos largos y afilados, y muelas que cortan como tijeras',
+  'lobo-iberico' =>
+    'Colmillos largos y afilados, y muelas que cortan como tijeras',
   'lince-cazador' => 'Colmillos largos y garras retráctiles',
   'jabali-bosque' => 'Muelas resistentes: come bellotas, raíces y lombrices',
   'oso-pardo' => 'Come bayas, miel, brotes y también peces',
@@ -247,42 +246,66 @@ String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'sardina-banco' => 'Rayos X: espina central de huesecillos',
   'pulpo-roca' => 'Rayos X: cuerpo blando y flexible sin huesos',
   'escarabajo-corteza' => 'Coraza exterior articulada con 6 patas y sin huesos',
-  'cangrejo-rio' || 'cangrejo-playa' => 'Caparazón duro por fuera, 10 patas y sin columna',
+  'cangrejo-rio' ||
+  'cangrejo-playa' => 'Caparazón duro por fuera, 10 patas y sin columna',
   'mariposa-flor' => 'Exoesqueleto articulado, 6 patas y sin huesos',
-  'murcielago-cueva' || 'murcielago-noche' => 'Piel con pelo, orejas y crías que maman leche',
+  'murcielago-cueva' ||
+  'murcielago-noche' => 'Piel con pelo, orejas y crías que maman leche',
   'gorrion-rama' => 'Plumas, pico sin dientes, 2 alas y ovíparo',
-  'lagartija-sol' || 'lagartija-muro' => 'Escamas secas pegadas al cuerpo y 4 patas',
-  'salamandra-musgo' || 'rana-charca' => 'Piel húmeda desnuda y metamorfosis desde larva',
+  'lagartija-sol' ||
+  'lagartija-muro' => 'Escamas secas pegadas al cuerpo y 4 patas',
+  'salamandra-musgo' ||
+  'rana-charca' => 'Piel húmeda desnuda y metamorfosis desde larva',
   'caballito-mar' => 'Nada erguido y mueve muy deprisa la aleta de la espalda',
-  'atun-oceano' || 'salmon-rio' => 'Escamas brillantes, aletas y una cola fuerte para nadar',
+  'atun-oceano' ||
+  'salmon-rio' => 'Escamas brillantes, aletas y una cola fuerte para nadar',
   'abeja-colmena' => '6 patas articuladas, 2 antenas y alas',
   'arana-tela' => '8 patas articuladas y cuerpo sin antenas',
   'caracol-huerta' => 'Cuerpo blando musculoso protegido por una concha',
-  'medusa-costa' || 'medusa-mar' => 'Cuerpo gelatinoso en sombrilla con tentáculos',
-  'lombriz-humeda' || 'lombriz-galeria' => 'Cuerpo blando alargado dividido en anillos',
-  'sepalo-verde' || 'sepalos-verdes' => 'Hojitas verdes de la base que abrigan el capullo cerrado',
-  'petalo-color' || 'petalos-colores' => 'Láminas coloreadas y perfumadas que atraen a los insectos',
-  'antena-polen' || 'filamento-antera' => 'Hilito flexible que sostiene dos bolsitas amarillas arriba',
-  'saco-polinico' || 'granos-polen' => 'Polvillo dorado que sale de las bolsitas masculinas',
-  'ovario-flor' || 'ovario-fruto' => 'Cámara abombada del fondo central con óvulos que dará el fruto',
-  'estigma-cuello' => 'Cuello central con punta pegajosa donde aterriza el polen',
+  'medusa-costa' ||
+  'medusa-mar' => 'Cuerpo gelatinoso en sombrilla con tentáculos',
+  'lombriz-humeda' ||
+  'lombriz-galeria' => 'Cuerpo blando alargado dividido en anillos',
+  'sepalo-verde' || 'sepalos-verdes' =>
+    'Hojitas verdes de la base que abrigan el capullo cerrado',
+  'petalo-color' || 'petalos-colores' =>
+    'Láminas coloreadas y perfumadas que atraen a los insectos',
+  'antena-polen' || 'filamento-antera' =>
+    'Hilito flexible que sostiene dos bolsitas amarillas arriba',
+  'saco-polinico' ||
+  'granos-polen' => 'Polvillo dorado que sale de las bolsitas masculinas',
+  'ovario-flor' || 'ovario-fruto' =>
+    'Cámara abombada del fondo central con óvulos que dará el fruto',
+  'estigma-cuello' =>
+    'Cuello central con punta pegajosa donde aterriza el polen',
   'diente-leon' => 'Semilla diminuta con un penacho de pelillos blancos',
   'samara-arce' => 'Semilla con una lámina fina y seca a un lado',
-  'coco-costa' || 'coco-playa' => 'Fruto grande, envuelto en fibras y con cáscara dura',
-  'nenufar-semilla' || 'nenufar-charca' => 'Semilla pequeña dentro de una bolsita esponjosa',
-  'cereza-pajaro' || 'cereza-ave' => 'Fruto rojo, blando y dulce, con un hueso duro dentro',
-  'cadillo-pelo' || 'cadillo-gancho' => 'Bolita cubierta de pinchos con la punta doblada',
+  'coco-costa' ||
+  'coco-playa' => 'Fruto grande, envuelto en fibras y con cáscara dura',
+  'nenufar-semilla' ||
+  'nenufar-charca' => 'Semilla pequeña dentro de una bolsita esponjosa',
+  'cereza-pajaro' ||
+  'cereza-ave' => 'Fruto rojo, blando y dulce, con un hueso duro dentro',
+  'cadillo-pelo' ||
+  'cadillo-gancho' => 'Bolita cubierta de pinchos con la punta doblada',
   'bellota-ardilla' => 'Fruto seco y pesado con capuchón',
-  'manzano-flor' || 'manzano-fruto' => 'Flores rosadas en primavera y manzanas en otoño',
-  'pino-pina' || 'pino-pinonero' => 'Agujas de dos en dos y conos de escamas de madera',
+  'manzano-flor' ||
+  'manzano-fruto' => 'Flores rosadas en primavera y manzanas en otoño',
+  'pino-pina' ||
+  'pino-pinonero' => 'Agujas de dos en dos y conos de escamas de madera',
   'abeto-cono' || 'abeto-montana' => 'Conos que apuntan al cielo',
-  'trigo-espiga' => 'Espiga de granitos con flores verdes, sin pétalos ni perfume',
-  'enebro-galbulo' => 'Bolitas azuladas que parecen bayas, hechas de escamas blandas soldadas',
-  'helecho-soros' || 'helecho-sombra' => 'Ninguna flor y muchos puntitos marrones bajo las hojas',
-  'musgo-capsula' || 'musgo-roca' => 'Alfombra verde y blanda con capsulitas en lo alto de unos hilos',
+  'trigo-espiga' =>
+    'Espiga de granitos con flores verdes, sin pétalos ni perfume',
+  'enebro-galbulo' =>
+    'Bolitas azuladas que parecen bayas, hechas de escamas blandas soldadas',
+  'helecho-soros' ||
+  'helecho-sombra' => 'Ninguna flor y muchos puntitos marrones bajo las hojas',
+  'musgo-capsula' || 'musgo-roca' =>
+    'Alfombra verde y blanda con capsulitas en lo alto de unos hilos',
   'haya-otono' || 'haya-bosque' => 'Árbol alto de tronco liso y gris',
   'roble-bosque' || 'roble-otono' => 'Árbol robusto de hojas con lóbulos',
-  'cerezo-valle' || 'cerezo-flor' => 'Árbol de flores blancas y rosadas que da cerezas',
+  'cerezo-valle' ||
+  'cerezo-flor' => 'Árbol de flores blancas y rosadas que da cerezas',
   'pino-verde' => 'Árbol alto con hojas como agujas y piñas',
   'encina-dehesa' => 'Árbol de copa redonda y oscura que da bellotas',
   'olivo-campo' => 'Árbol de tronco retorcido que da aceitunas',
@@ -290,7 +313,8 @@ String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'cedro-aguja' => 'Ramilletes de hojitas cortas, finas y duras',
   'roble-lobulada' => 'Hoja grande con entrantes redondeados en el borde',
   'castano-aserrada' => 'Hoja grande y alargada con borde de dientes de sierra',
-  'encina-coriacea' => 'Hoja pequeña y rígida, de borde liso, con pelusilla blanca debajo',
+  'encina-coriacea' =>
+    'Hoja pequeña y rígida, de borde liso, con pelusilla blanca debajo',
   'olivo-lanceolada' => 'Hoja alargada, rígida y de borde liso, verde por arriba y plateada por abajo',
   'hayedo-niebla' => 'Árbol alto de corteza lisa y gris',
   'robledal-humedo' => 'Árbol de corteza parda agrietada y hojas con lóbulos',
@@ -300,55 +324,12 @@ String pistaRetoNuevoJuego(String id, [String? actividadId]) => switch (id) {
   'abetal-nieve' => 'Árbol en forma de pirámide con hojitas planas y estrechas',
   'absorcion-raiz' => 'Pelitos finísimos que crecen bajo tierra',
   'subida-xilema' || 'ascenso-tallo' => 'Conductos finísimos, como pajitas',
-  'captura-luz-sol' || 'clorofila-sol' => 'Pigmento verde que capta la energía del Sol',
+  'captura-luz-sol' ||
+  'clorofila-sol' => 'Pigmento verde que capta la energía del Sol',
   'entrada-co2-hoja' || 'estomas-aire' => 'Poros que permiten el intercambio de dióxido de carbono, oxígeno y vapor de agua',
-  'reparto-floema' || 'reparto-planta' => 'Savia espesa y dulce, llena de azúcares',
+  'reparto-floema' ||
+  'reparto-planta' => 'Savia espesa y dulce, llena de azúcares',
   _ => 'Observa sus características en el visor interactivo',
-};
-
-String subtituloSitioNuevoJuego(String id) => switch (id) {
-  'dieta-herbivoro' => 'Muelas planas · Solo plantas',
-  'dieta-carnivoro' => 'Colmillos afilados · Caza presas',
-  'dieta-omnivoro' => 'Come plantas y animales',
-  'adaptacion-desgarrar' => 'Pico en gancho y garras curvas',
-  'adaptacion-filtrar-pescar' => 'Pico largo o plano para el agua',
-  'adaptacion-triturar-roer' => 'Incisivos fuertes para semillas',
-  'huella-pezuna' => 'Estuche duro de 1 o 2 dedos',
-  'huella-garra' => 'Cojinetes plantares y uñas',
-  'huella-palmeada' => 'Membrana entre los dedos',
-  'grupo-vertebrado' => 'Con columna vertebral interna',
-  'grupo-invertebrado' => 'Sin huesos internos',
-  'vert-mamifero-ave' => 'Pelo o plumas · Pulmones',
-  'vert-reptil-anfibio' => 'Escamas secas o piel húmeda',
-  'vert-mamifero' => 'Pelo · Pulmones · Vivíparos',
-  'vert-ave' => 'Plumas · Pico · 2 alas',
-  'vert-reptil' => 'Escamas duras · Ovíparos',
-  'vert-anfibio' => 'Piel húmeda · Metamorfosis',
-  'vert-pez' => 'Aletas · Escamas · Branquias',
-  'inv-artropodo' => 'Patas articuladas · Exoesqueleto',
-  'inv-molusco' => 'Cuerpo blando · A veces concha',
-  'inv-anelido-cnidario' => 'Anillos blandos o tentáculos',
-  'flor-caliz-corola' => 'Envoltura que protege y atrae',
-  'flor-estambres' => 'Órgano masculino de la flor',
-  'flor-pistilo' => 'Órgano femenino central',
-  'viaje-viento' => 'Alas o pelitos ligeros',
-  'viaje-agua' => 'Flotan en ríos o en el mar',
-  'viaje-animal' => 'Fruto dulce o ganchitos',
-  'planta-angiosperma' => 'Semillas dentro de un fruto',
-  'planta-gimnosperma' => 'Semillas desnudas en piñas',
-  'planta-esporas' => 'Musgos y helechos con esporas',
-  'arbol-caduco' || 'arbol-caduca' => 'Pierde la hoja en otoño',
-  'arbol-perenne' => 'Verde durante todo el año',
-  'hoja-aguja' => 'Fina y dura · Coníferas',
-  'hoja-lobulada-aserrada' => 'Entrantes o dientes · Caduca',
-  'hoja-entera-dura' => 'Borde liso y coriácea · Perenne',
-  'bosque-atlantico' => 'Lluvia abundante · Hoja caduca',
-  'bosque-mediterraneo' => 'Verano seco · Hoja dura perenne',
-  'bosque-montana' => 'Frío y nieve · Copa cónica',
-  'proceso-savia-bruta' || 'savia-bruta' => 'Agua y sales · Raíz → Hojas',
-  'proceso-fotosintesis' || 'fotosintesis-hoja' => 'Sol + CO₂ → Alimento + O₂',
-  'proceso-savia-elaborada' || 'savia-elaborada' => 'Alimento · Hojas → Planta',
-  _ => '',
 };
 
 Color colorSitioNuevoJuego(String id) => switch (id) {

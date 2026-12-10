@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_defensas.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
@@ -11,7 +12,6 @@ import 'package:naturalmente/ui/dibujos_porte.dart';
 import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/escena_ecosistema.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 // Dibujos provisionales de los cromos que todavía no tienen su ilustración
 // (ver «Cromos» en docs/ilustraciones-pendientes.md). Reutilizan los dibujos
@@ -164,7 +164,7 @@ class _EquilibrioClaro extends StatelessWidget {
     dimension: tamano,
     child: Stack(
       children: [
-        Positioned.fill(child: CustomPaint(painter: const _PintorBalanza())),
+        const Positioned.fill(child: CustomPaint(painter: _PintorBalanza())),
         Positioned(
           left: tamano * .02,
           top: tamano * .1,

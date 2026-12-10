@@ -6,13 +6,13 @@ import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/info_trajes_natu.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/armario_natu/sobre_enciclopedia.dart';
 import 'package:naturalmente/ui/armario_natu/sobre_natu_escena.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Acabado de cromo que corresponde a cada rareza, para que los objetos de
 /// Natu se vean igual que los cromos de los mundos.
@@ -45,7 +45,8 @@ List<(RarezaNatu, double)> porcentajesDeRareza({
   final total = pesos.values.fold<int>(0, (suma, peso) => suma + peso);
   if (total == 0) return const [];
   return [
-    for (final entrada in pesos.entries) (entrada.key, 100 * entrada.value / total),
+    for (final entrada in pesos.entries)
+      (entrada.key, 100 * entrada.value / total),
   ];
 }
 
@@ -82,7 +83,12 @@ class PestanasArmario extends StatelessWidget {
   final ValueChanged<int> seleccionar;
 
   static const _pestanas = <(String, String, String, IconData)>[
-    ('desbloquear', 'Desbloquear', 'assets/inicio/armario.webp', Icons.lock_open),
+    (
+      'desbloquear',
+      'Desbloquear',
+      'assets/inicio/armario.webp',
+      Icons.lock_open,
+    ),
     ('coleccion', 'Colección', 'assets/inicio/cromos.webp', Icons.collections),
   ];
 
@@ -161,7 +167,10 @@ class PestanasArmario extends StatelessWidget {
                                       errorBuilder: (_, _, _) => SizedBox(
                                         width: 42,
                                         height: 38,
-                                        child: Icon(icono, color: colores.tinta),
+                                        child: Icon(
+                                          icono,
+                                          color: colores.tinta,
+                                        ),
                                       ),
                                       frameBuilder: aparicionSuave,
                                     ),
@@ -237,7 +246,12 @@ class DibujoObjetoNatu extends StatelessWidget {
 }
 
 class _Etiqueta extends StatelessWidget {
-  const _Etiqueta(this.texto, this.color, {this.tamano = 12, this.negrita = true});
+  const _Etiqueta(
+    this.texto,
+    this.color, {
+    this.tamano = 12,
+    this.negrita = true,
+  });
 
   final String texto;
   final Color color;
@@ -302,7 +316,9 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           content: Text(
-            context.tr('No se ha podido abrir el sobre. No se ha cobrado nada.'),
+            context.tr(
+              'No se ha podido abrir el sobre. No se ha cobrado nada.',
+            ),
           ),
         ),
       );
@@ -552,7 +568,9 @@ class AvisoSobreNatu extends StatelessWidget {
                       _porcentaje(
                         totalCantidad == 0
                             ? 0
-                            : 100 * (config.pesoCantidad[cantidad] ?? 0) / totalCantidad,
+                            : 100 *
+                                  (config.pesoCantidad[cantidad] ?? 0) /
+                                  totalCantidad,
                       ),
                     ),
                   ],
@@ -729,14 +747,17 @@ class VistaColeccionNatu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    final tiene = [for (final o in objetosNatu) if (_loTiene(o)) o];
+    final tiene = [
+      for (final o in objetosNatu)
+        if (_loTiene(o)) o,
+    ];
     // Accesorios primero y después los disfraces por grupos.
-    final todos = [
-      for (var i = 0; i < objetosNatu.length; i++) (objetosNatu[i], i),
-    ]..sort((a, b) {
-        final porGrupo = a.$1.ordenColeccion.compareTo(b.$1.ordenColeccion);
-        return porGrupo != 0 ? porGrupo : a.$2.compareTo(b.$2);
-      });
+    final todos =
+        [for (var i = 0; i < objetosNatu.length; i++) (objetosNatu[i], i)]
+          ..sort((a, b) {
+            final porGrupo = a.$1.ordenColeccion.compareTo(b.$1.ordenColeccion);
+            return porGrupo != 0 ? porGrupo : a.$2.compareTo(b.$2);
+          });
     return ListView(
       key: const PageStorageKey('armario-coleccion'),
       shrinkWrap: true,

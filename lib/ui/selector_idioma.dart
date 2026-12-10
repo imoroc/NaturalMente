@@ -321,7 +321,9 @@ class _PanelAjustesState extends State<_PanelAjustes> {
                                   () => widget.idioma.cambiarVolumenEfectos(v),
                                 );
                                 if (mounted) {
-                                  setState(() => _volumenEfectosArrastre = null);
+                                  setState(
+                                    () => _volumenEfectosArrastre = null,
+                                  );
                                 }
                               },
                             ),

@@ -201,12 +201,7 @@ class PartidaLinterna {
     if (frase == null) return ToqueLinterna.nada;
     if (opcionId != pregunta.respuesta) {
       tocado = opcionId;
-      resultado = Resultado(
-        acierto: false,
-        frase: frase,
-        estado: 'otro',
-        gesto: 'pensando',
-      );
+      resultado = Resultado(acierto: false, frase: frase, estado: 'otro');
       return ToqueLinterna.otro;
     }
     tocado = null;

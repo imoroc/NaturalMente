@@ -130,7 +130,6 @@ Widget arteWebp(String id, {double? ancho, double? alto}) => Image.asset(
   width: ancho,
   height: alto,
   fit: BoxFit.contain,
-  filterQuality: FilterQuality.medium,
   excludeFromSemantics: true,
   frameBuilder: aparicionSuave,
 );

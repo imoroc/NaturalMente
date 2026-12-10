@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
-import 'package:naturalmente/ui/arte_webp.dart';
 
 // Ilustraciones de «¿Huevo o barriga?»: los dos destinos de Fácil y cada fase
 // de los ciclos de la rana y la mariposa. Se pintan sobre un lienzo de 100×100.
@@ -698,14 +698,42 @@ void _mariposa(Canvas canvas) {
 
 void _huevoGallina(Canvas canvas) {
   // Un huevo entero sobre un poco de paja.
-  _ovalo(canvas, const Offset(50, 80), 70, 16, _relleno(const Color(0xFFD6A65A)));
+  _ovalo(
+    canvas,
+    const Offset(50, 80),
+    70,
+    16,
+    _relleno(const Color(0xFFD6A65A)),
+  );
   for (var i = 0; i < 6; i++) {
     final x = 22.0 + i * 11;
-    canvas.drawLine(Offset(x, 76), Offset(x + 9, 86), _trazo(const Color(0xFFB45309), 1.6));
+    canvas.drawLine(
+      Offset(x, 76),
+      Offset(x + 9, 86),
+      _trazo(const Color(0xFFB45309), 1.6),
+    );
   }
-  _ovalo(canvas, const Offset(50, 52), 44, 56, _relleno(const Color(0xFFFFF7ED)));
-  _ovalo(canvas, const Offset(50, 52), 44, 56, _trazo(const Color(0xFFD6A65A), 2.4));
-  _ovalo(canvas, const Offset(42, 40), 9, 14, _relleno(const Color(0x88FFFFFF)));
+  _ovalo(
+    canvas,
+    const Offset(50, 52),
+    44,
+    56,
+    _relleno(const Color(0xFFFFF7ED)),
+  );
+  _ovalo(
+    canvas,
+    const Offset(50, 52),
+    44,
+    56,
+    _trazo(const Color(0xFFD6A65A), 2.4),
+  );
+  _ovalo(
+    canvas,
+    const Offset(42, 40),
+    9,
+    14,
+    _relleno(const Color(0x88FFFFFF)),
+  );
 }
 
 void _pollito(Canvas canvas) {
@@ -713,9 +741,21 @@ void _pollito(Canvas canvas) {
   const borde = Color(0xFFCA8A04);
   // Patas.
   for (final x in const [42.0, 56.0]) {
-    canvas.drawLine(Offset(x, 72), Offset(x, 84), _trazo(const Color(0xFFF97316), 3));
-    canvas.drawLine(Offset(x, 84), Offset(x - 5, 88), _trazo(const Color(0xFFF97316), 2.4));
-    canvas.drawLine(Offset(x, 84), Offset(x + 5, 88), _trazo(const Color(0xFFF97316), 2.4));
+    canvas.drawLine(
+      Offset(x, 72),
+      Offset(x, 84),
+      _trazo(const Color(0xFFF97316), 3),
+    );
+    canvas.drawLine(
+      Offset(x, 84),
+      Offset(x - 5, 88),
+      _trazo(const Color(0xFFF97316), 2.4),
+    );
+    canvas.drawLine(
+      Offset(x, 84),
+      Offset(x + 5, 88),
+      _trazo(const Color(0xFFF97316), 2.4),
+    );
   }
   // Cuerpo y cabeza redondos.
   _ovalo(canvas, const Offset(48, 60), 44, 34, _relleno(amarillo));
@@ -723,9 +763,24 @@ void _pollito(Canvas canvas) {
   canvas.drawCircle(const Offset(60, 38), 15, _relleno(amarillo));
   canvas.drawCircle(const Offset(60, 38), 15, _trazo(borde, 2));
   // Ala y plumón.
-  _ovalo(canvas, const Offset(42, 60), 20, 13, _relleno(const Color(0xFFFACC15)), giro: -.4);
-  canvas.drawLine(const Offset(58, 24), const Offset(56, 18), _trazo(borde, 1.8));
-  canvas.drawLine(const Offset(61, 23), const Offset(62, 17), _trazo(borde, 1.8));
+  _ovalo(
+    canvas,
+    const Offset(42, 60),
+    20,
+    13,
+    _relleno(const Color(0xFFFACC15)),
+    giro: -.4,
+  );
+  canvas.drawLine(
+    const Offset(58, 24),
+    const Offset(56, 18),
+    _trazo(borde, 1.8),
+  );
+  canvas.drawLine(
+    const Offset(61, 23),
+    const Offset(62, 17),
+    _trazo(borde, 1.8),
+  );
   _ojo(canvas, const Offset(63, 35), 3.4);
   final pico = Path()
     ..moveTo(73, 37)
@@ -739,9 +794,21 @@ void _gallina(Canvas canvas) {
   const pluma = Color(0xFFB45309);
   const borde = Color(0xFF78350F);
   for (final x in const [42.0, 56.0]) {
-    canvas.drawLine(Offset(x, 74), Offset(x, 88), _trazo(const Color(0xFFF59E0B), 3));
-    canvas.drawLine(Offset(x, 88), Offset(x - 6, 92), _trazo(const Color(0xFFF59E0B), 2.4));
-    canvas.drawLine(Offset(x, 88), Offset(x + 6, 92), _trazo(const Color(0xFFF59E0B), 2.4));
+    canvas.drawLine(
+      Offset(x, 74),
+      Offset(x, 88),
+      _trazo(const Color(0xFFF59E0B), 3),
+    );
+    canvas.drawLine(
+      Offset(x, 88),
+      Offset(x - 6, 92),
+      _trazo(const Color(0xFFF59E0B), 2.4),
+    );
+    canvas.drawLine(
+      Offset(x, 88),
+      Offset(x + 6, 92),
+      _trazo(const Color(0xFFF59E0B), 2.4),
+    );
   }
   // Cola levantada.
   final cola = Path()
@@ -754,7 +821,14 @@ void _gallina(Canvas canvas) {
   // Cuerpo.
   _ovalo(canvas, const Offset(48, 60), 52, 38, _relleno(pluma));
   _ovalo(canvas, const Offset(48, 60), 52, 38, _trazo(borde, 2));
-  _ovalo(canvas, const Offset(44, 60), 26, 16, _relleno(const Color(0xFFD97706)), giro: -.3);
+  _ovalo(
+    canvas,
+    const Offset(44, 60),
+    26,
+    16,
+    _relleno(const Color(0xFFD97706)),
+    giro: -.3,
+  );
   // Cuello y cabeza.
   canvas.drawCircle(const Offset(68, 36), 12, _relleno(pluma));
   canvas.drawCircle(const Offset(68, 36), 12, _trazo(borde, 2));
@@ -804,29 +878,66 @@ void _perro(Canvas canvas, {required bool cachorro}) {
   }
   // Cuerpo.
   _ovalo(canvas, const Offset(48, 58), cachorro ? 48 : 58, 26, _relleno(pelo));
-  _ovalo(canvas, const Offset(48, 58), cachorro ? 48 : 58, 26, _trazo(borde, 2));
+  _ovalo(
+    canvas,
+    const Offset(48, 58),
+    cachorro ? 48 : 58,
+    26,
+    _trazo(borde, 2),
+  );
   // Cabeza: el cachorro, más grande para su cuerpo.
   final cabeza = Offset(cachorro ? 72 : 78, cachorro ? 40 : 38);
   final r = cachorro ? 15.0 : 13.0;
   canvas.drawCircle(cabeza, r, _relleno(pelo));
   canvas.drawCircle(cabeza, r, _trazo(borde, 2));
   // Hocico.
-  _ovalo(canvas, cabeza + Offset(r * .8, r * .35), r * .9, r * .7, _relleno(const Color(0xFFF5DEB3)));
-  canvas.drawCircle(cabeza + Offset(r * 1.2, r * .2), r * .2, _relleno(const Color(0xFF1E293B)));
+  _ovalo(
+    canvas,
+    cabeza + Offset(r * .8, r * .35),
+    r * .9,
+    r * .7,
+    _relleno(const Color(0xFFF5DEB3)),
+  );
+  canvas.drawCircle(
+    cabeza + Offset(r * 1.2, r * .2),
+    r * .2,
+    _relleno(const Color(0xFF1E293B)),
+  );
   // Oreja caída.
-  _ovalo(canvas, cabeza + Offset(-r * .55, -r * .1), r * .55, r * 1.1, _relleno(const Color(0xFF8B5A2B)), giro: .35);
+  _ovalo(
+    canvas,
+    cabeza + Offset(-r * .55, -r * .1),
+    r * .55,
+    r * 1.1,
+    _relleno(const Color(0xFF8B5A2B)),
+    giro: .35,
+  );
   _ojo(canvas, cabeza + Offset(r * .25, -r * .25), r * .22);
   canvas.restore();
 }
 
 void _huevosSaltamontes(Canvas canvas) {
   // Tierra cortada con una vaina de huevos enterrada.
-  canvas.drawRect(const Rect.fromLTWH(6, 40, 88, 52), _relleno(const Color(0xFFA16207)));
-  canvas.drawLine(const Offset(6, 40), const Offset(94, 40), _trazo(const Color(0xFF65A30D), 4));
+  canvas.drawRect(
+    const Rect.fromLTWH(6, 40, 88, 52),
+    _relleno(const Color(0xFFA16207)),
+  );
+  canvas.drawLine(
+    const Offset(6, 40),
+    const Offset(94, 40),
+    _trazo(const Color(0xFF65A30D), 4),
+  );
   for (final (x, y) in const [(18.0, 60.0), (80.0, 74.0), (30.0, 84.0)]) {
     canvas.drawCircle(Offset(x, y), 2.4, _relleno(const Color(0xFF78350F)));
   }
-  _ovalo(canvas, const Offset(52, 66), 44, 26, _relleno(const Color(0xFF92400E)), giro: -.25);
+  _ovalo(
+    canvas,
+    const Offset(52, 66),
+    44,
+    26,
+    _relleno(const Color(0xFF92400E)),
+    giro: -.25,
+  );
   for (var i = 0; i < 5; i++) {
     _ovalo(
       canvas,
@@ -882,7 +993,14 @@ void _saltamontes(Canvas canvas, {required bool alas}) {
     canvas.drawPath(ala, _trazo(borde, 1.6));
   } else {
     // Solo unos muñones donde saldrán las alas.
-    _ovalo(canvas, const Offset(58, 54), 10, 5, _relleno(const Color(0xFFA3E635)), giro: -.2);
+    _ovalo(
+      canvas,
+      const Offset(58, 54),
+      10,
+      5,
+      _relleno(const Color(0xFFA3E635)),
+      giro: -.2,
+    );
   }
   // Cabeza y antenas.
   canvas.drawCircle(const Offset(70, 58), 9, _relleno(verde));
@@ -963,10 +1081,26 @@ void _tiburon(Canvas canvas) {
 void _ovoviviparo(Canvas canvas) {
   const rosa = Color(0xFFDB2777);
   // La madre por dentro, con un huevo que se está abriendo.
-  canvas.drawCircle(const Offset(50, 54), 38, _relleno(const Color(0xFFFBCFE8)));
+  canvas.drawCircle(
+    const Offset(50, 54),
+    38,
+    _relleno(const Color(0xFFFBCFE8)),
+  );
   canvas.drawCircle(const Offset(50, 54), 38, _trazo(rosa, 3));
-  _ovalo(canvas, const Offset(50, 58), 44, 50, _relleno(const Color(0xFFFFFBEB)));
-  _ovalo(canvas, const Offset(50, 58), 44, 50, _trazo(const Color(0xFFD6A65A), 2));
+  _ovalo(
+    canvas,
+    const Offset(50, 58),
+    44,
+    50,
+    _relleno(const Color(0xFFFFFBEB)),
+  );
+  _ovalo(
+    canvas,
+    const Offset(50, 58),
+    44,
+    50,
+    _trazo(const Color(0xFFD6A65A), 2),
+  );
   // La cría enroscada dentro del huevo, sin cordón.
   canvas.drawPath(
     Path()

@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/main.dart';
 import 'package:naturalmente/ui/explorar/lugares_explorar.dart';
@@ -127,7 +127,10 @@ void main() {
     final detalle = find.byKey(const Key('detalle-habitante'));
     expect(detalle, findsOneWidget);
     expect(
-      find.descendant(of: detalle, matching: find.text('Picos, dientes y garras')),
+      find.descendant(
+        of: detalle,
+        matching: find.text('Picos, dientes y garras'),
+      ),
       findsOneWidget,
     );
     // Los demás cromos del juego se pueden mirar: el que falta da la pista.
@@ -138,7 +141,10 @@ void main() {
     );
 
     await tocar(tester, find.byKey(const Key('explorar-jugar')));
-    expect(find.byKey(const Key('explorar-reserva')).hitTestable(), findsNothing);
+    expect(
+      find.byKey(const Key('explorar-reserva')).hitTestable(),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -151,9 +157,17 @@ void main() {
       );
       final lugares = lugaresExplorar[zona]!;
       for (final l in lugares) {
-        expect(find.byKey(Key('habitante-${l.juego ?? l.cromo}')), findsOneWidget);
+        expect(
+          find.byKey(Key('habitante-${l.juego ?? l.cromo}')),
+          findsOneWidget,
+        );
       }
-      await tocar(tester, find.byKey(Key('habitante-${lugares.first.juego ?? lugares.first.cromo}')));
+      await tocar(
+        tester,
+        find.byKey(
+          Key('habitante-${lugares.first.juego ?? lugares.first.cromo}'),
+        ),
+      );
       expect(find.byKey(const Key('detalle-habitante')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

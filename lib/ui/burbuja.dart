@@ -1,8 +1,7 @@
-import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
+import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 class Burbuja extends StatelessWidget {
@@ -74,7 +73,6 @@ class Burbuja extends StatelessWidget {
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           DibujoMascota(gesto: gesto, tamano: compacta ? 36 : 46),
           SizedBox(width: compacta ? 8 : 10),
@@ -99,7 +97,7 @@ class Burbuja extends StatelessWidget {
                     fontSize: compacta ? 13 : 13.5,
                     height: 1.25,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF1E293B),
+                      const Color(0xFF1E293B),
                     ),
                   ),
                 ),

@@ -164,17 +164,19 @@ void main() {
     })!;
     expect(antiguo.preguntas.single.tipo, TipoReto.verdaderoFalso);
     expect((antiguo.preguntas.single as PreguntaAula).correcta, 0);
-    expect(
-      (antiguo.contenidoJson()['preguntas'] as List).single,
-      {'enunciado': 'Las ranas saltan.', 'correcta': true},
-      reason: 'se guarda igual que antes, sin versión nueva',
-    );
+    expect((antiguo.contenidoJson()['preguntas'] as List).single, {
+      'enunciado': 'Las ranas saltan.',
+      'correcta': true,
+    }, reason: 'se guarda igual que antes, sin versión nueva');
   });
 
   test('cada tipo explica qué le falta', () {
     const vacios = <RetoAula>[
       ClasificarAula(enunciado: '', grupos: [], elementos: []),
-      OrdenarAula(enunciado: '', pasos: [OpcionAula(texto: 'Uno')]),
+      OrdenarAula(
+        enunciado: '',
+        pasos: [OpcionAula(texto: 'Uno')],
+      ),
       ParejasAula(enunciado: '', parejas: []),
       HuecosAula(enunciado: '', frase: 'Sin huecos'),
       BuscarAula(enunciado: '', zonas: []),
@@ -198,6 +200,8 @@ void main() {
       cursos: [1],
       preguntas: [LecturaAula(enunciado: 'Hola', texto: 'Texto')],
     );
-    expect(juego.errores(), ['Añade al menos una pregunta: las tarjetas para leer no cuentan.']);
+    expect(juego.errores(), [
+      'Añade al menos una pregunta: las tarjetas para leer no cuentan.',
+    ]);
   });
 }

@@ -1,6 +1,6 @@
 # Aula, panel del profe y perfiles
 
-La decisión y su alcance están en [decisiones.md](decisiones.md) (25 de noviembre de 2026). El plan completo, con las fases que faltan, está en [plan-aula.md](plan-aula.md).
+La decisión y su alcance están en [decisiones.md](decisiones.md) (25 de noviembre de 2026). El plan completo, con las fases que faltan, está en [plan-aula.md](historial/plan-aula.md).
 
 ## Qué hay
 

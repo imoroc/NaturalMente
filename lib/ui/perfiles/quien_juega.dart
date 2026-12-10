@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/aula/escenas.dart';
-
 import 'package:naturalmente/datos/aula/aula.dart';
+import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
-import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/ui/perfiles/candado.dart';
 import 'package:naturalmente/ui/perfiles/llave_page.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -148,7 +147,7 @@ class _HojaQuienJuegaState extends State<_HojaQuienJuega> {
                         etiqueta: 'Nuevo jugador',
                         activo: false,
                         habilitada: !_ocupada,
-                        onTap: () => _abrirEditor(),
+                        onTap: _abrirEditor,
                         dibujo: Container(
                           width: 72,
                           height: 72,
@@ -180,7 +179,7 @@ class _HojaQuienJuegaState extends State<_HojaQuienJuega> {
                       ? null
                       : () => _abrirEditor(perfil: perfiles.activo),
                   icon: const Icon(Icons.palette_rounded),
-                  label: Texto('Cambiar mi Natu'),
+                  label: const Texto('Cambiar mi Natu'),
                 ),
                 if (AulaScope.maybeOf(context) case final aula?
                     when aula.disponible && !perfiles.lleno) ...[
@@ -200,7 +199,7 @@ class _HojaQuienJuegaState extends State<_HojaQuienJuega> {
                             );
                           },
                     icon: const Text('🔑', style: TextStyle(fontSize: 18)),
-                    label: Texto('Tengo una llave de otro dispositivo'),
+                    label: const Texto('Tengo una llave de otro dispositivo'),
                   ),
                 ],
               ],
@@ -391,7 +390,9 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (dialogo) => AlertDialog(
-        title: Texto('¿Quitar a ${moteDe(context, perfil)} de este dispositivo?'),
+        title: Texto(
+          '¿Quitar a ${moteDe(context, perfil)} de este dispositivo?',
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -440,19 +441,19 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
       context: context,
       builder: (dialogo) => AlertDialog(
         title: Texto('¿Borrar a ${moteDe(context, perfil)}?'),
-        content: Texto(
+        content: const Texto(
           'Se borrarán su progreso, sus semillas, sus cromos y sus resultados de Aula.',
         ),
         actions: [
           TextButton(
             key: const Key('cancelar-borrar-perfil'),
             onPressed: () => Navigator.of(dialogo).pop(false),
-            child: Texto('Cancelar'),
+            child: const Texto('Cancelar'),
           ),
           TextButton(
             key: const Key('confirmar-borrar-perfil'),
             onPressed: () => Navigator.of(dialogo).pop(true),
-            child: Texto('Borrar'),
+            child: const Texto('Borrar'),
           ),
         ],
       ),
@@ -509,9 +510,9 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
       body: FondoEscena(
         escena: 'jardin',
         child: SafeArea(
-        child: TarjetaSobreEscena(
-          anchoMaximo: 600,
-          child: ListView(
+          child: TarjetaSobreEscena(
+            anchoMaximo: 600,
+            child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
                 Center(
@@ -542,7 +543,7 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                     key: const Key('otro-mote'),
                     onPressed: _guardando ? null : _otroMote,
                     icon: const Icon(Icons.casino_rounded),
-                    label: Texto('Otro nombre'),
+                    label: const Texto('Otro nombre'),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -641,7 +642,10 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                 ),
                 if (widget.perfil case final perfil?) ...[
                   const SizedBox(height: 26),
-                  SeccionCandado(perfiles: widget.perfiles, perfilId: perfil.id),
+                  SeccionCandado(
+                    perfiles: widget.perfiles,
+                    perfilId: perfil.id,
+                  ),
                 ],
                 if ((widget.perfil, AulaScope.maybeOf(context))
                     case (final perfil?, final aula?) when aula.disponible) ...[
@@ -658,7 +662,7 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                       key: const Key('quitar-perfil'),
                       onPressed: _guardando ? null : _quitar,
                       icon: const Icon(Icons.logout_rounded),
-                      label: Texto('Quitar de este dispositivo'),
+                      label: const Texto('Quitar de este dispositivo'),
                     ),
                   TextButton.icon(
                     key: const Key('borrar-perfil'),

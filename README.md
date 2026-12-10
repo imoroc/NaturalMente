@@ -20,7 +20,7 @@
 
 **NaturalMente** es una aplicación educativa de Ciencias de la Naturaleza para niños y niñas de Educación Primaria (**6 a 12 años**), desarrollada en **Flutter** con una única base de código para **Android**, **iOS** y el **navegador** (https://naturalmente.pages.dev, pensada también para el proyector y la pizarra digital). Todos los minijuegos funcionan **sin conexión** y sin cuentas, sin anuncios y sin recoger datos personales de los niños. La sección opcional **Aula** se conecta a Supabase (alojado en la UE) para mostrar los juegos que crea el profesor y un ranking por curso. Los niños aparecen solo con un mote generado y su Natu, y varios pueden compartir un dispositivo con su propio perfil. El profesor crea esos juegos desde un panel web (https://naturalmente-profe.pages.dev). Ver [`docs/aula.md`](docs/aula.md).
 
-Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividades interactivas**, cada una con **3 niveles de dificultad adaptados por ciclo** (`Fácil · 1.º-2.º`, `Medio · 3.º-4.º` y `Difícil · 5.º-6.º`), que suman **90 combinaciones de actividad y nivel**, y coleccionan **99 cromos** con curiosidades científicas en su álbum personal. En la pestaña **Explorar** de cada mundo, cada juego despierta un habitante de un paisaje vivo.
+Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividades interactivas**, cada una con **3 niveles de dificultad adaptados por ciclo** (`Fácil · 1.º-2.º`, `Medio · 3.º-4.º` y `Difícil · 5.º-6.º`), que suman **90 combinaciones de actividad y nivel**, y coleccionan **105 cromos** con curiosidades científicas en su álbum personal, más **24 de la Enciclopedia de Natu** que llegan en sobres con el reto diario. En la pestaña **Explorar** de cada mundo, cada juego despierta un habitante de un paisaje vivo.
 
 ### Principios de diseño pedagógico y técnico
 
@@ -37,7 +37,7 @@ Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividad
 
 ## Mundos, actividades y niveles
 
-| Mundo | Actividad | Mecánica principal | Fácil (1.º-2.º) | Medio (3.º-4.º) | Difícil (5.º-6.º) | Cromos (101) |
+| Mundo | Actividad | Mecánica principal | Fácil (1.º-2.º) | Medio (3.º-4.º) | Difícil (5.º-6.º) | Cromos |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **La reserva**<br>*(Animales)* | **Cada uno a su hogar** (`hogar`) | Clasificación de animales en su hábitat y adaptaciones al medio | 4 hábitats y 6 animales (*camello, delfín, pingüino, oso, ardilla, sardina*) | 6 hábitats (+ *selva, río*) y 6 animales (+ *rana, tucán*) con pregunta de adaptación | 6 ecosistemas y 7 animales (+ *pulpo*, invertebrado marino) con preguntas de clasificación científica | 7 |
 | **La reserva**<br>*(Animales)* | **¿Huevo o barriga?** (`nacimiento`) | Separar animales por cómo nacen y ordenar ciclos de vida, por arrastre o toque | 6 animales al *huevo* o a la *barriga de su madre* (*pingüino, tucán, rana · camello, delfín, oso*) | Ciclos de la *rana* y la *mariposa* en 4 pasos + pregunta de comprensión por ciclo | Metamorfosis de la *rana* en 5 fases y de la *mariposa* (larva, pupa, adulto) + preguntas de razonamiento (anfibio, en qué se parecen) | 3 |
@@ -66,10 +66,10 @@ Guiados por **Natu**, los alumnos exploran **3 mundos**, recorren **30 actividad
 | **El cuerpo**<br>*(Cuerpo humano)* | **Un plato que cuida** (`plato`) | Llevar alimentos a su sitio, por arrastre o toque, mientras se llena la bandeja | Merienda «para cada día» o «de vez en cuando» (*manzana, bollo, yogur, chuches, bocadillo, refresco*) | Llenar el plato por partes: mitad verduras y frutas, un cuarto proteínas, un cuarto cereales | Leer etiquetas (azúcar, sal y grasa en 100 g) + comparar con otro producto | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **Un día con Natu** (`habitos`) | Elegir qué hace Natu en cada momento del día y ver cómo cambian sus medidores | Un día de 7:30 a 20:30 y repaso de la noche | Repartir la tarde, cenar y elegir la hora de dormir | Buscar en un diario la causa de un día malo y ajustar una semana | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **Las defensas del cuerpo** (`cuidados`) | Descubrir los microbios y cómo se defiende el cuerpo | Buscar microbios con la lupa, lavarse las manos y estornudar en el codo | Una herida: limpiarla, cerrarla con plaquetas y cazar microbios con glóbulos blancos; y una emergencia: proteger, avisar al 112 y socorrer | Una gripe en clase: predecir, elegir medidas y poner vacunas | 3 |
-| **El cuerpo**<br>*(Cuerpo humano)* | **El viaje de la sangre** (`organos`) | Seguir a la sangre por el cuerpo: el corazón, el circuito y los aparatos que trabajan en equipo para la nutrición | Buscar el corazón con el fonendo y predecir cómo late al dormir, andar y correr + 2 preguntas | Llevar un glóbulo rojo por el circuito, cargar y soltar oxígeno y dióxido de carbono, y mover el diafragma al respirar | Paradas en pulmones, intestino, riñón y músculo: qué recoge o deja la sangre y a qué aparato pertenece cada órgano + preguntas sobre los riñones y el sudor | 3 |
+| **El cuerpo**<br>*(Cuerpo humano)* | **El viaje de la sangre** (`organos`) | Seguir a la sangre por el cuerpo: el corazón, el circuito y los aparatos que trabajan en equipo para la nutrición | Buscar el corazón con el fonendoscopio y predecir cómo late al dormir, andar y correr + 2 preguntas | Llevar un glóbulo rojo por el circuito, cargar y soltar oxígeno y dióxido de carbono, y mover el diafragma al respirar | Paradas en pulmones, intestino, riñón y músculo: qué recoge o deja la sangre y a qué aparato pertenece cada órgano + preguntas sobre los riñones y el sudor | 3 |
 | **El cuerpo**<br>*(Cuerpo humano)* | **¿Cómo me siento?** (`emociones`) | Reconocer emociones en situaciones cotidianas y pensar cómo apoyar a otras personas | Alegría, tristeza, enfado y miedo | Añadir vergüenza y nervios | Identificar emociones ajenas y elegir formas de ayudar | 3 |
-
 | **El cuerpo**<br>*(Cuerpo humano)* | **Explora el cuerpo** (`linterna`) | Mover un visor que amplía y señalar la parte que se pide; lo encontrado queda rotulado | Con lupa: 16 partes del cuerpo y de la cara | Rayos X: huesos y articulaciones, qué órgano protege cada hueso y un brazo que se dobla para ver el bíceps, el tríceps y los tendones | Microscopio: 14 partes de la célula y niveles de organización | 3 |
+
 ---
 
 ## Arquitectura del proyecto
@@ -96,7 +96,7 @@ flowchart LR
   end
 
   subgraph Interfaz["4. Interfaz Gráfica (Flutter UI)"]
-    MAPA["lib/ui/mapa.dart\n(Mundos, Aula, reto y álbum de 99 cromos)"]
+    MAPA["lib/ui/mapa.dart\n(Mundos, Aula, reto y álbum de cromos)"]
     ZONA["lib/ui/zona.dart y lib/ui/explorar/\n(Jugar y Explorar en cada mundo)"]
     JUEGO["lib/ui/juego.dart y módulos específicos\n(30 actividades · 90 combinaciones de actividad y nivel)"]
     DIB["lib/ui/dibujos.dart y módulos de ilustración\n(CustomPainters e ilustraciones)"]
@@ -120,7 +120,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A["Mapa principal (MapaPage)\nProgreso por nivel · Álbum (99 cromos) · Aula"] --> B["Pantalla de Mundo (ZonaPage)\nLa reserva · El invernadero · El cuerpo"]
+  A["Mapa principal (MapaPage)\nProgreso por nivel · Álbum de cromos · Aula"] --> B["Pantalla de Mundo (ZonaPage)\nLa reserva · El invernadero · El cuerpo"]
   A --> C["Álbum de Cromos\nFiltro por mundo · Estado bloqueado/desbloqueado · Curiosidades"]
   B --> D["Selector de dificultad\nFácil (1.º-2.º) · Medio (3.º-4.º) · Difícil (5.º-6.º)"]
   D --> E["Actividad interactiva\nArrastrar / Tocar / Experimentar / Ordenar"]
@@ -132,6 +132,20 @@ flowchart TD
   H --> I["Nivel superado\nSe guarda estrella y se desbloquean cromos del nivel"]
   I --> C
 ```
+
+---
+
+## Idioma de la app
+
+El menú **Ajustes de Natu**, situado en la cabecera del mapa principal, permite elegir **Español** o **English** y activar o desactivar los efectos de sonido, la música de fondo y la vibración. El idioma elegido se guarda en el dispositivo y se aplica a las fichas, las pistas, las actividades y el álbum sin borrar el progreso. Español es el idioma inicial.
+
+## Cierre de los juegos
+
+Este comportamiento es obligatorio para todos los juegos y niveles, incluidos los nuevos. Los agentes deben consultar [AGENTS.md](AGENTS.md) y la [guía de implementación de feedback y cierre](docs/feedback-y-cierre.md).
+
+Al superar un nivel, la animación del check verde, el sonido y la vibración dan paso automáticamente a una pantalla de resultado. Muestra el resumen y mantiene visibles las opciones **Cambiar nivel**, **Otra vez** y **Volver al mundo**. El botón de cerrar permite seguir explorando las explicaciones y curiosidades del ejercicio.
+
+Las acciones esperan al guardado; si falla, se ofrece **Guardar de nuevo** sin repetir respuestas ni recompensas. El reto diario conserva su límite de una misión por día y ofrece **Volver al mapa** y **Armario de Natu**. Las pruebas recorren los tres niveles de las 30 actividades y el reto diario, además del guardado, la repetición y la accesibilidad del cierre.
 
 ---
 
@@ -151,7 +165,7 @@ flowchart TD
 | [`lib/ui/aula/`](lib/ui/aula/), [`lib/datos/aula/`](lib/datos/aula/) y [`lib/ui/perfiles/`](lib/ui/perfiles/) | Aula, ranking, «¿Quién juega?», llave mágica y candado | Equipo |
 | [`lib/panel/`](lib/panel/) y [`lib/main_panel.dart`](lib/main_panel.dart) | Panel web del profesor (https://naturalmente-profe.pages.dev) | Equipo |
 | [`supabase/`](supabase/) | Base de datos de Aula: migraciones, permisos (RLS), pruebas pgTAP y script para crear al profesor | Equipo |
-| [`tool/`](tool/) y [`.github/workflows/`](.github/workflows/) | Generador de iconos web y CI: pruebas, compilaciones, publicación web y capturas de referencia | Equipo |
+| [`tool/`](tool/) y [`.github/workflows/`](.github/workflows/) | Generador de iconos web, script de compilación release para Android y CI: formato, análisis, pruebas, compilaciones, publicación web y capturas de referencia | Equipo |
 | [`docs/`](docs/) | Documentación de contexto, organización, decisiones de alcance y diseño de juegos | Todos |
 
 ### Documentación adicional en `docs/`
@@ -163,7 +177,7 @@ flowchart TD
 - **[`docs/aula.md`](docs/aula.md)**: Aula, panel del profesor, perfiles, llave mágica, sincronización y versión web.
 - **[`docs/ilustraciones-pendientes.md`](docs/ilustraciones-pendientes.md)**: estilo, formatos y referencias de las ilustraciones de los juegos.
 - **[`docs/juegos.md`](docs/juegos.md)**: banco de ideas de juegos por mundo y ciclo (lo que hay ahora está en la tabla de arriba).
-- **`docs/plan-*.md`**: planes y registros de comprobación de cada mejora ya hecha (herbario, ecosistemas, apariencia, Aula…). Se conservan como historia.
+- **[`docs/historial/`](docs/historial/)**: planes, maquetas y registros de comprobación de mejoras ya hechas (herbario, ecosistemas, apariencia, Aula…). Se conservan como historia y no describen necesariamente el estado actual.
 
 ---
 
@@ -203,11 +217,13 @@ Desde la raíz del repositorio:
 
 ```powershell
 flutter pub get
+dart format lib test
 dart analyze
 flutter test
 ```
 
 - `flutter pub get`: descarga las dependencias declaradas en [`pubspec.yaml`](pubspec.yaml).
+- `dart format lib test`: deja el código con el formato estándar de Dart. El CI rechaza cambios sin formatear.
 - `dart analyze` / `flutter analyze`: comprueba el tipado estático y las reglas de estilo (`flutter_lints`).
 - `flutter test`: ejecuta las pruebas del catálogo y las reglas, los recorridos de cierre de las 30 actividades en sus tres niveles y los flujos de progreso, guardado y accesibilidad.
 
@@ -249,19 +265,19 @@ Para compilar, instalar y abrir una versión optimizada en el Android conectado,
 desde Bash (Linux/macOS, con Flutter y el SDK de Android):
 
 ```bash
-./run-android-release.sh
+./tool/run-android-release.sh
 # Si hay varios dispositivos:
-./run-android-release.sh ID_DEL_DISPOSITIVO
+./tool/run-android-release.sh ID_DEL_DISPOSITIVO
 ```
 
-El [script](run-android-release.sh) usa `--release`, compila solo para la
+El [script](tool/run-android-release.sh) usa `--release`, compila solo para la
 arquitectura del dispositivo, elimina iconos sin usar, ofusca Dart y separa sus
 símbolos. Flutter activa R8 y la reducción de recursos en release. Permite
 configurar `FLUTTER_BIN`, `ANDROID_HOME` (o `ANDROID_SDK_ROOT`) y `ANDROID_DEVICE`.
 Busca Flutter en `PATH` y, si no está, en `.fvm/flutter_sdk`,
 `${XDG_DATA_HOME:-$HOME/.local/share}/flutter`, `~/develop/flutter` y `~/flutter`,
 en ese orden. Instala el SDK en una carpeta persistente, fuera de `/tmp`.
-Para otra ubicación, usa `FLUTTER_BIN=/ruta/al/flutter/bin/flutter ./run-android-release.sh`.
+Para otra ubicación, usa `FLUTTER_BIN=/ruta/al/flutter/bin/flutter ./tool/run-android-release.sh`.
 Instala mediante `adb install -r`, conservando el progreso; si falla por firma o
 versión, termina sin desinstalar ni borrar datos.
 
@@ -296,19 +312,3 @@ Google Play requiere configurar la firma de producción y generar un AAB.
 <div align="center">
   <sub>Identificador de paquete: <code>com.naturalmente.naturalmente</code> · Nombre de la aplicación: <strong>NaturalMente</strong></sub>
 </div>
-
-### Idioma de la app
-
-El menú **Ajustes de Natu**, situado en la cabecera del mapa principal, permite elegir **Español** o **English** y activar o desactivar los efectos de sonido, la música de fondo y la vibración. El idioma elegido se guarda en el dispositivo y se aplica a las fichas, las pistas, las actividades y el álbum sin borrar el progreso. Español es el idioma inicial.
-
-### Monta el ecosistema
-
-Un claro del bosque que se monta y se ve funcionar: en Fácil cada ser vivo muestra lo que le falta, en Medio se dibuja la red trófica con el dedo y en Difícil se predice y se simula qué pasa cuando algo cambia. Su [primer plan](docs/plan-ecosistemas.md) describe la versión anterior; la actual está en [juegos.md](docs/juegos.md#monta-el-ecosistema). Funciona en ambos idiomas y conserva los requisitos de la medalla.
-
-### Cierre de los juegos
-
-Este comportamiento es obligatorio para todos los juegos y niveles, incluidos los nuevos. Los agentes deben consultar [AGENTS.md](AGENTS.md) y la [guía de implementación de feedback y cierre](docs/feedback-y-cierre.md).
-
-Al superar un nivel, la animación del check verde, el sonido y la vibración dan paso automáticamente a una pantalla de resultado. Muestra el resumen y mantiene visibles las opciones **Cambiar nivel**, **Otra vez** y **Volver al mundo**. El botón de cerrar permite seguir explorando las explicaciones y curiosidades del ejercicio.
-
-Las acciones esperan al guardado; si falla, se ofrece **Guardar de nuevo** sin repetir respuestas ni recompensas. El reto diario conserva su límite de una misión por día y ofrece **Volver al mapa** y **Armario de Natu**. Las pruebas recorren los tres niveles de las 30 actividades y el reto diario, además del guardado, la repetición y la accesibilidad del cierre.

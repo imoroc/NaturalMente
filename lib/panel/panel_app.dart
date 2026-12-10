@@ -1,18 +1,18 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
-import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
-
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/editor_juego.dart';
 import 'package:naturalmente/panel/ejemplos.dart';
 import 'package:naturalmente/panel/repositorio_panel.dart';
 import 'package:naturalmente/panel/resultados_page.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
 
 /// Panel web del profesor: crear, publicar y revisar juegos de Aula.
 class PanelApp extends StatelessWidget {
@@ -75,7 +75,7 @@ class _PuertaState extends State<_Puerta> {
       if (nombre == null) {
         return PantallaEntrar(
           repositorio: widget.repositorio,
-          alEntrar: (nombre) => _cambiarSesion(nombre),
+          alEntrar: _cambiarSesion,
         );
       }
       return InicioPanel(
@@ -165,150 +165,150 @@ class _PantallaEntrarState extends State<PantallaEntrar> {
       body: FondoEscena(
         escena: 'pradera',
         child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Center(child: DibujoMascota(tamano: 96)),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Panel del profe',
-                        textAlign: TextAlign.center,
-                        style: estilo.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Crea juegos para tus alumnos de NaturalMente.',
-                        textAlign: TextAlign.center,
-                        style: estilo.bodyLarge,
-                      ),
-                      const SizedBox(height: 24),
-                      TextField(
-                        key: const Key('panel-usuario'),
-                        controller: _usuario,
-                        autofillHints: const [
-                          AutofillHints.username,
-                          AutofillHints.email,
-                        ],
-                        textInputAction: TextInputAction.next,
-                        style: const TextStyle(fontSize: 18),
-                        decoration: const InputDecoration(
-                          labelText: 'Usuario o correo',
-                          prefixIcon: Icon(Icons.person_rounded),
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TextField(
-                        key: const Key('panel-contrasena'),
-                        controller: _contrasena,
-                        obscureText: !_ver,
-                        autofillHints: const [AutofillHints.password],
-                        onSubmitted: (_) => _entrar(),
-                        style: const TextStyle(fontSize: 18),
-                        decoration: InputDecoration(
-                          labelText: 'Contraseña',
-                          helperText:
-                              'Son cuatro palabras y un número, con guiones.',
-                          prefixIcon: const Icon(Icons.key_rounded),
-                          border: const OutlineInputBorder(),
-                          suffixIcon: IconButton(
-                            tooltip: _ver
-                                ? 'Ocultar contraseña'
-                                : 'Mostrar contraseña',
-                            icon: Icon(
-                              _ver
-                                  ? Icons.visibility_off_rounded
-                                  : Icons.visibility_rounded,
-                            ),
-                            onPressed: () => setState(() => _ver = !_ver),
-                          ),
-                        ),
-                      ),
-                      if (_error case final error?) ...[
-                        const SizedBox(height: 14),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Center(child: DibujoMascota(tamano: 96)),
+                        const SizedBox(height: 12),
                         Text(
-                          error,
-                          key: const Key('panel-error'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                            fontWeight: FontWeight.w700,
+                          'Panel del profe',
+                          textAlign: TextAlign.center,
+                          style: estilo.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
                           ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Crea juegos para tus alumnos de NaturalMente.',
+                          textAlign: TextAlign.center,
+                          style: estilo.bodyLarge,
+                        ),
+                        const SizedBox(height: 24),
+                        TextField(
+                          key: const Key('panel-usuario'),
+                          controller: _usuario,
+                          autofillHints: const [
+                            AutofillHints.username,
+                            AutofillHints.email,
+                          ],
+                          textInputAction: TextInputAction.next,
+                          style: const TextStyle(fontSize: 18),
+                          decoration: const InputDecoration(
+                            labelText: 'Usuario o correo',
+                            prefixIcon: Icon(Icons.person_rounded),
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextField(
+                          key: const Key('panel-contrasena'),
+                          controller: _contrasena,
+                          obscureText: !_ver,
+                          autofillHints: const [AutofillHints.password],
+                          onSubmitted: (_) => _entrar(),
+                          style: const TextStyle(fontSize: 18),
+                          decoration: InputDecoration(
+                            labelText: 'Contraseña',
+                            helperText:
+                                'Son cuatro palabras y un número, con guiones.',
+                            prefixIcon: const Icon(Icons.key_rounded),
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              tooltip: _ver
+                                  ? 'Ocultar contraseña'
+                                  : 'Mostrar contraseña',
+                              icon: Icon(
+                                _ver
+                                    ? Icons.visibility_off_rounded
+                                    : Icons.visibility_rounded,
+                              ),
+                              onPressed: () => setState(() => _ver = !_ver),
+                            ),
+                          ),
+                        ),
+                        if (_error case final error?) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            error,
+                            key: const Key('panel-error'),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
+                        FilledButton(
+                          key: const Key('panel-entrar'),
+                          onPressed: _entrando ? null : _entrar,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(54),
+                          ),
+                          child: _entrando
+                              ? const SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                  ),
+                                )
+                              : const Text(
+                                  'Entrar',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                        ),
+                        const SizedBox(height: 18),
+                        const Row(
+                          children: [
+                            Expanded(child: Divider()),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 10),
+                              child: Text('o también'),
+                            ),
+                            Expanded(child: Divider()),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        OutlinedButton.icon(
+                          key: const Key('panel-microsoft'),
+                          onPressed: () => _proveedor(OAuthProvider.azure),
+                          icon: const Icon(Icons.window_rounded),
+                          label: const Text('Entrar con Microsoft (Educacyl)'),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          key: const Key('panel-google'),
+                          onPressed: () => _proveedor(OAuthProvider.google),
+                          icon: const Icon(Icons.g_mobiledata_rounded),
+                          label: const Text('Entrar con Google'),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          '¿Has olvidado la contraseña? Escríbenos y te damos una nueva.',
+                          textAlign: TextAlign.center,
+                          style: estilo.bodySmall,
+                        ),
+                        const SizedBox(height: 6),
+                        SelectableText(
+                          'Privacidad: ${Uri.base.resolve('privacidad.html')}',
+                          textAlign: TextAlign.center,
+                          style: estilo.bodySmall,
                         ),
                       ],
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        key: const Key('panel-entrar'),
-                        onPressed: _entrando ? null : _entrar,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(54),
-                        ),
-                        child: _entrando
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                ),
-                              )
-                            : const Text(
-                                'Entrar',
-                                style: TextStyle(fontSize: 18),
-                              ),
-                      ),
-                      const SizedBox(height: 18),
-                      const Row(
-                        children: [
-                          Expanded(child: Divider()),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            child: Text('o también'),
-                          ),
-                          Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      OutlinedButton.icon(
-                        key: const Key('panel-microsoft'),
-                        onPressed: () => _proveedor(OAuthProvider.azure),
-                        icon: const Icon(Icons.window_rounded),
-                        label: const Text('Entrar con Microsoft (Educacyl)'),
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        key: const Key('panel-google'),
-                        onPressed: () => _proveedor(OAuthProvider.google),
-                        icon: const Icon(Icons.g_mobiledata_rounded),
-                        label: const Text('Entrar con Google'),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        '¿Has olvidado la contraseña? Escríbenos y te damos una nueva.',
-                        textAlign: TextAlign.center,
-                        style: estilo.bodySmall,
-                      ),
-                      const SizedBox(height: 6),
-                      SelectableText(
-                        'Privacidad: ${Uri.base.resolve('privacidad.html')}',
-                        textAlign: TextAlign.center,
-                        style: estilo.bodySmall,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -380,7 +380,10 @@ class _InicioPanelState extends State<InicioPanel> {
               key: Key('panel-ejemplo-$i'),
               onPressed: () => Navigator.of(dialogo).pop(juego),
               child: ListTile(
-                title: Text(juego.titulo, style: const TextStyle(fontWeight: FontWeight.w800)),
+                title: Text(
+                  juego.titulo,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 subtitle: Text(
                   '${juego.cursos.map((c) => '$cº').join(', ')} · '
                   '${juego.preguntas.map((r) => r.tipo.nombre.toLowerCase()).toSet().join(', ')}',
@@ -399,7 +402,11 @@ class _InicioPanelState extends State<InicioPanel> {
     );
     if (ejemplo == null || !mounted) return;
     await _abrirEditor(
-      FichaJuego(juego: ejemplo, estado: EstadoJuego.borrador, actualizado: DateTime.now()),
+      FichaJuego(
+        juego: ejemplo,
+        estado: EstadoJuego.borrador,
+        actualizado: DateTime.now(),
+      ),
       true,
       true,
     );
@@ -493,7 +500,7 @@ class _InicioPanelState extends State<InicioPanel> {
                         children: [
                           FilledButton.icon(
                             key: const Key('panel-nuevo'),
-                            onPressed: () => _abrirEditor(),
+                            onPressed: _abrirEditor,
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(260, 60),
                               textStyle: const TextStyle(
@@ -527,7 +534,9 @@ class _InicioPanelState extends State<InicioPanel> {
                           key: const Key('panel-ejemplo'),
                           onPressed: _elegirEjemplo,
                           icon: const Icon(Icons.lightbulb_outline_rounded),
-                          label: const Text('o empieza con un juego de ejemplo'),
+                          label: const Text(
+                            'o empieza con un juego de ejemplo',
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -571,8 +580,12 @@ class _InicioPanelState extends State<InicioPanel> {
                         // juegos se reparten en columnas.
                         LayoutBuilder(
                           builder: (context, medidas) {
-                            final columnas = (medidas.maxWidth / 560).floor().clamp(1, 3);
-                            final ancho = (medidas.maxWidth - 12 * (columnas - 1)) / columnas;
+                            final columnas = (medidas.maxWidth / 560)
+                                .floor()
+                                .clamp(1, 3);
+                            final ancho =
+                                (medidas.maxWidth - 12 * (columnas - 1)) /
+                                columnas;
                             return Wrap(
                               spacing: 12,
                               runSpacing: 12,
@@ -583,16 +596,18 @@ class _InicioPanelState extends State<InicioPanel> {
                                     child: _TarjetaJuegoPanel(
                                       ficha: ficha,
                                       onEditar: () => _abrirEditor(ficha),
-                                      onDuplicar: () => _abrirEditor(ficha, true),
+                                      onDuplicar: () =>
+                                          _abrirEditor(ficha, true),
                                       onBorrar: () => _borrar(ficha),
-                                      onResultados: () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => ResultadosPage(
-                                            repositorio: widget.repositorio,
-                                            juego: ficha.juego,
+                                      onResultados: () =>
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) => ResultadosPage(
+                                                repositorio: widget.repositorio,
+                                                juego: ficha.juego,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
                                     ),
                                   ),
                               ],
@@ -688,7 +703,9 @@ class _TarjetaJuegoPanel extends StatelessWidget {
                         '${publicado && ficha.fueraDeFecha ? ' · ahora no lo ven los niños' : ''}',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: publicado && ficha.fueraDeFecha ? const Color(0xFFB45309) : null,
+                          color: publicado && ficha.fueraDeFecha
+                              ? const Color(0xFFB45309)
+                              : null,
                         ),
                       ),
                   ],
@@ -810,7 +827,10 @@ class _TarjetaEstadoState extends State<_TarjetaEstado> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Cómo va todo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              const Text(
+                'Cómo va todo',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              ),
               const SizedBox(height: 12),
               for (final aviso in avisos)
                 Container(
@@ -824,9 +844,17 @@ class _TarjetaEstadoState extends State<_TarjetaEstado> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, color: Color(0xFFB45309)),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: Color(0xFFB45309),
+                      ),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(aviso, style: const TextStyle(fontWeight: FontWeight.w700))),
+                      Expanded(
+                        child: Text(
+                          aviso,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ],
                   ),
                 ),

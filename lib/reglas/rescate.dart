@@ -89,7 +89,6 @@ class PartidaRescate {
         acierto: false,
         frase: objeto.frase,
         estado: 'natural',
-        gesto: 'pensando',
       );
     }
   }
@@ -192,7 +191,6 @@ class PartidaRescate {
       acierto: false,
       frase: elemento.frase,
       estado: 'sano',
-      gesto: 'pensando',
     );
   }
 

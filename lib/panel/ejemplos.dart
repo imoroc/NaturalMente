@@ -14,8 +14,7 @@ const juegosDeEjemplo = <JuegoAula>[
     preguntas: [
       LecturaAula(
         enunciado: '¿Qué es un vertebrado?',
-        texto:
-            'Los vertebrados son animales con esqueleto de huesos por dentro. Hay cinco grupos: mamíferos, aves, peces, reptiles y anfibios.',
+        texto: 'Los vertebrados son animales con esqueleto de huesos por dentro. Hay cinco grupos: mamíferos, aves, peces, reptiles y anfibios.',
       ),
       PreguntaAula(
         enunciado: '¿Cuál de estos animales es un mamífero?',
@@ -30,7 +29,10 @@ const juegosDeEjemplo = <JuegoAula>[
       ),
       ClasificarAula(
         enunciado: '¿Tiene plumas o tiene pelo?',
-        grupos: [OpcionAula(texto: 'Plumas'), OpcionAula(texto: 'Pelo')],
+        grupos: [
+          OpcionAula(texto: 'Plumas'),
+          OpcionAula(texto: 'Pelo'),
+        ],
         elementos: [
           ElementoGrupo(OpcionAula(texto: 'Gorrión'), 0),
           ElementoGrupo(OpcionAula(texto: 'Perro'), 1),
@@ -41,7 +43,10 @@ const juegosDeEjemplo = <JuegoAula>[
       PreguntaAula(
         tipo: TipoReto.verdaderoFalso,
         enunciado: 'Las ranas son reptiles.',
-        opciones: [OpcionAula(texto: 'Verdadero'), OpcionAula(texto: 'Falso')],
+        opciones: [
+          OpcionAula(texto: 'Verdadero'),
+          OpcionAula(texto: 'Falso'),
+        ],
         correcta: 1,
         explicacion: 'Las ranas son anfibios: nacen en el agua y luego viven también en tierra.',
       ),

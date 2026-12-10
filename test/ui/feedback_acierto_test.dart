@@ -1,12 +1,12 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _JuegoPrueba extends StatefulWidget {
@@ -391,7 +391,10 @@ void main() {
           llamadas.single.arguments['cortar'],
           containsAll(<String>['toque', 'seleccion', 'pista', 'acierto']),
         );
-        expect(llamadas.single.arguments['cortar'], isNot(contains('celebracion')));
+        expect(
+          llamadas.single.arguments['cortar'],
+          isNot(contains('celebracion')),
+        );
         await tester.pumpAndSettle();
       });
 
@@ -407,9 +410,7 @@ void main() {
             .findAncestorRenderObjectOfType<RenderRepaintBoundary>()!;
         final color = await tester.runAsync(() async {
           final imagen = await boundary.toImage();
-          final bytes = await imagen.toByteData(
-            format: ui.ImageByteFormat.rawRgba,
-          );
+          final bytes = await imagen.toByteData();
           // Punto interior de la unión de los dos brazos del check.
           final x = (imagen.width * .46).round();
           final y = (imagen.height * .60).round();

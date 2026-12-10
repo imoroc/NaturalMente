@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -10,16 +9,16 @@ import 'package:naturalmente/modelo/oscuras.dart';
 import 'package:naturalmente/reglas/oscuras.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/laboratorio_vivo.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 IconData _iconoIngrediente(String id) => switch (id) {
   'tierra' => Icons.terrain_rounded,
@@ -404,17 +403,17 @@ class _OscurasPageState extends State<OscurasPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        KeyedSubtree(
-          key: ValueKey('reto-${reto.id}'),
-          child: switch (reto.tipo) {
-            'colocar' => _colocar(p),
-            'crecer' => _crecer(p),
-            'camino' => _camino(p, ancho),
-            'elodea' => _elodea(p),
-            'fotosintesis' => _fabrica(p),
-            _ => _pregunta(p),
-          },
-        ),
+          KeyedSubtree(
+            key: ValueKey('reto-${reto.id}'),
+            child: switch (reto.tipo) {
+              'colocar' => _colocar(p),
+              'crecer' => _crecer(p),
+              'camino' => _camino(p, ancho),
+              'elodea' => _elodea(p),
+              'fotosintesis' => _fabrica(p),
+              _ => _pregunta(p),
+            },
+          ),
         ],
       ),
       abajo: const [],
@@ -904,7 +903,6 @@ class _OscurasPageState extends State<OscurasPage>
           padding: const EdgeInsets.only(bottom: 8),
           child: TarjetaJuego(
             claveAccion: Key('opcion-${o.id}'),
-            borde: const Color(0xFFD6CFC0),
             onTap: activas ? () => _evaluar((p) => p.responder(o.id)) : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

@@ -311,7 +311,9 @@ class Ecosistema {
     final ids = {for (final s in seres) s.id};
     if (ids.length != seres.length ||
         niveles.map((n) => n.id).join(',') != 'facil,medio,dificil') {
-      throw ArgumentError('El ecosistema necesita seres únicos y tres niveles.');
+      throw ArgumentError(
+        'El ecosistema necesita seres únicos y tres niveles.',
+      );
     }
     void exigir(bool condicion, String que) {
       if (!condicion) throw ArgumentError('Ecosistema: $que.');
@@ -349,7 +351,10 @@ class Ecosistema {
     }
     // Lo que no le sirve a nadie tiene que explicar por qué.
     for (final r in facil.recursos.where((r) => !usados.contains(r.id))) {
-      exigir(r.mal.isNotEmpty, 'el recurso ${r.id} no explica por qué no sirve');
+      exigir(
+        r.mal.isNotEmpty,
+        'el recurso ${r.id} no explica por qué no sirve',
+      );
     }
     exigir(usados.length < recursos.length, 'falta un recurso que no sirva');
 

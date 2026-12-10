@@ -149,9 +149,8 @@ class _PreguntaTestState extends State<PreguntaTest> {
           Texto(
             widget.enunciado,
             key: widget.claveEnunciado,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 12),
           if (widget.enFila)

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -9,15 +8,15 @@ import 'package:naturalmente/modelo/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_germinacion.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Laboratorio de germinación»: en Fácil se abre una judía para encontrar
 /// la plantita que lleva dentro, en Medio se investiga por qué no germinan
@@ -1480,7 +1479,6 @@ class _GerminacionPageState extends State<GerminacionPage>
           padding: const EdgeInsets.only(bottom: 8),
           child: TarjetaJuego(
             claveAccion: Key('opcion-${o.id}'),
-            borde: const Color(0xFFD6CFC0),
             onTap: () => _evaluar((p) => p.responder(o.id)),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/main.dart';
 import 'package:naturalmente/ui/perfiles/quien_juega.dart';
@@ -25,9 +25,10 @@ void main() {
     expect(cabecera, findsOneWidget);
   }
 
-  int semillasEnPantalla(WidgetTester tester) => Alcance.of(
-    tester.element(find.byKey(const Key('zona-reserva'))),
-  ).progreso.semillas;
+  int semillasEnPantalla(WidgetTester tester) =>
+      Alcance.of(tester.element(find.byKey(const Key('zona-reserva'))))
+          .progreso
+          .semillas;
 
   for (final idioma in ['es', 'en']) {
     testWidgets('crear un jugador nuevo y volver al anterior ($idioma)', (
@@ -115,6 +116,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('editar-perfil')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('borrar-perfil'), skipOffstage: false), findsNothing);
+    expect(
+      find.byKey(const Key('borrar-perfil'), skipOffstage: false),
+      findsNothing,
+    );
   });
 }

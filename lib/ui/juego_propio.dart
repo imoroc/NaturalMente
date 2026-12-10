@@ -157,7 +157,9 @@ mixin JuegoPropio<T extends StatefulWidget> on State<T>, FeedbackAcierto<T> {
       } catch (_) {
         return false;
       } finally {
-        if (mounted && partida == nivelActual) setState(() => _guardando = false);
+        if (mounted && partida == nivelActual) {
+          setState(() => _guardando = false);
+        }
       }
     });
     if (mounted && partida == nivelActual) setState(() => _guardando = false);

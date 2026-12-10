@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/dibujos_grupos.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 part 'lupa_dieta.dart';
 part 'lupa_estaciones.dart';
@@ -341,7 +341,7 @@ class _L {
     final largo = dieta == 'herbivoro'
         ? .78
         : (dieta == 'carnivoro' ? .58 : .68);
-    final x0 = .14;
+    const x0 = .14;
     final x1 = x0 + largo;
     // Hueso de arriba y de abajo.
     for (final arriba in [true, false]) {
@@ -359,7 +359,7 @@ class _L {
       c.drawRect(r(0, 0, 1, 1), _r(const Color(0x110FB5FF)));
     }
     void muela(double x, bool arriba, double ancho) {
-      final alto = .1;
+      const alto = .1;
       final rect = arriba
           ? r(x, .36, x + ancho, .36 + alto)
           : r(x, .64 - alto, x + ancho, .64);

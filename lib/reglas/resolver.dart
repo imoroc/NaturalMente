@@ -177,10 +177,7 @@ Resultado resolverLugar({
   );
 }
 
-Resultado resolverAdaptacion({
-  required Reto reto,
-  required String eleccion,
-}) {
+Resultado resolverAdaptacion({required Reto reto, required String eleccion}) {
   final adaptacion = reto.adaptacion;
   if (adaptacion == null) {
     throw ArgumentError('El reto ${reto.id} no tiene pregunta de adaptación.');
@@ -213,11 +210,9 @@ Resultado resolverOrden({
   final respuesta = nivel?.respuesta.isNotEmpty == true
       ? nivel!.respuesta
       : actividad.respuesta;
-  final frases = {
-    ...actividad.frases,
-    if (nivel != null) ...nivel.frases,
-  };
-  final mismoContenido = orden.length == respuesta.length &&
+  final frases = {...actividad.frases, if (nivel != null) ...nivel.frases};
+  final mismoContenido =
+      orden.length == respuesta.length &&
       orden.toSet().length == respuesta.length &&
       orden.toSet().containsAll(respuesta);
   if (!mismoContenido) {
@@ -225,12 +220,7 @@ Resultado resolverOrden({
     if (frase == null) {
       throw ArgumentError('A ${actividad.id} le falta la frase incompleto.');
     }
-    return Resultado(
-      acierto: false,
-      frase: frase,
-      estado: 'incompleto',
-      gesto: 'pensando',
-    );
+    return Resultado(acierto: false, frase: frase, estado: 'incompleto');
   }
   for (var i = 0; i < respuesta.length; i++) {
     if (orden[i] != respuesta[i]) {

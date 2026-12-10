@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -9,7 +8,6 @@ import 'package:naturalmente/modelo/sentidos.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/sentidos.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_laboratorio_sentidos.dart';
 import 'package:naturalmente/ui/dibujos_sentidos.dart';
@@ -17,11 +15,12 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Los cinco sentidos»: un laboratorio con pruebas de verdad.
 class SentidosPage extends StatefulWidget {
@@ -486,19 +485,19 @@ class _SentidosPageState extends State<SentidosPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-        KeyedSubtree(
-          key: ValueKey('sentidos-paso-${paso.id}'),
-          child: switch (paso.tipo) {
-            'organo' => _organo(p, ancho),
-            'camino' => _camino(p, ancho),
-            'experimento' => _experimento(p, ancho),
-            _ => _pregunta(p),
-          },
-        ),
-        ],
-      );
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeyedSubtree(
+              key: ValueKey('sentidos-paso-${paso.id}'),
+              child: switch (paso.tipo) {
+                'organo' => _organo(p, ancho),
+                'camino' => _camino(p, ancho),
+                'experimento' => _experimento(p, ancho),
+                _ => _pregunta(p),
+              },
+            ),
+          ],
+        );
       },
       abajo: const [],
     );
@@ -666,7 +665,7 @@ class _SentidosPageState extends State<SentidosPage>
                   final destinoCentro = elegido == null
                       ? Offset.zero
                       : centrosCabeza[organoDeSentido[elegido]]! * s;
-                  final origen = const Offset(tamano / 2 + 2, tamano / 2 + 2);
+                  const origen = Offset(tamano / 2 + 2, tamano / 2 + 2);
                   final centro = Offset.lerp(origen, destinoCentro, t)!;
                   final medida = tamano * (1 - .45 * t);
                   if (p.hecho) return const SizedBox.shrink();
@@ -791,11 +790,12 @@ class _SentidosPageState extends State<SentidosPage>
                   ),
                 ),
                 // Las zonas pequeñas, encima de las grandes.
-                for (final id in [...nodosNervios]..sort(
-                    (a, b) => _area(zonasNervios[b]!).compareTo(
-                      _area(zonasNervios[a]!),
-                    ),
-                  ))
+                for (final id
+                    in [...nodosNervios]..sort(
+                      (a, b) =>
+                          _area(zonasNervios[b]!)
+                              .compareTo(_area(zonasNervios[a]!)),
+                    ))
                   Positioned.fromRect(
                     // Algo más holgada que lo dibujado, para el dedo.
                     rect: Rect.fromLTRB(
@@ -951,7 +951,10 @@ class _SentidosPageState extends State<SentidosPage>
             activo ? const Color(0xFFF3E8FF) : Colors.white,
           ),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: colores.borde(color), width: activo ? 2.5 : 1.5),
+          border: Border.all(
+            color: colores.borde(color),
+            width: activo ? 2.5 : 1.5,
+          ),
         ),
         child: Row(
           children: [
@@ -959,7 +962,11 @@ class _SentidosPageState extends State<SentidosPage>
               radius: 11,
               backgroundColor: colores.contenido(color),
               child: hecho
-                  ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 15,
+                      color: Colors.white,
+                    )
                   : Text(
                       numero,
                       style: const TextStyle(
@@ -973,7 +980,10 @@ class _SentidosPageState extends State<SentidosPage>
             Expanded(
               child: Texto(
                 texto,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                ),
               ),
             ),
           ],
@@ -1081,7 +1091,10 @@ class _SentidosPageState extends State<SentidosPage>
                 child: Texto(
                   titulo,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
           ],
@@ -1093,7 +1106,10 @@ class _SentidosPageState extends State<SentidosPage>
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 child: Texto(
                   'Trozo $id',
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
               Padding(
@@ -1538,7 +1554,9 @@ class _SentidosPageState extends State<SentidosPage>
     final lado = math.min(
       math.min(ancho * .55, 220.0),
       // Debajo van el botón para atraparla, el de empezar y el mensaje.
-      alto == null ? 220.0 : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
+      alto == null
+          ? 220.0
+          : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
     );
     final enMarcha =
         _estadoRegla == _EstadoRegla.esperando ||
@@ -1782,9 +1800,7 @@ class _SentidosPageState extends State<SentidosPage>
                     child: SizedBox(
                       width: 100,
                       height: PintorCabeza.alto,
-                      child: CustomPaint(
-                        painter: PintorCabeza(antifaz: true),
-                      ),
+                      child: CustomPaint(painter: PintorCabeza(antifaz: true)),
                     ),
                   ),
                 ),
@@ -1832,12 +1848,13 @@ class _SentidosPageState extends State<SentidosPage>
             ),
           ),
         ),
-        _ => paso.estimulo.isEmpty
-            ? const AspectRatio(
-                aspectRatio: 100 / PintorCabeza.alto,
-                child: CustomPaint(painter: PintorCabeza()),
-              )
-            : _webpSentido(paso.estimulo, alto),
+        _ =>
+          paso.estimulo.isEmpty
+              ? const AspectRatio(
+                  aspectRatio: 100 / PintorCabeza.alto,
+                  child: CustomPaint(painter: PintorCabeza()),
+                )
+              : _webpSentido(paso.estimulo, alto),
       };
     },
   );

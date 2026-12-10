@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -9,15 +8,15 @@ import 'package:naturalmente/modelo/respiracion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/respiracion.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_respiracion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «¿Cómo respira?»: sale un animal cada vez, con la lupa siempre a la
 /// vista, y se lleva a su forma de respirar.

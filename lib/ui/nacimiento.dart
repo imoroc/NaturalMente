@@ -1,9 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -12,14 +9,16 @@ import 'package:naturalmente/modelo/nacimiento.dart';
 import 'package:naturalmente/reglas/nacimiento.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_nacimiento.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
-import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 class NacimientoPage extends StatefulWidget {
@@ -196,15 +195,21 @@ class _NacimientoPageState extends State<NacimientoPage>
     await registrarGuardadoFinal(() async {
       try {
         await progreso.marcarNivelJuego(actividadGuardada, nivelGuardado);
-        if (mounted && identical(partida, _nivel)) setState(() => _guardado = true);
+        if (mounted && identical(partida, _nivel)) {
+          setState(() => _guardado = true);
+        }
         return true;
       } catch (_) {
         return false;
       } finally {
-        if (mounted && identical(partida, _nivel)) setState(() => _guardando = false);
+        if (mounted && identical(partida, _nivel)) {
+          setState(() => _guardando = false);
+        }
       }
     });
-    if (mounted && identical(partida, _nivel)) setState(() => _guardando = false);
+    if (mounted && identical(partida, _nivel)) {
+      setState(() => _guardando = false);
+    }
   }
 
   void _verPregunta() => mostrarDestinoPaso(_pregunta);
@@ -568,7 +573,9 @@ class _NacimientoPageState extends State<NacimientoPage>
                 '✓ Nivel superado',
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF15803D)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF15803D),
+                  ),
                 ),
               ),
             ],
@@ -783,9 +790,7 @@ class _NacimientoPageState extends State<NacimientoPage>
           runSpacing: 8,
           children: [
             for (final id
-                in _animalesBandeja.isNotEmpty
-                    ? _animalesBandeja
-                    : partida.ids)
+                in _animalesBandeja.isNotEmpty ? _animalesBandeja : partida.ids)
               if (!partida.colocados.containsKey(id))
                 _tarjetaAnimal(partida.animal(id), partida, ancho),
           ],
@@ -827,7 +832,8 @@ class _NacimientoPageState extends State<NacimientoPage>
       builder: (context, candidatos, _) {
         final encima = candidatos.isNotEmpty;
         final nombres = [
-          for (final id in colocados) context.traducir(partida.animal(id).nombre),
+          for (final id in colocados)
+            context.traducir(partida.animal(id).nombre),
         ].join(', ');
         final explicacion = partida.nivel.explicaciones[nido.id];
         Widget dibujo(double tamano) => Stack(
@@ -1027,14 +1033,16 @@ class _NacimientoPageState extends State<NacimientoPage>
                   ),
                 ),
                 if (!estrecha || seleccionado) ...[
-                const SizedBox(width: 6),
-                Icon(
-                  seleccionado ? Icons.check_circle : Icons.touch_app_outlined,
-                  color: context.coloresNaturales.contenido(
-                    Theme.of(context).colorScheme.primary,
+                  const SizedBox(width: 6),
+                  Icon(
+                    seleccionado
+                        ? Icons.check_circle
+                        : Icons.touch_app_outlined,
+                    color: context.coloresNaturales.contenido(
+                      Theme.of(context).colorScheme.primary,
+                    ),
+                    size: 20,
                   ),
-                  size: 20,
-                ),
                 ],
               ],
             ),
@@ -1115,7 +1123,7 @@ class _NacimientoPageState extends State<NacimientoPage>
           '↻ El adulto pone huevos y el ciclo vuelve a empezar.',
           style: TextStyle(
             fontWeight: FontWeight.w800,
-            color: context.coloresNaturales.contenido(Color(0xFF15803D)),
+            color: context.coloresNaturales.contenido(const Color(0xFF15803D)),
           ),
         ),
       ] else ...[
@@ -1187,9 +1195,9 @@ class _NacimientoPageState extends State<NacimientoPage>
     return DragTarget<String>(
       onWillAcceptWithDetails: (_) => !ordenado,
       onAcceptWithDetails: (detalles) {
-          setState(() => partida.colocarEn(detalles.data, indice));
-          context.sonidoPaso(partida.colocados);
-        },
+        setState(() => partida.colocarEn(detalles.data, indice));
+        context.sonidoPaso(partida.colocados);
+      },
       builder: (context, candidatos, _) {
         final encima = candidatos.isNotEmpty;
         final borde = ordenado
@@ -1335,7 +1343,7 @@ class _NacimientoPageState extends State<NacimientoPage>
                       fontWeight: FontWeight.w800,
                       fontSize: 13.5,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF0F172A),
+                        const Color(0xFF0F172A),
                       ),
                     ),
                   ),
@@ -1343,7 +1351,9 @@ class _NacimientoPageState extends State<NacimientoPage>
                 const SizedBox(width: 4),
                 Icon(
                   Icons.add_circle_rounded,
-                  color: context.coloresNaturales.contenido(Color(0xFF0284C7)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF0284C7),
+                  ),
                   size: 22,
                 ),
               ],
@@ -1659,7 +1669,9 @@ class _NacimientoPageState extends State<NacimientoPage>
           Row(
             children: [
               Icon(
-                cambia ? Icons.autorenew_rounded : Icons.family_restroom_rounded,
+                cambia
+                    ? Icons.autorenew_rounded
+                    : Icons.family_restroom_rounded,
                 size: 20,
                 color: context.coloresNaturales.contenido(color),
               ),
@@ -1762,10 +1774,7 @@ class _NacimientoPageState extends State<NacimientoPage>
         const SizedBox(height: 6),
         for (final d in partida.nivel.desarrollos.take(
           partida.indice + (partida.acertado ? 1 : 0),
-        )) ...[
-          _filaComparada(d, partida.nivel),
-          const SizedBox(height: 8),
-        ],
+        )) ...[_filaComparada(d, partida.nivel), const SizedBox(height: 8)],
       ],
     ];
   }

@@ -429,7 +429,7 @@ class PintorAnimalDetallado extends CustomPainter {
           ).createShader(duna),
       );
     } else {
-      _sombraSuelo(canvas, size, y: 0.90, ancho: 0.68);
+      _sombraSuelo(canvas, size, ancho: 0.68);
     }
 
     // Cola con mechón oscuro
@@ -1576,7 +1576,7 @@ class PintorAnimalDetallado extends CustomPainter {
   void _pintarZorro(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    _sombraSuelo(canvas, size, y: 0.90, ancho: 0.76);
+    _sombraSuelo(canvas, size, ancho: 0.76);
     final pBorde = Paint()
       ..color = const Color(0xFF431407)
       ..style = PaintingStyle.stroke
@@ -1789,7 +1789,7 @@ class PintorAnimalDetallado extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final cx = w * 0.5;
-    _sombraSuelo(canvas, size, y: 0.89, ancho: 0.62);
+    _sombraSuelo(canvas, size, y: 0.89);
     final pBorde = Paint()
       ..color = const Color(0xFF475569)
       ..style = PaintingStyle.stroke

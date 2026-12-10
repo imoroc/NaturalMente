@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Acción con borde y relieve, compartida por los resultados y los cromos.
 class AccionNatu extends StatelessWidget {

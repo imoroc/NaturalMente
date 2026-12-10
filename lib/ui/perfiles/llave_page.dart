@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/aula/escenas.dart';
-
 import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -165,13 +164,18 @@ class _SeccionMiLlaveState extends State<SeccionMiLlave> {
                 Texto(
                   'La llave de este Natu ha cambiado en otro dispositivo. Escribe la nueva para seguir guardando su progreso y sus partidas.',
                   key: const Key('llave-cambiada'),
-                  style: TextStyle(color: colores.tinta, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: colores.tinta,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   key: const Key('escribir-llave-nueva'),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => CanjearLlavePage(aula: widget.aula)),
+                    MaterialPageRoute<void>(
+                      builder: (_) => CanjearLlavePage(aula: widget.aula),
+                    ),
                   ),
                   icon: const Icon(Icons.key_rounded),
                   label: const Texto('Escribir la llave nueva'),
@@ -361,9 +365,9 @@ class _CanjearLlavePageState extends State<CanjearLlavePage> {
       body: FondoEscena(
         escena: 'montana',
         child: SafeArea(
-        child: TarjetaSobreEscena(
-          anchoMaximo: 720,
-          child: ListView(
+          child: TarjetaSobreEscena(
+            anchoMaximo: 720,
+            child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               children: [
                 const Center(

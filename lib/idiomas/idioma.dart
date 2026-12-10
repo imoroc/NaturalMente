@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data' show Endian;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Preferencias locales de idioma, efectos sonoros, música y vibración.
@@ -16,8 +17,10 @@ class Idioma extends ChangeNotifier {
       _vibracion = _preferencias.getBool('vibracion') ?? true,
       _volumenEfectos = (_preferencias.getDouble('volumen/efectos') ?? 1.0)
           .clamp(0.0, 1.0),
-      _volumenMusica = (_preferencias.getDouble('volumen/musica') ?? 1.0)
-          .clamp(0.0, 1.0),
+      _volumenMusica = (_preferencias.getDouble('volumen/musica') ?? 1.0).clamp(
+        0.0,
+        1.0,
+      ),
       _leerEnVoz = _preferencias.getBool('voz/leer') ?? false {
     _SintetizadorMelodico.volumenEfectos = _volumenEfectos;
     _SintetizadorMelodico.volumenMusica = _volumenMusica;
@@ -131,7 +134,7 @@ class Idioma extends ChangeNotifier {
     if (!await _preferencias.setBool('vibracion', activa)) return false;
     _vibracion = activa;
     if (_vibracion) {
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
     }
     if (_sonido) {
       reproducirToque();
@@ -350,8 +353,7 @@ extension TraduccionContext on BuildContext {
 
   void sonidoToque() => IdiomaScope.of(this)?.reproducirToque();
   void sonidoSeleccion() => IdiomaScope.of(this)?.reproducirSeleccion();
-  void sonidoPaso([int paso = 1]) =>
-      IdiomaScope.of(this)?.reproducirPaso(paso);
+  void sonidoPaso([int paso = 1]) => IdiomaScope.of(this)?.reproducirPaso(paso);
   void sonidoQuitar() => IdiomaScope.of(this)?.reproducirQuitar();
   void sonidoDescubrimiento() =>
       IdiomaScope.of(this)?.reproducirDescubrimiento();
@@ -439,6 +441,7 @@ class _SintetizadorMelodico {
         })
         .catchError((_) {});
   }
+
   static const int _frecuenciaMuestreo = 44100;
   static final Map<_EfectoSonoro, Uint8List> _cache = {};
   static final Map<String, (Uint8List, String)?> _cacheArchivos = {};
@@ -447,7 +450,9 @@ class _SintetizadorMelodico {
 
   static Future<void> prepararEfectos() => _preparacion ??= () async {
     for (final efecto in _EfectoSonoro.values) {
-      final archivo = await _cargarArchivoPersonalizado(_candidatosEfecto(efecto));
+      final archivo = await _cargarArchivoPersonalizado(
+        _candidatosEfecto(efecto),
+      );
       if (archivo == null) {
         _cache.putIfAbsent(efecto, () => _generarEfecto(efecto));
         continue;
@@ -488,15 +493,16 @@ class _SintetizadorMelodico {
     ];
   }
 
-  static List<String> _candidatosEfecto(_EfectoSonoro efecto) => switch (efecto) {
-    _EfectoSonoro.paso1 ||
-    _EfectoSonoro.paso2 ||
-    _EfectoSonoro.paso3 ||
-    _EfectoSonoro.paso4 ||
-    _EfectoSonoro.paso5 ||
-    _EfectoSonoro.paso6 => [efecto.name, 'paso'],
-    _ => [efecto.name],
-  };
+  static List<String> _candidatosEfecto(_EfectoSonoro efecto) =>
+      switch (efecto) {
+        _EfectoSonoro.paso1 ||
+        _EfectoSonoro.paso2 ||
+        _EfectoSonoro.paso3 ||
+        _EfectoSonoro.paso4 ||
+        _EfectoSonoro.paso5 ||
+        _EfectoSonoro.paso6 => [efecto.name, 'paso'],
+        _ => [efecto.name],
+      };
 
   static Future<(Uint8List, String)?> _cargarArchivoPersonalizado(
     List<String> nombres,
@@ -534,27 +540,23 @@ class _SintetizadorMelodico {
       _candidatosEfecto(efecto),
     );
     if (personalizado != null) {
-      _canal
-          .invokeMethod<void>('reproducirArchivo', <String, Object>{
-            'id': efecto.name,
-            'bytes': personalizado.$1,
-            'ext': personalizado.$2,
-            'volumen': volumenEfectos,
-            'cortar': _efectosQueCorta(efecto.name),
-          })
-          .catchError((_) {});
+      _canal.invokeMethod<void>('reproducirArchivo', <String, Object>{
+        'id': efecto.name,
+        'bytes': personalizado.$1,
+        'ext': personalizado.$2,
+        'volumen': volumenEfectos,
+        'cortar': _efectosQueCorta(efecto.name),
+      }).ignore();
       return;
     }
     final pcm = _cache.putIfAbsent(efecto, () => _generarEfecto(efecto));
-    _canal
-        .invokeMethod<void>('reproducirPcm', <String, Object>{
-          'id': efecto.name,
-          'pcm': pcm,
-          'sampleRate': _frecuenciaMuestreo,
-          'volumen': volumenEfectos,
-          'cortar': _efectosQueCorta(efecto.name),
-        })
-        .catchError((_) {});
+    _canal.invokeMethod<void>('reproducirPcm', <String, Object>{
+      'id': efecto.name,
+      'pcm': pcm,
+      'sampleRate': _frecuenciaMuestreo,
+      'volumen': volumenEfectos,
+      'cortar': _efectosQueCorta(efecto.name),
+    }).ignore();
   }
 
   static void sincronizarMusica(bool activa) {
@@ -568,23 +570,19 @@ class _SintetizadorMelodico {
   static Future<void> _iniciarMusicaAsync() async {
     final personalizado = await _cargarArchivoPersonalizado(const ['musica']);
     if (personalizado != null) {
-      _canal
-          .invokeMethod<void>('iniciarMusicaArchivo', <String, Object>{
-            'bytes': personalizado.$1,
-            'ext': personalizado.$2,
-            'volumen': volumenMusica,
-          })
-          .catchError((_) {});
+      _canal.invokeMethod<void>('iniciarMusicaArchivo', <String, Object>{
+        'bytes': personalizado.$1,
+        'ext': personalizado.$2,
+        'volumen': volumenMusica,
+      }).ignore();
       return;
     }
     final pcm = _cacheMusica ??= _generarBucleAmbiental();
-    _canal
-        .invokeMethod<void>('iniciarMusicaPcm', <String, Object>{
-          'pcm': pcm,
-          'sampleRate': _frecuenciaMuestreo,
-          'volumen': volumenMusica,
-        })
-        .catchError((_) {});
+    _canal.invokeMethod<void>('iniciarMusicaPcm', <String, Object>{
+      'pcm': pcm,
+      'sampleRate': _frecuenciaMuestreo,
+      'volumen': volumenMusica,
+    }).ignore();
   }
 
   static List<_NotaMelodica> _notasEscalaCombo(double baseHz) => [
@@ -643,7 +641,6 @@ class _SintetizadorMelodico {
           duracionSeg: 0.065,
           volumen: 0.54,
           decaimiento: 22.0,
-          brillo: 0.30,
           ataqueSeg: 0.002,
         ),
         _NotaMelodica(
@@ -662,9 +659,13 @@ class _SintetizadorMelodico {
       _EfectoSonoro.paso1 => _sintetizarNotas(_notasEscalaCombo(523.25)), // Do5
       _EfectoSonoro.paso2 => _sintetizarNotas(_notasEscalaCombo(587.33)), // Re5
       _EfectoSonoro.paso3 => _sintetizarNotas(_notasEscalaCombo(659.25)), // Mi5
-      _EfectoSonoro.paso4 => _sintetizarNotas(_notasEscalaCombo(783.99)), // Sol5
+      _EfectoSonoro.paso4 => _sintetizarNotas(
+        _notasEscalaCombo(783.99),
+      ), // Sol5
       _EfectoSonoro.paso5 => _sintetizarNotas(_notasEscalaCombo(880.00)), // La5
-      _EfectoSonoro.paso6 => _sintetizarNotas(_notasEscalaCombo(1046.50)), // Do6
+      _EfectoSonoro.paso6 => _sintetizarNotas(
+        _notasEscalaCombo(1046.50),
+      ), // Do6
       // Pop descendente suave al devolver un paso o retroceder.
       _EfectoSonoro.quitar => _sintetizarNotas(const [
         _NotaMelodica(
@@ -701,7 +702,6 @@ class _SintetizadorMelodico {
           inicioSeg: 0.11,
           duracionSeg: 0.16,
           volumen: 0.54,
-          decaimiento: 11.0,
           brillo: 0.46,
         ),
         _NotaMelodica(
@@ -955,10 +955,9 @@ class _SintetizadorMelodico {
         final fundamental = math.sin(fase);
         final armonico2 = nota.brillo * math.sin(2 * fase);
         final armonico3 = (nota.brillo * 0.35) * math.sin(3 * fase);
-        final golpe =
-            dt < 0.009
-                ? 0.22 * math.exp(-dt * 260.0) * math.sin(4.2 * fase)
-                : 0.0;
+        final golpe = dt < 0.009
+            ? 0.22 * math.exp(-dt * 260.0) * math.sin(4.2 * fase)
+            : 0.0;
 
         muestra +=
             nota.volumen *

@@ -1,9 +1,11 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/apariencia.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
@@ -19,7 +21,6 @@ import 'package:naturalmente/ui/perfiles/candado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/web/audio_stub.dart'
     if (dart.library.js_interop) 'package:naturalmente/web/audio_web.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
@@ -196,7 +197,8 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
                   );
                 },
                 home: carga != null
-                    ? (widget.conBienvenida && !carga.perfiles.progreso.bienvenidaVista
+                    ? (widget.conBienvenida &&
+                              !carga.perfiles.progreso.bienvenidaVista
                           ? const BienvenidaPage()
                           : const MapaPage())
                     : Scaffold(

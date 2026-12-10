@@ -206,7 +206,7 @@ class _PintorPlato extends CustomPainter {
           (.60, .42, 0xFF4ADE80),
           (.70, .38, 0xFF38BDF8),
         ]) {
-          linea(x, y, x + .05, y + .02, trazo(.035)..color = Color(c));
+          linea(x, y, x + .05, y + .02, trazo()..color = Color(c));
         }
       case 'plato-yogur' || 'plato-yogur-etiqueta':
         forma(
@@ -448,7 +448,7 @@ class _PintorPlato extends CustomPainter {
         );
         circulo(.40, .62, .05, 0xFFFEF9C3, linea: false);
       case 'etiqueta-equilibrada':
-        caja(.20, .18, .60, .66, 0xFFFFFFFF, radio: .04);
+        caja(.20, .18, .60, .66, 0xFFFFFFFF);
         for (var i = 0; i < 3; i++) {
           final y = .32 + i * .14;
           linea(.30, y, .56, y, trazo(.025));
@@ -1061,7 +1061,7 @@ class _PintorPlato extends CustomPainter {
       _linea(2.4, const Color(0xFF7C2D12)),
     );
     // La boca del tarro, llena de manteca blanca con su copete.
-    final boca = Rect.fromLTRB(22, 28, 78, 42);
+    const boca = Rect.fromLTRB(22, 28, 78, 42);
     canvas.drawOval(boca, Paint()..color = const Color(0xFFC2410C));
     canvas.drawOval(boca, _linea(1.6));
     final manteca = Path()

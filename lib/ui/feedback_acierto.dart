@@ -1,16 +1,17 @@
-import 'dart:math' as math;
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/idiomas/idioma.dart';
-import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/zona.dart';
-import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/estilos_juego.dart';
-import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/atencion_paso.dart';
+import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/zona.dart';
+
 export 'package:naturalmente/ui/atencion_paso.dart';
 
 enum FasePaso {
@@ -135,7 +136,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     final sesion = _sesionGuardado;
     for (final fallo in Map.of(_fallosPaso).entries) {
       if (sesion != _sesionGuardado) return false;
-      _guardadosPaso.remove(fallo.key);
+      unawaited(_guardadosPaso.remove(fallo.key));
       if (!await registrarGuardadoIntermedio(fallo.key, fallo.value)) {
         return false;
       }
@@ -485,7 +486,6 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     final accion = await showGeneralDialog<AccionFinJuego>(
       context: context,
       useRootNavigator: false,
-      barrierDismissible: false,
       transitionDuration: Duration(milliseconds: reducido ? 0 : 280),
       pageBuilder: (_, _, _) => FinJuego(
         // La ruta sigue montada mientras se desvanece, aunque el juego ya

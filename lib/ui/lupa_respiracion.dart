@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de respaldo de «¿Cómo respira?» y flechas sobre la lupa de la trucha.
 // Dibujos con código de «¿Cómo respira?»: lo que enseña la lupa de cada
@@ -1129,13 +1129,7 @@ class PintorLupaRespira extends CustomPainter {
     _ojo(canvas, const Offset(28, 48), 3.4);
     canvas.drawCircle(const Offset(19, 56), 1.8, _r(const Color(0xFF1C1917)));
     const agua = Color(0xFF0369A1);
-    _flecha(
-      canvas,
-      Offset(4 + _p * 2, 56),
-      const Offset(15, 56),
-      agua,
-      grosor: 2.2,
-    );
+    _flecha(canvas, Offset(4 + _p * 2, 56), const Offset(15, 56), agua);
     for (final (x, y) in const [(68.0, 24.0), (70.0, 84.0)]) {
       _burbuja(canvas, Offset(x, y - _p * 3), 1.8);
     }
@@ -1244,7 +1238,7 @@ class PintorLupaRespira extends CustomPainter {
     // Flecha: el borde se levanta.
     _flecha(
       canvas,
-      Offset(86, 54),
+      const Offset(86, 54),
       Offset(86, 44 - alzado),
       const Color(0xFF9A3412),
       grosor: 1.8,
@@ -1944,7 +1938,6 @@ class PintorFormaRespira extends CustomPainter {
         Offset(50 + math.cos(a) * 48, 56 + math.sin(a) * 46),
         Offset(50 + math.cos(a) * 34, 56 + math.sin(a) * 30),
         const Color(0xFF0284C7),
-        grosor: 2.2,
       );
     }
   }

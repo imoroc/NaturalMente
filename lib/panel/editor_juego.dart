@@ -148,7 +148,8 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
   }
 
   /// Hoja de imágenes: subir una foto o elegir una de la app.
-  Future<ImagenAula?> _elegirImagen() => elegirImagenAula(context, _subirImagen);
+  Future<ImagenAula?> _elegirImagen() =>
+      elegirImagenAula(context, _subirImagen);
 
   /// Cada cambio se guarda solo en los borradores. Un juego publicado se
   /// guarda con su botón, para no crear una versión nueva a cada letra.
@@ -425,7 +426,10 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('¿Cuándo se puede jugar? (opcional)', style: estilo.titleMedium),
+            Text(
+              '¿Cuándo se puede jugar? (opcional)',
+              style: estilo.titleMedium,
+            ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 10,
@@ -579,14 +583,21 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
                 elegirImagen: _elegirImagen,
                 onSubir: i == 0
                     ? null
-                    : () => _cambio(() => _preguntas.insert(i - 1, _preguntas.removeAt(i))),
+                    : () => _cambio(
+                        () => _preguntas.insert(i - 1, _preguntas.removeAt(i)),
+                      ),
                 onBajar: i == _preguntas.length - 1
                     ? null
-                    : () => _cambio(() => _preguntas.insert(i + 1, _preguntas.removeAt(i))),
+                    : () => _cambio(
+                        () => _preguntas.insert(i + 1, _preguntas.removeAt(i)),
+                      ),
                 onDuplicar: _preguntas.length >= JuegoAula.maxPreguntas
                     ? null
                     : () => _cambio(
-                        () => _preguntas.insert(i + 1, _preguntas[i].copia(_siguienteClave++)),
+                        () => _preguntas.insert(
+                          i + 1,
+                          _preguntas[i].copia(_siguienteClave++),
+                        ),
                       ),
                 onBorrar: _preguntas.length == 1
                     ? null
@@ -595,10 +606,15 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
             if (_preguntas.length < JuegoAula.maxPreguntas)
               OutlinedButton.icon(
                 key: const Key('editor-anadir-pregunta'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                ),
                 onPressed: _anadirReto,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Añadir reto', style: TextStyle(fontSize: 17)),
+                label: const Text(
+                  'Añadir reto',
+                  style: TextStyle(fontSize: 17),
+                ),
               ),
           ],
         ),
@@ -648,11 +664,15 @@ class _TarjetaReto extends StatelessWidget {
       TipoReto.verdaderoFalso => 'Frase',
       TipoReto.lectura => 'Título (opcional)',
       TipoReto.buscar => 'Qué hay que buscar (por ejemplo: Toca el corazón)',
-      TipoReto.clasificar || TipoReto.ordenar || TipoReto.parejas || TipoReto.huecos =>
+      TipoReto.clasificar ||
+      TipoReto.ordenar ||
+      TipoReto.parejas ||
+      TipoReto.huecos =>
         'Instrucción (opcional, por ejemplo: Ordena el ciclo de la rana)',
       _ => 'Pregunta',
     };
-    final obligatorio = r.tipo == TipoReto.opcionMultiple ||
+    final obligatorio =
+        r.tipo == TipoReto.opcionMultiple ||
         r.tipo == TipoReto.verdaderoFalso ||
         r.tipo == TipoReto.buscar;
     return Card(
@@ -664,17 +684,35 @@ class _TarjetaReto extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(iconoReto(r.tipo), color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  iconoReto(r.tipo),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     '$n. ${r.tipo.nombre}',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
-                IconButton(tooltip: 'Subir', onPressed: onSubir, icon: const Icon(Icons.arrow_upward_rounded)),
-                IconButton(tooltip: 'Bajar', onPressed: onBajar, icon: const Icon(Icons.arrow_downward_rounded)),
-                IconButton(tooltip: 'Duplicar', onPressed: onDuplicar, icon: const Icon(Icons.copy_rounded)),
+                IconButton(
+                  tooltip: 'Subir',
+                  onPressed: onSubir,
+                  icon: const Icon(Icons.arrow_upward_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Bajar',
+                  onPressed: onBajar,
+                  icon: const Icon(Icons.arrow_downward_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Duplicar',
+                  onPressed: onDuplicar,
+                  icon: const Icon(Icons.copy_rounded),
+                ),
                 IconButton(
                   key: Key('editor-borrar-pregunta-$n'),
                   tooltip: 'Borrar reto',
@@ -692,7 +730,10 @@ class _TarjetaReto extends StatelessWidget {
               decoration: InputDecoration(
                 labelText: etiqueta,
                 border: const OutlineInputBorder(),
-                errorText: marcarErrores && obligatorio && r.enunciado.trim().isEmpty &&
+                errorText:
+                    marcarErrores &&
+                        obligatorio &&
+                        r.enunciado.trim().isEmpty &&
                         (r.imagen == null || r.tipo == TipoReto.buscar)
                     ? 'Escribe la pregunta'
                     : null,
@@ -705,7 +746,6 @@ class _TarjetaReto extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: CampoImagen(
                   claveBase: 'editor-imagen-$n',
-                  texto: 'Añadir una imagen (opcional)',
                   imagen: r.imagen,
                   onElegir: () async {
                     final imagen = await elegirImagen();
@@ -779,7 +819,11 @@ class _BotonFecha extends StatelessWidget {
         OutlinedButton.icon(
           key: Key(clave),
           icon: const Icon(Icons.event_rounded),
-          label: Text(f == null ? '$texto: cuando sea' : '$texto: ${f.day}/${f.month}/${f.year}'),
+          label: Text(
+            f == null
+                ? '$texto: cuando sea'
+                : '$texto: ${f.day}/${f.month}/${f.year}',
+          ),
           onPressed: () async {
             final hoy = DateTime.now();
             final elegida = await showDatePicker(

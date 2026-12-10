@@ -142,8 +142,7 @@ class DatosEnciclopedicosFicha {
       'hoja' => const DatosEnciclopedicosFicha(
         clasificacion: 'Órgano vegetal laminar · Fotosíntesis',
         habitatOSistema: 'Ramas iluminadas en contacto con el aire',
-        locomocionOFuncion:
-            'Regula el intercambio de gases y la pérdida de vapor de agua mediante poros microscópicos llamados estomas',
+        locomocionOFuncion: 'Regula el intercambio de gases y la pérdida de vapor de agua mediante poros microscópicos llamados estomas',
         alimentacionOProceso: 'Capta luz solar con la clorofila verde para fabricar el alimento de la planta',
         datoCientifico: 'Al realizar la fotosíntesis durante el día, las hojas liberan el oxígeno que respiramos.',
         tipoMovimiento: 'pulso',
@@ -175,18 +174,18 @@ class DatosEnciclopedicosFicha {
       'huerto' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Germinación',
         habitatOSistema: 'Bajo la tierra del huerto, a poca profundidad',
-        locomocionOFuncion: 'Primero brota la raíz hacia abajo y después el tallo hacia arriba',
+        locomocionOFuncion:
+            'Primero brota la raíz hacia abajo y después el tallo hacia arriba',
         alimentacionOProceso: 'Necesita agua justa, aire en la tierra y temperatura templada para germinar',
         datoCientifico: 'Las semillas germinan a oscuras, porque la luz solo les hace falta cuando ya tienen hojas.',
         tipoMovimiento: 'pulso',
       ),
       'fotosintesis' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Crecimiento de la plántula',
-        habitatOSistema: 'Una judía recién germinada en un germinador de cristal',
-        locomocionOFuncion:
-            'La raíz crece hacia abajo y el tallo hacia arriba, aunque se gire la semilla',
-        alimentacionOProceso:
-            'Hasta tener hojas, la plántula se alimenta de los cotiledones de la semilla',
+        habitatOSistema:
+            'Una judía recién germinada en un germinador de cristal',
+        locomocionOFuncion: 'La raíz crece hacia abajo y el tallo hacia arriba, aunque se gire la semilla',
+        alimentacionOProceso: 'Hasta tener hojas, la plántula se alimenta de los cotiledones de la semilla',
         datoCientifico: 'La raíz nota hacia dónde tira la gravedad y se curva para crecer hacia abajo.',
         tipoMovimiento: 'pulso',
       ),
@@ -269,67 +268,50 @@ class DatosEnciclopedicosFicha {
       'vuela-nada-anda' => const DatosEnciclopedicosFicha(
         clasificacion: 'Animales · Formas de moverse',
         habitatOSistema: 'Cielo, prado y agua',
-        locomocionOFuncion:
-            'Las aves vuelan con alas, los peces nadan con aletas y muchos mamíferos andan o corren con patas',
-        alimentacionOProceso:
-            'Cada animal busca su comida moviéndose por el medio en el que vive',
-        datoCientifico:
-            'El pato sabe andar, nadar y volar, por eso puede vivir junto al agua y viajar lejos.',
+        locomocionOFuncion: 'Las aves vuelan con alas, los peces nadan con aletas y muchos mamíferos andan o corren con patas',
+        alimentacionOProceso: 'Cada animal busca su comida moviéndose por el medio en el que vive',
+        datoCientifico: 'El pato sabe andar, nadar y volar, por eso puede vivir junto al agua y viajar lejos.',
         tipoMovimiento: 'vuelo',
       ),
       'formas-de-moverse' => const DatosEnciclopedicosFicha(
         clasificacion: 'Animales · Desplazamiento',
         habitatOSistema: 'Árboles, rocas, suelo, túneles y agua',
-        locomocionOFuncion:
-            'Volar, nadar, andar, trepar, saltar y reptar',
-        alimentacionOProceso:
-            'Moverse bien ayuda a buscar comida, huir de un peligro y encontrar refugio',
-        datoCientifico:
-            'La lombriz no tiene patas. Avanza estirando y encogiendo los anillos de su cuerpo.',
+        locomocionOFuncion: 'Volar, nadar, andar, trepar, saltar y reptar',
+        alimentacionOProceso: 'Moverse bien ayuda a buscar comida, huir de un peligro y encontrar refugio',
+        datoCientifico: 'La lombriz no tiene patas. Avanza estirando y encogiendo los anillos de su cuerpo.',
         tipoMovimiento: 'salto',
       ),
       'cuerpo-movimiento' => const DatosEnciclopedicosFicha(
         clasificacion: 'Vertebrados e invertebrados · Adaptaciones',
         habitatOSistema: 'Cada animal en su medio: aire, tierra o agua',
-        locomocionOFuncion:
-            'Alas con plumas o de piel, aletas, patas largas, uñas curvas, anillos o un pie con baba',
-        alimentacionOProceso:
-            'La forma del cuerpo está adaptada al movimiento que necesita cada animal para vivir',
-        datoCientifico:
-            'El pingüino es un ave, pero sus alas cortas y duras funcionan como aletas bajo el agua.',
+        locomocionOFuncion: 'Alas con plumas o de piel, aletas, patas largas, uñas curvas, anillos o un pie con baba',
+        alimentacionOProceso: 'La forma del cuerpo está adaptada al movimiento que necesita cada animal para vivir',
+        datoCientifico: 'El pingüino es un ave, pero sus alas cortas y duras funcionan como aletas bajo el agua.',
         tipoMovimiento: 'nado',
       ),
       'partes-del-cuerpo' => const DatosEnciclopedicosFicha(
         clasificacion: 'Cuerpo humano · Partes del cuerpo',
         habitatOSistema: 'Cabeza, tronco y extremidades',
-        locomocionOFuncion:
-            'Los brazos y las piernas son las extremidades, y con ellas nos movemos, cogemos cosas y andamos',
+        locomocionOFuncion: 'Los brazos y las piernas son las extremidades, y con ellas nos movemos, cogemos cosas y andamos',
         alimentacionOProceso:
             'El cuello une la cabeza con el tronco y deja girarla',
-        datoCientifico:
-            'Cada mano tiene cinco dedos y cada pie también, así que en total hay veinte dedos.',
+        datoCientifico: 'Cada mano tiene cinco dedos y cada pie también, así que en total hay veinte dedos.',
         tipoMovimiento: 'paso',
       ),
       'huesos-articulaciones' => const DatosEnciclopedicosFicha(
         clasificacion: 'Cuerpo humano · Aparato locomotor',
         habitatOSistema: 'Esqueleto: cráneo, columna, costillas y huesos de brazos y piernas',
-        locomocionOFuncion:
-            'Las articulaciones, como el hombro, el codo y la rodilla, dejan doblar el cuerpo',
-        alimentacionOProceso:
-            'El cráneo protege el cerebro y las costillas protegen el corazón y los pulmones',
-        datoCientifico:
-            'Un bebé nace con unos 300 huesos; al crecer, algunos se unen y quedan 206.',
+        locomocionOFuncion: 'Las articulaciones, como el hombro, el codo y la rodilla, dejan doblar el cuerpo',
+        alimentacionOProceso: 'El cráneo protege el cerebro y las costillas protegen el corazón y los pulmones',
+        datoCientifico: 'Un bebé nace con unos 300 huesos; al crecer, algunos se unen y quedan 206.',
         tipoMovimiento: 'salto',
       ),
       'partes-de-la-celula' => const DatosEnciclopedicosFicha(
         clasificacion: 'Seres vivos · La célula',
         habitatOSistema: 'Célula, tejido, órgano y aparato',
-        locomocionOFuncion:
-            'Membrana, citoplasma y núcleo; las células vegetales tienen además pared celular, cloroplastos y una vacuola grande',
-        alimentacionOProceso:
-            'Muchas células iguales forman un tejido, varios tejidos forman un órgano y varios órganos forman un aparato',
-        datoCientifico:
-            'El microscopio permitió ver las células por primera vez hace más de 350 años, en un trozo de corcho.',
+        locomocionOFuncion: 'Membrana, citoplasma y núcleo; las células vegetales tienen además pared celular, cloroplastos y una vacuola grande',
+        alimentacionOProceso: 'Muchas células iguales forman un tejido, varios tejidos forman un órgano y varios órganos forman un aparato',
+        datoCientifico: 'El microscopio permitió ver las células por primera vez hace más de 350 años, en un trozo de corcho.',
         tipoMovimiento: 'pulso',
       ),
       'semilla-brote-planta' => const DatosEnciclopedicosFicha(
@@ -337,10 +319,8 @@ class DatosEnciclopedicosFicha {
         habitatOSistema: 'La semilla en la tierra, con agua',
         locomocionOFuncion:
             'La semilla se abre y saca un brote que crece hacia la luz',
-        alimentacionOProceso:
-            'El brote echa hojas y se hace una planta',
-        datoCientifico:
-            'La semilla guarda una plantita dormida y comida para empezar a crecer.',
+        alimentacionOProceso: 'El brote echa hojas y se hace una planta',
+        datoCientifico: 'La semilla guarda una plantita dormida y comida para empezar a crecer.',
         tipoMovimiento: 'paso',
       ),
       'ciclo-de-la-planta' => const DatosEnciclopedicosFicha(
@@ -348,21 +328,16 @@ class DatosEnciclopedicosFicha {
         habitatOSistema: 'Semilla, germinación, planta, flor y fruto',
         locomocionOFuncion:
             'Al germinar, la semilla saca primero la raíz y después el tallo',
-        alimentacionOProceso:
-            'La flor se convierte en fruto y el fruto guarda las semillas nuevas',
-        datoCientifico:
-            'Una judía tarda unos dos meses en pasar de semilla a vaina con judías nuevas.',
+        alimentacionOProceso: 'La flor se convierte en fruto y el fruto guarda las semillas nuevas',
+        datoCientifico: 'Una judía tarda unos dos meses en pasar de semilla a vaina con judías nuevas.',
         tipoMovimiento: 'pulso',
       ),
       'de-semilla-a-semilla' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Reproducción',
         habitatOSistema: 'Hijas que salen de un trozo de la madre',
-        locomocionOFuncion:
-            'Tubérculos, estolones, bulbos y esquejes',
-        alimentacionOProceso:
-            'La planta hija es igual que su madre',
-        datoCientifico:
-            'Una sola fresera puede llenar un huerto de fresas hijas con sus estolones en un verano.',
+        locomocionOFuncion: 'Tubérculos, estolones, bulbos y esquejes',
+        alimentacionOProceso: 'La planta hija es igual que su madre',
+        datoCientifico: 'Una sola fresera puede llenar un huerto de fresas hijas con sus estolones en un verano.',
         tipoMovimiento: 'pulso',
       ),
       'planta-y-luz' => const DatosEnciclopedicosFicha(
@@ -372,19 +347,16 @@ class DatosEnciclopedicosFicha {
             'Con luz, las hojas están verdes y la planta crece fuerte',
         alimentacionOProceso:
             'A oscuras, la planta se estira, se pone pálida y se debilita',
-        datoCientifico:
-            'Si una planta pálida vuelve a la luz, en pocos días se pone verde otra vez.',
+        datoCientifico: 'Si una planta pálida vuelve a la luz, en pocos días se pone verde otra vez.',
         tipoMovimiento: 'pulso',
       ),
       'crece-hacia-la-luz' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Respuesta a la luz',
         habitatOSistema: 'El tallo y las hojas buscan la luz',
-        locomocionOFuncion:
-            'El lado del tallo en sombra crece más y el tallo se dobla hacia la luz',
+        locomocionOFuncion: 'El lado del tallo en sombra crece más y el tallo se dobla hacia la luz',
         alimentacionOProceso:
             'Así las hojas reciben más luz para fabricar alimento',
-        datoCientifico:
-            'Este movimiento hacia la luz se llama fototropismo.',
+        datoCientifico: 'Este movimiento hacia la luz se llama fototropismo.',
         tipoMovimiento: 'salto',
       ),
       'hoja-fabrica' => const DatosEnciclopedicosFicha(
@@ -392,21 +364,16 @@ class DatosEnciclopedicosFicha {
         habitatOSistema: 'La hoja: luz, agua y dióxido de carbono',
         locomocionOFuncion:
             'La clorofila de la hoja atrapa la energía de la luz',
-        alimentacionOProceso:
-            'La hoja fabrica azúcar y suelta oxígeno al aire',
-        datoCientifico:
-            'El azúcar que fabrica la hoja viaja con la savia elaborada a toda la planta.',
+        alimentacionOProceso: 'La hoja fabrica azúcar y suelta oxígeno al aire',
+        datoCientifico: 'El azúcar que fabrica la hoja viaja con la savia elaborada a toda la planta.',
         tipoMovimiento: 'pulso',
       ),
       'planta-adaptada' => const DatosEnciclopedicosFicha(
         clasificacion: 'Plantas · Adaptación al medio',
         habitatOSistema: 'Desierto, charca y alta montaña',
-        locomocionOFuncion:
-            'Raíz, tallo y hojas cambian de forma según el agua, el frío y el viento del sitio',
-        alimentacionOProceso:
-            'El cactus guarda agua en el tallo; el nenúfar flota con hojas anchas',
-        datoCientifico:
-            'Las espinas del cactus son hojas transformadas que casi no pierden agua.',
+        locomocionOFuncion: 'Raíz, tallo y hojas cambian de forma según el agua, el frío y el viento del sitio',
+        alimentacionOProceso: 'El cactus guarda agua en el tallo; el nenúfar flota con hojas anchas',
+        datoCientifico: 'Las espinas del cactus son hojas transformadas que casi no pierden agua.',
         tipoMovimiento: 'pulso',
       ),
       'plantas-con-truco' => const DatosEnciclopedicosFicha(
@@ -414,21 +381,17 @@ class DatosEnciclopedicosFicha {
         habitatOSistema: 'Turberas, marismas y montes muy secos',
         locomocionOFuncion:
             'Un órgano cambia para resolver lo que le falta al sitio',
-        alimentacionOProceso:
-            'La drosera completa su alimento con los insectos que atrapan sus hojas',
-        datoCientifico:
-            'Las plantas carnívoras siguen haciendo la fotosíntesis. Los insectos solo les dan lo que no tiene el suelo.',
+        alimentacionOProceso: 'La drosera completa su alimento con los insectos que atrapan sus hojas',
+        datoCientifico: 'Las plantas carnívoras siguen haciendo la fotosíntesis. Los insectos solo les dan lo que no tiene el suelo.',
         tipoMovimiento: 'pulso',
       ),
       'platanera' => const DatosEnciclopedicosFicha(
         clasificacion: 'Porte botánico · Hierba gigante',
         habitatOSistema: 'Campos de cultivo cálidos, como los de Canarias',
-        locomocionOFuncion:
-            'Su falso tronco está hecho de las bases de las hojas, enrolladas unas sobre otras',
+        locomocionOFuncion: 'Su falso tronco está hecho de las bases de las hojas, enrolladas unas sobre otras',
         alimentacionOProceso:
             'Cada tallo da un solo racimo de plátanos y después se seca',
-        datoCientifico:
-            'No tiene madera, por eso, aunque mida seis metros, es una hierba y no un árbol.',
+        datoCientifico: 'No tiene madera, por eso, aunque mida seis metros, es una hierba y no un árbol.',
         tipoMovimiento: 'pulso',
       ),
       _ => const DatosEnciclopedicosFicha(
@@ -496,7 +459,9 @@ class TarjetaFichaEnciclopedica extends StatelessWidget {
               Icon(
                 Icons.science_rounded,
                 size: 18,
-                color: context.coloresNaturales.contenido(Color(0xFF0F172A)),
+                color: context.coloresNaturales.contenido(
+                  const Color(0xFF0F172A),
+                ),
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -507,7 +472,7 @@ class TarjetaFichaEnciclopedica extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.5,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF0F172A),
+                      const Color(0xFF0F172A),
                     ),
                   ),
                 ),
@@ -558,7 +523,7 @@ class TarjetaFichaEnciclopedica extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: context.coloresNaturales.contenido(
-                              Color(0xFF1E293B),
+                              const Color(0xFF1E293B),
                             ),
                             height: 1.25,
                           ),
@@ -589,7 +554,9 @@ class TarjetaFichaEnciclopedica extends StatelessWidget {
                 Icon(
                   Icons.verified_rounded,
                   size: 16,
-                  color: context.coloresNaturales.contenido(Color(0xFF1D4ED8)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF1D4ED8),
+                  ),
                 ),
                 const SizedBox(width: 7),
                 Expanded(
@@ -599,7 +566,7 @@ class TarjetaFichaEnciclopedica extends StatelessWidget {
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF1E3A8A),
+                        const Color(0xFF1E3A8A),
                       ),
                       height: 1.25,
                     ),

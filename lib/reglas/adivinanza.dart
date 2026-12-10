@@ -92,7 +92,6 @@ class PartidaAdivinanza {
         acierto: false,
         frase: actual.avisos[pareja.id]!,
         estado: 'fallo',
-        gesto: 'pensando',
       );
       return JugadaClave.fallo;
     }
@@ -173,7 +172,6 @@ class PartidaAdivinanza {
           ? 'No soy $nombre. Lee la nueva pista.'
           : 'No soy $nombre. Vuelve a leer las pistas.',
       estado: 'fallo',
-      gesto: 'pensando',
     );
   }
 }

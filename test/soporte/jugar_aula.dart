@@ -38,7 +38,10 @@ Future<void> resolverReto(
       await tester.ensureVisible(imagen);
       await tester.pumpAndSettle();
       final rect = tester.getRect(imagen);
-      await tester.tapAt(rect.topLeft + Offset(zonas.first.x * rect.width, zonas.first.y * rect.height));
+      await tester.tapAt(
+        rect.topLeft +
+            Offset(zonas.first.x * rect.width, zonas.first.y * rect.height),
+      );
       await tester.pumpAndSettle();
     case NumeroAula(:final respuesta):
       for (final cifra in '$respuesta'.split('')) {
@@ -71,19 +74,28 @@ JuegoAula juegoConTodosLosTipos({String id = 'juego-todos', int version = 1}) =>
         ),
         PreguntaAula(
           enunciado: '¿Qué órgano bombea la sangre?',
-          opciones: [OpcionAula(texto: 'Corazón'), OpcionAula(texto: 'Pulmón')],
+          opciones: [
+            OpcionAula(texto: 'Corazón'),
+            OpcionAula(texto: 'Pulmón'),
+          ],
           correcta: 0,
           explicacion: 'El corazón es un músculo que nunca descansa.',
         ),
         PreguntaAula(
           tipo: TipoReto.verdaderoFalso,
           enunciado: 'Los pulmones sirven para respirar.',
-          opciones: [OpcionAula(texto: 'Verdadero'), OpcionAula(texto: 'Falso')],
+          opciones: [
+            OpcionAula(texto: 'Verdadero'),
+            OpcionAula(texto: 'Falso'),
+          ],
           correcta: 0,
         ),
         ClasificarAula(
           enunciado: '¿Hueso u órgano?',
-          grupos: [OpcionAula(texto: 'Hueso'), OpcionAula(texto: 'Órgano')],
+          grupos: [
+            OpcionAula(texto: 'Hueso'),
+            OpcionAula(texto: 'Órgano'),
+          ],
           elementos: [
             ElementoGrupo(OpcionAula(texto: 'Fémur'), 0),
             ElementoGrupo(OpcionAula(texto: 'Hígado'), 1),

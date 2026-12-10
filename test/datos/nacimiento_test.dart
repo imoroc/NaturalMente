@@ -248,11 +248,7 @@ void main() {
       nacimiento: nacimiento,
       nivel: nacimiento.niveles[2],
     );
-    expect(partida.nidos.map((n) => n.id), [
-      'huevo',
-      'barriga',
-      'ovoviviparo',
-    ]);
+    expect(partida.nidos.map((n) => n.id), ['huevo', 'barriga', 'ovoviviparo']);
     partida.seleccionar('tiburon');
     partida.colocar('tiburon', 'barriga');
     expect(partida.resultado!.acierto, isFalse);

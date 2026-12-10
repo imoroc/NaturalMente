@@ -38,7 +38,6 @@ class PartidaMemoria {
   /// Si [cartaId] ya se ha visto alguna vez.
   bool vista(String cartaId) => _vistas.contains(cartaId);
 
-
   bool get completa => _encontradas.length == nivel.parejas.length;
 
   double get progreso => _encontradas.length / nivel.parejas.length;
@@ -81,7 +80,6 @@ class PartidaMemoria {
         acierto: false,
         frase: 'No van juntas, pero ahora ya sabes dónde están. ¡Acuérdate de ellas y sigue buscando!',
         estado: 'explorando',
-        gesto: 'pensando',
       );
       return false;
     }
@@ -89,7 +87,6 @@ class PartidaMemoria {
       acierto: false,
       frase: 'Esas dos cartas no van juntas, y ya las habías visto las dos. Fíjate bien en ellas y busca otra pareja.',
       estado: 'noPareja',
-      gesto: 'pensando',
     );
     return true;
   }

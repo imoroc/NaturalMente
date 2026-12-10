@@ -555,9 +555,9 @@ class _MedidoresFabrica extends StatelessWidget {
             key: const Key('anotar-fotosintesis'),
             onPressed: onAnotar,
             icon: const Icon(Icons.edit_note_rounded),
-            label: Texto(
+            label: const Texto(
               'Anotar este resultado',
-              style: const TextStyle(fontWeight: FontWeight.w900),
+              style: TextStyle(fontWeight: FontWeight.w900),
             ),
           ),
         ],

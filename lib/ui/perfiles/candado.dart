@@ -12,7 +12,11 @@ import 'package:naturalmente/ui/texto.dart';
 
 /// Tres casillas y los 16 dibujos de la llave para elegirlos en orden.
 class SelectorTresDibujos extends StatefulWidget {
-  const SelectorTresDibujos({required this.alCompletar, this.tamano = 54, super.key});
+  const SelectorTresDibujos({
+    required this.alCompletar,
+    this.tamano = 54,
+    super.key,
+  });
 
   /// Se llama al tocar el tercer dibujo. Devuelve si hay que vaciar las casillas.
   final bool Function(List<String> dibujos) alCompletar;
@@ -28,7 +32,12 @@ class _SelectorTresDibujosState extends State<SelectorTresDibujos> {
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    Widget casilla(Widget hijo, {Key? key, VoidCallback? onTap, Color? fondo}) => Material(
+    Widget casilla(
+      Widget hijo, {
+      Key? key,
+      VoidCallback? onTap,
+      Color? fondo,
+    }) => Material(
       key: key,
       color: fondo ?? colores.tarjeta,
       borderRadius: BorderRadius.circular(widget.tamano * 0.25),
@@ -60,14 +69,18 @@ class _SelectorTresDibujosState extends State<SelectorTresDibujos> {
               if (i > 0) const SizedBox(width: 10),
               casilla(
                 Text(i < _elegidos.length ? '•' : ''),
-                fondo: i < _elegidos.length ? colores.superficie(const Color(0xFFE3F1FB)) : null,
+                fondo: i < _elegidos.length
+                    ? colores.superficie(const Color(0xFFE3F1FB))
+                    : null,
               ),
             ],
             const SizedBox(width: 10),
             IconButton.filledTonal(
               key: const Key('candado-borrar'),
               tooltip: context.tr('Borrar'),
-              onPressed: _elegidos.isEmpty ? null : () => setState(_elegidos.removeLast),
+              onPressed: _elegidos.isEmpty
+                  ? null
+                  : () => setState(_elegidos.removeLast),
               icon: const Icon(Icons.backspace_rounded),
             ),
           ],
@@ -78,7 +91,8 @@ class _SelectorTresDibujosState extends State<SelectorTresDibujos> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final MapEntry(key: id, value: (emoji, nombre)) in dibujosLlave.entries)
+            for (final MapEntry(key: id, value: (emoji, nombre))
+                in dibujosLlave.entries)
               Semantics(
                 button: true,
                 label: context.tr(nombre),
@@ -106,7 +120,11 @@ class _SelectorTresDibujosState extends State<SelectorTresDibujos> {
 /// encima de todas las pantallas, así que una partida a medias no se pierde.
 /// Tras 5 minutos con la app en segundo plano los candados se vuelven a cerrar.
 class GuardiaCandado extends StatefulWidget {
-  const GuardiaCandado({required this.perfiles, required this.child, super.key});
+  const GuardiaCandado({
+    required this.perfiles,
+    required this.child,
+    super.key,
+  });
 
   final Perfiles perfiles;
   final Widget child;
@@ -115,7 +133,8 @@ class GuardiaCandado extends StatefulWidget {
   State<GuardiaCandado> createState() => _GuardiaCandadoState();
 }
 
-class _GuardiaCandadoState extends State<GuardiaCandado> with WidgetsBindingObserver {
+class _GuardiaCandadoState extends State<GuardiaCandado>
+    with WidgetsBindingObserver {
   DateTime? _fuera;
 
   @override
@@ -132,12 +151,14 @@ class _GuardiaCandadoState extends State<GuardiaCandado> with WidgetsBindingObse
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
-    if (estado == AppLifecycleState.paused || estado == AppLifecycleState.hidden) {
+    if (estado == AppLifecycleState.paused ||
+        estado == AppLifecycleState.hidden) {
       _fuera ??= DateTime.now();
     } else if (estado == AppLifecycleState.resumed) {
       final desde = _fuera;
       _fuera = null;
-      if (desde != null && DateTime.now().difference(desde) > const Duration(minutes: 5)) {
+      if (desde != null &&
+          DateTime.now().difference(desde) > const Duration(minutes: 5)) {
         widget.perfiles.cerrarCandados();
       }
     }
@@ -147,7 +168,9 @@ class _GuardiaCandadoState extends State<GuardiaCandado> with WidgetsBindingObse
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.perfiles,
     builder: (context, _) {
-      final bloqueado = widget.perfiles.necesitaCandado(widget.perfiles.activo.id);
+      final bloqueado = widget.perfiles.necesitaCandado(
+        widget.perfiles.activo.id,
+      );
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -159,7 +182,9 @@ class _GuardiaCandadoState extends State<GuardiaCandado> with WidgetsBindingObse
           if (bloqueado)
             Overlay(
               initialEntries: [
-                OverlayEntry(builder: (_) => PantallaCandado(perfiles: widget.perfiles)),
+                OverlayEntry(
+                  builder: (_) => PantallaCandado(perfiles: widget.perfiles),
+                ),
               ],
             ),
         ],
@@ -208,10 +233,16 @@ class _PantallaCandadoState extends State<PantallaCandado> {
         children: [
           NatuDePerfil(perfiles: perfiles, perfil: perfil, tamano: 110),
           const SizedBox(height: 10),
-          Text(moteDe(context, perfil), style: titulo, textAlign: TextAlign.center),
+          Text(
+            moteDe(context, perfil),
+            style: titulo,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 6),
           Texto(
-            _fallo ? 'Esos no son. Prueba otra vez.' : 'Toca tus tres dibujos secretos',
+            _fallo
+                ? 'Esos no son. Prueba otra vez.'
+                : 'Toca tus tres dibujos secretos',
             key: const Key('candado-mensaje'),
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -288,7 +319,10 @@ class _PantallaCandadoState extends State<PantallaCandado> {
                         Text(
                           moteDe(context, p),
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontWeight: FontWeight.w800, color: colores.tinta),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: colores.tinta,
+                          ),
                         ),
                         if (perfiles.candado(p.id) != null) const Text('🔒'),
                       ],
@@ -308,10 +342,17 @@ class _PantallaCandadoState extends State<PantallaCandado> {
         key: const Key('candado-mayor'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          Texto('Pide ayuda a un mayor', style: titulo, textAlign: TextAlign.center),
+          Texto(
+            'Pide ayuda a un mayor',
+            style: titulo,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 8),
           Texto(
-            'Para quitar el candado de {0}, resuelve esta cuenta:'.replaceAll('{0}', moteDe(context, perfil)),
+            'Para quitar el candado de {0}, resuelve esta cuenta:'.replaceAll(
+              '{0}',
+              moteDe(context, perfil),
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
@@ -333,8 +374,16 @@ class _PantallaCandadoState extends State<PantallaCandado> {
                   child: FilledButton.tonal(
                     key: Key('candado-tecla-$d'),
                     style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                    onPressed: _respuesta.length >= 2 ? null : () => setState(() => _respuesta += '$d'),
-                    child: Text('$d', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                    onPressed: _respuesta.length >= 2
+                        ? null
+                        : () => setState(() => _respuesta += '$d'),
+                    child: Text(
+                      '$d',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                 ),
               SizedBox(
@@ -343,7 +392,12 @@ class _PantallaCandadoState extends State<PantallaCandado> {
                 child: IconButton.filledTonal(
                   onPressed: _respuesta.isEmpty
                       ? null
-                      : () => setState(() => _respuesta = _respuesta.substring(0, _respuesta.length - 1)),
+                      : () => setState(
+                          () => _respuesta = _respuesta.substring(
+                            0,
+                            _respuesta.length - 1,
+                          ),
+                        ),
                   icon: const Icon(Icons.backspace_rounded),
                 ),
               ),
@@ -406,7 +460,11 @@ class _PantallaCandadoState extends State<PantallaCandado> {
 
 /// Apartado «Candado» en la pantalla de cada Natu.
 class SeccionCandado extends StatefulWidget {
-  const SeccionCandado({required this.perfiles, required this.perfilId, super.key});
+  const SeccionCandado({
+    required this.perfiles,
+    required this.perfilId,
+    super.key,
+  });
   final Perfiles perfiles;
   final String perfilId;
 
@@ -438,7 +496,11 @@ class _SeccionCandadoState extends State<SeccionCandado> {
               Expanded(
                 child: Texto(
                   'Candado',
-                  style: TextStyle(color: colores.tinta, fontSize: 18, fontWeight: FontWeight.w900),
+                  style: TextStyle(
+                    color: colores.tinta,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
@@ -452,11 +514,16 @@ class _SeccionCandadoState extends State<SeccionCandado> {
           ),
           const SizedBox(height: 12),
           if (_eligiendo) ...[
-            const Texto('Elige tus tres dibujos secretos y recuérdalos:', textAlign: TextAlign.center),
+            const Texto(
+              'Elige tus tres dibujos secretos y recuérdalos:',
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 10),
             SelectorTresDibujos(
               alCompletar: (dibujos) {
-                widget.perfiles.fijarCandado(widget.perfilId, dibujos).then((_) {
+                widget.perfiles.fijarCandado(widget.perfilId, dibujos).then((
+                  _,
+                ) {
                   if (mounted) setState(() => _eligiendo = false);
                 });
                 return false;

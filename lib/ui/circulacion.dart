@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -10,17 +9,17 @@ import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/reglas/circulacion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_circulacion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/muestras_nivel.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «El viaje de la sangre»: se escucha el corazón, se lleva un glóbulo rojo
 /// por el circuito y se sigue a la sangre por los órganos que trabajan en
@@ -248,7 +247,7 @@ class _CirculacionPageState extends State<CirculacionPage>
     if (paso.tipo == 'ritmo' &&
         !_pulso.isAnimating &&
         !MediaQuery.disableAnimationsOf(context)) {
-      _pulso.forward(from: 0).orCancel.catchError((_) {});
+      _pulso.forward(from: 0).orCancel.ignore();
     }
     await _animarYAplicar(p, opcion, duracion, (p) => p.responder(opcion));
   }

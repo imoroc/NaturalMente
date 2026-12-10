@@ -166,7 +166,7 @@ void main() {
         p.siguiente();
       }
       final reto = p.reto;
-      final reales = PartidaSemilla.alturasReales;
+      const reales = PartidaSemilla.alturasReales;
       expect(reales['dos']! > reales['uno']! && reales['uno']! > 0, isTrue);
       expect(p.comprobarCotiledones()!.frase, reto.igual);
       p.predecirAltura('dos', 1);

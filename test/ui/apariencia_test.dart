@@ -1,20 +1,21 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:naturalmente/datos/apariencia.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/apariencia.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/main.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:naturalmente/ui/juego.dart';
 import 'package:naturalmente/ui/laboratorio_zona.dart';
+import 'package:naturalmente/ui/planta.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/zona.dart';
-import 'package:naturalmente/ui/planta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'soporte_cierre.dart';
@@ -411,7 +412,7 @@ void main() {
     final apariencia = await _abrir(tester);
     await apariencia.elegir(ModoApariencia.oscuro);
     await tester.pumpAndSettle();
-    mostrarArmarioNatu(tester.element(find.byType(Scaffold)));
+    unawaited(mostrarArmarioNatu(tester.element(find.byType(Scaffold))));
     await tester.pumpAndSettle();
     await _capturar(tester, 'armario-oscuro');
     await _tocar(tester, 'cerrar-armario-natu');
@@ -480,7 +481,7 @@ void main() {
     final idioma = IdiomaScope.of(context)!;
     expect(idioma.sonido, false);
     expect(idioma.vibracion, false);
-    mostrarArmarioNatu(context);
+    unawaited(mostrarArmarioNatu(context));
     await tester.pumpAndSettle();
     await apariencia.elegir(ModoApariencia.claro);
     await tester.pumpAndSettle();
@@ -501,7 +502,8 @@ void main() {
     await omitirSobreSiAparece(tester);
     final resultado = find.byKey(const Key('fin-juego'));
     final contextoResultado = tester.element(resultado);
-    final arteResultado = find.descendant(of: resultado, matching: find.byType(Image))
+    final arteResultado = find
+        .descendant(of: resultado, matching: find.byType(Image))
         .evaluate()
         .map((elemento) => (elemento.widget as Image).image)
         .toSet();

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -9,7 +8,6 @@ import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ecosistema.dart';
 import 'package:naturalmente/reglas/ecosistema.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
 import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
@@ -17,6 +15,7 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -602,7 +601,9 @@ class _EcosistemaPageState extends State<EcosistemaPage>
                   child: IlustracionEstatica(
                     grupo: 'claro',
                     id: 'fondo',
-                    tinte: p.enElClaro.contains('sol') ? null : const Color(0x353C5265),
+                    tinte: p.enElClaro.contains('sol')
+                        ? null
+                        : const Color(0x353C5265),
                     respaldo: CustomPaint(
                       painter: _PintorClaro(
                         sol: p.enElClaro.contains('sol'),
@@ -2038,9 +2039,8 @@ class _EcosistemaPageState extends State<EcosistemaPage>
     final sequia = estacion == null
         ? suceso.lluvia < 1
         : suceso.sequiaEn(estacion);
-    final lluvia = suceso.lluvia < 1 &&
-        estacion != null &&
-        estacion == suceso.duracion;
+    final lluvia =
+        suceso.lluvia < 1 && estacion != null && estacion == suceso.duracion;
     final fondo = sequia
         ? 'equilibrio-sequia'
         : switch (fase) {
@@ -2049,14 +2049,15 @@ class _EcosistemaPageState extends State<EcosistemaPage>
             3 => 'equilibrio-invierno',
             _ => 'equilibrio',
           };
-    CustomPainter paisaje({bool soloCambios = false}) => _PintorEscenaEquilibrio(
-      hierba: hierba,
-      sequia: sequia,
-      lluvia: lluvia,
-      rio: suceso.conInvasora && (!soloCambios || fondo != 'equilibrio'),
-      estacion: fase,
-      soloCambios: soloCambios,
-    );
+    CustomPainter paisaje({bool soloCambios = false}) =>
+        _PintorEscenaEquilibrio(
+          hierba: hierba,
+          sequia: sequia,
+          lluvia: lluvia,
+          rio: suceso.conInvasora && (!soloCambios || fondo != 'equilibrio'),
+          estacion: fase,
+          soloCambios: soloCambios,
+        );
     return ClipRRect(
       key: const Key('eco-escena'),
       borderRadius: BorderRadius.circular(22),
@@ -2710,7 +2711,7 @@ class _PintorDibujoClaro extends CustomPainter {
       case 'vison':
         // Provisional: un visón oscuro, alargado, de patas cortas y cola
         // larga.
-        final pelo = const Color(0xFF3F2A1E);
+        const pelo = Color(0xFF3F2A1E);
         relleno(
           Path()
             ..moveTo(w * .9, h * .62)

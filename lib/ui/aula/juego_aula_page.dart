@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
@@ -10,6 +9,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/idiomas/voz.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/aula/retos_aula.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
@@ -17,7 +17,6 @@ import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/tema.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Imagen de un juego de Aula: de la galería de la app o subida por el profe.
 class ImagenDeAula extends StatelessWidget {
@@ -96,7 +95,8 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
     ].where((t) => t.isNotEmpty).join('. ');
   }
 
-  void _leer() => Voz.decir(_textoParaLeer, IdiomaScope.of(context)?.codigo ?? 'es');
+  void _leer() =>
+      Voz.decir(_textoParaLeer, IdiomaScope.of(context)?.codigo ?? 'es');
 
   /// Con la opción activa, cada reto se lee una vez al aparecer.
   void _leerSiToca() {
@@ -284,7 +284,11 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
     _leerSiToca();
     return Scaffold(
       appBar: AppBar(
-        title: Text(_juego.titulo, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          _juego.titulo,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           if (_conSemillas)
             InsigniaPrecisionAppBar(
@@ -303,7 +307,9 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
             ColoredBox(
               color: colores.oscuro
                   ? const Color(0x73000000)
-                  : (fondo is ImagenEscena ? const Color(0x00000000) : const Color(0x4DFFFFFF)),
+                  : (fondo is ImagenEscena
+                        ? const Color(0x00000000)
+                        : const Color(0x4DFFFFFF)),
             ),
           ],
           construirContenidoPaso(
@@ -319,14 +325,22 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
                     padding: EdgeInsets.all(medidas.maxWidth < 380 ? 12 : 20),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: ancho ? 1400 : 640),
+                        constraints: BoxConstraints(
+                          maxWidth: ancho ? 1400 : 640,
+                        ),
                         child: ancho
                             ? Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(flex: 5, child: _columnaPregunta(context, medidas)),
+                                  Expanded(
+                                    flex: 5,
+                                    child: _columnaPregunta(context, medidas),
+                                  ),
                                   const SizedBox(width: 24),
-                                  Expanded(flex: 4, child: _columnaRespuestas()),
+                                  Expanded(
+                                    flex: 4,
+                                    child: _columnaRespuestas(),
+                                  ),
                                 ],
                               )
                             : Column(
@@ -382,7 +396,10 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
                   const SizedBox(width: 10),
                   Text(
                     '${_paso + 1}/$total',
-                    style: TextStyle(fontWeight: FontWeight.w900, color: colores.tinta),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: colores.tinta,
+                    ),
                   ),
                 ],
               ),
@@ -397,19 +414,27 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: colores.contorno, width: 2),
             boxShadow: const [
-              BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4)),
+              BoxShadow(
+                color: Color(0x22000000),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
             ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_juego.mostrarNatu && _paso == 0 && _juego.intro.isNotEmpty) ...[
+              if (_juego.mostrarNatu &&
+                  _paso == 0 &&
+                  _juego.intro.isNotEmpty) ...[
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const DibujoMascota(gesto: 'hola', tamano: 46),
+                    const DibujoMascota(tamano: 46),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(_juego.intro, style: estilo.bodyLarge)),
+                    Expanded(
+                      child: Text(_juego.intro, style: estilo.bodyLarge),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -418,7 +443,10 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
               if (reto.imagen case final imagen? when reto is! BuscarAula) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(height: altoImagen, child: ImagenDeAula(imagen)),
+                  child: SizedBox(
+                    height: altoImagen,
+                    child: ImagenDeAula(imagen),
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -427,7 +455,9 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
                   reto.enunciado,
                   key: const Key('enunciado-aula'),
                   textAlign: TextAlign.center,
-                  style: estilo.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                  style: estilo.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               if (_leerEnVoz)
                 Align(
@@ -454,12 +484,18 @@ class _JuegoAulaPageState extends State<JuegoAulaPage>
           _Aviso(
             key: const Key('pista-aula'),
             gesto: 'pista',
-            texto: reto.pista.isNotEmpty ? reto.pista : context.tr('Casi. Piénsalo otra vez.'),
+            texto: reto.pista.isNotEmpty
+                ? reto.pista
+                : context.tr('Casi. Piénsalo otra vez.'),
           ),
         ],
         if (_resuelto && reto.explicacion.isNotEmpty) ...[
           const SizedBox(height: 12),
-          _Aviso(key: const Key('explicacion-aula'), gesto: 'feliz', texto: reto.explicacion),
+          _Aviso(
+            key: const Key('explicacion-aula'),
+            gesto: 'feliz',
+            texto: reto.explicacion,
+          ),
         ],
       ],
     );

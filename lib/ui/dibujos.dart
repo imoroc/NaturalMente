@@ -1,38 +1,38 @@
-import 'package:naturalmente/ui/arte_webp.dart';
-import 'package:naturalmente/ui/cuerpo_atlas.dart';
-import 'package:naturalmente/ui/cromos_provisionales.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/dibujos_habitats.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/ui/arte_webp.dart';
+import 'package:naturalmente/ui/cromos_provisionales.dart';
+import 'package:naturalmente/ui/cuerpo_atlas.dart';
 import 'package:naturalmente/ui/dibujos_digestion.dart';
 import 'package:naturalmente/ui/dibujos_emociones.dart';
-import 'package:naturalmente/ui/dibujos_nacimiento.dart';
-import 'package:naturalmente/ui/dibujos_plantas.dart';
-import 'package:naturalmente/ui/dibujos_sentidos.dart';
-import 'package:naturalmente/ui/dibujos_plato.dart';
-import 'package:naturalmente/ui/dibujos_rescate.dart';
-import 'package:naturalmente/ui/dibujos_vivo.dart';
+import 'package:naturalmente/ui/dibujos_habitats.dart';
 import 'package:naturalmente/ui/dibujos_linterna.dart';
+import 'package:naturalmente/ui/dibujos_nacimiento.dart';
+import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
 import 'package:naturalmente/ui/dibujos_pelicula.dart';
-import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
+import 'package:naturalmente/ui/dibujos_plantas.dart';
+import 'package:naturalmente/ui/dibujos_plato.dart';
+import 'package:naturalmente/ui/dibujos_rescate.dart';
+import 'package:naturalmente/ui/dibujos_sentidos.dart';
+import 'package:naturalmente/ui/dibujos_vivo.dart';
+import 'package:naturalmente/ui/escena_ecosistema.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/planta.dart';
+import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/texto.dart';
+
+export 'package:naturalmente/ui/cuerpo_atlas.dart'
+    show IconoOrgano, CuerpoHerbario;
+export 'package:naturalmente/ui/dibujos_natu.dart';
 export 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 export 'package:naturalmente/ui/dibujos_plato.dart';
 export 'package:naturalmente/ui/dibujos_vivo.dart';
-import 'package:naturalmente/ui/planta.dart';
-import 'package:naturalmente/ui/escena_ecosistema.dart';
-import 'package:naturalmente/ui/dibujos_natu.dart';
-export 'package:naturalmente/ui/dibujos_natu.dart';
 export 'package:naturalmente/ui/opciones_sin_dibujo.dart';
-import 'package:naturalmente/ui/texto.dart';
-
-export 'package:naturalmente/ui/cuerpo_atlas.dart' show IconoOrgano, CuerpoHerbario;
 
 // Componentes visuales de la app: medallas circulares/redondeadas para que
 // los stickers luzcan integrados sin bordes cuadrados, más paisajes vectoriales.
@@ -106,7 +106,8 @@ class DibujoMascota extends StatelessWidget {
           if (trajeEfectivo != 'ninguno' || gesto == 'racha')
             IgnorePointer(
               child: CustomPaint(
-                painter: _PintorAccesorioNatu(gesto: gesto,
+                painter: _PintorAccesorioNatu(
+                  gesto: gesto,
                   traje: trajeEfectivo,
                   enRacha: gesto == 'racha',
                 ),
@@ -119,7 +120,12 @@ class DibujoMascota extends StatelessWidget {
 }
 
 class _PintorAccesorioNatu extends CustomPainter {
-  const _PintorAccesorioNatu({required this.traje, required this.enRacha, this.gesto = 'hola'}); final String gesto;
+  const _PintorAccesorioNatu({
+    required this.traje,
+    required this.enRacha,
+    this.gesto = 'hola',
+  });
+  final String gesto;
 
   final String traje;
   final bool enRacha;
@@ -129,7 +135,11 @@ class _PintorAccesorioNatu extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    PintorAccesorioNatu(traje: traje, enRacha: enRacha, gesto: gesto).paint(canvas, size);
+    PintorAccesorioNatu(
+      traje: traje,
+      enRacha: enRacha,
+      gesto: gesto,
+    ).paint(canvas, size);
     if (size.width >= 0) return;
     if (enRacha) {
       final destello = Paint()
@@ -287,7 +297,9 @@ class _PintorAccesorioNatu extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PintorAccesorioNatu oldDelegate) =>
-      oldDelegate.traje != traje || oldDelegate.enRacha != enRacha || oldDelegate.gesto != gesto;
+      oldDelegate.traje != traje ||
+      oldDelegate.enRacha != enRacha ||
+      oldDelegate.gesto != gesto;
 }
 
 class Criatura extends StatelessWidget {
@@ -353,8 +365,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -400,8 +412,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -440,8 +452,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -464,8 +476,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -488,8 +500,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -512,8 +524,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -536,8 +548,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -560,8 +572,8 @@ class Criatura extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+              offset: const Offset(0, 4),
               blurRadius: 0,
             ),
           ],
@@ -577,7 +589,20 @@ class Criatura extends StatelessWidget {
       'rana' => const DibujoAnimalDetallado(id: 'rana'),
       'tucan' => const DibujoAnimalDetallado(id: 'tucan'),
       'pulpo' => const DibujoAnimalDetallado(id: 'pulpo'),
-      _ => id.isEmpty ? const Row(children: [_Camello(), _Delfin(), _Pinguino(), _Oso(), _Rana(), _Tucan(), _Pulpo()]) : DibujoAnimalDetallado(id: id),
+      _ =>
+        id.isEmpty
+            ? const Row(
+                children: [
+                  _Camello(),
+                  _Delfin(),
+                  _Pinguino(),
+                  _Oso(),
+                  _Rana(),
+                  _Tucan(),
+                  _Pulpo(),
+                ],
+              )
+            : DibujoAnimalDetallado(id: id),
     };
     return Container(
       width: 88,
@@ -592,8 +617,8 @@ class Criatura extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-            offset: Offset(0, 4),
+            color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+            offset: const Offset(0, 4),
             blurRadius: 0,
           ),
         ],
@@ -661,9 +686,7 @@ class IconoSitio extends StatelessWidget {
           ),
         ),
         padding: const EdgeInsets.all(4),
-        child: CustomPaint(
-          painter: _PintorZonaCuerpo(zona: id),
-        ),
+        child: CustomPaint(painter: _PintorZonaCuerpo(zona: id)),
       );
     }
 
@@ -865,14 +888,22 @@ class _PintorZonaCuerpo extends CustomPainter {
         ..strokeWidth = 1.2
         ..style = PaintingStyle.stroke;
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(cx - 3.5, h * 0.36), width: 6, height: 7),
+        Rect.fromCenter(
+          center: Offset(cx - 3.5, h * 0.36),
+          width: 6,
+          height: 7,
+        ),
         0.5,
         2.2,
         false,
         pCostilla,
       );
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(cx + 3.5, h * 0.36), width: 6, height: 7),
+        Rect.fromCenter(
+          center: Offset(cx + 3.5, h * 0.36),
+          width: 6,
+          height: 7,
+        ),
         0.4,
         2.2,
         false,
@@ -1183,7 +1214,7 @@ class DibujoSemilla extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF0369A1),
+                            const Color(0xFF0369A1),
                           ),
                         ),
                       ),
@@ -1213,7 +1244,7 @@ class DibujoSemilla extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF0F766E),
+                            const Color(0xFF0F766E),
                           ),
                         ),
                       ),
@@ -1281,10 +1312,8 @@ class _PintorTerrarioSemilla extends CustomPainter {
     final coloresCielo = switch ((luzEfectiva, tempEfectiva)) {
       ('poca', _) => [const Color(0xFF1E293B), const Color(0xFF334155)],
       (_, 'fria') => [const Color(0xFFBAE6FD), const Color(0xFFE0F2FE)],
-      ('excesiva', _) || (_, 'calor') => [
-        const Color(0xFFFED7AA),
-        const Color(0xFFFEF3C7),
-      ],
+      ('excesiva', _) ||
+      (_, 'calor') => [const Color(0xFFFED7AA), const Color(0xFFFEF3C7)],
       _ => [const Color(0xFFDCFCE7), const Color(0xFFF0FDF4)],
     };
 
@@ -1436,10 +1465,7 @@ class _PintorTerrarioSemilla extends CustomPainter {
           pPiedraOsc,
         );
         canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            rect.deflate(1.5),
-            const Radius.circular(7),
-          ),
+          RRect.fromRectAndRadius(rect.deflate(1.5), const Radius.circular(7)),
           pPiedra,
         );
       }
@@ -1529,7 +1555,8 @@ class _PintorTerrarioSemilla extends CustomPainter {
     final cx = w * 0.5;
     final semillaY = sueloY + (h - sueloY) * 0.36;
 
-    if (etapaGerminacion >= 4 && (estado == 'palida' || luzEfectiva == 'poca')) {
+    if (etapaGerminacion >= 4 &&
+        (estado == 'palida' || luzEfectiva == 'poca')) {
       _pintarPlantulaPalida(canvas, cx, sueloY, semillaY);
     } else if (etapaGerminacion >= 2) {
       _pintarPlantulaPorEtapa(canvas, cx, sueloY, semillaY, h);
@@ -1540,7 +1567,12 @@ class _PintorTerrarioSemilla extends CustomPainter {
     }
   }
 
-  void _pintarSemilla(Canvas canvas, double cx, double cy, String estadoActual) {
+  void _pintarSemilla(
+    Canvas canvas,
+    double cx,
+    double cy,
+    String estadoActual,
+  ) {
     final pSombra = Paint()..color = Colors.black.withValues(alpha: 0.22);
     canvas.drawOval(
       Rect.fromCenter(center: Offset(cx, cy + 9), width: 28, height: 10),
@@ -1829,9 +1861,14 @@ class _CamelloPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    final pArena = Paint()..color = const Color(0xFFFDE68A).withValues(alpha: 0.45);
+    final pArena = Paint()
+      ..color = const Color(0xFFFDE68A).withValues(alpha: 0.45);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.5, h * 0.90), width: w * 0.84, height: h * 0.16),
+      Rect.fromCenter(
+        center: Offset(w * 0.5, h * 0.90),
+        width: w * 0.84,
+        height: h * 0.16,
+      ),
       pArena,
     );
 
@@ -1840,7 +1877,11 @@ class _CamelloPainter extends CustomPainter {
       ..strokeWidth = 4.6
       ..strokeCap = StrokeCap.round;
     for (final lx in [0.24, 0.36, 0.56, 0.68]) {
-      canvas.drawLine(Offset(w * lx, h * 0.56), Offset(w * lx, h * 0.88), pPata);
+      canvas.drawLine(
+        Offset(w * lx, h * 0.56),
+        Offset(w * lx, h * 0.88),
+        pPata,
+      );
     }
 
     // Jorobas y cuerpo
@@ -1875,11 +1916,23 @@ class _CamelloPainter extends CustomPainter {
     );
 
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.83, h * 0.22), width: w * 0.22, height: h * 0.16),
+      Rect.fromCenter(
+        center: Offset(w * 0.83, h * 0.22),
+        width: w * 0.22,
+        height: h * 0.16,
+      ),
       Paint()..color = const Color(0xFFF59E0B),
     );
-    canvas.drawCircle(Offset(w * 0.78, h * 0.14), 3.2, Paint()..color = const Color(0xFFB45309));
-    canvas.drawCircle(Offset(w * 0.84, h * 0.20), 2.3, Paint()..color = const Color(0xFF1E293B));
+    canvas.drawCircle(
+      Offset(w * 0.78, h * 0.14),
+      3.2,
+      Paint()..color = const Color(0xFFB45309),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.84, h * 0.20),
+      2.3,
+      Paint()..color = const Color(0xFF1E293B),
+    );
   }
 
   @override
@@ -1907,7 +1960,11 @@ class _DelfinPainter extends CustomPainter {
 
     // Salpicadura marina inferior
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.5, h * 0.86), width: w * 0.82, height: h * 0.16),
+      Rect.fromCenter(
+        center: Offset(w * 0.5, h * 0.86),
+        width: w * 0.82,
+        height: h * 0.16,
+      ),
       Paint()..color = const Color(0xFFBAE6FD),
     );
 
@@ -1946,8 +2003,16 @@ class _DelfinPainter extends CustomPainter {
     canvas.drawPath(cola, Paint()..color = const Color(0xFF0369A1));
 
     // Ojo y brillo
-    canvas.drawCircle(Offset(w * 0.74, h * 0.42), 2.5, Paint()..color = const Color(0xFF0F172A));
-    canvas.drawCircle(Offset(w * 0.73, h * 0.41), 0.9, Paint()..color = Colors.white);
+    canvas.drawCircle(
+      Offset(w * 0.74, h * 0.42),
+      2.5,
+      Paint()..color = const Color(0xFF0F172A),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.73, h * 0.41),
+      0.9,
+      Paint()..color = Colors.white,
+    );
   }
 
   @override
@@ -1977,40 +2042,80 @@ class _PinguinoPainter extends CustomPainter {
     // Patitas naranjas
     final pNaranja = Paint()..color = const Color(0xFFF97316);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx - w * 0.14, h * 0.88), width: w * 0.20, height: h * 0.10),
+      Rect.fromCenter(
+        center: Offset(cx - w * 0.14, h * 0.88),
+        width: w * 0.20,
+        height: h * 0.10,
+      ),
       pNaranja,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx + w * 0.14, h * 0.88), width: w * 0.20, height: h * 0.10),
+      Rect.fromCenter(
+        center: Offset(cx + w * 0.14, h * 0.88),
+        width: w * 0.20,
+        height: h * 0.10,
+      ),
       pNaranja,
     );
 
     // Aletas laterales
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.20, h * 0.54), width: w * 0.16, height: h * 0.36),
+      Rect.fromCenter(
+        center: Offset(w * 0.20, h * 0.54),
+        width: w * 0.16,
+        height: h * 0.36,
+      ),
       Paint()..color = const Color(0xFF0F172A),
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w * 0.80, h * 0.54), width: w * 0.16, height: h * 0.36),
+      Rect.fromCenter(
+        center: Offset(w * 0.80, h * 0.54),
+        width: w * 0.16,
+        height: h * 0.36,
+      ),
       Paint()..color = const Color(0xFF0F172A),
     );
 
     // Cuerpo y cabeza
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, h * 0.50), width: w * 0.56, height: h * 0.76),
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.50),
+        width: w * 0.56,
+        height: h * 0.76,
+      ),
       Paint()..color = const Color(0xFF1E293B),
     );
     // Barriga blanca
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, h * 0.58), width: w * 0.38, height: h * 0.50),
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.58),
+        width: w * 0.38,
+        height: h * 0.50,
+      ),
       Paint()..color = Colors.white,
     );
 
     // Ojos y pico
-    canvas.drawCircle(Offset(cx - w * 0.10, h * 0.28), 3.0, Paint()..color = Colors.white);
-    canvas.drawCircle(Offset(cx + w * 0.10, h * 0.28), 3.0, Paint()..color = Colors.white);
-    canvas.drawCircle(Offset(cx - w * 0.10, h * 0.28), 1.7, Paint()..color = const Color(0xFF0F172A));
-    canvas.drawCircle(Offset(cx + w * 0.10, h * 0.28), 1.7, Paint()..color = const Color(0xFF0F172A));
+    canvas.drawCircle(
+      Offset(cx - w * 0.10, h * 0.28),
+      3.0,
+      Paint()..color = Colors.white,
+    );
+    canvas.drawCircle(
+      Offset(cx + w * 0.10, h * 0.28),
+      3.0,
+      Paint()..color = Colors.white,
+    );
+    canvas.drawCircle(
+      Offset(cx - w * 0.10, h * 0.28),
+      1.7,
+      Paint()..color = const Color(0xFF0F172A),
+    );
+    canvas.drawCircle(
+      Offset(cx + w * 0.10, h * 0.28),
+      1.7,
+      Paint()..color = const Color(0xFF0F172A),
+    );
 
     final pico = Path()
       ..moveTo(cx - w * 0.08, h * 0.33)
@@ -2056,11 +2161,19 @@ class _OsoPainter extends CustomPainter {
 
     // Cuerpo robusto inferior
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, h * 0.72), width: w * 0.68, height: h * 0.44),
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.72),
+        width: w * 0.68,
+        height: h * 0.44,
+      ),
       pPelajeOscuro,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, h * 0.75), width: w * 0.38, height: h * 0.26),
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.75),
+        width: w * 0.38,
+        height: h * 0.26,
+      ),
       pClaro,
     );
 
@@ -2069,17 +2182,33 @@ class _OsoPainter extends CustomPainter {
 
     // Hocico claro y trufa
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, h * 0.48), width: w * 0.24, height: h * 0.18),
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.48),
+        width: w * 0.24,
+        height: h * 0.18,
+      ),
       pClaro,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, h * 0.44), width: w * 0.10, height: h * 0.07),
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.44),
+        width: w * 0.10,
+        height: h * 0.07,
+      ),
       Paint()..color = const Color(0xFF1E293B),
     );
 
     // Ojos
-    canvas.drawCircle(Offset(cx - w * 0.11, h * 0.36), 2.6, Paint()..color = const Color(0xFF1E293B));
-    canvas.drawCircle(Offset(cx + w * 0.11, h * 0.36), 2.6, Paint()..color = const Color(0xFF1E293B));
+    canvas.drawCircle(
+      Offset(cx - w * 0.11, h * 0.36),
+      2.6,
+      Paint()..color = const Color(0xFF1E293B),
+    );
+    canvas.drawCircle(
+      Offset(cx + w * 0.11, h * 0.36),
+      2.6,
+      Paint()..color = const Color(0xFF1E293B),
+    );
   }
 
   @override
@@ -2225,14 +2354,46 @@ class _PulpoPainter extends CustomPainter {
 
     // 8 tentáculos curvados hacia los lados y abajo
     final tentaculos = [
-      (Offset(cx - 10, h * 0.50), Offset(w * 0.10, h * 0.62), Offset(w * 0.08, h * 0.80)),
-      (Offset(cx - 7, h * 0.54), Offset(w * 0.22, h * 0.78), Offset(w * 0.18, h * 0.92)),
-      (Offset(cx - 3, h * 0.56), Offset(w * 0.36, h * 0.84), Offset(w * 0.34, h * 0.95)),
-      (Offset(cx - 1, h * 0.56), Offset(w * 0.46, h * 0.82), Offset(w * 0.45, h * 0.94)),
-      (Offset(cx + 1, h * 0.56), Offset(w * 0.54, h * 0.82), Offset(w * 0.55, h * 0.94)),
-      (Offset(cx + 3, h * 0.56), Offset(w * 0.64, h * 0.84), Offset(w * 0.66, h * 0.95)),
-      (Offset(cx + 7, h * 0.54), Offset(w * 0.78, h * 0.78), Offset(w * 0.82, h * 0.92)),
-      (Offset(cx + 10, h * 0.50), Offset(w * 0.90, h * 0.62), Offset(w * 0.92, h * 0.80)),
+      (
+        Offset(cx - 10, h * 0.50),
+        Offset(w * 0.10, h * 0.62),
+        Offset(w * 0.08, h * 0.80),
+      ),
+      (
+        Offset(cx - 7, h * 0.54),
+        Offset(w * 0.22, h * 0.78),
+        Offset(w * 0.18, h * 0.92),
+      ),
+      (
+        Offset(cx - 3, h * 0.56),
+        Offset(w * 0.36, h * 0.84),
+        Offset(w * 0.34, h * 0.95),
+      ),
+      (
+        Offset(cx - 1, h * 0.56),
+        Offset(w * 0.46, h * 0.82),
+        Offset(w * 0.45, h * 0.94),
+      ),
+      (
+        Offset(cx + 1, h * 0.56),
+        Offset(w * 0.54, h * 0.82),
+        Offset(w * 0.55, h * 0.94),
+      ),
+      (
+        Offset(cx + 3, h * 0.56),
+        Offset(w * 0.64, h * 0.84),
+        Offset(w * 0.66, h * 0.95),
+      ),
+      (
+        Offset(cx + 7, h * 0.54),
+        Offset(w * 0.78, h * 0.78),
+        Offset(w * 0.82, h * 0.92),
+      ),
+      (
+        Offset(cx + 10, h * 0.50),
+        Offset(w * 0.90, h * 0.62),
+        Offset(w * 0.92, h * 0.80),
+      ),
     ];
 
     for (final t in tentaculos) {
@@ -2318,25 +2479,19 @@ class DibujoPasoVida extends StatelessWidget {
       );
     }
     final (fondo, borde) = switch (id) {
-      'celulas' || 'division' => (
-        const Color(0xFFEDE9FE),
-        const Color(0xFF8B5CF6),
-      ),
-      'tejidos' || 'embrion' => (
-        const Color(0xFFE0E7FF),
-        const Color(0xFF6366F1),
-      ),
-      'utero' || 'embarazo' || 'feto' => (
-        const Color(0xFFFCE7F3),
-        const Color(0xFFEC4899),
-      ),
+      'celulas' ||
+      'division' => (const Color(0xFFEDE9FE), const Color(0xFF8B5CF6)),
+      'tejidos' ||
+      'embrion' => (const Color(0xFFE0E7FF), const Color(0xFF6366F1)),
+      'utero' ||
+      'embarazo' ||
+      'feto' => (const Color(0xFFFCE7F3), const Color(0xFFEC4899)),
       'nace' || 'bebe' => (const Color(0xFFFEF3C7), const Color(0xFFF59E0B)),
       'infancia' => (const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
       'adolescencia' => (const Color(0xFFFEF9C3), const Color(0xFFCA8A04)),
-      'adultez' || 'cuidados' || 'organismo' => (
-        const Color(0xFFDCFCE7),
-        const Color(0xFF10B981),
-      ),
+      'adultez' ||
+      'cuidados' ||
+      'organismo' => (const Color(0xFFDCFCE7), const Color(0xFF10B981)),
       _ => (const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
     };
     return Container(
@@ -2401,8 +2556,8 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: ([
-            Color(0xFFFDFBF7),
-            Color(0xFFF0F9FF),
+            const Color(0xFFFDFBF7),
+            const Color(0xFFF0F9FF),
           ]).map(context.coloresNaturales.superficie).toList(),
         ),
         borderRadius: BorderRadius.circular(18),
@@ -2414,9 +2569,8 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
       child: Row(
         children: [
           GestureDetector(
-            onTap: () => setState(
-              () => _subModo = (_subModo + 1) % subBotones.length,
-            ),
+            onTap: () =>
+                setState(() => _subModo = (_subModo + 1) % subBotones.length),
             child: Container(
               width: 68,
               height: 62,
@@ -2458,7 +2612,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
                           fontSize: 11.5,
                           fontWeight: FontWeight.w900,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF0369A1),
+                            const Color(0xFF0369A1),
                           ),
                         ),
                       ),
@@ -2475,7 +2629,7 @@ class _EscenaVidaInteractivaState extends State<EscenaVidaInteractiva> {
                     fontWeight: FontWeight.w700,
                     height: 1.16,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF334155),
+                      const Color(0xFF334155),
                     ),
                   ),
                 ),
@@ -2715,8 +2869,16 @@ class _PintorPasoVida extends CustomPainter {
           final r = math.min(w, h) * 0.20;
           canvas.drawCircle(c1, r, Paint()..color = const Color(0xFFC084FC));
           canvas.drawCircle(c2, r, Paint()..color = const Color(0xFF38BDF8));
-          canvas.drawCircle(c1, r * 0.4, Paint()..color = const Color(0xFF581C87));
-          canvas.drawCircle(c2, r * 0.4, Paint()..color = const Color(0xFF0369A1));
+          canvas.drawCircle(
+            c1,
+            r * 0.4,
+            Paint()..color = const Color(0xFF581C87),
+          );
+          canvas.drawCircle(
+            c2,
+            r * 0.4,
+            Paint()..color = const Color(0xFF0369A1),
+          );
           // Signo '+' de unión en el centro
           canvas.drawLine(
             Offset(cx - 4, cy),
@@ -2737,11 +2899,31 @@ class _PintorPasoVida extends CustomPainter {
           canvas.drawCircle(c2, rPeq, Paint()..color = const Color(0xFF38BDF8));
           final rCigoto = math.min(w, h) * 0.24;
           final cCigoto = Offset(cx, cy + h * 0.10);
-          canvas.drawLine(c1, cCigoto, _lineaCuerpo(const Color(0xFF7C3AED), 1.5));
-          canvas.drawLine(c2, cCigoto, _lineaCuerpo(const Color(0xFF0284C7), 1.5));
-          canvas.drawCircle(cCigoto, rCigoto, Paint()..color = const Color(0xFFA855F7));
-          canvas.drawCircle(cCigoto, rCigoto, _lineaCuerpo(const Color(0xFF581C87), 1.8));
-          canvas.drawCircle(cCigoto, rCigoto * 0.42, Paint()..color = const Color(0xFFFDE047));
+          canvas.drawLine(
+            c1,
+            cCigoto,
+            _lineaCuerpo(const Color(0xFF7C3AED), 1.5),
+          );
+          canvas.drawLine(
+            c2,
+            cCigoto,
+            _lineaCuerpo(const Color(0xFF0284C7), 1.5),
+          );
+          canvas.drawCircle(
+            cCigoto,
+            rCigoto,
+            Paint()..color = const Color(0xFFA855F7),
+          );
+          canvas.drawCircle(
+            cCigoto,
+            rCigoto,
+            _lineaCuerpo(const Color(0xFF581C87), 1.8),
+          );
+          canvas.drawCircle(
+            cCigoto,
+            rCigoto * 0.42,
+            Paint()..color = const Color(0xFFFDE047),
+          );
         }
 
       case 'division':
@@ -2758,8 +2940,16 @@ class _PintorPasoVida extends CustomPainter {
         // Mostramos cómo 1 cigoto a la izquierda se multiplica en un racimo unido de copias a la derecha
         final cOrigen = Offset(cx - w * 0.22, cy);
         final rOrigen = math.min(w, h) * 0.13;
-        canvas.drawCircle(cOrigen, rOrigen, Paint()..color = const Color(0xFFA855F7));
-        canvas.drawCircle(cOrigen, rOrigen * 0.4, Paint()..color = const Color(0xFFFDE047));
+        canvas.drawCircle(
+          cOrigen,
+          rOrigen,
+          Paint()..color = const Color(0xFFA855F7),
+        );
+        canvas.drawCircle(
+          cOrigen,
+          rOrigen * 0.4,
+          Paint()..color = const Color(0xFFFDE047),
+        );
         // Flecha de multiplicación ->
         canvas.drawLine(
           Offset(cx - w * 0.06, cy),
@@ -2792,7 +2982,11 @@ class _PintorPasoVida extends CustomPainter {
           final c = centroRacimo + off;
           canvas.drawCircle(c, r, Paint()..color = const Color(0xFF9333EA));
           canvas.drawCircle(c, r, _lineaCuerpo(const Color(0xFF581C87), 1.2));
-          canvas.drawCircle(c, r * 0.36, Paint()..color = const Color(0xFFFDE047));
+          canvas.drawCircle(
+            c,
+            r * 0.36,
+            Paint()..color = const Color(0xFFFDE047),
+          );
         }
 
       case 'embrion':
@@ -2815,7 +3009,11 @@ class _PintorPasoVida extends CustomPainter {
           ..strokeWidth = math.min(w, h) * (variante == 0 ? 0.18 : 0.22)
           ..strokeCap = StrokeCap.round;
         canvas.drawArc(
-          Rect.fromCenter(center: Offset(cx + w * 0.04, cy), width: w * 0.36, height: h * 0.42),
+          Rect.fromCenter(
+            center: Offset(cx + w * 0.04, cy),
+            width: w * 0.36,
+            height: h * 0.42,
+          ),
           1.4,
           3.5,
           false,
@@ -2845,7 +3043,11 @@ class _PintorPasoVida extends CustomPainter {
       case 'tejidos':
         // Red de células formando tejido + pequeño corazón embrionario en el centro
         final rFondo = RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(cx, cy), width: w * 0.86, height: h * 0.80),
+          Rect.fromCenter(
+            center: Offset(cx, cy),
+            width: w * 0.86,
+            height: h * 0.80,
+          ),
           const Radius.circular(10),
         );
         canvas.drawRRect(rFondo, Paint()..color = const Color(0xFFE0E7FF));
@@ -2913,7 +3115,10 @@ class _PintorPasoVida extends CustomPainter {
         );
         canvas.drawOval(
           Rect.fromCenter(
-            center: Offset(cx + w * 0.05 * escalaBebe, cy + h * 0.08 * escalaBebe),
+            center: Offset(
+              cx + w * 0.05 * escalaBebe,
+              cy + h * 0.08 * escalaBebe,
+            ),
             width: w * 0.26 * escalaBebe,
             height: h * 0.22 * escalaBebe,
           ),
@@ -2935,13 +3140,28 @@ class _PintorPasoVida extends CustomPainter {
           Radius.circular(w * 0.26),
         );
         canvas.drawRRect(cuerpoManta, Paint()..color = const Color(0xFF60A5FA));
-        canvas.drawRRect(cuerpoManta, _lineaCuerpo(const Color(0xFF1E3A8A), 1.8));
+        canvas.drawRRect(
+          cuerpoManta,
+          _lineaCuerpo(const Color(0xFF1E3A8A), 1.8),
+        );
         final cara = Offset(cx, cy - h * 0.14);
-        canvas.drawCircle(cara, w * 0.19, Paint()..color = const Color(0xFFFED7AA));
-        canvas.drawCircle(cara, w * 0.19, _lineaCuerpo(const Color(0xFF9A3412), 1.6));
+        canvas.drawCircle(
+          cara,
+          w * 0.19,
+          Paint()..color = const Color(0xFFFED7AA),
+        );
+        canvas.drawCircle(
+          cara,
+          w * 0.19,
+          _lineaCuerpo(const Color(0xFF9A3412), 1.6),
+        );
         if (variante == 0) {
           canvas.drawArc(
-            Rect.fromCenter(center: Offset(cx + w * 0.24, cara.dy), width: 12, height: 12),
+            Rect.fromCenter(
+              center: Offset(cx + w * 0.24, cara.dy),
+              width: 12,
+              height: 12,
+            ),
             -1.2,
             2.4,
             false,
@@ -2963,18 +3183,34 @@ class _PintorPasoVida extends CustomPainter {
       case 'bebe':
         // Bebé sentado/gateando con biberón o sonajero
         final cabeza = Offset(cx, cy - h * 0.16);
-        canvas.drawCircle(cabeza, w * 0.18, Paint()..color = const Color(0xFFFED7AA));
-        canvas.drawCircle(cabeza, w * 0.18, _lineaCuerpo(const Color(0xFF9A3412), 1.6));
+        canvas.drawCircle(
+          cabeza,
+          w * 0.18,
+          Paint()..color = const Color(0xFFFED7AA),
+        );
+        canvas.drawCircle(
+          cabeza,
+          w * 0.18,
+          _lineaCuerpo(const Color(0xFF9A3412), 1.6),
+        );
         // Rizo superior de bebé
         canvas.drawArc(
-          Rect.fromCenter(center: Offset(cx, cabeza.dy - w * 0.16), width: 10, height: 8),
+          Rect.fromCenter(
+            center: Offset(cx, cabeza.dy - w * 0.16),
+            width: 10,
+            height: 8,
+          ),
           0,
           3.14,
           false,
           _lineaCuerpo(const Color(0xFF78350F), 2.0),
         );
         final pelele = RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(cx, cy + h * 0.16), width: w * 0.44, height: h * 0.36),
+          Rect.fromCenter(
+            center: Offset(cx, cy + h * 0.16),
+            width: w * 0.44,
+            height: h * 0.36,
+          ),
           const Radius.circular(10),
         );
         canvas.drawRRect(pelele, Paint()..color = const Color(0xFFFBBF24));
@@ -2989,10 +3225,22 @@ class _PintorPasoVida extends CustomPainter {
       case 'infancia':
         // Niño/a en crecimiento con mochila escolar / balón
         final cabeza = Offset(cx, cy - h * 0.22);
-        canvas.drawCircle(cabeza, w * 0.15, Paint()..color = const Color(0xFFFED7AA));
-        canvas.drawCircle(cabeza, w * 0.15, _lineaCuerpo(const Color(0xFF9A3412), 1.5));
+        canvas.drawCircle(
+          cabeza,
+          w * 0.15,
+          Paint()..color = const Color(0xFFFED7AA),
+        );
+        canvas.drawCircle(
+          cabeza,
+          w * 0.15,
+          _lineaCuerpo(const Color(0xFF9A3412), 1.5),
+        );
         final camiseta = RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(cx, cy + h * 0.08), width: w * 0.36, height: h * 0.34),
+          Rect.fromCenter(
+            center: Offset(cx, cy + h * 0.08),
+            width: w * 0.36,
+            height: h * 0.34,
+          ),
           const Radius.circular(8),
         );
         canvas.drawRRect(camiseta, Paint()..color = const Color(0xFF0284C7));
@@ -3023,7 +3271,11 @@ class _PintorPasoVida extends CustomPainter {
           );
         }
         final cabeza = Offset(cx + w * 0.06, cy - h * 0.26);
-        canvas.drawCircle(cabeza, w * 0.14, Paint()..color = const Color(0xFFFED7AA));
+        canvas.drawCircle(
+          cabeza,
+          w * 0.14,
+          Paint()..color = const Color(0xFFFED7AA),
+        );
         final torso = RRect.fromRectAndRadius(
           Rect.fromCenter(
             center: Offset(cx + w * 0.06, cy + h * 0.04),
@@ -3057,7 +3309,11 @@ class _PintorPasoVida extends CustomPainter {
             Paint()..color = const Color(0xFFFED7AA),
           );
           canvas.drawArc(
-            Rect.fromCenter(center: Offset(x, cy - h * 0.24), width: w * 0.26, height: w * 0.22),
+            Rect.fromCenter(
+              center: Offset(x, cy - h * 0.24),
+              width: w * 0.26,
+              height: w * 0.22,
+            ),
             3.14,
             3.14,
             true,
@@ -3065,7 +3321,11 @@ class _PintorPasoVida extends CustomPainter {
           );
           canvas.drawRRect(
             RRect.fromRectAndRadius(
-              Rect.fromCenter(center: Offset(x, cy + h * 0.10), width: w * 0.26, height: h * 0.40),
+              Rect.fromCenter(
+                center: Offset(x, cy + h * 0.10),
+                width: w * 0.26,
+                height: h * 0.40,
+              ),
               const Radius.circular(7),
             ),
             Paint()..color = colorRopa,
@@ -3107,7 +3367,11 @@ class _PintorPasoVida extends CustomPainter {
 }
 
 class _Ovalo extends StatelessWidget {
-  const _Ovalo({required this.width, required this.height, required this.color});
+  const _Ovalo({
+    required this.width,
+    required this.height,
+    required this.color,
+  });
 
   final double width;
   final double height;
@@ -3215,7 +3479,6 @@ class SpriteEspecieSantuario extends StatelessWidget {
         width: t,
         height: t,
         child: const FittedBox(
-          fit: BoxFit.contain,
           child: DibujoSemilla(estado: 'brote', compacto: true),
         ),
       );
@@ -3319,9 +3582,7 @@ class IlustracionFicha extends StatelessWidget {
       case 'cuerpo-movimiento':
         return DibujoNuevoJuego(id: 'murcielago-noche', tamano: alto);
       // Cromos de «Explora el cuerpo».
-      case 'manos-y-pies' ||
-          'huesos-articulaciones' ||
-          'partes-de-la-celula':
+      case 'manos-y-pies' || 'huesos-articulaciones' || 'partes-de-la-celula':
         return MiniaturaLinterna(dibujo: cromosLinterna[id]!, alto: alto);
       // Cromos de «La película de la planta» y «La planta a oscuras».
       case 'semilla-brote-planta' ||
@@ -3351,7 +3612,8 @@ class IlustracionFicha extends StatelessWidget {
     }
     if (id == 'claro-bosque') {
       return SizedBox(
-        width: alto * 1.3, height: alto,
+        width: alto * 1.3,
+        height: alto,
         child: const DibujoEcosistema(),
       );
     }
@@ -3359,7 +3621,7 @@ class IlustracionFicha extends StatelessWidget {
       return SizedBox(
         width: alto,
         height: alto,
-        child: FittedBox(fit: BoxFit.contain, child: Criatura(id: id)),
+        child: FittedBox(child: Criatura(id: id)),
       );
     }
     // Cromos de los aparatos: el órgano que los representa.
@@ -3377,7 +3639,6 @@ class IlustracionFicha extends StatelessWidget {
         width: alto,
         height: alto,
         child: const FittedBox(
-          fit: BoxFit.contain,
           child: DibujoSemilla(estado: 'brote', compacto: true),
         ),
       );
@@ -3476,7 +3737,10 @@ class IlustracionFicha extends StatelessWidget {
               size: alto * 0.54,
               color: context.coloresNaturales.contenido(color),
             )
-          : CustomPaint(size: Size.square(alto * 0.68), painter: PintorFichaEspecial(id: id, color: color)),
+          : CustomPaint(
+              size: Size.square(alto * 0.68),
+              painter: PintorFichaEspecial(id: id, color: color),
+            ),
     );
   }
 }

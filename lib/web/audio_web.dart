@@ -30,25 +30,33 @@ class _AudioWeb {
 
   Future<Object?> atender(MethodCall llamada) async {
     try {
-      final args = (llamada.arguments as Map?)?.cast<String, Object?>() ?? const {};
+      final args =
+          (llamada.arguments as Map?)?.cast<String, Object?>() ?? const {};
       switch (llamada.method) {
         case 'precargarArchivo':
           await _archivo(args['id']! as String, args['bytes']! as Uint8List);
         case 'reproducirArchivo':
-          final buffer = await _archivo(args['id']! as String, args['bytes']! as Uint8List);
+          final buffer = await _archivo(
+            args['id']! as String,
+            args['bytes']! as Uint8List,
+          );
           _sonar(args, buffer);
         case 'reproducirPcm':
           final clave = 'pcm-${args['id']}';
-          final buffer = _decodificados[clave] ??=
-              _pcm(args['pcm']! as Uint8List, args['sampleRate']! as int);
+          final buffer = _decodificados[clave] ??= _pcm(
+            args['pcm']! as Uint8List,
+            args['sampleRate']! as int,
+          );
           _sonar(args, buffer);
         case 'iniciarMusicaArchivo':
           final buffer = await _archivo('musica', args['bytes']! as Uint8List);
           _volumenMusica = _volumen(args);
           _iniciarMusica(buffer);
         case 'iniciarMusicaPcm':
-          final buffer = _decodificados['musica-pcm'] ??=
-              _pcm(args['pcm']! as Uint8List, args['sampleRate']! as int);
+          final buffer = _decodificados['musica-pcm'] ??= _pcm(
+            args['pcm']! as Uint8List,
+            args['sampleRate']! as int,
+          );
           _volumenMusica = _volumen(args);
           _iniciarMusica(buffer);
         case 'volumenMusica':

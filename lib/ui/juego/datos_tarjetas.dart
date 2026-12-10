@@ -21,7 +21,6 @@ class Maceta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FittedBox(
-      fit: BoxFit.contain,
       child: DibujoSemilla(
         estado: estado,
         agua: agua,
@@ -79,34 +78,21 @@ String? _subtituloSitio(String id) => switch (id) {
 
 String _explicacionPasoVida(String pasoId, String? nivelId) {
   return switch ((pasoId, nivelId)) {
-    ('celulas', 'dificil') =>
-      '2 células reproductoras se fusionan en 1 única célula inicial llamada cigoto (2 → 1).',
+    ('celulas', 'dificil') => '2 células reproductoras se fusionan en 1 única célula inicial llamada cigoto (2 → 1).',
     ('celulas', _) =>
       'Dos células diminutas se unen en una sola para iniciar una nueva vida.',
-    ('division', _) =>
-      'No se separan, sino que esa primera célula fabrica copias de sí misma (1 → 2 → 4 → 8 → 16 células).',
-    ('tejidos', _) =>
-      'Las células multiplicadas se reparten tareas y forman los primeros tejidos y órganos.',
-    ('embrion', _) =>
-      'En los primeros meses el embrión es diminuto, pero su corazón ya empieza a latir.',
-    ('feto', _) =>
-      'El feto ya tiene forma de bebé y se alimenta en el útero por el cordón umbilical.',
-    ('utero', 'dificil') =>
-      'El feto crece protegido en el útero recibiendo oxígeno y nutrientes por la placenta.',
-    ('utero', _) =>
-      'Durante unos nueve meses crece calentito y protegido dentro del útero materno.',
-    ('nace', 'dificil') =>
-      'Al nacer, sus pulmones se llenan de aire por primera vez y el cordón deja el ombligo.',
-    ('nace', _) =>
-      'Cuando ya está preparado, el bebé sale al exterior y respira aire por sí mismo.',
-    ('organismo', _) =>
-      'Tras nacer, crecemos pasando por la infancia, la adolescencia y la etapa adulta.',
-    ('cuidados', _) =>
-      'Necesita leche, cariño, descanso y cuidados diarios para crecer sano y fuerte.',
-    ('embarazo', _) =>
-      'Durante nueve meses el bebé se forma y crece protegido dentro del útero materno.',
-    ('bebe', _) =>
-      'Toma leche, le salen los primeros dientes de leche y aprende a gatear y caminar.',
+    ('division', _) => 'No se separan, sino que esa primera célula fabrica copias de sí misma (1 → 2 → 4 → 8 → 16 células).',
+    ('tejidos', _) => 'Las células multiplicadas se reparten tareas y forman los primeros tejidos y órganos.',
+    ('embrion', _) => 'En los primeros meses el embrión es diminuto, pero su corazón ya empieza a latir.',
+    ('feto', _) => 'El feto ya tiene forma de bebé y se alimenta en el útero por el cordón umbilical.',
+    ('utero', 'dificil') => 'El feto crece protegido en el útero recibiendo oxígeno y nutrientes por la placenta.',
+    ('utero', _) => 'Durante unos nueve meses crece calentito y protegido dentro del útero materno.',
+    ('nace', 'dificil') => 'Al nacer, sus pulmones se llenan de aire por primera vez y el cordón deja el ombligo.',
+    ('nace', _) => 'Cuando ya está preparado, el bebé sale al exterior y respira aire por sí mismo.',
+    ('organismo', _) => 'Tras nacer, crecemos pasando por la infancia, la adolescencia y la etapa adulta.',
+    ('cuidados', _) => 'Necesita leche, cariño, descanso y cuidados diarios para crecer sano y fuerte.',
+    ('embarazo', _) => 'Durante nueve meses el bebé se forma y crece protegido dentro del útero materno.',
+    ('bebe', _) => 'Toma leche, le salen los primeros dientes de leche y aprende a gatear y caminar.',
     _ => '',
   };
 }

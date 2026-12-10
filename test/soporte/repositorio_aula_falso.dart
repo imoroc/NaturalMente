@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
-
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 /// Aula en memoria: juegos publicados, perfiles y resultados recibidos.
 class RepositorioAulaFalso implements RepositorioAula {

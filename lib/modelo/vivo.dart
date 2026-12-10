@@ -106,7 +106,8 @@ class MuestraVivo {
   final String curiosidad;
 
   /// Dónde queda nítida, para que cada muestra haya que enfocarla.
-  double get enfoque => .25 + (id.codeUnits.fold(0, (a, b) => a + b) % 50) / 100;
+  double get enfoque =>
+      .25 + (id.codeUnits.fold(0, (a, b) => a + b) % 50) / 100;
 
   factory MuestraVivo.desdeMapa(Map<String, dynamic> m) => MuestraVivo(
     id: m['id'] as String,
@@ -204,7 +205,10 @@ class Vivo {
       );
     }
     final parque = niveles[0], ficha = niveles[1], reinos = niveles[2];
-    exigir(parque.esParque && ficha.esFicha && reinos.esReinos, 'tipos de nivel');
+    exigir(
+      parque.esParque && ficha.esFicha && reinos.esReinos,
+      'tipos de nivel',
+    );
 
     exigir(parque.elementos.any((e) => e.vivo), 'el parque necesita algo vivo');
     exigir(parque.elementos.any((e) => !e.vivo), 'y algo que no lo esté');
@@ -230,16 +234,21 @@ class Vivo {
       // Lo vivo cambia con el tiempo; lo que no está vivo puede cambiar,
       // pero no como un ser vivo.
       exigir(
-        e.vivo == const {'crece', 'crias', 'huevos', 'brota', 'mas'}.contains(e.cambio),
+        e.vivo ==
+            const {
+              'crece',
+              'crias',
+              'huevos',
+              'brota',
+              'mas',
+            }.contains(e.cambio),
         'el cambio de ${e.id}',
       );
     }
 
     for (final c in ficha.casos) {
       exigir(
-        c.nombre.isNotEmpty &&
-            c.bien.isNotEmpty &&
-            c.mal.isNotEmpty,
+        c.nombre.isNotEmpty && c.bien.isNotEmpty && c.mal.isNotEmpty,
         'el caso ${c.id}',
       );
     }

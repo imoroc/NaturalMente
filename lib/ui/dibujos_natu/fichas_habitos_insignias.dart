@@ -804,10 +804,10 @@ class _PintorInsigniaZona extends CustomPainter {
       case 'reserva':
         // Huella de animal centrada con almohadilla lobulada y cuatro dedos en abanico
         final pRellenoHuella = Paint()
-          ..shader = LinearGradient(
+          ..shader = const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: const [Color(0xFF34D399), Color(0xFF10B981)],
+            colors: [Color(0xFF34D399), Color(0xFF10B981)],
           ).createShader(Rect.fromLTWH(0, 0, w, h));
 
         final almohadilla = Path()

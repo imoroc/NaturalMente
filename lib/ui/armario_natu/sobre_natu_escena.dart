@@ -5,8 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/ficha.dart';
-import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/modelo/info_trajes_natu.dart';
+import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
 import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
@@ -76,7 +76,8 @@ class _EscenaSobreNatuState extends State<_EscenaSobreNatu>
 
   List<PremioSobre> get _premios => widget.resultado.premios;
   bool get _reducido => MediaQuery.disableAnimationsOf(context);
-  bool get _sigueAbierto => mounted && ModalRoute.of(context)?.isCurrent == true;
+  bool get _sigueAbierto =>
+      mounted && ModalRoute.of(context)?.isCurrent == true;
   bool get _esUltimo => _indice == _premios.length - 1;
 
   Future<bool> _animar(
@@ -523,9 +524,7 @@ class _EtiquetaRepetido extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        context
-            .tr('Repetido: +{0} semillas')
-            .replaceFirst('{0}', '$semillas'),
+        context.tr('Repetido: +{0} semillas').replaceFirst('{0}', '$semillas'),
         style: const TextStyle(
           color: Color(0xFF92400E),
           fontSize: 13,

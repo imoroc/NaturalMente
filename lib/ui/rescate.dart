@@ -1,9 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -12,7 +9,6 @@ import 'package:naturalmente/modelo/rescate.dart';
 import 'package:naturalmente/reglas/rescate.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_guardas.dart';
@@ -20,6 +16,9 @@ import 'package:naturalmente/ui/dibujos_rescate.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 /// Animales de la escena que ya tienen dibujo en los juegos nuevos.
@@ -164,15 +163,21 @@ class _RescatePageState extends State<RescatePage>
     await registrarGuardadoFinal(() async {
       try {
         await progreso.marcarNivelJuego(actividadGuardada, nivelGuardado);
-        if (mounted && identical(partida, _partida)) setState(() => _guardado = true);
+        if (mounted && identical(partida, _partida)) {
+          setState(() => _guardado = true);
+        }
         return true;
       } catch (_) {
         return false;
       } finally {
-        if (mounted && identical(partida, _partida)) setState(() => _guardando = false);
+        if (mounted && identical(partida, _partida)) {
+          setState(() => _guardando = false);
+        }
       }
     });
-    if (mounted && identical(partida, _partida)) setState(() => _guardando = false);
+    if (mounted && identical(partida, _partida)) {
+      setState(() => _guardando = false);
+    }
   }
 
   @override
@@ -237,10 +242,7 @@ class _RescatePageState extends State<RescatePage>
                       ),
                     ),
                   )
-                : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 780),
-                        ),
+                : _juego(partida, math.min(constraints.maxWidth - 32, 780)),
           ),
         ),
       ),
@@ -368,7 +370,9 @@ class _RescatePageState extends State<RescatePage>
                 '✓ Nivel superado',
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF15803D)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF15803D),
+                  ),
                 ),
               ),
             ],
@@ -461,10 +465,10 @@ class _RescatePageState extends State<RescatePage>
       centro: (context, _, alto) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        if (nivel.esEscena) ..._escena(partida, ancho),
-        if (nivel.esContenedores) ..._contenedores(partida, alto),
-        if (nivel.esEspecies) ..._especies(partida, ancho),
-        const SizedBox(height: 12),
+          if (nivel.esEscena) ..._escena(partida, ancho),
+          if (nivel.esContenedores) ..._contenedores(partida, alto),
+          if (nivel.esEspecies) ..._especies(partida, ancho),
+          const SizedBox(height: 12),
         ],
       ),
       abajo: [
@@ -627,10 +631,17 @@ class _RescatePageState extends State<RescatePage>
                   height: altoCelda,
                   child: Row(
                     children: [
-                      for (var i = fila * porFila;
-                          i < math.min((fila + 1) * porFila, nivel.contenedores.length);
-                          i++) ...[
-                        if (i > fila * porFila) const SizedBox(width: separacion),
+                      for (
+                        var i = fila * porFila;
+                        i <
+                            math.min(
+                              (fila + 1) * porFila,
+                              nivel.contenedores.length,
+                            );
+                        i++
+                      ) ...[
+                        if (i > fila * porFila)
+                          const SizedBox(width: separacion),
                         Expanded(
                           child: _botonContenedor(
                             partida,
@@ -664,8 +675,8 @@ class _RescatePageState extends State<RescatePage>
         ),
         boxShadow: [
           BoxShadow(
-            color: context.coloresNaturales.sombra(Color(0xFFD0C9B8)),
-            offset: Offset(0, 4),
+            color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -731,7 +742,7 @@ class _RescatePageState extends State<RescatePage>
                       fontSize: 11.5,
                       height: 1.1,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF1E293B),
+                        const Color(0xFF1E293B),
                       ),
                     ),
                   ),
@@ -858,9 +869,8 @@ class _RescatePageState extends State<RescatePage>
               children: [
                 Texto(
                   especie.nombre,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w900),
                 ),
                 Texto(
                   especie.presentacion,
@@ -888,11 +898,15 @@ class _RescatePageState extends State<RescatePage>
                         AnimatedOpacity(
                           opacity: i < vivos ? 1 : .2,
                           duration: Duration(
-                            milliseconds: MediaQuery.disableAnimationsOf(context)
+                            milliseconds:
+                                MediaQuery.disableAnimationsOf(context)
                                 ? 0
                                 : 450,
                           ),
-                          child: DibujoNuevoJuego(id: especie.dibujo, tamano: 22),
+                          child: DibujoNuevoJuego(
+                            id: especie.dibujo,
+                            tamano: 22,
+                          ),
                         ),
                     ],
                   ),
@@ -1080,7 +1094,10 @@ class _RescatePageState extends State<RescatePage>
             child: Texto(
               medida.nombre,
               maxLines: 3,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 12.5,
+              ),
             ),
           ),
         ],
@@ -1109,9 +1126,7 @@ class _RescatePageState extends State<RescatePage>
           key: Key('medida-${medida.id}'),
           onTap: () {
             context.sonidoSeleccion();
-            setState(
-              () => _medidaElegida = elegida ? null : medida.id,
-            );
+            setState(() => _medidaElegida = elegida ? null : medida.id);
           },
           child: tarjeta,
         ),

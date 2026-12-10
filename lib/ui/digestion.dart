@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -10,16 +8,17 @@ import 'package:naturalmente/modelo/digestion.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_digestion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
-import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
+import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/tarjeta_nivel.dart';
+import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/texto.dart';
 
 class ViajePage extends StatefulWidget {
   const ViajePage({required this.actividad, super.key});
@@ -171,15 +170,21 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     await registrarGuardadoFinal(() async {
       try {
         await progreso.marcarNivelJuego(actividadGuardada, nivelGuardado);
-        if (mounted && identical(partida, _partida)) setState(() => _guardado = true);
+        if (mounted && identical(partida, _partida)) {
+          setState(() => _guardado = true);
+        }
         return true;
       } catch (_) {
         return false;
       } finally {
-        if (mounted && identical(partida, _partida)) setState(() => _guardando = false);
+        if (mounted && identical(partida, _partida)) {
+          setState(() => _guardando = false);
+        }
       }
     });
-    if (mounted && identical(partida, _partida)) setState(() => _guardando = false);
+    if (mounted && identical(partida, _partida)) {
+      setState(() => _guardando = false);
+    }
   }
 
   String _nombre(NivelViaje nivel, String id) => nivel.ruta.contains(id)
@@ -438,7 +443,6 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
           children: [
             if (movil)
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   SizedBox(
                     width: _anchoDiagrama(ancho, alto),
@@ -620,7 +624,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
         style: TextStyle(
           fontWeight: FontWeight.w900,
           fontSize: 13.5,
-          color: context.coloresNaturales.contenido(Color(0xFF92400E)),
+          color: context.coloresNaturales.contenido(const Color(0xFF92400E)),
         ),
       ),
       const SizedBox(height: 2),
@@ -630,7 +634,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: context.coloresNaturales.contenido(Color(0xFF78350F)),
+          color: context.coloresNaturales.contenido(const Color(0xFF78350F)),
         ),
       ),
     ];
@@ -676,19 +680,21 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
           if (arrastrable)
             _bocadoQueSeArrastra(partida)
           else
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: context.coloresNaturales.superficie(Colors.white),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: context.coloresNaturales.borde(const Color(0xFFF59E0B)),
-                width: 1.8,
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: context.coloresNaturales.superficie(Colors.white),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: context.coloresNaturales.borde(
+                    const Color(0xFFF59E0B),
+                  ),
+                  width: 1.8,
+                ),
               ),
+              child: DibujoBocado(estado: partida.estadoBocado, tamano: 40),
             ),
-            child: DibujoBocado(estado: partida.estadoBocado, tamano: 40),
-          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -700,7 +706,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                     fontWeight: FontWeight.w900,
                     fontSize: 13.5,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF92400E),
+                      const Color(0xFF92400E),
                     ),
                   ),
                 ),
@@ -711,7 +717,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF78350F),
+                      const Color(0xFF78350F),
                     ),
                   ),
                 ),
@@ -725,30 +731,25 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
 
   Widget _bocadoQueSeArrastra(PartidaViaje partida) {
     return Draggable<String>(
-                data: 'bocado',
-                dragAnchorStrategy: pointerDragAnchorStrategy,
-                onDragStarted: () => context.sonidoSeleccion(),
-                feedback: Material(
-                  color: context.coloresNaturales.superficie(
-                    Colors.transparent,
-                  ),
-                  child: Transform.translate(
-                    offset: const Offset(-28, -28),
-                    child: DibujoBocado(
-                      estado: partida.estadoBocado,
-                      tamano: 56,
-                    ),
-                  ),
-                ),
-                childWhenDragging: Opacity(
-                  opacity: .35,
-                  child: _bocadoArrastrable(partida),
-                ),
-                child: Semantics(
-                  label: context.traducir('Arrastra la manzana'),
-                  child: _bocadoArrastrable(partida),
-                ),
-              );
+      data: 'bocado',
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      onDragStarted: () => context.sonidoSeleccion(),
+      feedback: Material(
+        color: context.coloresNaturales.superficie(Colors.transparent),
+        child: Transform.translate(
+          offset: const Offset(-28, -28),
+          child: DibujoBocado(estado: partida.estadoBocado, tamano: 56),
+        ),
+      ),
+      childWhenDragging: Opacity(
+        opacity: .35,
+        child: _bocadoArrastrable(partida),
+      ),
+      child: Semantics(
+        label: context.traducir('Arrastra la manzana'),
+        child: _bocadoArrastrable(partida),
+      ),
+    );
   }
 
   Widget _bocadoArrastrable(PartidaViaje partida) {
@@ -834,7 +835,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                             fontSize: estrecho ? 12 : (compacto ? 13 : 14),
                             height: estrecho ? 1.1 : null,
                             color: context.coloresNaturales.contenido(
-                              Color(0xFF0F172A),
+                              const Color(0xFF0F172A),
                             ),
                           ),
                         ),
@@ -877,18 +878,18 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     required ValueChanged<String> onResponder,
   }) {
     return PreguntaTest(
-        key: ValueKey('pregunta-test-$clave-$_ronda'),
-        etiqueta: etiqueta,
-        enunciado: pregunta.enunciado,
-        claveEnunciado: Key('pregunta-$clave'),
-        opciones: [
-          for (final opcion in opciones ?? pregunta.opciones)
-            OpcionTest(id: opcion.id, texto: opcion.nombre),
-        ],
-        respuesta: pregunta.respuesta,
-        elegida: _elegidas[clave],
-        claveOpcion: (id) => Key('respuesta-$clave-$id'),
-        onResponder: onResponder,
-      );
+      key: ValueKey('pregunta-test-$clave-$_ronda'),
+      etiqueta: etiqueta,
+      enunciado: pregunta.enunciado,
+      claveEnunciado: Key('pregunta-$clave'),
+      opciones: [
+        for (final opcion in opciones ?? pregunta.opciones)
+          OpcionTest(id: opcion.id, texto: opcion.nombre),
+      ],
+      respuesta: pregunta.respuesta,
+      elegida: _elegidas[clave],
+      claveOpcion: (id) => Key('respuesta-$clave-$id'),
+      onResponder: onResponder,
+    );
   }
 }

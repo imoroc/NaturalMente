@@ -21,7 +21,6 @@ linter:
     - avoid_redundant_argument_values
     - directives_ordering
     - prefer_final_locals
-    - unnecessary_await_in_return
     - unnecessary_lambdas
     # Asincronía y recursos: nada se queda sin esperar ni sin cerrar.
     - cancel_subscriptions

@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:naturalmente/datos/enciclopedia.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Lo que el niño ya ha superado. El resto de la app no sabe si está
 // en memoria o en el teléfono.
@@ -352,9 +352,6 @@ class Progreso extends ChangeNotifier {
       ('habitos', 'medio') => const ['descanso'],
       ('habitos', 'dificil') => const ['cuidar-sentidos'],
 
-
-
-
       ('plantas' || 'porte-planta', 'facil') => const ['encina', 'trigo'],
       ('plantas' || 'porte-planta', 'medio') => const ['romero'],
       ('plantas' || 'porte-planta', 'dificil') => const ['platanera'],
@@ -421,47 +418,30 @@ class Progreso extends ChangeNotifier {
     return switch (fichaId) {
       'necesidades-seres-vivos' =>
         'Se consigue en «Monta el ecosistema» desde el nivel Fácil (1º-2º).',
-      'claro-bosque' =>
-        'Se consigue en «Monta el ecosistema» a partir del nivel Medio (3º-4º).',
+      'claro-bosque' => 'Se consigue en «Monta el ecosistema» a partir del nivel Medio (3º-4º).',
       'especie-invasora' =>
         'Se consigue en «Monta el ecosistema» en el nivel Difícil (5º-6º).',
-      'camello' ||
-      'delfin' ||
-      'pinguino' ||
-      'oso' =>
+      'camello' || 'delfin' || 'pinguino' || 'oso' =>
         'Se consigue en «Cada uno a su hogar» desde el nivel Fácil (1º-2º).',
-      'rana' ||
-      'tucan' =>
-        'Se consigue en «Cada uno a su hogar» a partir del nivel Medio (3º-4º).',
+      'rana' || 'tucan' => 'Se consigue en «Cada uno a su hogar» a partir del nivel Medio (3º-4º).',
       'pulpo' =>
         'Se consigue en «Cada uno a su hogar» en el nivel Difícil (5º-6º).',
-      'semilla' =>
-        'Se consigue en «Laboratorio de germinación» desde el nivel Fácil (1º-2º).',
-      'huerto' =>
-        'Se consigue en «Laboratorio de germinación» a partir del nivel Medio (3º-4º).',
-      'fotosintesis' =>
-        'Se consigue en «Laboratorio de germinación» en el nivel Difícil (5º-6º).',
-      'raiz' ||
-      'tallo' ||
-      'hoja' =>
+      'semilla' => 'Se consigue en «Laboratorio de germinación» desde el nivel Fácil (1º-2º).',
+      'huerto' => 'Se consigue en «Laboratorio de germinación» a partir del nivel Medio (3º-4º).',
+      'fotosintesis' => 'Se consigue en «Laboratorio de germinación» en el nivel Difícil (5º-6º).',
+      'raiz' || 'tallo' || 'hoja' =>
         'Se consigue en «Herbario desmontable» desde el nivel Fácil (1º-2º).',
-      'planta-adaptada' =>
-        'Se consigue en «Herbario desmontable» a partir del nivel Medio (3º-4º).',
+      'planta-adaptada' => 'Se consigue en «Herbario desmontable» a partir del nivel Medio (3º-4º).',
       'plantas-con-truco' =>
         'Se consigue en «Herbario desmontable» en el nivel Difícil (5º-6º).',
-      'corazon' ||
-      'cerebro' ||
-      'estomago' ||
-      'pulmones' =>
+      'corazon' || 'cerebro' || 'estomago' || 'pulmones' =>
         'Se consigue en «Cada pieza en su sitio» desde el nivel Fácil (1º-2º).',
-      'esqueleto' || 'partes-del-cuerpo' =>
-        'Se consigue en «Cada pieza en su sitio» a partir del nivel Medio (3º-4º).',
+      'esqueleto' || 'partes-del-cuerpo' => 'Se consigue en «Cada pieza en su sitio» a partir del nivel Medio (3º-4º).',
       'intestinos' || 'higado' =>
         'Se consigue en «Cada pieza en su sitio» en el nivel Difícil (5º-6º).',
       'una-vida' =>
         'Se consigue en «Así empieza una vida» desde el nivel Fácil (1º-2º).',
-      'etapas-vida' =>
-        'Se consigue en «Así empieza una vida» a partir del nivel Medio (3º-4º).',
+      'etapas-vida' => 'Se consigue en «Así empieza una vida» a partir del nivel Medio (3º-4º).',
       'celula' =>
         'Se consigue en «Así empieza una vida» en el nivel Difícil (5º-6º).',
       'huevo' =>
@@ -472,8 +452,7 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «¿Huevo o barriga?» en el nivel Difícil (5º-6º).',
       'dientes' =>
         'Se consigue en «El viaje de la comida» desde el nivel Fácil (1º-2º).',
-      'aparato-digestivo' =>
-        'Se consigue en «El viaje de la comida» a partir del nivel Medio (3º-4º).',
+      'aparato-digestivo' => 'Se consigue en «El viaje de la comida» a partir del nivel Medio (3º-4º).',
       'nutrientes' =>
         'Se consigue en «El viaje de la comida» en el nivel Difícil (5º-6º).',
       'ser-vivo' =>
@@ -494,11 +473,8 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Un día con Natu» a partir del nivel Medio (3º-4º).',
       'cuidar-sentidos' =>
         'Se consigue en «Un día con Natu» en el nivel Difícil (5º-6º).',
-      'encina' ||
-      'trigo' =>
-        'Se consigue en «Árbol, arbusto o hierba» desde el nivel Fácil (1º-2º).',
-      'romero' =>
-        'Se consigue en «Árbol, arbusto o hierba» a partir del nivel Medio (3º-4º).',
+      'encina' || 'trigo' => 'Se consigue en «Árbol, arbusto o hierba» desde el nivel Fácil (1º-2º).',
+      'romero' => 'Se consigue en «Árbol, arbusto o hierba» a partir del nivel Medio (3º-4º).',
       'platanera' =>
         'Se consigue en «Árbol, arbusto o hierba» en el nivel Difícil (5º-6º).',
       'sentidos' =>
@@ -507,40 +483,28 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Los cinco sentidos» a partir del nivel Medio (3º-4º).',
       'reflejo' =>
         'Se consigue en «Los cinco sentidos» en el nivel Difícil (5º-6º).',
-      'herbivoro' =>
-        'Se consigue en «Picos, dientes y huellas» desde el nivel Fácil (1º-2º).',
-      'pico-garra' =>
-        'Se consigue en «Picos, dientes y huellas» a partir del nivel Medio (3º-4º).',
-      'branquias' =>
-        'Se consigue en «Picos, dientes y huellas» en el nivel Difícil (5º-6º).',
+      'herbivoro' => 'Se consigue en «Picos, dientes y huellas» desde el nivel Fácil (1º-2º).',
+      'pico-garra' => 'Se consigue en «Picos, dientes y huellas» a partir del nivel Medio (3º-4º).',
+      'branquias' => 'Se consigue en «Picos, dientes y huellas» en el nivel Difícil (5º-6º).',
       'vertebrado' =>
         'Se consigue en «Grupos de animales» desde el nivel Fácil (1º-2º).',
       'anfibio' =>
         'Se consigue en «Grupos de animales» a partir del nivel Medio (3º-4º).',
       'artropodo' =>
         'Se consigue en «Grupos de animales» en el nivel Difícil (5º-6º).',
-      'abeja-polen' =>
-        'Se consigue en «Polen y semillas viajeras» desde el nivel Fácil (1º-2º).',
-      'semilla-viajera' =>
-        'Se consigue en «Polen y semillas viajeras» a partir del nivel Medio (3º-4º).',
-      'helecho-espora' =>
-        'Se consigue en «Polen y semillas viajeras» en el nivel Difícil (5º-6º).',
-      'hoja-caduca' =>
-        'Se consigue en «Los árboles y las estaciones» desde el nivel Fácil (1º-2º).',
-      'formas-hoja' =>
-        'Se consigue en «Los árboles y las estaciones» a partir del nivel Medio (3º-4º).',
-      'bosque-clima' =>
-        'Se consigue en «Los árboles y las estaciones» en el nivel Difícil (5º-6º).',
+      'abeja-polen' => 'Se consigue en «Polen y semillas viajeras» desde el nivel Fácil (1º-2º).',
+      'semilla-viajera' => 'Se consigue en «Polen y semillas viajeras» a partir del nivel Medio (3º-4º).',
+      'helecho-espora' => 'Se consigue en «Polen y semillas viajeras» en el nivel Difícil (5º-6º).',
+      'hoja-caduca' => 'Se consigue en «Los árboles y las estaciones» desde el nivel Fácil (1º-2º).',
+      'formas-hoja' => 'Se consigue en «Los árboles y las estaciones» a partir del nivel Medio (3º-4º).',
+      'bosque-clima' => 'Se consigue en «Los árboles y las estaciones» en el nivel Difícil (5º-6º).',
       'huerta-organos' =>
         'Se consigue en «Del huerto a la mesa» desde el nivel Fácil (1º-2º).',
-      'partes-comestibles' =>
-        'Se consigue en «Del huerto a la mesa» a partir del nivel Medio (3º-4º).',
+      'partes-comestibles' => 'Se consigue en «Del huerto a la mesa» a partir del nivel Medio (3º-4º).',
       'recursos-plantas' =>
         'Se consigue en «Del huerto a la mesa» en el nivel Difícil (5º-6º).',
-      'fruta-verdura' =>
-        'Se consigue en «Las defensas del cuerpo» desde el nivel Fácil (1º-2º).',
-      'herida-cura' || 'respirar-hondo' =>
-        'Se consigue en «Las defensas del cuerpo» a partir del nivel Medio (3º-4º).',
+      'fruta-verdura' => 'Se consigue en «Las defensas del cuerpo» desde el nivel Fácil (1º-2º).',
+      'herida-cura' || 'respirar-hondo' => 'Se consigue en «Las defensas del cuerpo» a partir del nivel Medio (3º-4º).',
       'moverse-cada-dia' =>
         'Se consigue en «Las defensas del cuerpo» en el nivel Difícil (5º-6º).',
       'trucha-arroyo' =>
@@ -551,16 +515,14 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «¿Cómo respira?» en el nivel Difícil (5º-6º).',
       'savia-planta' =>
         'Se consigue en «El viaje de la savia» desde el nivel Fácil (1º-2º).',
-      'transpiracion' =>
-        'Se consigue en «El viaje de la savia» a partir del nivel Medio (3º-4º).',
+      'transpiracion' => 'Se consigue en «El viaje de la savia» a partir del nivel Medio (3º-4º).',
       'fotosintesis-hoja' =>
         'Se consigue en «El viaje de la savia» en el nivel Difícil (5º-6º).',
       'savia-elaborada' =>
         'Se consigue en «El viaje de la savia» en el nivel Difícil (5º-6º).',
       'aparato-circulatorio' =>
         'Se consigue en «El viaje de la sangre» desde el nivel Fácil (1º-2º).',
-      'aparato-respiratorio' =>
-        'Se consigue en «El viaje de la sangre» a partir del nivel Medio (3º-4º).',
+      'aparato-respiratorio' => 'Se consigue en «El viaje de la sangre» a partir del nivel Medio (3º-4º).',
       'aparato-excretor' =>
         'Se consigue en «El viaje de la sangre» en el nivel Difícil (5º-6º).',
       'sistema-nervioso' =>
@@ -579,8 +541,7 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «¿Cómo me siento?» en el nivel Difícil (5º-6º).',
       'cada-parte-su-trabajo' =>
         'Se consigue en «Memoria de las plantas» desde el nivel Fácil (1º-2º).',
-      'flor' =>
-        'Se consigue en «Memoria de las plantas» a partir del nivel Medio (3º-4º).',
+      'flor' => 'Se consigue en «Memoria de las plantas» a partir del nivel Medio (3º-4º).',
       'fruto' =>
         'Se consigue en «Memoria de las plantas» en el nivel Difícil (5º-6º).',
       'pelo-plumas-escamas' =>
@@ -601,18 +562,12 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Explora el cuerpo» a partir del nivel Medio (3º-4º).',
       'partes-de-la-celula' =>
         'Se consigue en «Explora el cuerpo» en el nivel Difícil (5º-6º).',
-      'semilla-brote-planta' =>
-        'Se consigue en «La película de la planta» desde el nivel Fácil (1º-2º).',
-      'ciclo-de-la-planta' =>
-        'Se consigue en «La película de la planta» a partir del nivel Medio (3º-4º).',
-      'de-semilla-a-semilla' =>
-        'Se consigue en «La película de la planta» en el nivel Difícil (5º-6º).',
-      'planta-y-luz' =>
-        'Se consigue en «El laboratorio de la luz» desde el nivel Fácil (1º-2º).',
-      'crece-hacia-la-luz' =>
-        'Se consigue en «El laboratorio de la luz» a partir del nivel Medio (3º-4º).',
-      'hoja-fabrica' =>
-        'Se consigue en «El laboratorio de la luz» en el nivel Difícil (5º-6º).',
+      'semilla-brote-planta' => 'Se consigue en «La película de la planta» desde el nivel Fácil (1º-2º).',
+      'ciclo-de-la-planta' => 'Se consigue en «La película de la planta» a partir del nivel Medio (3º-4º).',
+      'de-semilla-a-semilla' => 'Se consigue en «La película de la planta» en el nivel Difícil (5º-6º).',
+      'planta-y-luz' => 'Se consigue en «El laboratorio de la luz» desde el nivel Fácil (1º-2º).',
+      'crece-hacia-la-luz' => 'Se consigue en «El laboratorio de la luz» a partir del nivel Medio (3º-4º).',
+      'hoja-fabrica' => 'Se consigue en «El laboratorio de la luz» en el nivel Difícil (5º-6º).',
       final id when idsEnciclopedia.contains(id) =>
         'Sale en los sobres de la Enciclopedia: ganas uno cada $retosPorSobreEnciclopedia retos diarios y puedes comprar otro cada semana en la tienda del armario.',
       _ => 'Sigue explorando las misiones con Natu para conseguir este cromo.',
@@ -740,9 +695,7 @@ class Progreso extends ChangeNotifier {
     'pelicula' => [
       for (final n in actividad.pelicula?.niveles ?? const []) n.id,
     ],
-    'oscuras' => [
-      for (final n in actividad.oscuras?.niveles ?? const []) n.id,
-    ],
+    'oscuras' => [for (final n in actividad.oscuras?.niveles ?? const []) n.id],
     'germinacion' => [
       for (final n in actividad.germinacion?.niveles ?? const []) n.id,
     ],
@@ -845,7 +798,8 @@ class Progreso extends ChangeNotifier {
     }
     if (actividad.nivelesLugar.isNotEmpty) {
       final hechos = [
-        for (final n in actividad.nivelesLugar) nivelLugarHecho(actividad, n.id),
+        for (final n in actividad.nivelesLugar)
+          nivelLugarHecho(actividad, n.id),
       ];
       // Una actividad antigua completada sin niveles guardados cuenta como
       // el primer nivel, igual que en [nivelesSuperadosDe].
@@ -1053,16 +1007,14 @@ class Progreso extends ChangeNotifier {
     'polar' ||
     'maestro_reserva' ||
     'maestro_invernadero' ||
-    'birrete_aula' =>
-      'cabeza',
+    'birrete_aula' => 'cabeza',
     'doctor' || 'marino' || 'aviador' || 'lupas' || 'maestro_cuerpo' => 'ojos',
     'guardian' ||
     'brujula' ||
     'herbarioro' ||
     'racha_fuego' ||
     'leyenda_natu' ||
-    'medalla_aula' =>
-      'insignia',
+    'medalla_aula' => 'insignia',
     final id when id.startsWith('disfraz_') => 'disfraz',
     _ => 'ninguno',
   };

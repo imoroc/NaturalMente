@@ -206,7 +206,8 @@ Path _curvaDisfraz(List<Offset> p, {bool cerrada = true}) {
   final path = Path();
   final n = p.length;
   if (n < 2) return path;
-  Offset g(int i) => cerrada ? p[(i % n + n) % n] : p[math.min(math.max(i, 0), n - 1)];
+  Offset g(int i) =>
+      cerrada ? p[(i % n + n) % n] : p[math.min(math.max(i, 0), n - 1)];
   path.moveTo(p[0].dx, p[0].dy);
   final tramos = cerrada ? n : n - 1;
   for (var i = 0; i < tramos; i++) {
@@ -400,7 +401,11 @@ class _DibujoDisfraz {
   void espiga(Offset base, double ang, double largo) {
     final dir = Offset(math.sin(ang), -math.cos(ang));
     final perp = Offset(-dir.dy, dir.dx);
-    tubo([base, base + dir * (largo * 0.6), base + dir * largo], const Color(0xFFC9962B), 0.012);
+    tubo(
+      [base, base + dir * (largo * 0.6), base + dir * largo],
+      const Color(0xFFC9962B),
+      0.012,
+    );
     for (var i = 0; i < 5; i++) {
       final p = base + dir * (largo * (0.45 + i * 0.12));
       for (final lado in const [-1.0, 1.0]) {
@@ -413,14 +418,34 @@ class _DibujoDisfraz {
         );
       }
     }
-    ovalo(base + dir * (largo * 1.05), w * 0.03, w * 0.016, const Color(0xFFF2C94C), giro: math.atan2(dir.dy, dir.dx));
+    ovalo(
+      base + dir * (largo * 1.05),
+      w * 0.03,
+      w * 0.016,
+      const Color(0xFFF2C94C),
+      giro: math.atan2(dir.dy, dir.dx),
+    );
   }
 
   Path corazonPath(Offset m, double r) {
     return Path()
       ..moveTo(m.dx, m.dy + r * 0.95)
-      ..cubicTo(m.dx - r * 1.7, m.dy + r * 0.10, m.dx - r * 0.95, m.dy - r * 1.15, m.dx, m.dy - r * 0.35)
-      ..cubicTo(m.dx + r * 0.95, m.dy - r * 1.15, m.dx + r * 1.7, m.dy + r * 0.10, m.dx, m.dy + r * 0.95)
+      ..cubicTo(
+        m.dx - r * 1.7,
+        m.dy + r * 0.10,
+        m.dx - r * 0.95,
+        m.dy - r * 1.15,
+        m.dx,
+        m.dy - r * 0.35,
+      )
+      ..cubicTo(
+        m.dx + r * 0.95,
+        m.dy - r * 1.15,
+        m.dx + r * 1.7,
+        m.dy + r * 0.10,
+        m.dx,
+        m.dy + r * 0.95,
+      )
       ..close();
   }
 
@@ -431,7 +456,12 @@ class _DibujoDisfraz {
     final perp = Offset(-dir.dy, dir.dx);
     for (final extremo in [a, b]) {
       for (final lado in const [-1.0, 1.0]) {
-        ovalo(extremo + perp * (lado * w * 0.016), w * 0.020, w * 0.020, const Color(0xFFF4F1E4));
+        ovalo(
+          extremo + perp * (lado * w * 0.016),
+          w * 0.020,
+          w * 0.020,
+          const Color(0xFFF4F1E4),
+        );
       }
     }
   }
@@ -649,7 +679,11 @@ void _pintarPiernaMono(
     // Tubo desde lo alto de la pierna hasta dentro del torso (que lo tapa).
     final arriba = Offset(w * p.x, h * (p.y - p.alto * 0.45));
     final grosor = w * p.ancho * 1.15;
-    d.c.drawLine(arriba, unirA, _trazoMono(_DibujoDisfraz.tinta, grosor + w * 0.026));
+    d.c.drawLine(
+      arriba,
+      unirA,
+      _trazoMono(_DibujoDisfraz.tinta, grosor + w * 0.026),
+    );
     d.c.drawLine(arriba, unirA, _trazoMono(e.piernas, grosor));
   }
   final pw = w * p.ancho;
@@ -681,11 +715,7 @@ void _pintarPiernaMono(
   d.c.restore();
 }
 
-void _pintarTorsoMono(
-  _DibujoDisfraz d,
-  _EspecMono e, {
-  bool perfil = false,
-}) {
+void _pintarTorsoMono(_DibujoDisfraz d, _EspecMono e, {bool perfil = false}) {
   final w = d.w;
   // De perfil (agachado con la lupa) lo de delante se ve de lado: el vientre y
   // la cremallera se estrechan y se pegan al borde de delante.
@@ -718,13 +748,7 @@ void _pintarTorsoMono(
   d.c.drawPath(path, Paint()..color = e.principal);
   d.c.save();
   d.c.clipPath(path);
-  d.ovalo(
-    d.cue(0.64, 0.30),
-    d.bw(0.62),
-    d.bh(0.80),
-    e.sombra,
-    contorno: false,
-  );
+  d.ovalo(d.cue(0.64, 0.30), d.bw(0.62), d.bh(0.80), e.sombra, contorno: false);
   d.ovalo(
     d.cue(-0.40, -0.28),
     d.bw(0.10),
@@ -864,7 +888,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               0.010,
             );
           }
-          for (final (u, v) in const [(-0.44, -0.22), (-0.36, -0.06), (0.40, -0.30)]) {
+          for (final (u, v) in const [
+            (-0.44, -0.22),
+            (-0.36, -0.06),
+            (0.40, -0.30),
+          ]) {
             d.punto(d.cue(u, v), d.w * 0.010, const Color(0xFF9BCBEA));
           }
         },
@@ -936,7 +964,12 @@ _EspecMono? _especMonoDisfraz(String id) {
             const Color(0xFFC99A6B),
             contorno: false,
           );
-          for (final (u, v) in const [(-0.16, 0.06), (-0.06, -0.03), (0.06, -0.03), (0.16, 0.06)]) {
+          for (final (u, v) in const [
+            (-0.16, 0.06),
+            (-0.06, -0.03),
+            (0.06, -0.03),
+            (0.16, 0.06),
+          ]) {
             d.ovalo(
               d.cue(u, v),
               d.bw(0.05),
@@ -1147,7 +1180,11 @@ _EspecMono? _especMonoDisfraz(String id) {
         piernas: const Color(0xFF5B8DB8),
         punoPiernas: const Color(0xFFFDE047),
         tras: (d) {
-          for (final (v, g) in const [(0.30, 0.0), (0.48, 0.18), (0.64, 0.34)]) {
+          for (final (v, g) in const [
+            (0.30, 0.0),
+            (0.48, 0.18),
+            (0.64, 0.34),
+          ]) {
             d.forma(
               _curvaDisfraz([
                 d.cue(-0.50, v),
@@ -1259,12 +1296,26 @@ _EspecMono? _especMonoDisfraz(String id) {
             ]),
             const Color(0xFF9B5DE5),
           );
-          for (final (u, v, r) in const [(-0.30, -0.78, 0.02), (0.10, -0.90, 0.026), (0.40, -0.70, 0.02), (-0.46, -0.52, 0.016)]) {
+          for (final (u, v, r) in const [
+            (-0.30, -0.78, 0.02),
+            (0.10, -0.90, 0.026),
+            (0.40, -0.70, 0.02),
+            (-0.46, -0.52, 0.016),
+          ]) {
             d.punto(d.cab(u, v), d.w * r, const Color(0xFFD9C2F5));
           }
         },
         sobreTorso: (d) {
-          for (final (u, v) in const [(-0.28, -0.20), (0.0, -0.26), (0.28, -0.20), (-0.20, 0.04), (0.20, 0.04), (-0.30, 0.28), (0.0, 0.22), (0.30, 0.28)]) {
+          for (final (u, v) in const [
+            (-0.28, -0.20),
+            (0.0, -0.26),
+            (0.28, -0.20),
+            (-0.20, 0.04),
+            (0.20, 0.04),
+            (-0.30, 0.28),
+            (0.0, 0.22),
+            (0.30, 0.28),
+          ]) {
             d.ovalo(
               d.cue(u, v),
               d.w * 0.022,
@@ -1324,14 +1375,26 @@ _EspecMono? _especMonoDisfraz(String id) {
               d.bh(0.24),
               const Color(0xFFFFE066),
             );
-            d.punto(d.cue(lado * 0.88, -0.42), d.w * 0.016, const Color(0xFF9B2226));
-            d.punto(d.cue(lado * 0.80, 0.36), d.w * 0.016, const Color(0xFFFFE066));
+            d.punto(
+              d.cue(lado * 0.88, -0.42),
+              d.w * 0.016,
+              const Color(0xFF9B2226),
+            );
+            d.punto(
+              d.cue(lado * 0.80, 0.36),
+              d.w * 0.016,
+              const Color(0xFFFFE066),
+            );
           }
         },
         bajoCapucha: (d) {
           for (final lado in const [-1.0, 1.0]) {
             d.tubo(
-              [d.cab(lado * 0.15, -0.66), d.cab(lado * 0.30, -0.82), d.cab(lado * 0.40, -0.94)],
+              [
+                d.cab(lado * 0.15, -0.66),
+                d.cab(lado * 0.30, -0.82),
+                d.cab(lado * 0.40, -0.94),
+              ],
               const Color(0xFF5B3A29),
               0.010,
             );
@@ -1346,14 +1409,22 @@ _EspecMono? _especMonoDisfraz(String id) {
         sobreTorso: (d) {
           for (final v in const [-0.24, -0.04, 0.16, 0.36]) {
             d.trazo(
-              [d.cue(-0.56, v - 0.04), d.cue(0, v + 0.06), d.cue(0.56, v - 0.04)],
+              [
+                d.cue(-0.56, v - 0.04),
+                d.cue(0, v + 0.06),
+                d.cue(0.56, v - 0.04),
+              ],
               const Color(0xFFD9803F),
               0.026,
             );
           }
         },
         sobreCapucha: (d) {
-          for (final (u, v) in const [(-0.30, -0.56), (0.0, -0.64), (0.30, -0.56)]) {
+          for (final (u, v) in const [
+            (-0.30, -0.56),
+            (0.0, -0.64),
+            (0.30, -0.56),
+          ]) {
             d.punto(d.cab(u, v), d.w * 0.016, const Color(0xFFFFE066));
           }
         },
@@ -1447,8 +1518,20 @@ _EspecMono? _especMonoDisfraz(String id) {
         puno: const Color(0xFF4F9D3A),
         detalle: const Color(0xFF4A2D12),
         tras: (d) {
-          for (final (u, v, g) in const [(-0.55, 0.45, 2.4), (0.55, 0.45, 0.7), (-0.35, 0.62, 2.0), (0.35, 0.62, 1.1)]) {
-            _hojaDisfraz(d, d.cue(u, v), d.w * 0.075, g, const Color(0xFF4F9D3A), const Color(0xFF2E6B2A));
+          for (final (u, v, g) in const [
+            (-0.55, 0.45, 2.4),
+            (0.55, 0.45, 0.7),
+            (-0.35, 0.62, 2.0),
+            (0.35, 0.62, 1.1),
+          ]) {
+            _hojaDisfraz(
+              d,
+              d.cue(u, v),
+              d.w * 0.075,
+              g,
+              const Color(0xFF4F9D3A),
+              const Color(0xFF2E6B2A),
+            );
           }
         },
         bajoCapucha: (d) {
@@ -1459,13 +1542,29 @@ _EspecMono? _especMonoDisfraz(String id) {
             (0.32, -0.88, 0.5, Color(0xFF3F8A2E)),
             (0.56, -0.70, 1.0, Color(0xFF4F9D3A)),
           ]) {
-            _hojaDisfraz(d, d.cab(u, v), d.hw(0.24), g, c, const Color(0xFF2E6B2A));
+            _hojaDisfraz(
+              d,
+              d.cab(u, v),
+              d.hw(0.24),
+              g,
+              c,
+              const Color(0xFF2E6B2A),
+            );
           }
         },
         sobreTorso: (d) {
-          for (final (u, v) in const [(-0.34, -0.18), (0.30, -0.08), (-0.22, 0.30), (0.34, 0.34)]) {
+          for (final (u, v) in const [
+            (-0.34, -0.18),
+            (0.30, -0.08),
+            (-0.22, 0.30),
+            (0.34, 0.34),
+          ]) {
             d.trazo(
-              [d.cue(u, v - 0.18), d.cue(u + 0.05, v), d.cue(u - 0.02, v + 0.18)],
+              [
+                d.cue(u, v - 0.18),
+                d.cue(u + 0.05, v),
+                d.cue(u - 0.02, v + 0.18),
+              ],
               const Color(0xFF5E3A17),
               0.016,
             );
@@ -1509,12 +1608,22 @@ _EspecMono? _especMonoDisfraz(String id) {
         puno: const Color(0xFF7BC96F),
         detalle: const Color(0xFF24501F),
         tras: (d) {
-          d.fronda(d.cue(-0.45, 0.45), -2.3, d.w * 0.20, const Color(0xFF58B55A));
+          d.fronda(
+            d.cue(-0.45, 0.45),
+            -2.3,
+            d.w * 0.20,
+            const Color(0xFF58B55A),
+          );
           d.fronda(d.cue(0.45, 0.45), 2.3, d.w * 0.20, const Color(0xFF58B55A));
         },
         bajoCapucha: (d) {
           d.fronda(d.cab(0, -0.5), 0, d.w * 0.20, const Color(0xFF3F9B4B));
-          d.fronda(d.cab(-0.1, -0.5), -0.8, d.w * 0.18, const Color(0xFF58B55A));
+          d.fronda(
+            d.cab(-0.1, -0.5),
+            -0.8,
+            d.w * 0.18,
+            const Color(0xFF58B55A),
+          );
           d.fronda(d.cab(0.1, -0.5), 0.8, d.w * 0.18, const Color(0xFF58B55A));
         },
         sobreTorso: (d) {
@@ -1607,15 +1716,33 @@ _EspecMono? _especMonoDisfraz(String id) {
             (0.22, -0.84, 0.5),
             (0.46, -0.66, 1.1),
           ]) {
-            _hojaDisfraz(d, d.cab(u, v), d.hw(0.24), g, const Color(0xFF3FA34D), const Color(0xFF2E7D32));
+            _hojaDisfraz(
+              d,
+              d.cab(u, v),
+              d.hw(0.24),
+              g,
+              const Color(0xFF3FA34D),
+              const Color(0xFF2E7D32),
+            );
           }
         },
         sobreTorso: (d) {
           for (final (u, v) in const [
-            (-0.34, -0.30), (-0.10, -0.34), (0.14, -0.30), (0.36, -0.24),
-            (-0.40, -0.08), (-0.16, -0.10), (0.08, -0.06), (0.32, -0.02),
-            (-0.30, 0.16), (-0.06, 0.20), (0.18, 0.18), (0.38, 0.22),
-            (-0.18, 0.40), (0.08, 0.42), (0.28, 0.40),
+            (-0.34, -0.30),
+            (-0.10, -0.34),
+            (0.14, -0.30),
+            (0.36, -0.24),
+            (-0.40, -0.08),
+            (-0.16, -0.10),
+            (0.08, -0.06),
+            (0.32, -0.02),
+            (-0.30, 0.16),
+            (-0.06, 0.20),
+            (0.18, 0.18),
+            (0.38, 0.22),
+            (-0.18, 0.40),
+            (0.08, 0.42),
+            (0.28, 0.40),
           ]) {
             d.ovalo(
               d.cue(u, v),
@@ -1627,7 +1754,13 @@ _EspecMono? _especMonoDisfraz(String id) {
           }
         },
         sobreCapucha: (d) {
-          for (final (u, v) in const [(-0.46, -0.30), (-0.36, -0.54), (0.0, -0.62), (0.36, -0.54), (0.46, -0.30)]) {
+          for (final (u, v) in const [
+            (-0.46, -0.30),
+            (-0.36, -0.54),
+            (0.0, -0.62),
+            (0.36, -0.54),
+            (0.46, -0.30),
+          ]) {
             d.ovalo(
               d.cab(u, v),
               d.w * 0.010,
@@ -1649,7 +1782,14 @@ _EspecMono? _especMonoDisfraz(String id) {
         sombraCapucha: const Color(0xFFE0A800),
         tras: (d) {
           for (final lado in const [-1.0, 1.0]) {
-            _hojaDisfraz(d, d.cue(lado * 0.80, 0.30), d.w * 0.11, lado * -0.6, const Color(0xFF4F9D3A), const Color(0xFF2E6B2A));
+            _hojaDisfraz(
+              d,
+              d.cue(lado * 0.80, 0.30),
+              d.w * 0.11,
+              lado * -0.6,
+              const Color(0xFF4F9D3A),
+              const Color(0xFF2E6B2A),
+            );
           }
         },
         bajoCapucha: (d) {
@@ -1671,7 +1811,11 @@ _EspecMono? _especMonoDisfraz(String id) {
           }
         },
         sobreTorso: (d) {
-          for (final (u, v) in const [(-0.30, -0.10), (0.26, 0.10), (-0.10, 0.30)]) {
+          for (final (u, v) in const [
+            (-0.30, -0.10),
+            (0.26, 0.10),
+            (-0.10, 0.30),
+          ]) {
             d.ovalo(
               d.cue(u, v),
               d.bw(0.08),
@@ -1682,7 +1826,13 @@ _EspecMono? _especMonoDisfraz(String id) {
           }
         },
         sobreCapucha: (d) {
-          for (final (u, v) in const [(-0.30, -0.56), (0.0, -0.64), (0.30, -0.56), (-0.52, -0.30), (0.52, -0.30)]) {
+          for (final (u, v) in const [
+            (-0.30, -0.56),
+            (0.0, -0.64),
+            (0.30, -0.56),
+            (-0.52, -0.30),
+            (0.52, -0.30),
+          ]) {
             d.punto(d.cab(u, v), d.w * 0.010, const Color(0xFFE0A800));
           }
         },
@@ -1732,12 +1882,22 @@ _EspecMono? _especMonoDisfraz(String id) {
               0.012,
             );
           }
-          for (final (u, v) in const [(-0.36, -0.12), (0.34, 0.12), (-0.20, 0.34), (0.18, -0.30), (0.04, 0.04)]) {
+          for (final (u, v) in const [
+            (-0.36, -0.12),
+            (0.34, 0.12),
+            (-0.20, 0.34),
+            (0.18, -0.30),
+            (0.04, 0.04),
+          ]) {
             d.punto(d.cue(u, v), d.w * 0.012, const Color(0xFF8C6A12));
           }
         },
         sobreCapucha: (d) {
-          for (final (u, v) in const [(-0.40, -0.40), (0.40, -0.40), (0.0, -0.66)]) {
+          for (final (u, v) in const [
+            (-0.40, -0.40),
+            (0.40, -0.40),
+            (0.0, -0.66),
+          ]) {
             d.punto(d.cab(u, v), d.w * 0.010, const Color(0xFF8C6A12));
           }
         },
@@ -1759,7 +1919,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               giro: lado * 0.35,
             );
             d.trazo(
-              [d.cab(lado * 0.60, -0.56), d.cab(lado * 0.66, -0.34), d.cab(lado * 0.72, -0.14)],
+              [
+                d.cab(lado * 0.60, -0.56),
+                d.cab(lado * 0.66, -0.34),
+                d.cab(lado * 0.72, -0.14),
+              ],
               const Color(0xFFFFC8D0),
               0.010,
             );
@@ -1790,7 +1954,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               const Color(0xFFF7A1AE),
             );
             d.trazo(
-              [d.cue(lado * 0.10, -0.30), d.cue(lado * 0.28, -0.10), d.cue(lado * 0.40, 0.08)],
+              [
+                d.cue(lado * 0.10, -0.30),
+                d.cue(lado * 0.28, -0.10),
+                d.cue(lado * 0.40, 0.08),
+              ],
               const Color(0xFFFFD6DB),
               0.016,
             );
@@ -1818,14 +1986,26 @@ _EspecMono? _especMonoDisfraz(String id) {
         sombraCapucha: const Color(0xFFD8D3BC),
         cremallera: false,
         sobreTorso: (d) {
-          d.trazo([d.cue(0, -0.46), d.cue(0, 0.20)], const Color(0xFFF4F1E4), 0.024);
+          d.trazo(
+            [d.cue(0, -0.46), d.cue(0, 0.20)],
+            const Color(0xFFF4F1E4),
+            0.024,
+          );
           for (var i = 0; i < 5; i++) {
-            d.punto(d.cue(0, -0.40 + i * 0.12), d.w * 0.014, const Color(0xFFF4F1E4));
+            d.punto(
+              d.cue(0, -0.40 + i * 0.12),
+              d.w * 0.014,
+              const Color(0xFFF4F1E4),
+            );
           }
           for (final v in const [-0.32, -0.14, 0.04, 0.22]) {
             for (final lado in const [-1.0, 1.0]) {
               d.trazo(
-                [d.cue(lado * 0.04, v), d.cue(lado * 0.34, v - 0.04), d.cue(lado * 0.46, v + 0.10)],
+                [
+                  d.cue(lado * 0.04, v),
+                  d.cue(lado * 0.34, v - 0.04),
+                  d.cue(lado * 0.46, v + 0.10),
+                ],
                 const Color(0xFFF4F1E4),
                 0.020,
               );
@@ -1880,7 +2060,14 @@ _EspecMono? _especMonoDisfraz(String id) {
             const Color(0xFFF2545F),
           );
           d.trazo(
-            [d.cue(-0.56, 0.08), d.cue(-0.26, 0.08), d.cue(-0.14, -0.20), d.cue(0.0, 0.28), d.cue(0.12, -0.04), d.cue(0.56, 0.08)],
+            [
+              d.cue(-0.56, 0.08),
+              d.cue(-0.26, 0.08),
+              d.cue(-0.14, -0.20),
+              d.cue(0.0, 0.28),
+              d.cue(0.12, -0.04),
+              d.cue(0.56, 0.08),
+            ],
             const Color(0xFFFFFFFF),
             0.014,
           );
@@ -1916,27 +2103,53 @@ _EspecMono? _especMonoDisfraz(String id) {
           );
         },
         sobreTorso: (d) {
-          final nodos = const [(-0.30, -0.20), (0.30, -0.26), (0.0, 0.0), (-0.28, 0.24), (0.32, 0.20)];
+          const nodos = [
+            (-0.30, -0.20),
+            (0.30, -0.26),
+            (0.0, 0.0),
+            (-0.28, 0.24),
+            (0.32, 0.20),
+          ];
           for (final (a, b) in const [(0, 2), (1, 2), (2, 3), (2, 4), (0, 1)]) {
             d.trazo(
-              [d.cue(nodos[a].$1, nodos[a].$2), d.cue(nodos[b].$1, nodos[b].$2)],
+              [
+                d.cue(nodos[a].$1, nodos[a].$2),
+                d.cue(nodos[b].$1, nodos[b].$2),
+              ],
               const Color(0xFFFFD60A),
               0.012,
             );
           }
           for (final (u, v) in nodos) {
-            d.ovalo(d.cue(u, v), d.w * 0.020, d.w * 0.020, const Color(0xFFFFD60A));
+            d.ovalo(
+              d.cue(u, v),
+              d.w * 0.020,
+              d.w * 0.020,
+              const Color(0xFFFFD60A),
+            );
           }
         },
         sobreCapucha: (d) {
-          for (final (u, v) in const [(-0.32, -0.62), (0.0, -0.72), (0.32, -0.60)]) {
+          for (final (u, v) in const [
+            (-0.32, -0.62),
+            (0.0, -0.72),
+            (0.32, -0.60),
+          ]) {
             d.trazo(
-              [d.cab(u - 0.14, v + 0.06), d.cab(u, v - 0.06), d.cab(u + 0.14, v + 0.06)],
+              [
+                d.cab(u - 0.14, v + 0.06),
+                d.cab(u, v - 0.06),
+                d.cab(u + 0.14, v + 0.06),
+              ],
               const Color(0xFFC96F93),
               0.014,
             );
           }
-          d.trazo([d.cab(0, -0.90), d.cab(0.02, -0.60)], const Color(0xFFC96F93), 0.012);
+          d.trazo(
+            [d.cab(0, -0.90), d.cab(0.02, -0.60)],
+            const Color(0xFFC96F93),
+            0.012,
+          );
         },
       );
     case 'futbolista':
@@ -1959,7 +2172,11 @@ _EspecMono? _especMonoDisfraz(String id) {
             );
           }
           d.forma(
-            _poligonoDisfraz([d.cue(-0.20, -0.52), d.cue(0.20, -0.52), d.cue(0, -0.30)]),
+            _poligonoDisfraz([
+              d.cue(-0.20, -0.52),
+              d.cue(0.20, -0.52),
+              d.cue(0, -0.30),
+            ]),
             const Color(0xFFFFFFFF),
           );
           d.numero('10', d.cue(0, 0.14), d.w * 0.15, const Color(0xFFFFFFFF));
@@ -2003,7 +2220,11 @@ _EspecMono? _especMonoDisfraz(String id) {
         },
         sobreTorso: (d) {
           d.forma(
-            _poligonoDisfraz([d.cue(-0.28, -0.52), d.cue(0.28, -0.52), d.cue(0.0, -0.06)]),
+            _poligonoDisfraz([
+              d.cue(-0.28, -0.52),
+              d.cue(0.28, -0.52),
+              d.cue(0.0, -0.06),
+            ]),
             const Color(0xFFFFFFFF),
           );
           d.forma(
@@ -2017,7 +2238,12 @@ _EspecMono? _especMonoDisfraz(String id) {
             const Color(0xFFD62828),
           );
           d.forma(
-            _poligonoDisfraz([d.cue(0.24, 0.10), d.cue(0.48, 0.10), d.cue(0.48, 0.34), d.cue(0.24, 0.34)]),
+            _poligonoDisfraz([
+              d.cue(0.24, 0.10),
+              d.cue(0.48, 0.10),
+              d.cue(0.48, 0.34),
+              d.cue(0.24, 0.34),
+            ]),
             const Color(0xFF2F4A6B),
           );
           d.trazo(
@@ -2133,7 +2359,11 @@ _EspecMono? _especMonoDisfraz(String id) {
           );
           for (final lado in const [-1.0, 1.0]) {
             d.trazo(
-              [d.cab(lado * 0.50, -0.54), d.cab(lado * 0.34, -0.60), d.cab(lado * 0.22, -0.56)],
+              [
+                d.cab(lado * 0.50, -0.54),
+                d.cab(lado * 0.34, -0.60),
+                d.cab(lado * 0.22, -0.56),
+              ],
               const Color(0xFF4A2E18),
               0.016,
             );
@@ -2234,7 +2464,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               contorno: false,
             );
           }
-          d.trazo([d.cab(0, -0.76), d.cab(0, -0.46)], const Color(0xFF8E3C0F), 0.010);
+          d.trazo(
+            [d.cab(0, -0.76), d.cab(0, -0.46)],
+            const Color(0xFF8E3C0F),
+            0.010,
+          );
         },
       );
     case 'rana':
@@ -2253,7 +2487,12 @@ _EspecMono? _especMonoDisfraz(String id) {
             const Color(0xFFF3F0B0),
             contorno: false,
           );
-          for (final (u, v) in const [(-0.50, -0.20), (-0.46, 0.14), (0.50, -0.26), (0.48, 0.20)]) {
+          for (final (u, v) in const [
+            (-0.50, -0.20),
+            (-0.46, 0.14),
+            (0.50, -0.26),
+            (0.48, 0.20),
+          ]) {
             d.punto(d.cue(u, v), d.w * 0.016, const Color(0xFF4E9A2A));
           }
         },
@@ -2272,7 +2511,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               d.hh(0.21),
               const Color(0xFFFFFFFF),
             );
-            d.punto(d.cab(lado * 0.40, -0.68), d.w * 0.017, const Color(0xFF1F1F1F));
+            d.punto(
+              d.cab(lado * 0.40, -0.68),
+              d.w * 0.017,
+              const Color(0xFF1F1F1F),
+            );
             d.ovalo(
               d.cab(lado * 0.64, 0.16),
               d.hw(0.08),
@@ -2311,7 +2554,12 @@ _EspecMono? _especMonoDisfraz(String id) {
           // Pinza: dos lóbulos sobre la mano.
           final centro = Offset(d.w * b.mx, d.h * b.my);
           final r = d.w * 0.07;
-          d.ovalo(centro + Offset(0, r * 0.35), r * 0.70, r * 0.60, const Color(0xFFE4572E));
+          d.ovalo(
+            centro + Offset(0, r * 0.35),
+            r * 0.70,
+            r * 0.60,
+            const Color(0xFFE4572E),
+          );
           d.ovalo(
             centro + Offset(-r * 0.45, -r * 0.35),
             r * 0.45,
@@ -2359,7 +2607,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               d.hh(0.17),
               const Color(0xFFFFFFFF),
             );
-            d.punto(d.cab(lado * 0.30, -0.93), d.w * 0.014, const Color(0xFF1F1F1F));
+            d.punto(
+              d.cab(lado * 0.30, -0.93),
+              d.w * 0.014,
+              const Color(0xFF1F1F1F),
+            );
           }
         },
       );
@@ -2376,7 +2628,13 @@ _EspecMono? _especMonoDisfraz(String id) {
         sombraCapucha: const Color(0xFF2A6F2A),
         cremallera: false,
         sobreTorso: (d) {
-          for (final (u, v) in const [(-0.34, -0.26), (0.30, -0.32), (0.0, -0.06), (-0.22, 0.14), (0.34, 0.08)]) {
+          for (final (u, v) in const [
+            (-0.34, -0.26),
+            (0.30, -0.32),
+            (0.0, -0.06),
+            (-0.22, 0.14),
+            (0.34, 0.08),
+          ]) {
             d.ovalo(
               d.cue(u, v),
               d.bw(0.06),
@@ -2388,11 +2646,20 @@ _EspecMono? _especMonoDisfraz(String id) {
           }
           // Corteza abajo: franja blanca y verde.
           d.forma(
-            _poligonoDisfraz([d.cue(-0.70, 0.36), d.cue(0.70, 0.36), d.cue(0.70, 0.70), d.cue(-0.70, 0.70)]),
+            _poligonoDisfraz([
+              d.cue(-0.70, 0.36),
+              d.cue(0.70, 0.36),
+              d.cue(0.70, 0.70),
+              d.cue(-0.70, 0.70),
+            ]),
             const Color(0xFF3E9B3E),
             contorno: false,
           );
-          d.trazo([d.cue(-0.70, 0.34), d.cue(0.70, 0.34)], const Color(0xFFEAF5D0), 0.020);
+          d.trazo(
+            [d.cue(-0.70, 0.34), d.cue(0.70, 0.34)],
+            const Color(0xFFEAF5D0),
+            0.020,
+          );
         },
         sobreCapucha: (d) {
           for (final u in const [-0.46, -0.16, 0.16, 0.46]) {
@@ -2437,7 +2704,14 @@ _EspecMono? _especMonoDisfraz(String id) {
             for (var k = -2; k <= 2; k++) {
               final ang = a + k * 0.38;
               d.trazo(
-                [fuera, fuera + Offset(math.cos(ang) * d.w * 0.030, math.sin(ang) * d.w * 0.030)],
+                [
+                  fuera,
+                  fuera +
+                      Offset(
+                        math.cos(ang) * d.w * 0.030,
+                        math.sin(ang) * d.w * 0.030,
+                      ),
+                ],
                 gris,
                 0.005,
               );
@@ -2464,7 +2738,11 @@ _EspecMono? _especMonoDisfraz(String id) {
               contorno: false,
             );
           }
-          d.trazo([d.cue(0, 0.52), d.cue(0, -0.40)], const Color(0xFF438A2A), 0.012);
+          d.trazo(
+            [d.cue(0, 0.52), d.cue(0, -0.40)],
+            const Color(0xFF438A2A),
+            0.012,
+          );
         },
       );
     case 'arbusto':
@@ -2487,7 +2765,12 @@ _EspecMono? _especMonoDisfraz(String id) {
             (0.0, 0.56, 0.34),
             (0.0, -0.40, 0.30),
           ]) {
-            d.ovalo(d.cue(u, v), d.bw(r), d.bh(r) * 1.1, const Color(0xFF3F8F3A));
+            d.ovalo(
+              d.cue(u, v),
+              d.bw(r),
+              d.bh(r) * 1.1,
+              const Color(0xFF3F8F3A),
+            );
           }
         },
         bajoCapucha: (d) {
@@ -2503,18 +2786,62 @@ _EspecMono? _especMonoDisfraz(String id) {
           }
         },
         sobreTorso: (d) {
-          for (final (u, v) in const [(-0.34, -0.22), (0.30, -0.10), (-0.10, 0.22), (0.36, 0.30)]) {
-            d.ovalo(d.cue(u, v), d.bw(0.14), d.bh(0.10), const Color(0xFF74C25B), contorno: false);
+          for (final (u, v) in const [
+            (-0.34, -0.22),
+            (0.30, -0.10),
+            (-0.10, 0.22),
+            (0.36, 0.30),
+          ]) {
+            d.ovalo(
+              d.cue(u, v),
+              d.bw(0.14),
+              d.bh(0.10),
+              const Color(0xFF74C25B),
+              contorno: false,
+            );
           }
-          for (final (u, v) in const [(-0.20, 0.0), (0.12, -0.30), (0.40, 0.14)]) {
-            d.ovalo(d.cue(u, v), d.bw(0.07), d.bh(0.08), const Color(0xFFD62839));
+          for (final (u, v) in const [
+            (-0.20, 0.0),
+            (0.12, -0.30),
+            (0.40, 0.14),
+          ]) {
+            d.ovalo(
+              d.cue(u, v),
+              d.bw(0.07),
+              d.bh(0.08),
+              const Color(0xFFD62839),
+            );
           }
         },
         sobreCapucha: (d) {
-          _hojaDisfraz(d, d.cab(-0.30, -0.66), d.hw(0.26), -0.6, const Color(0xFF74C25B), const Color(0xFF2E6E2C));
-          _hojaDisfraz(d, d.cab(0.34, -0.62), d.hw(0.26), 0.6, const Color(0xFF74C25B), const Color(0xFF2E6E2C));
-          for (final (u, v) in const [(-0.58, -0.40), (0.50, -0.56), (0.66, 0.14), (-0.66, 0.22)]) {
-            d.ovalo(d.cab(u, v), d.hw(0.08), d.hh(0.08), const Color(0xFFD62839));
+          _hojaDisfraz(
+            d,
+            d.cab(-0.30, -0.66),
+            d.hw(0.26),
+            -0.6,
+            const Color(0xFF74C25B),
+            const Color(0xFF2E6E2C),
+          );
+          _hojaDisfraz(
+            d,
+            d.cab(0.34, -0.62),
+            d.hw(0.26),
+            0.6,
+            const Color(0xFF74C25B),
+            const Color(0xFF2E6E2C),
+          );
+          for (final (u, v) in const [
+            (-0.58, -0.40),
+            (0.50, -0.56),
+            (0.66, 0.14),
+            (-0.66, 0.22),
+          ]) {
+            d.ovalo(
+              d.cab(u, v),
+              d.hw(0.08),
+              d.hh(0.08),
+              const Color(0xFFD62839),
+            );
           }
         },
       );
@@ -2530,16 +2857,40 @@ _EspecMono? _especMonoDisfraz(String id) {
         cremallera: false,
         sobreTorso: (d) {
           for (final u in const [-0.34, 0.0, 0.34]) {
-            d.trazo([d.cue(u, -0.46), d.cue(u * 1.1, 0.04), d.cue(u, 0.52)], const Color(0xFF2C7A4E), 0.012);
+            d.trazo(
+              [d.cue(u, -0.46), d.cue(u * 1.1, 0.04), d.cue(u, 0.52)],
+              const Color(0xFF2C7A4E),
+              0.012,
+            );
           }
-          for (final (u, v) in const [(-0.17, -0.30), (0.17, -0.18), (-0.17, 0.08), (0.17, 0.22), (0.0, 0.40), (-0.48, 0.30), (0.48, -0.30)]) {
-            d.trazo([d.cue(u - 0.04, v - 0.03), d.cue(u + 0.04, v + 0.03)], const Color(0xFFF5E6A0), 0.010);
-            d.trazo([d.cue(u - 0.04, v + 0.03), d.cue(u + 0.04, v - 0.03)], const Color(0xFFF5E6A0), 0.010);
+          for (final (u, v) in const [
+            (-0.17, -0.30),
+            (0.17, -0.18),
+            (-0.17, 0.08),
+            (0.17, 0.22),
+            (0.0, 0.40),
+            (-0.48, 0.30),
+            (0.48, -0.30),
+          ]) {
+            d.trazo(
+              [d.cue(u - 0.04, v - 0.03), d.cue(u + 0.04, v + 0.03)],
+              const Color(0xFFF5E6A0),
+              0.010,
+            );
+            d.trazo(
+              [d.cue(u - 0.04, v + 0.03), d.cue(u + 0.04, v - 0.03)],
+              const Color(0xFFF5E6A0),
+              0.010,
+            );
           }
         },
         sobreCapucha: (d) {
           for (final u in const [-0.40, 0.0, 0.40]) {
-            d.trazo([d.cab(u, -0.70), d.cab(u * 1.4, -0.50)], const Color(0xFF2C7A4E), 0.012);
+            d.trazo(
+              [d.cab(u, -0.70), d.cab(u * 1.4, -0.50)],
+              const Color(0xFF2C7A4E),
+              0.012,
+            );
           }
           // Flor rosa en lo alto.
           final c = d.cab(0.38, -0.78);
@@ -2568,15 +2919,40 @@ _EspecMono? _especMonoDisfraz(String id) {
         bajoCapucha: (d) {
           // Penacho de hojas verdes.
           d.fronda(d.cab(0.0, -0.46), 0.0, d.w * 0.30, const Color(0xFF4FA64A));
-          d.fronda(d.cab(-0.10, -0.44), -0.55, d.w * 0.26, const Color(0xFF5CBB55));
-          d.fronda(d.cab(0.10, -0.44), 0.55, d.w * 0.26, const Color(0xFF5CBB55));
+          d.fronda(
+            d.cab(-0.10, -0.44),
+            -0.55,
+            d.w * 0.26,
+            const Color(0xFF5CBB55),
+          );
+          d.fronda(
+            d.cab(0.10, -0.44),
+            0.55,
+            d.w * 0.26,
+            const Color(0xFF5CBB55),
+          );
         },
         sobreTorso: (d) {
           for (final v in const [-0.30, -0.10, 0.10, 0.30, 0.48]) {
-            d.trazo([d.cue(-0.46, v), d.cue(-0.30, v + 0.03)], const Color(0xFFD06A0B), 0.010);
-            d.trazo([d.cue(0.30, v + 0.04), d.cue(0.46, v)], const Color(0xFFD06A0B), 0.010);
+            d.trazo(
+              [d.cue(-0.46, v), d.cue(-0.30, v + 0.03)],
+              const Color(0xFFD06A0B),
+              0.010,
+            );
+            d.trazo(
+              [d.cue(0.30, v + 0.04), d.cue(0.46, v)],
+              const Color(0xFFD06A0B),
+              0.010,
+            );
           }
-          d.ovalo(d.cue(-0.30, -0.28), d.bw(0.06), d.bh(0.20), const Color(0xFFFFB45A), giro: 0.3, contorno: false);
+          d.ovalo(
+            d.cue(-0.30, -0.28),
+            d.bw(0.06),
+            d.bh(0.20),
+            const Color(0xFFFFB45A),
+            giro: 0.3,
+            contorno: false,
+          );
         },
       );
     case 'ojo':
@@ -2605,9 +2981,26 @@ _EspecMono? _especMonoDisfraz(String id) {
           ]) {
             d.trazo(pts, const Color(0xFFD94B4B), 0.008);
           }
-          d.ovalo(d.cue(0.0, 0.04), d.bw(0.42), d.bh(0.44), const Color(0xFF3E8ED0));
-          d.ovalo(d.cue(0.0, 0.04), d.bw(0.30), d.bh(0.32), const Color(0xFF2A5F9E), contorno: false);
-          d.ovalo(d.cue(0.0, 0.04), d.bw(0.16), d.bh(0.17), const Color(0xFF111827), contorno: false);
+          d.ovalo(
+            d.cue(0.0, 0.04),
+            d.bw(0.42),
+            d.bh(0.44),
+            const Color(0xFF3E8ED0),
+          );
+          d.ovalo(
+            d.cue(0.0, 0.04),
+            d.bw(0.30),
+            d.bh(0.32),
+            const Color(0xFF2A5F9E),
+            contorno: false,
+          );
+          d.ovalo(
+            d.cue(0.0, 0.04),
+            d.bw(0.16),
+            d.bh(0.17),
+            const Color(0xFF111827),
+            contorno: false,
+          );
           d.punto(d.cue(-0.09, -0.07), d.w * 0.013, const Color(0xFFFFFFFF));
         },
         sobreCapucha: (d) {
@@ -2656,11 +3049,25 @@ _EspecMono? _especMonoDisfraz(String id) {
             d.h * (0.25 * b.hy + 0.5 * b.cy + 0.25 * b.my),
           );
           final giro = math.atan2(b.my - b.hy, b.mx - b.hx);
-          d.ovalo(medio, d.w * 0.075, d.w * 0.055, const Color(0xFFD65A52), giro: giro);
+          d.ovalo(
+            medio,
+            d.w * 0.075,
+            d.w * 0.055,
+            const Color(0xFFD65A52),
+            giro: giro,
+          );
           d.trazo(
             [
-              medio + Offset(-d.w * 0.04 * math.cos(giro), -d.w * 0.04 * math.sin(giro)),
-              medio + Offset(d.w * 0.04 * math.cos(giro), d.w * 0.04 * math.sin(giro)),
+              medio +
+                  Offset(
+                    -d.w * 0.04 * math.cos(giro),
+                    -d.w * 0.04 * math.sin(giro),
+                  ),
+              medio +
+                  Offset(
+                    d.w * 0.04 * math.cos(giro),
+                    d.w * 0.04 * math.sin(giro),
+                  ),
             ],
             const Color(0xFF7E221F),
             0.008,
@@ -2680,12 +3087,20 @@ _EspecMono? _especMonoDisfraz(String id) {
               const Color(0xFFD65A52),
             );
             d.trazo(
-              [d.cue(lado * 0.44, -0.30), d.cue(lado * 0.20, -0.20), d.cue(lado * 0.08, -0.14)],
+              [
+                d.cue(lado * 0.44, -0.30),
+                d.cue(lado * 0.20, -0.20),
+                d.cue(lado * 0.08, -0.14),
+              ],
               const Color(0xFF9C2F2B),
               0.008,
             );
           }
-          d.trazo([d.cue(0, 0.0), d.cue(0, 0.54)], const Color(0xFF7E221F), 0.010);
+          d.trazo(
+            [d.cue(0, 0.0), d.cue(0, 0.54)],
+            const Color(0xFF7E221F),
+            0.010,
+          );
           for (var fila = 0; fila < 3; fila++) {
             for (final u in const [-0.15, 0.15]) {
               d.ovalo(
@@ -2712,27 +3127,58 @@ _EspecMono? _especMonoDisfraz(String id) {
         sobreTorso: (d) {
           // Camisa con corbata, placa, cinturón y bolsillo.
           d.forma(
-            _poligonoDisfraz([d.cue(-0.24, -0.52), d.cue(0.24, -0.52), d.cue(0.0, -0.10)]),
+            _poligonoDisfraz([
+              d.cue(-0.24, -0.52),
+              d.cue(0.24, -0.52),
+              d.cue(0.0, -0.10),
+            ]),
             const Color(0xFFF2F2F2),
           );
           d.forma(
-            _poligonoDisfraz([d.cue(-0.05, -0.40), d.cue(0.05, -0.40), d.cue(0.08, 0.12), d.cue(0, 0.20), d.cue(-0.08, 0.12)]),
+            _poligonoDisfraz([
+              d.cue(-0.05, -0.40),
+              d.cue(0.05, -0.40),
+              d.cue(0.08, 0.12),
+              d.cue(0, 0.20),
+              d.cue(-0.08, 0.12),
+            ]),
             const Color(0xFF111827),
           );
           d.forma(
-            _poligonoDisfraz([d.cue(-0.46, -0.24), d.cue(-0.26, -0.24), d.cue(-0.28, -0.02), d.cue(-0.36, 0.06), d.cue(-0.44, -0.02)]),
+            _poligonoDisfraz([
+              d.cue(-0.46, -0.24),
+              d.cue(-0.26, -0.24),
+              d.cue(-0.28, -0.02),
+              d.cue(-0.36, 0.06),
+              d.cue(-0.44, -0.02),
+            ]),
             const Color(0xFFF2C94C),
           );
           d.forma(
-            _poligonoDisfraz([d.cue(-0.64, 0.30), d.cue(0.64, 0.30), d.cue(0.64, 0.42), d.cue(-0.64, 0.42)]),
+            _poligonoDisfraz([
+              d.cue(-0.64, 0.30),
+              d.cue(0.64, 0.30),
+              d.cue(0.64, 0.42),
+              d.cue(-0.64, 0.42),
+            ]),
             const Color(0xFF111827),
           );
           d.forma(
-            _poligonoDisfraz([d.cue(-0.07, 0.29), d.cue(0.07, 0.29), d.cue(0.07, 0.43), d.cue(-0.07, 0.43)]),
+            _poligonoDisfraz([
+              d.cue(-0.07, 0.29),
+              d.cue(0.07, 0.29),
+              d.cue(0.07, 0.43),
+              d.cue(-0.07, 0.43),
+            ]),
             const Color(0xFFF2C94C),
           );
           d.forma(
-            _poligonoDisfraz([d.cue(0.22, -0.20), d.cue(0.46, -0.20), d.cue(0.46, 0.0), d.cue(0.22, 0.0)]),
+            _poligonoDisfraz([
+              d.cue(0.22, -0.20),
+              d.cue(0.46, -0.20),
+              d.cue(0.46, 0.0),
+              d.cue(0.22, 0.0),
+            ]),
             const Color(0xFF152A47),
           );
         },
@@ -2768,7 +3214,13 @@ _EspecMono? _especMonoDisfraz(String id) {
             const Color(0xFF111827),
           );
           d.forma(
-            _poligonoDisfraz([d.cab(-0.09, -0.62), d.cab(0.09, -0.62), d.cab(0.08, -0.46), d.cab(0, -0.40), d.cab(-0.08, -0.46)]),
+            _poligonoDisfraz([
+              d.cab(-0.09, -0.62),
+              d.cab(0.09, -0.62),
+              d.cab(0.08, -0.46),
+              d.cab(0, -0.40),
+              d.cab(-0.08, -0.46),
+            ]),
             const Color(0xFFF2C94C),
           );
         },
@@ -2796,7 +3248,12 @@ _EspecMono? _especMonoDisfraz(String id) {
               const Color(0xFFF2B8A0),
             );
             d.trazo(
-              [d.cab(lado * 0.72, -0.26), d.cab(lado * 0.90, -0.24), d.cab(lado * 0.88, 0.10), d.cab(lado * 0.74, 0.14)],
+              [
+                d.cab(lado * 0.72, -0.26),
+                d.cab(lado * 0.90, -0.24),
+                d.cab(lado * 0.88, 0.10),
+                d.cab(lado * 0.74, 0.14),
+              ],
               const Color(0xFFB8644C),
               0.010,
             );
@@ -2805,16 +3262,35 @@ _EspecMono? _especMonoDisfraz(String id) {
         sobreTorso: (d) {
           // Una oreja grande dibujada en el pecho.
           d.trazo(
-            [d.cue(0.30, -0.30), d.cue(0.05, -0.40), d.cue(-0.26, -0.22), d.cue(-0.32, 0.14), d.cue(-0.10, 0.40), d.cue(0.22, 0.36)],
+            [
+              d.cue(0.30, -0.30),
+              d.cue(0.05, -0.40),
+              d.cue(-0.26, -0.22),
+              d.cue(-0.32, 0.14),
+              d.cue(-0.10, 0.40),
+              d.cue(0.22, 0.36),
+            ],
             const Color(0xFFB8644C),
             0.018,
           );
           d.trazo(
-            [d.cue(0.16, -0.14), d.cue(-0.02, -0.20), d.cue(-0.16, -0.06), d.cue(-0.12, 0.20), d.cue(0.08, 0.24)],
+            [
+              d.cue(0.16, -0.14),
+              d.cue(-0.02, -0.20),
+              d.cue(-0.16, -0.06),
+              d.cue(-0.12, 0.20),
+              d.cue(0.08, 0.24),
+            ],
             const Color(0xFFD9917A),
             0.014,
           );
-          d.ovalo(d.cue(0.12, 0.04), d.bw(0.07), d.bh(0.10), const Color(0xFFD9917A), contorno: false);
+          d.ovalo(
+            d.cue(0.12, 0.04),
+            d.bw(0.07),
+            d.bh(0.10),
+            const Color(0xFFD9917A),
+            contorno: false,
+          );
         },
       );
   }

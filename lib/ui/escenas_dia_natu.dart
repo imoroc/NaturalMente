@@ -854,8 +854,8 @@ class PintorEscenaDia extends CustomPainter {
     // Árbol con banco.
     _escala(l, 124, 84, 1.25, () => _arbol(l, 124, 84, 1));
     l.caja(110, 74, 28, 2.4, _madera, g: .7);
-    l.linea(113, 76.4, 113, 84, g: 1.2);
-    l.linea(135, 76.4, 135, 84, g: 1.2);
+    l.linea(113, 76.4, 113, 84);
+    l.linea(135, 76.4, 135, 84);
     // Rayuela pintada en el suelo.
     for (var i = 0; i < 4; i++) {
       l.c.drawRect(l.r(150 + i * 9, 86, 9, 8), l.trazo(.7, _blanco));
@@ -1373,7 +1373,7 @@ class PintorOpcionDia extends CustomPainter {
     );
     l.linea(68, 40, 66, 26, g: 2.4);
     l.linea(66, 26, 76, 24, g: 3.2);
-    l.caja(73, 21.5, 8, 5, const Color(0xFF1E293B), radio: 2, g: 1.2);
+    l.caja(73, 21.5, 8, 5, const Color(0xFF1E293B), radio: 2);
     // Pedal.
     l.circulo(44, 66, 4, const Color(0xFF94A3B8), g: 1.6);
     l.linea(44, 66, 49, 74, g: 2);
@@ -1384,7 +1384,7 @@ class PintorOpcionDia extends CustomPainter {
     // La tele, encendida.
     l.halo(28, 28, 26, const Color(0x5593C5FD));
     l.caja(6, 10, 44, 30, const Color(0xFF1E293B), radio: 3, g: 2);
-    l.caja(10, 14, 36, 22, const Color(0xFF93C5FD), radio: 1.5, g: 1.2);
+    l.caja(10, 14, 36, 22, const Color(0xFF93C5FD), radio: 1.5);
     l.forma(
       l.poli([
         (10, 30),
@@ -1413,7 +1413,7 @@ class PintorOpcionDia extends CustomPainter {
   void _consola(_L l) {
     // La pantalla con un juego de plataformas.
     l.caja(10, 6, 80, 50, const Color(0xFF1E293B), radio: 4, g: 2.2);
-    l.caja(14, 10, 72, 40, const Color(0xFF312E81), radio: 2, g: 1.2);
+    l.caja(14, 10, 72, 40, const Color(0xFF312E81), radio: 2);
     l.caja(18, 38, 20, 4, const Color(0xFF22C55E), borde: false);
     l.caja(46, 30, 18, 4, const Color(0xFF22C55E), borde: false);
     l.caja(66, 40, 16, 4, const Color(0xFF22C55E), borde: false);
@@ -1603,7 +1603,6 @@ class PintorOpcionDia extends CustomPainter {
         suelo - 12 + i * 1.6,
         x + 13 + i * 4,
         suelo - 13 + i * 1.6,
-        g: 1.2,
         color: _blanco,
       );
     }
@@ -1638,7 +1637,7 @@ class PintorOpcionDia extends CustomPainter {
   void _picarTele(_L l) {
     l.halo(62, 32, 32, const Color(0x5593C5FD));
     l.caja(32, 8, 62, 42, const Color(0xFF1E293B), radio: 3, g: 2);
-    l.caja(36, 12, 54, 34, const Color(0xFF93C5FD), radio: 1.5, g: 1.2);
+    l.caja(36, 12, 54, 34, const Color(0xFF93C5FD), radio: 1.5);
     l.circulo(52, 26, 6, const Color(0xFFFDE047), borde: false);
     l.forma(
       l.poli([(36, 40), (52, 32), (66, 38), (90, 30), (90, 46), (36, 46)]),

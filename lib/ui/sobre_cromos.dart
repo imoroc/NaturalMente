@@ -4,9 +4,9 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Escena compartida entre la apertura y la navegación de las cartas.
 class EscenaSobreCromos extends StatelessWidget {
@@ -474,9 +474,9 @@ class _TiraPaquete extends CustomPainter {
     canvas.drawPath(
       suelto,
       Paint()
-        ..shader = LinearGradient(
-          stops: const [0, .32, .56, .76, 1],
-          colors: const [
+        ..shader = const LinearGradient(
+          stops: [0, .32, .56, .76, 1],
+          colors: [
             Color(0xFF495955),
             Color(0xFFEFF5F1),
             Color(0xFF9EA9A5),

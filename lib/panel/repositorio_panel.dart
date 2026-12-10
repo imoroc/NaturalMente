@@ -1,9 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Error que se enseña tal cual al profesor.
 class ErrorPanel implements Exception {
@@ -233,7 +232,9 @@ class RepositorioPanelSupabase implements RepositorioPanel {
 
   @override
   Future<EstadoPanel> estado() async => EstadoPanel.desdeJson(
-    Map<String, dynamic>.from(await _cliente.rpc<dynamic>('estado_panel') as Map),
+    Map<String, dynamic>.from(
+      await _cliente.rpc<dynamic>('estado_panel') as Map,
+    ),
   );
 
   @override
@@ -275,10 +276,18 @@ class RepositorioPanelSupabase implements RepositorioPanel {
       // las 0:00 del día siguiente al último.
       'disponible_desde': desde == null
           ? null
-          : DateTime(desde.year, desde.month, desde.day).toUtc().toIso8601String(),
+          : DateTime(
+              desde.year,
+              desde.month,
+              desde.day,
+            ).toUtc().toIso8601String(),
       'disponible_hasta': hasta == null
           ? null
-          : DateTime(hasta.year, hasta.month, hasta.day + 1).toUtc().toIso8601String(),
+          : DateTime(
+              hasta.year,
+              hasta.month,
+              hasta.day + 1,
+            ).toUtc().toIso8601String(),
     };
     final fila = juego.id.isEmpty
         ? await _cliente.from('juegos').insert(datos).select(_columnas).single()
@@ -322,7 +331,7 @@ class RepositorioPanelSupabase implements RepositorioPanel {
 
   /// Ruta dentro del bucket de una foto subida por nosotros, o `null`.
   String? _rutaPropia(String url) {
-    final marca = '/storage/v1/object/public/$_bucket/';
+    const marca = '/storage/v1/object/public/$_bucket/';
     final i = url.indexOf(marca);
     return i < 0 ? null : Uri.decodeComponent(url.substring(i + marca.length));
   }
@@ -331,7 +340,6 @@ class RepositorioPanelSupabase implements RepositorioPanel {
     for (final imagen in juego.imagenes)
       if (imagen case ImagenSubida(:final url)) url,
   ];
-
 
   @override
   Future<void> borrar(String juegoId) async {

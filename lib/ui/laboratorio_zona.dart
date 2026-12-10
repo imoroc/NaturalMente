@@ -5,7 +5,9 @@ import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/zona.dart';
+import 'package:naturalmente/ui/cuerpo_atlas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/explorar/mapa_explorar.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'laboratorio/reserva.dart';
@@ -26,7 +28,7 @@ class LaboratorioZonaPage extends StatelessWidget {
         const Color(0xFF34D399),
       ),
       'invernadero' => (
-        'Reactor de Fotosíntesis',
+        'Simulador de fotosíntesis',
         const Color(0xFFF0FDF4),
         const Color(0xFF16A34A),
       ),
@@ -79,7 +81,8 @@ class LaboratorioZonaPage extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 820),
             child: switch (zona.id) {

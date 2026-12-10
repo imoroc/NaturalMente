@@ -7,14 +7,12 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     required this.efectoActivo,
     required this.modoAmbiente,
     this.conexiones = const [],
-    this.soloDetalles = false,
   });
 
   final String zonaId;
   final double progresoAnim;
   final bool efectoActivo;
   final int modoAmbiente;
-  final bool soloDetalles;
 
   /// En el cuerpo, las líneas entre cada panel y su parte del cuerpo, con
   /// coordenadas de 0 a 1: (sitio del panel, punto del cuerpo).
@@ -27,14 +25,11 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     final rect = Offset.zero & size;
 
     if (zonaId == 'reserva') {
-      if (!soloDetalles) _pintarSantuarioReserva(canvas, w, h, rect);
-      _pintarDetallesReserva(canvas, w, h);
+      _pintarSantuarioReserva(canvas, w, h, rect);
     } else if (zonaId == 'invernadero') {
-      if (!soloDetalles) _pintarMapaBotanicoTerrenos(canvas, w, h, rect);
-      _pintarDetallesBotanicos(canvas, w, h);
+      _pintarMapaBotanicoTerrenos(canvas, w, h, rect);
     } else {
-      if (!soloDetalles) _pintarEstacionAnatomicaCuerpo(canvas, w, h, rect);
-      _pintarConexionesCuerpo(canvas, w, h);
+      _pintarEstacionAnatomicaCuerpo(canvas, w, h, rect);
     }
   }
 
@@ -251,6 +246,23 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
           colors: [Color(0xFF0EA5E9), Color(0xFF0369A1), Color(0xFF1E3A8A)],
         ).createShader(Rect.fromLTWH(0, h * 0.66, w, h * 0.34)),
     );
+    final pOla = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+    final olaPath = Path();
+    for (var i = 0; i <= 24; i++) {
+      final ox = (i / 24.0) * w;
+      final oy =
+          h * 0.71 + math.sin((i * 0.6) + progresoAnim * 2 * math.pi) * 3.2;
+      if (i == 0) {
+        olaPath.moveTo(ox, oy);
+      } else {
+        olaPath.lineTo(ox, oy);
+      }
+    }
+    canvas.drawPath(olaPath, pOla);
+
     // Arrecife de coral, algas marinas y cueva submarina del pulpo
     canvas.drawOval(
       Rect.fromCenter(
@@ -278,26 +290,6 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-
-  }
-
-  void _pintarDetallesReserva(Canvas canvas, double w, double h) {
-    final pOla = Paint()
-      ..color = Colors.white.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4;
-    final olaPath = Path();
-    for (var i = 0; i <= 24; i++) {
-      final ox = (i / 24.0) * w;
-      final oy =
-          h * (soloDetalles ? 0.80 : 0.71) + math.sin((i * 0.6) + progresoAnim * 2 * math.pi) * 3.2;
-      if (i == 0) {
-        olaPath.moveTo(ox, oy);
-      } else {
-        olaPath.lineTo(ox, oy);
-      }
-    }
-    canvas.drawPath(olaPath, pOla);
 
     // Acción «Alimentar»: comida reconocible en cada bioma (bayas, bellotas, hojas, pececillos) y corazones ♥
     if (efectoActivo) {
@@ -650,9 +642,6 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
       pVenaAgua,
     );
 
-  }
-
-  void _pintarDetallesBotanicos(Canvas canvas, double w, double h) {
     // 9. ELEMENTOS DINÁMICOS DEL ECOSISTEMA BOTÁNICO (Viento suave, abejas polinizadoras y mariposa)
     final ang = progresoAnim * 2 * math.pi;
     final pBrisa = Paint()
@@ -720,237 +709,380 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     }
   }
 
+  /// «El cuerpo por dentro»: un niño entero, de frente, con una ventana en el
+  /// tronco que deja ver las costillas, el diafragma y la columna, y los
+  /// huesos de brazos y piernas marcados. Los órganos van encima, en su sitio,
+  /// y los demás juegos a los dos lados, cada uno con un hilo corto hasta la
+  /// parte del cuerpo que trata ([conexiones]).
   void _pintarEstacionAnatomicaCuerpo(
     Canvas canvas,
     double w,
     double h,
     Rect rect,
   ) {
-    // 1. Fondo clínico-científico cálido con cuadrícula de atlas biomédico
+    Offset p(double x, double y) => Offset(w * x, h * y);
+    final grosor = math.min(w, h);
+
+    // 1. Fondo: una lámina clara con un foco suave detrás del cuerpo.
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: modoAmbiente == 0
-              ? const [Color(0xFFF8FAFC), Color(0xFFEFF6FF), Color(0xFFF0FDF4)]
-              : const [Color(0xFFFAF5FF), Color(0xFFEFF6FF), Color(0xFFECFDF5)],
+          colors: [Color(0xFFF8FAFC), Color(0xFFEFF6FF), Color(0xFFF0FDF4)],
         ).createShader(rect),
     );
-
-    final pGrid = Paint()
-      ..color = const Color(0xFFCBD5E1).withValues(alpha: 0.35)
-      ..strokeWidth = 1.0;
-    for (var x = 24.0; x < w; x += 24.0) {
-      canvas.drawLine(Offset(x, 0), Offset(x, h), pGrid);
+    final puntos = Paint()
+      ..color = const Color(0xFFCBD5E1).withValues(alpha: .5);
+    for (var y = 14.0; y < h; y += 22) {
+      for (var x = 14.0; x < w; x += 22) {
+        canvas.drawCircle(Offset(x, y), .9, puntos);
+      }
     }
-    for (var y = 24.0; y < h; y += 24.0) {
-      canvas.drawLine(Offset(0, y), Offset(w, y), pGrid);
-    }
-
-    // 2. Tres paneles científicos estructurados:
-    // Panel Izquierdo: Relación, Sentidos y Locomotor (x: 0.02..0.28)
-    final panelIzq = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.02, h * 0.04, w * 0.26, h * 0.92),
-      const Radius.circular(16),
+    final foco = Rect.fromCenter(
+      center: p(.5, .5),
+      width: w * .62,
+      height: h * 1.02,
     );
-    canvas.drawRRect(
-      panelIzq,
-      Paint()..color = const Color(0xFFE0F2FE).withValues(alpha: 0.65),
-    );
-    canvas.drawRRect(
-      panelIzq,
-      Paint()
-        ..color = const Color(0xFF38BDF8).withValues(alpha: 0.65)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8,
-    );
-
-    // Panel Derecho: Nutrición Celular, Desarrollo y Hábitos (x: 0.72..0.98)
-    final panelDer = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.72, h * 0.04, w * 0.26, h * 0.92),
-      const Radius.circular(16),
-    );
-    canvas.drawRRect(
-      panelDer,
-      Paint()..color = const Color(0xFFDCFCE7).withValues(alpha: 0.65),
-    );
-    canvas.drawRRect(
-      panelDer,
-      Paint()
-        ..color = const Color(0xFF22C55E).withValues(alpha: 0.65)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8,
-    );
-
-    // 3. Figura humana anatómica amplia y proporcionada en el Panel Central (x: 0.31..0.69)
-    final cx = w * 0.50;
-    final pPiel = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFFDE68A), Color(0xFFFDBA74)],
-      ).createShader(Rect.fromLTWH(w * 0.32, h * 0.04, w * 0.36, h * 0.94));
-    final pBordeCuerpo = Paint()
-      ..color = const Color(0xFF9A3412)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // Cabeza amplia para alojar cerebro (0.13) y boca/dientes (0.28) sin solaparse
-    final rectCabeza = Rect.fromCenter(
-      center: Offset(cx, h * 0.20),
-      width: w * 0.20,
-      height: h * 0.28,
-    );
-    canvas.drawOval(rectCabeza, pPiel);
-    canvas.drawOval(rectCabeza, pBordeCuerpo);
-
-    // Cavidad craneal translúcida superior
     canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(cx, h * 0.135),
-        width: w * 0.15,
-        height: h * 0.12,
-      ),
-      Paint()..color = const Color(0xFFFFF1F2).withValues(alpha: 0.85),
-    );
-
-    // Cuello, hombros, brazos, torso amplio y piernas
-    final siluetaCuerpo = Path()
-      ..moveTo(cx - w * 0.04, h * 0.33)
-      ..lineTo(cx + w * 0.04, h * 0.33)
-      ..lineTo(cx + w * 0.15, h * 0.37)
-      ..quadraticBezierTo(cx + w * 0.18, h * 0.40, cx + w * 0.18, h * 0.66)
-      ..lineTo(cx + w * 0.14, h * 0.66)
-      ..lineTo(cx + w * 0.13, h * 0.44)
-      ..lineTo(cx + w * 0.12, h * 0.86)
-      ..lineTo(cx + w * 0.10, h * 0.97)
-      ..lineTo(cx + w * 0.03, h * 0.97)
-      ..lineTo(cx + w * 0.02, h * 0.88)
-      ..lineTo(cx - w * 0.02, h * 0.88)
-      ..lineTo(cx - w * 0.03, h * 0.97)
-      ..lineTo(cx - w * 0.10, h * 0.97)
-      ..lineTo(cx - w * 0.12, h * 0.86)
-      ..lineTo(cx - w * 0.13, h * 0.44)
-      ..lineTo(cx - w * 0.14, h * 0.66)
-      ..lineTo(cx - w * 0.18, h * 0.66)
-      ..quadraticBezierTo(cx - w * 0.18, h * 0.40, cx - w * 0.15, h * 0.37)
-      ..close();
-    canvas.drawPath(siluetaCuerpo, pPiel);
-    canvas.drawPath(siluetaCuerpo, pBordeCuerpo);
-
-    // Ventana anatómica torácica y abdominal amplia (aloja pulmones/corazón, digestivo/estómago e intestinos)
-    final cavidadTorso = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(cx, h * 0.63),
-        width: w * 0.24,
-        height: h * 0.48,
-      ),
-      const Radius.circular(22),
-    );
-    canvas.drawRRect(
-      cavidadTorso,
-      Paint()..color = const Color(0xFFFFF7ED).withValues(alpha: 0.92),
-    );
-    canvas.drawRRect(
-      cavidadTorso,
+      foco,
       Paint()
-        ..color = const Color(0xFFEA580C).withValues(alpha: 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFDBEAFE).withValues(alpha: .9),
+            const Color(0xFFDBEAFE).withValues(alpha: 0),
+          ],
+        ).createShader(foco),
     );
 
-    // Diafragma separando tórax (y=0.45) y abdomen (y=0.63..0.82)
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(cx, h * 0.54),
-        width: w * 0.21,
-        height: h * 0.05,
-      ),
-      math.pi,
-      math.pi,
-      false,
-      Paint()
-        ..color = const Color(0xFFE11D48).withValues(alpha: 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
-    );
-
-    // Guías anatómicas internas sutiles: eje medular cervical y hueso femoral
-    canvas.drawLine(
-      Offset(cx, h * 0.31),
-      Offset(cx, h * 0.39),
-      Paint()
-        ..color = const Color(0xFF0284C7).withValues(alpha: 0.35)
-        ..strokeWidth = 3.0
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawLine(
-      Offset(cx - w * 0.07, h * 0.83),
-      Offset(cx - w * 0.07, h * 0.94),
-      Paint()
-        ..color = const Color(0xFF64748B).withValues(alpha: 0.40)
-        ..strokeWidth = 4.0
-        ..strokeCap = StrokeCap.round,
-    );
-
-  }
-
-  void _pintarConexionesCuerpo(Canvas canvas, double w, double h) {
-    // 4. Líneas guía entre cada panel y su parte del cuerpo. Las de la
-    // izquierda llevan avisos al cuerpo; las de la derecha salen de él.
+    // 2. Los hilos de cada juego, por debajo del cuerpo y de los medallones.
     Offset aPx(Offset o) => Offset(o.dx * w, o.dy * h);
-    final conexionesIzq = <(Offset nodo, Offset cuerpo)>[
-      for (final (nodo, cuerpo) in conexiones)
-        if (nodo.dx < .5) (aPx(nodo), aPx(cuerpo)),
-    ];
-    final pNervio = Paint()
-      ..color = const Color(0xFF0284C7).withValues(alpha: 0.52)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round;
-    final pPuntoNervio = Paint()
-      ..color = const Color(0xFF0284C7).withValues(alpha: 0.78);
-
-    for (final (origen, destino) in conexionesIzq) {
-      final midX = (origen.dx + destino.dx) * 0.5;
-      final rutaIzq = Path()
-        ..moveTo(origen.dx, origen.dy)
-        ..cubicTo(midX, origen.dy, midX, destino.dy, destino.dx, destino.dy);
-      canvas.drawPath(rutaIzq, pNervio);
-      canvas.drawCircle(origen, 2.8, pPuntoNervio);
-      canvas.drawCircle(destino, 3.2, pPuntoNervio);
+    for (final (nodo, punto) in conexiones) {
+      final color = nodo.dx < .5
+          ? const Color(0xFF0284C7)
+          : const Color(0xFF16A34A);
+      final a = aPx(nodo), b = aPx(punto);
+      final codo = Offset(a.dx + (b.dx - a.dx) * .45, a.dy);
+      final hilo = Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(codo.dx, codo.dy, b.dx, b.dy);
+      _discontinua(
+        canvas,
+        hilo,
+        Paint()
+          ..color = color.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
-    final conexionesDer = <(Offset cuerpo, Offset nodo)>[
-      for (final (nodo, cuerpo) in conexiones)
-        if (nodo.dx >= .5) (aPx(cuerpo), aPx(nodo)),
-    ];
-    final pArteria = Paint()
-      ..color = const Color(0xFF16A34A).withValues(alpha: 0.50)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round;
-    final pPuntoArteria = Paint()
-      ..color = const Color(0xFF16A34A).withValues(alpha: 0.78);
+    // 3. La silueta: brazos y piernas como tubos con su contorno.
+    const piel = Color(0xFFFCD9B6);
+    const pielSombra = Color(0xFFF2B98B);
+    const contorno = Color(0xFFB7794D);
+    final anchoBrazo = w * .068;
+    final anchoPierna = w * .092;
 
-    for (final (origen, destino) in conexionesDer) {
-      final midX = (origen.dx + destino.dx) * 0.5;
-      final rutaDer = Path()
-        ..moveTo(origen.dx, origen.dy)
-        ..cubicTo(midX, origen.dy, midX, destino.dy, destino.dx, destino.dy);
-      canvas.drawPath(rutaDer, pArteria);
-      canvas.drawCircle(origen, 3.2, pPuntoArteria);
-      canvas.drawCircle(destino, 2.8, pPuntoArteria);
+    Path extremidad(List<Offset> puntos) {
+      final camino = Path()..moveTo(puntos.first.dx, puntos.first.dy);
+      for (var i = 1; i < puntos.length - 1; i++) {
+        final medio = Offset.lerp(puntos[i], puntos[i + 1], .5)!;
+        camino.quadraticBezierTo(
+          puntos[i].dx,
+          puntos[i].dy,
+          medio.dx,
+          medio.dy,
+        );
+      }
+      camino.lineTo(puntos.last.dx, puntos.last.dy);
+      return camino;
     }
 
-    // 5. Acción «Impulso»: impulsos nerviosos dorados y señales vitales viajando por cada línea anatómica
+    final brazos = [
+      for (final s in [-1.0, 1.0])
+        [p(.5 + s * .125, .285), p(.5 + s * .175, .42), p(.5 + s * .215, .55)],
+    ];
+    final piernas = [
+      for (final s in [-1.0, 1.0])
+        [p(.5 + s * .062, .64), p(.5 + s * .068, .80), p(.5 + s * .072, .925)],
+    ];
+    void tubo(List<Offset> puntos, double ancho) {
+      final camino = extremidad(puntos);
+      canvas.drawPath(
+        camino,
+        Paint()
+          ..color = contorno
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = ancho + 3.2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      canvas.drawPath(
+        camino,
+        Paint()
+          ..color = piel
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = ancho
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      // Una franja de sombra por el lado de fuera da volumen.
+      canvas.drawPath(
+        camino.shift(
+          Offset(ancho * .22 * (puntos.first.dx < w / 2 ? -1 : 1), 0),
+        ),
+        Paint()
+          ..color = pielSombra.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = ancho * .3
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    for (final pierna in piernas) {
+      tubo(pierna, anchoPierna);
+    }
+    for (final brazo in brazos) {
+      tubo(brazo, anchoBrazo);
+    }
+
+    // Manos y pies.
+    final pintaPiel = Paint()..color = piel;
+    final pintaContorno = Paint()
+      ..color = contorno
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    for (final s in [-1.0, 1.0]) {
+      final mano = Rect.fromCenter(
+        center: p(.5 + s * .228, .585),
+        width: w * .07,
+        height: h * .065,
+      );
+      canvas.drawOval(mano, pintaPiel);
+      canvas.drawOval(mano, pintaContorno);
+      final pie = Rect.fromCenter(
+        center: p(.5 + s * .085, .955),
+        width: w * .12,
+        height: h * .045,
+      );
+      canvas.drawOval(pie, Paint()..color = const Color(0xFF475569));
+      canvas.drawOval(
+        pie,
+        Paint()
+          ..color = const Color(0xFF1E293B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
+      );
+    }
+
+    // Pantalón corto para que se lea como un niño y no como un muñeco.
+    final pantalon = Path()
+      ..moveTo(w * .375, h * .6)
+      ..lineTo(w * .625, h * .6)
+      ..lineTo(w * .64, h * .71)
+      ..lineTo(w * .515, h * .71)
+      ..lineTo(w * .5, h * .665)
+      ..lineTo(w * .485, h * .71)
+      ..lineTo(w * .36, h * .71)
+      ..close();
+
+    // Tronco, cuello y cabeza.
+    final tronco = Path()
+      ..moveTo(w * .455, h * .235)
+      ..lineTo(w * .545, h * .235)
+      ..quadraticBezierTo(w * .56, h * .262, w * .6, h * .268)
+      ..quadraticBezierTo(w * .645, h * .275, w * .648, h * .32)
+      ..quadraticBezierTo(w * .642, h * .46, w * .625, h * .6)
+      ..lineTo(w * .375, h * .6)
+      ..quadraticBezierTo(w * .358, h * .46, w * .352, h * .32)
+      ..quadraticBezierTo(w * .355, h * .275, w * .4, h * .268)
+      ..quadraticBezierTo(w * .44, h * .262, w * .455, h * .235)
+      ..close();
+    final cajaTronco = tronco.getBounds();
+    canvas.drawPath(
+      tronco,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [pielSombra, piel, piel, pielSombra],
+          stops: [0, .25, .75, 1],
+        ).createShader(cajaTronco),
+    );
+    canvas.drawPath(
+      tronco,
+      Paint()
+        ..color = contorno
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(pantalon, Paint()..color = const Color(0xFF0369A1));
+    canvas.drawPath(
+      pantalon,
+      Paint()
+        ..color = const Color(0xFF075985)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final cabeza = Rect.fromCenter(
+      center: p(.5, .125),
+      width: w * .19,
+      height: h * .19,
+    );
+    for (final s in [-1.0, 1.0]) {
+      final oreja = Rect.fromCenter(
+        center: p(.5 + s * .095, .135),
+        width: w * .032,
+        height: h * .05,
+      );
+      canvas.drawOval(oreja, Paint()..color = pielSombra);
+      canvas.drawOval(oreja, pintaContorno);
+    }
+    canvas.drawOval(
+      cabeza,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-.25, -.3),
+          radius: .9,
+          colors: [piel, pielSombra],
+        ).createShader(cabeza),
+    );
+    canvas.drawOval(
+      cabeza,
+      Paint()
+        ..color = contorno
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+    // Pelo: un casquete sencillo.
+    canvas.save();
+    canvas.clipPath(Path()..addOval(cabeza));
+    canvas.drawOval(
+      Rect.fromCenter(center: p(.5, .06), width: w * .25, height: h * .12),
+      Paint()..color = const Color(0xFF7C4A2D),
+    );
+    canvas.restore();
+
+    // 4. La ventana del tronco: por dentro, en tonos de lámina.
+    final ventana = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * .385, h * .285, w * .615, h * .59),
+      Radius.circular(grosor * .05),
+    );
+    canvas.drawRRect(
+      ventana,
+      Paint()..color = const Color(0xFFFFF1F2).withValues(alpha: .92),
+    );
+    canvas.save();
+    canvas.clipRRect(ventana);
+    final hueso = Paint()
+      ..color = const Color(0xFFE2E8F0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = grosor * .011
+      ..strokeCap = StrokeCap.round;
+    final bordeHueso = Paint()
+      ..color = const Color(0xFFCBD5E1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = grosor * .011 + 1.6
+      ..strokeCap = StrokeCap.round;
+    // Columna: una pila de vértebras.
+    for (var y = .30; y < .59; y += .025) {
+      final vertebra = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: p(.5, y), width: w * .026, height: h * .017),
+        const Radius.circular(2),
+      );
+      canvas.drawRRect(vertebra, Paint()..color = const Color(0xFFE2E8F0));
+      canvas.drawRRect(
+        vertebra,
+        Paint()
+          ..color = const Color(0xFFCBD5E1)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+    }
+    // Costillas: arcos que salen de la columna.
+    for (var i = 0; i < 6; i++) {
+      final y = .305 + i * .02;
+      for (final s in [-1.0, 1.0]) {
+        final costilla = Path()
+          ..moveTo(w * (.5 + s * .015), h * y)
+          ..quadraticBezierTo(
+            w * (.5 + s * .115),
+            h * (y - .012),
+            w * (.5 + s * .1),
+            h * (y + .05),
+          );
+        canvas.drawPath(costilla, bordeHueso);
+        canvas.drawPath(costilla, hueso);
+      }
+    }
+    // Diafragma: la cúpula que separa el pecho del abdomen.
+    final diafragma = Path()
+      ..moveTo(w * .39, h * .45)
+      ..quadraticBezierTo(w * .5, h * .385, w * .61, h * .45);
+    canvas.drawPath(
+      diafragma,
+      Paint()
+        ..color = const Color(0xFFF43F5E).withValues(alpha: .55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      ventana,
+      Paint()
+        ..color = const Color(0xFFE11D48).withValues(alpha: .35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+
+    // Los huesos largos de brazos y piernas, marcados por dentro.
+    for (final extremidadHuesos in [...brazos, ...piernas]) {
+      for (var i = 0; i < extremidadHuesos.length - 1; i++) {
+        final a = Offset.lerp(
+          extremidadHuesos[i],
+          extremidadHuesos[i + 1],
+          .14,
+        )!;
+        final b = Offset.lerp(
+          extremidadHuesos[i],
+          extremidadHuesos[i + 1],
+          .86,
+        )!;
+        canvas.drawLine(
+          a,
+          b,
+          Paint()
+            ..color = Colors.white.withValues(alpha: .75)
+            ..strokeWidth = grosor * .012
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+      // La articulación del codo y de la rodilla.
+      canvas.drawCircle(
+        extremidadHuesos[1],
+        grosor * .011,
+        Paint()..color = Colors.white.withValues(alpha: .85),
+      );
+    }
+
+    // 5. Los puntos de cada hilo, encima del cuerpo.
+    for (final (nodo, punto) in conexiones) {
+      final color = nodo.dx < .5
+          ? const Color(0xFF0284C7)
+          : const Color(0xFF16A34A);
+      final b = aPx(punto);
+      canvas.drawCircle(b, 4.6, Paint()..color = Colors.white);
+      canvas.drawCircle(b, 3.2, Paint()..color = color);
+    }
+
+    // 6. Acción «Impulso»: el corazón late y un aviso recorre cada hilo.
     if (efectoActivo) {
       final t = progresoAnim;
-      final cCorazon = Offset(w * 0.59, h * 0.45);
+      final cCorazon = p(.56, .35);
       for (var i = 0; i < 3; i++) {
         final faseOnda = (t + i / 3.0) % 1.0;
         canvas.drawCircle(
@@ -963,33 +1095,27 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
             ..strokeWidth = 2.4,
         );
       }
-
-      for (var i = 0; i < conexionesIzq.length; i++) {
-        final (origen, destino) = conexionesIzq[i];
-        final avance = (t * 1.6 + i * 0.25) % 1.0;
-        final px = origen.dx + (destino.dx - origen.dx) * avance;
-        final py = origen.dy + (destino.dy - origen.dy) * avance;
+      for (final (i, (nodo, punto)) in conexiones.indexed) {
+        final avance = (t * 1.5 + i * .23) % 1.0;
+        final a = aPx(nodo), b = aPx(punto);
+        final c = Offset.lerp(a, b, avance)!;
         canvas.drawCircle(
-          Offset(px, py),
+          c,
           5.5,
-          Paint()..color = const Color(0xFFFACC15).withValues(alpha: 0.45),
+          Paint()..color = const Color(0xFFFACC15).withValues(alpha: .45),
         );
-        canvas.drawCircle(
-          Offset(px, py),
-          3.0,
-          Paint()..color = const Color(0xFFFEF08A),
-        );
+        canvas.drawCircle(c, 3, Paint()..color = const Color(0xFFFEF08A));
       }
+    }
+  }
 
-      for (var i = 0; i < conexionesDer.length; i++) {
-        final (origen, destino) = conexionesDer[i];
-        final avance = (t * 1.4 + i * 0.22) % 1.0;
-        final px = origen.dx + (destino.dx - origen.dx) * avance;
-        final py = origen.dy + (destino.dy - origen.dy) * avance;
-        canvas.drawCircle(
-          Offset(px, py),
-          3.5,
-          Paint()..color = const Color(0xFF10B981),
+  /// Una línea discontinua a lo largo de [camino].
+  void _discontinua(Canvas canvas, Path camino, Paint pintura) {
+    for (final tramo in camino.computeMetrics()) {
+      for (var d = 0.0; d < tramo.length; d += 9) {
+        canvas.drawPath(
+          tramo.extractPath(d, math.min(d + 5, tramo.length)),
+          pintura,
         );
       }
     }
@@ -1082,8 +1208,6 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     return oldDelegate.progresoAnim != progresoAnim ||
         oldDelegate.efectoActivo != efectoActivo ||
         oldDelegate.modoAmbiente != modoAmbiente ||
-        oldDelegate.zonaId != zonaId ||
-        oldDelegate.soloDetalles != soloDetalles ||
-        oldDelegate.conexiones != conexiones;
+        oldDelegate.zonaId != zonaId;
   }
 }

@@ -33,18 +33,18 @@ void main() {
       'microscopio',
     ]);
     for (final n in linterna.niveles) {
-      // Medio tiene además el brazo que se dobla.
-      expect(n.escenas, hasLength(n.id == 'medio' ? 4 : 3));
+      expect(n.escenas, hasLength(3));
       for (final escena in n.escenas) {
         expect(dibujosLinterna, contains(escena.dibujo));
       }
     }
     expect(nivel('facil').escenas.first.objetivos.map((o) => o.id), [
-      'cabeza',
       'cuello',
-      'tronco',
-      'brazos',
-      'piernas',
+      'hombros',
+      'codos',
+      'munecas',
+      'rodillas',
+      'tobillos',
     ]);
     expect(nivel('dificil').escenas.last.objetivos.map((o) => o.id), [
       'celula',
@@ -105,11 +105,28 @@ void main() {
     }
   });
 
+  test('en Fácil y Medio se pregunta para qué sirve, sin dar el nombre', () {
+    for (final id in ['facil', 'medio']) {
+      for (final escena in nivel(id).escenas) {
+        for (final objetivo in escena.objetivos) {
+          expect(objetivo.pregunta, isNotEmpty, reason: objetivo.id);
+          // La pregunta no dice lo que hay que tocar.
+          final nombre = objetivo.nombre.split(' ').last.toLowerCase();
+          expect(
+            objetivo.pregunta.toLowerCase(),
+            isNot(contains(nombre)),
+            reason: objetivo.pregunta,
+          );
+        }
+      }
+    }
+  });
+
   test('tocar donde no hay nada no cuenta como intento', () {
     final partida = PartidaLinterna(nivel: nivel('facil'));
     expect(partida.tocar(.02, .02), ToqueLinterna.nada);
     expect(partida.resultado, isNull);
-    expect(partida.buscado!.id, 'cabeza');
+    expect(partida.buscado!.id, 'cuello');
   });
 
   test('tocar otra cosa explica qué es y a la segunda da la pista', () {
@@ -162,9 +179,12 @@ void main() {
     PartidaLinterna enBrazo() {
       final partida = PartidaLinterna(nivel: nivel('medio'));
       while (!partida.escenaActual!.brazo) {
-        for (final objetivo in partida.escenaActual!.objetivos) {
+        final escena = partida.escenaActual!;
+        for (final objetivo in escena.objetivos) {
           tocarZona(partida, objetivo);
         }
+        final pregunta = escena.pregunta;
+        if (pregunta != null) partida.responder(pregunta.respuesta);
         partida.siguiente();
       }
       return partida;
@@ -199,7 +219,7 @@ void main() {
       expect(partida.encontrado(triceps.id), isTrue);
     });
 
-    test('al final, una pregunta: los músculos solo tiran', () {
+    test('al final, una pregunta: los músculos trabajan en pareja', () {
       final partida = enBrazo();
       final escena = partida.escenaActual!;
       for (final objetivo in escena.objetivos) {
@@ -210,9 +230,9 @@ void main() {
       expect(partida.iluminada, isFalse);
       expect(partida.buscado, isNull);
       final pregunta = escena.pregunta!;
-      expect(partida.responder('fuerza'), ToqueLinterna.otro);
-      expect(partida.resultado!.frase, pregunta.frases['fuerza']);
-      expect(partida.responder('tirar'), ToqueLinterna.acierto);
+      expect(partida.responder('empuja'), ToqueLinterna.otro);
+      expect(partida.resultado!.frase, pregunta.frases['empuja']);
+      expect(partida.responder('relaja'), ToqueLinterna.acierto);
       expect(partida.iluminada, isTrue);
       expect(partida.resultado!.frase, contains(escena.bien));
       partida.siguiente();

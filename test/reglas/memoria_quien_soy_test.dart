@@ -28,8 +28,12 @@ void main() {
       isFalse,
       reason: 'una carta sola no se evalúa',
     );
-    expect(partida.tocar('${p2.id}-b'), isTrue);
-    expect(partida.resultado!.acierto, isFalse);
+    expect(
+      partida.tocar('${p2.id}-b'),
+      isFalse,
+      reason: 'sin haber visto la pareja de la primera, es explorar',
+    );
+    expect(partida.resultado!.estado, 'explorando');
     expect(partida.visible('${p1.id}-a'), isTrue);
 
     partida.tocar('${p1.id}-b');
@@ -38,6 +42,39 @@ void main() {
     expect(partida.tocar('${p1.id}-a'), isTrue);
     expect(partida.resultado!.acierto, isTrue);
     expect(partida.encontrada(p1.id), isTrue);
+  });
+
+  test('Memoria: solo es un fallo destapar dos cartas que ya se habían '
+      'visto las dos', () {
+    final nivel = memoria.niveles.first;
+    final partida = PartidaMemoria(nivel: nivel);
+    final [p1, p2, p3, ...] = nivel.parejas;
+
+    // Dos cartas nuevas: explorar.
+    partida.tocar('${p1.id}-a');
+    expect(partida.tocar('${p2.id}-a'), isFalse);
+    expect(partida.resultado!.estado, 'explorando');
+    // Una nueva y una ya vista: tampoco es fallo.
+    partida.tocar('${p3.id}-a');
+    expect(partida.tocar('${p1.id}-a'), isFalse);
+    expect(partida.resultado!.estado, 'explorando');
+    // Aunque la primera sea nueva y su pareja ya haya salido: se está
+    // destapando una carta que nunca se había visto.
+    partida.tocar('${p2.id}-b');
+    expect(partida.tocar('${p3.id}-a'), isFalse);
+    expect(partida.resultado!.estado, 'explorando');
+    // Una ya vista y otra nueva, en ese orden: explorar.
+    partida.tocar('${p1.id}-a');
+    expect(partida.tocar('${p3.id}-b'), isFalse);
+    // Las dos ya vistas y no van juntas: ahora sí es un fallo.
+    partida.tocar('${p1.id}-a');
+    expect(partida.tocar('${p2.id}-a'), isTrue);
+    expect(partida.resultado!.acierto, isFalse);
+    expect(partida.resultado!.estado, 'noPareja');
+    // Y acertar después sí cuenta.
+    partida.tocar('${p2.id}-b');
+    expect(partida.tocar('${p2.id}-a'), isTrue);
+    expect(partida.resultado!.acierto, isTrue);
   });
 
   test('Memoria: al encontrar todas las parejas el nivel se completa', () {

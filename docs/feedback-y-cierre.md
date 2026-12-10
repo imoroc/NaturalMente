@@ -34,7 +34,7 @@ Si el juego usa `JuegoPage`, la integración ya está en la pantalla compartida.
 
 ## Coordinar un paso antes de presentar el siguiente
 
-La coordinación descrita en [el plan de transiciones](plan-feedback-y-transiciones.md) se aplica a los 30 juegos y al reto diario. Después de un acierto, todos los juegos pasan solos al paso siguiente cuando termina el check: la clasificación sencilla, las adivinanzas, las escenas de «Explora el cuerpo» y los rollos de «La película de la planta» (que avanza al acabar de proyectarse). Los montajes conservan el tablero mientras tanto. Solo esperan a un botón los pasos que piden mirar algo antes de seguir: la carrera de relevos en Difícil (**Siguiente**, para descubrir de qué animal era cada parte), los sucesos de «Monta el ecosistema» en Difícil (**Siguiente suceso**, para ver la gráfica), el experimento de «El laboratorio de la luz» en Fácil (**Seguir**) y el reto diario (**Siguiente**). El último paso conduce directamente al cierre automático.
+La coordinación descrita en [el plan de transiciones](plan-feedback-y-transiciones.md) se aplica a los 30 juegos y al reto diario. Después de un acierto, todos los juegos pasan solos al paso siguiente cuando termina el check: la clasificación sencilla, las adivinanzas, las escenas de «Explora el cuerpo» y los rollos de «La película de la planta» (que avanza al acabar de proyectarse). Los montajes conservan el tablero mientras tanto. Solo esperan a un botón los pasos que piden mirar algo antes de seguir: la carrera de relevos en Difícil (**Siguiente**, para descubrir de qué animal era cada parte), los sucesos de «Monta el ecosistema» en Difícil (**Siguiente suceso**, para ver la gráfica), el experimento de «El laboratorio de la luz» en Fácil (**Seguir**). El último paso conduce directamente al cierre automático. El reto diario también pasa solo a la pregunta siguiente; lo que se acaba de aprender se queda a la vista encima de ella (**Lo último que has descubierto**) hasta contestarla.
 
 El mismo mixin proporciona estas operaciones adicionales:
 
@@ -43,7 +43,7 @@ El mismo mixin proporciona estas operaciones adicionales:
 | `iniciarPasoEvaluado()` | Adquiere el paso sincrónicamente. Devuelve `false` si ya se está evaluando, confirmando, observando o avanzando; el evento se descarta. Llamar antes del primer `await`. |
 | `confirmarPaso(alContinuar: ..., esperarContinuar: false)` | Ejecuta `mostrarAcierto()` y conserva la escena evaluada hasta que termina el check. Después ejecuta el cambio de presentación dentro de `setState` e inicia un desvanecimiento de 160 ms. |
 | `esperarContinuar: true` | Al terminar el check conserva el resultado sin límite de lectura y ofrece **Siguiente**. No usar en el último paso, que conduce directamente al cierre obligatorio. |
-| `conservarTablero: true` | Retira el check y devuelve el control sin desvanecer el tablero acumulativo. Se usa en las piezas del cuerpo, sentidos y montaje del plato. |
+| `conservarTablero: true` | Retira el check y devuelve el control sin desvanecer el tablero acumulativo. Se usa en las piezas del cuerpo, sentidos y en la merienda y el plato de «Un plato que cuida». |
 | `terminarIntentoConPista()` | Libera un intento evaluado que necesita una pista, sin check ni avance. |
 | `construirContenidoPaso(widget)` | Envuelve el cuerpo del ejercicio, con altura disponible acotada. Bloquea acciones táctiles, semánticas y foco de teclado del tablero durante el paso, dejando fuera la navegación de la cabecera. También presenta la transición y el botón Siguiente, fijo abajo. |
 | `fasePaso` y `pasoBloqueado` | Permiten conservar en pantalla los datos del paso y proteger los manejadores frente a eventos que llegan antes de reconstruir los widgets. |
@@ -96,7 +96,7 @@ if (partida.resultado?.acierto == true) {
 
 Inicia la victoria y registra el guardado en el mismo manejador, sin un `await` entre ambos. `mostrarAcierto(finalDeNivel: true)` prepara una nueva celebración y reinicia el registro anterior. El mixin convierte una excepción del guardado en un resultado fallido; si tu método ya captura las excepciones, devuelve su estado real de éxito, no `true` incondicionalmente.
 
-Calcula los puntos y las recompensas una sola vez, fuera del callback de persistencia. Captura la partida o el nivel que se está guardando. Protege los guardados en curso para que un doble toque no sustituya su resultado por otro prematuro. El ejemplo completo del herbario conserva estas protecciones en `_guardarSiCompleta()`, que captura actividad, nivel y Progreso antes de cualquier espera.
+Calcula los puntos y las recompensas una sola vez, fuera del callback de persistencia. Captura la partida o el nivel que se está guardando. Protege los guardados en curso para que un doble toque no sustituya su resultado por otro prematuro. El ejemplo completo del herbario conserva estas protecciones en `_guardar()`, que captura actividad, nivel y Progreso antes de cualquier espera.
 
 Proporciona el cierre desde la pantalla del juego:
 

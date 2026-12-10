@@ -9,6 +9,7 @@ import 'package:naturalmente/modelo/memoria.dart';
 import 'package:naturalmente/reglas/memoria.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/dibujos_memoria.dart';
 import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/dibujos_plantas.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -45,6 +46,18 @@ class DibujoCartaMemoria extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = carta.dibujo;
+    // Dibujo propio de la memoria, por su dibujo o por su icono.
+    final propio = PintorCartaMemoria.ids.contains(id)
+        ? id
+        : PintorCartaMemoria.ids.contains(carta.icono)
+        ? carta.icono
+        : null;
+    if (propio != null) {
+      return SizedBox.square(
+        dimension: tamano,
+        child: CustomPaint(painter: PintorCartaMemoria(propio)),
+      );
+    }
     if (_partesPlanta.contains(id)) return IconoParte(id: id, size: tamano);
     if (plantasEntorno.contains(id)) {
       return DibujoPlanta(id: id, tamano: tamano);
@@ -94,11 +107,25 @@ class _MemoriaPageState extends State<MemoriaPage>
         resumen: nivel.resumen,
         curiosidad: nivel.curiosidad,
         muestras: [
-          for (final pareja in nivel.parejas.take(2))
+          for (final pareja in _parejasPropias(nivel).take(2))
             DibujoCartaMemoria(carta: pareja.a, tamano: 38),
         ],
       ),
   ];
+
+  /// Las parejas que solo salen en [nivel] (para que cada tarjeta del
+  /// selector enseñe algo suyo) y, detrás, las demás.
+  List<ParejaMemoria> _parejasPropias(NivelMemoria nivel) {
+    final otras = {
+      for (final n in _memoria.niveles)
+        if (n.id != nivel.id)
+          for (final p in n.parejas) p.a.dibujo,
+    };
+    return [
+      ...nivel.parejas.where((p) => !otras.contains(p.a.dibujo)),
+      ...nivel.parejas.where((p) => otras.contains(p.a.dibujo)),
+    ];
+  }
 
   @override
   String? get nivelActual => _partida?.nivel.id;
@@ -189,8 +216,9 @@ class _MemoriaPageState extends State<MemoriaPage>
                 carta: nivel.carta(cartaId),
                 visible: partida.visible(cartaId),
                 encontrada: partida.encontrada(nivel.pareja(cartaId).id),
+                // Solo se marca en rojo un fallo de verdad: explorar no.
                 fallo:
-                    partida.abiertas.length == 2 &&
+                    partida.resultado?.estado == 'noPareja' &&
                     partida.abiertas.contains(cartaId),
                 onTap: () => _tocar(cartaId),
               ),
@@ -272,14 +300,6 @@ class _Carta extends StatelessWidget {
     final dorso = Container(
       key: ValueKey('dorso-$cartaId'),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: ([
-            Color(0xFF4ADE80),
-            Color(0xFF15803D),
-          ]).map(context.coloresNaturales.superficie).toList(),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: context.coloresNaturales.borde(Colors.white),
@@ -292,11 +312,10 @@ class _Carta extends StatelessWidget {
           ),
         ],
       ),
-      child: Center(
-        child: Icon(
-          Icons.eco_rounded,
-          color: context.coloresNaturales.contenido(Colors.white),
-          size: 34,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: PintorDorsoMemoria(
+          oscuro: Theme.of(context).brightness == Brightness.dark,
         ),
       ),
     );

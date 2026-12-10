@@ -225,8 +225,14 @@ class Progreso extends ChangeNotifier {
     if (fichaId == 'pulpo' && hecho('hogar/dificil/completo')) {
       return true;
     }
-    if ((fichaId == 'intestinos' || fichaId == 'sistema-nervioso') &&
+    if ((fichaId == 'intestinos' ||
+            fichaId == 'sistema-nervioso' ||
+            fichaId == 'higado') &&
         hecho('piezas/dificil/completo')) {
+      return true;
+    }
+    if (fichaId == 'partes-del-cuerpo' &&
+        (hecho('piezas/medio/completo') || hecho('piezas/dificil/completo'))) {
       return true;
     }
     if (fichaId == 'semilla' &&
@@ -258,20 +264,6 @@ class Progreso extends ChangeNotifier {
     if (fichaId == 'celula' && hecho('vida/dificil/completo')) {
       return true;
     }
-    if (const {'raiz', 'tallo', 'hoja'}.contains(fichaId) &&
-        (hecho('herbario/facil/completo') ||
-            hecho('herbario/medio/completo') ||
-            hecho('herbario/dificil/completo'))) {
-      return true;
-    }
-    if (fichaId == 'flor' &&
-        (hecho('herbario/medio/completo') ||
-            hecho('herbario/dificil/completo'))) {
-      return true;
-    }
-    if (fichaId == 'fruto' && hecho('herbario/dificil/completo')) {
-      return true;
-    }
     // En los juegos con un cromo por nivel, superar un nivel más alto
     // también da los cromos de los anteriores.
     for (final MapEntry(key: juego, value: niveles)
@@ -288,6 +280,7 @@ class Progreso extends ChangeNotifier {
 
   static const _nivelesConCromo = {
     'nacimiento': ['facil', 'medio', 'dificil'],
+    'herbario': ['facil', 'medio', 'dificil'],
     'digestion': ['facil', 'medio', 'dificil'],
     'plantas': ['facil', 'medio', 'dificil'],
     'porte-planta': ['facil', 'medio', 'dificil'],
@@ -328,16 +321,16 @@ class Progreso extends ChangeNotifier {
       ('germinacion', 'medio') => const ['huerto'],
       ('germinacion', 'dificil') => const ['fotosintesis'],
       ('herbario', 'facil') => const ['raiz', 'tallo', 'hoja'],
-      ('herbario', 'medio') => const ['flor'],
-      ('herbario', 'dificil') => const ['fruto'],
+      ('herbario', 'medio') => const ['planta-adaptada'],
+      ('herbario', 'dificil') => const ['plantas-con-truco'],
       ('piezas', 'facil') => const [
         'corazon',
         'cerebro',
         'estomago',
         'pulmones',
       ],
-      ('piezas', 'medio') => const ['esqueleto'],
-      ('piezas', 'dificil') => const ['intestinos', 'sistema-nervioso'],
+      ('piezas', 'medio') => const ['esqueleto', 'partes-del-cuerpo'],
+      ('piezas', 'dificil') => const ['intestinos', 'higado'],
       ('vida', 'facil') => const ['una-vida'],
       ('vida', 'medio') => const ['etapas-vida'],
       ('vida', 'dificil') => const ['celula'],
@@ -361,13 +354,13 @@ class Progreso extends ChangeNotifier {
 
 
 
-      ('plantas' || 'porte-planta', 'facil') => const ['encina'],
+      ('plantas' || 'porte-planta', 'facil') => const ['encina', 'trigo'],
       ('plantas' || 'porte-planta', 'medio') => const ['romero'],
-      ('plantas' || 'porte-planta', 'dificil') => const ['trigo'],
+      ('plantas' || 'porte-planta', 'dificil') => const ['platanera'],
 
       ('sentidos', 'facil') => const ['sentidos'],
       ('sentidos', 'medio') => const ['avisos'],
-      ('sentidos', 'dificil') => const ['reflejo'],
+      ('sentidos', 'dificil') => const ['reflejo', 'sistema-nervioso'],
       ('dieta', 'facil') => const ['herbivoro'],
       ('dieta', 'medio') => const ['pico-garra'],
       ('dieta', 'dificil') => const ['branquias'],
@@ -384,7 +377,7 @@ class Progreso extends ChangeNotifier {
       ('huerta', 'medio') => const ['partes-comestibles'],
       ('huerta', 'dificil') => const ['recursos-plantas'],
       ('cuidados', 'facil') => const ['fruta-verdura'],
-      ('cuidados', 'medio') => const ['respirar-hondo'],
+      ('cuidados', 'medio') => const ['herida-cura', 'respirar-hondo'],
       ('cuidados', 'dificil') => const ['moverse-cada-dia'],
       ('respiracion', 'facil') => const ['trucha-arroyo'],
       ('respiracion', 'medio') => const ['lombriz-galeria'],
@@ -402,15 +395,15 @@ class Progreso extends ChangeNotifier {
       ('emociones', 'medio') => const ['nombrar-emociones'],
       ('emociones', 'dificil') => const ['empatia'],
       ('memoria-plantas', 'facil') => const ['cada-parte-su-trabajo'],
-      ('memoria-plantas', 'medio') => const ['asi-vive-una-planta'],
-      ('memoria-plantas', 'dificil') => const ['la-flor-por-dentro'],
+      ('memoria-plantas', 'medio') => const ['flor'],
+      ('memoria-plantas', 'dificil') => const ['fruto'],
       ('quien-soy', 'facil') => const ['pelo-plumas-escamas'],
       ('quien-soy', 'medio') => const ['como-viven-animales'],
       ('quien-soy', 'dificil') => const ['vertebrados-invertebrados'],
       ('carrera', 'facil') => const ['vuela-nada-anda'],
       ('carrera', 'medio') => const ['formas-de-moverse'],
       ('carrera', 'dificil') => const ['cuerpo-movimiento'],
-      ('linterna', 'facil') => const ['partes-del-cuerpo'],
+      ('linterna', 'facil') => const ['manos-y-pies'],
       ('linterna', 'medio') => const ['huesos-articulaciones'],
       ('linterna', 'dificil') => const ['partes-de-la-celula'],
       ('pelicula', 'facil') => const ['semilla-brote-planta'],
@@ -451,18 +444,18 @@ class Progreso extends ChangeNotifier {
       'tallo' ||
       'hoja' =>
         'Se consigue en «Herbario desmontable» desde el nivel Fácil (1º-2º).',
-      'flor' =>
+      'planta-adaptada' =>
         'Se consigue en «Herbario desmontable» a partir del nivel Medio (3º-4º).',
-      'fruto' =>
+      'plantas-con-truco' =>
         'Se consigue en «Herbario desmontable» en el nivel Difícil (5º-6º).',
       'corazon' ||
       'cerebro' ||
       'estomago' ||
       'pulmones' =>
         'Se consigue en «Cada pieza en su sitio» desde el nivel Fácil (1º-2º).',
-      'esqueleto' =>
+      'esqueleto' || 'partes-del-cuerpo' =>
         'Se consigue en «Cada pieza en su sitio» a partir del nivel Medio (3º-4º).',
-      'intestinos' =>
+      'intestinos' || 'higado' =>
         'Se consigue en «Cada pieza en su sitio» en el nivel Difícil (5º-6º).',
       'una-vida' =>
         'Se consigue en «Así empieza una vida» desde el nivel Fácil (1º-2º).',
@@ -500,11 +493,12 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Un día con Natu» a partir del nivel Medio (3º-4º).',
       'cuidar-sentidos' =>
         'Se consigue en «Un día con Natu» en el nivel Difícil (5º-6º).',
-      'encina' =>
+      'encina' ||
+      'trigo' =>
         'Se consigue en «Árbol, arbusto o hierba» desde el nivel Fácil (1º-2º).',
       'romero' =>
         'Se consigue en «Árbol, arbusto o hierba» a partir del nivel Medio (3º-4º).',
-      'trigo' =>
+      'platanera' =>
         'Se consigue en «Árbol, arbusto o hierba» en el nivel Difícil (5º-6º).',
       'sentidos' =>
         'Se consigue en «Los cinco sentidos» desde el nivel Fácil (1º-2º).',
@@ -544,7 +538,7 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Del huerto a la mesa» en el nivel Difícil (5º-6º).',
       'fruta-verdura' =>
         'Se consigue en «Las defensas del cuerpo» desde el nivel Fácil (1º-2º).',
-      'respirar-hondo' =>
+      'herida-cura' || 'respirar-hondo' =>
         'Se consigue en «Las defensas del cuerpo» a partir del nivel Medio (3º-4º).',
       'moverse-cada-dia' =>
         'Se consigue en «Las defensas del cuerpo» en el nivel Difícil (5º-6º).',
@@ -569,7 +563,7 @@ class Progreso extends ChangeNotifier {
       'aparato-excretor' =>
         'Se consigue en «El viaje de la sangre» en el nivel Difícil (5º-6º).',
       'sistema-nervioso' =>
-        'Se consigue en «Cada pieza en su sitio» en el nivel Difícil (5º-6º).',
+        'Se consigue en «Los cinco sentidos» en el nivel Difícil (5º-6º).',
       'menos-plasticos' =>
         'Se consigue en «Cuida la reserva» desde el nivel Fácil (1º-2º).',
       'separar-residuos' =>
@@ -584,9 +578,9 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «¿Cómo me siento?» en el nivel Difícil (5º-6º).',
       'cada-parte-su-trabajo' =>
         'Se consigue en «Memoria de las plantas» desde el nivel Fácil (1º-2º).',
-      'asi-vive-una-planta' =>
+      'flor' =>
         'Se consigue en «Memoria de las plantas» a partir del nivel Medio (3º-4º).',
-      'la-flor-por-dentro' =>
+      'fruto' =>
         'Se consigue en «Memoria de las plantas» en el nivel Difícil (5º-6º).',
       'pelo-plumas-escamas' =>
         'Se consigue en «¿Quién soy?» desde el nivel Fácil (1º-2º).',
@@ -600,7 +594,7 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «Carrera de relevos» a partir del nivel Medio (3º-4º).',
       'cuerpo-movimiento' =>
         'Se consigue en «Carrera de relevos» en el nivel Difícil (5º-6º).',
-      'partes-del-cuerpo' =>
+      'manos-y-pies' =>
         'Se consigue en «Explora el cuerpo» desde el nivel Fácil (1º-2º).',
       'huesos-articulaciones' =>
         'Se consigue en «Explora el cuerpo» a partir del nivel Medio (3º-4º).',
@@ -688,9 +682,11 @@ class Progreso extends ChangeNotifier {
       throw ArgumentError('Ese nivel no existe en ${actividad.id}.');
     }
     await _marcar('${actividad.id}/$nivel/completo');
-    for (final parteId in datosNivel.partes) {
-      if (parteId == 'fruto' && nivel != 'dificil') continue;
-      await desbloquearFicha(parteId);
+    // Cada nivel da sus cromos y los de los niveles anteriores.
+    for (final anterior in niveles!.take(niveles.indexOf(datosNivel) + 1)) {
+      for (final fichaId in fichasDeNivel(actividad.id, anterior.id)) {
+        await desbloquearFicha(fichaId);
+      }
     }
     await marcarActividad(actividad);
   }
@@ -766,6 +762,8 @@ class Progreso extends ChangeNotifier {
     'sentidos' => [
       for (final n in actividad.sentidos?.niveles ?? const []) n.id,
     ],
+    'vida' => [for (final n in actividad.vida?.niveles ?? const []) n.id],
+    'plato' => [for (final n in actividad.plato?.niveles ?? const []) n.id],
     _ => const [],
   };
 
@@ -824,6 +822,8 @@ class Progreso extends ChangeNotifier {
     'circulacion',
     'savia',
     'sentidos',
+    'vida',
+    'plato',
   };
 
   /// Qué niveles de [actividad] están superados, en orden (Fácil, Medio,

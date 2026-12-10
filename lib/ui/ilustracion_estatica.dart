@@ -21,6 +21,14 @@ class IlustracionEstatica extends StatelessWidget {
   final Widget? sobreImagen;
   final BoxFit ajuste;
 
+  /// Piezas que no tienen WebP propio porque otro ya dibuja lo mismo.
+  static const _reutilizadas = {
+    'nacimiento/saltamontes':
+        'assets/ilustraciones/retos/saltamontes-prado.webp',
+    'retos/trigo-espiga': 'assets/cromos/trigo.webp',
+    'plato/plato-aceite': 'assets/ilustraciones/retos/aceituna-aceite.webp',
+  };
+
   static final _recursosPorBundle = Expando<Future<Set<String>>>();
 
   @override
@@ -29,7 +37,8 @@ class IlustracionEstatica extends StatelessWidget {
     final recursos = _recursosPorBundle[bundle] ??=
         AssetManifest.loadFromAssetBundle(bundle)
             .then((manifest) => manifest.listAssets().toSet());
-    final ruta = 'assets/ilustraciones/$grupo/$id.webp';
+    final ruta =
+        _reutilizadas['$grupo/$id'] ?? 'assets/ilustraciones/$grupo/$id.webp';
 
     return FutureBuilder<Set<String>>(
       future: recursos,

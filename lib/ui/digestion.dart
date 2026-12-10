@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
@@ -21,6 +20,8 @@ import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 class ViajePage extends StatefulWidget {
   const ViajePage({required this.actividad, super.key});
@@ -331,11 +332,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   }
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
+    final progreso = Alcance.of(context).progreso;
     final niveles = _viaje.niveles;
     return ListenableBuilder(
       listenable: progreso,
@@ -349,12 +346,28 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < niveles.length; i++) ...[
-            _tarjetaNivel(
-              niveles[i],
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: switch (niveles[i].id) {
+                'facil' => 'Boca, esófago y barriga',
+                'medio' => 'Cuatro paradas y una pregunta',
+                _ => 'Cinco partes y qué pasa en cada una',
+              },
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
               estrellas: i + 1,
               hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
-              progreso: progreso,
-              fichasCatalogo: fichasCatalogo,
+              muestras: [
+                for (final id in switch (niveles[i].id) {
+                  'facil' => const ['boca', 'barriga'],
+                  'medio' => const ['esofago', 'estomago'],
+                  _ => const ['intestino-delgado', 'intestino-grueso'],
+                })
+                  IconoParada(id: id, tamano: 34),
+              ],
+              onTap: () => _empezar(niveles[i]),
             ),
             const SizedBox(height: EstilosJuego.separacion + 4),
           ],
@@ -363,165 +376,12 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     );
   }
 
-  Widget _tarjetaNivel(
-    NivelViaje nivel, {
-    required int estrellas,
-    required bool hecho,
-    required Progreso progreso,
-    required Map<String, String> fichasCatalogo,
-  }) {
-    final (etiqueta, muestras) = switch (nivel.id) {
-      'facil' => ('Boca y barriga, masticando', const ['boca', 'barriga']),
-      'medio' => (
-        'Cuatro paradas y una pregunta',
-        const ['esofago', 'estomago'],
-      ),
-      _ => (
-        'Cinco partes y qué pasa en cada una',
-        const ['intestino-delgado', 'intestino-grueso'],
-      ),
-    };
-    return TarjetaJuego(
-      claveAccion: Key('nivel-${nivel.id}'),
-      borde: context.coloresNaturales.borde(
-        hecho ? EstilosJuego.acierto : const Color(0xFF38BDF8),
-      ),
-      sombra: context.coloresNaturales.sombra(
-        hecho ? const Color(0xFF239E56) : const Color(0xFF0284C7),
-      ),
-      radio: 20,
-      onTap: () => _empezar(nivel),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Texto(
-                    nivel.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                for (var s = 0; s < estrellas; s++)
-                  Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: context.coloresNaturales.contenido(
-                      hecho ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-                    ),
-                  ),
-              ],
-            ),
-            Texto(
-              'Pensado para ${nivel.curso}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            EtiquetaRecomendado(nivelId: nivel.id),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final id in muestras) ...[
-                  IconoParada(id: id, tamano: 34),
-                  const SizedBox(width: 6),
-                ],
-                const SizedBox(width: 2),
-                Expanded(
-                  child: Texto(
-                    etiqueta,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-            if (nivel.resumen.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Texto(nivel.resumen),
-            ],
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final fichaId in Progreso.fichasDeNivel(
-                  widget.actividad.id,
-                  nivel.id,
-                ))
-                  _chipCromo(
-                    fichasCatalogo[fichaId] ?? fichaId,
-                    progreso.fichaDesbloqueada(fichaId),
-                  ),
-              ],
-            ),
-            if (hecho) ...[
-              const SizedBox(height: 6),
-              Texto(
-                '✓ Nivel superado',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF15803D)),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipCromo(String titulo, bool desbloqueado) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(
-          desbloqueado ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: context.coloresNaturales.borde(
-            desbloqueado ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            desbloqueado
-                ? Icons.auto_stories_rounded
-                : Icons.lock_outline_rounded,
-            size: 13,
-            color: context.coloresNaturales.contenido(
-              desbloqueado ? const Color(0xFFB45309) : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Texto(
-              'Cromo: $titulo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: context.coloresNaturales.contenido(
-                  desbloqueado
-                      ? const Color(0xFF92400E)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _juego(PartidaViaje partida) {
     final nivel = partida.nivel;
     final pendiente = _preguntaPresentada;
-    final posicion = partida.posicion;
+    // Al terminar el nivel, la pregunta deja sitio al final del viaje.
+    final hayPregunta =
+        (pendiente != null || _finalPresentada) && !partida.completa;
     final activas = [...nivel.ruta, ...nivel.despistes];
     final libre = !partida.recorridoTerminado;
     return MarcoJuego(
@@ -542,7 +402,9 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
         ),
         const SizedBox(height: 8),
         Texto(
-          partida.recorridoTerminado
+          hayPregunta
+              ? 'Piensa y responde'
+              : partida.recorridoTerminado
               ? '¡La manzana ha terminado su viaje!'
               : '¿Adónde va ahora la manzana?',
           style: Theme.of(context).textTheme.titleLarge,
@@ -582,204 +444,242 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
         ),
       ],
       centro: (context, ancho, alto) {
-      // En el móvil la manzana se arrastra desde su tarjeta y las paradas
-      // son más bajas, para que quepan bajo el cuerpo.
-      final movil = alto != null && ancho < 560;
-      return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (movil)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-        SizedBox(
-                width: _anchoDiagrama(ancho, alto),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.coloresNaturales.superficie(
-                      const Color(0xFFFDFBF6),
+        // Con una pregunta abierta, la pregunta y sus respuestas van primero
+        // y enteras; debajo, el cuerpo con la manzana donde está, para mirarlo
+        // mientras se piensa (sin paradas que tocar).
+        if (hayPregunta) {
+          return PreguntaPrimero(
+            altoDisponible: alto,
+            altoMinimo: 170,
+            pregunta: KeyedSubtree(
+              key: _pregunta,
+              child: pendiente != null
+                  ? _bloquePregunta(
+                      etiqueta: 'Pregunta de la parada',
+                      pregunta: nivel.parada(pendiente).pregunta!,
+                      clave: pendiente,
+                      opciones: _opciones[pendiente],
+                      onResponder: (o) => _cambiar((p) {
+                        _elegidas[pendiente] = o;
+                        p.responder(o);
+                      }),
+                    )
+                  : _bloquePregunta(
+                      etiqueta: 'Pregunta final',
+                      pregunta: nivel.preguntaFinal!,
+                      clave: 'final',
+                      opciones: _opciones['final'],
+                      onResponder: (o) => _cambiar((p) {
+                        _elegidas['final'] = o;
+                        p.responderFinal(o);
+                      }),
                     ),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: context.coloresNaturales.borde(
-                        const Color(0xFFE2DEC9),
+            ),
+            dibujo: (context, altoDibujo) {
+              // El cuerpo llena el alto que sobra, sin pasarse del ancho.
+              final anchoCuerpo = math.min(
+                math.min(ancho * .62, 360.0),
+                (altoDibujo - 21) * .75 + 21,
+              );
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: anchoCuerpo,
+                    child: _tarjetaDiagrama(partida, const []),
+                  ),
+                  // Con poco alto, solo el cuerpo: la manzana ya se ve en él.
+                  if (altoDibujo >= 280 &&
+                      MediaQuery.textScalerOf(context).scale(14) <= 20) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 200),
+                        child: _tarjetaTransformacionBocado(
+                          partida,
+                          vertical: true,
+                        ),
                       ),
-                      width: 2.5,
+                    ),
+                  ],
+                ],
+              );
+            },
+          );
+        }
+        // En el móvil la manzana se arrastra desde su tarjeta, junto al
+        // cuerpo, y las paradas son píldoras bajas para que quepan debajo.
+        final movil = alto != null && ancho < 560;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (movil)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: _anchoDiagrama(ancho, alto),
+                    child: _tarjetaDiagrama(
+                      partida,
+                      libre ? activas : const [],
                     ),
                   ),
-                  padding: const EdgeInsets.all(8),
-                  child: DiagramaDigestivo(
-                    key: const Key('diagrama-digestivo'),
-                    activas: libre ? activas : const [],
-                    alcanzadas: partida.alcanzadas,
-                    posicion: posicion,
-                    estadoBocado: partida.estadoBocado,
-                    resaltado: partida.ultimoDestino,
-                    fallo: partida.falloDestino,
-                    etiqueta: context.traducir(
-                      'Cuerpo con el aparato digestivo. La manzana está en: ${posicion == null ? 'el plato' : _nombre(nivel, posicion)}',
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _tarjetaTransformacionBocado(
+                          partida,
+                          arrastrable: libre,
+                          vertical: true,
+                        ),
+                        // Junto a la manzana, para no empujar las paradas.
+                        if (libre && partida.faltaMasticar) ...[
+                          const SizedBox(height: 8),
+                          _botonMasticar(partida),
+                        ],
+                      ],
                     ),
-                    onElegir: (id) => _cambiar((p) => p.mover(id)),
                   ),
+                ],
+              )
+            else ...[
+              Center(
+                child: SizedBox(
+                  width: _anchoDiagrama(ancho, alto),
+                  child: _tarjetaDiagrama(partida, libre ? activas : const []),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _tarjetaTransformacionBocado(
-                  partida,
-                  arrastrable: libre,
-                  vertical: true,
+              const SizedBox(height: 10),
+              _tarjetaTransformacionBocado(partida),
+            ],
+            if (libre) ...[
+              if (!movil) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _bocadoQueSeArrastra(partida),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Texto(
+                        'Toca la siguiente parada en el cuerpo o en los botones, o arrastra la manzana.',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
+              ],
+              if (partida.faltaMasticar && !movil) ...[
+                const SizedBox(height: 10),
+                _botonMasticar(partida),
+              ],
+              SizedBox(height: movil ? 8 : 10),
+              Wrap(
+                spacing: movil ? 6 : 8,
+                runSpacing: movil ? 6 : 8,
+                children: [
+                  for (final id in _destinos.isNotEmpty ? _destinos : activas)
+                    _botonDestino(
+                      id,
+                      partida,
+                      ancho,
+                      compacto: movil,
+                      // Con siete paradas, tres por fila para que quepan.
+                      columnas: movil && activas.length > 6 ? 3 : 2,
+                    ),
+                ],
               ),
             ],
-          )
-        else ...[
-        Center(
-          child: SizedBox(
-            width: _anchoDiagrama(ancho, alto),
-            child: Container(
-              decoration: BoxDecoration(
-                color: context.coloresNaturales.superficie(
-                  const Color(0xFFFDFBF6),
-                ),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: context.coloresNaturales.borde(
-                    const Color(0xFFE2DEC9),
-                  ),
-                  width: 2.5,
-                ),
+            if (partida.completa) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('curiosidad-viaje'),
+                style: EstilosJuego.accion,
+                onPressed: () => _mostrarCuriosidad(nivel),
+                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                label: const Texto('Ver curiosidad'),
               ),
-              padding: const EdgeInsets.all(8),
-              child: DiagramaDigestivo(
-                key: const Key('diagrama-digestivo'),
-                activas: libre ? activas : const [],
-                alcanzadas: partida.alcanzadas,
-                posicion: posicion,
-                estadoBocado: partida.estadoBocado,
-                resaltado: partida.ultimoDestino,
-                fallo: partida.falloDestino,
-                etiqueta: context.traducir(
-                  'Cuerpo con el aparato digestivo. La manzana está en: ${posicion == null ? 'el plato' : _nombre(nivel, posicion)}',
-                ),
-                onElegir: (id) => _cambiar((p) => p.mover(id)),
-              ),
-            ),
-          ),
-        ),
-          const SizedBox(height: 10),
-          _tarjetaTransformacionBocado(partida),
-        ],
-        const SizedBox(height: 12),
-        if (libre) ...[
-          if (!movil) Row(
-            children: [
-              _bocadoQueSeArrastra(partida),
-              const SizedBox(width: 10),
-              const Expanded(
+              const SizedBox(height: 16),
+              AnuncioPaso(
                 child: Texto(
-                  'Toca la siguiente parada en el cuerpo o en los botones, o arrastra la manzana.',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  '¡Has completado el viaje de la comida!',
+                  key: const Key('viaje-completo'),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
-            ],
-          ),
-          if (partida.faltaMasticar) ...[
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              key: const Key('masticar'),
-              style: EstilosJuego.accion,
-              onPressed: () => _cambiar((p) => p.masticar(), masticando: true),
-              icon: const Icon(Icons.restaurant_rounded),
-              label: Texto(
-                'Masticar (${partida.mordiscos}/$mordiscosNecesarios)',
+              const SizedBox(height: 8),
+              FilledButton(
+                key: const Key('viaje-otra-vez'),
+                style: EstilosJuego.accion,
+                onPressed: _guardando
+                    ? null
+                    : () {
+                        context.sonidoToque();
+                        _empezar(nivel);
+                      },
+                child: const Texto('Otra vez'),
               ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final id in _destinos.isNotEmpty ? _destinos : activas)
-                _botonDestino(id, partida, ancho, compacto: movil),
             ],
-          ),
-        ],
-        if (partida.completa) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const Key('curiosidad-viaje'),
-            style: EstilosJuego.accion,
-            onPressed: () => _mostrarCuriosidad(nivel),
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Texto('Ver curiosidad'),
-          ),
-          const SizedBox(height: 16),
-          AnuncioPaso(
-            child: Texto(
-              '¡Has completado el viaje de la comida!',
-              key: const Key('viaje-completo'),
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          ),
-          const SizedBox(height: 8),
-          FilledButton(
-            key: const Key('viaje-otra-vez'),
-            style: EstilosJuego.accion,
-            onPressed: _guardando
-                ? null
-                : () {
-                    context.sonidoToque();
-                    _empezar(nivel);
-                  },
-            child: const Texto('Otra vez'),
-          ),
-        ],
-      ],
-      );
+          ],
+        );
       },
       abajo: [
-        KeyedSubtree(
-          key: _pregunta,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AnuncioPaso(
-                anunciar: true,
-                child: Burbuja(
-                  quien: widget.actividad.quien,
-                  frase: partida.resultado?.frase ?? nivel.intro,
-                  gesto: partida.resultado?.gesto ?? 'hola',
-                  compacta: true,
-                ),
-              ),
-              if (pendiente != null)
-                ..._bloquePregunta(
-                  etiqueta: 'Pregunta de la parada',
-                  pregunta: nivel.parada(pendiente).pregunta!,
-                  clave: pendiente,
-                  opciones: _opciones[pendiente],
-                  onResponder: (o) => _cambiar((p) {
-                    _elegidas[pendiente] = o;
-                    p.responder(o);
-                  }),
-                ),
-              if (_finalPresentada)
-                ..._bloquePregunta(
-                  etiqueta: 'Pregunta final',
-                  pregunta: nivel.preguntaFinal!,
-                  clave: 'final',
-                  opciones: _opciones['final'],
-                  onResponder: (o) => _cambiar((p) {
-                    _elegidas['final'] = o;
-                    p.responderFinal(o);
-                  }),
-                ),
-            ],
+        AnuncioPaso(
+          anunciar: true,
+          child: Burbuja(
+            quien: widget.actividad.quien,
+            // Mientras hay una pregunta, Natu no pide la siguiente parada;
+            // si la respuesta falla, sí se ve su explicación.
+            frase: hayPregunta && (partida.resultado?.acierto ?? true)
+                ? 'Fíjate en el dibujo para ver dónde estoy y elige la respuesta.'
+                : partida.resultado?.frase ?? nivel.intro,
+            gesto: partida.resultado?.gesto ?? 'hola',
+            compacta: true,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _botonMasticar(PartidaViaje partida) {
+    return FilledButton.icon(
+      key: const Key('masticar'),
+      style: EstilosJuego.accion,
+      onPressed: () => _cambiar((p) => p.masticar(), masticando: true),
+      icon: const Icon(Icons.restaurant_rounded),
+      label: Texto('Masticar (${partida.mordiscos}/$mordiscosNecesarios)'),
+    );
+  }
+
+  /// El cuerpo en su marco. Sin [activas] no se puede tocar ninguna parada.
+  Widget _tarjetaDiagrama(PartidaViaje partida, List<String> activas) {
+    final nivel = partida.nivel;
+    final posicion = partida.posicion;
+    return Container(
+      decoration: BoxDecoration(
+        color: context.coloresNaturales.superficie(const Color(0xFFFDFBF6)),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: context.coloresNaturales.borde(const Color(0xFFE2DEC9)),
+          width: 2.5,
+        ),
+      ),
+      padding: const EdgeInsets.all(8),
+      child: DiagramaDigestivo(
+        key: const Key('diagrama-digestivo'),
+        activas: activas,
+        alcanzadas: partida.alcanzadas,
+        posicion: posicion,
+        estadoBocado: partida.estadoBocado,
+        resaltado: partida.ultimoDestino,
+        fallo: partida.falloDestino,
+        etiqueta: context.traducir(
+          'Cuerpo con el aparato digestivo. La manzana está en: ${posicion == null ? 'el plato' : _nombre(nivel, posicion)}',
+        ),
+        onElegir: (id) => _cambiar((p) => p.mover(id)),
+      ),
     );
   }
 
@@ -939,8 +839,8 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
   Widget _bocadoArrastrable(PartidaViaje partida) {
     return Container(
       key: const Key('bocado'),
-      width: 56,
-      height: 56,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(Colors.white),
         shape: BoxShape.circle,
@@ -949,7 +849,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
           width: 2.5,
         ),
       ),
-      child: DibujoBocado(estado: partida.estadoBocado, tamano: 52),
+      child: DibujoBocado(estado: partida.estadoBocado, tamano: 44),
     );
   }
 
@@ -958,6 +858,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     PartidaViaje partida,
     double disponible, {
     bool compacto = false,
+    int columnas = 2,
   }) {
     final nivel = partida.nivel;
     final alcanzada = partida.alcanzadas.contains(id);
@@ -966,7 +867,8 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     final textoGrande = MediaQuery.textScalerOf(context).scale(14) > 20;
     final ancho = textoGrande
         ? math.min(340.0, disponible)
-        : math.min(240.0, (disponible - 8) / 2);
+        : math.min(240.0, (disponible - 6 * (columnas - 1)) / columnas);
+    final estrecho = columnas > 2 && !textoGrande;
     final nombre = _nombre(nivel, id);
     return SizedBox(
       width: ancho,
@@ -999,32 +901,39 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
               ),
               destacada: arrastrandoEncima || fallo || aqui,
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: compacto ? 44 : 60),
+                constraints: BoxConstraints(minHeight: compacto ? 40 : 60),
                 child: Padding(
-                  padding: EdgeInsets.all(compacto ? 5 : 8),
+                  padding: EdgeInsets.all(compacto ? 4 : 8),
                   child: Row(
                     children: [
-                      IconoParada(id: id, tamano: compacto ? 32 : 44),
-                      const SizedBox(width: 8),
+                      IconoParada(
+                        id: id,
+                        tamano: estrecho ? 26 : (compacto ? 30 : 44),
+                      ),
+                      SizedBox(width: estrecho ? 4 : (compacto ? 6 : 8)),
                       Expanded(
                         child: Texto(
                           nombre,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: compacto ? 13 : 14,
+                            fontSize: estrecho ? 12 : (compacto ? 13 : 14),
+                            height: estrecho ? 1.1 : null,
                             color: context.coloresNaturales.contenido(
                               Color(0xFF0F172A),
                             ),
                           ),
                         ),
                       ),
-                      if (alcanzada)
+                      // En tres columnas no cabe: lo marca el borde verde.
+                      if (estrecho)
+                        const SizedBox.shrink()
+                      else if (alcanzada)
                         Icon(
                           Icons.check_circle_rounded,
                           color: context.coloresNaturales.contenido(
                             EstilosJuego.acierto,
                           ),
-                          size: 20,
+                          size: estrecho ? 16 : 20,
                         )
                       else if (fallo)
                         Icon(
@@ -1032,7 +941,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                           color: context.coloresNaturales.contenido(
                             EstilosJuego.fallo,
                           ),
-                          size: 20,
+                          size: estrecho ? 16 : 20,
                         ),
                     ],
                   ),
@@ -1045,16 +954,14 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
     );
   }
 
-  List<Widget> _bloquePregunta({
+  Widget _bloquePregunta({
     required String etiqueta,
     required PreguntaExtra pregunta,
     required String clave,
     required List<Opcion>? opciones,
     required ValueChanged<String> onResponder,
   }) {
-    return [
-      const SizedBox(height: 16),
-      PreguntaTest(
+    return PreguntaTest(
         key: ValueKey('pregunta-test-$clave-$_ronda'),
         etiqueta: etiqueta,
         enunciado: pregunta.enunciado,
@@ -1067,7 +974,6 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
         elegida: _elegidas[clave],
         claveOpcion: (id) => Key('respuesta-$clave-$id'),
         onResponder: onResponder,
-      ),
-    ];
+      );
   }
 }

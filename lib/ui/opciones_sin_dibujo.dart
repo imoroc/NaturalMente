@@ -1,4 +1,3 @@
-import 'package:naturalmente/ui/dibujos_plato.dart';
 import 'package:naturalmente/ui/dibujos_vivo.dart';
 
 /// Tarjetas de clasificar que no llevan dibujo.
@@ -13,5 +12,4 @@ bool opcionSinDibujo(String id) =>
       'huerto-', 'recurso-', 'proceso-', 'parte-', 'tubo-', 'poro-',
       'temp-',
     ].any(id.startsWith) ||
-    idsSitiosVivo.contains(id) ||
-    idsSitiosPlato.contains(id);
+    idsSitiosVivo.contains(id);

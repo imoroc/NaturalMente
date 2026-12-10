@@ -56,7 +56,7 @@ void main() {
       test('los sitios de ${zona.id} no se pisan', () {
         // El paisaje más pequeño: 260 px de alto en un móvil estrecho.
         const ancho = 330.0;
-        final alto = zona.id == 'cuerpo' ? 323.0 : 264.0;
+        final alto = zona.id == 'cuerpo' ? 380.0 : 264.0;
         const lado = 38.0;
         final lugares = lugaresExplorar[zona.id]!;
         for (final l in lugares) {
@@ -109,19 +109,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('mundo-explorar')));
     await tester.pumpAndSettle();
-    final fondo = AssetImage('assets/ilustraciones/explorar/$zona.webp');
-    final contexto = tester.element(find.byKey(Key('explorar-$zona')));
-    await tester.runAsync(() => precacheImage(fondo, contexto));
-    await tester.pumpAndSettle();
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Image &&
-            w.image is AssetImage &&
-            (w.image as AssetImage).assetName == fondo.assetName,
-      ),
-      findsOneWidget,
-    );
   }
 
   Future<void> tocar(WidgetTester tester, Finder finder) async {
@@ -193,6 +180,12 @@ void main() {
     expect(find.text('Inside the body'), findsOneWidget);
     await tocar(tester, find.byKey(const Key('habitante-corazon')));
     expect(find.text('Who could it be?'), findsOneWidget);
-    expect(find.textContaining('Chest ·'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('detalle-habitante')),
+        matching: find.text('Chest'),
+      ),
+      findsOneWidget,
+    );
   });
 }

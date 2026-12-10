@@ -7,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
+import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/modelo/oscuras.dart';
+import 'package:naturalmente/modelo/plato.dart';
 import 'package:naturalmente/reglas/digestion.dart';
+import 'package:naturalmente/reglas/plato.dart';
 import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/dibujos_huerto.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
@@ -22,7 +25,10 @@ import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/oscuras.dart';
 import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/reglas/germinacion.dart';
+import 'package:naturalmente/reglas/vida.dart';
 import 'package:naturalmente/ui/pelicula.dart';
+import 'package:naturalmente/ui/plato.dart';
+import 'package:naturalmente/ui/vida.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/cuidados.dart';
 import 'package:naturalmente/ui/dia_natu.dart';
@@ -36,6 +42,11 @@ import 'package:naturalmente/ui/memoria.dart';
 /// Se llama justo antes de pulsar cada clave; la prueba de pistas lo usa para
 /// mirar lo que hay en pantalla en ese momento.
 void Function(WidgetTester tester, String clave)? antesDeTocar;
+
+/// Se llama justo después de pulsar cada clave, antes de dejar que terminen
+/// las animaciones; la prueba de parpadeos lo usa para mirar fotograma a
+/// fotograma.
+Future<void> Function(WidgetTester tester, String clave)? trasTocar;
 
 Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'herbario' => HerbarioPage(actividad: actividad),
@@ -57,6 +68,8 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
   'circulacion' => CirculacionPage(actividad: actividad),
   'savia' => SaviaPage(actividad: actividad),
   'sentidos' => SentidosPage(actividad: actividad),
+  'vida' => VidaPage(actividad: actividad),
+  'plato' => PlatoPage(actividad: actividad),
   _ => JuegoPage(actividad: actividad),
 };
 
@@ -74,6 +87,7 @@ Future<void> tocarClave(WidgetTester tester, String clave) async {
   await tester.pumpAndSettle();
   antesDeTocar?.call(tester, clave);
   await tester.tap(finder);
+  await trasTocar?.call(tester, clave);
   await tester.pumpAndSettle();
 }
 
@@ -221,46 +235,87 @@ Future<void> jugarNivel(
           }
         }
         await tocarClave(tester, 'sitio-${reto.respuesta}');
-        if (nivel.preguntaAdaptacion && reto.adaptacion != null) {
-          expect(find.byType(FinJuego), findsNothing);
-          await tocarClave(
-            tester,
-            'adaptacion-${reto.id}-${reto.adaptacion!.respuesta}',
-          );
+        if (nivel.preguntaAdaptacion) {
+          // Una o varias preguntas después de colocar el reto.
+          final preguntas = reto.preguntasTras;
+          for (var i = 0; i < preguntas.length; i++) {
+            expect(find.byType(FinJuego), findsNothing);
+            final prefijo = i == 0 ? 'adaptacion' : 'adaptacion${i + 1}';
+            await tocarClave(
+              tester,
+              '$prefijo-${reto.id}-${preguntas[i].respuesta}',
+            );
+          }
         }
       }
-    case 'orden':
-      final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
-      for (final paso
-          in nivel.respuesta.isNotEmpty
-              ? nivel.respuesta
-              : actividad.respuesta) {
-        await tocarClave(tester, 'paso-$paso');
-      }
-      await tocarClave(tester, 'comprobar');
-      if (nivel.preguntaFinal != null) {
-        expect(find.byType(FinJuego), findsNothing);
-        await tocarClave(
-          tester,
-          'final-${actividad.id}-${nivel.preguntaFinal!.respuesta}',
-        );
+    case 'vida':
+      final nivel = actividad.vida!.niveles.firstWhere((n) => n.id == nivelId);
+      for (final reto in nivel.retos) {
+        // Cada reto se juega con las respuestas buenas, en su orden.
+        switch (reto.tipo) {
+          case 'linea':
+            for (final etapa in reto.etapas) {
+              await tocarClave(tester, 'paso-${etapa.id}');
+            }
+          case 'meses':
+            for (final pregunta in reto.preguntas) {
+              await tocarClave(tester, 'mes-${pregunta.respuesta}');
+              await tocarClave(tester, 'mes-responder');
+            }
+          case 'elegir':
+            for (final opcion in reto.opciones.where((o) => o.correcta)) {
+              await tocarClave(tester, 'elegir-${opcion.id}');
+            }
+          case 'clasificar':
+            for (final elemento in reto.elementos) {
+              await tocarClave(tester, 'grupo-${elemento.grupo}');
+            }
+          case 'dividir':
+            // Se predice la primera división, se miran las de en medio y se
+            // predice la última.
+            await tocarClave(tester, 'dividir-${celulasTras(1)}');
+            for (var i = 2; i < reto.pasos.length; i++) {
+              await tocarClave(tester, 'dividir-dia');
+            }
+            await tocarClave(
+              tester,
+              'dividir-${celulasTras(reto.pasos.length)}',
+            );
+            if (reto.preguntaFinal.isNotEmpty) {
+              await tocarClave(tester, 'pregunta-${reto.id}-${reto.respuesta}');
+            }
+          case 'pregunta':
+            await tocarClave(tester, 'pregunta-${reto.id}-${reto.respuesta}');
+        }
+        if (reto != nivel.retos.last) {
+          expect(find.byType(FinJuego), findsNothing);
+        }
       }
     case 'herbario':
-      final herbario = actividad.herbario!;
-      final nivel = herbario.niveles.firstWhere((n) => n.id == nivelId);
-      for (final parte in nivel.partes) {
-        await tocarClave(tester, 'pieza-$parte');
-        await tocarClave(tester, 'destino-$parte');
-      }
-      if (nivel.preguntaFunciones) {
-        expect(find.byType(FinJuego), findsNothing);
-        for (final parte in nivel.partes) {
-          await tocarClave(
-            tester,
-            'funcion-$parte-${herbario.parte(parte).pregunta.respuesta}',
-          );
+      final nivel = actividad.herbario!.niveles.firstWhere(
+        (n) => n.id == nivelId,
+      );
+      for (var i = 0; i < nivel.retos.length; i++) {
+        // Los retos salen barajados: se mira cuál está a la vista.
+        final reto = nivel.retos.firstWhere(
+          (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
+        );
+        switch (reto) {
+          case RetoPrueba(:final eleccion):
+            await tocarClave(tester, 'pieza-${eleccion.respuesta}');
+            await tocarClave(tester, 'probar');
+          case RetoDiseno(:final elecciones):
+            for (final e in elecciones) {
+              await tocarClave(tester, 'pieza-${e.respuesta}');
+            }
+            await tocarClave(tester, 'probar');
+          case RetoMisterio(:final truco):
+            await tocarClave(tester, 'habitat-${reto.habitat}');
+            await tocarClave(tester, 'parte-${truco.respuesta}');
         }
       }
+      expect(find.byType(FinJuego), findsNothing);
+      await tocarClave(tester, 'final-herbario-${nivel.pregunta.respuesta}');
     case 'nacimiento':
       final nacimiento = actividad.nacimiento!;
       final nivel = nacimiento.niveles.firstWhere((n) => n.id == nivelId);
@@ -292,12 +347,6 @@ Future<void> jugarNivel(
       }
       // Difícil: el desarrollo de cada animal y, después, cómo nace.
       for (final desarrollo in nivel.desarrollos) {
-        if (desarrollo.id == 'saltamontes') {
-          await _comprobarWebp(
-            tester,
-            'assets/ilustraciones/retos/saltamontes-prado.webp',
-          );
-        }
         await tocarClave(tester, 'tipo-${desarrollo.id}-${desarrollo.tipo}');
         expect(find.byType(FinJuego), findsNothing);
       }
@@ -332,14 +381,6 @@ Future<void> jugarNivel(
       final nivel = actividad.ecosistema!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      final fondo = switch (nivelId) {
-        'facil' => 'fondo',
-        'medio' => 'red',
-        _ => 'equilibrio',
-      };
-      if (nivelId != 'dificil') {
-        await _comprobarWebp(tester, 'assets/ilustraciones/claro/$fondo.webp');
-      }
       for (final visita in nivel.visitas) {
         for (final necesidad in visita.necesidades) {
           await tocarClave(tester, 'recurso-${necesidad.recurso}');
@@ -352,12 +393,6 @@ Future<void> jugarNivel(
         await tocarClave(tester, 'nodo-${relacion.a}');
       }
       for (final suceso in nivel.sucesos) {
-        if (suceso.id == 'sequia') {
-          await _comprobarWebp(
-            tester,
-            'assets/ilustraciones/claro/suceso-sequia.webp',
-          );
-        }
         for (final prediccion in suceso.predicciones) {
           await tocarClave(tester, 'tendencia-${prediccion.respuesta}');
         }
@@ -438,10 +473,6 @@ Future<void> jugarNivel(
       for (final paso in nivel.pasos) {
         switch (paso.tipo) {
           case 'momento':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/habitos/escena-${paso.momento}.webp',
-            );
             final mejor = paso.opciones.firstWhere((o) => o.mejor);
             elegidas.add(mejor);
             await tocarClave(tester, 'opcion-${mejor.id}');
@@ -455,14 +486,6 @@ Future<void> jugarNivel(
             );
             await tocarClave(tester, 'repaso-${buena.id}');
           case 'tarde':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/habitos/escena-cole.webp',
-            );
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/habitos/jugar-parque.webp',
-            );
             // Lo mínimo de cada regla y el resto con bloques libres.
             var quedan = paso.minutos;
             for (final regla in paso.reglas.where((r) => r.min != null)) {
@@ -478,10 +501,6 @@ Future<void> jugarNivel(
             }
             await tocarClave(tester, 'vivir-tarde');
           case 'dormir':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/habitos/reloj-dormir.webp',
-            );
             final despertar = horaDecimal(paso.despertar);
             var acostarse = horaDecimal(paso.hasta) - 1;
             while (24 - acostarse + despertar < paso.horasMin) {
@@ -512,62 +531,24 @@ Future<void> jugarNivel(
         final buenos = reto.objetos.where((o) => o.correcto);
         switch (reto.tipo) {
           case 'buscar':
-            for (final id in const [
-              'manos',
-              'pomo',
-              'panuelo',
-              'balon',
-              'toalla',
-            ]) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/defensas/$id.webp',
-              );
-            }
             for (final o in buenos) {
               await tocarClave(tester, 'objeto-${o.id}');
             }
           case 'cazar':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/defensas/microbio.webp',
-            );
             for (final o in buenos) {
               await tocarClave(tester, 'celula-${o.id}');
             }
           case 'taponar':
-            for (final id in const ['corte-piel', 'plaqueta']) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/defensas/$id.webp',
-              );
-            }
             for (var i = 0; i < reto.huecos; i++) {
               await tocarClave(tester, 'pieza-${buenos.first.id}');
             }
           case 'lavar':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/defensas/lavabo.webp',
-            );
             final jabon = reto.opciones.firstWhere((o) => o.quita >= 1);
             await tocarClave(tester, 'herramienta-${jabon.id}');
             for (var i = 0; i < reto.frotes; i++) {
               await tocarClave(tester, 'frotar');
             }
           case 'elegir' || 'predecir':
-            if (const [
-              'estornudo',
-              'panuelo',
-              'herida',
-              'costra',
-              'vacuna',
-            ].contains(reto.escena)) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/defensas/${reto.escena}.webp',
-              );
-            }
             final buena = reto.opciones.firstWhere((o) => o.correcta);
             await tocarClave(tester, 'opcion-${buena.id}');
           case 'medidas':
@@ -577,10 +558,6 @@ Future<void> jugarNivel(
             }
             await tocarClave(tester, 'contagio-empezar');
           case 'vacunas':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/defensas/alumno-sano.webp',
-            );
             // Se vacuna a quienes rodean la mesa por donde llega el virus.
             final clase = nivel.clase!;
             final f0 = clase.cero ~/ clase.columnas;
@@ -611,32 +588,10 @@ Future<void> jugarNivel(
       final nivel = actividad.respiracion!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      await _comprobarWebp(
-        tester,
-        'assets/ilustraciones/retos/resp-pulmones.webp',
-      );
-      if (nivelId == 'dificil') {
-        await _comprobarWebp(
-          tester,
-          'assets/ilustraciones/retos/forma-piel-pulmones.webp',
-        );
-      }
       // Los animales salen barajados: se responde al que está en la mesa.
       for (var i = 0; i < nivel.animales.length; i++) {
         final animal = nivel.animales.firstWhere(
           (a) => find.byKey(ValueKey('mesa-${a.id}')).evaluate().isNotEmpty,
-        );
-        if (animal.id == 'ballena' || animal.id == 'tortuga-marina') {
-          await _comprobarWebp(
-            tester,
-            'assets/ilustraciones/retos/${animal.id}.webp',
-          );
-        }
-        await _comprobarWebp(
-          tester,
-          animal.id == 'trucha-arroyo'
-              ? 'assets/ilustraciones/retos/resp-branquias.webp'
-              : 'assets/ilustraciones/lupa/respira-${animal.id}.webp',
         );
         await tocarClave(tester, 'forma-${animal.forma}');
       }
@@ -644,12 +599,6 @@ Future<void> jugarNivel(
       final nivel = actividad.rescate!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      if (nivel.objetos.isNotEmpty) {
-        await _comprobarWebp(
-          tester,
-          'assets/ilustraciones/reserva/bosque-rio.webp',
-        );
-      }
       for (final objeto in nivel.objetos.where((o) => o.basura)) {
         await tocarClave(tester, 'objeto-${objeto.id}');
       }
@@ -657,38 +606,14 @@ Future<void> jugarNivel(
         await tocarClave(tester, 'contenedor-${residuo.contenedor}');
       }
       for (final especie in nivel.especies) {
-        await _comprobarWebp(
-          tester,
-          'assets/ilustraciones/reserva/mapa-${especie.habitat}.webp',
-        );
         for (final amenaza in especie.amenazas) {
-          await _comprobarWebp(
-            tester,
-            'assets/ilustraciones/reserva/guarda-${amenaza.id}.webp',
-          );
           await tocarClave(tester, 'mapa-${amenaza.id}');
         }
         expect(find.byType(FinJuego), findsNothing);
-        for (final medida in especie.medidas) {
-          await _comprobarWebp(
-            tester,
-            medida.id == 'conejos'
-                ? 'assets/ilustraciones/animales-sin-fondo/conejo.webp'
-                : 'assets/ilustraciones/reserva/guarda-${medida.id}.webp',
-            dentroDe: find.byKey(Key('medida-${medida.id}')),
-          );
-        }
         for (final amenaza in especie.amenazas) {
           // Se elige la medida y se toca su amenaza: avanza sin «Continuar».
           await tocarClave(tester, 'medida-${amenaza.medida}');
           await tocarClave(tester, 'mapa-${amenaza.id}');
-          if (amenaza == especie.amenazas.first && amenaza.id == 'presa') {
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/reserva/guarda-presa-escala.webp',
-              dentroDe: find.byKey(const Key('mapa-presa')),
-            );
-          }
         }
       }
     case 'linterna':
@@ -696,12 +621,6 @@ Future<void> jugarNivel(
         (n) => n.id == nivelId,
       );
       for (final escena in nivel.escenas) {
-        final arte = escena.brazo
-            ? const ['brazo-superior', 'brazo-antebrazo', 'biceps', 'triceps']
-            : [escena.dibujo];
-        for (final id in arte) {
-          await _comprobarWebp(tester, 'assets/ilustraciones/cuerpo/$id.webp');
-        }
         for (final objetivo in escena.objetivos) {
           expect(find.byType(FinJuego), findsNothing);
           // En el brazo, algunas partes se buscan con el brazo doblado o
@@ -731,24 +650,10 @@ Future<void> jugarNivel(
       for (final rollo in nivel.rollos) {
         if (rollo.vivero) {
           expect(find.byType(FinJuego), findsNothing);
-          await _comprobarWebp(
-            tester,
-            'assets/ilustraciones/vivero/${rollo.planta}-madre.webp',
-          );
-          await _comprobarWebp(
-            tester,
-            'assets/ilustraciones/vivero/${rollo.planta}-pieza-${rollo.respuesta}.webp',
-          );
           await tocarClave(tester, 'trozo-${rollo.respuesta}');
         }
-        for (final fotograma in rollo.fotogramas) {
-          final carta = rollo.carta(fotograma.id);
-          if (!rollo.vivero && carta != null) {
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/pelicula/${rollo.planta}-${carta.fase}.webp',
-            );
-          }
+        // Los fotogramas que vienen ya puestos no se llenan.
+        for (final fotograma in rollo.porLlenar) {
           expect(find.byType(FinJuego), findsNothing);
           await tocarClave(tester, 'carta-${fotograma.id}');
         }
@@ -766,14 +671,6 @@ Future<void> jugarNivel(
         expect(find.byType(FinJuego), findsNothing);
         switch (reto.tipo) {
           case 'colocar':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/luz/cuarto.webp',
-            );
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/luz/regadera.webp',
-            );
             for (final (maceta, sitio) in const [
               ('a', 'ventana'),
               ('b', 'armario'),
@@ -789,22 +686,9 @@ Future<void> jugarNivel(
           case 'crecer':
             for (var d = 0; d < reto.dias; d++) {
               await tocarClave(tester, 'dia-mas');
-              final dia = d + 1;
-              if (const [2, 5, 8, 10].contains(dia)) {
-                for (final luz in const ['luz', 'oscuras']) {
-                  await _comprobarWebp(
-                    tester,
-                    'assets/ilustraciones/luz/judia-$luz-$dia.webp',
-                  );
-                }
-              }
             }
             await tocarClave(tester, 'luz-seguir');
           case 'camino':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/luz/caja-laberinto.webp',
-            );
             for (final MapEntry(:key, :value) in huecosDelTallo(
               reto.caja!,
             ).entries) {
@@ -812,40 +696,16 @@ Future<void> jugarNivel(
             }
             await tocarClave(tester, 'luz-probar');
           case 'elodea':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/luz/elodea.webp',
-            );
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/luz/lampara.webp',
-            );
             for (final d in reto.medibles) {
               await tocarClave(tester, 'lampara-$d');
             }
             await tocarClave(tester, 'opcion-${reto.respuesta}');
           case 'fotosintesis':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/luz/fabrica-hoja.webp',
-            );
             for (final ranura in reto.ranuras) {
               await tocarClave(tester, 'ficha-${ranura.respuesta}');
               await tocarClave(tester, 'ranura-${ranura.id}');
             }
           default:
-            if (reto.escena == 'lago') {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/luz/lago.webp',
-              );
-            }
-            if (const ['girar', 'recuperar'].contains(reto.escena)) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/luz/judia-luz-10.webp',
-              );
-            }
             await tocarClave(tester, 'opcion-${reto.respuesta}');
         }
       }
@@ -857,77 +717,22 @@ Future<void> jugarNivel(
         expect(find.byType(FinJuego), findsNothing);
         switch (reto.tipo) {
           case 'remojar':
-            for (final id in const [
-              'judia-seca',
-              'sitio-agua',
-              'sitio-sol',
-              'sitio-nevera',
-            ]) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/germinacion/$id.webp',
-              );
-            }
             await tocarClave(tester, 'sitio-${reto.respuesta}');
           case 'pelar':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/germinacion/judia-hinchada.webp',
-            );
             for (var i = 0; i < 3; i++) {
               await tocarClave(tester, 'semilla-pelar');
-              if (i == 0) {
-                await _comprobarWebp(
-                  tester,
-                  'assets/ilustraciones/germinacion/judia-pelada.webp',
-                );
-              }
             }
           case 'abrir':
             for (var i = 0; i < 3; i++) {
               await tocarClave(tester, 'semilla-abrir');
             }
           case 'buscar':
-            for (final lado in const ['izquierdo', 'derecho']) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/germinacion/cotiledon-$lado.webp',
-              );
-            }
             await tocarClave(tester, 'parte-${reto.respuesta}');
           case 'detective':
-            final maceta = reto.problema == 'honda' ? 'bien' : reto.problema;
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/germinacion/maceta-$maceta.webp',
-            );
-            await tocarClave(tester, 'lupa');
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/germinacion/lupa-${reto.problema}.webp',
-            );
-            await tocarClave(tester, 'lupa');
-            final herramienta = switch (reto.respuesta) {
-              'regar' => 'luz/regadera',
-              'luz' => 'luz/lampara',
-              _ => 'germinacion/herramienta-${reto.respuesta}',
-            };
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/$herramienta.webp',
-            );
             await tocarClave(tester, 'herramienta-${reto.respuesta}');
           case 'girar':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/germinacion/germinador.webp',
-            );
             await tocarClave(tester, 'raiz-${PartidaSemilla.raizCreceHacia}');
           case 'cotiledones':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/germinacion/plantula.webp',
-            );
             for (final (veces, plantula) in [
               (3, 'dos'),
               (2, 'uno'),
@@ -939,30 +744,6 @@ Future<void> jugarNivel(
             }
             await tocarClave(tester, 'germinador-dias');
           default:
-            if (const ['desierto', 'surco'].contains(reto.escena)) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/germinacion/${reto.escena}.webp',
-              );
-            }
-            if (reto.escena == 'bajo-tierra') {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/germinacion/lupa-bien.webp',
-              );
-            }
-            final ficha = switch (reto.escena) {
-              'mitad' => const ['mitad-sembrada'],
-              'hojas' => const ['corte-tierra'],
-              'tamanos' => const ['semilla-calabaza', 'semilla-zanahoria'],
-              _ => const <String>[],
-            };
-            for (final id in ficha) {
-              await _comprobarWebp(
-                tester,
-                'assets/ilustraciones/germinacion/$id.webp',
-              );
-            }
             await tocarClave(tester, 'opcion-${reto.respuesta}');
         }
       }
@@ -974,16 +755,8 @@ Future<void> jugarNivel(
         expect(find.byType(FinJuego), findsNothing);
         switch (paso.tipo) {
           case 'organo':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/sentidos/cabeza.webp',
-            );
             await tocarClave(tester, 'sentido-${paso.respuesta}');
           case 'camino':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/sentidos/nervios.webp',
-            );
             for (final nodo in paso.orden) {
               await tocarClave(tester, 'nodo-$nodo');
             }
@@ -991,39 +764,13 @@ Future<void> jugarNivel(
             // Hacer la prueba no se evalúa: solo deja contestar.
             switch (paso.prueba) {
               case 'nariz-tapada':
-                for (final id in const ['antifaz', 'pinza', 'trozo']) {
-                  await _comprobarWebp(
-                    tester,
-                    'assets/ilustraciones/sentidos/$id.webp',
-                  );
-                }
                 await tocarClave(tester, 'trozo-1');
-                await _comprobarWebp(
-                  tester,
-                  'assets/ilustraciones/sentidos/trozo-mordido.webp',
-                );
                 await tocarClave(tester, 'pinza');
                 await tocarClave(tester, 'trozo-2');
               case 'dos-puntos':
-                for (final id in const ['espalda', 'compas-pata']) {
-                  await _comprobarWebp(
-                    tester,
-                    'assets/ilustraciones/sentidos/$id.webp',
-                  );
-                }
                 await tocarClave(tester, 'zona-yema');
                 await tocarClave(tester, 'zona-espalda');
               case 'regla':
-                for (final id in const [
-                  'regla',
-                  'mano-sujeta',
-                  'mano-espera',
-                ]) {
-                  await _comprobarWebp(
-                    tester,
-                    'assets/ilustraciones/sentidos/$id.webp',
-                  );
-                }
                 // Sin atraparla, la regla cae entera: también es un intento.
                 await tocarClave(tester, 'regla-soltar');
               default:
@@ -1040,18 +787,6 @@ Future<void> jugarNivel(
       );
       for (final paso in nivel.pasos) {
         expect(find.byType(FinJuego), findsNothing);
-        final arte = switch (paso.tipo) {
-          'buscar' => const ['nino'],
-          'ritmo' => ['corazon', paso.actividad],
-          'ruta' => const ['globulo-rojo', 'pulmones', 'musculo'],
-          'diafragma' => const ['tronco-respiracion', 'pulmones'],
-          'parada' => ['capilar', 'intercambio-${paso.lugar}'],
-          'aparato' => [paso.lugar],
-          _ => const <String>[],
-        };
-        for (final id in arte) {
-          await _comprobarWebp(tester, 'assets/ilustraciones/sangre/$id.webp');
-        }
         final prefijo = switch (paso.tipo) {
           'buscar' => 'zona',
           'ritmo' => 'latido',
@@ -1062,10 +797,6 @@ Future<void> jugarNivel(
         };
         if (paso.tipo == 'parada') {
           for (final sustancia in [...paso.salen, ...paso.entran]) {
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/sangre/$sustancia.webp',
-            );
             await tocarClave(tester, 'carga-$sustancia');
           }
         } else {
@@ -1078,55 +809,24 @@ Future<void> jugarNivel(
         expect(find.byType(FinJuego), findsNothing);
         switch (paso.tipo) {
           case 'camino':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/savia/maceta-sana.webp',
-            );
             for (final parte in paso.orden) {
               await tocarClave(tester, 'parte-$parte');
             }
           case 'gases':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/savia/hoja-${paso.momento}.webp',
-            );
             for (final gas in paso.orden) {
               await tocarClave(tester, 'gas-$gas');
             }
           case 'corte':
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/savia/apio-vaso.webp',
-            );
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/savia/cuchillo.webp',
-            );
+            await tocarClave(tester, 'esperar');
             await tocarClave(tester, 'cortar');
-            await _comprobarWebp(
-              tester,
-              'assets/ilustraciones/savia/apio-corte.webp',
-            );
             await tocarClave(tester, 'opcion-${paso.respuesta}');
           default:
-            final id = switch (paso.tipo) {
-              'regar' => 'savia/maceta-mustia',
-              'bolsas' => 'savia/bolsa-${paso.respuesta}',
-              'vasos' => 'savia/vasos',
-              'prediccion' =>
-                paso.escena == 'anillado'
-                    ? 'savia/anillado-${paso.respuesta}'
-                    : 'savia/clavel-corola',
-              _ => null,
-            };
-            if (id != null) {
-              await _comprobarWebp(tester, 'assets/ilustraciones/$id.webp');
-            }
             final prefijo = switch (paso.tipo) {
               'regar' => 'riego',
               'prediccion' => 'prediccion',
               'bolsas' => 'bolsa',
               'vasos' => 'vaso',
+              'tejido' => 'tejido',
               _ => 'opcion',
             };
             await tocarClave(tester, '$prefijo-${paso.respuesta}');
@@ -1136,17 +836,6 @@ Future<void> jugarNivel(
       final nivel = actividad.carrera!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
-      for (final tramo in nivel.tramos) {
-        await _comprobarWebp(
-          tester,
-          'assets/ilustraciones/carrera/tramo-${tramo.id}.webp',
-        );
-      }
-      await _comprobarWebp(
-        tester,
-        'assets/ilustraciones/carrera/calle-rival.webp',
-      );
-      await _comprobarWebp(tester, 'assets/ilustraciones/carrera/meta.webp');
       for (final ronda in nivel.rondas) {
         for (final corredor in ronda.corredores) {
           await tocarClave(tester, 'corredor-${corredor.id}');
@@ -1158,6 +847,17 @@ Future<void> jugarNivel(
           expect(find.byType(FinJuego), findsNothing);
           if (nivel.lupa) await tocarClave(tester, 'continuar-paso');
         }
+      }
+    case 'plato':
+      final nivel = actividad.plato!.niveles.firstWhere((n) => n.id == nivelId);
+      // Los pasos salen barajados: se juega el que está en pantalla.
+      for (var i = 0; i < nivel.pasos.length; i++) {
+        expect(find.byType(FinJuego), findsNothing);
+        final paso = nivel.pasos.firstWhere(
+          (p) =>
+              find.byKey(ValueKey('plato-paso-${p.id}')).evaluate().isNotEmpty,
+        );
+        await jugarPasoPlato(tester, actividad, paso);
       }
     case 'memoria':
       final nivel = actividad.memoria!.niveles.firstWhere(
@@ -1185,5 +885,42 @@ Future<void> jugarNivel(
       }
     default:
       fail('Tipo de juego sin recorrido de cierre: ${actividad.tipo}');
+  }
+}
+
+/// Juega bien [paso] de «Un plato que cuida», que está en pantalla.
+Future<void> jugarPasoPlato(
+  WidgetTester tester,
+  Actividad actividad,
+  PasoPlato paso,
+) async {
+  switch (paso.tipo) {
+    case 'merienda' || 'plato':
+      await tocarClave(tester, 'destino-${paso.respuesta}');
+    case 'comparar':
+      await tocarClave(tester, 'producto-${paso.respuesta}');
+    case 'semaforo':
+      final rojas = filasEnRojo(actividad.plato!.producto(paso.producto));
+      if (rojas.isEmpty) {
+        await tocarClave(tester, 'semaforo-ninguna');
+      }
+      for (final fila in rojas) {
+        await tocarClave(tester, 'fila-$fila');
+      }
+    case 'ingredientes':
+      final producto = actividad.plato!.producto(paso.producto);
+      for (final id
+          in paso.orden.isNotEmpty
+              ? paso.orden
+              : [producto.ingredientes.first.id]) {
+        await tocarClave(tester, 'ingrediente-$id');
+      }
+    case 'terrones':
+      for (var t = 0; t < terronesDe(paso); t++) {
+        await tocarClave(tester, 'terrones-mas');
+      }
+      await tocarClave(tester, 'terrones-comprobar');
+    default:
+      await tocarClave(tester, 'opcion-${paso.respuesta}');
   }
 }

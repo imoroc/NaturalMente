@@ -88,14 +88,23 @@ void main() {
     await _atras(tester);
     await _tocar(tester, 'juego-herbario');
     await _tocar(tester, 'nivel-facil');
-    expect(find.text('Root', skipOffstage: false), findsWidgets);
-    await _tocar(tester, 'pieza-raiz');
-    expect(find.text('Selected: Root. Tap its place.'), findsOneWidget);
+    expect(find.text('Challenge 1 of 3'), findsOneWidget);
+    expect(
+      find.text(
+        'Each part of a plant does a job. Give it a piece and put it to the test.',
+      ),
+      findsOneWidget,
+    );
     await _idiomaEnPartida(tester, 'es');
-    expect(find.text('Seleccionada: Raíz. Toca su sitio.'), findsOneWidget);
+    expect(find.text('Reto 1 de 3'), findsOneWidget);
+    expect(
+      find.text(
+        'Cada parte de la planta hace un trabajo. Ponle una pieza y ponla a prueba.',
+      ),
+      findsOneWidget,
+    );
     await _idiomaEnPartida(tester, 'en');
-    await _tocar(tester, 'destino-raiz');
-    expect(find.textContaining('The root takes water'), findsWidgets);
+    expect(find.text('Challenge 1 of 3'), findsOneWidget);
     await _atras(tester);
     await _atras(tester);
     await _tocar(tester, 'zona-cuerpo');
@@ -105,9 +114,12 @@ void main() {
     await _atras(tester);
     await _tocar(tester, 'juego-vida');
     await _tocar(tester, 'nivel-facil');
-    await _tocar(tester, 'comprobar');
+    expect(find.text("A baby's story"), findsOneWidget);
+    await _tocar(tester, 'paso-cuidados');
     expect(
-      find.text('Include all four steps, each exactly once.'),
+      find.text(
+        'Think about the very beginning: something so small it can only be seen with a microscope.',
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

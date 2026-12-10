@@ -530,11 +530,14 @@ class _RescatePageState extends State<RescatePage>
           ),
         ),
       ],
-      centro: (context, _, _) => Column(
+      // Los dibujos miden su alto con el ancho de la pantalla y colocan las
+      // cosas con su ancho real (ver LayoutBuilder), que es mayor si el
+      // centro se encoge.
+      centro: (context, _, alto) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
         if (nivel.esEscena) ..._escena(partida, ancho),
-        if (nivel.esContenedores) ..._contenedores(partida, ancho),
+        if (nivel.esContenedores) ..._contenedores(partida, alto),
         if (nivel.esEspecies) ..._especies(partida, ancho),
         const SizedBox(height: 12),
         if (partida.completa) ...[
@@ -579,18 +582,20 @@ class _RescatePageState extends State<RescatePage>
         borderRadius: BorderRadius.circular(22),
         child: SizedBox(
           height: alto,
-          child: Stack(
-            children: [
-              const Positioned.fill(child: EscenaReserva()),
-              for (final objeto in nivel.objetos)
-                Positioned(
-                  left: objeto.x * (ancho - tamano),
-                  top: objeto.y * (alto - tamano),
-                  width: tamano,
-                  height: tamano,
-                  child: _objetoEscena(partida, objeto, tamano),
-                ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, c) => Stack(
+              children: [
+                const Positioned.fill(child: EscenaReserva()),
+                for (final objeto in nivel.objetos)
+                  Positioned(
+                    left: objeto.x * (c.maxWidth - tamano),
+                    top: objeto.y * (alto - tamano),
+                    width: tamano,
+                    height: tamano,
+                    child: _objetoEscena(partida, objeto, tamano),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -645,16 +650,15 @@ class _RescatePageState extends State<RescatePage>
 
   // --- Medio: los contenedores ---
 
-  List<Widget> _contenedores(PartidaRescate partida, double ancho) {
+  List<Widget> _contenedores(PartidaRescate partida, double? alto) {
     final nivel = partida.nivel;
     final residuo = partida.residuoActual;
-    final enColumna = ancho < 420;
     return [
       Texto(
         'Residuos separados: ${partida.residuosColocados} de ${nivel.residuos.length}',
         style: const TextStyle(fontWeight: FontWeight.w800),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       if (residuo != null)
         Center(
           child: Draggable<String>(
@@ -674,18 +678,59 @@ class _RescatePageState extends State<RescatePage>
             child: _tarjetaResiduo(residuo),
           ),
         ),
-      const SizedBox(height: 12),
-      GridView.count(
-        crossAxisCount: enColumna ? 2 : 4,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: .95,
-        children: [
-          for (final contenedor in nivel.contenedores)
-            _botonContenedor(partida, contenedor),
-        ],
+      const SizedBox(height: 10),
+      // Los contenedores en dos filas que ocupan el hueco que deja el
+      // residuo, sin pasarse del alto que hay para que no se corte la fila
+      // de abajo.
+      LayoutBuilder(
+        builder: (context, c) {
+          const separacion = 8.0;
+          // Si no hay alto para dos filas (un móvil en horizontal), van
+          // todos en una.
+          final filas = alto == null
+              ? (c.maxWidth < 600 ? 2 : 1)
+              : ((alto - 150 - separacion) / 2 >= 96 || c.maxWidth < 480
+                    ? 2
+                    : 1);
+          final porFila = (nivel.contenedores.length / filas).ceil();
+          final anchoCelda =
+              (c.maxWidth - separacion * (porFila - 1)) / porFila;
+          final altoCelda = math.min(
+            alto == null
+                ? 150.0
+                : ((alto - 150 - separacion * (filas - 1)) / filas).clamp(
+                    96.0,
+                    260.0,
+                  ),
+            anchoCelda * 1.1,
+          );
+          return Column(
+            children: [
+              for (var fila = 0; fila < filas; fila++) ...[
+                if (fila > 0) const SizedBox(height: separacion),
+                SizedBox(
+                  height: altoCelda,
+                  child: Row(
+                    children: [
+                      for (var i = fila * porFila;
+                          i < math.min((fila + 1) * porFila, nivel.contenedores.length);
+                          i++) ...[
+                        if (i > fila * porFila) const SizedBox(width: separacion),
+                        Expanded(
+                          child: _botonContenedor(
+                            partida,
+                            nivel.contenedores[i],
+                            math.max(90, altoCelda - 44),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     ];
   }
@@ -693,8 +738,8 @@ class _RescatePageState extends State<RescatePage>
   Widget _tarjetaResiduo(Residuo residuo) {
     return Container(
       key: ValueKey('residuo-${residuo.id}'),
-      width: 150,
-      padding: const EdgeInsets.all(10),
+      width: 200,
+      padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(Colors.white),
         borderRadius: BorderRadius.circular(22),
@@ -709,22 +754,26 @@ class _RescatePageState extends State<RescatePage>
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          DibujoResiduo(id: residuo.id, tamano: 84),
-          const SizedBox(height: 4),
-          Texto(
-            residuo.nombre,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+          DibujoResiduo(id: residuo.id, tamano: 64),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Texto(
+              residuo.nombre,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _botonContenedor(PartidaRescate partida, Opcion contenedor) {
+  Widget _botonContenedor(
+    PartidaRescate partida,
+    Opcion contenedor,
+    double lado,
+  ) {
     final fallo =
         partida.resultado?.acierto == false &&
         partida.ultimaEleccion == contenedor.id;
@@ -751,12 +800,12 @@ class _RescatePageState extends State<RescatePage>
             ),
             destacada: encima || fallo,
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(4),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
-                    child: DibujoContenedor(id: contenedor.id, tamano: 90),
+                    child: DibujoContenedor(id: contenedor.id, tamano: lado),
                   ),
                   Texto(
                     contenedor.nombre,
@@ -764,7 +813,8 @@ class _RescatePageState extends State<RescatePage>
                     maxLines: 2,
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
-                      fontSize: 12.5,
+                      fontSize: 11.5,
+                      height: 1.1,
                       color: context.coloresNaturales.contenido(
                         Color(0xFF1E293B),
                       ),
@@ -790,13 +840,17 @@ class _RescatePageState extends State<RescatePage>
     );
     if (especie == null) return [aSalvo];
     final total = especie.amenazas.length;
-    final alto = math.min(ancho * .7, 400.0);
-    final tamano = math.max(46.0, math.min(60.0, ancho / 7.5));
+    // El mapa y sus elementos crecen con el ancho, y cada elemento se coloca
+    // en proporción, así que el paisaje queda igual en cualquier pantalla.
+    final alto = math.min(ancho * .72, 420.0);
+    final tamano = (math.min(ancho / 8, alto / 4.4)).clamp(36.0, 60.0);
+    final anchoElemento = tamano * 1.75;
+    final altoElemento = tamano * 1.35 + 30;
     return [
       aSalvo,
-      const SizedBox(height: 10),
+      const SizedBox(height: 6),
       _tarjetaEspecie(partida, especie),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       Texto(
         partida.actuando
             ? '2 · Lleva cada medida a la amenaza que soluciona'
@@ -815,33 +869,39 @@ class _RescatePageState extends State<RescatePage>
             : 'Amenazas encontradas: ${partida.amenazasEncontradas} de $total',
         style: Theme.of(context).textTheme.bodySmall,
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 6),
       ClipRRect(
         key: ValueKey('mapa-${especie.id}'),
         borderRadius: BorderRadius.circular(22),
         child: SizedBox(
           height: alto,
-          child: Stack(
-            children: [
-              Positioned.fill(child: MapaHabitatReserva(habitat: especie.habitat)),
-              for (final elemento in especie.elementos)
-                Positioned(
-                  left: elemento.x * (ancho - tamano * 1.85),
-                  top: elemento.y * (alto - tamano * 1.75),
-                  width: tamano * 1.85,
-                  child: _elementoMapa(partida, especie, elemento, tamano),
+          child: LayoutBuilder(
+            builder: (context, c) => Stack(
+              children: [
+                Positioned.fill(
+                  child: MapaHabitatReserva(habitat: especie.habitat),
                 ),
-            ],
+                for (final elemento in especie.elementos)
+                  // Un poco más ancho que el dibujo, para que la etiqueta no
+                  // parta las palabras largas.
+                  Positioned(
+                    left: elemento.x * (c.maxWidth - anchoElemento - 4) - 8,
+                    top: elemento.y * (alto - altoElemento - 4) + 4,
+                    width: anchoElemento + 24,
+                    child: _elementoMapa(partida, especie, elemento, tamano),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
       if (partida.actuando) ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Texto(
           'Arrastra una medida hasta su amenaza, o tócala y toca la amenaza.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -860,66 +920,68 @@ class _RescatePageState extends State<RescatePage>
     final total = especie.amenazas.length;
     // La población empieza baja y se recupera con cada amenaza resuelta.
     final vivos = 1 + (4 * partida.amenazasResueltas / total).round();
+    // Compacta: el dibujo a un lado y, al otro, el nombre, la población y la
+    // presentación.
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
       decoration: BoxDecoration(
         color: context.coloresNaturales.superficie(const Color(0xFFF0FDF4)),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: context.coloresNaturales.borde(const Color(0xFF4ADE80)),
           width: 2.5,
         ),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              DibujoNuevoJuego(id: especie.dibujo, tamano: 80),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Texto(
-                      especie.nombre,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 4),
-                    Texto(especie.presentacion),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Semantics(
-            label: context.traducir('Población'),
-            value: '$vivos / 5',
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
+          DibujoNuevoJuego(id: especie.dibujo, tamano: 64),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Texto(
-                  'Población',
-                  style: TextStyle(
-                    fontSize: 12,
+                  especie.nombre,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w900,
-                    color: context.coloresNaturales.contenido(
-                      const Color(0xFF166534),
-                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                for (var i = 0; i < 5; i++)
-                  AnimatedOpacity(
-                    opacity: i < vivos ? 1 : .2,
-                    duration: Duration(
-                      milliseconds: MediaQuery.disableAnimationsOf(context)
-                          ? 0
-                          : 450,
-                    ),
-                    child: DibujoNuevoJuego(id: especie.dibujo, tamano: 26),
+                Texto(
+                  especie.presentacion,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 4),
+                Semantics(
+                  label: context.traducir('Población'),
+                  value: '$vivos / 5',
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Texto(
+                        'Población',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: context.coloresNaturales.contenido(
+                            const Color(0xFF166534),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      for (var i = 0; i < 5; i++)
+                        AnimatedOpacity(
+                          opacity: i < vivos ? 1 : .2,
+                          duration: Duration(
+                            milliseconds: MediaQuery.disableAnimationsOf(context)
+                                ? 0
+                                : 450,
+                          ),
+                          child: DibujoNuevoJuego(id: especie.dibujo, tamano: 22),
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
@@ -1043,7 +1105,7 @@ class _RescatePageState extends State<RescatePage>
                   const SizedBox(height: 3),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
+                      horizontal: 4,
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(

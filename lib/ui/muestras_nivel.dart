@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_habitats.dart';
+import 'package:naturalmente/ui/dibujos_huerto.dart';
+import 'package:naturalmente/ui/dibujos_porte.dart';
+import 'package:naturalmente/ui/tema.dart';
 
-/// Dibujos de las tarjetas de nivel de `JuegoPage`
-/// (clave `actividad/nivel`). La muestra puede ser un identificador de
-/// criatura u opción, o una ruta de WebP relativa a `assets/`.
+/// Dibujos de la tarjeta de cada nivel en los juegos de tipo `lugar` y
+/// `orden` (clave `actividad/nivel`). Los pasos de la vida llevan `vida:`, las
+/// plantas del porte `porte:` y las de la huerta `huerto:`.: un animal del nivel y lo que se hace con él
+/// (su hábitat, su dieta, su huella o su grupo). Los niveles que no están
+/// aquí enseñan solo el resumen.
 const muestrasNivelLugar = <String, List<String>>{
   'hogar/facil': ['camello', 'desierto'],
   'hogar/medio': ['tucan', 'selva'],
@@ -15,33 +20,24 @@ const muestrasNivelLugar = <String, List<String>>{
   'grupos/facil': ['caballo-prado', 'grupo-vertebrado'],
   'grupos/medio': ['lagartija-sol', 'vert-reptil-anfibio'],
   'grupos/dificil': ['lagartija-sol', 'temp-sangre'],
-  'polinizacion/facil': ['ilustraciones/retos/sepalo-verde'],
-  'polinizacion/medio': ['ilustraciones/retos/viaje-viento'],
-  'polinizacion/dificil': ['ilustraciones/retos/enebro-galbulo'],
-  'estaciones/facil': ['ilustraciones/retos/haya-otono'],
-  'estaciones/medio': ['ilustraciones/retos/roble-lobulada'],
-  'estaciones/dificil': ['ilustraciones/retos/hayedo-niebla'],
-  'huerta/facil': ['ilustraciones/retos/zanahoria-raiz'],
-  'huerta/medio': ['ilustraciones/retos/tomate-fruto'],
-  'huerta/dificil': ['ilustraciones/retos/trigo-harina'],
-  'piezas/facil': ['cromos/partes-del-cuerpo'],
-  'piezas/medio': ['cromos/aparato-respiratorio'],
-  'piezas/dificil': ['cromos/aparato-circulatorio'],
-  'plantas/facil': [
-    'ilustraciones/plantas/arbol',
-    'ilustraciones/plantas/hierba',
-  ],
-  'plantas/medio': ['ilustraciones/plantas/arbusto'],
-  'plantas/dificil': ['ilustraciones/plantas/tomatera'],
-  'plato/facil': ['ilustraciones/plato/plato-manzana'],
-  'plato/medio': ['ilustraciones/plato/mitad-verdura'],
-  'plato/dificil': ['ilustraciones/plato/plato-yogur-etiqueta'],
-  'emociones/facil': ['ilustraciones/emociones/columpio'],
-  'emociones/medio': ['ilustraciones/emociones/libros-suelo'],
-  'emociones/dificil': ['ilustraciones/emociones/equipo-solo'],
-  'vida/facil': ['cromos/una-vida'],
-  'vida/medio': ['cromos/partes-de-la-celula'],
-  'vida/dificil': ['cromos/etapas-vida'],
+  'plantas/facil': ['porte:pino', 'porte:margarita'],
+  'plantas/medio': ['porte:lavanda', 'porte:adelfa'],
+  'plantas/dificil': ['porte:bonsai', 'porte:platanera'],
+  'polinizacion/facil': ['petalo-color', 'saco-polinico'],
+  'polinizacion/medio': ['diente-leon', 'coco-costa'],
+  'polinizacion/dificil': ['pino-pina', 'helecho-soros'],
+  'estaciones/facil': ['haya-otono', 'pino-verde'],
+  'estaciones/medio': ['roble-lobulada', 'castano-aserrada'],
+  'estaciones/dificil': ['hayedo-niebla', 'encinar-seco'],
+  'huerta/facil': ['huerto:zanahoria', 'huerto:tomatera'],
+  'huerta/medio': ['huerto:patata', 'huerto:alcachofa'],
+  'huerta/dificil': ['huerto:trigo', 'huerto:algodonero'],
+  'piezas/facil': ['corazon', 'pulmones'],
+  'piezas/medio': ['esqueleto', 'cerebro'],
+  'piezas/dificil': ['higado', 'rinones'],
+  'emociones/facil': ['columpio', 'tormenta'],
+  'emociones/medio': ['funcion-cole', 'dibujo-roto'],
+  'emociones/dificil': ['examen', 'ruidos-noche'],
 };
 
 /// Un dibujo pequeño de [muestrasNivelLugar]: un hábitat, un icono de opción
@@ -54,16 +50,17 @@ class MuestraNivelLugar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (id.contains('/')) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(7),
-        child: Image.asset(
-          'assets/$id.webp',
-          width: tamano,
-          height: tamano,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-        ),
+    if (id.startsWith('vida:')) {
+      return DibujoPasoVida(id: id.substring(5), tamano: tamano);
+    }
+    if (id.startsWith('porte:') || id.startsWith('huerto:')) {
+      final porte = id.startsWith('porte:');
+      final planta = id.substring(id.indexOf(':') + 1);
+      return MiniaturaPintor(
+        tamano: tamano,
+        pintor: porte
+            ? PintorPortePlanta(id: planta, retrato: true)
+            : PintorAlimentoHuerto(planta),
       );
     }
     if (idsHabitats.contains(id)) return EscenaHabitat(id: id, tamano: tamano);
@@ -131,6 +128,48 @@ class MuestrasYResumen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Un dibujo de un juego en pequeño, dentro de una baldosa redondeada, para
+/// las tarjetas del selector de nivel. [alto] es el alto del dibujo por cada
+/// 100 de ancho, como lo pinta su pintor.
+class MiniaturaPintor extends StatelessWidget {
+  const MiniaturaPintor({
+    required this.pintor,
+    this.alto = 100,
+    this.tamano = 38,
+    this.fondo = const Color(0xFFF0FDF4),
+    this.borde = const Color(0xFFBBF7D0),
+    super.key,
+  });
+
+  final CustomPainter pintor;
+  final double alto;
+  final double tamano;
+  final Color fondo;
+  final Color borde;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      width: tamano,
+      height: tamano,
+      padding: EdgeInsets.all(tamano * .07),
+      decoration: BoxDecoration(
+        color: colores.superficie(fondo),
+        borderRadius: BorderRadius.circular(tamano * .26),
+        border: Border.all(color: colores.borde(borde)),
+      ),
+      child: FittedBox(
+        child: SizedBox(
+          width: 100,
+          height: alto,
+          child: CustomPaint(painter: pintor),
+        ),
+      ),
     );
   }
 }

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/respiracion.dart';
@@ -16,9 +15,9 @@ import 'package:naturalmente/ui/dibujos_respiracion.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «¿Cómo respira?»: sale un animal cada vez, con la lupa siempre a la
 /// vista, y se lleva a su forma de respirar.
@@ -225,8 +224,6 @@ class _RespiracionPageState extends State<RespiracionPage>
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -239,108 +236,22 @@ class _RespiracionPageState extends State<RespiracionPage>
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < _respiracion.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _respiracion.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF38BDF8),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF0369A1),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            for (final forma in nivel.formas.skip(
-                              math.max(0, nivel.formas.length - 3),
-                            ))
-                              Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: IconoFormaRespira(
-                                  forma: forma.id,
-                                  tamano: 30,
-                                ),
-                              ),
-                            const SizedBox(width: 6),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: _respiracion.niveles[i].id,
+              nombre: _respiracion.niveles[i].nombre,
+              curso: _respiracion.niveles[i].curso,
+              resumen: _respiracion.niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(
+                widget.actividad,
+                _respiracion.niveles[i].id,
+              ),
+              muestras: [
+                for (final id in _muestrasNivel(_respiracion.niveles[i].id))
+                  DibujoAnimalRespira(id: id, tamano: TarjetaNivel.ladoMuestra),
+              ],
+              onTap: () => _empezar(_respiracion.niveles[i]),
             ),
             const SizedBox(height: 12),
           ],
@@ -391,26 +302,26 @@ class _RespiracionPageState extends State<RespiracionPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: tarjeta),
-              const SizedBox(width: 10),
-              Expanded(child: lupa),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tarjeta),
+                const SizedBox(width: 10),
+                Expanded(child: lupa),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        _observacion(animal),
-        const SizedBox(height: 14),
-        Texto(
-          '¿Cómo respira? Arrastra el animal a su caja o toca la caja.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        ..._cajas(p, ancho),
+          const SizedBox(height: 10),
+          _observacion(animal),
+          const SizedBox(height: 14),
+          Texto(
+            '¿Cómo respira? Arrastra el animal a su caja o toca la caja.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          ..._cajas(p, ancho),
         ],
       ),
       abajo: const [],
@@ -630,3 +541,10 @@ class _RespiracionPageState extends State<RespiracionPage>
     );
   }
 }
+
+/// Dos animales que solo salen en cada nivel, para la tarjeta del selector.
+List<String> _muestrasNivel(String nivelId) => switch (nivelId) {
+  'facil' => const ['ballena', 'sardina-banco'],
+  'medio' => const ['abeja-colmena', 'cangrejo-playa'],
+  _ => const ['rana-charca', 'medusa-mar'],
+};

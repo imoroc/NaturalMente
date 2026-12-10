@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/escenas_dia_natu.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
-// Piezas visuales de «Un día con Natu»: fondos WebP, horas y reloj.
+// Piezas visuales de «Un día con Natu»: fondos, horas e indicadores.
 
 const _contorno = Color(0xFF4A3426);
 
@@ -58,43 +59,15 @@ const _inicialesDia = {
       ),
     };
 
-({IconData icono, List<Color> cielo}) _momento(String id) => switch (id) {
-  'despertar' => (
-    icono: Icons.alarm_rounded,
-    cielo: const [Color(0xFFFDE68A), Color(0xFFFFF7ED)],
-  ),
-  'desayuno' => (
-    icono: Icons.free_breakfast_rounded,
-    cielo: const [Color(0xFFFDE68A), Color(0xFFFFFBEB)],
-  ),
-  'cole' => (
-    icono: Icons.school_rounded,
-    cielo: const [Color(0xFF93C5FD), Color(0xFFE0F2FE)],
-  ),
-  'recreo' => (
-    icono: Icons.sports_soccer_rounded,
-    cielo: const [Color(0xFF7DD3FC), Color(0xFFE0F2FE)],
-  ),
-  'comida' => (
-    icono: Icons.restaurant_rounded,
-    cielo: const [Color(0xFF93C5FD), Color(0xFFEFF6FF)],
-  ),
-  'tarde' => (
-    icono: Icons.wb_sunny_rounded,
-    cielo: const [Color(0xFFFDBA74), Color(0xFFFFEDD5)],
-  ),
-  'cena' => (
-    icono: Icons.dinner_dining_rounded,
-    cielo: const [Color(0xFFC4B5FD), Color(0xFFF5F3FF)],
-  ),
-  'semana' => (
-    icono: Icons.calendar_month_rounded,
-    cielo: const [Color(0xFFA7F3D0), Color(0xFFECFDF5)],
-  ),
-  _ => (
-    icono: Icons.nightlight_round,
-    cielo: const [Color(0xFF6366F1), Color(0xFFC7D2FE)],
-  ),
+({List<Color> cielo}) _momento(String id) => switch (id) {
+  'despertar' => (cielo: const [Color(0xFFFDE68A), Color(0xFFFFF7ED)]),
+  'desayuno' => (cielo: const [Color(0xFFFDE68A), Color(0xFFFFFBEB)]),
+  'recreo' => (cielo: const [Color(0xFF7DD3FC), Color(0xFFE0F2FE)]),
+  'comida' => (cielo: const [Color(0xFF93C5FD), Color(0xFFEFF6FF)]),
+  'tarde' => (cielo: const [Color(0xFFFDBA74), Color(0xFFFFEDD5)]),
+  'cena' => (cielo: const [Color(0xFFC4B5FD), Color(0xFFF5F3FF)]),
+  'semana' => (cielo: const [Color(0xFFA7F3D0), Color(0xFFECFDF5)]),
+  _ => (cielo: const [Color(0xFF6366F1), Color(0xFFC7D2FE)]),
 };
 
 /// El icono redondo de un momento del día.
@@ -107,7 +80,6 @@ class IconoMomentoDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = _momento(momento);
-    final respaldo = Icon(m.icono, size: tamano * .55, color: _contorno);
     return Container(
       width: tamano,
       height: tamano,
@@ -120,25 +92,13 @@ class IconoMomentoDia extends StatelessWidget {
         ),
         border: Border.all(color: _contorno, width: 2),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: momento == 'semana'
-          ? Image.asset(
-              'assets/cromos/cuidar-sentidos.webp',
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-              errorBuilder: (context, error, stackTrace) => respaldo,
-            )
-          : IlustracionEstatica(
-              grupo: 'habitos',
-              id: 'escena-$momento',
-              ajuste: BoxFit.cover,
-              respaldo: respaldo,
-            ),
+      child: CustomPaint(painter: PintorEmblemaMomento(momento)),
     );
   }
 }
 
-/// La escena del momento: el cielo de esa hora, su icono y la hora.
+/// La escena del momento: el sitio donde está Natu a esa hora, con su
+/// cielo, y la hora encima.
 class EscenaMomento extends StatelessWidget {
   const EscenaMomento({required this.momento, required this.hora, super.key});
 
@@ -146,94 +106,68 @@ class EscenaMomento extends StatelessWidget {
   final String hora;
 
   @override
-  Widget build(BuildContext context) {
-    final m = _momento(momento);
-    final noche = momento == 'noche';
+  Widget build(BuildContext context) => LayoutBuilder(
     // En el móvil, más baja: deja sitio a las opciones.
-    return LayoutBuilder(
-      builder: (context, c) => _construir(m, noche, movil: c.maxWidth < 560),
-    );
-  }
-
-  Widget _construir(
-    ({IconData icono, List<Color> cielo}) m,
-    bool noche, {
-    required bool movil,
-  }) {
-    final borde = BorderRadius.circular(18);
-    return Container(
-      height: movil ? 60 : 86,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: borde,
-        border: Border.all(color: _contorno.withValues(alpha: .5), width: 2),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          IlustracionEstatica(
-            grupo: 'habitos',
-            id: 'escena-$momento',
-            ajuste: BoxFit.cover,
-            respaldo: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: m.cielo,
-                ),
+    builder: (context, c) {
+      final movil = c.maxWidth < 560;
+      return Container(
+        height: movil ? 104 : 132,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: _contorno.withValues(alpha: .5), width: 2),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              child: IlustracionEstatica(
+                grupo: 'habitos',
+                id: 'escena-$momento',
+                ajuste: BoxFit.cover,
+                respaldo: CustomPaint(painter: PintorEscenaDia(momento)),
               ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Icon(
-                    m.icono,
-                    size: movil ? 34 : 46,
-                    color: noche ? Colors.white : _contorno,
+            ),
+            if (hora.isNotEmpty)
+              Positioned(
+                right: 10,
+                top: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .9),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: _contorno, width: 1.5),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 20,
+                        color: _contorno,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        hora,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: _contorno,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ),
-          if (hora.isNotEmpty)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                margin: const EdgeInsets.only(right: 12),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .94),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.schedule_rounded,
-                      size: 20,
-                      color: _contorno,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      hora,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: _contorno,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// La línea del día: un punto por momento, el actual grande.
@@ -296,21 +230,26 @@ class LineaDelDia extends StatelessWidget {
   }
 }
 
-/// Los medidores de Natu. Con [vistaPrevia] se ve hacia dónde irían.
+/// Los medidores de Natu. Con [vistaPrevia] se ve hacia dónde irían; con
+/// [ultimoCambio], cuánto subió o bajó cada uno con lo último que hizo.
 class MedidoresNatu extends StatelessWidget {
   const MedidoresNatu({
     required this.valores,
     this.vistaPrevia = const {},
+    this.ultimoCambio = const {},
     super.key,
   });
 
   final Map<String, int> valores;
   final Map<String, int> vistaPrevia;
+  final Map<String, int> ultimoCambio;
 
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     final rapido = MediaQuery.disableAnimationsOf(context);
+    final previo = vistaPrevia.isNotEmpty;
+    final numeros = previo ? vistaPrevia : ultimoCambio;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
       decoration: BoxDecoration(
@@ -322,14 +261,40 @@ class MedidoresNatu extends StatelessWidget {
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Siempre ocupa su sitio, para que los medidores no salten.
+          Visibility(
+            visible: numeros.isNotEmpty,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Texto(
+                previo
+                    ? 'Así quedaría con eso:'
+                    : 'Así ha cambiado con lo último que hizo:',
+                key: const Key('medidores-leyenda'),
+                textAlign: TextAlign.right,
+                maxLines: 2,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: colores.contenido(const Color(0xFF64748B)),
+                ),
+              ),
+            ),
+          ),
           for (final id in medidoresDia)
             Builder(
               builder: (context) {
                 final m = medidor(id);
                 final valor = valores[id] ?? 0;
-                final cambio = vistaPrevia[id] ?? 0;
-                final destino = (valor + cambio).clamp(0, 100);
+                final cambio = numeros[id] ?? 0;
+                final destino = previo
+                    ? (valor + cambio).clamp(0, 100)
+                    : valor.clamp(0, 100);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Semantics(
@@ -382,7 +347,7 @@ class MedidoresNatu extends StatelessWidget {
                                             widthFactor: v,
                                             heightFactor: 1,
                                             child: ColoredBox(
-                                              color: cambio < 0
+                                              color: previo && cambio < 0
                                                   ? EstilosJuego.fallo
                                                   : m.color,
                                             ),
@@ -440,7 +405,9 @@ class DibujoOpcionDia extends StatelessWidget {
       grupo: 'habitos',
       id: id,
       respaldo: CustomPaint(
-        painter: PintorHabitoCartoon(id: id, color: const Color(0xFF0D9488)),
+        painter: dibujosOpcionDia.contains(id)
+            ? PintorOpcionDia(id)
+            : PintorHabitoCartoon(id: id, color: const Color(0xFF0D9488)),
       ),
     ),
   );
@@ -462,41 +429,6 @@ IconData iconoBloque(String tipo, String id) => switch (tipo) {
   _ => id == 'ducha' ? Icons.shower_rounded : Icons.auto_stories_rounded,
 };
 
-class DibujoBloqueHabito extends StatelessWidget {
-  const DibujoBloqueHabito({
-    required this.tipo,
-    required this.id,
-    required this.tamano,
-    this.color,
-    super.key,
-  });
-
-  final String tipo;
-  final String id;
-  final double tamano;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final arte = switch (id) {
-      'parque' => 'jugar-parque',
-      'merienda' => 'fruta-agua',
-      'ducha' => 'ducha-diaria',
-      _ => 'bloque-$id',
-    };
-    final respaldo = Icon(iconoBloque(tipo, id), size: tamano, color: color);
-    return SizedBox.square(
-      dimension: tamano,
-      child: IlustracionEstatica(
-        grupo: 'habitos',
-        id: arte,
-        tinte: arte.startsWith('bloque-') ? color : null,
-        respaldo: respaldo,
-      ),
-    );
-  }
-}
-
 /// Un reloj de doce horas con la hora de acostarse (luna) y la del
 /// despertador (sol), y el arco de horas dormidas.
 class RelojDormir extends StatelessWidget {
@@ -513,34 +445,18 @@ class RelojDormir extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: SizedBox.square(
       dimension: 190,
-      child: IlustracionEstatica(
-        grupo: 'habitos',
-        id: 'reloj-dormir',
-        respaldo: CustomPaint(
-          painter: _PintorReloj(acostarse: acostarse, despertar: despertar),
-        ),
-        sobreImagen: CustomPaint(
-          painter: _PintorReloj(
-            acostarse: acostarse,
-            despertar: despertar,
-            soloIndicadores: true,
-          ),
-        ),
+      child: CustomPaint(
+        painter: _PintorReloj(acostarse: acostarse, despertar: despertar),
       ),
     ),
   );
 }
 
 class _PintorReloj extends CustomPainter {
-  _PintorReloj({
-    required this.acostarse,
-    required this.despertar,
-    this.soloIndicadores = false,
-  });
+  _PintorReloj({required this.acostarse, required this.despertar});
 
   final double acostarse;
   final double despertar;
-  final bool soloIndicadores;
 
   Offset _punto(Offset c, double r, double hora) {
     final a = (hora % 12) / 12 * 2 * math.pi - math.pi / 2;
@@ -551,17 +467,15 @@ class _PintorReloj extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2 - 8;
-    if (!soloIndicadores) {
-      canvas.drawCircle(c, r, Paint()..color = const Color(0xFF312E81));
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..color = _contorno,
-      );
-    }
+    canvas.drawCircle(c, r, Paint()..color = const Color(0xFF312E81));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = _contorno,
+    );
     // Arco de las horas dormidas (dos vueltas si pasa de 12 h).
     final horas = 24 - acostarse + despertar;
     final inicio = (acostarse % 12) / 12 * 2 * math.pi - math.pi / 2;
@@ -595,10 +509,10 @@ class _PintorReloj extends CustomPainter {
       final texto = TextPainter(
         text: TextSpan(
           text: '$h',
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: soloIndicadores ? _contorno : Colors.white,
+            color: Colors.white,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -611,15 +525,11 @@ class _PintorReloj extends CustomPainter {
     }
     // Luna (acostarse) y sol (despertar).
     final luna = _punto(c, r - 14, acostarse);
-    canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        Path()..addOval(Rect.fromCircle(center: luna, radius: 13)),
-        Path()..addOval(
-          Rect.fromCircle(center: luna + const Offset(5, -4), radius: 10),
-        ),
-      ),
-      Paint()..color = const Color(0xFFF59E0B),
+    canvas.drawCircle(luna, 13, Paint()..color = const Color(0xFFFDE68A));
+    canvas.drawCircle(
+      luna + const Offset(5, -4),
+      10,
+      Paint()..color = const Color(0xFF312E81),
     );
     final sol = _punto(c, r - 14, despertar);
     canvas.drawCircle(sol, 12, Paint()..color = const Color(0xFFF59E0B));
@@ -638,9 +548,7 @@ class _PintorReloj extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorReloj old) =>
-      old.acostarse != acostarse ||
-      old.despertar != despertar ||
-      old.soloIndicadores != soloIndicadores;
+      old.acostarse != acostarse || old.despertar != despertar;
 }
 
 /// Barras de los siete días de la semana. Con [meta] se dibuja la línea a

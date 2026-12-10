@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Las partes animadas de «El laboratorio de la luz»: la regadera del cuarto,
 // con gotas que caen por su peso, y la elodea, que suelta burbujas más o
@@ -225,23 +224,6 @@ class _RegaderaCuartoState extends State<RegaderaCuarto>
           ),
         ),
         Positioned(
-          left: (_pos.dx - 13) * s,
-          top: (_pos.dy - 7) * s,
-          width: 23 * s,
-          height: 11.5 * s,
-          child: IgnorePointer(
-            child: Transform.rotate(
-              angle: _angulo,
-              alignment: const Alignment(.13, .22),
-              child: const IlustracionEstatica(
-                grupo: 'luz',
-                id: 'regadera',
-                respaldo: CustomPaint(painter: PintorRegadera()),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
           left: (_pos.dx - 11) * s,
           top: (_pos.dy - 10) * s,
           width: 22 * s,
@@ -381,13 +363,16 @@ class _ElodeaVivaState extends State<ElodeaViva>
                 ? null
                 : (d) => _arrastrar(d.localPosition, c.maxWidth),
             child: ExcludeSemantics(
-              child: PintorElodea(
-                distancia: widget.distancia,
-                encendida: widget.encendida,
-                fase: .4,
-                cuantas: (widget.porMinuto / 2).round(),
-                burbujas: animada ? [..._burbujas] : null,
-              ).construirEscena(),
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: PintorElodea(
+                  distancia: widget.distancia,
+                  encendida: widget.encendida,
+                  fase: .4,
+                  cuantas: (widget.porMinuto / 2).round(),
+                  burbujas: animada ? [..._burbujas] : null,
+                ),
+              ),
             ),
           ),
         ),

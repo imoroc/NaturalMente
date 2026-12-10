@@ -64,6 +64,75 @@ void main() {
     }
   });
 
+  test('ninguna pregunta se repite hasta haber salido todas las de su mundo', () {
+    for (final nivel in niveles) {
+      final banco = ExpedicionDiariaPage.bancoDe(nivel);
+      final porZona = <String, int>{};
+      for (final p in banco) {
+        porZona[p.zonaNombre] = (porZona[p.zonaNombre] ?? 0) + 1;
+      }
+      final vistas = <String, Set<String>>{};
+      // Se cuenta desde el primer día del reparto, cuando empiezan las vueltas.
+      final inicio = ExpedicionDiariaPage.inicioReparto;
+      DateTime dia(int d) => DateTime(inicio.year, inicio.month, inicio.day + d);
+      final porDia = [
+        for (var d = 0; d < 400; d++)
+          ExpedicionDiariaPage.generarMisionDelDia(dia(d), nivel),
+      ];
+      for (var d = 0; d < porDia.length; d++) {
+        for (final p in porDia[d]) {
+          final zona = vistas.putIfAbsent(p.zonaNombre, () => {});
+          if (zona.length == porZona[p.zonaNombre]) zona.clear();
+          expect(
+            zona.add(p.id),
+            isTrue,
+            reason: '$nivel: ${p.id} se repite el ${dia(d).toIso8601String()}',
+          );
+        }
+        expect(
+          porDia[d].map((p) => p.tipo).toSet().length,
+          greaterThanOrEqualTo(3),
+          reason: '$nivel ${dia(d).toIso8601String()}',
+        );
+      }
+      // Ninguna pregunta vuelve antes de dos semanas.
+      for (var d = 0; d + 14 <= porDia.length; d++) {
+        final ids = [
+          for (final mision in porDia.sublist(d, d + 14))
+            ...mision.map((p) => p.id),
+        ];
+        expect(ids.toSet(), hasLength(ids.length), reason: '$nivel día $d');
+      }
+    }
+  });
+
+  test('el banco tiene ids únicos, todos los formatos y dibujos del álbum', () {
+    final catalogo = jsonDecode(File('content/catalog.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final fichas = {
+      for (final f in catalogo['fichas'] as List) (f as Map)['id'] as String,
+    };
+    final ids = <String>{};
+    for (final nivel in niveles) {
+      final banco = ExpedicionDiariaPage.bancoDe(nivel);
+      expect(banco.length, greaterThanOrEqualTo(90), reason: nivel);
+      expect(
+        banco.map((p) => p.tipo).toSet(),
+        FormatoRetoDiario.values.toSet(),
+        reason: nivel,
+      );
+      for (final p in banco) {
+        expect(ids.add(p.id), isTrue, reason: p.id);
+        expect(fichas, contains(p.fichaIlustracion), reason: p.id);
+        expect(p.opciones, isNotEmpty, reason: p.id);
+        expect(p.indiceCorrecto, lessThan(p.opciones.length), reason: p.id);
+        if (p.tipo == FormatoRetoDiario.completa) {
+          expect(p.pregunta, contains('___'), reason: p.id);
+        }
+      }
+    }
+  });
+
   test('barajar conserva la respuesta correcta y desordena los pasos', () {
     for (final nivel in niveles) {
       final banco = {

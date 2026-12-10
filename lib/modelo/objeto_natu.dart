@@ -20,6 +20,54 @@ enum TipoObjetoNatu {
   disfraz,
 }
 
+/// Grupo de un disfraz en el armario.
+enum GrupoDisfrazNatu {
+  animales('Disfraces de animales'),
+  plantas('Disfraces de plantas'),
+  cuerpo('Disfraces del cuerpo humano');
+
+  const GrupoDisfrazNatu(this.titulo);
+
+  /// Título visible. Cada valor tiene su traducción en `content/en.json`.
+  final String titulo;
+}
+
+const _gruposDisfraz = <String, GrupoDisfrazNatu>{
+  'delfin': GrupoDisfrazNatu.animales,
+  'pinguino': GrupoDisfrazNatu.animales,
+  'tucan': GrupoDisfrazNatu.animales,
+  'pulpo': GrupoDisfrazNatu.animales,
+  'mariposa': GrupoDisfrazNatu.animales,
+  'oso': GrupoDisfrazNatu.animales,
+  'ardilla': GrupoDisfrazNatu.animales,
+  'aguila': GrupoDisfrazNatu.animales,
+  'zorro': GrupoDisfrazNatu.animales,
+  'rana': GrupoDisfrazNatu.animales,
+  'cangrejo': GrupoDisfrazNatu.animales,
+  'encina': GrupoDisfrazNatu.plantas,
+  'helecho': GrupoDisfrazNatu.plantas,
+  'trigo': GrupoDisfrazNatu.plantas,
+  'fresa': GrupoDisfrazNatu.plantas,
+  'margarita': GrupoDisfrazNatu.plantas,
+  'platano': GrupoDisfrazNatu.plantas,
+  'sandia': GrupoDisfrazNatu.plantas,
+  'diente_de_leon': GrupoDisfrazNatu.plantas,
+  'arbusto': GrupoDisfrazNatu.plantas,
+  'cactus': GrupoDisfrazNatu.plantas,
+  'zanahoria': GrupoDisfrazNatu.plantas,
+  'pulmones': GrupoDisfrazNatu.cuerpo,
+  'esqueleto': GrupoDisfrazNatu.cuerpo,
+  'corazon': GrupoDisfrazNatu.cuerpo,
+  'cerebro': GrupoDisfrazNatu.cuerpo,
+  'futbolista': GrupoDisfrazNatu.cuerpo,
+  'doctor': GrupoDisfrazNatu.cuerpo,
+  'profe': GrupoDisfrazNatu.cuerpo,
+  'ojo': GrupoDisfrazNatu.cuerpo,
+  'musculos': GrupoDisfrazNatu.cuerpo,
+  'policia': GrupoDisfrazNatu.cuerpo,
+  'oreja': GrupoDisfrazNatu.cuerpo,
+};
+
 /// Algo que Natu puede llevar puesto y que se consigue en un sobre, por
 /// compra directa o por un logro.
 class ObjetoNatu {
@@ -55,6 +103,22 @@ class ObjetoNatu {
     TipoObjetoNatu.accesorio => 'traje/$id',
     TipoObjetoNatu.disfraz => 'disfraz/$id',
   };
+
+  /// Grupo en el que se muestra un disfraz en el armario. Los accesorios no
+  /// tienen.
+  GrupoDisfrazNatu? get grupo =>
+      tipo == TipoObjetoNatu.disfraz ? _gruposDisfraz[id] : null;
+
+  /// Posición en el armario: primero los accesorios; después, por grupos
+  /// (animales, plantas, cuerpo humano), los épicos y debajo los legendarios,
+  /// cada uno en el orden de la lista.
+  int get ordenColeccion {
+    final g = grupo;
+    if (g == null) return 0;
+    final posicion = _gruposDisfraz.keys.toList().indexOf(id);
+    final legendario = rareza == RarezaNatu.legendario ? 500 : 0;
+    return (g.index + 1) * 1000 + legendario + posicion;
+  }
 
   /// Puede tocar al abrir un sobre.
   bool get enSobre => !porLogro && disponible;
@@ -176,7 +240,7 @@ const objetosNatu = <ObjetoNatu>[
   ObjetoNatu(
     id: 'delfin',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de delfín',
     disponible: disfracesDisponibles,
   ),
@@ -190,14 +254,14 @@ const objetosNatu = <ObjetoNatu>[
   ObjetoNatu(
     id: 'tucan',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de tucán',
     disponible: disfracesDisponibles,
   ),
   ObjetoNatu(
     id: 'pulpo',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de pulpo',
     disponible: disfracesDisponibles,
   ),
@@ -254,14 +318,14 @@ const objetosNatu = <ObjetoNatu>[
   ObjetoNatu(
     id: 'margarita',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de margarita',
     disponible: disfracesDisponibles,
   ),
   ObjetoNatu(
     id: 'platano',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de plátano',
     disponible: disfracesDisponibles,
   ),
@@ -283,7 +347,7 @@ const objetosNatu = <ObjetoNatu>[
   ObjetoNatu(
     id: 'corazon',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de corazón',
     disponible: disfracesDisponibles,
   ),
@@ -311,8 +375,99 @@ const objetosNatu = <ObjetoNatu>[
   ObjetoNatu(
     id: 'profe',
     tipo: TipoObjetoNatu.disfraz,
-    rareza: RarezaNatu.epico,
+    rareza: RarezaNatu.legendario,
     nombre: 'Disfraz de profe',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'aguila',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de águila',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'zorro',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de zorro',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'rana',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de rana',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'cangrejo',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.legendario,
+    nombre: 'Disfraz de cangrejo',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'sandia',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de sandía',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'diente_de_leon',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.legendario,
+    nombre: 'Disfraz de diente de león',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'arbusto',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.legendario,
+    nombre: 'Disfraz de arbusto',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'cactus',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de cactus',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'zanahoria',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de zanahoria',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'ojo',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de ojo',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'musculos',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.legendario,
+    nombre: 'Disfraz de músculos',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'policia',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.epico,
+    nombre: 'Disfraz de policía',
+    disponible: disfracesDisponibles,
+  ),
+  ObjetoNatu(
+    id: 'oreja',
+    tipo: TipoObjetoNatu.disfraz,
+    rareza: RarezaNatu.legendario,
+    nombre: 'Disfraz de oreja',
     disponible: disfracesDisponibles,
   ),
 ];

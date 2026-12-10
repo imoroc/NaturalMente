@@ -15,7 +15,8 @@ enum JugadaPelicula {
 
 /// Estado de una partida de «La película de la planta», sin widgets.
 ///
-/// - En un rollo de tira, los fotogramas se llenan de uno en uno y en orden.
+/// - En un rollo de tira, los fotogramas se llenan de uno en uno y en orden;
+///   los que vienen ya puestos se saltan.
 ///   Poner la carta que toca la deja en la tira. Poner otra explica cuándo
 ///   pasa lo de esa carta y, a la segunda, da la pista del fotograma.
 /// - En un rollo de vivero, se planta un trozo de la madre. Si no es el que
@@ -73,7 +74,41 @@ class PartidaPelicula {
   int? get hueco {
     final rollo = rolloActual;
     if (rollo == null || rollo.vivero || _proyectando) return null;
-    return _puestas.length < rollo.fotogramas.length ? _puestas.length : null;
+    var porLlenar = _puestas.length;
+    for (var i = 0; i < rollo.fotogramas.length; i++) {
+      if (rollo.fotogramas[i].dado) continue;
+      if (porLlenar == 0) return i;
+      porLlenar--;
+    }
+    return null;
+  }
+
+  /// Si el fotograma [indice] ya se ve en la tira: viene dado o tiene carta.
+  bool lleno(int indice) {
+    final rollo = rolloActual;
+    if (rollo == null || rollo.vivero) return false;
+    if (rollo.fotogramas[indice].dado) return true;
+    return rollo.fotogramas
+        .take(indice + 1)
+        .where((f) => !f.dado)
+        .length <=
+        _puestas.length;
+  }
+
+  /// El fotograma que se ve en la pantalla grande: el último lleno antes del
+  /// que toca o, si no hay, el primero que viene dado (el final al que hay
+  /// que llegar).
+  int? get enPantalla {
+    final rollo = rolloActual;
+    if (rollo == null || rollo.vivero) return null;
+    final limite = hueco ?? rollo.fotogramas.length;
+    for (var i = limite - 1; i >= 0; i--) {
+      if (lleno(i)) return i;
+    }
+    for (var i = limite; i < rollo.fotogramas.length; i++) {
+      if (lleno(i)) return i;
+    }
+    return null;
   }
 
   FotogramaPelicula? get fotogramaActual {
@@ -89,7 +124,7 @@ class PartidaPelicula {
     if (rollo == null || _proyectando || pregunta != null) return false;
     if (rollo != nivel.rollos.last) return false;
     if (rollo.vivero) return id == rollo.respuesta;
-    return hueco == rollo.fotogramas.length - 1 && id == fotogramaActual!.id;
+    return _puestas.length == rollo.pasos - 1 && id == fotogramaActual?.id;
   }
 
   /// Pone la carta en el fotograma que toca o planta el trozo en la maceta.
@@ -113,7 +148,7 @@ class PartidaPelicula {
     fallada = null;
     _puestas.add(cartaId);
     _hechos++;
-    final fin = _puestas.length == rollo.fotogramas.length;
+    final fin = _puestas.length == rollo.pasos;
     if (fin) _proyectando = true;
     resultado = Resultado(
       acierto: true,

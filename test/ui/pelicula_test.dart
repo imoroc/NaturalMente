@@ -112,7 +112,7 @@ void main() {
   });
 
   testWidgets('Difícil: un trozo sin ojo se seca; el bueno, llevado a la '
-      'maceta, crece y la hija es igual que su madre', (tester) async {
+      'pantalla, crece y la hija es igual que su madre', (tester) async {
     await abrir(tester);
     await tocar(tester, 'nivel-dificil');
     final dificil = actividad.pelicula!.niveles[2];
@@ -125,13 +125,15 @@ void main() {
     expect(find.text('Ese trozo no ha crecido'), findsOneWidget);
     expect(find.byKey(const Key('check-acierto')), findsNothing);
 
-    // Se arrastra el trozo con un ojo hasta la maceta.
+    // Se arrastra el trozo con un ojo hasta la pantalla.
     final trozo = find.byKey(const Key('trozo-trozo-ojo'));
     await tester.ensureVisible(trozo);
     await tester.pumpAndSettle();
     final gesto = await tester.startGesture(tester.getCenter(trozo));
     await tester.pump(const Duration(milliseconds: 50));
-    await gesto.moveTo(tester.getCenter(find.byKey(const Key('maceta'))));
+    await gesto.moveTo(
+      tester.getCenter(find.byKey(const Key('pelicula-pantalla'))),
+    );
     await tester.pump();
     await gesto.up();
     await tester.pump();

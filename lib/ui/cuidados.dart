@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/cuidados.dart';
@@ -16,9 +15,10 @@ import 'package:naturalmente/ui/dibujos_defensas.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Las defensas del cuerpo»: buscar microbios, lavarse, curar una herida
 /// por dentro y frenar un contagio en clase.
@@ -452,10 +452,8 @@ class _CuidadosPageState extends State<CuidadosPage>
   // --- Selector ---
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
+    final progreso = Alcance.of(context).progreso;
+    final niveles = _cuidados.niveles;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -467,112 +465,40 @@ class _CuidadosPageState extends State<CuidadosPage>
             gesto: 'hola',
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < _cuidados.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _cuidados.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF84CC16),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF4D7C0F),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            _iconoNivel(nivel.id),
-                            const SizedBox(width: 10),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+          for (var i = 0; i < niveles.length; i++) ...[
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
+              muestras: _muestrasNivel(niveles[i].id),
+              onTap: () => _empezar(niveles[i]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: EstilosJuego.separacion + 4),
           ],
         ],
       ),
     );
   }
 
-  Widget _iconoNivel(String nivelId) => switch (nivelId) {
-    'facil' => const DibujoObjetoDefensa(id: 'manos', tamano: 48),
-    'medio' => const DibujoCelulaDefensa(tipo: 'blanco', tamano: 48),
-    _ => const DibujoAlumno(estado: 'vacunado', tamano: 48),
+  /// Dos dibujos de lo que tiene cada nivel, para su tarjeta.
+  List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
+    'facil' => const [
+      DibujoObjetoDefensa(id: 'manos', tamano: 48),
+      DibujoCelulaDefensa(tipo: 'microbio', tamano: 48),
+    ],
+    'medio' => [
+      MiniaturaPintor(pintor: PintorEscenaDefensa(escena: 'herida'), alto: 55),
+      const DibujoCelulaDefensa(tipo: 'blanco', tamano: 48),
+    ],
+    _ => const [
+      DibujoAlumno(estado: 'enfermo', tamano: 48),
+      DibujoAlumno(estado: 'vacunado', tamano: 48),
+    ],
   };
 
   // --- Partida ---
@@ -615,25 +541,25 @@ class _CuidadosPageState extends State<CuidadosPage>
       centro: (context, _, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 8),
-          Texto(
-            'Reto ${p.indice + 1} de ${p.total}',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          KeyedSubtree(
-            key: ValueKey('reto-${reto.id}'),
-            child: switch (reto.tipo) {
-              'buscar' => _buscar(p, math.min(ancho, 520)),
-              'lavar' => _lavar(p, math.min(ancho, 420)),
-              'taponar' => _taponar(p, math.min(ancho, 460)),
-              'cazar' => _cazar(p, math.min(ancho, 520)),
-              'elegir' || 'predecir' => _pregunta(p, ancho),
-              'emergencia' => _emergencia(p, math.min(ancho, 520)),
-              _ => _contagio(p, ancho),
-            },
-          ),
+        const SizedBox(height: 8),
+        Texto(
+          'Reto ${p.indice + 1} de ${p.total}',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        KeyedSubtree(
+          key: ValueKey('reto-${reto.id}'),
+          child: switch (reto.tipo) {
+            'buscar' => _buscar(p, math.min(ancho, 520)),
+            'lavar' => _lavar(p, math.min(ancho, 420)),
+            'taponar' => _taponar(p, math.min(ancho, 460)),
+            'cazar' => _cazar(p, math.min(ancho, 520)),
+            'elegir' || 'predecir' => _pregunta(p, ancho),
+            'emergencia' => _emergencia(p, math.min(ancho, 520)),
+            _ => _contagio(p, ancho),
+          },
+        ),
         ],
       ),
       abajo: const [],
@@ -669,13 +595,17 @@ class _CuidadosPageState extends State<CuidadosPage>
                 children: [
                   Positioned.fill(
                     child: DecoratedBox(
+                      position: DecorationPosition.foreground,
                       decoration: BoxDecoration(
-                        color: colores.superficie(const Color(0xFFFFF7ED)),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: colores.borde(const Color(0xFFFED7AA)),
                           width: 2,
                         ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: CustomPaint(painter: PintorFondoRecreo()),
                       ),
                     ),
                   ),
@@ -801,11 +731,22 @@ class _CuidadosPageState extends State<CuidadosPage>
             child: SizedBox(
               width: ancho,
               height: alto,
-              child: PintorLavado(
-                microbios: p.microbios,
-                herramienta: p.herramienta,
-                frotes: p.frotes,
-              ).construirEscena(),
+              // Cada frote mueve las manos, el agua y la espuma un momento.
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey('frote-${p.frotes}-${p.herramienta}'),
+                tween: Tween(begin: 0, end: 1),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 700),
+                builder: (context, fase, _) => CustomPaint(
+                  painter: PintorLavado(
+                    microbios: p.microbios,
+                    herramienta: p.herramienta,
+                    frotes: p.frotes,
+                    fase: fase,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -867,10 +808,21 @@ class _CuidadosPageState extends State<CuidadosPage>
               child: SizedBox(
                 width: ancho,
                 height: alto,
-                child: PintorCorte(
-                  colocadas: p.colocadas,
-                  huecos: reto.huecos,
-                ).construirEscena(),
+                // La última plaqueta baja hasta su sitio.
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey('plaqueta-${p.colocadas}'),
+                  tween: Tween(begin: p.colocadas == 0 ? 1 : 0, end: 1),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 500),
+                  builder: (context, llegada, _) => CustomPaint(
+                    painter: PintorCorte(
+                      colocadas: p.colocadas,
+                      huecos: reto.huecos,
+                      llegada: llegada,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -954,7 +906,7 @@ class _CuidadosPageState extends State<CuidadosPage>
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned.fill(child: PintorSangre().construirEscena()),
+              Positioned.fill(child: CustomPaint(painter: PintorSangre())),
               for (final o in reto.objetos)
                 if (!p.encontrados.contains(o.id) || o.id == cazando)
                   Positioned(
@@ -966,13 +918,12 @@ class _CuidadosPageState extends State<CuidadosPage>
                       child: GestureDetector(
                         key: Key('celula-${o.id}'),
                         onTap: () => _tocar(o.id),
-                        child: Opacity(
-                          opacity: o.id == cazando ? 1 - t * .9 : 1,
-                          child: DibujoCelulaDefensa(
-                            tipo: tipoCelula(o.id),
-                            tamano: lado,
-                          ),
-                        ),
+                        child: o.id == cazando
+                            ? _engullido(t, lado)
+                            : DibujoCelulaDefensa(
+                                tipo: tipoCelula(o.id),
+                                tamano: lado,
+                              ),
                       ),
                     ),
                   ),
@@ -980,16 +931,23 @@ class _CuidadosPageState extends State<CuidadosPage>
                 Builder(
                   builder: (context) {
                     final o = reto.objetos.firstWhere((o) => o.id == cazando);
-                    final desde = Offset(-lado * .2, alto - lado);
+                    // Sale del capilar (abajo a la izquierda) y llega en la
+                    // primera mitad; en la segunda lo envuelve.
+                    final desde = Offset(ancho * .12, alto * .86);
                     final hasta = Offset(o.x * ancho, o.y * alto);
-                    final aqui = Offset.lerp(desde, hasta, t)!;
+                    final viaje = Curves.easeOut.transform(
+                      (t / .6).clamp(0.0, 1.0),
+                    );
+                    final aqui = Offset.lerp(desde, hasta, viaje)!;
+                    final crece = 1 + .25 * ((t - .6) / .4).clamp(0.0, 1.0);
                     return Positioned(
-                      left: aqui.dx - lado * .6,
-                      top: aqui.dy - lado * .6,
+                      left: aqui.dx - lado * .6 * crece,
+                      top: aqui.dy - lado * .6 * crece,
                       child: IgnorePointer(
                         child: DibujoCelulaDefensa(
                           tipo: 'blanco',
-                          tamano: lado * 1.2,
+                          tamano: lado * 1.2 * crece,
+                          fase: t,
                         ),
                       ),
                     );
@@ -1005,6 +963,24 @@ class _CuidadosPageState extends State<CuidadosPage>
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
+    );
+  }
+
+  /// El microbio que se come el glóbulo blanco: se queda quieto hasta que
+  /// llega y luego se encoge dentro de él.
+  Widget _engullido(double t, double lado) {
+    final dentro = ((t - .6) / .4).clamp(0.0, 1.0);
+    return SizedBox.square(
+      dimension: lado,
+      child: Center(
+        child: Opacity(
+          opacity: 1 - dentro * .85,
+          child: Transform.scale(
+            scale: 1 - dentro * .6,
+            child: DibujoCelulaDefensa(tipo: 'microbio', tamano: lado),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1027,11 +1003,13 @@ class _CuidadosPageState extends State<CuidadosPage>
             child: SizedBox(
               width: anchoEscena,
               height: anchoEscena * .55,
-              child: PintorEscenaDefensa(
-                escena: escena,
-                eleccion: p.elegida,
-                t: viendo ? _animacion.value : 1,
-              ).construirEscena(),
+              child: CustomPaint(
+                painter: PintorEscenaDefensa(
+                  escena: escena,
+                  eleccion: p.elegida,
+                  t: viendo ? _animacion.value : 1,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -1075,9 +1053,21 @@ class _CuidadosPageState extends State<CuidadosPage>
     final colores = context.coloresNaturales;
     // Las tarjetas no salen en el orden en que se hacen.
     final visibles = [...reto.pasos.skip(1), reto.pasos.first];
+    final anchoEscena = math.min(ancho, 360.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Center(
+          child: SizedBox(
+            key: const Key('escena-emergencia'),
+            width: anchoEscena,
+            height: anchoEscena * .5,
+            child: CustomPaint(
+              painter: PintorEscenaDefensa(escena: reto.escena ?? 'tobogan'),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         Texto(
           'Toca en orden lo que hay que hacer',
           textAlign: TextAlign.center,
@@ -1401,6 +1391,7 @@ class _CuidadosPageState extends State<CuidadosPage>
                           final dibujo = DibujoAlumno(
                             estado: estado(i),
                             tamano: lado,
+                            variante: i,
                           );
                           if (!vacunas) return dibujo;
                           return Semantics(

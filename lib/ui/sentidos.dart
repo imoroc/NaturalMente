@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/sentidos.dart';
@@ -18,9 +17,11 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Los cinco sentidos»: un laboratorio con pruebas de verdad.
 class SentidosPage extends StatefulWidget {
@@ -91,7 +92,7 @@ const _duraciones = {
   'camino': Duration(milliseconds: 1500),
 };
 
-/// Lo que dura la caída entera de la regla (30 cm), en segundos.
+/// Lo que dura la caída entera de la regla (50 cm), en segundos.
 final _caidaEntera = tiempoCaida(PintorRegla.largo);
 
 enum _EstadoRegla { quieta, esperando, cayendo, atrapada, escapada, adelantada }
@@ -125,11 +126,17 @@ class _SentidosPageState extends State<SentidosPage>
   // Nariz tapada.
   bool _pinza = false;
   String? _mordisco;
+
+  /// Lo último que se ha notado al morder: `manzana`, `patata` o `duda`.
+  String? _sabor;
   final Set<String> _mordidos = {};
 
   // Compás: las puntas siempre a 1 cm.
   static const _milimetros = 10;
   final Map<String, int> _pruebasCompas = {};
+
+  /// Dónde está apoyado ahora el compás.
+  String? _compasEn;
 
   // Regla.
   final _azar = math.Random();
@@ -155,8 +162,10 @@ class _SentidosPageState extends State<SentidosPage>
     _regla.value = 0;
     _pinza = false;
     _mordisco = null;
+    _sabor = null;
     _mordidos.clear();
     _pruebasCompas.clear();
+    _compasEn = null;
     _estadoRegla = _EstadoRegla.quieta;
     _caida = 0;
     _intentos.clear();
@@ -401,15 +410,8 @@ class _SentidosPageState extends State<SentidosPage>
   // --- Selector ---
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
-    const iconos = {
-      'facil': Icons.visibility_off_rounded,
-      'medio': Icons.notifications_active_rounded,
-      'dificil': Icons.bolt_rounded,
-    };
+    final progreso = Alcance.of(context).progreso;
+    final niveles = _sentidos.niveles;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -421,106 +423,23 @@ class _SentidosPageState extends State<SentidosPage>
             gesto: 'hola',
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < _sentidos.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _sentidos.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF7C9CF5),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF3B5BDB),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              iconos[nivel.id],
-                              size: 40,
-                              color: colores.contenido(const Color(0xFF3B5BDB)),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+          for (var i = 0; i < niveles.length; i++) ...[
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
+              muestras: [
+                for (final (pintor, alto) in _muestrasNivel(niveles[i].id))
+                  MiniaturaPintor(pintor: pintor, alto: alto),
+              ],
+              onTap: () => _empezar(niveles[i]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: EstilosJuego.separacion + 4),
           ],
         ],
       ),
@@ -567,19 +486,19 @@ class _SentidosPageState extends State<SentidosPage>
       centro: (context, _, alto) {
         _altoCentro = alto;
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            KeyedSubtree(
-              key: ValueKey('sentidos-paso-${paso.id}'),
-              child: switch (paso.tipo) {
-                'organo' => _organo(p, ancho),
-                'camino' => _camino(p, ancho),
-                'experimento' => _experimento(p, ancho),
-                _ => _pregunta(p),
-              },
-            ),
-          ],
-        );
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+        KeyedSubtree(
+          key: ValueKey('sentidos-paso-${paso.id}'),
+          child: switch (paso.tipo) {
+            'organo' => _organo(p, ancho),
+            'camino' => _camino(p, ancho),
+            'experimento' => _experimento(p, ancho),
+            _ => _pregunta(p),
+          },
+        ),
+        ],
+      );
       },
       abajo: const [],
     );
@@ -693,11 +612,13 @@ class _SentidosPageState extends State<SentidosPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => PintorCabeza(
-                      antifaz: paso.antifaz,
-                      encendida: organoDeSentido[elegido],
-                      t: _visto(p),
-                    ).construirEscena(),
+                    () => CustomPaint(
+                      painter: PintorCabeza(
+                        antifaz: paso.antifaz,
+                        encendida: organoDeSentido[elegido],
+                        t: _visto(p),
+                      ),
+                    ),
                   ),
                 ),
                 // Cada sentido se elige en su parte del cuerpo.
@@ -836,6 +757,8 @@ class _SentidosPageState extends State<SentidosPage>
 
   // --- El camino del aviso ---
 
+  static double _area(Rect r) => r.width * r.height;
+
   Widget _camino(PartidaSentidos p, double ancho) {
     final paso = p.paso;
     final lado = math.min(ancho * .8, 320.0);
@@ -857,29 +780,39 @@ class _SentidosPageState extends State<SentidosPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => PintorNervios(
-                      encendidos: p.hecho ? paso.orden : encendidos,
-                      orden: paso.orden,
-                      t: _visto(p),
-                      estimulo: paso.estimulo,
-                    ).construirEscena(),
+                    () => CustomPaint(
+                      painter: PintorNervios(
+                        encendidos: p.hecho ? paso.orden : encendidos,
+                        orden: paso.orden,
+                        t: _visto(p),
+                        estimulo: paso.estimulo,
+                      ),
+                    ),
                   ),
                 ),
-                for (final id in nodosNervios)
-                  Positioned(
-                    left: (sitiosNervios[id]!.dx - 8) * s,
-                    top: (sitiosNervios[id]!.dy - 8) * s,
-                    width: 16 * s,
-                    height: 16 * s,
+                // Las zonas pequeñas, encima de las grandes.
+                for (final id in [...nodosNervios]..sort(
+                    (a, b) => _area(zonasNervios[b]!).compareTo(
+                      _area(zonasNervios[a]!),
+                    ),
+                  ))
+                  Positioned.fromRect(
+                    // Algo más holgada que lo dibujado, para el dedo.
+                    rect: Rect.fromLTRB(
+                      (zonasNervios[id]!.left - 2) * s,
+                      (zonasNervios[id]!.top - 2) * s,
+                      (zonasNervios[id]!.right + 2) * s,
+                      (zonasNervios[id]!.bottom + 2) * s,
+                    ),
                     child: Semantics(
                       button: true,
                       label: context.traducir(_nombresNodo[id]!),
                       child: Material(
                         color: Colors.transparent,
-                        shape: const CircleBorder(),
+                        shape: const StadiumBorder(),
                         child: InkWell(
                           key: Key('nodo-$id-zona'),
-                          customBorder: const CircleBorder(),
+                          customBorder: const StadiumBorder(),
                           onTap: quieta && !p.tocadas.contains(id)
                               ? () => _elegir(id)
                               : null,
@@ -972,17 +905,26 @@ class _SentidosPageState extends State<SentidosPage>
 
   // Nariz tapada.
 
+  /// Lo que se nota al morder un trozo: con la pinza no se distingue.
+  String _saborDe(String trozo, String modo) => modo == 'con'
+      ? 'duda'
+      : trozo == '1'
+      ? 'manzana'
+      : 'patata';
+
   void _morder(String trozo) {
     final p = _partida!;
     if (p.hecho) return;
     context.sonidoSeleccion();
+    final modo = _pinza ? 'con' : 'sin';
     setState(() {
-      _mordidos.add('$trozo-${_pinza ? 'con' : 'sin'}');
+      _mordidos.add('$trozo-$modo');
+      _sabor = _saborDe(trozo, modo);
       _mordisco = _pinza
           ? 'Crujiente y fresquito… ¡no sé qué es!'
           : trozo == '1'
           ? '¡Dulce y con olor a fruta! Es manzana.'
-          : 'Sabe a tierra y huele a patata cruda.';
+          : 'Huele a tierra y sabe a patata cruda.';
     });
     // Hay que comparar: con la nariz libre y con la pinza.
     if (_mordidos.any((m) => m.endsWith('con')) &&
@@ -991,9 +933,96 @@ class _SentidosPageState extends State<SentidosPage>
     }
   }
 
-  Widget _narizTapada(PartidaSentidos p, double ancho) {
-    final lado = math.min(ancho * .8, 300.0);
+  /// Un paso numerado de la prueba: se resalta el que toca y se marca el
+  /// hecho.
+  Widget _pasoPrueba(String numero, String texto, bool activo, bool hecho) {
     final colores = context.coloresNaturales;
+    final color = hecho
+        ? EstilosJuego.acierto
+        : activo
+        ? const Color(0xFF7C3AED)
+        : const Color(0xFF94A3B8);
+    return Expanded(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: colores.superficie(
+            activo ? const Color(0xFFF3E8FF) : Colors.white,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colores.borde(color), width: activo ? 2.5 : 1.5),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 11,
+              backgroundColor: colores.contenido(color),
+              child: hecho
+                  ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                  : Text(
+                      numero,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Texto(
+                texto,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Una celda de la tabla de resultados: lo que se ha notado o un hueco.
+  Widget _celdaSabor(String? sabor) {
+    if (sabor == null) {
+      return const Center(
+        child: Texto(
+          'Sin probar',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
+        ),
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox.square(
+          dimension: 24,
+          child: CustomPaint(painter: PintorSabor(sabor)),
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Texto(
+            switch (sabor) {
+              'manzana' => 'Manzana',
+              'patata' => 'Patata',
+              _ => 'No lo sé',
+            },
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _narizTapada(PartidaSentidos p, double ancho) {
+    final lado = math.min(ancho * .6, 250.0);
+    final colores = context.coloresNaturales;
+    final libreHecho = _mordidos.any((m) => m.endsWith('sin'));
+    final pinzaHecho = _mordidos.any((m) => m.endsWith('con'));
+    String? sabor(String trozo, String modo) =>
+        _mordidos.contains('$trozo-$modo') ? _saborDe(trozo, modo) : null;
+
     Widget trozo(String id) {
       final mordido = _mordidos.any((m) => m.startsWith('$id-'));
       return Expanded(
@@ -1002,52 +1031,20 @@ class _SentidosPageState extends State<SentidosPage>
           borde: colores.borde(const Color(0xFFE5D3A1)),
           onTap: p.hecho ? null : () => _morder(id),
           child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox.square(
-                  dimension: 56,
-                  child: IlustracionEstatica(
-                    grupo: 'sentidos',
-                    id: mordido ? 'trozo-mordido' : 'trozo',
-                    ajuste: BoxFit.contain,
-                    respaldo: CustomPaint(
-                      painter: PintorTrozo(mordido: mordido),
-                    ),
+                  dimension: 48,
+                  child: CustomPaint(painter: PintorTrozo(mordido: mordido)),
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Texto(
+                    'Trozo $id',
+                    style: const TextStyle(fontWeight: FontWeight.w900),
                   ),
-                ),
-                Texto(
-                  'Trozo $id',
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 4,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final (modo, texto) in const [
-                      ('sin', 'Sin pinza'),
-                      ('con', 'Con pinza'),
-                    ])
-                      Opacity(
-                        opacity: _mordidos.contains('$id-$modo') ? 1 : .35,
-                        child: Chip(
-                          visualDensity: VisualDensity.compact,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          avatar: Icon(
-                            _mordidos.contains('$id-$modo')
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                            size: 16,
-                          ),
-                          label: Texto(
-                            texto,
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                        ),
-                      ),
-                  ],
                 ),
               ],
             ),
@@ -1056,54 +1053,165 @@ class _SentidosPageState extends State<SentidosPage>
       );
     }
 
+    final indicacion = p.probado
+        ? 'Mira la tabla: ¿qué cambia al ponerte la pinza?'
+        : _pinza
+        ? 'Con la pinza puesta, muerde otra vez un trozo.'
+        : libreHecho
+        ? 'Ahora ponte la pinza en la nariz y vuelve a morder.'
+        : 'Con la nariz libre, toca un trozo para morderlo.';
+
+    final tabla = Table(
+      columnWidths: const {
+        0: FlexColumnWidth(.8),
+        1: FlexColumnWidth(),
+        2: FlexColumnWidth(),
+      },
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      border: TableBorder.symmetric(
+        inside: BorderSide(color: colores.borde(const Color(0xFFE2E8F0))),
+      ),
+      children: [
+        TableRow(
+          children: [
+            const SizedBox.shrink(),
+            for (final titulo in const ['Nariz libre', 'Con pinza'])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Texto(
+                  titulo,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                ),
+              ),
+          ],
+        ),
+        for (final id in const ['1', '2'])
+          TableRow(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: Texto(
+                  'Trozo $id',
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: _celdaSabor(sabor(id, 'sin')),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: _celdaSabor(sabor(id, 'con')),
+              ),
+            ],
+          ),
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _instruccion(
-          'Uno es de manzana y otro de patata cruda, pelados y cortados igual.',
+        Row(
+          children: [
+            _pasoPrueba('1', 'Nariz libre', !_pinza && !p.probado, libreHecho),
+            const SizedBox(width: 8),
+            _pasoPrueba('2', 'Con la pinza', _pinza && !p.probado, pinzaHecho),
+          ],
         ),
-        // Lo que notas al morder, encima de la cabeza. El hueco se guarda
-        // aunque no haya nada, para que el dibujo no salte.
+        _instruccion(indicacion),
+        // La cabeza mordiendo y, al lado, lo que notas en un bocadillo.
+        Center(
+          child: SizedBox(
+            width: lado + 70,
+            height: PintorCabeza.alto * lado / 100,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  width: lado,
+                  height: PintorCabeza.alto * lado / 100,
+                  child: CustomPaint(
+                    painter: PintorCabeza(
+                      antifaz: true,
+                      pinza: _pinza,
+                      mordiendo: _sabor != null,
+                    ),
+                  ),
+                ),
+                if (_sabor != null)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: colores.superficie(Colors.white),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colores.borde(const Color(0xFF7C3AED)),
+                          width: 2.5,
+                        ),
+                      ),
+                      child: CustomPaint(painter: PintorSabor(_sabor!)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        // Lo que notas al morder. El hueco se guarda aunque no haya nada,
+        // para que el dibujo no salte.
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 34),
+          constraints: const BoxConstraints(minHeight: 30),
           child: Center(
             child: _mordisco == null
                 ? null
                 : _rotulo(_mordisco!, borde: const Color(0xFF7C3AED)),
           ),
         ),
-        const SizedBox(height: 4),
-        Center(
-          child: SizedBox(
-            width: lado,
-            height: PintorCabeza.alto * lado / 100,
-            child: PintorCabeza(antifaz: true, pinza: _pinza).construirEscena(),
-          ),
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Center(
           child: FilledButton.tonalIcon(
             key: const Key('pinza'),
+            style: FilledButton.styleFrom(
+              backgroundColor: colores.superficie(
+                _pinza ? const Color(0xFFFDE68A) : const Color(0xFFF3E8FF),
+              ),
+            ),
             onPressed: p.hecho
                 ? null
                 : () {
                     context.sonidoSeleccion();
-                    setState(() => _pinza = !_pinza);
+                    setState(() {
+                      _pinza = !_pinza;
+                      _sabor = null;
+                      _mordisco = null;
+                    });
                   },
             icon: const SizedBox.square(
-              dimension: 26,
-              child: IlustracionEstatica(
-                grupo: 'sentidos',
-                id: 'pinza',
-                ajuste: BoxFit.contain,
-                respaldo: CustomPaint(painter: PintorPinza()),
-              ),
+              dimension: 28,
+              child: CustomPaint(painter: PintorPinza()),
             ),
             label: Texto(_pinza ? 'Quitar la pinza' : 'Poner la pinza'),
           ),
         ),
-        _instruccion('Toca un trozo para morderlo.'),
+        const SizedBox(height: 8),
         Row(children: [trozo('1'), const SizedBox(width: 10), trozo('2')]),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: colores.superficie(Colors.white),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colores.borde(const Color(0xFFCBD5E1))),
+          ),
+          child: tabla,
+        ),
       ],
     );
   }
@@ -1114,7 +1222,10 @@ class _SentidosPageState extends State<SentidosPage>
     final p = _partida!;
     if (p.hecho) return;
     context.sonidoSeleccion();
-    setState(() => _pruebasCompas[zona] = puntasNotadas(zona, _milimetros));
+    setState(() {
+      _pruebasCompas[zona] = puntasNotadas(zona, _milimetros);
+      _compasEn = zona;
+    });
     // Hay que comparar: un sitio donde se notan dos y otro donde solo una.
     if (_pruebasCompas.containsValue(1) && _pruebasCompas.containsValue(2)) {
       _probar();
@@ -1125,22 +1236,23 @@ class _SentidosPageState extends State<SentidosPage>
     final lado = math.min(ancho, 420.0);
     final s = lado / 100;
     final colores = context.coloresNaturales;
-    final compas = SizedBox(
-      width: 64,
-      height: 34,
-      child: const PintorCompas(milimetros: _milimetros * 2.0)
-          .construirEscena(),
+    const compas = SizedBox(
+      width: 72,
+      height: 40,
+      child: CustomPaint(
+        painter: PintorCompas(milimetros: _milimetros * 2.0, conMedida: true),
+      ),
     );
 
     /// Uno o dos puntos rojos: lo que se nota.
-    Widget puntas(int n) => Row(
+    Widget puntas(int n, {double tamano = 9}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < n; i++)
           Container(
-            width: 9,
-            height: 9,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
+            width: tamano,
+            height: tamano,
+            margin: EdgeInsets.symmetric(horizontal: tamano * .25),
             decoration: const BoxDecoration(
               color: Color(0xFFDC2626),
               shape: BoxShape.circle,
@@ -1153,7 +1265,9 @@ class _SentidosPageState extends State<SentidosPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _instruccion(
-          'Lleva el compás a un sitio del cuerpo, o toca ese sitio.',
+          p.probado
+              ? 'Mira la tabla: ¿dónde notas dos puntas y dónde una?'
+              : 'Apoya el compás en un sitio: arrástralo o toca el sitio.',
         ),
         Center(
           child: SizedBox(
@@ -1163,8 +1277,12 @@ class _SentidosPageState extends State<SentidosPage>
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: PintorEspalda(probados: _pruebasCompas.keys.toSet())
-                      .construirEscena(),
+                  child: CustomPaint(
+                    painter: PintorEspalda(
+                      probados: _pruebasCompas.keys.toSet(),
+                      apoyado: _compasEn,
+                    ),
+                  ),
                 ),
                 for (final MapEntry(key: zona, value: c)
                     in sitiosCompas.entries) ...[
@@ -1193,35 +1311,56 @@ class _SentidosPageState extends State<SentidosPage>
                       ),
                     ),
                   ),
-                  // Lo que notas en ese sitio, en un bocadillo encima.
+                ],
+                // Lo que notas donde está el compás, en un bocadillo grande.
+                if (_compasEn case final zona?)
                   if (_pruebasCompas[zona] case final n?)
                     Positioned(
-                      left: (c.dx - 6) * s,
-                      top: (c.dy - 7) * s - 26,
+                      right: 0,
+                      top: 0,
                       child: IgnorePointer(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 5,
-                          ),
+                          width: 112,
+                          padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
+                            color: colores.superficie(Colors.white),
+                            borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: const Color(0xFF7C3AED),
-                              width: 2,
+                              color: colores.borde(const Color(0xFF7C3AED)),
+                              width: 2.5,
                             ),
                           ),
-                          child: puntas(n),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Texto(
+                                _nombresZona[zona]!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              puntas(n, tamano: 12),
+                              const SizedBox(height: 2),
+                              Texto(
+                                n == 1 ? 'Una punta' : 'Dos puntas',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                ],
               ],
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Center(
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -1233,8 +1372,11 @@ class _SentidosPageState extends State<SentidosPage>
                   key: const ValueKey('compas'),
                   data: 'compas',
                   onDragStarted: context.sonidoSeleccion,
-                  feedback: Material(color: Colors.transparent, child: compas),
-                  childWhenDragging: Opacity(opacity: .3, child: compas),
+                  feedback: const Material(
+                    color: Colors.transparent,
+                    child: compas,
+                  ),
+                  childWhenDragging: const Opacity(opacity: .3, child: compas),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -1249,38 +1391,77 @@ class _SentidosPageState extends State<SentidosPage>
                   ),
                 ),
               ),
-              _rotulo('Puntas a 1 cm'),
+              _rotulo('Puntas siempre a 1 cm'),
             ],
           ),
         ),
-        if (_pruebasCompas.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Texto(
-            'Lo que notas',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleSmall,
+        const SizedBox(height: 10),
+        // La tabla con los cuatro sitios: invita a probarlos todos y deja ver
+        // la comparación de un vistazo. Cada fila también prueba su sitio.
+        Container(
+          decoration: BoxDecoration(
+            color: colores.superficie(Colors.white),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colores.borde(const Color(0xFFCBD5E1))),
           ),
-          const SizedBox(height: 4),
-          for (final MapEntry(key: zona, value: n) in _pruebasCompas.entries)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 4,
-                children: [
-                  Texto(
-                    _nombresZona[zona]!,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
+          child: Column(
+            children: [
+              for (final (i, zona) in const [
+                'yema',
+                'palma',
+                'brazo',
+                'espalda',
+              ].indexed)
+                InkWell(
+                  key: Key('fila-$zona'),
+                  onTap: p.hecho ? null : () => _tocarZona(zona),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _compasEn == zona
+                          ? colores.superficie(const Color(0xFFF3E8FF))
+                          : null,
+                      border: i == 0
+                          ? null
+                          : Border(
+                              top: BorderSide(
+                                color: colores.borde(const Color(0xFFE2E8F0)),
+                              ),
+                            ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Texto(
+                            _nombresZona[zona]!,
+                            style: const TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                        if (_pruebasCompas[zona] case final n?) ...[
+                          puntas(n),
+                          const SizedBox(width: 8),
+                          Texto(
+                            n == 1 ? 'Notas una punta' : 'Notas dos puntas',
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ] else
+                          const Texto(
+                            'Sin probar',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF94A3B8),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                  const Texto('·'),
-                  Texto(n == 1 ? 'Notas una punta' : 'Notas dos puntas'),
-                  const SizedBox(width: 6),
-                  puntas(n),
-                ],
-              ),
-            ),
-        ],
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -1357,9 +1538,7 @@ class _SentidosPageState extends State<SentidosPage>
     final lado = math.min(
       math.min(ancho * .55, 220.0),
       // Debajo van el botón para atraparla, el de empezar y el mensaje.
-      alto == null
-          ? 220.0
-          : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
+      alto == null ? 220.0 : math.max(110.0, (alto - 190) * 100 / PintorRegla.alto),
     );
     final enMarcha =
         _estadoRegla == _EstadoRegla.esperando ||
@@ -1406,14 +1585,16 @@ class _SentidosPageState extends State<SentidosPage>
                 SizedBox(
                   width: lado,
                   height: PintorRegla.alto * lado / 100,
-                  child: PintorRegla(
-                    caida: _caida,
-                    cerrados: _estadoRegla == _EstadoRegla.atrapada,
-                    soltada:
-                        _estadoRegla != _EstadoRegla.quieta &&
-                        _estadoRegla != _EstadoRegla.esperando &&
-                        _estadoRegla != _EstadoRegla.adelantada,
-                  ).construirEscena(),
+                  child: CustomPaint(
+                    painter: PintorRegla(
+                      caida: _caida,
+                      cerrados: _estadoRegla == _EstadoRegla.atrapada,
+                      soltada:
+                          _estadoRegla != _EstadoRegla.quieta &&
+                          _estadoRegla != _EstadoRegla.esperando &&
+                          _estadoRegla != _EstadoRegla.adelantada,
+                    ),
+                  ),
                 ),
                 AnimatedOpacity(
                   opacity: enMarcha ? 1 : .35,
@@ -1555,8 +1736,133 @@ class _SentidosPageState extends State<SentidosPage>
     ),
   );
 
-  Widget _pregunta(PartidaSentidos p) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [for (final o in _barajadas(p.paso)) _tarjetaTexto(p, o)],
+  /// La pregunta y sus respuestas, primero y enteras; debajo, un dibujo de
+  /// lo que se pregunta, que no da la respuesta.
+  Widget _pregunta(PartidaSentidos p) => PreguntaPrimero(
+    altoDisponible: _altoCentro,
+    altoMinimo: 130,
+    pregunta: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [for (final o in _barajadas(p.paso)) _tarjetaTexto(p, o)],
+    ),
+    dibujo: (context, alto) => Center(
+      child: SizedBox(
+        height: math.min(alto, 260.0),
+        child: _dibujoPregunta(p.paso),
+      ),
+    ),
+  );
+
+  Widget _webpSentido(String id, double tamano) => SizedBox.square(
+    dimension: tamano,
+    child: IlustracionEstatica(
+      grupo: 'sentidos',
+      id: id,
+      respaldo: Icon(
+        _iconosEstimulo[id] ?? Icons.help_rounded,
+        size: tamano * .7,
+        color: const Color(0xFF6D28D9),
+      ),
+    ),
+  );
+
+  Widget _dibujoPregunta(PasoSentidos paso) => LayoutBuilder(
+    builder: (context, c) {
+      final alto = c.maxHeight;
+      return switch (paso.id) {
+        // Tú con el antifaz, rodeado de lo que has descubierto sin ver.
+        'sin-ver' => AspectRatio(
+          aspectRatio: 1.25,
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 30),
+                  child: FittedBox(
+                    child: SizedBox(
+                      width: 100,
+                      height: PintorCabeza.alto,
+                      child: CustomPaint(
+                        painter: PintorCabeza(antifaz: true),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              for (final (id, alineacion) in const [
+                ('tambor', Alignment.topLeft),
+                ('jazmin', Alignment.bottomLeft),
+                ('peluche', Alignment.topRight),
+                ('fresa', Alignment.bottomRight),
+              ])
+                Align(
+                  alignment: alineacion,
+                  child: _webpSentido(id, alto * .3),
+                ),
+            ],
+          ),
+        ),
+        // Una mano que va a tocar una cazuela recién salida del fuego.
+        'dolor' => AspectRatio(
+          aspectRatio: 1.5,
+          child: Stack(
+            children: [
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: _webpSentido('cazuela', alto * .7),
+              ),
+              Align(
+                alignment: Alignment.topRight,
+                child: SizedBox.square(
+                  dimension: alto * .62,
+                  child: const CustomPaint(painter: PintorMano()),
+                ),
+              ),
+            ],
+          ),
+        ),
+        // El cuerpo con sus nervios y la cazuela que quema.
+        'atajo' => const AspectRatio(
+          aspectRatio: 100 / PintorNervios.alto,
+          child: CustomPaint(
+            painter: PintorNervios(
+              encendidos: [],
+              orden: [],
+              estimulo: 'cazuela',
+            ),
+          ),
+        ),
+        _ => paso.estimulo.isEmpty
+            ? const AspectRatio(
+                aspectRatio: 100 / PintorCabeza.alto,
+                child: CustomPaint(painter: PintorCabeza()),
+              )
+            : _webpSentido(paso.estimulo, alto),
+      };
+    },
   );
 }
+
+/// Dibujos de cada nivel para la tarjeta del selector: la cabeza con el
+/// antifaz, la nariz tapada y el compás, y la regla que cae.
+List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
+    switch (nivelId) {
+      'facil' => const [
+        (PintorCabeza(antifaz: true), PintorCabeza.alto),
+        (PintorMano(), 100.0),
+      ],
+      'medio' => const [
+        (PintorCabeza(antifaz: true, pinza: true), PintorCabeza.alto),
+        (PintorCompas(milimetros: 20), 53.0),
+      ],
+      _ => const [
+        (
+          PintorRegla(caida: 0, cerrados: false, soltada: false),
+          PintorRegla.alto,
+        ),
+        (
+          PintorNervios(encendidos: [], orden: [], estimulo: 'regla'),
+          PintorNervios.alto,
+        ),
+      ],
+    };

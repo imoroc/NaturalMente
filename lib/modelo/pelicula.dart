@@ -6,12 +6,14 @@ import 'package:naturalmente/modelo/actividad.dart';
 // - En los rollos de tira, los fotogramas se llenan en orden, de izquierda a
 //   derecha, con las cartas de la bandeja. La bandeja no se mueve: cada carta
 //   tiene su sitio fijo, y el sitio de la carta que toca cambia en cada rollo.
+//   Algunos fotogramas pueden venir ya puestos, para que la película empiece
+//   o acabe en otro momento, y la bandeja puede traer cartas de otras plantas.
 // - En los rollos de vivero, la planta madre tiene hijas sin semillas: se
 //   lleva a la maceta el trozo que puede crecer y la película enseña cómo se
 //   hace una planta igual que su madre.
 
 /// Plantas que sabe dibujar `lib/ui/dibujos_pelicula.dart`.
-const plantasPelicula = {'judia', 'girasol', 'tomatera'};
+const plantasPelicula = {'judia', 'girasol', 'tomatera', 'encina'};
 
 /// Momentos de la vida de la planta que se pueden dibujar.
 const fasesPelicula = {
@@ -20,6 +22,7 @@ const fasesPelicula = {
   'brote',
   'planta',
   'flor',
+  'poliniza',
   'fruto',
 };
 
@@ -42,6 +45,7 @@ class CartaPelicula {
     required this.nombre,
     required this.fase,
     required this.aviso,
+    this.planta = '',
   });
 
   final String id;
@@ -49,6 +53,9 @@ class CartaPelicula {
 
   /// Qué momento se dibuja, de [fasesPelicula].
   final String fase;
+
+  /// De qué planta es, si no es la del rollo.
+  final String planta;
 
   /// Lo que dice Natu si se pone donde no toca.
   final String aviso;
@@ -59,19 +66,33 @@ class CartaPelicula {
       nombre: mapa['nombre'] as String? ?? '',
       fase: mapa['fase'] as String? ?? '',
       aviso: mapa['aviso'] as String? ?? '',
+      planta: mapa['planta'] as String? ?? '',
     );
   }
 }
 
-/// Un fotograma de la tira. Su carta es la de la bandeja con el mismo id.
+/// Un fotograma de la tira. Su carta es la de la bandeja con el mismo id,
+/// salvo si viene ya puesto: entonces se dibuja con su [fase] y su [planta].
 class FotogramaPelicula {
   const FotogramaPelicula({
     required this.id,
     required this.como,
     required this.pista,
+    this.dado = false,
+    this.fase = '',
+    this.planta = '',
   });
 
   final String id;
+
+  /// El fotograma ya viene puesto en la tira: no hay que llenarlo.
+  final bool dado;
+
+  /// Qué se dibuja en un fotograma dado, de [fasesPelicula].
+  final String fase;
+
+  /// De qué planta es un fotograma dado, si no es la del rollo.
+  final String planta;
 
   /// Lo que dice Natu al poner la carta buena.
   final String como;
@@ -84,6 +105,9 @@ class FotogramaPelicula {
       id: mapa['id'] as String,
       como: mapa['como'] as String? ?? '',
       pista: mapa['pista'] as String? ?? '',
+      dado: mapa['dado'] as bool? ?? false,
+      fase: mapa['fase'] as String? ?? '',
+      planta: mapa['planta'] as String? ?? '',
     );
   }
 }
@@ -146,7 +170,28 @@ class RolloPelicula {
   bool get vivero => tipo == 'vivero';
 
   /// Cuántos pasos cuenta el rollo para el progreso.
-  int get pasos => vivero ? 1 : fotogramas.length;
+  int get pasos => vivero ? 1 : porLlenar.length;
+
+  /// Los fotogramas que hay que llenar, en orden.
+  List<FotogramaPelicula> get porLlenar =>
+      fotogramas.where((f) => !f.dado).toList();
+
+  /// La planta que se dibuja en [carta].
+  String plantaDe(CartaPelicula carta) =>
+      carta.planta.isEmpty ? planta : carta.planta;
+
+  /// Qué se dibuja en el fotograma [indice] cuando está lleno.
+  ({String planta, String fase}) dibujo(int indice) {
+    final fotograma = fotogramas[indice];
+    if (fotograma.dado) {
+      return (
+        planta: fotograma.planta.isEmpty ? planta : fotograma.planta,
+        fase: fotograma.fase,
+      );
+    }
+    final carta = this.carta(fotograma.id)!;
+    return (planta: plantaDe(carta), fase: carta.fase);
+  }
 
   TrozoVivero? trozo(String id) {
     for (final trozo in trozos) {
@@ -290,16 +335,29 @@ class Pelicula {
         }
         final cartas = rollo.bandeja.map((c) => c.id).toList();
         final tira = rollo.fotogramas.map((f) => f.id).toList();
+        final porLlenar = rollo.porLlenar.map((f) => f.id).toList();
         if (!plantasPelicula.contains(rollo.planta) ||
             rollo.titulo.isEmpty ||
             !frase(rollo.bien) ||
             tira.length < 3 ||
+            porLlenar.length < 2 ||
             tira.toSet().length != tira.length ||
             cartas.toSet().length != cartas.length ||
-            !tira.every(cartas.contains)) {
+            !porLlenar.every(cartas.contains)) {
           throw ArgumentError('El rollo ${rollo.id} está incompleto.');
         }
         for (final fotograma in rollo.fotogramas) {
+          if (fotograma.dado) {
+            if (!fasesPelicula.contains(fotograma.fase) ||
+                (fotograma.planta.isNotEmpty &&
+                    !plantasPelicula.contains(fotograma.planta))) {
+              throw ArgumentError(
+                'El fotograma ${fotograma.id} de ${rollo.id} no se sabe '
+                'dibujar.',
+              );
+            }
+            continue;
+          }
           if (!frase(fotograma.como) || !frase(fotograma.pista)) {
             throw ArgumentError(
               'El fotograma ${fotograma.id} de ${rollo.id} está incompleto.',
@@ -309,6 +367,8 @@ class Pelicula {
         for (final carta in rollo.bandeja) {
           if (carta.nombre.isEmpty ||
               !fasesPelicula.contains(carta.fase) ||
+              (carta.planta.isNotEmpty &&
+                  !plantasPelicula.contains(carta.planta)) ||
               !frase(carta.aviso)) {
             throw ArgumentError(
               'La carta ${carta.id} de ${rollo.id} está incompleta.',

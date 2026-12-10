@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/circulacion.dart';
@@ -14,14 +13,14 @@ import 'package:naturalmente/ui/burbuja.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_circulacion.dart';
-import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «El viaje de la sangre»: se escucha el corazón, se lleva un glóbulo rojo
 /// por el circuito y se sigue a la sangre por los órganos que trabajan en
@@ -235,12 +234,21 @@ class _CirculacionPageState extends State<CirculacionPage>
     final duracion = switch (paso.tipo) {
       'ruta' => const Duration(milliseconds: 1800),
       'diafragma' => const Duration(milliseconds: 2200),
-      'ritmo' || 'buscar' => const Duration(milliseconds: 2000),
+      // Lo mismo que dura el latido al escucharlo, para que el corazón y el
+      // niño sigan al mismo ritmo al elegir.
+      'ritmo' => const Duration(seconds: 4),
+      'buscar' => const Duration(milliseconds: 2000),
       _ => null,
     };
     if (opcion != paso.respuesta || duracion == null) {
       _evaluar((p) => p.responder(opcion));
       return;
+    }
+    // El niño de la escena sigue andando o corriendo igual mientras late.
+    if (paso.tipo == 'ritmo' &&
+        !_pulso.isAnimating &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _pulso.forward(from: 0).orCancel.catchError((_) {});
     }
     await _animarYAplicar(p, opcion, duracion, (p) => p.responder(opcion));
   }
@@ -396,15 +404,8 @@ class _CirculacionPageState extends State<CirculacionPage>
   // --- Selector ---
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
-    const iconos = {
-      'facil': 'fonendo',
-      'medio': 'pulmones',
-      'dificil': 'rinon',
-    };
+    final progreso = Alcance.of(context).progreso;
+    final niveles = _circulacion.niveles;
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -416,110 +417,41 @@ class _CirculacionPageState extends State<CirculacionPage>
             gesto: 'hola',
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < _circulacion.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _circulacion.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFFFB7185),
-                  ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFFBE123C),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            IconoLugarSangre(
-                              lugar: iconos[nivel.id] ?? 'corazon',
-                              tamano: 44,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+          for (var i = 0; i < niveles.length; i++) ...[
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
+              muestras: _muestrasNivel(niveles[i].id),
+              onTap: () => _empezar(niveles[i]),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: EstilosJuego.separacion + 4),
           ],
         ],
       ),
     );
   }
+
+  /// Dos dibujos de lo que tiene cada nivel, para su tarjeta.
+  List<Widget> _muestrasNivel(String nivelId) => switch (nivelId) {
+    'facil' => const [
+      IconoLugarSangre(lugar: 'corazon', tamano: 44),
+      MiniaturaPintor(pintor: PintorEscenaActividad(actividad: 'correr')),
+    ],
+    'medio' => const [
+      IconoLugarSangre(lugar: 'pulmones', tamano: 44),
+      MiniaturaPintor(pintor: PintorDiafragma(llenado: .8), alto: 105),
+    ],
+    _ => const [
+      IconoLugarSangre(lugar: 'rinon', tamano: 44),
+      IconoLugarSangre(lugar: 'intestino', tamano: 44),
+    ],
+  };
 
   // --- Partida ---
 
@@ -572,7 +504,7 @@ class _CirculacionPageState extends State<CirculacionPage>
                 'parada' => _parada(p, ancho),
                 'diafragma' => _diafragma(p, ancho),
                 'aparato' => _aparato(p, ancho),
-                _ => _pregunta(p),
+                _ => _pregunta(p, ancho),
               },
             ),
           ],
@@ -627,21 +559,17 @@ class _CirculacionPageState extends State<CirculacionPage>
               child: Stack(
                 children: [
                   const Positioned.fill(
-                    child: IlustracionEstatica(
-                      grupo: 'sangre',
-                      id: 'nino',
-                      respaldo: CustomPaint(
-                        painter: EscenaLinternaPintor('nino'),
-                      ),
-                    ),
+                    child: CustomPaint(painter: PintorNinoFonendo()),
                   ),
                   Positioned.fill(
                     child: _animado(
-                      () => PintorFonendo(
-                        zona: zona,
-                        corazon: _animando || p.hecho,
-                        fase: _t,
-                      ).construirEscena(),
+                      () => CustomPaint(
+                        painter: PintorFonendo(
+                          zona: zona,
+                          corazon: _animando || p.hecho,
+                          fase: _t,
+                        ),
+                      ),
                     ),
                   ),
                   for (final MapEntry(key: id, value: caja)
@@ -683,38 +611,44 @@ class _CirculacionPageState extends State<CirculacionPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: colores.superficie(color.withValues(alpha: .1)),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: colores.borde(color), width: 3),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
             children: [
-              SizedBox.square(
-                dimension: 56,
-                child: IlustracionEstatica(
-                  grupo: 'sangre',
-                  id: p.paso.actividad,
-                  ajuste: BoxFit.contain,
-                  respaldo: Icon(
-                    icono,
-                    size: 56,
-                    color: colores.contenido(color),
+              // La escena de lo que se está haciendo; el niño se mueve
+              // mientras se escuchan los latidos.
+              AspectRatio(
+                aspectRatio: 200 / 80,
+                child: _animado(
+                  () => CustomPaint(
+                    painter: PintorEscenaActividad(
+                      actividad: p.paso.actividad,
+                      fase: _pulso.value,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Texto(
-                  nombre,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: colores.contenido(color),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icono, size: 26, color: colores.contenido(color)),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Texto(
+                      nombre,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: colores.contenido(color),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
@@ -755,12 +689,14 @@ class _CirculacionPageState extends State<CirculacionPage>
                           AspectRatio(
                             aspectRatio: 1,
                             child: _animado(
-                              () => PintorLatido(
-                                golpes: golpesLatido[id]!,
-                                fase: _eleccion == id
-                                    ? _t
-                                    : (_animando ? 0 : _pulso.value),
-                              ).construirEscena(),
+                              () => CustomPaint(
+                                painter: PintorLatido(
+                                  golpes: golpesLatido[id]!,
+                                  fase: _eleccion == id
+                                      ? _t
+                                      : (_animando ? 0 : _pulso.value),
+                                ),
+                              ),
                             ),
                           ),
                           Texto(
@@ -836,13 +772,15 @@ class _CirculacionPageState extends State<CirculacionPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => PintorCircuito(
-                      lugar: _animando ? paso.desde : p.lugar,
-                      destino: _animando ? _eleccion : null,
-                      t: _t,
-                      oxigeno: _oxigeno(p),
-                      conGlobulo: !quieto,
-                    ).construirEscena(),
+                    () => CustomPaint(
+                      painter: PintorCircuito(
+                        lugar: _animando ? paso.desde : p.lugar,
+                        destino: _animando ? _eleccion : null,
+                        t: _t,
+                        oxigeno: _oxigeno(p),
+                        conGlobulo: !quieto,
+                      ),
+                    ),
                   ),
                 ),
                 // Cada destino del mapa recibe el glóbulo y se puede tocar.
@@ -953,7 +891,7 @@ class _CirculacionPageState extends State<CirculacionPage>
   Widget _globuloArrastrable(PartidaSangre p, double tamano) {
     Widget globulo(double t) => SizedBox.square(
       dimension: t,
-      child: DibujoGlobuloSangre(oxigeno: _oxigeno(p)),
+      child: CustomPaint(painter: _PintorGlobulo(oxigeno: _oxigeno(p))),
     );
     return Semantics(
       label: context.traducir('Glóbulo rojo'),
@@ -1035,14 +973,16 @@ class _CirculacionPageState extends State<CirculacionPage>
                   child: _colorSangre(
                     p,
                     (oxigeno) => _animado(
-                      () => PintorIntercambio(
-                        lugar: paso.lugar,
-                        oxigeno: oxigeno,
-                        t: _t,
-                        vejiga: paso.lugar == 'rinon'
-                            ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
-                            : 0,
-                      ).construirEscena(),
+                      () => CustomPaint(
+                        painter: PintorIntercambio(
+                          lugar: paso.lugar,
+                          oxigeno: oxigeno,
+                          t: _t,
+                          vejiga: paso.lugar == 'rinon'
+                              ? (p.hecho ? 1 : (_animando ? _anim.value : .1))
+                              : 0,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1083,7 +1023,7 @@ class _CirculacionPageState extends State<CirculacionPage>
 
   /// Una sustancia: se toca o se desliza hacia el otro lado de la pared.
   Widget _burbuja(PartidaSangre p, Opcion s, {required bool enSangre}) {
-    final (simbolo, color, icono) = _simbolos[s.id]!;
+    final (simbolo, color, _) = _simbolos[s.id]!;
     final colores = context.coloresNaturales;
     final fallo = p.ultimaEleccion == s.id && p.resultado?.estado == 'mal';
     final cruzada =
@@ -1147,17 +1087,8 @@ class _CirculacionPageState extends State<CirculacionPage>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox.square(
-                      dimension: 22,
-                      child: IlustracionEstatica(
-                        grupo: 'sangre',
-                        id: s.id,
-                        ajuste: BoxFit.contain,
-                        respaldo: Icon(
-                          icono,
-                          size: 22,
-                          color: colores.contenido(color),
-                        ),
-                      ),
+                      dimension: 26,
+                      child: CustomPaint(painter: PintorSustancia(s.id)),
                     ),
                     if (simbolo.isNotEmpty)
                       Text(
@@ -1233,12 +1164,14 @@ class _CirculacionPageState extends State<CirculacionPage>
               width: lado,
               height: lado * 1.05,
               child: _animado(
-                () => PintorDiafragma(
-                  llenado: llenado(),
-                  aire: _animando ? (inspirar ? 1 : -1) : 0,
-                  desplazamiento: _dyDiafragma / lado,
-                  asa: !p.hecho && !_animando,
-                ).construirEscena(),
+                () => CustomPaint(
+                  painter: PintorDiafragma(
+                    llenado: llenado(),
+                    aire: _animando ? (inspirar ? 1 : -1) : 0,
+                    desplazamiento: _dyDiafragma / lado,
+                    asa: !p.hecho && !_animando,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1288,15 +1221,19 @@ class _CirculacionPageState extends State<CirculacionPage>
 
   Widget _aparato(PartidaSangre p, double ancho) {
     final paso = p.paso;
-    final lado = math.min(ancho * .5, 200.0);
+    final lado = math.min(ancho * .8, 330.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Dónde está el órgano dentro del cuerpo.
         Center(
-          child: IconoLugarSangre(
-            lugar: paso.lugar,
-            tamano: lado,
-            vejiga: paso.lugar == 'rinon' ? 1 : 0,
+          child: SizedBox(
+            key: const Key('sangre-dibujo-aparato'),
+            width: lado,
+            height: lado * .6,
+            child: CustomPaint(
+              painter: PintorReferenciaSangre('cuerpo-${paso.lugar}'),
+            ),
           ),
         ),
         Texto(
@@ -1347,7 +1284,38 @@ class _CirculacionPageState extends State<CirculacionPage>
         idDe: (o) => o.id,
       );
 
-  Widget _pregunta(PartidaSangre p) => Column(
+  /// La imagen de referencia de cada pregunta: lo que hay que mirar para
+  /// pensarla, sin nada que delate la respuesta.
+  String _referenciaPregunta(PasoSangre paso) => switch (paso.id) {
+    'por-que-deprisa' => 'actividad-correr',
+    'trabajo-corazon' => 'corazon-dentro',
+    'sin-rinones' => 'riñones',
+    'sudor' => 'sudor',
+    _ when paso.lugar.isNotEmpty => 'cuerpo-${paso.lugar}',
+    _ => 'corazon-dentro',
+  };
+
+  Widget _pregunta(PartidaSangre p, double ancho) => PreguntaPrimero(
+    altoDisponible: _altoCentro,
+    altoMinimo: 120,
+    pregunta: _opcionesPregunta(p),
+    dibujo: (context, alto) {
+      // Apaisada (5:3), tan grande como deje el hueco.
+      final a = math.min(math.min(ancho, 380.0), alto * 5 / 3);
+      return Center(
+        child: SizedBox(
+          key: const Key('sangre-dibujo-pregunta'),
+          width: a,
+          height: a * .6,
+          child: CustomPaint(
+            painter: PintorReferenciaSangre(_referenciaPregunta(p.paso)),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _opcionesPregunta(PartidaSangre p) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final o in _barajadas(p.paso))
@@ -1365,4 +1333,21 @@ class _CirculacionPageState extends State<CirculacionPage>
         ),
     ],
   );
+}
+
+class _PintorGlobulo extends CustomPainter {
+  const _PintorGlobulo({required this.oxigeno});
+
+  final double oxigeno;
+
+  @override
+  void paint(Canvas canvas, Size size) => globuloRojo(
+    canvas,
+    size.center(Offset.zero),
+    size.width * .42,
+    colorSangre(oxigeno),
+  );
+
+  @override
+  bool shouldRepaint(_PintorGlobulo old) => old.oxigeno != oxigeno;
 }

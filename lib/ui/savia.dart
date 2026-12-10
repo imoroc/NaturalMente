@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
-import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/savia.dart';
@@ -16,10 +15,11 @@ import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
+import 'package:naturalmente/ui/muestras_nivel.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «El viaje de la savia»: experimentos para ver cómo viajan el agua y el
 /// alimento por dentro de la planta.
@@ -58,6 +58,15 @@ const _nombresSitio = {
 
 const _nombresCarga = {'agua': 'Agua y sales', 'azucar': 'Azúcar'};
 
+const _nombresTejido = {
+  'corteza': 'Corteza',
+  'madera': 'Madera',
+  'medula': 'Médula',
+};
+
+/// Dónde está cada tipo de vaso, debajo de su nombre.
+const _dondeVaso = {'xilema': 'En la madera', 'floema': 'En la corteza'};
+
 /// Cuánto dura lo que se ve al acertar, antes del check.
 const _duraciones = {
   'regar': Duration(milliseconds: 2600),
@@ -65,8 +74,19 @@ const _duraciones = {
   'prediccion': Duration(milliseconds: 2200),
   'bolsas': Duration(milliseconds: 2600),
   'vasos': Duration(milliseconds: 2000),
-  'gases': Duration(milliseconds: 1200),
+  'gases': Duration(milliseconds: 1400),
+  'tejido': Duration(milliseconds: 2400),
 };
+
+/// Las preguntas cuyo dibujo cambia al acertar: el agua que sube por el
+/// tallo y los estomas que se cierran.
+const _escenasAnimadas = {'tiron', 'estomas'};
+
+Duration? _duracion(PasoSavia paso) => paso.tipo == 'pregunta'
+    ? (_escenasAnimadas.contains(paso.escena)
+          ? const Duration(milliseconds: 2200)
+          : null)
+    : _duraciones[paso.tipo];
 
 class _SaviaPageState extends State<SaviaPage>
     with FeedbackAcierto<SaviaPage>, TickerProviderStateMixin {
@@ -82,6 +102,12 @@ class _SaviaPageState extends State<SaviaPage>
 
   /// Lo que pasa al acertar, de 0 a 1.
   late final AnimationController _anim = AnimationController(vsync: this);
+
+  /// El colorante subiendo por el apio durante la noche.
+  late final AnimationController _subida = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
 
   /// El tallo de apio separándose al cortarlo.
   late final AnimationController _corte = AnimationController(
@@ -109,6 +135,7 @@ class _SaviaPageState extends State<SaviaPage>
   @override
   void dispose() {
     _anim.dispose();
+    _subida.dispose();
     _corte.dispose();
     super.dispose();
   }
@@ -117,6 +144,7 @@ class _SaviaPageState extends State<SaviaPage>
     ocultarAcierto();
     final comboGlobal = Alcance.maybeOf(context)?.progreso.comboActual ?? 0;
     _anim.value = 0;
+    _subida.value = 0;
     _corte.value = 0;
     setState(() {
       _vuelta++;
@@ -196,6 +224,7 @@ class _SaviaPageState extends State<SaviaPage>
       alContinuar: () {
         p.siguiente();
         _anim.value = 0;
+        _subida.value = 0;
         _corte.value = 0;
         _eleccion = null;
         _cuchillo = null;
@@ -208,7 +237,7 @@ class _SaviaPageState extends State<SaviaPage>
   Future<void> _elegir(String opcion) async {
     final p = _partida!;
     if (p.hecho || _animando) return;
-    final duracion = _duraciones[p.paso.tipo];
+    final duracion = _duracion(p.paso);
     if (duracion == null || !p.completaria(opcion)) {
       if (!iniciarPasoEvaluado()) return;
       _aplicar(p, opcion);
@@ -229,6 +258,19 @@ class _SaviaPageState extends State<SaviaPage>
     if (!mounted || !identical(p, _partida)) return;
     setState(() => _animando = false);
     _aplicar(p, opcion);
+  }
+
+  /// Deja pasar la noche: el colorante sube por el apio. No se evalúa.
+  void _esperar() {
+    final p = _partida!;
+    if (!p.esperar()) return;
+    context.sonidoSeleccion();
+    setState(() {});
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _subida.value = 1;
+    } else {
+      _subida.forward(from: 0).orCancel.catchError((_) {});
+    }
   }
 
   /// Corta el apio: no se evalúa, solo deja ver el tallo por dentro.
@@ -353,13 +395,6 @@ class _SaviaPageState extends State<SaviaPage>
   Widget _selector() {
     final alcance = Alcance.of(context);
     final progreso = alcance.progreso;
-    final fichas = {for (final f in alcance.catalogo.fichas) f.id: f.titulo};
-    final colores = context.coloresNaturales;
-    const iconos = {
-      'facil': Icons.water_drop_rounded,
-      'medio': Icons.science_rounded,
-      'dificil': Icons.eco_rounded,
-    };
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) => Column(
@@ -372,117 +407,28 @@ class _SaviaPageState extends State<SaviaPage>
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < _savia.niveles.length; i++) ...[
-            Builder(
-              builder: (context) {
-                final nivel = _savia.niveles[i];
-                final hecho = progreso.nivelJuegoHecho(
-                  widget.actividad,
-                  nivel.id,
-                );
-                return TarjetaJuego(
-                  claveAccion: Key('nivel-${nivel.id}'),
-                  borde: colores.borde(
-                    hecho ? EstilosJuego.acierto : const Color(0xFF66BB6A),
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: _savia.niveles[i].id,
+              nombre: _savia.niveles[i].nombre,
+              curso: _savia.niveles[i].curso,
+              resumen: _savia.niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelJuegoHecho(
+                widget.actividad,
+                _savia.niveles[i].id,
+              ),
+              muestras: [
+                for (final (pintor, alto) in _muestrasNivel(
+                  _savia.niveles[i].id,
+                ))
+                  MiniaturaPintor(
+                    pintor: pintor,
+                    alto: alto,
+                    tamano: TarjetaNivel.ladoMuestra,
                   ),
-                  sombra: colores.sombra(
-                    hecho ? const Color(0xFF239E56) : const Color(0xFF2E7D32),
-                  ),
-                  radio: 20,
-                  onTap: () => _empezar(nivel),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Texto(
-                                nivel.nombre,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ),
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: colores.contenido(
-                                  hecho
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Texto(
-                          'Pensado para ${nivel.curso}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        EtiquetaRecomendado(nivelId: nivel.id),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            SizedBox.square(
-                              dimension: 40,
-                              child: IlustracionEstatica(
-                                grupo: 'savia',
-                                id: switch (nivel.id) {
-                                  'medio' => 'clavel-corola',
-                                  'dificil' => 'vasos',
-                                  _ => 'maceta-sana',
-                                },
-                                ajuste: BoxFit.contain,
-                                respaldo: Icon(
-                                  iconos[nivel.id],
-                                  size: 40,
-                                  color: colores.contenido(
-                                    const Color(0xFF2E7D32),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Texto(nivel.resumen)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final fichaId in Progreso.fichasDeNivel(
-                              widget.actividad.id,
-                              nivel.id,
-                            ))
-                              Texto(
-                                'Cromo: ${fichas[fichaId] ?? fichaId}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: colores.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFF92400E)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (hecho) ...[
-                          const SizedBox(height: 6),
-                          Texto(
-                            '✓ Nivel superado',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: colores.contenido(const Color(0xFF15803D)),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
+              ],
+              onTap: () => _empezar(_savia.niveles[i]),
             ),
             const SizedBox(height: 12),
           ],
@@ -528,7 +474,7 @@ class _SaviaPageState extends State<SaviaPage>
           ),
         ),
       ],
-      centro: (context, _, _) => Column(
+      centro: (context, _, alto) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           KeyedSubtree(
@@ -541,7 +487,8 @@ class _SaviaPageState extends State<SaviaPage>
               'bolsas' => _bolsas(p, ancho),
               'vasos' => _vasos(p, ancho),
               'gases' => _gases(p, ancho),
-              _ => _pregunta(p),
+              'tejido' => _tejido(p, ancho),
+              _ => _pregunta(p, ancho, alto),
             },
           ),
         ],
@@ -556,7 +503,7 @@ class _SaviaPageState extends State<SaviaPage>
   double _visto(PartidaSavia p) => p.hecho ? 1 : _t;
 
   Widget _animado(Widget Function() constructor) => AnimatedBuilder(
-    animation: Listenable.merge([_anim, _corte]),
+    animation: Listenable.merge([_anim, _subida, _corte]),
     builder: (context, _) => constructor(),
   );
 
@@ -618,7 +565,7 @@ class _SaviaPageState extends State<SaviaPage>
     double ancho, {
     required List<String> partes,
     required String prefijo,
-    required PintorPlantaMaceta Function() pintor,
+    required CustomPainter Function() pintor,
     Widget? regadera,
   }) {
     final lado = math.min(ancho * .74, 320.0);
@@ -651,7 +598,9 @@ class _SaviaPageState extends State<SaviaPage>
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned.fill(child: _animado(() => pintor().construirEscena())),
+            Positioned.fill(
+              child: _animado(() => CustomPaint(painter: pintor())),
+            ),
             // Las hojas, que ocupan más, van debajo para que el tallo se
             // pueda tocar entre ellas.
             for (final id in [
@@ -715,9 +664,9 @@ class _SaviaPageState extends State<SaviaPage>
   }
 
   Widget _regar(PartidaSavia p, double ancho) {
-    final regadera = SizedBox.square(
+    const regadera = SizedBox.square(
       dimension: 72,
-      child: const PintorRegadera().construirEscena(),
+      child: CustomPaint(painter: PintorRegadera()),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -741,13 +690,17 @@ class _SaviaPageState extends State<SaviaPage>
                     onDragStarted: context.sonidoSeleccion,
                     feedback: Transform.translate(
                       offset: const Offset(-40, -40),
-                      child: SizedBox.square(
+                      child: const SizedBox.square(
                         dimension: 80,
-                        child: const PintorRegadera(inclinada: 1)
-                            .construirEscena(),
+                        child: CustomPaint(
+                          painter: PintorRegadera(inclinada: 1),
+                        ),
                       ),
                     ),
-                    childWhenDragging: Opacity(opacity: .3, child: regadera),
+                    childWhenDragging: const Opacity(
+                      opacity: .3,
+                      child: regadera,
+                    ),
                     child: regadera,
                   ),
                 )
@@ -795,19 +748,20 @@ class _SaviaPageState extends State<SaviaPage>
         idDe: (o) => o.id,
       );
 
-  Widget _dibujoPrediccion(String escena, String? resultado, double progreso) =>
-      switch (escena) {
-        'anillado' => PintorAnillado(
-          resultado: resultado,
-          progreso: progreso,
-        ).construirEscena(),
-        _ => PintorClavel(
-          escena: escena,
-          color: colorantesSavia[_colorante]!,
-          resultado: resultado,
-          progreso: progreso,
-        ).construirEscena(),
-      };
+  CustomPainter _pintorPrediccion(
+    String escena,
+    String? resultado,
+    double progreso,
+  ) => switch (escena) {
+    'anillado' => PintorAnillado(resultado: resultado, progreso: progreso),
+    'solo-hojas' => PintorSoloHojas(resultado: resultado, progreso: progreso),
+    _ => PintorClavel(
+      escena: escena,
+      color: colorantesSavia[_colorante]!,
+      resultado: resultado,
+      progreso: progreso,
+    ),
+  };
 
   Widget _prediccion(PartidaSavia p, double ancho) {
     final paso = p.paso;
@@ -851,7 +805,9 @@ class _SaviaPageState extends State<SaviaPage>
             height: lado * 1.12,
             child: _animado(() {
               final elegido = _eleccion ?? (p.hecho ? paso.respuesta : null);
-              return _dibujoPrediccion(paso.escena, elegido, _visto(p));
+              return CustomPaint(
+                painter: _pintorPrediccion(paso.escena, elegido, _visto(p)),
+              );
             }),
           ),
         ),
@@ -872,7 +828,9 @@ class _SaviaPageState extends State<SaviaPage>
                       children: [
                         AspectRatio(
                           aspectRatio: 1 / 1.12,
-                          child: _dibujoPrediccion(paso.escena, o.id, 1),
+                          child: CustomPaint(
+                            painter: _pintorPrediccion(paso.escena, o.id, 1),
+                          ),
                         ),
                         Texto(
                           o.nombre,
@@ -905,7 +863,11 @@ class _SaviaPageState extends State<SaviaPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!p.cortado)
+        if (!p.esperado)
+          _instruccion(
+            'Toca «Esperar a mañana» y mira por dónde sube el color.',
+          )
+        else if (!p.cortado)
           _instruccion(
             'Desliza el dedo de lado a lado por el tallo para cortarlo, o toca las tijeras.',
           ),
@@ -917,11 +879,14 @@ class _SaviaPageState extends State<SaviaPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => PintorApio(
-                      color: color,
-                      cortado: p.cortado ? _corte.value : 0,
-                      cuchillo: _cuchillo,
-                    ).construirEscena(),
+                    () => CustomPaint(
+                      painter: PintorApio(
+                        color: color,
+                        cortado: p.cortado ? _corte.value : 0,
+                        cuchillo: _cuchillo,
+                        subida: p.esperado ? _subida.value : 0,
+                      ),
+                    ),
                   ),
                 ),
                 // Se corta deslizando el dedo por la línea de puntos.
@@ -935,13 +900,13 @@ class _SaviaPageState extends State<SaviaPage>
                     child: GestureDetector(
                       key: const ValueKey('apio'),
                       behavior: HitTestBehavior.opaque,
-                      onHorizontalDragStart: p.cortado
+                      onHorizontalDragStart: p.cortado || !p.esperado
                           ? null
                           : (d) {
                               _inicioCorte = d.localPosition.dx;
                               setState(() => _cuchillo = 0);
                             },
-                      onHorizontalDragUpdate: p.cortado
+                      onHorizontalDragUpdate: p.cortado || !p.esperado
                           ? null
                           : (d) {
                               final k =
@@ -968,22 +933,24 @@ class _SaviaPageState extends State<SaviaPage>
             ),
           ),
         ),
-        if (!p.cortado)
+        if (!p.esperado)
           Center(
             child: FilledButton.tonalIcon(
-              key: const Key('cortar'),
-              onPressed: _cortar,
-              icon: const SizedBox(
-                width: 24,
-                height: 16,
-                child: IlustracionEstatica(
-                  grupo: 'savia',
-                  id: 'cuchillo',
-                  ajuste: BoxFit.contain,
-                  respaldo: Icon(Icons.content_cut_rounded),
-                ),
+              key: const Key('esperar'),
+              onPressed: _esperar,
+              icon: const Icon(Icons.bedtime_rounded),
+              label: const Texto('Esperar a mañana'),
+            ),
+          )
+        else if (!p.cortado)
+          Center(
+            child: _animado(
+              () => FilledButton.tonalIcon(
+                key: const Key('cortar'),
+                onPressed: _subida.isAnimating ? null : _cortar,
+                icon: const Icon(Icons.content_cut_rounded),
+                label: const Texto('Cortar'),
               ),
-              label: const Texto('Cortar'),
             ),
           )
         else ...[
@@ -1017,10 +984,9 @@ class _SaviaPageState extends State<SaviaPage>
                       AspectRatio(
                         aspectRatio: 100 / 130,
                         child: _animado(
-                          () => PintorBolsa(
-                            planta: id,
-                            gotas: _visto(p),
-                          ).construirEscena(),
+                          () => CustomPaint(
+                            painter: PintorBolsa(planta: id, gotas: _visto(p)),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1102,13 +1068,15 @@ class _SaviaPageState extends State<SaviaPage>
               children: [
                 Positioned.fill(
                   child: _animado(
-                    () => PintorVasos(
-                      carga: paso.carga,
-                      desde: paso.desde,
-                      hacia: paso.hacia,
-                      vaso: _eleccion ?? (p.hecho ? paso.respuesta : null),
-                      t: _visto(p),
-                    ).construirEscena(),
+                    () => CustomPaint(
+                      painter: PintorVasos(
+                        carga: paso.carga,
+                        desde: paso.desde,
+                        hacia: paso.hacia,
+                        vaso: _eleccion ?? (p.hecho ? paso.respuesta : null),
+                        t: _visto(p),
+                      ),
+                    ),
                   ),
                 ),
                 // Cada lado del tallo recibe la gota.
@@ -1128,8 +1096,7 @@ class _SaviaPageState extends State<SaviaPage>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           color: encima
-                              ? (vaso == 'xilema' ? colorXilema : colorFloema)
-                                    .withValues(alpha: .3)
+                              ? const Color(0xFF60A5FA).withValues(alpha: .3)
                               : Colors.transparent,
                         ),
                       ),
@@ -1179,27 +1146,100 @@ class _SaviaPageState extends State<SaviaPage>
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          Container(
-                            width: 10,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: vaso == 'xilema'
-                                  ? colorXilema
-                                  : colorFloema,
-                              borderRadius: BorderRadius.circular(5),
+                          SizedBox(
+                            width: 14,
+                            height: 40,
+                            child: CustomPaint(
+                              painter: PintorTuboVaso(xilema: vaso == 'xilema'),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Texto(
-                              _nombresVaso[vaso]!,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Texto(
+                                  _nombresVaso[vaso]!,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                Texto(
+                                  _dondeVaso[vaso]!,
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ],
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  // --- Difícil: el corte de la rama ---
+
+  Widget _tejido(PartidaSavia p, double ancho) {
+    final lado = math.min(ancho, 460.0);
+    final alto = lado * PintorCorteRama.alto / 100;
+    final activa = !p.hecho && !_animando;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _instruccion('Toca una parte del corte o su nombre.'),
+        Center(
+          child: SizedBox(
+            width: lado,
+            height: alto,
+            child: GestureDetector(
+              key: const Key('corte-rama'),
+              behavior: HitTestBehavior.opaque,
+              onTapUp: activa
+                  ? (d) {
+                      final parte = PintorCorteRama.parteEn(
+                        d.localPosition,
+                        Size(lado, alto),
+                      );
+                      if (parte != null) _elegir(parte);
+                    }
+                  : null,
+              child: _animado(
+                () => CustomPaint(
+                  painter: PintorCorteRama(
+                    elegido: _eleccion ?? (p.hecho ? p.paso.respuesta : null),
+                    t: _visto(p),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (final (i, parte) in partesTallo.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: TarjetaJuego(
+                  claveAccion: Key('tejido-$parte'),
+                  borde: _bordeOpcion(p, parte, const Color(0xFFD6CFC0)),
+                  onTap: activa ? () => _elegir(parte) : null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Texto(
+                      _nombresTejido[parte]!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
                       ),
                     ),
                   ),
@@ -1216,8 +1256,71 @@ class _SaviaPageState extends State<SaviaPage>
 
   Widget _gases(PartidaSavia p, double ancho) {
     final paso = p.paso;
-    final lado = math.min(ancho, 420.0);
+    final lado = math.min(ancho, 460.0);
     final dia = paso.momento == 'dia';
+    final colores = context.coloresNaturales;
+
+    Widget boton(String gas) {
+      final co2 = gas.startsWith('co2');
+      return TarjetaJuego(
+        claveAccion: Key('gas-$gas'),
+        borde: _bordeOpcion(p, gas, const Color(0xFFD6CFC0)),
+        onTap: p.hecho || p.tocadas.contains(gas) ? null : () => _elegir(gas),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 40,
+                height: 22,
+                child: CustomPaint(painter: PintorMolecula(co2: co2)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Texto(
+                  co2 ? 'Dióxido de carbono' : 'Oxígeno',
+                  maxLines: 2,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14,
+                    height: 1.1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget columna(String titulo, IconData icono, List<String> ids) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icono,
+                size: 20,
+                color: colores.contenido(const Color(0xFF334155)),
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Texto(
+                  titulo,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          for (final id in ids) boton(id),
+        ],
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1231,79 +1334,32 @@ class _SaviaPageState extends State<SaviaPage>
         Center(
           child: SizedBox(
             width: lado,
-            height: lado * .7,
+            height: lado * PintorHojaGases.alto / 100,
             child: _animado(
-              () => PintorHojaGases(
-                momento: paso.momento,
-                gases: p.tocadas.toSet(),
-                nuevo: _animando ? _eleccion : null,
-                t: _t,
-              ).construirEscena(),
+              () => CustomPaint(
+                painter: PintorHojaGases(
+                  momento: paso.momento,
+                  gases: p.tocadas.toSet(),
+                  nuevo: _animando ? _eleccion : null,
+                  t: _t,
+                ),
+              ),
             ),
           ),
         ),
-        _instruccion('Toca los gases que entran o salen de la hoja.'),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 0,
-          crossAxisSpacing: 8,
-          childAspectRatio: 2.4,
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final gas in gasesHoja)
-              TarjetaJuego(
-                claveAccion: Key('gas-$gas'),
-                borde: _bordeOpcion(p, gas, const Color(0xFFD6CFC0)),
-                onTap: p.hecho || p.tocadas.contains(gas)
-                    ? null
-                    : () => _elegir(gas),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 28,
-                        child: IlustracionEstatica(
-                          grupo: 'sangre',
-                          id: gas.startsWith('o2') ? 'o2' : 'co2',
-                          ajuste: BoxFit.contain,
-                          respaldo: Icon(
-                            gas.endsWith('entra')
-                                ? Icons.login_rounded
-                                : Icons.logout_rounded,
-                            size: 28,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Texto(
-                              gas.startsWith('o2')
-                                  ? 'Oxígeno'
-                                  : 'Dióxido de carbono',
-                              maxLines: 2,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 14,
-                                height: 1.1,
-                              ),
-                            ),
-                            Texto(
-                              gas.endsWith('entra') ? 'Entra' : 'Sale',
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            columna('Entra en la hoja', Icons.arrow_upward_rounded, const [
+              'o2-entra',
+              'co2-entra',
+            ]),
+            const SizedBox(width: 10),
+            columna('Sale de la hoja', Icons.arrow_downward_rounded, const [
+              'o2-sale',
+              'co2-sale',
+            ]),
           ],
         ),
       ],
@@ -1325,11 +1381,80 @@ class _SaviaPageState extends State<SaviaPage>
     ),
   );
 
-  Widget _pregunta(PartidaSavia p) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [for (final o in _barajadas(p.paso)) _tarjetaTexto(p, o)],
-  );
+  /// El dibujo de lo que se acaba de hacer, debajo de una pregunta, con su
+  /// proporción (alto por cada 100 de ancho).
+  (CustomPainter, double)? _dibujoPregunta(PartidaSavia p) {
+    final t = _visto(p);
+    return switch (p.paso.escena) {
+      'clavel' => (
+        PintorClavel(
+          escena: 'clavel',
+          color: colorantesSavia[_colorante]!,
+          resultado: 'tenido',
+        ),
+        112.0,
+      ),
+      'bolsa' => (const PintorBolsa(planta: 'sol', gotas: 1), 130.0),
+      'tiron' => (PintorTiron(t: t), PintorTiron.alto),
+      'estomas' => (PintorEstomas(t: t), PintorEstomas.alto),
+      'dormitorio' => (const PintorDormitorio(), PintorDormitorio.alto),
+      _ => null,
+    };
+  }
+
+  Widget _pregunta(PartidaSavia p, double ancho, double? alto) {
+    final opciones = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [for (final o in _barajadas(p.paso)) _tarjetaTexto(p, o)],
+    );
+    if (_dibujoPregunta(p) == null) return opciones;
+    // Primero la pregunta y sus respuestas; el dibujo, con lo que sobre.
+    return PreguntaPrimero(
+      altoDisponible: alto,
+      pregunta: opciones,
+      dibujo: (context, disponible) => Center(
+        child: _animado(() {
+          final (pintor, proporcion) = _dibujoPregunta(p)!;
+          final w = math.min(
+            math.min(ancho, 420.0),
+            disponible * 100 / proporcion,
+          );
+          return SizedBox(
+            width: w,
+            height: w * proporcion / 100,
+            child: CustomPaint(painter: pintor),
+          );
+        }),
+      ),
+    );
+  }
 }
 
 double _tramoUi(double t, double a, double b) =>
     ((t - a) / (b - a)).clamp(0.0, 1.0);
+
+/// Dos dibujos de lo que se hace en cada nivel, para la tarjeta del
+/// selector: la planta mustia y la regadera, el clavel y el apio teñidos, y
+/// el corte de la rama y la hoja que respira.
+List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
+    switch (nivelId) {
+      'facil' => const [
+        (PintorPlantaMaceta(mustia: .7), 120.0),
+        (PintorRegadera(), 100.0),
+      ],
+      'medio' => [
+        (
+          PintorClavel(
+            escena: 'clavel',
+            color: colorantesSavia.values.first,
+            resultado: 'tenido',
+          ),
+          112.0,
+        ),
+        (const PintorApio(), 90.0),
+      ],
+      _ => const [
+        (PintorCorteRama(), PintorCorteRama.alto),
+        (PintorHojaGases(momento: 'dia'), PintorHojaGases.alto),
+      ],
+    };

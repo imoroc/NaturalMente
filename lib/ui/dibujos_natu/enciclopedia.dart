@@ -398,6 +398,39 @@ class DatosEnciclopedicosFicha {
             'El azúcar que fabrica la hoja viaja con la savia elaborada a toda la planta.',
         tipoMovimiento: 'pulso',
       ),
+      'planta-adaptada' => const DatosEnciclopedicosFicha(
+        clasificacion: 'Plantas · Adaptación al medio',
+        habitatOSistema: 'Desierto, charca y alta montaña',
+        locomocionOFuncion:
+            'Raíz, tallo y hojas cambian de forma según el agua, el frío y el viento del sitio',
+        alimentacionOProceso:
+            'El cactus guarda agua en el tallo; el nenúfar flota con hojas anchas',
+        datoCientifico:
+            'Las espinas del cactus son hojas transformadas que casi no pierden agua.',
+        tipoMovimiento: 'pulso',
+      ),
+      'plantas-con-truco' => const DatosEnciclopedicosFicha(
+        clasificacion: 'Plantas · Adaptaciones extremas',
+        habitatOSistema: 'Turberas, marismas y montes muy secos',
+        locomocionOFuncion:
+            'Un órgano cambia para resolver lo que le falta al sitio',
+        alimentacionOProceso:
+            'La drosera completa su alimento con los insectos que atrapan sus hojas',
+        datoCientifico:
+            'Las plantas carnívoras siguen haciendo la fotosíntesis: los insectos solo les dan lo que no tiene el suelo.',
+        tipoMovimiento: 'pulso',
+      ),
+      'platanera' => const DatosEnciclopedicosFicha(
+        clasificacion: 'Porte botánico · Hierba gigante',
+        habitatOSistema: 'Campos de cultivo cálidos, como los de Canarias',
+        locomocionOFuncion:
+            'Su falso tronco está hecho de las bases de las hojas, enrolladas unas sobre otras',
+        alimentacionOProceso:
+            'Cada tallo da un solo racimo de plátanos y después se seca',
+        datoCientifico:
+            'No tiene madera: por eso, aunque mida seis metros, es una hierba y no un árbol.',
+        tipoMovimiento: 'pulso',
+      ),
       _ => const DatosEnciclopedicosFicha(
         clasificacion: 'Ciencias de la Naturaleza · Salud y Vida',
         habitatOSistema: 'Cuerpo humano y funciones vitales',

@@ -2,7 +2,7 @@
 
 Organización para todo el proyecto.
 
-La versión actual tiene tres mundos, 101 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
+La versión actual tiene tres mundos, 105 cromos y treinta actividades, todas con los tres niveles. Se juega sin conexión, en Android, iOS y el navegador. La sección opcional Aula usa Supabase para los juegos del profesor, el ranking y el progreso en varios dispositivos ([aula.md](aula.md)).
 
 ## Carpetas
 
@@ -112,6 +112,8 @@ El panel de ajustes permanece abierto al elegir opciones. Apariencia ofrece tres
 
 La pestaña Explorar de cada mundo es un paisaje vivo (`lib/ui/explorar/`). Cada juego del mundo tiene un sitio en el dibujo, que enseña su cromo más avanzado o, si aún no hay ninguno, su silueta. Los animales de «Cada uno a su hogar» y los órganos de «Cada pieza en su sitio» tienen cada uno su propio sitio. Al tocar un sitio se ven el cromo, su curiosidad, los demás cromos del juego con la pista para conseguirlos y un botón para jugar.
 
+Arriba, la cabecera cuenta los cromos del mundo y los de cada dificultad (por curso: Fácil 1.º-2.º, Medio 3.º-4.º y Difícil 5.º-6.º). Debajo de cada sitio hay un punto por cromo, del color de su dificultad, que se rellena al conseguirlo. Bajo el dibujo, la «Guía de campo» lista todos los juegos del mundo con sus cromos; al tocar uno se elige su sitio en el mapa. La reserva y el invernadero se pintan con `PintorMapaExplorar` (`lib/ui/explorar/mapa_explorar.dart`), que cambia con la hora (mediodía, atardecer, noche y amanecer); el cuerpo sigue con `PintorBiomasSantuarioDetallado`.
+
 Los sitios están en `lugares_explorar.dart`. Al añadir un juego con cromos, dale un sitio: `test/ui/explorar_test.dart` falla si falta alguno o si dos sitios se pisan. Mientras tanto, el juego aparece debajo del dibujo para que no se pierda.
 
 Los iconos de la web (`web/icons`, `web/favicon.png`, `web/favicon.ico`) se generan desde `assets/icono/icono.png` con `python tool/iconos_web.py`. Al cambiar el icono, sube el `?v=` de sus enlaces en `web/index.html` para que los navegadores no sigan enseñando el antiguo.
@@ -126,7 +128,7 @@ Los ficheros grandes se parten con `part`/`part of` en una carpeta con su mismo 
 
 Los widgets se importan de `package:material_ui/material_ui.dart` (y de `package:cupertino_ui/cupertino_ui.dart` las traducciones de Cupertino), no de `package:flutter/material.dart`, que está obsoleto desde Flutter 3.50.
 
-Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` (linterna), `invernadero.dart` (fotosíntesis) y `cuerpo.dart` (rayos X). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
+Cada laboratorio de mundo vive en su propio fichero, como parte de `lib/ui/laboratorio_zona.dart`: `lib/ui/laboratorio/reserva.dart` («Expedición Día y Noche»: el mapa de la reserva a cuatro horas, con linterna de noche y un cuaderno de campo que descubre si cada animal es diurno, nocturno, crepuscular o activo día y noche), `invernadero.dart` («Simulador de fotosíntesis»: luz, agua y CO₂, burbujas de oxígeno por minuto, el ingrediente que frena y un cuaderno con los resultados anotados) y `cuerpo.dart` («El escáner del cuerpo»: el niño a rayos X durmiendo, en reposo, tras comer o corriendo, con los latidos y las respiraciones por minuto, cada órgano encendido según trabaje poco, normal o mucho, cada aparato por separado con sus partes numeradas y animado —la sangre que va y vuelve, el diafragma, la comida que baja, los mensajes de los nervios, la orina— y un cuaderno que apunta cada actividad y, tras dormir y correr, saca la conclusión). La página común y la tarjeta de acceso siguen en `laboratorio_zona.dart`.
 
 Los primeros planos que se ven con la lupa en los laboratorios de los juegos de clasificar se dibujan con código en `lib/ui/lupa_laboratorio.dart`, con un `part` por juego cuando crece (por ejemplo, `lupa_respiracion.dart` para «¿Cómo respira?»). Cuando el juego tiene lupa (`LupaLaboratorio.tiene`), el inspector (`lib/ui/dibujos_nuevos_juegos/inspector_laboratorio.dart`) la pone en grande y deja el ejemplar en miniatura en una esquina. Elige la disposición según el espacio: en pantallas anchas (desde 560 px), la lupa a la izquierda y las herramientas y la observación a la derecha; en móvil, las herramientas arriba, la lupa en medio y la observación debajo; y si falta altura, la lupa a un lado y el resto al otro, con desplazamiento.
 
@@ -142,6 +144,7 @@ Una respuesta tiene que salir de lo que el niño sabe, no de buscar la misma pal
 - **Descriptor del reto** (la línea bajo el nombre del espécimen). Describe lo que se observa sin nombrar la categoría ni sus palabras: «Bola rojiza que engorda bajo la tierra», no «Raíz redonda y rojiza».
 - **Paneles de laboratorio y de información.** Muestran el resultado de la prueba sin decir la categoría («no tiene flores ni semillas», no «se reproduce por esporas»). Tampoco nombran la parada o el paso siguiente.
 - **Enunciados.** No contienen la respuesta («Cuando respiras, el aire llega a los pulmones. ¿Cuál es su trabajo?» → «Toma el aire»). Un enunciado no debe adelantar la respuesta de la pregunta extra que viene después.
+- **Frase de acierto antes de una pregunta extra.** Solo confirma lo acertado («¡Eso es! El pino es un árbol»), sin el porqué, si lo que viene después es justamente explicar el porqué. En el catálogo, un reto de tipo `lugar` puede encadenar varias preguntas tras colocarlo: `adaptacion` y, detrás, las de `masPreguntas`, que se hacen en orden.
 - **Opción múltiple.** Los distractores son errores verosímiles que cometen los niños, no disparates, y de longitud parecida a la respuesta correcta. Cada uno explica por qué no es.
 - **Ordenar.** Nada en pantalla muestra el orden correcto: ni pestañas ordenadas, ni títulos numerados, ni el primer paso como vista inicial. Las instrucciones tampoco enumeran las fases.
 - **Simulaciones.** La guía de cada día pregunta qué necesita la planta; no dice qué control elegir. Tras un fallo, la frase sí puede explicar qué cambiar.

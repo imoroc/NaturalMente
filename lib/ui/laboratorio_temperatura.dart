@@ -21,9 +21,15 @@ import 'package:naturalmente/ui/tema.dart';
 const _rojo = Color(0xFFDC2626);
 const _azul = Color(0xFF0284C7);
 
-/// Alto con el que el diario de temperaturas cabe sin desplazarse: la
-/// escena y la gráfica se encogen hasta aquí.
-const alturaMinimaTemperatura = 520.0;
+/// Alto mínimo del laboratorio: la decisión, siempre a la vista abajo, y un
+/// hueco para el diario, que se desplaza por dentro si no cabe.
+const alturaMinimaTemperatura = 330.0;
+
+/// Alto del diario (escena, horas y gráfica) con el que cabe sin desplazarse.
+const _altoComodo = 390.0;
+
+/// Alto de la decisión: la pregunta y las dos tarjetas.
+const _altoDecision = 108.0;
 
 class LaboratorioTemperatura extends StatefulWidget {
   const LaboratorioTemperatura({
@@ -366,31 +372,96 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
             ),
           ),
         ),
-        const SizedBox(height: 8),
-
-        // 7. La decisión.
-        SizedBox(
-          height: 68,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (int i = 0; i < widget.opciones.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(child: _tarjeta(context, widget.opciones[i])),
-              ],
-            ],
-          ),
-        ),
       ],
     );
-    // Si le dan una altura fija, se desplaza por dentro; si no, ocupa lo
-    // que necesita.
+    // La decisión va siempre abajo y a la vista; el diario ocupa el resto y,
+    // si no cabe, se desplaza por dentro.
+    final decision = SizedBox(height: _altoDecision, child: _decision(context));
     return LayoutBuilder(
-      builder: (context, c) => !c.hasBoundedHeight
-          ? contenido(flexible: false)
-          : c.maxHeight >= alturaMinimaTemperatura
-          ? contenido(flexible: true)
-          : SingleChildScrollView(child: contenido(flexible: false)),
+      builder: (context, c) {
+        if (!c.hasBoundedHeight) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              contenido(flexible: false),
+              const SizedBox(height: 8),
+              decision,
+            ],
+          );
+        }
+        final arriba = c.maxHeight - _altoDecision - 8;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: arriba >= _altoComodo
+                  ? contenido(flexible: true)
+                  : SingleChildScrollView(
+                      key: const Key('diario-temperatura'),
+                      child: contenido(flexible: false),
+                    ),
+            ),
+            const SizedBox(height: 8),
+            decision,
+          ],
+        );
+      },
+    );
+  }
+
+  /// La pregunta y las dos respuestas, destacadas.
+  Widget _decision(BuildContext context) {
+    final colores = context.coloresNaturales;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      decoration: BoxDecoration(
+        color: colores.superficie(const Color(0xFFFFFBEB)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colores.borde(const Color(0xFFF59E0B)),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.thermostat_rounded,
+                size: 18,
+                color: colores.contenido(const Color(0xFFB45309)),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  context.traducir('¿Sangre caliente o sangre fría?'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: colores.contenido(const Color(0xFF92400E)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < widget.opciones.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: _tarjeta(context, widget.opciones[i])),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -421,16 +492,62 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
           : elegido
           ? const Color(0xFFD97706)
           : const Color(0xFF94A3B8),
-      child: Center(
-        child: Text(
-          context.traducir(opcion.nombre),
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-            color: context.coloresNaturales.contenido(const Color(0xFF0F172A)),
-          ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 28,
+              height: 24,
+              child: CustomPaint(
+                painter: _PintorEmblemaTemperatura(
+                  constante: opcion.id == 'temp-constante',
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      context.traducir(opcion.nombre),
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        height: 1.1,
+                        fontWeight: FontWeight.w900,
+                        color: context.coloresNaturales.contenido(
+                          const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    context.traducir(
+                      opcion.id == 'temp-constante'
+                          ? 'Su temperatura no cambia'
+                          : 'Cambia con el aire o el agua',
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      height: 1.1,
+                      fontWeight: FontWeight.w700,
+                      color: context.coloresNaturales.contenido(
+                        const Color(0xFF475569),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -438,6 +555,42 @@ class _LaboratorioTemperaturaState extends State<LaboratorioTemperatura>
 }
 
 String _horaTexto(int h) => '$h h';
+
+/// Emblema de cada respuesta, como la gráfica: la línea azul del aire o el
+/// agua sube y baja; la roja del animal va recta o la sigue.
+class _PintorEmblemaTemperatura extends CustomPainter {
+  const _PintorEmblemaTemperatura({required this.constante});
+
+  final bool constante;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    Path onda(double y0, double amp) {
+      final p = Path()..moveTo(0, y0);
+      for (var x = 1.0; x <= w; x += 1) {
+        p.lineTo(x, y0 - math.sin(x / w * math.pi) * amp);
+      }
+      return p;
+    }
+
+    Paint linea(Color c) => Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(onda(h * .9, h * .55), linea(_azul));
+    canvas.drawPath(
+      constante ? onda(h * .15, 0) : onda(h * .75, h * .55),
+      linea(_rojo),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorEmblemaTemperatura old) =>
+      old.constante != constante;
+}
 
 IconData _iconoHora(int h) => switch (h) {
   6 => Icons.wb_twilight_rounded,
@@ -899,99 +1052,370 @@ class PintorEscenaTemperatura extends CustomPainter {
       }
     }
     if (soloCielo) return;
-    // Montes lejanos y una ladera más cerca.
+    // Montes lejanos con árboles y una ladera más cerca.
+    final lejos = Path()
+      ..moveTo(0, suelo - h * .14)
+      ..quadraticBezierTo(w * .25, suelo - h * .3, w * .5, suelo - h * .16)
+      ..quadraticBezierTo(w * .78, suelo - h * .32, w, suelo - h * .12)
+      ..lineTo(w, suelo)
+      ..lineTo(0, suelo)
+      ..close();
+    canvas.drawPath(lejos, Paint()..color = tono(const Color(0xFF9CC9A8)));
+    final copa = Paint()..color = tono(const Color(0xFF5E9C6A));
+    final tronco = Paint()..color = tono(const Color(0xFF6D5A4A));
+    for (final (x, r) in const [
+      (.08, .035),
+      (.14, .045),
+      (.21, .03),
+      (.62, .03),
+      (.69, .045),
+      (.76, .035),
+      (.9, .04),
+    ]) {
+      final base = Offset(w * x, suelo - h * .1 - h * r * .4);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: base + Offset(0, h * r * .9),
+          width: h * r * .25,
+          height: h * r * 1.2,
+        ),
+        tronco,
+      );
+      canvas.drawCircle(base, h * r, copa);
+      canvas.drawCircle(
+        base + Offset(-h * r * .6, h * r * .3),
+        h * r * .7,
+        copa,
+      );
+      canvas.drawCircle(
+        base + Offset(h * r * .6, h * r * .3),
+        h * r * .7,
+        copa,
+      );
+    }
     canvas.drawPath(
       Path()
-        ..moveTo(0, suelo - h * .14)
-        ..quadraticBezierTo(w * .25, suelo - h * .3, w * .5, suelo - h * .16)
-        ..quadraticBezierTo(w * .78, suelo - h * .32, w, suelo - h * .12)
+        ..moveTo(0, suelo - h * .05)
+        ..quadraticBezierTo(w * .5, suelo - h * .13, w, suelo - h * .04)
         ..lineTo(w, suelo)
         ..lineTo(0, suelo)
         ..close(),
-      Paint()..color = tono(const Color(0xFF93C5A0)),
+      Paint()..color = tono(const Color(0xFF7DB85A)),
     );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, suelo - h * .04)
-        ..quadraticBezierTo(w * .5, suelo - h * .12, w, suelo - h * .03)
-        ..lineTo(w, suelo)
-        ..lineTo(0, suelo)
-        ..close(),
-      Paint()..color = tono(const Color(0xFF6FAE4F)),
-    );
+    final campo = Rect.fromLTWH(0, suelo, w, h - suelo);
     canvas.drawRect(
-      Rect.fromLTWH(0, suelo, w, h - suelo),
+      campo,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            tono(const Color(0xFF7CB342)),
+            tono(const Color(0xFF8BC34A)),
             tono(const Color(0xFF558B2F)),
           ],
-        ).createShader(Rect.fromLTWH(0, suelo, w, h - suelo)),
+        ).createShader(campo),
     );
-    if (habitat != MedioTemperatura.aire) {
-      final agua = noche ? const Color(0xFF1E40AF) : const Color(0xFF38BDF8);
-      final forma = habitat == MedioTemperatura.arroyo
-          ? (Path()
-              ..moveTo(0, suelo + 6)
-              ..quadraticBezierTo(w * .5, suelo - 4, w, suelo + 10)
-              ..lineTo(w, h)
-              ..lineTo(0, h)
-              ..close())
-          : (Path()..addOval(
-              Rect.fromCenter(
-                center: Offset(w / 2, suelo + (h - suelo) * .55),
-                width: w * .9,
-                height: (h - suelo) * 1.2,
-              ),
-            ));
-      canvas.drawPath(forma, Paint()..color = agua);
-      final ola = Paint()
-        ..color = Colors.white.withValues(alpha: .5)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5;
-      for (final x in const [.3, .55, .74]) {
-        canvas.drawArc(
-          Rect.fromCenter(
-            center: Offset(w * x, h * .9),
-            width: w * .08,
-            height: h * .04,
-          ),
-          math.pi,
-          math.pi,
-          false,
-          ola,
+    switch (habitat) {
+      case MedioTemperatura.arroyo:
+        _arroyo(canvas, size, suelo, noche, tono);
+      case MedioTemperatura.charca:
+        _charca(canvas, size, suelo, noche, tono);
+      case MedioTemperatura.aire:
+        _roca(canvas, size, suelo, tono);
+    }
+    // Matas de hierba en primer plano.
+    for (final (x, alto) in const [
+      (.12, .1),
+      (.2, .07),
+      (.27, .09),
+      (.73, .08),
+      (.8, .11),
+      (.88, .07),
+    ]) {
+      _mata(canvas, Offset(w * x, h * .99), h * alto, tono);
+    }
+    if (!noche) {
+      for (final (x, y, c) in const [
+        (.16, .9, Color(0xFFFFF176)),
+        (.84, .93, Color(0xFFF8BBD0)),
+        (.24, .95, Color(0xFFFFFFFF)),
+      ]) {
+        final o = Offset(w * x, h * y);
+        for (var k = 0; k < 5; k++) {
+          final a = k * math.pi * 2 / 5;
+          canvas.drawCircle(
+            o + Offset(math.cos(a), math.sin(a)) * h * .012,
+            h * .009,
+            Paint()..color = c,
+          );
+        }
+        canvas.drawCircle(
+          o,
+          h * .007,
+          Paint()..color = const Color(0xFFF59E0B),
         );
       }
-    } else {
-      // Una piedra plana donde el animal toma el sol.
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(w / 2, suelo + h * .1),
-          width: w * .42,
-          height: h * .14,
-        ),
-        Paint()..color = tono(const Color(0xFFB0A28F)),
-      );
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(w * .46, suelo + h * .07),
-          width: w * .2,
-          height: h * .04,
-        ),
-        Paint()..color = Colors.white.withValues(alpha: .25),
-      );
     }
-    final hierba = Paint()
-      ..color = tono(const Color(0xFF33691E))
+  }
+
+  void _mata(
+    Canvas canvas,
+    Offset base,
+    double alto,
+    Color Function(Color) tono,
+  ) {
+    const verdes = [Color(0xFF33691E), Color(0xFF558B2F), Color(0xFF689F38)];
+    for (var k = 0; k < 7; k++) {
+      final t = k / 6 - .5;
+      final punta = base + Offset(t * alto * 1.1, -alto * (1 - t.abs() * .5));
+      final hoja = Path()
+        ..moveTo(base.dx - 2 + t * 4, base.dy)
+        ..quadraticBezierTo(
+          base.dx + t * alto * .3,
+          base.dy - alto * .55,
+          punta.dx,
+          punta.dy,
+        )
+        ..quadraticBezierTo(
+          base.dx + t * alto * .3 + 2.5,
+          base.dy - alto * .5,
+          base.dx + 2 + t * 4,
+          base.dy,
+        )
+        ..close();
+      canvas.drawPath(hoja, Paint()..color = tono(verdes[k % 3]));
+    }
+  }
+
+  /// Una roca grande y plana donde el animal toma el sol.
+  void _roca(
+    Canvas canvas,
+    Size size,
+    double suelo,
+    Color Function(Color) tono,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    final c = Offset(w / 2, suelo + h * .14);
+    final rx = math.min(w * .2, h * .5);
+    final ry = h * .1;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: c + Offset(0, ry * .8),
+        width: rx * 2.3,
+        height: ry * .9,
+      ),
+      Paint()..color = Colors.black.withValues(alpha: .18),
+    );
+    final roca = Path()
+      ..moveTo(c.dx - rx, c.dy + ry * .7)
+      ..quadraticBezierTo(
+        c.dx - rx * 1.05,
+        c.dy - ry * .2,
+        c.dx - rx * .6,
+        c.dy - ry * .8,
+      )
+      ..quadraticBezierTo(
+        c.dx - rx * .1,
+        c.dy - ry * 1.25,
+        c.dx + rx * .45,
+        c.dy - ry * .95,
+      )
+      ..quadraticBezierTo(
+        c.dx + rx * 1.05,
+        c.dy - ry * .5,
+        c.dx + rx,
+        c.dy + ry * .7,
+      )
+      ..close();
+    final caja = Rect.fromCenter(center: c, width: rx * 2, height: ry * 2.4);
+    canvas.drawPath(
+      roca,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            tono(const Color(0xFFD7CCC8)),
+            tono(const Color(0xFF8D7B6E)),
+          ],
+        ).createShader(caja),
+    );
+    canvas.drawPath(
+      roca,
+      Paint()
+        ..color = tono(const Color(0xFF5D4E44))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+    final grieta = Paint()
+      ..color = tono(const Color(0xFF6D5D52))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - rx * .3, c.dy - ry * .9)
+        ..lineTo(c.dx - rx * .2, c.dy - ry * .2)
+        ..lineTo(c.dx - rx * .35, c.dy + ry * .4),
+      grieta,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx + rx * .55, c.dy - ry * .6)
+        ..lineTo(c.dx + rx * .45, c.dy + ry * .1),
+      grieta,
+    );
+    final liquen = Paint()
+      ..color = tono(const Color(0xFFC0CA33)).withValues(alpha: .7);
+    for (final (dx, dy, r) in const [
+      (-.7, .2, .07),
+      (.7, .1, .05),
+      (.2, .5, .06),
+    ]) {
+      canvas.drawCircle(c + Offset(rx * dx, ry * dy), rx * r, liquen);
+    }
+  }
+
+  void _arroyo(
+    Canvas canvas,
+    Size size,
+    double suelo,
+    bool noche,
+    Color Function(Color) tono,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    final orilla = Path()
+      ..moveTo(0, suelo + h * .02)
+      ..quadraticBezierTo(w * .5, suelo - h * .05, w, suelo + h * .05)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(orilla, Paint()..color = tono(const Color(0xFFD7C9A7)));
+    final agua = Path()
+      ..moveTo(0, suelo + h * .05)
+      ..quadraticBezierTo(w * .5, suelo - h * .02, w, suelo + h * .08)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    final caja = Rect.fromLTWH(0, suelo, w, h - suelo);
+    canvas.drawPath(
+      agua,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: noche
+              ? const [Color(0xFF1E3A8A), Color(0xFF172554)]
+              : const [Color(0xFF7DD3FC), Color(0xFF0284C7)],
+        ).createShader(caja),
+    );
+    final corriente = Paint()
+      ..color = Colors.white.withValues(alpha: .55)
+      ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
-    for (final x in const [.2, .26, .74, .8, .86]) {
-      final base = Offset(w * x, h * .97);
-      canvas.drawLine(base, base + Offset(-3, -h * .07), hierba);
-      canvas.drawLine(base, base + Offset(3, -h * .08), hierba);
+    for (final (x, y) in const [
+      (.15, .82),
+      (.32, .9),
+      (.6, .84),
+      (.78, .92),
+      (.9, .8),
+    ]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * x, h * y)
+          ..quadraticBezierTo(
+            w * (x + .03),
+            h * (y - .02),
+            w * (x + .07),
+            h * y,
+          ),
+        corriente,
+      );
+    }
+    final piedra = Paint()..color = tono(const Color(0xFF9E9E9E));
+    for (final (x, y, r) in const [
+      (.08, .78, .035),
+      (.94, .86, .04),
+      (.3, .97, .03),
+    ]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(w * x, h * y),
+          width: h * r * 2.6,
+          height: h * r * 1.5,
+        ),
+        piedra,
+      );
+    }
+  }
+
+  void _charca(
+    Canvas canvas,
+    Size size,
+    double suelo,
+    bool noche,
+    Color Function(Color) tono,
+  ) {
+    final w = size.width;
+    final h = size.height;
+    final charca = Rect.fromCenter(
+      center: Offset(w / 2, suelo + (h - suelo) * .55),
+      width: w * .86,
+      height: (h - suelo) * 1.1,
+    );
+    canvas.drawOval(
+      charca.inflate(4),
+      Paint()..color = tono(const Color(0xFF6D4C41)),
+    );
+    canvas.drawOval(
+      charca,
+      Paint()
+        ..shader = RadialGradient(
+          colors: noche
+              ? const [Color(0xFF1E3A8A), Color(0xFF0F172A)]
+              : const [Color(0xFF4FC3F7), Color(0xFF0277BD)],
+        ).createShader(charca),
+    );
+    final nenufar = Paint()..color = tono(const Color(0xFF43A047));
+    for (final (x, y) in const [(.24, .84), (.72, .9), (.8, .8)]) {
+      final o = Offset(w * x, h * y);
+      canvas.drawArc(
+        Rect.fromCenter(center: o, width: h * .1, height: h * .05),
+        .3,
+        math.pi * 2 - .6,
+        true,
+        nenufar,
+      );
+    }
+    final junco = Paint()
+      ..color = tono(const Color(0xFF33691E))
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final espiga = Paint()..color = tono(const Color(0xFF5D4037));
+    for (final (x, alto) in const [
+      (.1, .2),
+      (.13, .26),
+      (.16, .18),
+      (.86, .22),
+      (.9, .28),
+    ]) {
+      final base = Offset(w * x, suelo + h * .1);
+      final punta = base - Offset(0, h * alto);
+      canvas.drawLine(base, punta, junco);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: punta + Offset(0, h * .04),
+            width: 4,
+            height: h * .06,
+          ),
+          const Radius.circular(2),
+        ),
+        espiga,
+      );
     }
   }
 

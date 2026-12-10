@@ -10,6 +10,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/reglas/digestion.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/digestion.dart';
@@ -25,6 +26,7 @@ import 'package:naturalmente/ui/recogida_cromos.dart';
 import 'package:naturalmente/ui/rescate.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/memoria.dart';
+import 'package:naturalmente/ui/vida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../soporte/preferencias_controladas.dart';
@@ -648,72 +650,58 @@ void main() {
       );
 
       testWidgets(
-        'orden conserva la historia antes de abrir la pregunta final',
+        'en la vida, el reto siguiente llega después del check del anterior',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'vida',
           );
-          final nivel = actividad.nivelesLugar[1];
-          await abrir(tester, JuegoPage(actividad: actividad), brillo);
+          final nivel = actividad.vida!.niveles[1];
+          final linea = nivel.retos.first;
+          final siguiente = nivel.retos[1];
+          await abrir(tester, VidaPage(actividad: actividad), brillo);
           await _tocar(tester, 'nivel-medio');
-          for (final paso in nivel.respuesta) {
-            await _tocar(tester, 'paso-$paso');
+          final etapas = linea.etapas;
+          for (final etapa in etapas.take(etapas.length - 1)) {
+            await _tocar(tester, 'paso-${etapa.id}');
           }
-          await tester.tap(find.byKey(const Key('comprobar')));
+          final tarjeta = find.byKey(Key('paso-${etapas.last.id}'));
+          await tester.ensureVisible(tarjeta);
+          await tester.pumpAndSettle();
+          await tester.tap(tarjeta);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
-          expect(
-            find.byKey(Key('final-vida-${nivel.preguntaFinal!.respuesta}')),
-            findsNothing,
-          );
+          final pregunta = find.byKey(Key('vida-pregunta-${siguiente.id}'));
+          expect(pregunta, findsNothing);
           expect(find.byType(FinJuego), findsNothing);
           await tester.pumpAndSettle();
-          expect(
-            find.byKey(Key('final-vida-${nivel.preguntaFinal!.respuesta}')),
-            findsOneWidget,
-          );
+          expect(pregunta, findsOneWidget);
+          expect(find.byType(FinJuego), findsNothing);
         },
       );
 
       testWidgets(
-        'herbario conserva la pregunta acertada hasta retirar el check',
+        'herbario conserva el sitio acertado hasta retirar el check',
         (tester) async {
           final actividad = catalogo.actividades.firstWhere(
             (a) => a.id == 'herbario',
           );
-          final nivel = actividad.herbario!.niveles.last;
+          final retos = actividad.herbario!.niveles[2].retos;
           await abrir(tester, HerbarioPage(actividad: actividad), brillo);
           await _tocar(tester, 'nivel-dificil');
-          for (final parte in nivel.partes) {
-            await _tocar(tester, 'pieza-$parte');
-            if (parte == nivel.partes.last) {
-              await tester.tap(find.byKey(Key('destino-$parte')));
-            } else {
-              await _tocar(tester, 'destino-$parte');
-            }
-          }
+          // Las plantas salen barajadas: se mira cuál está a la vista.
+          final reto = retos.firstWhere(
+            (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
+          );
+          final sitio = find.byKey(Key('habitat-${reto.habitat}'));
+          await tester.ensureVisible(sitio);
+          await tester.pumpAndSettle();
+          await tester.tap(sitio);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
-          expect(
-            find.byKey(Key('pregunta-${nivel.partes.first}')),
-            findsNothing,
-          );
+          expect(sitio, findsOneWidget);
           await tester.pumpAndSettle();
-          final primera = actividad.herbario!.parte(nivel.partes.first);
-          await tester.tap(
-            find.byKey(
-              Key('funcion-${primera.id}-${primera.pregunta.respuesta}'),
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 400));
-          expect(find.byKey(Key('pregunta-${primera.id}')), findsOneWidget);
-          expect(find.byKey(Key('pregunta-${nivel.partes[1]}')), findsNothing);
-          await tester.pumpAndSettle();
-          expect(
-            find.byKey(Key('pregunta-${nivel.partes[1]}')),
-            findsOneWidget,
-          );
+          expect(sitio, findsNothing);
+          expect(find.byKey(const Key('parte-raiz')), findsOneWidget);
         },
       );
 
@@ -941,14 +929,14 @@ void main() {
           expect(find.text(mision.first.pregunta), findsOneWidget);
           expect(find.text(mision[1].pregunta), findsNothing);
           expect(progreso.semillas, 1);
-          await tester.pumpAndSettle();
           expect(find.text(mision.first.explicacion), findsOneWidget);
-          await tester.pump(const Duration(seconds: 10));
-          expect(find.text(mision.first.pregunta), findsOneWidget);
-          await _tocar(tester, 'continuar-paso');
+          await tester.pumpAndSettle();
+          // Pasa sola a la siguiente y lo aprendido sigue a la vista.
+          expect(find.byKey(const Key('continuar-paso')), findsNothing);
+          expect(find.text(mision[1].pregunta), findsOneWidget);
+          expect(find.byKey(const Key('explicacion-anterior')), findsOneWidget);
           for (final pregunta in mision.skip(1)) {
             await _resolverPasoDiario(tester, pregunta);
-            if (pregunta != mision.last) await _tocar(tester, 'continuar-paso');
           }
           expect(find.byType(FinJuego), findsOneWidget);
           expect(
@@ -991,7 +979,6 @@ void main() {
           await _tocar(tester, 'dificultad-reto-facil');
           for (final pregunta in mision) {
             await _resolverPasoDiario(tester, pregunta);
-            if (pregunta != mision.last) await _tocar(tester, 'continuar-paso');
           }
           expect(progreso.expedicionHoyHecha(fecha), isFalse);
           final total = progreso.semillas;
@@ -1023,12 +1010,18 @@ void main() {
             }
             ultimaAccion = 'sitio-${retos.last.respuesta}';
           } else {
-            final partes = actividad.herbario!.niveles.first.partes;
-            for (final parte in partes) {
-              await _tocar(tester, 'pieza-$parte');
-              if (parte != partes.last) await _tocar(tester, 'destino-$parte');
+            final nivel = actividad.herbario!.niveles.first;
+            for (var i = 0; i < nivel.retos.length; i++) {
+              // Los retos salen barajados: se mira cuál está a la vista.
+              final reto = nivel.retos.whereType<RetoPrueba>().firstWhere(
+                (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
+              );
+              await _tocar(tester, 'pieza-${reto.eleccion.respuesta}');
+              await _tocar(tester, 'probar');
             }
-            ultimaAccion = 'destino-${partes.last}';
+            ultimaAccion = 'final-herbario-${nivel.pregunta.respuesta}';
+            await tester.ensureVisible(find.byKey(Key(ultimaAccion)));
+            await tester.pumpAndSettle();
           }
           final bloqueo = Completer<void>();
           prefs.bloqueo = bloqueo;
@@ -1106,9 +1099,6 @@ void main() {
               }
               await _resolverPasoDiario(tester, pregunta);
             }
-            if (find.byType(FinJuego).evaluate().isEmpty) {
-              await _tocar(tester, 'continuar-paso');
-            }
           }
           expect(find.byType(FinJuego), findsOneWidget);
           expect(find.byKey(const Key('sorpresa-acertada')), findsOneWidget);
@@ -1133,10 +1123,7 @@ void main() {
               dificultad,
             )) {
               await _resolverPasoDiario(tester, pregunta);
-              if (find.byType(FinJuego).evaluate().isEmpty) {
-                expect(find.byKey(const Key('continuar-paso')), findsOneWidget);
-                await _tocar(tester, 'continuar-paso');
-              }
+              expect(find.byKey(const Key('continuar-paso')), findsNothing);
             }
             expect(find.byType(FinJuego), findsOneWidget);
             expect(find.byKey(const Key('fin-repetir')), findsNothing);

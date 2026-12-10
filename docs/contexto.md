@@ -172,7 +172,7 @@ Los nombres de archivo van desordenados respecto al número de la unidad. No fal
 | Nos alimentamos | 11 | Un libro de recetas del grupo | Nutrientes, plato, etiquetas, alimentación y entorno |
 | La materia y sus características | 10 | Un concurso de aparatos que vuelen | Propiedades, densidad, calor, flotar, forma y aire |
 
-La unidad de reproducción es la que nos obliga a tener «Así empieza una vida». No copiamos la guía. En la app son cuatro pasos, con frases nuestras: se unen dos células muy pequeñas, el bebé crece en el útero, nace, y hay que cuidarlo. Al lado, una ficha de que el cuerpo de cada persona es suyo. Sin dibujos explícitos y sin explicar cómo se mantienen relaciones. Va etiquetada como 5º-6º y se puede abrir igual. Antes de mandar la build a las tiendas la leemos los cinco. En el formulario de edad de Google y de Apple se declara, no se esconde para que nos pongan una edad más baja.
+La unidad de reproducción es la que nos obliga a tener «Así empieza una vida». No copiamos la guía. En la app, con frases nuestras: en Fácil, se unen dos células muy pequeñas, el bebé crece en el útero, nace, y hay que cuidarlo; en Medio y Difícil, el desarrollo del embrión y del feto, la placenta, el parto y las células reproductoras (óvulo y espermatozoide, con sus cromosomas y dónde se forman). Al lado, una ficha de que el cuerpo de cada persona es suyo. Sin dibujos explícitos y sin explicar cómo se mantienen relaciones. Va etiquetada como 5º-6º y se puede abrir igual. Antes de mandar la build a las tiendas la leemos los cinco. En el formulario de edad de Google y de Apple se declara, no se esconde para que nos pongan una edad más baja.
 
 La materia de 6º (volar, densidad) no entra.
 
@@ -203,7 +203,7 @@ Juegos que tienen que estar para diciembre:
 1. Cada uno a su hogar. Llevar un animal a desierto, mar, polo o bosque. El camello en el polo dice que pasa mucho frío. A la segunda, la pista habla de un sitio seco y con poca agua, sin regalar la palabra desierto. También delfín, pingüino emperador y oso pardo. El pardo es de bosque. El del hielo es otro oso.
 2. Laboratorio de germinación. Judía. Se abre una semilla para encontrar la plantita y su comida. En el huerto, se averigua por qué no germinan las macetas (sin agua, sin aire, con frío, al aire o demasiado hondas) y se arreglan: la luz no hace falta. En un germinador de cristal se ve que la raíz siempre crece hacia abajo y que los cotiledones alimentan a la plantita.
 3. Cada pieza en su sitio. Corazón, pulmones y estómago, o el camino de la comida, sin listar la solución. Para la etiqueta de 1º-2º: ojo, oído, piel y un plato que cuide. Para 5º-6º: célula y cerebro.
-4. Así empieza una vida. Los cuatro pasos de arriba.
+4. Así empieza una vida. Lo de arriba, por niveles.
 
 La medalla Explorador NaturalMente sale al superar el hábitat, la germinación y las piezas del cuerpo. Las fichas no cuentan. «Así empieza una vida» se entrega y se prueba siempre, pero no hace falta para la medalla.
 
@@ -214,7 +214,7 @@ Dibujos: pocos colores y un personaje propio. Nada se copia del libro. El invent
 ## Qué tiene que poder decir alguien que no ha abierto los PDF
 
 - La app es de animales, plantas y cuerpo, para primaria, en español e inglés.
-- El cuerpo incluye la reproducción, con cuatro pasos y sin detalles gráficos.
+- El cuerpo incluye la reproducción, del cigoto al nacimiento y sin detalles gráficos.
 - Tierra y universo no se mencionan. El suelo de la planta sí.
 - Materia, energía y fuerzas no entran en el MVP. Son ampliación si da tiempo.
 - Cada juego tiene selector de nivel: Fácil, Medio y Difícil.

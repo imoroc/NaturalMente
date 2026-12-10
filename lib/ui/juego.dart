@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 import 'package:naturalmente/datos/alcance.dart';
@@ -10,6 +9,7 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/centro_ajustable.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_emociones.dart';
@@ -22,7 +22,9 @@ import 'package:naturalmente/ui/huerto_plantas.dart';
 import 'package:naturalmente/ui/laboratorio_temperatura.dart';
 import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
+import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'juego/clasificar.dart';
@@ -50,6 +52,10 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   bool _adaptacionAcertada = false;
   bool _adaptacionVisible = false;
   String? _adaptacionElegida;
+
+  /// Qué pregunta de las que siguen al reto se está contestando (algunos
+  /// retos tienen más de una, como «¿Por qué?» y «¿Cuánto vive?»).
+  int _adaptacionPaso = 0;
   Reto? _ultimoRetoCompletado;
   bool _baseCompletada = false;
   bool _finalVisible = false;
@@ -70,13 +76,30 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
 
   bool get _conservarTablero =>
       widget.actividad.id == 'piezas' ||
-      widget.actividad.id == 'sentidos' ||
-      (widget.actividad.id == 'plato' && _nivelActual?.id != 'dificil');
+      widget.actividad.id == 'sentidos';
 
   double get _progresoLugar =>
       (_retosResueltosNivel.length +
-          (_retoCompleto ? 0 : (_lugarAcertado ? .65 : .25))) /
+          (_retoCompleto
+              ? 0
+              : (_lugarAcertado ? .5 + .4 * _fraccionPreguntas : .25))) /
       _retosLugar.length;
+
+  /// Parte de las preguntas del reto que ya se han contestado.
+  double get _fraccionPreguntas {
+    final retos = _retosLugar;
+    if (retos.isEmpty || _reto >= retos.length) return 0;
+    final total = retos[_reto].preguntasTras.length;
+    return total == 0 ? 0 : _adaptacionPaso / total;
+  }
+
+  /// La pregunta que toca contestar después de colocar [reto].
+  PreguntaExtra? _preguntaTras(Reto reto) {
+    final preguntas = reto.preguntasTras;
+    return _adaptacionPaso < preguntas.length
+        ? preguntas[_adaptacionPaso]
+        : null;
+  }
 
   /// Cambia únicamente el reto presentado, después de confirmar el anterior.
   void _presentarSiguienteReto() {
@@ -88,6 +111,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     _sitioElegido = null;
     _lugarAcertado = false;
     _adaptacionAcertada = false;
+    _adaptacionPaso = 0;
     _adaptacionElegida = null;
     _prepararBarajadoReto();
   }
@@ -173,7 +197,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   PreguntaExtra? get _adaptacionActualBarajada {
     final retos = _retosLugar;
     if (retos.isEmpty || _reto >= retos.length) return null;
-    final original = retos[_reto].adaptacion;
+    final original = _preguntaTras(retos[_reto]);
     if (original == null) return null;
     return PreguntaExtra(
       enunciado: original.enunciado,
@@ -211,7 +235,11 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     // salen siempre en el orden del catálogo, para no despistar. Lo que
     // cambia en cada partida es el orden de las piezas.
     _sitiosBarajados = _opcionesLugar;
-    final adaptacion = retoActual.adaptacion;
+    _barajarAdaptacion(retoActual);
+  }
+
+  void _barajarAdaptacion(Reto retoActual) {
+    final adaptacion = _preguntaTras(retoActual);
     _adaptacionOpcionesBarajadas = adaptacion == null
         ? const []
         : BarajadorOpciones.ordenRespuestas<Opcion>(
@@ -350,6 +378,8 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
                     lugarAcertado: _lugarAcertado,
                     mostrarPreguntaAdaptacion: _adaptacionVisible,
                     adaptacionElegida: _adaptacionElegida,
+                    pasoAdaptacion: _adaptacionPaso,
+                    totalAdaptacion: retos[_reto].preguntasTras.length,
                     retoCompleto: _retoCompleto,
                     resultado: _resultado,
                     progresoPresentado: fasePaso == FasePaso.confirmando
@@ -431,11 +461,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   }
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
+    final progreso = Alcance.of(context).progreso;
     final niveles = widget.actividad.nivelesLugar;
     return ListenableBuilder(
       listenable: progreso,
@@ -450,156 +476,22 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < niveles.length; i++) ...[
-            TarjetaJuego(
-              claveAccion: Key('nivel-${niveles[i].id}'),
-              borde: context.coloresNaturales.borde(
-                progreso.nivelLugarHecho(widget.actividad, niveles[i].id)
-                    ? EstilosJuego.acierto
-                    : const Color(0xFF38BDF8),
-              ),
-              sombra: context.coloresNaturales.sombra(
-                progreso.nivelLugarHecho(widget.actividad, niveles[i].id)
-                    ? const Color(0xFF239E56)
-                    : const Color(0xFF0284C7),
-              ),
-              radio: 20,
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
+              estrellas: i + 1,
+              hecho: progreso.nivelLugarHecho(widget.actividad, niveles[i].id),
+              muestras: [
+                for (final id
+                    in muestrasNivelLugar['${widget.actividad.id}/${niveles[i].id}'] ??
+                        const <String>[])
+                  MuestraNivelLugar(id: id),
+              ],
               onTap: () => _empezarNivel(i),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Texto(
-                            niveles[i].nombre,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              color: context.coloresNaturales.contenido(
-                                Color(0xFF1B3022),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var s = 0; s <= i; s++)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 18,
-                                color: context.coloresNaturales.contenido(
-                                  progreso.nivelLugarHecho(
-                                        widget.actividad,
-                                        niveles[i].id,
-                                      )
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Texto('Pensado para ${niveles[i].curso}'),
-                    EtiquetaRecomendado(nivelId: niveles[i].id),
-                    if (niveles[i].resumen.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      MuestrasYResumen(
-                        muestras: [
-                          for (final id
-                              in muestrasNivelLugar['${widget.actividad.id}/${niveles[i].id}'] ??
-                                  const <String>[])
-                            MuestraNivelLugar(id: id),
-                        ],
-                        resumen: Texto(niveles[i].resumen),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final fichaId in Progreso.fichasDeNivel(
-                          widget.actividad.id,
-                          niveles[i].id,
-                        ))
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.coloresNaturales.superficie(
-                                progreso.fichaDesbloqueada(fichaId)
-                                    ? const Color(0xFFFEF3C7)
-                                    : const Color(0xFFF1F5F9),
-                              ),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: context.coloresNaturales.borde(
-                                  progreso.fichaDesbloqueada(fichaId)
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  progreso.fichaDesbloqueada(fichaId)
-                                      ? Icons.auto_stories_rounded
-                                      : Icons.lock_outline_rounded,
-                                  size: 13,
-                                  color: context.coloresNaturales.contenido(
-                                    progreso.fichaDesbloqueada(fichaId)
-                                        ? const Color(0xFFB45309)
-                                        : const Color(0xFF64748B),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Texto(
-                                    'Cromo: ${fichasCatalogo[fichaId] ?? fichaId}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: context.coloresNaturales.contenido(
-                                        progreso.fichaDesbloqueada(fichaId)
-                                            ? const Color(0xFF92400E)
-                                            : const Color(0xFF475569),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (progreso.nivelLugarHecho(
-                      widget.actividad,
-                      niveles[i].id,
-                    )) ...[
-                      const SizedBox(height: 6),
-                      Texto(
-                        '✓ Nivel superado',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: context.coloresNaturales.contenido(
-                            Color(0xFF15803D),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
             ),
             const SizedBox(height: 12),
           ],
@@ -633,6 +525,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _sitioElegido = null;
       _lugarAcertado = false;
       _adaptacionAcertada = false;
+      _adaptacionPaso = 0;
       _adaptacionElegida = null;
       _ultimoRetoCompletado = null;
       _baseCompletada = false;
@@ -663,6 +556,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _sitioElegido = null;
       _lugarAcertado = false;
       _adaptacionAcertada = false;
+      _adaptacionPaso = 0;
       _adaptacionElegida = null;
       _ultimoRetoCompletado = null;
       _baseCompletada = false;
@@ -693,6 +587,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
       _sitioElegido = null;
       _lugarAcertado = false;
       _adaptacionAcertada = false;
+      _adaptacionPaso = 0;
       _adaptacionElegida = null;
       _prepararBarajadoReto();
     });
@@ -712,6 +607,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           _intento = 1;
           _lugarAcertado = false;
           _adaptacionAcertada = false;
+          _adaptacionPaso = 0;
           _adaptacionElegida = null;
           _prepararBarajadoReto();
         } else {
@@ -724,6 +620,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
         _intento = 1;
         _lugarAcertado = false;
         _adaptacionAcertada = false;
+        _adaptacionPaso = 0;
         _adaptacionElegida = null;
         _prepararBarajadoReto();
       }
@@ -793,7 +690,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
               'polinizacion',
               'estaciones',
               'huerta',
-              'plato',
               'cuidados',
               'respiracion',
             }.contains(actividad.id)) {
@@ -824,16 +720,35 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
     if (!iniciarPasoEvaluado()) return;
     final actividad = widget.actividad;
     final reto = _retosLugar[_reto];
-    final resultado = resolverAdaptacion(reto: reto, eleccion: eleccion);
+    final pregunta = _preguntaTras(reto);
+    if (pregunta == null) return;
+    final resultado = resolverPreguntaExtra(
+      pregunta: pregunta,
+      eleccion: eleccion,
+    );
+    final quedanPreguntas = _adaptacionPaso < reto.preguntasTras.length - 1;
     setState(() {
       _adaptacionElegida = eleccion;
       _resultado = resultado;
-      if (resultado.acierto) {
+      if (resultado.acierto && !quedanPreguntas) {
         _adaptacionAcertada = true;
         _retosResueltosNivel.add(reto.id);
         _ultimoRetoCompletado = reto;
       }
     });
+    if (resultado.acierto && quedanPreguntas) {
+      // Acierto de una pregunta intermedia: se pasa a la siguiente.
+      _registrarPasoPrecision(true);
+      confirmarPaso(
+        conservarTablero: true,
+        alContinuar: () {
+          _adaptacionPaso += 1;
+          _adaptacionElegida = null;
+          _barajarAdaptacion(reto);
+        },
+      );
+      return;
+    }
     if (resultado.acierto) {
       _registrarPasoPrecision(true);
       final terminaNivel = _siguienteRetoPendiente() == null;
@@ -857,7 +772,6 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
           'polinizacion',
           'estaciones',
           'huerta',
-          'plato',
           'cuidados',
           'respiracion',
         }.contains(actividad.id)) {

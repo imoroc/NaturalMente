@@ -253,28 +253,18 @@ void main() {
     await _tocar(tester, const Key('juego-vida'));
     await _tocar(tester, const Key('nivel-facil'));
 
+    // Una etapa fuera de sitio da la pista y se puede seguir.
     await _tocar(tester, const Key('paso-nace'));
+    expect(find.textContaining('solo se ve con un microscopio'), findsOneWidget);
+    expect(find.byKey(const Key('paso-nace'), skipOffstage: false), findsOneWidget);
+
     await _tocar(tester, const Key('paso-celulas'));
-    await _tocar(tester, const Key('hueco-0'));
-    expect(find.textContaining('1. Se unen dos células'), findsOneWidget);
-
-    await _tocar(tester, const Key('comprobar'));
-    expect(find.textContaining('cada uno una sola vez'), findsOneWidget);
-    expect(find.byKey(const Key('comprobar'), skipOffstage: false), findsOneWidget);
-
+    expect(find.text('Al principio'), findsOneWidget);
     await _tocar(tester, const Key('paso-utero'));
     await _tocar(tester, const Key('paso-nace'));
     await _tocar(tester, const Key('paso-cuidados'));
-    await _tocar(tester, const Key('comprobar'));
-
-    expect(find.byKey(const Key('comprobar'), skipOffstage: false), findsNothing);
-    expect(find.byKey(const Key('volver-orden'), skipOffstage: false), findsOneWidget);
-    expect(find.byKey(const Key('otra-vez-orden'), skipOffstage: false), findsOneWidget);
-
-    await _tocar(tester, const Key('curiosidad-vida'));
-    expect(find.text('CUADERNO DE NATU'), findsOneWidget);
-    expect(find.textContaining('ombligo'), findsOneWidget);
-    await _tocar(tester, const Key('cerrar-curiosidad'));
+    // Con la línea completa, pasa solo al reto siguiente.
+    expect(find.textContaining('Reto 2 de'), findsOneWidget);
   });
 
   testWidgets('la dificultad se elige antes de empezar y se puede cambiar de nivel', (tester) async {

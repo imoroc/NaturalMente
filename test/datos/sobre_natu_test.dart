@@ -54,12 +54,26 @@ void main() {
       expect(salioDisfraz, isTrue);
     });
 
-    test('hay 20 disfraces, todos épicos por ahora', () {
+    test('hay 33 disfraces: 21 épicos y 12 legendarios', () {
       final disfraces = objetosNatu.where(
         (o) => o.tipo == TipoObjetoNatu.disfraz,
       );
-      expect(disfraces.length, 20);
-      expect(disfraces.every((o) => o.rareza == RarezaNatu.epico), isTrue);
+      expect(disfraces.length, 33);
+      expect(disfraces.where((o) => o.rareza == RarezaNatu.epico).length, 21);
+      expect(
+        disfraces.where((o) => o.rareza == RarezaNatu.legendario).length,
+        12,
+      );
+    });
+
+    test('cada disfraz tiene grupo y hay 11 en cada uno', () {
+      final disfraces = objetosNatu.where(
+        (o) => o.tipo == TipoObjetoNatu.disfraz,
+      );
+      expect(disfraces.every((o) => o.grupo != null), isTrue);
+      for (final grupo in GrupoDisfrazNatu.values) {
+        expect(disfraces.where((o) => o.grupo == grupo).length, 11);
+      }
     });
 
     test('un accesorio y un disfraz con el mismo nombre no se confunden', () {
@@ -276,6 +290,10 @@ void main() {
         yaTiene: const {},
         azar: Random(3),
         sobresSinLegendario: 50,
+        catalogo: [
+          for (final o in objetosNatu)
+            if (o.rareza != RarezaNatu.legendario) o,
+        ],
       );
       expect(
         premios.any((p) => p.objeto.rareza == RarezaNatu.legendario),
@@ -341,13 +359,21 @@ void main() {
       );
     });
 
-    test('sin legendarios en los sobres el contador no avanza', () async {
+    test('el contador cuenta los sobres sin legendario y nunca pasa de la garantía', () async {
       final progreso = await Progreso.abrir();
-      await progreso.sumarSemillas(1000);
-      for (var i = 0; i < 5; i++) {
-        await progreso.abrirSobre(azar: Random(i));
+      await progreso.sumarSemillas(100000);
+      final azar = Random(1);
+      var esperado = 0;
+      for (var i = 0; i < 60; i++) {
+        final resultado = await progreso.abrirSobre(azar: azar);
+        expect(resultado, isNotNull);
+        esperado = resultado!.traeLegendario ? 0 : esperado + 1;
+        expect(progreso.sobresSinLegendario, esperado);
+        expect(
+          progreso.sobresSinLegendario,
+          lessThan(configSobreNatu.garantiaLegendario),
+        );
       }
-      expect(progreso.sobresSinLegendario, 0);
     });
 
     test('un accesorio comprado cuenta como ya conseguido', () async {

@@ -17,9 +17,9 @@ import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Explora el cuerpo»: un dibujo a oscuras que se explora moviendo la
 /// luz. Arriba está la lista de lo que hay que encontrar, siempre en el mismo
@@ -36,9 +36,6 @@ class LinternaPage extends StatefulWidget {
 class _LinternaPageState extends State<LinternaPage>
     with FeedbackAcierto<LinternaPage>, TickerProviderStateMixin {
   PartidaLinterna? _partida;
-
-  /// El músculo que se encogió en el último movimiento del brazo.
-  String _tenso = '';
 
   /// Mueve el brazo al pulsar «Doblar» o «Estirar».
   late final AnimationController _brazo = AnimationController(
@@ -75,7 +72,6 @@ class _LinternaPageState extends State<LinternaPage>
       _vuelta += 1;
       _partida = PartidaLinterna(nivel: nivel);
       _brazo.stop();
-      _tenso = '';
       _aviso = null;
       _visor = const Offset(.5, .5);
       _guardando = false;
@@ -151,11 +147,8 @@ class _LinternaPageState extends State<LinternaPage>
   }
 
   void _ponerCodo(PartidaLinterna partida, double codo) {
-    final antes = partida.codo;
     final postura = partida.postura;
     setState(() {
-      if (codo > antes + .001) _tenso = 'biceps';
-      if (codo < antes - .001) _tenso = 'triceps';
       partida.moverCodo(codo);
       _aviso = null;
     });
@@ -216,7 +209,6 @@ class _LinternaPageState extends State<LinternaPage>
   void _pasarEscena() {
     _partida?.siguiente();
     _brazo.stop();
-    _tenso = '';
     _aviso = null;
     _visor = const Offset(.5, .5);
   }
@@ -486,11 +478,7 @@ class _LinternaPageState extends State<LinternaPage>
   // --- Selector de nivel ---
 
   Widget _selector() {
-    final alcance = Alcance.of(context);
-    final progreso = alcance.progreso;
-    final fichasCatalogo = {
-      for (final f in alcance.catalogo.fichas) f.id: f.titulo,
-    };
+    final progreso = Alcance.of(context).progreso;
     final niveles = _linterna.niveles;
     return ListenableBuilder(
       listenable: progreso,
@@ -504,161 +492,25 @@ class _LinternaPageState extends State<LinternaPage>
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < niveles.length; i++) ...[
-            _tarjetaNivel(
-              niveles[i],
+            TarjetaNivel(
+              actividadId: widget.actividad.id,
+              nivelId: niveles[i].id,
+              nombre: nombreDificultad(niveles[i].id),
+              titulo: tituloPropioNivel(niveles[i].id, niveles[i].nombre),
+              curso: niveles[i].curso,
+              resumen: niveles[i].resumen,
               estrellas: i + 1,
               hecho: progreso.nivelJuegoHecho(widget.actividad, niveles[i].id),
-              progreso: progreso,
-              fichasCatalogo: fichasCatalogo,
+              muestras: [
+                for (final dibujo in {
+                  for (final e in niveles[i].escenas) e.dibujo,
+                }.take(2))
+                  MiniaturaLinterna(dibujo: dibujo),
+              ],
+              onTap: () => _empezar(niveles[i]),
             ),
             const SizedBox(height: EstilosJuego.separacion + 4),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _tarjetaNivel(
-    NivelLinterna nivel, {
-    required int estrellas,
-    required bool hecho,
-    required Progreso progreso,
-    required Map<String, String> fichasCatalogo,
-  }) {
-    final colores = context.coloresNaturales;
-    return TarjetaJuego(
-      claveAccion: Key('nivel-${nivel.id}'),
-      borde: colores.borde(
-        hecho ? EstilosJuego.acierto : const Color(0xFF4ADE80),
-      ),
-      sombra: colores.sombra(
-        hecho ? const Color(0xFF239E56) : const Color(0xFF15803D),
-      ),
-      radio: 20,
-      onTap: () => _empezar(nivel),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Texto(
-                    nivel.nombre,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                for (var s = 0; s < estrellas; s++)
-                  Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: colores.contenido(
-                      hecho ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-                    ),
-                  ),
-              ],
-            ),
-            Texto(
-              'Pensado para ${nivel.curso}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            EtiquetaRecomendado(nivelId: nivel.id),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colores.superficie(const Color(0xFF1E293B)),
-                  ),
-                  child: Icon(
-                    iconoHerramienta(nivel.herramienta),
-                    color: const Color(0xFFFDE68A),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                MiniaturaLinterna(dibujo: nivel.escenas.first.dibujo),
-                const SizedBox(width: 10),
-                Expanded(child: Texto(nivel.resumen)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final fichaId in Progreso.fichasDeNivel(
-                  widget.actividad.id,
-                  nivel.id,
-                ))
-                  _chipCromo(
-                    fichasCatalogo[fichaId] ?? fichaId,
-                    progreso.fichaDesbloqueada(fichaId),
-                  ),
-              ],
-            ),
-            if (hecho) ...[
-              const SizedBox(height: 6),
-              Texto(
-                '✓ Nivel superado',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: colores.contenido(const Color(0xFF15803D)),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipCromo(String titulo, bool desbloqueado) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: context.coloresNaturales.superficie(
-          desbloqueado ? const Color(0xFFFEF3C7) : const Color(0xFFF1F5F9),
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: context.coloresNaturales.borde(
-            desbloqueado ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            desbloqueado
-                ? Icons.auto_stories_rounded
-                : Icons.lock_outline_rounded,
-            size: 13,
-            color: context.coloresNaturales.contenido(
-              desbloqueado ? const Color(0xFFB45309) : const Color(0xFF64748B),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Texto(
-              'Cromo: $titulo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: context.coloresNaturales.contenido(
-                  desbloqueado
-                      ? const Color(0xFF92400E)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -671,6 +523,8 @@ class _LinternaPageState extends State<LinternaPage>
     final escena = partida.escenaActual;
     final buscado = partida.buscado;
     return MarcoJuego(
+      // La escena ya llena el hueco y la lista de lo que queda va debajo.
+      ajustarCentro: false,
       anchoMaximo: 640,
       claveDesplazamiento: ValueKey('${nivel.id}-$_vuelta'),
       // Arriba, lo que hay que buscar; abajo, Natu. Siempre a la vista.
@@ -953,7 +807,9 @@ class _LinternaPageState extends State<LinternaPage>
               ),
               const SizedBox(width: 6),
               Texto(
-                'Busca',
+                escena.objetivos.any((o) => o.pregunta.isNotEmpty)
+                    ? 'Por descubrir'
+                    : 'Busca',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -992,9 +848,16 @@ class _LinternaPageState extends State<LinternaPage>
     final hecho = partida.encontrado(objetivo.id);
     final tocado = partida.tocado == objetivo.id;
     final nombre = context.traducir(objetivo.nombre);
+    // Lo que se descubre con una pregunta no se nombra hasta encontrarlo:
+    // la lista no puede dar la respuesta.
+    final oculto = !hecho && objetivo.pregunta.isNotEmpty;
     return Semantics(
       label: hecho
           ? context.traducir('Encontrado: {0}').replaceFirst('{0}', nombre)
+          : oculto
+          ? context
+                .traducir('Por descubrir: {0}')
+                .replaceFirst('{0}', '$numero')
           : actual
           ? context.traducir('Busca: {0}').replaceFirst('{0}', nombre)
           : nombre,
@@ -1044,7 +907,7 @@ class _LinternaPageState extends State<LinternaPage>
             const SizedBox(width: 6),
             Flexible(
               child: Texto(
-                objetivo.nombre,
+                oculto ? '?' : objetivo.nombre,
                 style: TextStyle(
                   fontWeight: actual ? FontWeight.w900 : FontWeight.w700,
                   fontSize: 14,
@@ -1070,6 +933,10 @@ class _LinternaPageState extends State<LinternaPage>
       container: true,
       label: partida.iluminada || buscado == null
           ? context.traducir('Dibujo terminado.')
+          : buscado.pregunta.isNotEmpty
+          ? context
+                .traducir('Dibujo. Toca la respuesta a: {0}')
+                .replaceFirst('{0}', context.traducir(buscado.pregunta))
           : context
                 .traducir('Dibujo. Toca para buscar {0}.')
                 .replaceFirst('{0}', context.traducir(buscado.nombre)),
@@ -1100,16 +967,19 @@ class _LinternaPageState extends State<LinternaPage>
           child: Stack(
             children: [
               Positioned.fill(
-                child: escena.brazo
-                    ? PintorBrazo(
-                        codo: partida.codo,
-                        tenso: _tenso,
-                      ).construirEscena()
-                    : DibujoEscenaLinterna(escena.dibujo),
+                child: CustomPaint(
+                  painter: escena.brazo
+                      ? PintorBrazo(codo: partida.codo)
+                      : EscenaLinternaPintor(
+                          escena.dibujo,
+                          encontrados: partida.encontrados,
+                        ),
+                ),
               ),
               if (!escena.brazo) _lupa(escena, size),
               // Lo encontrado se rotula: el dibujo se va convirtiendo en un
-              // esquema.
+              // esquema. En la radiografía, además, se abre una ventana a los
+              // huesos.
               for (final objetivo in escena.objetivos)
                 if (partida.encontrado(objetivo.id))
                   _marca(escena, objetivo, size),
@@ -1124,11 +994,11 @@ class _LinternaPageState extends State<LinternaPage>
     );
   }
 
-  /// El visor que se arrastra por el dibujo: una lupa en Fácil, rayos X en
-  /// Medio y el objetivo del microscopio en Difícil. Amplía lo que hay debajo
-  /// y marca con una cruz el punto que se señala.
+  /// El visor que se arrastra por el dibujo: una lupa en Fácil, el escáner
+  /// de rayos X en Medio y el objetivo del microscopio en Difícil. Amplía lo
+  /// que hay debajo (el escáner, los huesos que hay bajo la piel) y marca con
+  /// una cruz el punto que se señala.
   Widget _lupa(EscenaLinterna escena, Size size) {
-    const aumento = 2.2;
     final lado = (size.width * .32).clamp(84.0, 128.0);
     final centro = Offset(_visor.dx * size.width, _visor.dy * size.height);
     final color = switch (_partida?.nivel.herramienta) {
@@ -1152,18 +1022,14 @@ class _LinternaPageState extends State<LinternaPage>
               border: Border.all(color: color, width: 5),
             ),
             child: ClipOval(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Positioned(
-                    left: lado / 2 - centro.dx * aumento,
-                    top: lado / 2 - centro.dy * aumento,
-                    width: size.width * aumento,
-                    height: size.height * aumento,
-                    child: DibujoEscenaLinterna(escena.dibujo),
-                  ),
-                  CustomPaint(painter: _PintorCruzVisor(color)),
-                ],
+              child: CustomPaint(
+                painter: _PintorLupa(
+                  dibujo: escena.dibujo,
+                  visor: _visor,
+                  escena: size,
+                  color: color,
+                  encontrados: _partida?.encontrados ?? const {},
+                ),
               ),
             ),
           ),
@@ -1278,13 +1144,36 @@ class _LinternaPageState extends State<LinternaPage>
 
 /// Lo que se ve dentro del visor: la escena ampliada alrededor del punto,
 /// con una cruz en el centro.
-class _PintorCruzVisor extends CustomPainter {
-  const _PintorCruzVisor(this.color);
+class _PintorLupa extends CustomPainter {
+  const _PintorLupa({
+    required this.dibujo,
+    required this.visor,
+    required this.escena,
+    required this.color,
+    required this.encontrados,
+  });
 
+  final String dibujo;
+  final Offset visor;
+  final Size escena;
   final Color color;
+  final Set<String> encontrados;
+
+  static const _aumento = 2.2;
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    // Lleva el punto señalado al centro del visor y amplía.
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(_aumento);
+    canvas.translate(-visor.dx * escena.width, -visor.dy * escena.height);
+    EscenaLinternaPintor(
+      dibujo,
+      encontrados: encontrados,
+      dentro: escenasRayosLinterna.contains(dibujo),
+    ).paint(canvas, escena);
+    canvas.restore();
     final cruz = Paint()
       ..color = color
       ..strokeWidth = 2.5
@@ -1297,5 +1186,9 @@ class _PintorCruzVisor extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorCruzVisor old) => old.color != color;
+  bool shouldRepaint(_PintorLupa old) =>
+      old.visor != visor ||
+      old.dibujo != dibujo ||
+      old.escena != escena ||
+      old.encontrados.length != encontrados.length;
 }

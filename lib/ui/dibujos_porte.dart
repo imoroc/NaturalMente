@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+part 'dibujos_porte_especies.dart';
+
 // Dibujos de «Árbol, arbusto o hierba».
 //
 // Cada planta se pinta a su tamaño real junto a un niño de 1,3 m y una
@@ -21,6 +23,7 @@ class _Datos {
     this.porte,
     this.flex, {
     this.anual = false,
+    this.rebrota = false,
   });
 
   /// Altura y anchura de la planta adulta, en metros.
@@ -33,6 +36,9 @@ class _Datos {
 
   /// Vive un solo año: al siguiente solo quedan sus semillas.
   final bool anual;
+
+  /// Su tallo muere, pero de la base brota otro nuevo (sin hacer madera).
+  final bool rebrota;
 }
 
 const _datos = <String, _Datos>{
@@ -46,6 +52,19 @@ const _datos = <String, _Datos>{
   'trigo': _Datos(.9, .45, _Porte.hierba, .42, anual: true),
   'tomatera': _Datos(1.1, .85, _Porte.hierba, .22, anual: true),
   'girasol': _Datos(2.3, .75, _Porte.hierba, .16, anual: true),
+  'pino': _Datos(12, 8.4, _Porte.arbol, .022),
+  'castano': _Datos(14, 11, _Porte.arbol, .025),
+  'margarita': _Datos(.4, .35, _Porte.hierba, .5),
+  'diente-leon': _Datos(.3, .4, _Porte.hierba, .45),
+  'olivo': _Datos(5, 5.6, _Porte.arbol, .03),
+  'encina-joven': _Datos(1, .7, _Porte.arbol, .06),
+  'lavanda': _Datos(.6, .85, _Porte.arbusto, .12),
+  'jara': _Datos(1.6, 1.5, _Porte.arbusto, .07),
+  'adelfa': _Datos(3.5, 3.2, _Porte.arbusto, .05),
+  'ortiga': _Datos(.8, .5, _Porte.hierba, .35),
+  'platanera': _Datos(4.6, 4.2, _Porte.hierba, .05, rebrota: true),
+  'bonsai': _Datos(.45, .5, _Porte.arbol, .02),
+  'boj': _Datos(1.1, 1.1, _Porte.arbusto, .015),
 };
 
 _Datos _de(String id) =>
@@ -57,7 +76,7 @@ double alturaPorte(String id) => _de(id).alto;
 /// Texto de la altura con la coma o el punto de cada idioma.
 String textoAlturaPorte(String id, {bool ingles = false}) {
   final a = alturaPorte(id);
-  final t = a >= 2 ? a.toStringAsFixed(0) : a.toStringAsFixed(a < 1 ? 2 : 1);
+  final t = a >= 10 ? a.toStringAsFixed(0) : a.toStringAsFixed(a < 1 ? 2 : 1);
   final limpio = t.contains('.')
       ? t.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
       : t;
@@ -483,7 +502,7 @@ class PintorPortePlanta extends CustomPainter {
     _planta(canvas, m, id, anioDespues: anioDespues);
 
     // Línea de la altura hasta la regla (si la planta sigue en pie).
-    if (anioDespues && d.anual) return;
+    if (anioDespues && (d.anual || d.rebrota)) return;
     final yTope = suelo - d.alto * ppm;
     final guion = _linea(const Color(0xFF0369A1).withValues(alpha: .8), 1.3);
     final xFin = base.dx - d.ancho * ppm * .1;
@@ -694,6 +713,10 @@ void _planta(Canvas c, _Medida m, String id, {required bool anioDespues}) {
     _anual(c, m, id);
     return;
   }
+  if (anioDespues && d.rebrota) {
+    _plataneraRebrota(c, m);
+    return;
+  }
   // Sombra en el suelo.
   c.drawOval(
     Rect.fromCenter(
@@ -724,6 +747,32 @@ void _planta(Canvas c, _Medida m, String id, {required bool anioDespues}) {
       _tomatera(c, m);
     case 'girasol':
       _girasol(c, m);
+    case 'pino':
+      _pino(c, m);
+    case 'castano':
+      _castano(c, m);
+    case 'olivo':
+      _olivo(c, m);
+    case 'encina-joven':
+      _encinaJoven(c, m);
+    case 'bonsai':
+      _bonsai(c, m);
+    case 'lavanda':
+      _lavanda(c, m);
+    case 'jara':
+      _jara(c, m);
+    case 'adelfa':
+      _adelfa(c, m);
+    case 'boj':
+      _boj(c, m);
+    case 'margarita':
+      _margarita(c, m);
+    case 'diente-leon':
+      _dienteLeon(c, m);
+    case 'ortiga':
+      _ortiga(c, m);
+    case 'platanera':
+      _platanera(c, m);
     default:
       _cesped(c, m);
   }
@@ -1574,6 +1623,112 @@ void _lupaTallo(Canvas c, String id) {
         );
         c.drawPath(p, _linea(const Color(0xFF3B2A1F), .8));
       }
+    case 'pino':
+      // Placas rojizas separadas por grietas hondas.
+      c.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 100),
+        _relleno(const Color(0xFF4A2A1A)),
+      );
+      final rnd = math.Random(6);
+      for (var fila = 0; fila < 6; fila++) {
+        var x = -8.0 + rnd.nextDouble() * 8;
+        while (x < 100) {
+          final w = 14 + rnd.nextDouble() * 14;
+          final placa = Path()
+            ..moveTo(x, fila * 17.0 + 2)
+            ..lineTo(x + w, fila * 17.0 + rnd.nextDouble() * 3)
+            ..lineTo(x + w - 2, fila * 17.0 + 15)
+            ..lineTo(x + 2, fila * 17.0 + 16)
+            ..close();
+          c.drawPath(
+            placa,
+            _relleno(
+              fila.isEven ? const Color(0xFFB5703F) : const Color(0xFFA35F33),
+            ),
+          );
+          c.drawPath(placa, _linea(const Color(0xFFD4935C), .8));
+          x += w + 3;
+        }
+      }
+    case 'castano':
+      // Surcos largos que suben girando.
+      c.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 100),
+        _relleno(const Color(0xFF6B5444)),
+      );
+      for (var i = -2; i < 9; i++) {
+        final x = i * 14.0;
+        c.drawPath(
+          _suave([Offset(x, 104), Offset(x + 14, 50), Offset(x + 30, -4)]),
+          _linea(const Color(0xFF3B2A1F), 4),
+        );
+        c.drawPath(
+          _suave([Offset(x + 6, 104), Offset(x + 20, 50), Offset(x + 36, -4)]),
+          _linea(const Color(0xFF8A7060), 2),
+        );
+      }
+    case 'olivo':
+      // Corteza gris, retorcida, con nudos.
+      c.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 100),
+        _relleno(const Color(0xFF8E867A)),
+      );
+      for (var i = 0; i < 7; i++) {
+        final x = 6.0 + i * 15;
+        c.drawPath(
+          _suave([
+            Offset(x, 104),
+            Offset(x + 8, 70),
+            Offset(x - 6, 36),
+            Offset(x + 6, -4),
+          ]),
+          _linea(const Color(0xFF5C564C), 2.4),
+        );
+      }
+      for (final (x, y) in [(30.0, 40.0), (70.0, 68.0)]) {
+        c.drawOval(
+          Rect.fromCenter(center: Offset(x, y), width: 16, height: 11),
+          _relleno(const Color(0xFF5C564C)),
+        );
+        c.drawOval(
+          Rect.fromCenter(center: Offset(x, y), width: 8, height: 5),
+          _relleno(const Color(0xFF3B362F)),
+        );
+      }
+    case 'encina-joven':
+      // Un árbol joven: la corteza aún es fina y lisa, pero ya es madera.
+      _fondoClaro(c);
+      c.drawRect(
+        const Rect.fromLTWH(30, 0, 40, 100),
+        _relleno(const Color(0xFF7A6656)),
+      );
+      c.drawRect(
+        const Rect.fromLTWH(34, 0, 7, 100),
+        _relleno(Colors.white.withValues(alpha: .18)),
+      );
+      c.drawLine(
+        const Offset(30, 0),
+        const Offset(30, 100),
+        _linea(const Color(0xFF3B2A1F), 1.2),
+      );
+      c.drawLine(
+        const Offset(70, 0),
+        const Offset(70, 100),
+        _linea(const Color(0xFF3B2A1F), 1.2),
+      );
+      final grieta = _linea(const Color(0xFF55463A), 1);
+      for (final (x, y) in [(40.0, 18.0), (56.0, 44.0), (44.0, 72.0)]) {
+        c.drawLine(Offset(x, y), Offset(x + 1, y + 12), grieta);
+      }
+      _hoja(
+        c,
+        const Offset(70, 30),
+        -math.pi * .2,
+        22,
+        8,
+        const Color(0xFF3F6B21),
+        nervio: const Color(0xFF9CC48A),
+      );
     default:
       _fondoClaro(c);
       if (d.porte == _Porte.arbusto) {
@@ -1594,26 +1749,25 @@ void _lupaTallo(Canvas c, String id) {
               _linea(const Color(0xFF4A3426), .9),
             );
           }
+          final (hoja, largo, ancho) = switch (id) {
+            'tomillo' => (const Color(0xFF6B7F4E), 6.0, 2.2),
+            'lavanda' => (const Color(0xFF8FA182), 13.0, 1.8),
+            'jara' => (const Color(0xFF2F5A27), 18.0, 3.6),
+            'adelfa' => (const Color(0xFF2F6B2A), 22.0, 3.2),
+            'boj' => (const Color(0xFF2F6B2A), 6.0, 3.4),
+            _ => (const Color(0xFF3F6212), 14.0, 2.4),
+          };
           for (var k = 2; k < s.length - 1; k += 3) {
-            final hoja = id == 'tomillo'
-                ? const Color(0xFF6B7F4E)
-                : const Color(0xFF3F6212);
-            _hoja(
-              c,
-              s[k],
-              -math.pi * .25,
-              id == 'tomillo' ? 6 : 14,
-              id == 'tomillo' ? 2.2 : 2.4,
-              hoja,
-            );
-            _hoja(
-              c,
-              s[k],
-              -math.pi * .75,
-              id == 'tomillo' ? 6 : 14,
-              id == 'tomillo' ? 2.2 : 2.4,
-              hoja,
-            );
+            _hoja(c, s[k], -math.pi * .25, largo, ancho, hoja);
+            _hoja(c, s[k], -math.pi * .75, largo, ancho, hoja);
+            if (id == 'jara') {
+              // Resina pegajosa que brilla.
+              c.drawCircle(
+                s[k] + const Offset(6, -6),
+                1.3,
+                _relleno(Colors.white.withValues(alpha: .8)),
+              );
+            }
           }
         }
       } else {
@@ -1674,8 +1828,76 @@ void _talloVerde(Canvas c, String id) {
         const Color(0xFF65A30D),
         nervio: const Color(0xFFA3E635),
       );
+    case 'diente-leon':
+      // Tallo hueco y liso; al romperlo sale una gota de leche blanca.
+      c.drawRect(
+        const Rect.fromLTWH(38, 0, 24, 100),
+        _relleno(const Color(0xFFA3B85A)),
+      );
+      c.drawRect(
+        const Rect.fromLTWH(42, 0, 5, 100),
+        _relleno(Colors.white.withValues(alpha: .35)),
+      );
+      c.drawRect(
+        const Rect.fromLTWH(38, 0, 24, 100),
+        _linea(const Color(0xFF5C6B2A), 1),
+      );
+      c.drawOval(
+        Rect.fromCenter(center: const Offset(50, 6), width: 24, height: 9),
+        _relleno(const Color(0xFF5C6B2A)),
+      );
+      c.drawOval(
+        Rect.fromCenter(center: const Offset(50, 6), width: 16, height: 5),
+        _relleno(const Color(0xFF2F3A14)),
+      );
+      c.drawCircle(const Offset(63, 14), 3.2, _relleno(Colors.white));
+      c.drawCircle(
+        const Offset(63, 14),
+        3.2,
+        _linea(const Color(0xFFCBD5E1), .6),
+      );
+    case 'ortiga':
+      // Tallo cuadrado con pelos largos que pican.
+      c.drawRect(
+        const Rect.fromLTWH(36, 0, 28, 100),
+        _relleno(const Color(0xFF4D7C0F)),
+      );
+      c.drawRect(
+        const Rect.fromLTWH(46, 0, 8, 100),
+        _relleno(const Color(0xFF65A30D)),
+      );
+      c.drawLine(
+        const Offset(46, 0),
+        const Offset(46, 100),
+        _linea(const Color(0xFF365314), 1),
+      );
+      c.drawLine(
+        const Offset(54, 0),
+        const Offset(54, 100),
+        _linea(const Color(0xFF365314), 1),
+      );
+      final pelo = _linea(const Color(0xFFF7FEE7), 1.1);
+      for (var i = 0; i < 18; i++) {
+        final y = 3.0 + i * 5.5;
+        final izq = i.isEven;
+        final x = izq ? 36.0 : 64.0;
+        final fin = Offset(x + (izq ? -11 : 11), y - 5);
+        c.drawLine(Offset(x, y), fin, pelo);
+        c.drawCircle(fin, 1.1, _relleno(const Color(0xFFF7FEE7)));
+      }
+      _hoja(
+        c,
+        const Offset(64, 54),
+        -math.pi * .15,
+        30,
+        11,
+        const Color(0xFF3F7A1E),
+        nervio: const Color(0xFF9CC48A),
+      );
     default:
-      final grueso = id == 'girasol' ? 34.0 : (id == 'tomatera' ? 24.0 : 14.0);
+      final grueso = id == 'girasol'
+          ? 34.0
+          : (id == 'tomatera' ? 24.0 : (id == 'margarita' ? 10.0 : 14.0));
       final verde = id == 'amapola'
           ? const Color(0xFF65A30D)
           : const Color(0xFF4D7C0F);
@@ -1735,6 +1957,15 @@ void _corte(Canvas c, String id) {
     final arbusto = d.porte == _Porte.arbusto;
     final r = arbusto ? 30.0 : 44.0;
     final anillos = switch (id) {
+      'bonsai' => 30,
+      'boj' => 12,
+      'olivo' => 20,
+      'pino' => 14,
+      'castano' => 16,
+      'encina-joven' => 5,
+      'adelfa' => 7,
+      'jara' => 5,
+      'lavanda' => 4,
       'encina' => 15,
       'chopo' => 8,
       'manzano' => 10,
@@ -1773,6 +2004,30 @@ void _corte(Canvas c, String id) {
       );
     }
     c.drawCircle(centro, r, _linea(const Color(0xFF292524), 1.2));
+    return;
+  }
+  if (id == 'platanera') {
+    // Su «tronco» cortado: hojas enrolladas unas sobre otras, sin madera.
+    for (var i = 0; i < 7; i++) {
+      final ri = 46.0 - i * 5.8;
+      final rect = Rect.fromCenter(
+        center: centro + Offset(i * .8, i * .4),
+        width: ri * 2,
+        height: ri * 1.86,
+      );
+      c.drawOval(
+        rect,
+        _relleno(i.isEven ? const Color(0xFF8DB45A) : const Color(0xFFDCEBB8)),
+      );
+      c.drawOval(rect, _linea(const Color(0xFF4A6127), .9));
+    }
+    // Celdillas llenas de aire y agua en cada capa.
+    final celda = _relleno(const Color(0xFF6E8B3D).withValues(alpha: .5));
+    for (var k = 0; k < 40; k++) {
+      final a = k * 2.39996;
+      final dd = 40 * math.sqrt(k / 40);
+      c.drawCircle(centro + Offset(math.cos(a), math.sin(a)) * dd, .9, celda);
+    }
     return;
   }
   final r = id == 'girasol'
@@ -1850,8 +2105,55 @@ void _base(Canvas c, String id) {
       final corteza = switch (id) {
         'chopo' => const Color(0xFFD6D3C4),
         'manzano' => const Color(0xFF6B4F3A),
+        'olivo' => const Color(0xFF8E867A),
+        'pino' => const Color(0xFF8B5A3C),
+        'encina-joven' => const Color(0xFF7A6656),
+        'bonsai' => const Color(0xFF6B5444),
         _ => const Color(0xFF5B4636),
       };
+      if (id == 'encina-joven' || id == 'bonsai') {
+        if (id == 'bonsai') {
+          // El borde de la maceta.
+          c.drawRect(
+            const Rect.fromLTWH(0, 66, 100, 34),
+            _relleno(const Color(0xFF3F5E7A)),
+          );
+          c.drawRect(
+            const Rect.fromLTWH(0, 62, 100, 5),
+            _relleno(const Color(0xFF6B8AA6)),
+          );
+        }
+        // Un tronco solo: fino en la encina joven, grueso y retorcido en
+        // el bonsái.
+        final g = id == 'bonsai' ? 26.0 : 12.0;
+        _tallo(
+          c,
+          [
+            const Offset(50, 64),
+            Offset(id == 'bonsai' ? 60 : 51, 30),
+            const Offset(48, -4),
+          ],
+          g,
+          g * .8,
+          corteza,
+        );
+        if (id == 'bonsai') {
+          for (final s in [-1.0, 1.0]) {
+            _tallo(
+              c,
+              [
+                const Offset(50, 62),
+                Offset(50 + s * 14, 60),
+                Offset(50 + s * 30, 63),
+              ],
+              8,
+              3,
+              corteza,
+            );
+          }
+        }
+        return;
+      }
       for (final s in [-1.0, 1.0]) {
         c.drawPath(
           _suave([
@@ -1891,7 +2193,14 @@ void _base(Canvas c, String id) {
           raiz,
         );
       }
-      final n = id == 'tomillo' ? 12 : 9;
+      final (n, grueso, color) = switch (id) {
+        'tomillo' => (12, 4.5, const Color(0xFF7C5A3C)),
+        'lavanda' => (13, 4.0, const Color(0xFF7C5A3C)),
+        'jara' => (7, 6.5, const Color(0xFF5C3A28)),
+        'adelfa' => (9, 7.5, const Color(0xFF8A7A66)),
+        'boj' => (8, 6.0, const Color(0xFF7C5A3C)),
+        _ => (9, 6.5, const Color(0xFF7C5A3C)),
+      };
       for (var k = 0; k < n; k++) {
         final t = k / (n - 1) - .5;
         final pts = [
@@ -1899,7 +2208,7 @@ void _base(Canvas c, String id) {
           Offset(50 + t * 40, 40),
           Offset(50 + t * 80, -4),
         ];
-        _tallo(c, pts, id == 'tomillo' ? 4.5 : 6.5, 3, const Color(0xFF7C5A3C));
+        _tallo(c, pts, grueso, 3, color);
       }
       c.drawOval(
         Rect.fromCenter(center: const Offset(50, 63), width: 20, height: 6),
@@ -1942,6 +2251,32 @@ void _base(Canvas c, String id) {
           const Color(0xFF4D7C0F),
           nervio: const Color(0xFFA3E635),
         );
+      } else if (id == 'platanera') {
+        // Un «tronco» gordo hecho de vainas de hojas, sin corteza.
+        final tronco = Path()
+          ..moveTo(22, 63)
+          ..lineTo(26, -4)
+          ..lineTo(74, -4)
+          ..lineTo(78, 63)
+          ..close();
+        c.drawPath(tronco, _relleno(const Color(0xFF7E9A48)));
+        for (final x in [34.0, 46.0, 58.0, 68.0]) {
+          c.drawPath(
+            _suave([Offset(x - 8, 63), Offset(x - 2, 30), Offset(x + 4, -4)]),
+            _linea(const Color(0xFF4A6127), 1.6),
+          );
+        }
+        c.drawOval(
+          const Rect.fromLTWH(38, 30, 9, 16),
+          _relleno(const Color(0xFF7A5A2E).withValues(alpha: .55)),
+        );
+        c.drawPath(tronco, _linea(const Color(0xFF3F5A1E), 1.2));
+      } else if (id == 'ortiga') {
+        for (final x in [-.14, .0, .13]) {
+          final pts = [m.p(x * .4, 0), m.p(x * .7, .35), m.p(x, .7)];
+          _tallo(c, pts, 5, 4, const Color(0xFF4D7C0F));
+          _pelos(c, pts, 4, const Color(0xFFF7FEE7));
+        }
       } else if (id == 'amapola') {
         for (final a in [-2.8, -2.3, -.85, -.35]) {
           _hoja(

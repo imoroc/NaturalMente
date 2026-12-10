@@ -21,45 +21,77 @@ void main() {
     );
     final herbario = catalogo.actividades.firstWhere((a) => a.id == 'herbario');
     expect(herbario.medalla, isFalse);
-    expect(herbario.herbario!.niveles.map((n) => n.partes.length), [3, 5, 5]);
+    expect(herbario.herbario!.niveles.map((n) => n.retos.length), [3, 3, 3]);
+    expect(herbario.herbario!.piezas, hasLength(14));
+    expect(herbario.herbario!.habitats, hasLength(9));
   });
 
-  test(
-    'rechaza referencias rotas, partes duplicadas y preguntas incompletas',
-    () {
-      for (final defecto in [
-        'referencia',
-        'duplicada',
-        'respuesta',
-        'frase',
-        'nivel',
-      ]) {
-        final mapa = contenido();
-        final actividad = (mapa['actividades'] as List).firstWhere(
-          (a) => a['id'] == 'herbario',
-        );
-        final herbario = actividad['herbario'];
-        switch (defecto) {
-          case 'referencia':
-            herbario['niveles'][0]['partes'][0] = 'rama';
-          case 'duplicada':
-            herbario['partes'][1]['reto']['id'] = 'raiz';
-          case 'respuesta':
-            herbario['partes'][0]['preguntaFuncion']['respuesta'] =
-                'inexistente';
-          case 'frase':
-            herbario['partes'][0]['reto']['frases'].remove('hoja');
-          case 'nivel':
-            herbario['niveles'][2]['id'] = 'medio';
-        }
-        expect(
-          () => Catalogo.desdeTexto(jsonEncode(mapa)),
-          throwsArgumentError,
-          reason: defecto,
-        );
+  test('rechaza niveles, piezas, sitios, retos y preguntas mal hechos', () {
+    for (final defecto in [
+      'nivel',
+      'pieza',
+      'sitio',
+      'prueba-opciones',
+      'diseno-sin-hojas',
+      'buena-se-estropea',
+      'mala-no-se-estropea',
+      'cambio-inventado',
+      'misterio-respuesta',
+      'misterio-frase',
+      'misterio-observa',
+      'truco',
+      'pregunta',
+      'tipo',
+    ]) {
+      final mapa = contenido();
+      final actividad = (mapa['actividades'] as List).firstWhere(
+        (a) => a['id'] == 'herbario',
+      );
+      final datos = actividad['herbario'] as Map<String, dynamic>;
+      final niveles = datos['niveles'] as List;
+      final prueba = niveles[0]['retos'][0] as Map<String, dynamic>;
+      final diseno = niveles[1]['retos'][0] as Map<String, dynamic>;
+      final misterio = niveles[2]['retos'][0] as Map<String, dynamic>;
+      final opciones = prueba['opciones'] as List;
+      final buena = opciones.firstWhere((o) => o['id'] == prueba['respuesta']);
+      final mala = opciones.firstWhere((o) => o['id'] != prueba['respuesta']);
+      switch (defecto) {
+        case 'nivel':
+          niveles[2]['id'] = 'medio';
+        case 'pieza':
+          (datos['piezas'] as List).first['lugar'] = 'tallo';
+        case 'sitio':
+          prueba['habitat'] = 'luna';
+        case 'prueba-opciones':
+          opciones.add(diseno['elige'][0]['opciones'][2]);
+        case 'diseno-sin-hojas':
+          (diseno['elige'] as List).removeLast();
+        case 'buena-se-estropea':
+          buena['cambio'] = 'seca';
+        case 'mala-no-se-estropea':
+          mala.remove('cambio');
+        case 'cambio-inventado':
+          mala['cambio'] = 'explota';
+        case 'misterio-respuesta':
+          misterio['respuesta'] = 'viento';
+        case 'misterio-frase':
+          (misterio['frases'] as Map).remove(misterio['candidatos'][0]);
+        case 'misterio-observa':
+          (misterio['observa'] as Map).remove('tallo');
+        case 'truco':
+          misterio['truco']['respuesta'] = 'flor';
+        case 'pregunta':
+          niveles[0]['pregunta']['respuesta'] = 'inexistente';
+        case 'tipo':
+          prueba['tipo'] = 'inventado';
       }
-    },
-  );
+      expect(
+        () => Catalogo.desdeTexto(jsonEncode(mapa)),
+        throwsArgumentError,
+        reason: defecto,
+      );
+    }
+  });
 
   test('guardar niveles conserva el progreso anterior y la medalla', () async {
     SharedPreferences.setMockInitialValues({

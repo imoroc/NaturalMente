@@ -24,6 +24,7 @@ Cada línea dice dónde va el fichero y en qué sección está la descripción. 
 - [ ] **Con dibujo provisional (19):** los de la sección 1 → `assets/cromos/<id>.webp`.
 - [ ] **Generados con código, para sustituir (2):** `aparato-excretor` y `transpiracion` (sección 1).
 - [ ] **Para rehacer (3):** `herbivoro`, `pico-garra` y `recursos-plantas` (sección 2).
+- [ ] **Enciclopedia de Natu (24):** los cromos extra de la sección 17 → `assets/cromos/<id>.webp`.
 
 **La reserva (animales)**
 
@@ -298,6 +299,37 @@ Los alimentos van en `assets/ilustraciones/plato/<id>.webp` y la app los usa en 
 | `plato-cepillo` | Un cepillo de dientes con pasta de dientes encima, inclinado. |
 | `plato-mantequilla` | Un bloque de mantequilla amarilla sobre su papel abierto, con la marca de un cuchillo encima. |
 | `plato-manteca` | Un tarro de barro lleno de manteca de cerdo blanca, que asoma por la boca. |
+
+## 17. Enciclopedia de Natu (24)
+
+Cromos extra de temas que no trata ningún juego; se consiguen en sobres (ver `docs/decisiones.md`). Mientras tanto enseñan una ilustración que ya existe, puesta en `_arteEnciclopedia`, o un dibujo hecho con código en `cromoProvisional` (`lib/ui/cromos_provisionales.dart`). Al tener la suya, se hace lo mismo que en la sección 1: quitar el id de `cromosConArtePendiente` y de `_arteEnciclopedia`, añadirlo a `_cromosConWebp` y poner `"arteCromo": true` en su ficha de la lista `enciclopedia` de `content/catalog.json`.
+
+| id | Título | Provisional | Qué dibujar |
+| --- | --- | --- | --- |
+| `domesticos-salvajes` | Domésticos y salvajes | `retos/caballo-prado` | A la izquierda, un perro junto a una caseta y una gallina; a la derecha, un lobo en el monte. Una valla de madera separa las dos mitades. |
+| `insectos` | Los insectos | `vivo/vivo-mariquita` | Una hormiga grande vista de lado sobre una hoja, con las tres partes del cuerpo, las seis patas y las dos antenas bien visibles. |
+| `aracnidos` | Arañas y escorpiones | `retos/arana-tela` | Una araña en su tela y, abajo, un escorpión sobre una piedra; se cuentan las ocho patas de cada uno. |
+| `moluscos` | Los moluscos | `retos/caracol-huerta` | Un caracol, una almeja abierta y un pulpo pequeño sobre una roca de la orilla. |
+| `migracion` | Animales que viajan | `retos/ciguena-nido` | Una bandada de cigüeñas en V volando sobre el mar, con la costa al fondo. |
+| `hibernacion` | Dormir el invierno | `retos/oso-pardo` | Un lirón enroscado y dormido dentro de un hueco de árbol con hojas secas, con nieve fuera. |
+| `camuflaje` | Esconderse o avisar | `retos/salamandra-musgo` | Una rama con un insecto palo casi invisible entre ramitas y, al lado, una salamandra negra y amarilla sobre el musgo. |
+| `vida-en-grupo` | Animales que viven en grupo | `retos/abeja-colmena` | Un panal con abejas trabajando: unas llevan polen, otras cuidan las celdas con larvas. |
+| `anillos-arbol` | Los anillos del árbol | `retos/roble-bosque` | El corte de un tronco visto de frente, con los anillos marcados y unos más anchos que otros, y la corteza alrededor. |
+| `plantas-venenosas` | Mirar y no tocar | `vivo/vivo-seta` | Una adelfa con flores rosas y unas setas rojas con puntos blancos en el suelo, con una señal de mano abierta de «no tocar». |
+| `setas-mohos` | Setas y mohos | `vivo/vivo-champinon` | Un grupo de setas sobre la tierra del bosque, con los hilos blancos del hongo bajo el suelo en corte, y al lado una rebanada de pan con moho verde. |
+| `aromaticas` | Plantas aromáticas | `plantas/tomillo` | Una maceta de barro con tomillo, otra con menta y un ramito de lavanda, con unas líneas suaves de olor. |
+| `compost` | El compost | `retos/lombriz-tierra` | Un compostador de madera abierto con cáscaras, hojas y una lombriz, y una pala con tierra oscura delante. |
+| `trepadoras` | Plantas que trepan | `retos/guisante-vaina` | Una mata de guisantes subiendo por una caña, con los zarcillos enroscados y alguna vaina. |
+| `algas` | Las algas | con código | Algas verdes y pardas meciéndose bajo el agua del mar, con burbujas de oxígeno y rayos de sol que entran desde arriba. |
+| `banco-semillas` | Guardar las semillas | `retos/guisante-semilla` | Estanterías con sobres y tarros de semillas etiquetados en un almacén frío, con escarcha en el borde. |
+| `piel-pelo-unas` | Piel, pelo y uñas | `sentidos/piel` | Una mano y un antebrazo con la piel en corte: el pelo saliendo de su raíz, una gota de sudor y la uña del dedo. |
+| `huellas-dactilares` | Huellas únicas | con código | La yema de un dedo muy ampliada con las líneas de su huella y, al lado, una huella estampada en tinta azul. |
+| `fiebre` | La fiebre | `habitos/dormir-diez-horas` | Un niño en la cama con una manta, un termómetro en la mesilla y un vaso de agua. |
+| `cuerpos-distintos` | Todos los cuerpos son distintos | `habitos/jugar-parque` | Un grupo de niños y niñas diferentes jugando juntos: alturas y colores de piel distintos, uno con gafas y otra en silla de ruedas. |
+| `la-voz` | La voz | `sentidos/nombre` | Un niño cantando con la mano en el cuello, con unas ondas que salen de su boca. |
+| `hormonas` | Las hormonas | `emociones/miedo` | Una silueta de un cuerpo con las glándulas como puntos de colores y unas flechas pequeñas que viajan por la sangre. |
+| `pubertad` | El cuerpo cambia | `cromos/etapas-vida` | Siluetas de un mismo niño a distintas edades, de los 8 a los 15 años, cada vez más alto. Sin detalle del cuerpo. |
+| `tabaco-alcohol` | Lo que daña el cuerpo | `sentidos/humo` | Un cigarrillo y una copa tachados, con unos pulmones sanos y rosados al lado. |
 
 ## Reutilizadas
 

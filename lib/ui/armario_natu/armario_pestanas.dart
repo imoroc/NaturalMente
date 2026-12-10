@@ -6,6 +6,7 @@ import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/info_trajes_natu.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
+import 'package:naturalmente/ui/armario_natu/sobre_enciclopedia.dart';
 import 'package:naturalmente/ui/armario_natu/sobre_natu_escena.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/dibujos.dart';
@@ -432,6 +433,8 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        const TarjetaSobreEnciclopedia(),
         const SizedBox(height: 14),
         _Etiqueta('Accesorios a la venta', colores.tinta, tamano: 15),
         const SizedBox(height: 8),

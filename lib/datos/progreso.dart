@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:naturalmente/datos/enciclopedia.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
@@ -612,6 +613,8 @@ class Progreso extends ChangeNotifier {
         'Se consigue en «El laboratorio de la luz» a partir del nivel Medio (3º-4º).',
       'hoja-fabrica' =>
         'Se consigue en «El laboratorio de la luz» en el nivel Difícil (5º-6º).',
+      final id when idsEnciclopedia.contains(id) =>
+        'Sale en los sobres de la Enciclopedia: ganas uno cada $retosPorSobreEnciclopedia retos diarios y puedes comprar otro cada semana en la tienda del armario.',
       _ => 'Sigue explorando las misiones con Natu para conseguir este cromo.',
     };
   }
@@ -1228,6 +1231,116 @@ class Progreso extends ChangeNotifier {
     }
     notifyListeners();
     return resultado;
+  }
+
+  // Enciclopedia de Natu: cromos extra que no se ganan en ningún juego.
+  //
+  // Todo se deduce de los hechos guardados, que también se sincronizan:
+  // - cada reto diario completado deja `expedicion/<fecha>`;
+  // - cada sobre comprado deja `enciclopedia/compra/<lunes de esa semana>`;
+  // - cada sobre abierto deja el cromo `ficha/<id>` que ha salido.
+  // Los sobres gratis que quedan son los ganados más los comprados menos los
+  // cromos sacados, sin contadores aparte que puedan desfasarse.
+
+  /// Retos diarios que hacen falta para ganar un sobre de la enciclopedia.
+  static const retosPorSobreEnciclopedia = 3;
+
+  /// Precio en semillas del sobre de la tienda, que se vende uno por semana.
+  static const precioSobreEnciclopedia = 30;
+
+  static final _fechaDeReto = RegExp(r'^expedicion/\d{4}-\d{2}-\d{2}$');
+
+  int get retosDiariosCompletados =>
+      _hechos.where(_fechaDeReto.hasMatch).length;
+
+  /// Sobres gratis de la enciclopedia por abrir, si quedan cromos que sacar.
+  int sobresEnciclopedia(Iterable<String> ids) {
+    if (ids.every(fichaDesbloqueada)) return 0;
+    final ganados = retosDiariosCompletados ~/ retosPorSobreEnciclopedia;
+    final comprados = _hechos
+        .where((h) => h.startsWith('enciclopedia/compra/'))
+        .length;
+    final sacados = ids.where(fichaDesbloqueada).length;
+    return max(0, ganados + comprados - sacados);
+  }
+
+  /// Retos diarios que faltan para el siguiente sobre gratis.
+  int get retosParaSiguienteSobre =>
+      retosPorSobreEnciclopedia -
+      retosDiariosCompletados % retosPorSobreEnciclopedia;
+
+  static String _semanaDe(DateTime fecha) => formatearFecha(
+    DateTime(fecha.year, fecha.month, fecha.day - (fecha.weekday - 1)),
+  );
+
+  bool sobreEnciclopediaCompradoEstaSemana([DateTime? fecha]) =>
+      hecho('enciclopedia/compra/${_semanaDe(fecha ?? DateTime.now())}');
+
+  /// Abre un sobre de la enciclopedia y devuelve el cromo que ha salido: uno
+  /// que el jugador aún no tiene. Con [comprado] se paga en semillas (uno por
+  /// semana); si no, gasta un sobre gratis. Devuelve `null` sin cambiar nada
+  /// si no se puede abrir o no se ha podido guardar.
+  Future<String?> abrirSobreEnciclopedia({
+    required List<String> ids,
+    bool comprado = false,
+    DateTime? fecha,
+    Random? azar,
+  }) => _serializarEconomia(
+    () => _abrirSobreEnciclopedia(
+      ids,
+      comprado,
+      fecha ?? DateTime.now(),
+      azar ?? Random.secure(),
+    ),
+  );
+
+  Future<String?> _abrirSobreEnciclopedia(
+    List<String> ids,
+    bool comprado,
+    DateTime fecha,
+    Random azar,
+  ) async {
+    final faltan = [
+      for (final id in ids)
+        if (!fichaDesbloqueada(id)) id,
+    ];
+    if (faltan.isEmpty) return null;
+    final compra = 'enciclopedia/compra/${_semanaDe(fecha)}';
+    if (comprado) {
+      if (hecho(compra)) return null;
+      // Como al abrir el sobre de Natu: antes de gastar, el cierre pendiente
+      // de un reto diario se hace duradero.
+      for (final cierre in _cierresPreparados.values.toList()) {
+        if (!hecho('expedicion/${cierre.fecha}') &&
+            !await _guardarExpedicionSinCola(cierre)) {
+          return null;
+        }
+      }
+      if (_semillasActuales < precioSobreEnciclopedia) return null;
+    } else if (sobresEnciclopedia(ids) == 0) {
+      return null;
+    }
+    final elegido = faltan[azar.nextInt(faltan.length)];
+    final claves = ['ficha/$elegido', if (comprado) compra];
+    final semillasAntes = _semillasActuales;
+    if (comprado) _semillasActuales -= precioSobreEnciclopedia;
+    try {
+      // Primero el cromo y después el cobro, como en el sobre de Natu.
+      await _marcarVarios(claves);
+      if (comprado) await _escribirPrecision();
+    } catch (_) {
+      _semillasActuales = semillasAntes;
+      _hechos.removeAll(claves);
+      try {
+        await _prefs.setStringList(_clave, _hechos.toList());
+        if (comprado) await _escribirPrecision();
+      } catch (_) {
+        // El siguiente guardado deja todo como está en memoria.
+      }
+      return null;
+    }
+    notifyListeners();
+    return elegido;
   }
 
   Future<bool> equiparTraje(String trajeId) async {

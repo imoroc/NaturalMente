@@ -7,11 +7,13 @@ import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/editor_juego.dart';
 import 'package:naturalmente/panel/ejemplos.dart';
+import 'package:naturalmente/panel/guia_panel.dart';
 import 'package:naturalmente/panel/imagenes_panel.dart';
 import 'package:naturalmente/panel/panel_app.dart';
 import 'package:naturalmente/panel/repositorio_panel.dart';
 import 'package:naturalmente/panel/resultados_page.dart';
 import 'package:naturalmente/ui/aula/juego_aula_page.dart';
+import 'package:naturalmente/ui/texto.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
 
 import '../soporte/repositorio_aula_falso.dart';
@@ -123,7 +125,7 @@ void main() {
   }) async {
     await tester.binding.setSurfaceSize(tamano);
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(PanelApp(repositorio: repo));
+    await tester.pumpWidget(PanelApp(repositorio: repo, guiaAutomatica: false));
     await tester.pumpAndSettle();
   }
 
@@ -677,5 +679,97 @@ void main() {
       ficha(null, hoy.subtract(const Duration(days: 3))).fueraDeFecha,
       isTrue,
     );
+  });
+
+  group('guía del panel', () {
+    String tituloGuia(WidgetTester tester) => tester
+        .widgetList<Texto>(
+          find.descendant(
+            of: find.byKey(const Key('visita-bocadillo')),
+            matching: find.byType(Texto),
+          ),
+        )
+        .first
+        .data;
+
+    Future<void> siguiente(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('visita-siguiente')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'sale sola a un profe sin juegos, enseña el editor y no guarda nada',
+      (tester) async {
+        repo.sesion = 'Luis';
+        await tester.binding.setSurfaceSize(const Size(1400, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(PanelApp(repositorio: repo));
+        await tester.pumpAndSettle();
+        expect(tituloGuia(tester), 'Te enseño el panel');
+
+        final vistos = <String>[];
+        for (var i = 0; i < pasosGuiaPanel.length + 2; i++) {
+          if (find.byKey(const Key('visita-bocadillo')).evaluate().isEmpty) {
+            break;
+          }
+          final titulo = tituloGuia(tester);
+          vistos.add(titulo);
+          switch (titulo) {
+            case 'Datos del juego' || 'Publicar':
+              expect(find.byType(EditorJuegoPage), findsOneWidget);
+            case 'Así lo verán':
+              expect(find.byKey(const Key('vista-previa')), findsOneWidget);
+            case 'Ranking' || 'Mis juegos':
+              expect(find.byType(EditorJuegoPage), findsNothing);
+          }
+          // Mientras dura la guía, el panel no se puede tocar.
+          if (titulo == 'Crear un juego') {
+            await tester.tapAt(
+              tester.getCenter(find.byKey(const Key('panel-nuevo'))),
+            );
+            await tester.pumpAndSettle();
+            expect(find.byType(EditorJuegoPage), findsNothing);
+          }
+          await siguiente(tester);
+        }
+
+        expect(vistos, [for (final paso in pasosGuiaPanel) paso.titulo]);
+        expect(find.byType(EditorJuegoPage), findsNothing);
+        expect(repo.guardados, 0);
+        expect(repo.juegos, isEmpty);
+
+        // En la misma sesión no vuelve a salir sola.
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('visita-bocadillo')), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('con juegos no sale sola, pero se abre con «¿Cómo funciona?»', (
+      tester,
+    ) async {
+      repo.sesion = 'Luis';
+      await repo.guardar(juegosDeEjemplo.first, EstadoJuego.borrador);
+      await tester.binding.setSurfaceSize(const Size(1400, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(PanelApp(repositorio: repo));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('visita-bocadillo')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('panel-como-funciona')));
+      await tester.pumpAndSettle();
+      expect(tituloGuia(tester), 'Te enseño el panel');
+      await siguiente(tester);
+      await siguiente(tester);
+      await siguiente(tester);
+      expect(find.byType(EditorJuegoPage), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('visita-saltar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('visita-bocadillo')), findsNothing);
+      expect(find.byType(EditorJuegoPage), findsNothing);
+      expect(repo.juegos, hasLength(1));
+    });
   });
 }

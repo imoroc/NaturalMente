@@ -83,7 +83,7 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
   Aula? _aula;
   bool _cerrada = false;
   final _navegador = GlobalKey<NavigatorState>();
-  late final _visita = VisitaGuiada(_navegador);
+  late final _visita = crearVisitaApp(_navegador);
 
   Future<_Carga> _abrir() async {
     await _apariencia;

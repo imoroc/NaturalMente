@@ -393,242 +393,250 @@ class _EditorJuegoPageState extends State<EditorJuegoPage> {
     bool ancho,
   ) {
     final estilo = Theme.of(context).textTheme;
-    return ListView(
+    // Sin ListView: se construye entero (como mucho 30 retos), para que la
+    // guía del panel pueda señalar cualquier campo aunque esté más abajo.
+    return SingleChildScrollView(
       key: const Key('editor-formulario'),
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-      children: [
-        _Seccion(
-          titulo: '1. Datos del juego',
-          children: [
-            TextFormField(
-              key: const Key('editor-titulo'),
-              initialValue: _titulo,
-              maxLength: 120,
-              style: const TextStyle(fontSize: 18),
-              decoration: const InputDecoration(
-                labelText: 'Título',
-                hintText: 'Por ejemplo: Los animales vertebrados',
-                border: OutlineInputBorder(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Seccion(
+            titulo: '1. Datos del juego',
+            children: [
+              TextFormField(
+                key: const Key('editor-titulo'),
+                initialValue: _titulo,
+                maxLength: 120,
+                style: const TextStyle(fontSize: 18),
+                decoration: const InputDecoration(
+                  labelText: 'Título',
+                  hintText: 'Por ejemplo: Los animales vertebrados',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (v) => _cambio(() => _titulo = v),
               ),
-              onChanged: (v) => _cambio(() => _titulo = v),
-            ),
-            const SizedBox(height: 8),
-            Text('¿Para qué cursos es?', style: estilo.titleMedium),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (var c = 1; c <= 6; c++)
-                  FilterChip(
-                    key: Key('editor-curso-$c'),
-                    label: Text('$cº'),
-                    selected: _cursos.contains(c),
-                    onSelected: (si) =>
-                        _cambio(() => si ? _cursos.add(c) : _cursos.remove(c)),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '¿Cuándo se puede jugar? (opcional)',
-              style: estilo.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _BotonFecha(
-                  clave: 'editor-desde',
-                  texto: 'Desde',
-                  fecha: _desde,
-                  onElegir: (f) => _cambio(() => _desde = f),
-                ),
-                _BotonFecha(
-                  clave: 'editor-hasta',
-                  texto: 'Hasta',
-                  fecha: _hasta,
-                  primera: _desde,
-                  onElegir: (f) => _cambio(() => _hasta = f),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Sin fechas, los niños lo ven siempre que esté publicado. Con fechas, solo esos días (por ejemplo, la semana del tema).',
-              style: TextStyle(color: Colors.black54),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('editor-intro'),
-              initialValue: _intro,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Lo que dice Natu al empezar (opcional)',
-                hintText: '¡Vamos a repasar lo que hemos visto en clase!',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 8),
+              Text('¿Para qué cursos es?', style: estilo.titleMedium),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (var c = 1; c <= 6; c++)
+                    FilterChip(
+                      key: Key('editor-curso-$c'),
+                      label: Text('$cº'),
+                      selected: _cursos.contains(c),
+                      onSelected: (si) => _cambio(
+                        () => si ? _cursos.add(c) : _cursos.remove(c),
+                      ),
+                    ),
+                ],
               ),
-              onChanged: (v) => _cambio(() => _intro = v),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _natu,
-              onChanged: (v) => _cambio(() => _natu = v),
-              title: const Text('Que aparezca Natu'),
-            ),
-            Text('Fondo', style: estilo.titleMedium),
-            const SizedBox(height: 4),
-            const Text('Dibujos que se adaptan a cualquier pantalla:'),
-            const SizedBox(height: 8),
-            Wrap(
-              runSpacing: 10,
-              children: [
-                for (final MapEntry(key: id, value: nombre)
-                    in escenasAula.entries)
-                  _OpcionFondo(
-                    key: Key('editor-escena-$id'),
-                    seleccionado: _fondo == ImagenEscena(id),
-                    tooltip: nombre,
-                    onTap: () => _cambio(() => _fondo = ImagenEscena(id)),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: SizedBox(
-                        width: 96,
-                        height: 64,
-                        child: EscenaAula(id),
-                      ),
-                    ),
+              const SizedBox(height: 16),
+              Text(
+                '¿Cuándo se puede jugar? (opcional)',
+                style: estilo.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _BotonFecha(
+                    clave: 'editor-desde',
+                    texto: 'Desde',
+                    fecha: _desde,
+                    onElegir: (f) => _cambio(() => _desde = f),
                   ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text('Fotos de la app:'),
-            const SizedBox(height: 8),
-            Wrap(
-              runSpacing: 10,
-              children: [
-                _OpcionFondo(
-                  key: const Key('editor-sin-fondo'),
-                  seleccionado: _fondo == null,
-                  onTap: () => _cambio(() => _fondo = null),
-                  child: Container(
-                    width: 96,
-                    height: 64,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Text('Sin fondo'),
+                  _BotonFecha(
+                    clave: 'editor-hasta',
+                    texto: 'Hasta',
+                    fecha: _hasta,
+                    primera: _desde,
+                    onElegir: (f) => _cambio(() => _hasta = f),
                   ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Sin fechas, los niños lo ven siempre que esté publicado. Con fechas, solo esos días (por ejemplo, la semana del tema).',
+                style: TextStyle(color: Colors.black54),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('editor-intro'),
+                initialValue: _intro,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Lo que dice Natu al empezar (opcional)',
+                  hintText: '¡Vamos a repasar lo que hemos visto en clase!',
+                  border: OutlineInputBorder(),
                 ),
-                for (final id in galeriaAula.keys)
-                  _OpcionFondo(
-                    key: Key('editor-fondo-$id'),
-                    seleccionado: _fondo == ImagenGaleria(id),
-                    tooltip: galeriaAula[id]!.$2,
-                    onTap: () => _cambio(() => _fondo = ImagenGaleria(id)),
-                    child: miniaturaGaleria(id),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (_fondo case final ImagenSubida foto)
-                  _OpcionFondo(
-                    key: const Key('editor-fondo-subido'),
-                    seleccionado: true,
-                    onTap: () {},
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: SizedBox(
-                        width: 96,
-                        height: 64,
-                        child: ImagenDeAula(foto, ajuste: BoxFit.cover),
-                      ),
-                    ),
-                  ),
-                OutlinedButton.icon(
-                  key: const Key('editor-subir-fondo'),
-                  onPressed: _subiendo
-                      ? null
-                      : () async {
-                          final foto = await _subirImagen();
-                          if (foto != null) _cambio(() => _fondo = foto);
-                        },
-                  icon: _subiendo
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.add_photo_alternate_rounded),
-                  label: const Text('Subir una foto mía'),
-                ),
-              ],
-            ),
-          ],
-        ),
-        _Seccion(
-          titulo: '2. Retos (${_preguntas.length})',
-          children: [
-            for (var i = 0; i < _preguntas.length; i++)
-              _TarjetaReto(
-                key: ValueKey(_preguntas[i].clave),
-                numero: i + 1,
-                reto: _preguntas[i],
-                marcarErrores: _intentoPublicar,
-                onCambio: _cambio,
-                elegirImagen: _elegirImagen,
-                onSubir: i == 0
-                    ? null
-                    : () => _cambio(
-                        () => _preguntas.insert(i - 1, _preguntas.removeAt(i)),
-                      ),
-                onBajar: i == _preguntas.length - 1
-                    ? null
-                    : () => _cambio(
-                        () => _preguntas.insert(i + 1, _preguntas.removeAt(i)),
-                      ),
-                onDuplicar: _preguntas.length >= JuegoAula.maxPreguntas
-                    ? null
-                    : () => _cambio(
-                        () => _preguntas.insert(
-                          i + 1,
-                          _preguntas[i].copia(_siguienteClave++),
+                onChanged: (v) => _cambio(() => _intro = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _natu,
+                onChanged: (v) => _cambio(() => _natu = v),
+                title: const Text('Que aparezca Natu'),
+              ),
+              Text('Fondo', style: estilo.titleMedium),
+              const SizedBox(height: 4),
+              const Text('Dibujos que se adaptan a cualquier pantalla:'),
+              const SizedBox(height: 8),
+              Wrap(
+                runSpacing: 10,
+                children: [
+                  for (final MapEntry(key: id, value: nombre)
+                      in escenasAula.entries)
+                    _OpcionFondo(
+                      key: Key('editor-escena-$id'),
+                      seleccionado: _fondo == ImagenEscena(id),
+                      tooltip: nombre,
+                      onTap: () => _cambio(() => _fondo = ImagenEscena(id)),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: SizedBox(
+                          width: 96,
+                          height: 64,
+                          child: EscenaAula(id),
                         ),
                       ),
-                onBorrar: _preguntas.length == 1
-                    ? null
-                    : () => _cambio(() => _preguntas.removeAt(i)),
+                    ),
+                ],
               ),
-            if (_preguntas.length < JuegoAula.maxPreguntas)
-              OutlinedButton.icon(
-                key: const Key('editor-anadir-pregunta'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: _anadirReto,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text(
-                  'Añadir reto',
-                  style: TextStyle(fontSize: 17),
-                ),
+              const SizedBox(height: 12),
+              const Text('Fotos de la app:'),
+              const SizedBox(height: 8),
+              Wrap(
+                runSpacing: 10,
+                children: [
+                  _OpcionFondo(
+                    key: const Key('editor-sin-fondo'),
+                    seleccionado: _fondo == null,
+                    onTap: () => _cambio(() => _fondo = null),
+                    child: Container(
+                      width: 96,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text('Sin fondo'),
+                    ),
+                  ),
+                  for (final id in galeriaAula.keys)
+                    _OpcionFondo(
+                      key: Key('editor-fondo-$id'),
+                      seleccionado: _fondo == ImagenGaleria(id),
+                      tooltip: galeriaAula[id]!.$2,
+                      onTap: () => _cambio(() => _fondo = ImagenGaleria(id)),
+                      child: miniaturaGaleria(id),
+                    ),
+                ],
               ),
-          ],
-        ),
-        if (!ancho)
-          _Seccion(
-            titulo: '3. Así lo verán',
-            children: [
-              SizedBox(height: 640, child: _VistaPrevia(juego: _juego)),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (_fondo case final ImagenSubida foto)
+                    _OpcionFondo(
+                      key: const Key('editor-fondo-subido'),
+                      seleccionado: true,
+                      onTap: () {},
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: SizedBox(
+                          width: 96,
+                          height: 64,
+                          child: ImagenDeAula(foto, ajuste: BoxFit.cover),
+                        ),
+                      ),
+                    ),
+                  OutlinedButton.icon(
+                    key: const Key('editor-subir-fondo'),
+                    onPressed: _subiendo
+                        ? null
+                        : () async {
+                            final foto = await _subirImagen();
+                            if (foto != null) _cambio(() => _fondo = foto);
+                          },
+                    icon: _subiendo
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.add_photo_alternate_rounded),
+                    label: const Text('Subir una foto mía'),
+                  ),
+                ],
+              ),
             ],
           ),
-      ],
+          _Seccion(
+            titulo: '2. Retos (${_preguntas.length})',
+            children: [
+              for (var i = 0; i < _preguntas.length; i++)
+                _TarjetaReto(
+                  key: ValueKey(_preguntas[i].clave),
+                  numero: i + 1,
+                  reto: _preguntas[i],
+                  marcarErrores: _intentoPublicar,
+                  onCambio: _cambio,
+                  elegirImagen: _elegirImagen,
+                  onSubir: i == 0
+                      ? null
+                      : () => _cambio(
+                          () =>
+                              _preguntas.insert(i - 1, _preguntas.removeAt(i)),
+                        ),
+                  onBajar: i == _preguntas.length - 1
+                      ? null
+                      : () => _cambio(
+                          () =>
+                              _preguntas.insert(i + 1, _preguntas.removeAt(i)),
+                        ),
+                  onDuplicar: _preguntas.length >= JuegoAula.maxPreguntas
+                      ? null
+                      : () => _cambio(
+                          () => _preguntas.insert(
+                            i + 1,
+                            _preguntas[i].copia(_siguienteClave++),
+                          ),
+                        ),
+                  onBorrar: _preguntas.length == 1
+                      ? null
+                      : () => _cambio(() => _preguntas.removeAt(i)),
+                ),
+              if (_preguntas.length < JuegoAula.maxPreguntas)
+                OutlinedButton.icon(
+                  key: const Key('editor-anadir-pregunta'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: _anadirReto,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(
+                    'Añadir reto',
+                    style: TextStyle(fontSize: 17),
+                  ),
+                ),
+            ],
+          ),
+          if (!ancho)
+            _Seccion(
+              titulo: '3. Así lo verán',
+              children: [
+                SizedBox(height: 640, child: _VistaPrevia(juego: _juego)),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

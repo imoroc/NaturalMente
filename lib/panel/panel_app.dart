@@ -7,24 +7,61 @@ import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/panel/editor_juego.dart';
 import 'package:naturalmente/panel/ejemplos.dart';
+import 'package:naturalmente/panel/guia_panel.dart';
 import 'package:naturalmente/panel/repositorio_panel.dart';
 import 'package:naturalmente/panel/resultados_page.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/visita_guiada_motor.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
 
 /// Panel web del profesor: crear, publicar y revisar juegos de Aula.
-class PanelApp extends StatelessWidget {
-  const PanelApp({required this.repositorio, super.key});
+class PanelApp extends StatefulWidget {
+  const PanelApp({
+    required this.repositorio,
+    this.guiaAutomatica = true,
+    super.key,
+  });
 
   final RepositorioPanel? repositorio;
+
+  /// Si la guía sale sola al entrar un profe sin juegos. Las pruebas que no
+  /// tratan de la guía la apagan.
+  final bool guiaAutomatica;
+
+  @override
+  State<PanelApp> createState() => _PanelAppState();
+}
+
+class _PanelAppState extends State<PanelApp> {
+  final _navegador = GlobalKey<NavigatorState>();
+  VisitaGuiada? _guia;
+
+  @override
+  void initState() {
+    super.initState();
+    final repositorio = widget.repositorio;
+    if (repositorio != null) _guia = crearGuiaPanel(_navegador, repositorio);
+  }
+
+  @override
+  void dispose() {
+    _guia?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'NaturalMente · Panel del profe',
     debugShowCheckedModeBanner: false,
+    navigatorKey: _navegador,
+    builder: (context, child) {
+      final guia = _guia;
+      if (guia == null) return child!;
+      return CapaVisitaGuiada(visita: guia, child: child!);
+    },
     theme: TemaNatural.crear(Brightness.light),
     locale: const Locale('es'),
     supportedLocales: const [Locale('es')],
@@ -33,7 +70,7 @@ class PanelApp extends StatelessWidget {
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],
-    home: repositorio == null
+    home: widget.repositorio == null
         ? const Scaffold(
             body: Center(
               child: Text(
@@ -41,13 +78,17 @@ class PanelApp extends StatelessWidget {
               ),
             ),
           )
-        : _Puerta(repositorio: repositorio!),
+        : _Puerta(
+            repositorio: widget.repositorio!,
+            guiaAutomatica: widget.guiaAutomatica,
+          ),
   );
 }
 
 class _Puerta extends StatefulWidget {
-  const _Puerta({required this.repositorio});
+  const _Puerta({required this.repositorio, required this.guiaAutomatica});
   final RepositorioPanel repositorio;
+  final bool guiaAutomatica;
 
   @override
   State<_Puerta> createState() => _PuertaState();
@@ -82,6 +123,7 @@ class _PuertaState extends State<_Puerta> {
       return InicioPanel(
         repositorio: widget.repositorio,
         nombre: nombre,
+        guiaAutomatica: widget.guiaAutomatica,
         alSalir: () async {
           await widget.repositorio.salir();
           _cambiarSesion(null);
@@ -323,12 +365,16 @@ class InicioPanel extends StatefulWidget {
     required this.repositorio,
     required this.nombre,
     required this.alSalir,
+    this.guiaAutomatica = false,
     super.key,
   });
 
   final RepositorioPanel repositorio;
   final String nombre;
   final VoidCallback alSalir;
+
+  /// Abre la guía la primera vez que se ve que el profe no tiene juegos.
+  final bool guiaAutomatica;
 
   @override
   State<InicioPanel> createState() => _InicioPanelState();
@@ -337,6 +383,21 @@ class InicioPanel extends StatefulWidget {
 class _InicioPanelState extends State<InicioPanel> {
   late Future<List<FichaJuego>> _juegos = widget.repositorio.misJuegos();
   bool? _ranking;
+  bool _guiaOfrecida = false;
+
+  /// Un profe sin juegos todavía no conoce el panel: la guía sale sola,
+  /// una vez por sesión. Como depende de sus juegos y no del navegador,
+  /// funciona igual en cualquier ordenador y deja de salir al crear el
+  /// primero.
+  void _ofrecerGuia(List<FichaJuego> juegos) {
+    if (_guiaOfrecida || !widget.guiaAutomatica || juegos.isNotEmpty) return;
+    _guiaOfrecida = true;
+    final guia = VisitaGuiadaScope.maybeOf(context);
+    if (guia == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !guia.activa) guia.iniciar();
+    });
+  }
 
   @override
   void initState() {
@@ -468,6 +529,14 @@ class _InicioPanelState extends State<InicioPanel> {
         backgroundColor: const Color(0xFFFAF5EC),
         title: const Text('NaturalMente · Panel del profe'),
         actions: [
+          if (VisitaGuiadaScope.maybeOf(context) case final guia?)
+            TextButton.icon(
+              key: const Key('panel-como-funciona'),
+              onPressed: guia.iniciar,
+              icon: const Icon(Icons.help_outline_rounded),
+              label: const Text('¿Cómo funciona?'),
+            ),
+          const SizedBox(width: 4),
           TextButton.icon(
             key: const Key('panel-salir'),
             onPressed: widget.alSalir,
@@ -481,6 +550,7 @@ class _InicioPanelState extends State<InicioPanel> {
         future: _juegos,
         builder: (context, snapshot) {
           final juegos = snapshot.data;
+          if (juegos != null) _ofrecerGuia(juegos);
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
@@ -548,6 +618,7 @@ class _InicioPanelState extends State<InicioPanel> {
                       const SizedBox(height: 28),
                       Text(
                         'Mis juegos',
+                        key: const Key('panel-mis-juegos'),
                         style: estilo.titleLarge?.copyWith(
                           fontWeight: FontWeight.w900,
                         ),

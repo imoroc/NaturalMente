@@ -549,6 +549,15 @@ void main() {
       ),
       same(estado),
     );
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage(
+          'assets/ilustraciones/luz/laboratorio-mesa-maceta.webp',
+        ),
+        tester.element(find.byKey(const Key('visor-fotosintesis'))),
+      ),
+    );
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await _capturar(tester, 'laboratorio-oscuro');
     navigator.pop();

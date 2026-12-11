@@ -150,15 +150,23 @@ class _SimuladorFotosintesisState extends State<_SimuladorFotosintesis>
                   child: AnimatedBuilder(
                     animation: _vida,
                     builder: (context, _) => CustomPaint(
-                      painter: _PintorFabricaHoja(
+                      painter: _PintorCieloFabrica(
                         luz: _factorLuz,
+                        fase: _vida.value,
+                      ),
+                      foregroundPainter: _PintorFabricaHoja(
                         agua: _agua,
                         co2: _factorCo2,
                         ritmo: _ritmo,
                         verSavia: _verSavia,
                         fase: _vida.value,
                       ),
-                      child: const SizedBox.expand(),
+                      child: IlustracionEstatica.pintada(
+                        grupo: 'luz',
+                        id: 'laboratorio-mesa-maceta',
+                        ajuste: BoxFit.fill,
+                        pintor: const _PintorMesaMaceta(),
+                      ),
                     ),
                   ),
                 ),
@@ -819,38 +827,16 @@ class _CuadernoFotosintesis extends StatelessWidget {
   }
 }
 
-/// La planta bajo su campana de cristal y, a la derecha, la hoja por dentro.
-class _PintorFabricaHoja extends CustomPainter {
-  const _PintorFabricaHoja({
-    required this.luz,
-    required this.agua,
-    required this.co2,
-    required this.ritmo,
-    required this.verSavia,
-    required this.fase,
-  });
+class _PintorCieloFabrica extends CustomPainter {
+  const _PintorCieloFabrica({required this.luz, required this.fase});
 
   final double luz;
-  final int agua;
-  final double co2;
-  final double ritmo;
-  final bool verSavia;
   final double fase;
-
-  static const _verde = Color(0xFF16A34A);
-  static const _verdeOscuro = Color(0xFF166534);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    _fondo(canvas, w, h);
-    _sol(canvas, w, h);
-    final suelo = h * .84;
-    _mesa(canvas, w, h, suelo);
-    _planta(canvas, w, h, suelo);
-    _campana(canvas, w, h, suelo);
-    _zoom(canvas, w, h);
+    _fondo(canvas, size.width, size.height);
+    _sol(canvas, size.width, size.height);
   }
 
   void _fondo(Canvas c, double w, double h) {
@@ -923,6 +909,31 @@ class _PintorFabricaHoja extends CustomPainter {
     }
   }
 
+  @override
+  bool shouldRepaint(_PintorCieloFabrica old) =>
+      luz != old.luz || fase != old.fase;
+}
+
+/// La mesa y la maceta comparten el encuadre con la tierra y las raíces.
+class _PintorMesaMaceta extends CustomPainter {
+  const _PintorMesaMaceta();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final suelo = h * .84;
+    _mesa(canvas, w, h, suelo);
+    final cx = w * .3;
+    final maceta = Path()
+      ..moveTo(cx - w * .1, suelo - h * .17)
+      ..lineTo(cx + w * .1, suelo - h * .17)
+      ..lineTo(cx + w * .075, suelo)
+      ..lineTo(cx - w * .075, suelo)
+      ..close();
+    canvas.drawPath(maceta, Paint()..color = const Color(0xFFC2410C));
+  }
+
   void _mesa(Canvas c, double w, double h, double suelo) {
     c.drawRect(
       Rect.fromLTWH(0, suelo, w, h - suelo),
@@ -934,15 +945,41 @@ class _PintorFabricaHoja extends CustomPainter {
     );
   }
 
+  @override
+  bool shouldRepaint(_PintorMesaMaceta oldDelegate) => false;
+}
+
+/// La planta bajo su campana de cristal y, a la derecha, la hoja por dentro.
+class _PintorFabricaHoja extends CustomPainter {
+  const _PintorFabricaHoja({
+    required this.agua,
+    required this.co2,
+    required this.ritmo,
+    required this.verSavia,
+    required this.fase,
+  });
+
+  final int agua;
+  final double co2;
+  final double ritmo;
+  final bool verSavia;
+  final double fase;
+
+  static const _verde = Color(0xFF16A34A);
+  static const _verdeOscuro = Color(0xFF166534);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final suelo = h * .84;
+    _planta(canvas, w, h, suelo);
+    _campana(canvas, w, h, suelo);
+    _zoom(canvas, w, h);
+  }
+
   void _planta(Canvas c, double w, double h, double suelo) {
     final cx = w * .3;
-    final maceta = Path()
-      ..moveTo(cx - w * .1, suelo - h * .17)
-      ..lineTo(cx + w * .1, suelo - h * .17)
-      ..lineTo(cx + w * .075, suelo)
-      ..lineTo(cx - w * .075, suelo)
-      ..close();
-    c.drawPath(maceta, Paint()..color = const Color(0xFFC2410C));
     // Tierra vista en corte, con sus raíces.
     final tierra = Rect.fromLTRB(
       cx - w * .085,
@@ -1281,7 +1318,6 @@ class _PintorFabricaHoja extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorFabricaHoja old) =>
-      old.luz != luz ||
       old.agua != agua ||
       old.co2 != co2 ||
       old.ritmo != ritmo ||

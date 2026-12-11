@@ -147,6 +147,47 @@ void main() {
     expect(find.text(cabeza.como), findsOneWidget);
   });
 
+  testWidgets('los rayos X conservan el encuadre del visor y de la ventana', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tocar(tester, 'nivel-medio');
+    final escena = find.byKey(const Key('linterna-escena'));
+    final visor = find.byKey(const Key('linterna-visor'));
+    final rayos = find.byWidgetPredicate(
+      (widget) => widget is IlustracionLinterna && widget.dentro,
+    );
+    final objetivo =
+        actividad.linterna!.niveles[1].escenas.first.objetivos.first;
+    final zona = objetivo.zonas.first;
+    await tocar(tester, 'zona-${objetivo.id}-0');
+    // La imagen ampliada lleva el mismo punto al centro del visor.
+    final ampliada = tester.getRect(rayos);
+    final puntoAmpliado =
+        ampliada.topLeft +
+        Offset(zona.x * ampliada.width, zona.y * ampliada.height);
+    expect((puntoAmpliado - tester.getCenter(visor)).distance, lessThan(.01));
+
+    final ventana = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is IlustracionLinterna && !widget.dentro,
+      ),
+      matching: find.byType(ClipPath),
+    );
+    final cuerpo = tester.getRect(escena);
+    final rect = tester.getRect(ventana);
+    expect(rect.size, cuerpo.size);
+    final recorte = tester
+        .widget<ClipPath>(ventana)
+        .clipper!
+        .getClip(rect.size);
+    expect(
+      recorte.contains(Offset(zona.x * rect.width, zona.y * rect.height)),
+      isTrue,
+    );
+    expect(recorte.contains(const Offset(2, 2)), isFalse);
+  });
+
   testWidgets(
     'al acertar se ve la explicación y lo siguiente que hay que señalar',
     (tester) async {

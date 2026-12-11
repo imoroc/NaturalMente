@@ -633,11 +633,18 @@ class _LaboratorioRayosXState extends State<_LaboratorioRayosX>
       children: [
         Positioned.fill(
           child: CustomPaint(
-            painter: _PintorFondoEscaner(
+            painter: const _PintorRejillaEscaner(),
+            foregroundPainter: _PintorFondoEscaner(
               escala: escala,
               aparato: _aparato,
               trabajo: _trabajoOrganos[_actividad]!,
               segundos: segundos,
+            ),
+            child: IlustracionEstatica.pintada(
+              grupo: 'cuerpo',
+              id: 'laboratorio-silueta',
+              ajuste: BoxFit.fill,
+              pintor: const _PintorSiluetaEscaner(),
             ),
           ),
         ),
@@ -719,9 +726,28 @@ List<Offset> _espejoEscaner(List<Offset> puntos) => [
   for (final p in puntos) Offset(lienzoCuerpo.width - p.dx, p.dy),
 ];
 
-/// El fondo del escáner: la rejilla, la silueta del niño, los huesos del
-/// tronco, el brillo de cada órgano según lo que trabaja y la línea que
-/// barre el cuerpo.
+/// La rejilla conserva el grosor y la separación en puntos de pantalla.
+class _PintorRejillaEscaner extends CustomPainter {
+  const _PintorRejillaEscaner();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rejilla = Paint()
+      ..color = const Color(0xFF10223F)
+      ..strokeWidth = 1;
+    for (var x = 0.0; x < size.width; x += 22) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), rejilla);
+    }
+    for (var y = 0.0; y < size.height; y += 22) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rejilla);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorRejillaEscaner oldDelegate) => false;
+}
+
+/// Huesos, halos de actividad y línea de barrido sobre la silueta.
 class _PintorFondoEscaner extends CustomPainter {
   const _PintorFondoEscaner({
     required this.escala,
@@ -737,33 +763,8 @@ class _PintorFondoEscaner extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rejilla = Paint()
-      ..color = const Color(0xFF10223F)
-      ..strokeWidth = 1;
-    for (var x = 0.0; x < size.width; x += 22) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), rejilla);
-    }
-    for (var y = 0.0; y < size.height; y += 22) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), rejilla);
-    }
-
     canvas.save();
     canvas.scale(escala);
-    final silueta = _silueta();
-    canvas.drawPath(
-      silueta,
-      Paint()
-        ..color = const Color(0xFF38BDF8).withValues(alpha: .18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-    );
-    canvas.drawPath(silueta, Paint()..color = const Color(0xFF0D2140));
-    canvas.drawPath(
-      silueta,
-      Paint()
-        ..color = const Color(0xFF38BDF8).withValues(alpha: .7)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
     _huesos(canvas, switch (aparato) {
       'todos' => .35,
       'locomotor' => .95,
@@ -835,72 +836,6 @@ class _PintorFondoEscaner extends CustomPainter {
     }
   }
 
-  /// La silueta del niño: cabeza, cuello, tronco y extremidades.
-  static Path _silueta() {
-    var silueta = Path()
-      ..addOval(
-        Rect.fromCenter(center: const Offset(200, 52), width: 116, height: 104),
-      )
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(184, 92, 32, 36),
-          const Radius.circular(8),
-        ),
-      );
-    final tronco = Path()
-      ..moveTo(176, 118)
-      ..lineTo(224, 118)
-      ..quadraticBezierTo(262, 120, 268, 150)
-      ..quadraticBezierTo(266, 250, 256, 330)
-      ..lineTo(144, 330)
-      ..quadraticBezierTo(134, 250, 132, 150)
-      ..quadraticBezierTo(138, 120, 176, 118)
-      ..close();
-    silueta = Path.combine(PathOperation.union, silueta, tronco);
-    for (final (puntos, ancho) in [
-      (_brazoEscaner, 30.0),
-      (_espejoEscaner(_brazoEscaner), 30.0),
-      (_piernaEscaner, 42.0),
-      (_espejoEscaner(_piernaEscaner), 42.0),
-    ]) {
-      for (var i = 0; i < puntos.length - 1; i++) {
-        silueta = Path.combine(
-          PathOperation.union,
-          silueta,
-          _capsula(puntos[i], puntos[i + 1], ancho / 2),
-        );
-      }
-    }
-    for (final s in [-1.0, 1.0]) {
-      silueta = Path.combine(
-        PathOperation.union,
-        silueta,
-        Path()..addOval(
-          Rect.fromCenter(
-            center: Offset(200 + s * 92, 300),
-            width: 30,
-            height: 34,
-          ),
-        ),
-      );
-    }
-    return silueta;
-  }
-
-  static Path _capsula(Offset a, Offset b, double radio) {
-    final d = b - a;
-    final largo = d.distance;
-    final angulo = math.atan2(d.dy, d.dx);
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(-radio, -radio, largo + radio * 2, radio * 2),
-      Radius.circular(radio),
-    );
-    final matriz = Matrix4.identity()
-      ..translateByDouble(a.dx, a.dy, 0, 1)
-      ..rotateZ(angulo);
-    return (Path()..addRRect(rect)).transform(matriz.storage);
-  }
-
   /// Cráneo, columna, costillas y pelvis.
   void _huesos(Canvas canvas, double brillo) {
     final relleno = Paint()
@@ -968,6 +903,105 @@ class _PintorFondoEscaner extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorFondoEscaner old) => true;
+}
+
+/// Silueta fija del escáner en las coordenadas del atlas.
+class _PintorSiluetaEscaner extends CustomPainter {
+  const _PintorSiluetaEscaner();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(
+      size.width / lienzoCuerpo.width,
+      size.height / lienzoCuerpo.height,
+    );
+    final silueta = _silueta();
+    canvas.drawPath(
+      silueta,
+      Paint()
+        ..color = const Color(0xFF38BDF8).withValues(alpha: .18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawPath(silueta, Paint()..color = const Color(0xFF0D2140));
+    canvas.drawPath(
+      silueta,
+      Paint()
+        ..color = const Color(0xFF38BDF8).withValues(alpha: .7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PintorSiluetaEscaner oldDelegate) => false;
+
+  /// La silueta del niño: cabeza, cuello, tronco y extremidades.
+  static Path _silueta() {
+    var silueta = Path()
+      ..addOval(
+        Rect.fromCenter(center: const Offset(200, 52), width: 116, height: 104),
+      )
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(184, 92, 32, 36),
+          const Radius.circular(8),
+        ),
+      );
+    final tronco = Path()
+      ..moveTo(176, 118)
+      ..lineTo(224, 118)
+      ..quadraticBezierTo(262, 120, 268, 150)
+      ..quadraticBezierTo(266, 250, 256, 330)
+      ..lineTo(144, 330)
+      ..quadraticBezierTo(134, 250, 132, 150)
+      ..quadraticBezierTo(138, 120, 176, 118)
+      ..close();
+    silueta = Path.combine(PathOperation.union, silueta, tronco);
+    for (final (puntos, ancho) in [
+      (_brazoEscaner, 30.0),
+      (_espejoEscaner(_brazoEscaner), 30.0),
+      (_piernaEscaner, 42.0),
+      (_espejoEscaner(_piernaEscaner), 42.0),
+    ]) {
+      for (var i = 0; i < puntos.length - 1; i++) {
+        silueta = Path.combine(
+          PathOperation.union,
+          silueta,
+          _capsula(puntos[i], puntos[i + 1], ancho / 2),
+        );
+      }
+    }
+    for (final s in [-1.0, 1.0]) {
+      silueta = Path.combine(
+        PathOperation.union,
+        silueta,
+        Path()..addOval(
+          Rect.fromCenter(
+            center: Offset(200 + s * 92, 300),
+            width: 30,
+            height: 34,
+          ),
+        ),
+      );
+    }
+    return silueta;
+  }
+
+  static Path _capsula(Offset a, Offset b, double radio) {
+    final d = b - a;
+    final largo = d.distance;
+    final angulo = math.atan2(d.dy, d.dx);
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(-radio, -radio, largo + radio * 2, radio * 2),
+      Radius.circular(radio),
+    );
+    final matriz = Matrix4.identity()
+      ..translateByDouble(a.dx, a.dy, 0, 1)
+      ..rotateZ(angulo);
+    return (Path()..addRRect(rect)).transform(matriz.storage);
+  }
 }
 
 /// Lo que va encima de los órganos: los tubos y lo que viaja por cada

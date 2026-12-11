@@ -7,6 +7,7 @@ import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/cuerpo_atlas.dart';
 import 'package:naturalmente/ui/laboratorio_zona.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,12 +61,50 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<Rect> comprobarCapa(
+    WidgetTester tester,
+    String clave,
+    String recurso,
+  ) async {
+    final visor = find.byKey(Key(clave));
+    final imagen = AssetImage('assets/ilustraciones/$recurso.webp');
+    final contexto = tester.element(visor);
+    await tester.runAsync(() => precacheImage(imagen, contexto));
+    await tester.pumpAndSettle();
+    final capa = find.descendant(
+      of: visor,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName == imagen.assetName,
+      ),
+    );
+    expect(capa, findsOneWidget);
+    final fotograma = find.descendant(
+      of: capa,
+      matching: find.byType(RawImage),
+    );
+    expect(tester.widget<RawImage>(fotograma).image, isNotNull);
+    final rect = tester.getRect(capa);
+    expect(tester.getRect(visor).contains(rect.center), isTrue);
+    return rect;
+  }
+
   testWidgets('expedición: observar a las cuatro horas descubre el horario', (
     tester,
   ) async {
     await abrir(tester, 'reserva');
+    final terreno = await comprobarCapa(
+      tester,
+      'visor-linterna-reserva',
+      'reserva/laboratorio-terreno',
+    );
     expect(find.textContaining('0/44'), findsOneWidget);
-    await tocar(tester, 'cuaderno-zorro');
+    await tester.tapAt(
+      terreno.topLeft + Offset(terreno.width * .30, terreno.height * .40),
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('ficha-animal-reserva')), findsOneWidget);
     // De noche el zorro está despierto.
     expect(
@@ -103,6 +142,11 @@ void main() {
     tester,
   ) async {
     await abrir(tester, 'invernadero');
+    await comprobarCapa(
+      tester,
+      'visor-fotosintesis',
+      'luz/laboratorio-mesa-maceta',
+    );
     String burbujas() => tester
         .widget<Text>(find.byKey(const Key('burbujas-fotosintesis')))
         .data!;
@@ -136,6 +180,11 @@ void main() {
     tester,
   ) async {
     await abrir(tester, 'cuerpo');
+    final silueta = await comprobarCapa(
+      tester,
+      'visor-rayos-x',
+      'cuerpo/laboratorio-silueta',
+    );
     Finder en(String clave, String texto) => find.descendant(
       of: find.byKey(Key(clave)),
       matching: find.textContaining(texto),
@@ -147,7 +196,15 @@ void main() {
     expect(en('medidor-latidos', '150'), findsOneWidget);
     expect(en('ficha-organo-escaner', 'trabaja mucho'), findsOneWidget);
     // Al correr, la digestión espera.
-    await tocar(tester, 'organo-escaner-estomago');
+    final estomago = sitioOrganoCuerpo('estomago')!.center;
+    await tester.tapAt(
+      silueta.topLeft +
+          Offset(
+            estomago.dx * silueta.width / lienzoCuerpo.width,
+            estomago.dy * silueta.height / lienzoCuerpo.height,
+          ),
+    );
+    await tester.pumpAndSettle();
     expect(en('ficha-organo-escaner', 'trabaja poco'), findsOneWidget);
     // Tras dormir y correr, el cuaderno saca la conclusión.
     await tocar(tester, 'accion-cuerpo-dormir');

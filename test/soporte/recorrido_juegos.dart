@@ -644,6 +644,15 @@ Future<void> jugarNivel(
         (n) => n.id == nivelId,
       );
       for (final escena in nivel.escenas) {
+        switch (escena.dibujo) {
+          case 'brazo':
+            _comprobarIlustracion('cuerpo', 'linterna-brazo-fondo');
+          case 'esqueleto':
+            _comprobarIlustracion('cuerpo', 'linterna-consulta');
+            _comprobarIlustracion('cuerpo', 'linterna-rayos');
+          default:
+            _comprobarIlustracion('cuerpo', 'linterna-${escena.dibujo}');
+        }
         for (final objetivo in escena.objetivos) {
           expect(find.byType(FinJuego), findsNothing);
           // En el brazo, algunas partes se buscan con el brazo doblado o

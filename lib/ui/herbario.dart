@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/dibujos_herbario.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
@@ -348,7 +349,7 @@ class _HerbarioPageState extends State<HerbarioPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final partida = _partida;
     return Scaffold(
       appBar: AppBar(
@@ -424,6 +425,28 @@ class _HerbarioPageState extends State<HerbarioPage>
     );
   }
 
+  Widget _ilustrarEjemplar(
+    String planta, {
+    String? observando,
+    String? parte,
+    required bool oscuro,
+  }) {
+    final pintor = PintorEjemplar(
+      planta: planta,
+      observando: observando,
+      parte: parte,
+      oscuro: oscuro,
+    );
+    if (observando != null || parte != null) {
+      return CustomPaint(painter: pintor);
+    }
+    return IlustracionEstatica.pintada(
+      grupo: 'herbario',
+      id: oscuro ? 'ejemplar-$planta-oscuro' : 'ejemplar-$planta',
+      pintor: pintor,
+    );
+  }
+
   /// Dos dibujos del propio herbario para la tarjeta de cada nivel.
   List<Widget> _muestras(String nivel) {
     final oscuro = context.coloresNaturales.oscuro;
@@ -433,13 +456,20 @@ class _HerbarioPageState extends State<HerbarioPage>
       child: SizedBox(
         width: alto * 100 / altoEscena,
         height: alto,
-        child: CustomPaint(painter: PintorSitio(id, oscuro: oscuro)),
+        child: IlustracionEstatica.pintada(
+          grupo: 'herbario',
+          id: oscuro ? 'sitio-$id-oscuro' : 'sitio-$id',
+          ajuste: BoxFit.fill,
+          pintor: PintorSitio(id, oscuro: oscuro),
+        ),
       ),
     );
     Widget planta(String id) => SizedBox.square(
       dimension: alto,
-      child: CustomPaint(
-        painter: PintorEjemplar(planta: id, oscuro: oscuro),
+      child: IlustracionEstatica.pintada(
+        grupo: 'herbario',
+        id: oscuro ? 'ejemplar-$id-oscuro' : 'ejemplar-$id',
+        pintor: PintorEjemplar(planta: id, oscuro: oscuro),
       ),
     );
     return switch (nivel) {
@@ -447,7 +477,11 @@ class _HerbarioPageState extends State<HerbarioPage>
         for (final lugar in const ['raiz', 'hojas'])
           SizedBox.square(
             dimension: alto,
-            child: CustomPaint(painter: PintorParte(lugar)),
+            child: IlustracionEstatica.pintada(
+              grupo: 'herbario',
+              id: 'parte-$lugar',
+              pintor: PintorParte(lugar),
+            ),
           ),
       ],
       'medio' => [sitio('desierto'), sitio('charca')],
@@ -913,7 +947,11 @@ class _HerbarioPageState extends State<HerbarioPage>
                   SizedBox(
                     width: lado - 12,
                     height: (lado - 12) * .72,
-                    child: CustomPaint(painter: PintorPieza(id)),
+                    child: IlustracionEstatica.pintada(
+                      grupo: 'herbario',
+                      id: id,
+                      pintor: PintorPieza(id),
+                    ),
                   ),
                   if (fijo && puesta)
                     Positioned(
@@ -970,7 +1008,11 @@ class _HerbarioPageState extends State<HerbarioPage>
           child: SizedBox(
             width: lado,
             height: lado,
-            child: CustomPaint(painter: PintorPieza(id)),
+            child: IlustracionEstatica.pintada(
+              grupo: 'herbario',
+              id: id,
+              pintor: PintorPieza(id),
+            ),
           ),
         ),
       ),
@@ -1114,10 +1156,10 @@ class _HerbarioPageState extends State<HerbarioPage>
             child: Semantics(
               image: true,
               label: context.traducir(nombre),
-              child: CustomPaint(
+              child: KeyedSubtree(
                 key: Key('ejemplar-${reto.id}'),
-                painter: PintorEjemplar(
-                  planta: reto.planta,
+                child: _ilustrarEjemplar(
+                  reto.planta,
                   observando: observando,
                   parte: partida.enTruco ? partida.ultimaParte : null,
                   oscuro: colores.oscuro,
@@ -1268,7 +1310,11 @@ class _HerbarioPageState extends State<HerbarioPage>
                     SizedBox(
                       width: 30,
                       height: 24,
-                      child: CustomPaint(painter: PintorParte(lugar)),
+                      child: IlustracionEstatica.pintada(
+                        grupo: 'herbario',
+                        id: 'parte-$lugar',
+                        pintor: PintorParte(lugar),
+                      ),
                     ),
                     Texto(
                       _nombresLugar[lugar]!,
@@ -1413,7 +1459,11 @@ class _HerbarioPageState extends State<HerbarioPage>
                       width: lado - 30,
                       height: (lado - 30) * .8,
                       child: ExcludeSemantics(
-                        child: CustomPaint(painter: PintorParte(lugar)),
+                        child: IlustracionEstatica.pintada(
+                          grupo: 'herbario',
+                          id: 'parte-$lugar',
+                          pintor: PintorParte(lugar),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),

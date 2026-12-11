@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/llave.dart';
@@ -90,6 +92,24 @@ class SeccionMiLlave extends StatefulWidget {
 class _SeccionMiLlaveState extends State<SeccionMiLlave> {
   bool _ocupada = false;
   String? _aviso;
+  bool _avisoBueno = false;
+
+  Future<void> _sincronizar() async {
+    setState(() {
+      _ocupada = true;
+      _aviso = null;
+    });
+    final ok = await widget.aula.sincronizar(widget.perfilId);
+    if (ok) unawaited(widget.aula.enviarPendientes());
+    if (!mounted) return;
+    setState(() {
+      _ocupada = false;
+      _avisoBueno = ok;
+      _aviso = ok
+          ? '¡Listo! Tu progreso está al día en todos tus dispositivos.'
+          : 'Para sincronizar hace falta conexión. Inténtalo luego.';
+    });
+  }
 
   Future<void> _crear() async {
     setState(() {
@@ -100,6 +120,7 @@ class _SeccionMiLlaveState extends State<SeccionMiLlave> {
     if (!mounted) return;
     setState(() {
       _ocupada = false;
+      _avisoBueno = false;
       _aviso = nube == null
           ? 'Para crear la llave hace falta conexión. Inténtalo luego.'
           : null;
@@ -136,6 +157,7 @@ class _SeccionMiLlaveState extends State<SeccionMiLlave> {
     if (!mounted) return;
     setState(() {
       _ocupada = false;
+      _avisoBueno = false;
       _aviso = nueva == null
           ? 'Para cambiar la llave hace falta conexión. Inténtalo luego.'
           : null;
@@ -218,7 +240,32 @@ class _SeccionMiLlaveState extends State<SeccionMiLlave> {
                 ),
                 const SizedBox(height: 14),
                 LlaveVisual(key: const Key('mi-llave'), llave: llave),
-                const SizedBox(height: 10),
+                const SizedBox(height: 14),
+                // Se sincroniza solo al abrir la app; esto es para no esperar.
+                FilledButton.tonalIcon(
+                  key: const Key('sincronizar-progreso'),
+                  onPressed: _ocupada ? null : _sincronizar,
+                  icon: _ocupada
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.sync_rounded),
+                  label: const Texto('Sincronizar progreso'),
+                ),
+                const SizedBox(height: 12),
+                // Cómo se usa, en el mismo sitio donde se ve la llave.
+                Texto(
+                  'En el otro dispositivo, toca tu Natu arriba del mapa y elige «Tengo una llave de otro dispositivo». Busca tu nombre y toca tus tres dibujos y tu número.',
+                  key: const Key('como-usar-llave'),
+                  style: TextStyle(color: colores.tenue),
+                ),
+                const SizedBox(height: 6),
+                Texto(
+                  'Tu progreso se junta solo cuando hay internet. Si tienes prisa, toca «Sincronizar progreso».',
+                  style: TextStyle(color: colores.tenue),
+                ),
+                const SizedBox(height: 4),
                 Align(
                   child: TextButton.icon(
                     key: const Key('cambiar-llave'),
@@ -229,7 +276,7 @@ class _SeccionMiLlaveState extends State<SeccionMiLlave> {
                 ),
               ] else ...[
                 Texto(
-                  'Crea una llave para jugar con tu Natu en otro móvil, tablet u ordenador sin perder nada.',
+                  'Con una llave mágica juegas con tu Natu en otro móvil, tablet u ordenador sin perder nada. Son tres dibujos y un número, solo para ti.',
                   style: TextStyle(color: colores.tenue),
                 ),
                 const SizedBox(height: 12),
@@ -247,7 +294,13 @@ class _SeccionMiLlaveState extends State<SeccionMiLlave> {
               ],
               if (_aviso case final aviso?) ...[
                 const SizedBox(height: 10),
-                Texto(aviso, style: TextStyle(color: colores.pista)),
+                Texto(
+                  aviso,
+                  key: const Key('aviso-llave'),
+                  style: TextStyle(
+                    color: _avisoBueno ? colores.tinta : colores.pista,
+                  ),
+                ),
               ],
             ],
           ),

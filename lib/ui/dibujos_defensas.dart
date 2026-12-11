@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Dibujos de «Las defensas del cuerpo», hechos con código porque se animan, y
 // con volumen (luz arriba a la izquierda); ver
@@ -294,8 +295,14 @@ class DibujoObjetoDefensa extends StatelessWidget {
   final double tamano;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(tamano), painter: _PintorObjeto(id));
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: tamano,
+    child: IlustracionEstatica.pintada(
+      grupo: 'defensas',
+      id: id,
+      pintor: _PintorObjeto(id),
+    ),
+  );
 }
 
 class _PintorObjeto extends CustomPainter {
@@ -612,6 +619,7 @@ class PintorLavado extends CustomPainter {
     required this.herramienta,
     required this.frotes,
     this.fase = 1,
+    this.soloLavado = false,
   });
 
   /// De 0 a 1.
@@ -619,89 +627,92 @@ class PintorLavado extends CustomPainter {
   final String? herramienta;
   final int frotes;
   final double fase;
+  final bool soloLavado;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.scale(size.width / 100);
-    // Pared de azulejos.
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 0, 100, 58),
-      _relleno(const Color(0xFFE0F2FE)),
-    );
-    final junta = _trazo(.5, const Color(0xFFBAE6FD));
-    for (var x = 0.0; x <= 100; x += 10) {
-      canvas.drawLine(Offset(x, 0), Offset(x, 58), junta);
-    }
-    for (var y = 0.0; y <= 58; y += 10) {
-      canvas.drawLine(Offset(0, y), Offset(100, y), junta);
-    }
-    // Encimera, jabonera y hueco del lavabo.
-    _pintar(
-      canvas,
-      _caja(-2, 55, 102, 63, 1.5),
-      const Color(0xFFF8FAFC),
-      grosor: 1.4,
-    );
-    _pintar(
-      canvas,
-      _caja(86, 51, 99, 56, 2),
-      const Color(0xFFCBD5E1),
-      grosor: 1,
-    );
-    _pintar(
-      canvas,
-      _caja(88.5, 48, 96.5, 53, 2.4),
-      herramienta == 'jabon'
-          ? const Color(0xFFF9A8D4)
-          : const Color(0xFFFBCFE8),
-      grosor: 1,
-    );
+    final hayAgua = herramienta != null;
+    final mueve = frotes > 0 ? math.sin(fase * math.pi * 2) : 0.0;
     final hueco = Rect.fromCenter(
       center: const Offset(50, 63),
       width: 72,
       height: 14,
     );
-    canvas.drawOval(
-      hueco,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(0, .4),
-          colors: [Color(0xFFCBD5E1), Color(0xFFF1F5F9)],
-        ).createShader(hueco),
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(50, 65), width: 6, height: 2.4),
-      _relleno(const Color(0xFF64748B)),
-    );
-    canvas.drawOval(hueco, _trazo(1.2));
-    final hayAgua = herramienta != null;
-    final mueve = frotes > 0 ? math.sin(fase * math.pi * 2) : 0.0;
-    // Grifo cromado.
-    _pintar(
-      canvas,
-      _circ(const Offset(50, 7), 5),
-      const Color(0xFFCBD5E1),
-      grosor: 1.2,
-    );
-    _pintar(
-      canvas,
-      _caja(47, 7, 53, 17, 2),
-      const Color(0xFFE2E8F0),
-      grosor: 1.2,
-    );
-    _pintar(
-      canvas,
-      _caja(46, 15.5, 54, 18.5, 1.2),
-      const Color(0xFF94A3B8),
-      grosor: 1.2,
-    );
-    canvas.drawLine(
-      const Offset(50, 4),
-      Offset(hayAgua ? 60 : 57, hayAgua ? 1.2 : 4),
-      _trazo(2.4, const Color(0xFF94A3B8)),
-    );
+    if (!soloLavado) {
+      // Pared de azulejos.
+      canvas.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 58),
+        _relleno(const Color(0xFFE0F2FE)),
+      );
+      final junta = _trazo(.5, const Color(0xFFBAE6FD));
+      for (var x = 0.0; x <= 100; x += 10) {
+        canvas.drawLine(Offset(x, 0), Offset(x, 58), junta);
+      }
+      for (var y = 0.0; y <= 58; y += 10) {
+        canvas.drawLine(Offset(0, y), Offset(100, y), junta);
+      }
+      // Encimera, jabonera y hueco del lavabo.
+      _pintar(
+        canvas,
+        _caja(-2, 55, 102, 63, 1.5),
+        const Color(0xFFF8FAFC),
+        grosor: 1.4,
+      );
+      _pintar(
+        canvas,
+        _caja(86, 51, 99, 56, 2),
+        const Color(0xFFCBD5E1),
+        grosor: 1,
+      );
+      _pintar(
+        canvas,
+        _caja(88.5, 48, 96.5, 53, 2.4),
+        herramienta == 'jabon'
+            ? const Color(0xFFF9A8D4)
+            : const Color(0xFFFBCFE8),
+        grosor: 1,
+      );
+      canvas.drawOval(
+        hueco,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(0, .4),
+            colors: [Color(0xFFCBD5E1), Color(0xFFF1F5F9)],
+          ).createShader(hueco),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: const Offset(50, 65), width: 6, height: 2.4),
+        _relleno(const Color(0xFF64748B)),
+      );
+      canvas.drawOval(hueco, _trazo(1.2));
+      // Grifo cromado.
+      _pintar(
+        canvas,
+        _circ(const Offset(50, 7), 5),
+        const Color(0xFFCBD5E1),
+        grosor: 1.2,
+      );
+      _pintar(
+        canvas,
+        _caja(47, 7, 53, 17, 2),
+        const Color(0xFFE2E8F0),
+        grosor: 1.2,
+      );
+      _pintar(
+        canvas,
+        _caja(46, 15.5, 54, 18.5, 1.2),
+        const Color(0xFF94A3B8),
+        grosor: 1.2,
+      );
+      canvas.drawLine(
+        const Offset(50, 4),
+        Offset(hayAgua ? 60 : 57, hayAgua ? 1.2 : 4),
+        _trazo(2.4, const Color(0xFF94A3B8)),
+      );
+    }
     // Chorro de agua.
     if (hayAgua) {
       final chorro = Path()..moveTo(47.6, 18.5);
@@ -795,6 +806,7 @@ class PintorLavado extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorLavado old) =>
+      old.soloLavado != soloLavado ||
       old.microbios != microbios ||
       old.herramienta != herramienta ||
       old.frotes != frotes ||
@@ -1793,10 +1805,19 @@ class DibujoCelulaDefensa extends StatelessWidget {
   final double fase;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(tamano),
-    painter: _PintorCelula(tipo, fase),
-  );
+  Widget build(BuildContext context) {
+    final pintor = _PintorCelula(tipo, fase);
+    return SizedBox.square(
+      dimension: tamano,
+      child: tipo == 'blanco' && fase != 0
+          ? CustomPaint(painter: pintor)
+          : IlustracionEstatica.pintada(
+              grupo: tipo == 'rojo' ? 'sangre' : 'defensas',
+              id: tipo == 'rojo' ? 'globulo-rojo' : tipo,
+              pintor: pintor,
+            ),
+    );
+  }
 }
 
 /// El tipo de dibujo de un objeto de los retos de la herida.
@@ -1940,11 +1961,14 @@ class PintorCorte extends CustomPainter {
     required this.colocadas,
     required this.huecos,
     this.llegada = 1,
+    this.soloCierre = false,
   });
 
   final int colocadas;
   final int huecos;
   final double llegada;
+
+  final bool soloCierre;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1953,88 +1977,90 @@ class PintorCorte extends CustomPainter {
     // Rejilla de 100 × 60.
     canvas.scale(size.width / 100);
     final cerrada = colocadas >= huecos;
-    // Aire, epidermis y dermis.
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 0, 100, 14),
-      _relleno(const Color(0xFFE0F2FE)),
-    );
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 14, 100, 9),
-      _relleno(const Color(0xFFF6B99A)),
-    );
-    for (var fila = 0; fila < 3; fila++) {
-      for (var x = (fila.isOdd ? -2.0 : 0.0); x < 100; x += 5) {
-        canvas.drawRRect(
-          RRect.fromLTRBR(
-            x + .4,
-            14.6 + fila * 2.8,
-            x + 4.6,
-            16.9 + fila * 2.8,
-            const Radius.circular(1),
-          ),
-          _relleno(const Color(0xFFF9CDB4)),
+    if (!soloCierre) {
+      // Aire, epidermis y dermis.
+      canvas.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 14),
+        _relleno(const Color(0xFFE0F2FE)),
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(0, 14, 100, 9),
+        _relleno(const Color(0xFFF6B99A)),
+      );
+      for (var fila = 0; fila < 3; fila++) {
+        for (var x = (fila.isOdd ? -2.0 : 0.0); x < 100; x += 5) {
+          canvas.drawRRect(
+            RRect.fromLTRBR(
+              x + .4,
+              14.6 + fila * 2.8,
+              x + 4.6,
+              16.9 + fila * 2.8,
+              const Radius.circular(1),
+            ),
+            _relleno(const Color(0xFFF9CDB4)),
+          );
+        }
+      }
+      canvas.drawLine(
+        const Offset(0, 14),
+        const Offset(100, 14),
+        _trazo(.8, const Color(0xFFC2410C)),
+      );
+      const dermis = Rect.fromLTWH(0, 23, 100, 37);
+      canvas.drawRect(dermis, _relleno(const Color(0xFFFDE2D2)));
+      final fibra = _trazo(.5, const Color(0xFFF5C0A8));
+      for (var y = 26.0; y < 58; y += 4) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(0, y)
+            ..quadraticBezierTo(15, y - 2, 30, y)
+            ..quadraticBezierTo(45, y + 2, 60, y)
+            ..quadraticBezierTo(80, y - 2, 100, y),
+          fibra,
         );
       }
-    }
-    canvas.drawLine(
-      const Offset(0, 14),
-      const Offset(100, 14),
-      _trazo(.8, const Color(0xFFC2410C)),
-    );
-    const dermis = Rect.fromLTWH(0, 23, 100, 37);
-    canvas.drawRect(dermis, _relleno(const Color(0xFFFDE2D2)));
-    final fibra = _trazo(.5, const Color(0xFFF5C0A8));
-    for (var y = 26.0; y < 58; y += 4) {
+      // Un pelo con su raíz.
+      _pintar(
+        canvas,
+        _caja(11, 22, 17, 38, 3),
+        const Color(0xFFFBD3BE),
+        grosor: .6,
+        borde: const Color(0xFFC2410C),
+      );
       canvas.drawPath(
         Path()
-          ..moveTo(0, y)
-          ..quadraticBezierTo(15, y - 2, 30, y)
-          ..quadraticBezierTo(45, y + 2, 60, y)
-          ..quadraticBezierTo(80, y - 2, 100, y),
-        fibra,
+          ..moveTo(14, 36)
+          ..quadraticBezierTo(14, 18, 12, 6)
+          ..quadraticBezierTo(11, 2, 13, 0),
+        _trazo(1.1, const Color(0xFF3B2314)),
       );
-    }
-    // Un pelo con su raíz.
-    _pintar(
-      canvas,
-      _caja(11, 22, 17, 38, 3),
-      const Color(0xFFFBD3BE),
-      grosor: .6,
-      borde: const Color(0xFFC2410C),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(14, 36)
-        ..quadraticBezierTo(14, 18, 12, 6)
-        ..quadraticBezierTo(11, 2, 13, 0),
-      _trazo(1.1, const Color(0xFF3B2314)),
-    );
-    _pintar(
-      canvas,
-      _ovalo(const Offset(19.5, 29), 4, 3),
-      const Color(0xFFFEF3C7),
-      grosor: .5,
-    );
-    // Vaso sanguíneo con su sangre.
-    const vaso = Rect.fromLTWH(0, 44, 100, 9);
-    canvas.drawRect(vaso, _relleno(const Color(0xFFFCA5A5)));
-    canvas.drawLine(
-      vaso.topLeft,
-      vaso.topRight,
-      _trazo(1.2, const Color(0xFFB91C1C)),
-    );
-    canvas.drawLine(
-      vaso.bottomLeft,
-      vaso.bottomRight,
-      _trazo(1.2, const Color(0xFFB91C1C)),
-    );
-    for (var i = 0; i < 7; i++) {
-      pintarCelula(
+      _pintar(
         canvas,
-        Offset(6 + i * 15.0, 48.5),
-        2.6,
-        i == 2 ? 'blanco' : 'rojo',
+        _ovalo(const Offset(19.5, 29), 4, 3),
+        const Color(0xFFFEF3C7),
+        grosor: .5,
       );
+      // Vaso sanguíneo con su sangre.
+      const vaso = Rect.fromLTWH(0, 44, 100, 9);
+      canvas.drawRect(vaso, _relleno(const Color(0xFFFCA5A5)));
+      canvas.drawLine(
+        vaso.topLeft,
+        vaso.topRight,
+        _trazo(1.2, const Color(0xFFB91C1C)),
+      );
+      canvas.drawLine(
+        vaso.bottomLeft,
+        vaso.bottomRight,
+        _trazo(1.2, const Color(0xFFB91C1C)),
+      );
+      for (var i = 0; i < 7; i++) {
+        pintarCelula(
+          canvas,
+          Offset(6 + i * 15.0, 48.5),
+          2.6,
+          i == 2 ? 'blanco' : 'rojo',
+        );
+      }
     }
     // El corte: una V que baja hasta el vaso.
     final corte = _poligono(const [
@@ -2114,6 +2140,7 @@ class PintorCorte extends CustomPainter {
 
   @override
   bool shouldRepaint(PintorCorte old) =>
+      old.soloCierre != soloCierre ||
       old.colocadas != colocadas ||
       old.huecos != huecos ||
       old.llegada != llegada;
@@ -2190,10 +2217,24 @@ class DibujoAlumno extends StatelessWidget {
   final int variante;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(tamano),
-    painter: _PintorAlumno(estado, variante),
-  );
+  Widget build(BuildContext context) {
+    final id = switch (estado) {
+      'enfermo' || 'cero' => 'alumno-enfermo',
+      'sano' => 'alumno-sano',
+      _ => null,
+    };
+    final pintor = _PintorAlumno(estado, variante);
+    return SizedBox.square(
+      dimension: tamano,
+      child: id == null || variante != 0
+          ? CustomPaint(painter: pintor)
+          : IlustracionEstatica.pintada(
+              grupo: 'defensas',
+              id: id,
+              pintor: pintor,
+            ),
+    );
+  }
 }
 
 class _PintorAlumno extends CustomPainter {

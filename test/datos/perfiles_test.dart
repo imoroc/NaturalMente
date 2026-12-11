@@ -100,6 +100,30 @@ void main() {
     },
   );
 
+  test('el candado se vuelve a pedir al cambiar de jugador', () async {
+    final perfiles = Perfiles.leer(prefs, azar: Random(4));
+    final (animal, adjetivo) = perfiles.proponerMote();
+    final nuevo = await perfiles.crear(
+      animal: animal,
+      adjetivo: adjetivo,
+      color: 'azul',
+      curso: 4,
+    );
+    // Recién puesto, el candado queda abierto para quien lo ha puesto.
+    expect(
+      await perfiles.fijarCandado(nuevo!.id, ['zorro', 'sol', 'pez']),
+      isTrue,
+    );
+    expect(perfiles.necesitaCandado(nuevo.id), isFalse);
+
+    // Otro coge la tablet y elige ese Natu: tiene que abrir el candado.
+    await perfiles.elegir(Perfiles.idPrincipal);
+    await perfiles.elegir(nuevo.id);
+    expect(perfiles.necesitaCandado(nuevo.id), isTrue);
+    expect(perfiles.abrirCandado(nuevo.id, ['zorro', 'sol', 'pez']), isTrue);
+    expect(perfiles.necesitaCandado(nuevo.id), isFalse);
+  });
+
   test('no se crean más perfiles de los permitidos', () async {
     final perfiles = Perfiles.leer(prefs, azar: Random(5));
     while (!perfiles.lleno) {

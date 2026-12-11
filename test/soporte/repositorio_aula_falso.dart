@@ -71,7 +71,19 @@ class RepositorioAulaFalso implements RepositorioAula {
     int? curso,
     required String traje,
     required String pose,
-  }) async => _red();
+  }) async {
+    _red();
+    _exigirVinculo(perfilNube);
+    final (_, llave, cursoAntes) = nube[perfilNube]!;
+    nube[perfilNube] = (perfil, llave, curso ?? cursoAntes);
+    actualizaciones++;
+  }
+
+  /// Veces que se ha subido el nombre, el color o la ropa de un perfil.
+  int actualizaciones = 0;
+
+  /// Veces que se ha llamado a `sincronizar_progreso`.
+  int sincronizaciones = 0;
 
   /// Perfiles de la nube: id → (perfil, llave, curso).
   final Map<String, (Perfil, String, int?)> nube;
@@ -136,6 +148,7 @@ class RepositorioAulaFalso implements RepositorioAula {
   ) async {
     _red();
     _exigirVinculo(perfilNube);
+    sincronizaciones++;
     final g = progresoNube.putIfAbsent(
       perfilNube,
       () => {'hechos': <String>{}, 'mejorCombo': 0, 'equipados': <String>[]},

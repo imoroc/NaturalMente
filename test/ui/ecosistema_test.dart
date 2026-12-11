@@ -45,6 +45,11 @@ void main() {
     final progreso = Alcance.of(t.element(find.byType(FinJuego))).progreso;
     expect(progreso.nivelEcosistemaHecho(actividad, 'facil'), isTrue);
     expect(progreso.fichaDesbloqueada('necesidades-seres-vivos'), isTrue);
+
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('juego-ecosistemas')), findsOneWidget);
+    expect(find.byType(EcosistemaPage, skipOffstage: false), findsNothing);
   });
 
   testWidgets('Fácil: arrastrar al claro es lo mismo que tocar', (t) async {
@@ -208,7 +213,6 @@ Future<void> abrir(
 }
 
 Future<void> tocar(WidgetTester t, String key) async {
-  await seguirExplorando(t);
   final f = find.byKey(Key(key));
   await t.ensureVisible(f);
   await t.pumpAndSettle();

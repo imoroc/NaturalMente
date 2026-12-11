@@ -18,6 +18,7 @@ import 'package:naturalmente/ui/bienvenida.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/perfiles/candado.dart';
+import 'package:naturalmente/ui/perfiles/sincronizacion_automatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/web/audio_stub.dart'
     if (dart.library.js_interop) 'package:naturalmente/web/audio_web.dart';
@@ -157,6 +158,13 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
                   if (carga != null) {
                     // El candado de cada jugador tapa toda la app.
                     contenido = GuardiaCandado(
+                      perfiles: carga.perfiles,
+                      child: contenido,
+                    );
+                    // Con llave, el progreso se junta solo con el de sus
+                    // otros dispositivos.
+                    contenido = SincronizacionAutomatica(
+                      aula: carga.aula,
                       perfiles: carga.perfiles,
                       child: contenido,
                     );

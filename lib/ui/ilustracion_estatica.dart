@@ -14,15 +14,37 @@ class IlustracionEstatica extends StatelessWidget {
     required this.id,
     required this.respaldo,
     this.tinte,
+    this.marco,
+    this.fondo,
     this.sobreImagen,
     this.ajuste = BoxFit.fill,
     super.key,
   });
 
+  factory IlustracionEstatica.pintada({
+    required String grupo,
+    required String id,
+    required CustomPainter pintor,
+    CustomPainter? capa,
+    CustomPainter? fondo,
+    Rect? marco,
+    BoxFit ajuste = BoxFit.contain,
+  }) => IlustracionEstatica(
+    grupo: grupo,
+    id: id,
+    respaldo: CustomPaint(painter: pintor),
+    sobreImagen: capa == null ? null : CustomPaint(painter: capa),
+    fondo: fondo == null ? null : CustomPaint(painter: fondo),
+    marco: marco,
+    ajuste: ajuste,
+  );
+
   final String grupo;
   final String id;
   final Widget respaldo;
   final Color? tinte;
+  final Rect? marco;
+  final Widget? fondo;
   final Widget? sobreImagen;
   final BoxFit ajuste;
 
@@ -83,13 +105,17 @@ class IlustracionEstatica extends StatelessWidget {
       frameBuilder: (context, imagen, fotograma, sincrona) {
         if (fotograma == null) return huecoIlustracion(respaldo);
         final capa = sobreImagen;
-        final contenido = capa == null
+        final contenido = capa == null && marco == null && fondo == null
             ? imagen
             : Stack(
                 fit: StackFit.expand,
                 children: [
-                  imagen,
-                  IgnorePointer(child: capa),
+                  ?fondo,
+                  if (marco case final rect?)
+                    Positioned.fromRect(rect: rect, child: imagen)
+                  else
+                    imagen,
+                  if (capa != null) IgnorePointer(child: capa),
                 ],
               );
         return sincrona ? contenido : AparecerSuave(child: contenido);

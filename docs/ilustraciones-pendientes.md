@@ -17,19 +17,23 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 ## Ilustraciones incorporadas
 
+- **Migración de recursos ya incluidos:** Explorar carga los tres fondos WebP y superpone las conexiones del cuerpo y los efectos del mapa. El laboratorio de la luz usa WebP para el cuarto, el laberinto, las etapas de las judías, la elodea y las imágenes de referencia. Las defensas del cuerpo usa WebP en el lavabo, el corte y las piezas estáticas. El viaje de la sangre usa las texturas de intercambio y los dibujos de sustancias, órganos y actividad. Los sentidos, Explora el cuerpo y El viaje de la savia reutilizan WebP en miniaturas, utensilios y escenas compatibles con el encuadre.
+- Las escenas táctiles de Explora el cuerpo y el brazo conservan su dibujo calibrado. Para sustituirlo, las ilustraciones y las zonas de detección deben compartir el mismo encuadre y las piezas articuladas deben girar sobre el mismo codo.
+- **Arte fijo exportado desde Flutter:** los fotogramas y objetos estáticos de Así empieza una vida, las cartas de Memoria de las plantas, los retratos de Árbol, arbusto o hierba, las piezas sueltas y los pliegos del Herbario, y los fondos del Aula cargan WebP. También se exportaron las ilustraciones de hígado y riñones del atlas, las capas fijas de la fiambrera y el tarro, los platos, las insignias y las hojas del logotipo. Flutter sigue dibujando los resaltados, el crecimiento, los elementos que se mueven y la personalización de Natu.
+
 - **Del huerto a la mesa:** las 18 plantas usan capas transparentes en `assets/ilustraciones/huerto/`. El fondo y las capas comparten las coordenadas del tablero. Los resaltados de la cosecha se calculan con las formas que sirven para tocar las partes.
 - **¿Vivo o no vivo?:** el parque, los dos aumentos de cada muestra, los emblemas y los iconos de alimentación usan WebP.
 - **Picos, dientes y huellas, Polen y semillas viajeras y Los árboles y las estaciones:** las lupas usan WebP. El climograma, las semillas que se mueven y los indicadores se dibujan encima cuando la herramienta los necesita.
 - **Grupos de animales:** las lupas de huesos, piel y recuento usan WebP. El recuento conserva el resaltado de las extremidades. El diario de temperaturas combina seis paisajes con el cielo, la cámara térmica y la gráfica del juego.
 - **Guardas de la reserva, Monta el ecosistema, Carrera de relevos y Laboratorio de germinación:** los fondos y piezas de los juegos tienen ilustraciones WebP.
 
-## Lo que falta por generar
+## Inventario de ilustraciones
 
 Cada línea dice dónde va el fichero y en qué sección está la descripción. Mientras no estén, la app usa el dibujo provisional, así que se pueden ir añadiendo de uno en uno.
 
 **Cromos del álbum**
 
-- [ ] **Con dibujo provisional (19):** los de la sección 1 → `assets/cromos/<id>.webp`.
+- [x] **Cromos previstos en la sección 1:** todos tienen ilustración propia en `assets/cromos/<id>.webp`.
 - [x] **Generados con código, para sustituir (2):** `aparato-excretor` y `transpiracion` (sección 1).
 - [x] **Para rehacer (3):** `herbivoro`, `pico-garra` y `recursos-plantas` (sección 2).
 - [ ] **Enciclopedia de Natu (24):** los cromos extra de la sección 17 → `assets/cromos/<id>.webp`.
@@ -52,8 +56,8 @@ Cada línea dice dónde va el fichero y en qué sección está la descripción. 
 
 - [ ] **¿Cómo me siento?:** las 12 situaciones nuevas y rehacer el símbolo `verguenza` (sección 12).
 - [ ] **Un día con Natu:** las 7 escenas del día y las 11 opciones sin dibujo (sección 13).
-- [ ] **El viaje de la comida:** los bocados `nutrientes` y `restos` (sección 14).
-- [ ] **Así empieza una vida:** las escenas de la línea de la vida, los objetos y las frutas para comparar el tamaño (sección 15).
+- [x] **El viaje de la comida:** los bocados `nutrientes` y `restos` (sección 14).
+- [x] **Así empieza una vida:** las escenas fijas, los objetos y las frutas se exportaron a WebP desde Flutter (sección 15).
 - [ ] **Un plato que cuida:** `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo`, `plato-mantequilla`, `plato-manteca` → `assets/ilustraciones/plato/<id>.webp` (sección 16).
 
 **Portadas**
@@ -260,7 +264,7 @@ El niño abierto, el hígado, el esófago y el duodeno se quedan con código: se
 
 ## 15. Así empieza una vida
 
-Hoy se dibujan con código en `lib/ui/dibujos_vida.dart` (`PintorVida`), en un cuadrado de 100 × 100 sobre un círculo de color suave. Nada explícito: se habla de células y órganos, no de cómo se unen (ver los límites en `docs/contexto.md`) → `assets/ilustraciones/vida/<id>.webp`. El útero mes a mes (`PintorUtero`) y la división del cigoto (`PintorDivision`) se quedan con código, porque crecen y se animan.
+Las piezas fijas de `PintorVida` y las miniaturas de `DibujoPasoVida` se exportaron a `assets/ilustraciones/vida/`. Ver los límites del contenido en [contexto.md](contexto.md). El útero mes a mes (`PintorUtero`) y la división del cigoto (`PintorDivision`) se dibujan en Flutter para conservar su crecimiento y movimiento.
 
 **Escenas de la línea de la vida**
 

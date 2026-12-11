@@ -11,12 +11,18 @@ class IconoSemilla extends StatelessWidget {
     return SizedBox(
       width: tamano,
       height: tamano,
-      child: CustomPaint(painter: _PintorIconoSemilla()),
+      child: const IlustracionEstatica(
+        grupo: 'insignias',
+        id: 'semilla',
+        respaldo: CustomPaint(painter: _PintorIconoSemilla()),
+      ),
     );
   }
 }
 
 class _PintorIconoSemilla extends CustomPainter {
+  const _PintorIconoSemilla();
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -147,8 +153,10 @@ class IconoLlamaRacha extends StatelessWidget {
     return SizedBox(
       width: tamano,
       height: tamano,
-      child: CustomPaint(
-        painter: _PintorLlamaRacha(activa: activa, intensa: intensa),
+      child: IlustracionEstatica.pintada(
+        grupo: 'insignias',
+        id: !activa ? 'llama-inactiva' : (intensa ? 'llama-intensa' : 'llama'),
+        pintor: _PintorLlamaRacha(activa: activa, intensa: intensa),
       ),
     );
   }
@@ -1720,9 +1728,16 @@ class LogoNaturalMente extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CustomPaint(
-          size: Size(anchoHojas, altoHojas),
-          painter: const _PintorHojasLogoNaturalMente(izquierda: true),
+        SizedBox(
+          width: anchoHojas,
+          height: altoHojas,
+          child: const IlustracionEstatica(
+            grupo: 'insignias',
+            id: 'logo-hojas-izquierda',
+            respaldo: CustomPaint(
+              painter: _PintorHojasLogoNaturalMente(izquierda: true),
+            ),
+          ),
         ),
         const SizedBox(width: 4),
         Flexible(
@@ -1797,9 +1812,16 @@ class LogoNaturalMente extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        CustomPaint(
-          size: Size(anchoHojas, altoHojas),
-          painter: const _PintorHojasLogoNaturalMente(izquierda: false),
+        SizedBox(
+          width: anchoHojas,
+          height: altoHojas,
+          child: const IlustracionEstatica(
+            grupo: 'insignias',
+            id: 'logo-hojas-derecha',
+            respaldo: CustomPaint(
+              painter: _PintorHojasLogoNaturalMente(izquierda: false),
+            ),
+          ),
         ),
       ],
     );

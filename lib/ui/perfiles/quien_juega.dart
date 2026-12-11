@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/llave.dart';
@@ -314,6 +316,10 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
   int? _curso;
   bool _guardando = false;
   String? _aviso;
+  bool _avisoBueno = false;
+
+  /// Los avisos de quitar o borrar salen junto a esos botones, al final.
+  bool _avisoAbajo = false;
 
   bool get _nuevo => widget.perfil == null;
 
@@ -354,12 +360,40 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     setState(() {
       _guardando = true;
       _aviso = null;
+      _avisoAbajo = false;
     });
+    var aviso = 'No se ha podido guardar. Inténtalo de nuevo.';
+    var renombrado = false;
     final bool ok;
-    if (widget.perfil case final perfil?) {
-      ok = await widget.perfiles.actualizar(
-        perfil.copiar(animal: _animal, adjetivo: _adjetivo, color: _color),
+    // Se compara con lo guardado ahora, no con lo que había al abrir.
+    final guardado = widget.perfiles.lista
+        .where((p) => p.id == widget.perfil?.id)
+        .firstOrNull;
+    if (guardado case final perfil?) {
+      final nuevo = perfil.copiar(
+        animal: _animal,
+        adjetivo: _adjetivo,
+        color: _color,
       );
+      final aula = AulaScope.maybeOf(context);
+      final conLlave = aula?.perfilNube(perfil.id) != null;
+      final otroNombre =
+          perfil.animal != _animal || perfil.adjetivo != _adjetivo;
+      if (aula != null && conLlave && otroNombre) {
+        // El nombre es parte de la llave: se avisa antes de cambiarlo.
+        if (!await _confirmarNombreNuevo()) {
+          if (mounted) setState(() => _guardando = false);
+          return;
+        }
+        ok = await aula.renombrar(nuevo);
+        renombrado = ok;
+        aviso = 'Para cambiar el nombre de un Natu con llave hace falta conexión. Inténtalo luego.';
+      } else {
+        ok = await widget.perfiles.actualizar(nuevo);
+        if (ok && conLlave && perfil.color != _color) {
+          unawaited(aula!.subirPerfil(perfil.id));
+        }
+      }
     } else {
       ok =
           await widget.perfiles.crear(
@@ -371,6 +405,16 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
           null;
     }
     if (!mounted) return;
+    if (renombrado) {
+      // Se queda aquí para que vea su llave nueva y le haga una foto.
+      context.sonidoAcierto();
+      setState(() {
+        _guardando = false;
+        _avisoBueno = true;
+        _aviso = '¡Hecho! Abajo tienes tu llave nueva. Hazle una foto.';
+      });
+      return;
+    }
     if (ok) {
       context.sonidoAcierto();
       Navigator.of(context).pop();
@@ -378,8 +422,42 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     }
     setState(() {
       _guardando = false;
-      _aviso = 'No se ha podido guardar. Inténtalo de nuevo.';
+      _avisoBueno = false;
+      _aviso = aviso;
     });
+  }
+
+  Widget _textoAviso(String aviso, ColoresNaturales colores) => Texto(
+    aviso,
+    key: const Key('aviso-perfil'),
+    style: TextStyle(
+      color: _avisoBueno ? colores.tinta : colores.pista,
+      fontWeight: _avisoBueno ? FontWeight.w800 : null,
+    ),
+  );
+
+  Future<bool> _confirmarNombreNuevo() async {
+    final seguro = await showDialog<bool>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        title: const Texto('¿Cambiar tu nombre?'),
+        content: const Texto(
+          'Tu nombre es parte de tu llave mágica. Si lo cambias, tendrás una llave nueva. Hazle otra foto, porque en tus otros dispositivos tendrás que escribir el nombre nuevo y la llave nueva. Tu progreso no se pierde.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogo).pop(false),
+            child: const Texto('Cancelar'),
+          ),
+          TextButton(
+            key: const Key('confirmar-nombre-nuevo'),
+            onPressed: () => Navigator.of(dialogo).pop(true),
+            child: const Texto('Cambiar nombre'),
+          ),
+        ],
+      ),
+    );
+    return seguro == true;
   }
 
   Future<void> _quitar() async {
@@ -428,6 +506,8 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     }
     setState(() {
       _guardando = false;
+      _avisoAbajo = true;
+      _avisoBueno = false;
       _aviso = resultado == ResultadoQuitar.pendientes
           ? 'Tiene partidas sin enviar. Conéctate a internet y vuelve a intentarlo.'
           : 'No se ha podido quitar. Inténtalo de nuevo.';
@@ -466,6 +546,8 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
       if (!mounted) return;
       setState(() {
         _guardando = false;
+        _avisoAbajo = true;
+        _avisoBueno = false;
         _aviso = 'Para borrar a este jugador hace falta conexión, porque también se borran sus resultados de Aula.';
       });
       return;
@@ -478,6 +560,8 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     }
     setState(() {
       _guardando = false;
+      _avisoAbajo = true;
+      _avisoBueno = false;
       _aviso = 'No se ha podido borrar. Inténtalo de nuevo.';
     });
   }
@@ -621,9 +705,9 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                     style: TextStyle(color: colores.tenue, fontSize: 12.5),
                   ),
                 ],
-                if (_aviso case final aviso?) ...[
+                if ((_aviso, _avisoAbajo) case (final aviso?, false)) ...[
                   const SizedBox(height: 14),
-                  Texto(aviso, style: TextStyle(color: colores.pista)),
+                  _textoAviso(aviso, colores),
                 ],
                 const SizedBox(height: 26),
                 FilledButton(
@@ -674,6 +758,10 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                           : 'Borrar este jugador',
                     ),
                   ),
+                  if ((_aviso, _avisoAbajo) case (final aviso?, true)) ...[
+                    const SizedBox(height: 8),
+                    _textoAviso(aviso, colores),
+                  ],
                 ],
               ],
             ),

@@ -18,7 +18,11 @@ class DibujoPasoVida extends StatelessWidget {
     if (sinFondo) {
       return SizedBox.square(
         dimension: tamano,
-        child: CustomPaint(painter: _PintorPasoVida(id: id, variante: 1)),
+        child: IlustracionEstatica.pintada(
+          grupo: 'vida',
+          id: 'paso-$id',
+          pintor: _PintorPasoVida(id: id, variante: 1),
+        ),
       );
     }
     final (fondo, borde) = switch (id) {
@@ -49,7 +53,11 @@ class DibujoPasoVida extends StatelessWidget {
         ),
       ),
       padding: EdgeInsets.all(tamano * 0.08),
-      child: CustomPaint(painter: _PintorPasoVida(id: id, variante: 1)),
+      child: IlustracionEstatica.pintada(
+        grupo: 'vida',
+        id: 'paso-$id',
+        pintor: _PintorPasoVida(id: id, variante: 1),
+      ),
     );
   }
 }

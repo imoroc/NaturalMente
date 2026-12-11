@@ -123,9 +123,6 @@ class _VidaPageState extends State<VidaPage>
   }
 
   @override
-  Widget build(BuildContext context) => construirPagina(context);
-
-  @override
   Widget construirJuego(BuildContext context, double ancho) {
     final partida = _partida!;
     final reto = partida.reto;

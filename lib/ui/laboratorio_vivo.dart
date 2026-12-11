@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
-
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Las partes animadas de «El laboratorio de la luz»: la regadera del cuarto,
 // con gotas que caen por su peso, y la elodea, que suelta burbujas más o
@@ -346,6 +345,16 @@ class _ElodeaVivaState extends State<ElodeaViva>
     if (cercana != widget.distancia) alMover(cercana);
   }
 
+  PintorElodea _pintor(bool animada, {CapaElodea capa = CapaElodea.completa}) =>
+      PintorElodea(
+        distancia: widget.distancia,
+        encendida: widget.encendida,
+        fase: .4,
+        cuantas: (widget.porMinuto / 2).round(),
+        burbujas: animada ? [..._burbujas] : null,
+        capa: capa,
+      );
+
   @override
   Widget build(BuildContext context) {
     final animada = _reloj.isActive;
@@ -363,14 +372,20 @@ class _ElodeaVivaState extends State<ElodeaViva>
                 ? null
                 : (d) => _arrastrar(d.localPosition, c.maxWidth),
             child: ExcludeSemantics(
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: PintorElodea(
-                  distancia: widget.distancia,
-                  encendida: widget.encendida,
-                  fase: .4,
-                  cuantas: (widget.porMinuto / 2).round(),
-                  burbujas: animada ? [..._burbujas] : null,
+              child: SizedBox.expand(
+                child: IlustracionEstatica.pintada(
+                  grupo: 'luz',
+                  id: 'elodea',
+                  ajuste: BoxFit.fill,
+                  marco: Rect.fromLTWH(
+                    c.maxWidth * .66,
+                    c.maxHeight * 14 / 60,
+                    c.maxWidth * .26,
+                    c.maxHeight * 38 / 60,
+                  ),
+                  pintor: _pintor(animada),
+                  fondo: _pintor(animada, capa: CapaElodea.base),
+                  capa: _pintor(animada, capa: CapaElodea.burbujas),
                 ),
               ),
             ),

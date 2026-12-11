@@ -212,7 +212,7 @@ class _RescatePageState extends State<RescatePage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final partida = _partida;
     return Scaffold(
       appBar: AppBar(

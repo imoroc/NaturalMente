@@ -357,6 +357,9 @@ class Perfiles extends ChangeNotifier {
       return false;
     }
     _activoId = id;
+    // Quien llega con candado tiene que abrirlo, aunque ya lo hubiera abierto
+    // antes en esta sesión: si no, bastaba con que otro eligiera su Natu.
+    _desbloqueados.clear();
     notifyListeners();
     return true;
   }

@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/dibujos_savia.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
@@ -352,7 +353,7 @@ class _SaviaPageState extends State<SaviaPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final p = _partida;
     return Scaffold(
       appBar: AppBar(
@@ -420,10 +421,14 @@ class _SaviaPageState extends State<SaviaPage>
                 _savia.niveles[i].id,
               ),
               muestras: [
-                for (final (pintor, alto) in _muestrasNivel(
+                for (final (pintor, alto, grupo, id) in _muestrasNivel(
                   _savia.niveles[i].id,
                 ))
-                  MiniaturaPintor(pintor: pintor, alto: alto),
+                  MiniaturaPintor(
+                    pintor: pintor,
+                    alto: alto,
+                    arte: (grupo, id),
+                  ),
               ],
               onTap: () => _empezar(_savia.niveles[i]),
             ),
@@ -760,6 +765,19 @@ class _SaviaPageState extends State<SaviaPage>
     ),
   };
 
+  Widget _dibujoPrediccion(String escena, String? resultado, double progreso) {
+    final pintor = _pintorPrediccion(escena, resultado, progreso);
+    final id = switch ((escena, resultado)) {
+      ('anillado', 'abultada' || 'seca' || 'igual') => 'anillado-$resultado',
+      ('solo-hojas', 'seca') => 'maceta-mustia',
+      ('solo-hojas', 'igual') => 'maceta-sana',
+      _ => null,
+    };
+    return id == null || progreso < 1
+        ? CustomPaint(painter: pintor)
+        : IlustracionEstatica.pintada(grupo: 'savia', id: id, pintor: pintor);
+  }
+
   Widget _prediccion(PartidaSavia p, double ancho) {
     final paso = p.paso;
     final lado = math.min(ancho * .62, 260.0);
@@ -802,9 +820,7 @@ class _SaviaPageState extends State<SaviaPage>
             height: lado * 1.12,
             child: _animado(() {
               final elegido = _eleccion ?? (p.hecho ? paso.respuesta : null);
-              return CustomPaint(
-                painter: _pintorPrediccion(paso.escena, elegido, _visto(p)),
-              );
+              return _dibujoPrediccion(paso.escena, elegido, _visto(p));
             }),
           ),
         ),
@@ -825,9 +841,7 @@ class _SaviaPageState extends State<SaviaPage>
                       children: [
                         AspectRatio(
                           aspectRatio: 1 / 1.12,
-                          child: CustomPaint(
-                            painter: _pintorPrediccion(paso.escena, o.id, 1),
-                          ),
+                          child: _dibujoPrediccion(paso.escena, o.id, 1),
                         ),
                         Texto(
                           o.nombre,
@@ -945,7 +959,15 @@ class _SaviaPageState extends State<SaviaPage>
               () => FilledButton.tonalIcon(
                 key: const Key('cortar'),
                 onPressed: _subida.isAnimating ? null : _cortar,
-                icon: const Icon(Icons.content_cut_rounded),
+                icon: const SizedBox.square(
+                  dimension: 24,
+                  child: IlustracionEstatica(
+                    grupo: 'savia',
+                    id: 'cuchillo',
+                    ajuste: BoxFit.contain,
+                    respaldo: Icon(Icons.content_cut_rounded),
+                  ),
+                ),
                 label: const Texto('Cortar'),
               ),
             ),
@@ -980,11 +1002,17 @@ class _SaviaPageState extends State<SaviaPage>
                     children: [
                       AspectRatio(
                         aspectRatio: 100 / 130,
-                        child: _animado(
-                          () => CustomPaint(
-                            painter: PintorBolsa(planta: id, gotas: _visto(p)),
-                          ),
-                        ),
+                        child: _animado(() {
+                          final t = _visto(p);
+                          final pintor = PintorBolsa(planta: id, gotas: t);
+                          return t > 0
+                              ? CustomPaint(painter: pintor)
+                              : IlustracionEstatica.pintada(
+                                  grupo: 'savia',
+                                  id: 'bolsa-$id',
+                                  pintor: pintor,
+                                );
+                        }),
                       ),
                       const SizedBox(height: 4),
                       Texto(
@@ -1433,11 +1461,11 @@ double _tramoUi(double t, double a, double b) =>
 /// Dos dibujos de lo que se hace en cada nivel, para la tarjeta del
 /// selector: la planta mustia y la regadera, el clavel y el apio teñidos, y
 /// el corte de la rama y la hoja que respira.
-List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
+List<(CustomPainter, double, String, String)> _muestrasNivel(String nivelId) =>
     switch (nivelId) {
       'facil' => const [
-        (PintorPlantaMaceta(mustia: .7), 120.0),
-        (PintorRegadera(), 100.0),
+        (PintorPlantaMaceta(mustia: .7), 120.0, 'savia', 'maceta-mustia'),
+        (PintorRegadera(), 100.0, 'luz', 'regadera'),
       ],
       'medio' => [
         (
@@ -1447,11 +1475,18 @@ List<(CustomPainter, double)> _muestrasNivel(String nivelId) =>
             resultado: 'tenido',
           ),
           112.0,
+          'savia',
+          'clavel-corola',
         ),
-        (const PintorApio(), 90.0),
+        (const PintorApio(), 90.0, 'savia', 'apio-vaso'),
       ],
       _ => const [
-        (PintorCorteRama(), PintorCorteRama.alto),
-        (PintorHojaGases(momento: 'dia'), PintorHojaGases.alto),
+        (PintorCorteRama(), PintorCorteRama.alto, 'savia', 'vasos'),
+        (
+          PintorHojaGases(momento: 'dia'),
+          PintorHojaGases.alto,
+          'savia',
+          'hoja-dia',
+        ),
       ],
     };

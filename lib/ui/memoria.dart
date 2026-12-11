@@ -12,6 +12,7 @@ import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/dibujos_plantas.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/juego_propio.dart';
 import 'package:naturalmente/ui/planta.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -54,7 +55,11 @@ class DibujoCartaMemoria extends StatelessWidget {
     if (propio != null) {
       return SizedBox.square(
         dimension: tamano,
-        child: CustomPaint(painter: PintorCartaMemoria(propio)),
+        child: IlustracionEstatica.pintada(
+          grupo: 'memoria',
+          id: propio,
+          pintor: PintorCartaMemoria(propio),
+        ),
       );
     }
     if (_partesPlanta.contains(id)) return IconoParte(id: id, size: tamano);
@@ -160,9 +165,6 @@ class _MemoriaPageState extends State<MemoriaPage>
       context.sonidoToque();
     }
   }
-
-  @override
-  Widget build(BuildContext context) => construirPagina(context);
 
   @override
   Widget construirJuego(BuildContext context, double ancho) {
@@ -297,6 +299,7 @@ class _Carta extends StatelessWidget {
         ],
       ),
     );
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     final dorso = Container(
       key: ValueKey('dorso-$cartaId'),
       decoration: BoxDecoration(
@@ -312,10 +315,13 @@ class _Carta extends StatelessWidget {
           ),
         ],
       ),
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: PintorDorsoMemoria(
-          oscuro: Theme.of(context).brightness == Brightness.dark,
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox.expand(
+        child: IlustracionEstatica.pintada(
+          grupo: 'memoria',
+          id: oscuro ? 'dorso-oscuro' : 'dorso',
+          ajuste: BoxFit.fill,
+          pintor: PintorDorsoMemoria(oscuro: oscuro),
         ),
       ),
     );

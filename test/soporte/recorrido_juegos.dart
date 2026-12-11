@@ -25,6 +25,7 @@ import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/ui/herbario.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/juego.dart';
 import 'package:naturalmente/ui/linterna.dart';
 import 'package:naturalmente/ui/memoria.dart';
@@ -118,6 +119,7 @@ Future<void> jugarNivel(
   Actividad actividad,
   String nivelId,
 ) async {
+  final rutaJuego = ModalRoute.of(tester.element(find.byType(Scaffold).first));
   switch (actividad.tipo) {
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
@@ -254,6 +256,7 @@ Future<void> jugarNivel(
         // Cada reto se juega con las respuestas buenas, en su orden.
         switch (reto.tipo) {
           case 'linea':
+            _comprobarIlustracion('vida');
             for (final etapa in reto.etapas) {
               await tocarClave(tester, 'paso-${etapa.id}');
             }
@@ -302,6 +305,7 @@ Future<void> jugarNivel(
         );
         switch (reto) {
           case RetoPrueba(:final eleccion):
+            _comprobarIlustracion('herbario', eleccion.respuesta);
             await tocarClave(tester, 'pieza-${eleccion.respuesta}');
             await tocarClave(tester, 'probar');
           case RetoDiseno(:final elecciones):
@@ -671,6 +675,7 @@ Future<void> jugarNivel(
         expect(find.byType(FinJuego), findsNothing);
         switch (reto.tipo) {
           case 'colocar':
+            _comprobarIlustracion('luz', 'cuarto');
             for (final (maceta, sitio) in const [
               ('a', 'ventana'),
               ('b', 'armario'),
@@ -689,6 +694,7 @@ Future<void> jugarNivel(
             }
             await tocarClave(tester, 'luz-seguir');
           case 'camino':
+            _comprobarIlustracion('luz', 'caja-laberinto');
             for (final MapEntry(:key, :value) in huecosDelTallo(
               reto.caja!,
             ).entries) {
@@ -696,6 +702,7 @@ Future<void> jugarNivel(
             }
             await tocarClave(tester, 'luz-probar');
           case 'elodea':
+            _comprobarIlustracion('luz', 'elodea');
             for (final d in reto.medibles) {
               await tocarClave(tester, 'lampara-$d');
             }
@@ -764,6 +771,7 @@ Future<void> jugarNivel(
             // Hacer la prueba no se evalúa: solo deja contestar.
             switch (paso.prueba) {
               case 'nariz-tapada':
+                _comprobarIlustracion('sentidos', 'trozo');
                 await tocarClave(tester, 'trozo-1');
                 await tocarClave(tester, 'pinza');
                 await tocarClave(tester, 'trozo-2');
@@ -796,6 +804,7 @@ Future<void> jugarNivel(
           _ => 'opcion',
         };
         if (paso.tipo == 'parada') {
+          _comprobarIlustracion('sangre', 'intercambio-${paso.lugar}');
           for (final sustancia in [...paso.salen, ...paso.entran]) {
             await tocarClave(tester, 'carga-$sustancia');
           }
@@ -860,6 +869,7 @@ Future<void> jugarNivel(
         await jugarPasoPlato(tester, actividad, paso);
       }
     case 'memoria':
+      _comprobarIlustracion('memoria');
       final nivel = actividad.memoria!.niveles.firstWhere(
         (n) => n.id == nivelId,
       );
@@ -886,6 +896,9 @@ Future<void> jugarNivel(
     default:
       fail('Tipo de juego sin recorrido de cierre: ${actividad.tipo}');
   }
+  final resultado = find.byType(FinJuego, skipOffstage: false);
+  expect(resultado, findsOneWidget);
+  expect(ModalRoute.of(tester.element(resultado)), same(rutaJuego));
 }
 
 /// Juega bien [paso] de «Un plato que cuida», que está en pantalla.
@@ -923,4 +936,16 @@ Future<void> jugarPasoPlato(
     default:
       await tocarClave(tester, 'opcion-${paso.respuesta}');
   }
+}
+
+void _comprobarIlustracion(String grupo, [String? id]) {
+  expect(
+    find.byWidgetPredicate(
+      (widget) =>
+          widget is IlustracionEstatica &&
+          widget.grupo == grupo &&
+          (id == null || widget.id == id),
+    ),
+    findsWidgets,
+  );
 }

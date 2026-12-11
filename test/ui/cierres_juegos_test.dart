@@ -323,7 +323,7 @@ void main() {
       await abrir(
         tester,
         FinJuego(
-          datos: () => DatosFinJuego(
+          datos: DatosFinJuego(
             actividad: 'Cada uno a su hogar',
             nivel: 'Difícil',
             resumen: const SizedBox.shrink(),
@@ -332,6 +332,7 @@ void main() {
           ),
           guardado: Future.value(true),
           onGuardarDeNuevo: () async => true,
+          onElegir: (_) {},
           cromosDelSobre: () => [(ficha: pulpo, nueva: true)],
         ),
         Brightness.light,
@@ -984,8 +985,7 @@ void main() {
           }
           expect(progreso.expedicionHoyHecha(fecha), isFalse);
           final total = progreso.semillas;
-          await _tocar(tester, 'fin-seguir');
-          await tester.pageBack();
+          await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
           prefs.falloEnClave = null;
           await _tocar(tester, 'abrir');
@@ -1143,6 +1143,9 @@ void main() {
                 findsOneWidget,
               );
               await _tocar(tester, 'cerrar-armario-natu');
+              expect(find.byType(FinJuego), findsOneWidget);
+              await _tocar(tester, 'fin-volver');
+              await _tocar(tester, 'abrir');
             } else {
               final semillas = progreso.semillas;
               await _tocar(tester, 'fin-volver');

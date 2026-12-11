@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
-import 'package:naturalmente/ui/cromos_provisionales.dart';
 import 'package:naturalmente/ui/cuerpo_atlas.dart';
 import 'package:naturalmente/ui/dibujos_digestion.dart';
 import 'package:naturalmente/ui/dibujos_emociones.dart';
@@ -988,8 +987,6 @@ class IlustracionFicha extends StatelessWidget {
   Widget build(BuildContext context) {
     // Si el cromo ya tiene su ilustración, se enseña la misma que en el álbum.
     if (hayCromoWebp(id)) return arteWebp(id, ancho: alto, alto: alto);
-    final provisional = cromoProvisional(id, alto);
-    if (provisional != null) return provisional;
     // Cromos de «Memoria de las plantas» y «¿Quién soy?».
     switch (id) {
       case 'cada-parte-su-trabajo':

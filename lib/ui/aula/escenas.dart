@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 export 'package:naturalmente/modelo/aula/juego_aula.dart' show escenasAula;
 
@@ -11,7 +12,16 @@ class EscenaAula extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(painter: PintorEscena(id), size: Size.infinite),
+    child: SizedBox.expand(
+      child: LayoutBuilder(
+        builder: (context, c) => IlustracionEstatica.pintada(
+          grupo: 'aula',
+          id: c.maxWidth < c.maxHeight ? '$id-vertical' : id,
+          ajuste: BoxFit.cover,
+          pintor: PintorEscena(id),
+        ),
+      ),
+    ),
   );
 }
 

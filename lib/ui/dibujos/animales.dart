@@ -658,8 +658,6 @@ class SpriteEspecieSantuario extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = alto ?? tamano;
     if (hayCromoWebp(id)) return arteWebp(id, ancho: t, alto: t);
-    final provisional = cromoProvisional(id, t);
-    if (provisional != null) return provisional;
     if (_animales.contains(id)) {
       return DibujoAnimalDetallado(
         id: id,

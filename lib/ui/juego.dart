@@ -16,6 +16,7 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/huerto_plantas.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/laboratorio_temperatura.dart';
 import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
@@ -317,7 +318,7 @@ class _JuegoPageState extends State<JuegoPage> with FeedbackAcierto<JuegoPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final actividad = widget.actividad;
     final enSelector = _tieneNiveles && _nivelIdx == null;
     final retos = _retosLugar;

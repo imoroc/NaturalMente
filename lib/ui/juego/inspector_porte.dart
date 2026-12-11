@@ -268,8 +268,10 @@ class _InspectorPorteBotanicoState extends State<_InspectorPorteBotanico>
                     onDragStarted: () => context.sonidoSeleccion(),
                     feedback: SizedBox.square(
                       dimension: 76,
-                      child: CustomPaint(
-                        painter: PintorPortePlanta(id: id, retrato: true),
+                      child: IlustracionEstatica.pintada(
+                        grupo: 'porte',
+                        id: id,
+                        pintor: PintorPortePlanta(id: id, retrato: true),
                       ),
                     ),
                     child: Semantics(

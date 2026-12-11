@@ -7,12 +7,14 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     required this.efectoActivo,
     required this.modoAmbiente,
     this.conexiones = const [],
+    this.soloAnimacion = false,
   });
 
   final String zonaId;
   final double progresoAnim;
   final bool efectoActivo;
   final int modoAmbiente;
+  final bool soloAnimacion;
 
   /// En el cuerpo, las líneas entre cada panel y su parte del cuerpo, con
   /// coordenadas de 0 a 1: (sitio del panel, punto del cuerpo).
@@ -25,11 +27,18 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     final rect = Offset.zero & size;
 
     if (zonaId == 'reserva') {
-      _pintarSantuarioReserva(canvas, w, h, rect);
+      if (!soloAnimacion) _pintarSantuarioReserva(canvas, w, h, rect);
+      _animarReserva(canvas, w, h);
     } else if (zonaId == 'invernadero') {
-      _pintarMapaBotanicoTerrenos(canvas, w, h, rect);
+      if (!soloAnimacion) _pintarMapaBotanicoTerrenos(canvas, w, h, rect);
+      _animarInvernadero(canvas, w, h);
     } else {
-      _pintarEstacionAnatomicaCuerpo(canvas, w, h, rect);
+      if (soloAnimacion) {
+        _hilos(canvas, w, h);
+      } else {
+        _pintarEstacionAnatomicaCuerpo(canvas, w, h, rect);
+      }
+      _animarCuerpo(canvas, w, h);
     }
   }
 
@@ -290,7 +299,9 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
+  }
 
+  void _animarReserva(Canvas canvas, double w, double h) {
     // Acción «Alimentar»: comida reconocible en cada bioma (bayas, bellotas, hojas, pececillos) y corazones ♥
     if (efectoActivo) {
       final rebote = math.sin(progresoAnim * 4 * math.pi) * 3.5;
@@ -661,7 +672,10 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
         );
       canvas.drawPath(brisa, pBrisa);
     }
+  }
 
+  void _animarInvernadero(Canvas canvas, double w, double h) {
+    final ang = progresoAnim * 2 * math.pi;
     // 2 Abejas melíferas animadas volando entre la colmena, la flor y el romero
     final abeja1 = Offset(
       w * 0.46 + math.cos(ang) * w * 0.12,
@@ -756,27 +770,7 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
         ).createShader(foco),
     );
 
-    // 2. Los hilos de cada juego, por debajo del cuerpo y de los medallones.
-    Offset aPx(Offset o) => Offset(o.dx * w, o.dy * h);
-    for (final (nodo, punto) in conexiones) {
-      final color = nodo.dx < .5
-          ? const Color(0xFF0284C7)
-          : const Color(0xFF16A34A);
-      final a = aPx(nodo), b = aPx(punto);
-      final codo = Offset(a.dx + (b.dx - a.dx) * .45, a.dy);
-      final hilo = Path()
-        ..moveTo(a.dx, a.dy)
-        ..quadraticBezierTo(codo.dx, codo.dy, b.dx, b.dy);
-      _discontinua(
-        canvas,
-        hilo,
-        Paint()
-          ..color = color.withValues(alpha: .55)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
-          ..strokeCap = StrokeCap.round,
-      );
-    }
+    _hilos(canvas, w, h);
 
     // 3. La silueta: brazos y piernas como tubos con su contorno.
     const piel = Color(0xFFFCD9B6);
@@ -1068,7 +1062,34 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
         Paint()..color = Colors.white.withValues(alpha: .85),
       );
     }
+  }
 
+  void _hilos(Canvas canvas, double w, double h) {
+    // 2. Los hilos de cada juego, por debajo del cuerpo y de los medallones.
+    Offset aPx(Offset o) => Offset(o.dx * w, o.dy * h);
+    for (final (nodo, punto) in conexiones) {
+      final color = nodo.dx < .5
+          ? const Color(0xFF0284C7)
+          : const Color(0xFF16A34A);
+      final a = aPx(nodo), b = aPx(punto);
+      final codo = Offset(a.dx + (b.dx - a.dx) * .45, a.dy);
+      final hilo = Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(codo.dx, codo.dy, b.dx, b.dy);
+      _discontinua(
+        canvas,
+        hilo,
+        Paint()
+          ..color = color.withValues(alpha: .55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  void _animarCuerpo(Canvas canvas, double w, double h) {
+    Offset aPx(Offset o) => Offset(o.dx * w, o.dy * h);
     // 5. Los puntos de cada hilo, encima del cuerpo.
     for (final (nodo, punto) in conexiones) {
       final color = nodo.dx < .5
@@ -1082,7 +1103,7 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
     // 6. Acción «Impulso»: el corazón late y un aviso recorre cada hilo.
     if (efectoActivo) {
       final t = progresoAnim;
-      final cCorazon = p(.56, .35);
+      final cCorazon = Offset(w * .56, h * .35);
       for (var i = 0; i < 3; i++) {
         final faseOnda = (t + i / 3.0) % 1.0;
         canvas.drawCircle(
@@ -1205,7 +1226,8 @@ class PintorBiomasSantuarioDetallado extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PintorBiomasSantuarioDetallado oldDelegate) {
-    return oldDelegate.progresoAnim != progresoAnim ||
+    return oldDelegate.soloAnimacion != soloAnimacion ||
+        oldDelegate.progresoAnim != progresoAnim ||
         oldDelegate.efectoActivo != efectoActivo ||
         oldDelegate.modoAmbiente != modoAmbiente ||
         oldDelegate.zonaId != zonaId;

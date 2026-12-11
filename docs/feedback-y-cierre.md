@@ -8,8 +8,8 @@ Este comportamiento forma parte de cada juego, tanto existente como nuevo, en F�
 - Seleccionar, arrastrar o colocar provisionalmente una pieza sin comprobarla no activa un acierto. Tampoco lo activa una respuesta fallida.
 - Al completar realmente el nivel, se usa la variante de victoria: mayor tamaño, destellos, fanfarria y vibración de final. Las preguntas de comprensión y la pregunta final forman parte del nivel: no se celebra su final antes de resolverlas.
 - Cuando termina la animación de victoria, aparece automáticamente el resultado con **Probar el siguiente nivel**, **Jugar otra vez** y **Volver al mundo**. **Elegir nivel** abre el selector completo. Al terminar el último nivel, la primera tarjeta es **Prueba otro juego**: el siguiente juego del mismo mundo que aún no tiene todos sus niveles superados, que se abre en lugar del actual (atrás vuelve al mundo). Si no queda ninguno, la primera tarjeta es **Elegir nivel**. El aula y el reto diario no recomiendan otro juego. Las estadísticas aparecen en **Resumen de la partida**.
-- Cerrar esa pantalla permite seguir explorando las explicaciones. Las curiosidades no salen en los juegos: se leen en el álbum, en «Sobre este cromo» (ver [decisiones](decisiones.md)). Los botones que queden en el ejercicio pueden mantenerse, pero no sustituyen la presentación automática de las opciones.
-- Mientras se guarda, las acciones de salida y reinicio esperan. Si guardar falla, se ofrece **Guardar de nuevo** sin volver a evaluar la respuesta ni sumar recompensas.
+- El resultado ocupa la ruta de la partida. El gesto o botón Atrás regresa al mundo desde el que se abrió el juego, al mapa en el reto diario o a la pantalla de origen en Aula. Las curiosidades se leen en el álbum, en «Sobre este cromo» (ver [decisiones](decisiones.md)).
+- Mientras se guarda, las acciones de salida y reinicio esperan. Si guardar falla, se puede volver al mundo o elegir **Guardar de nuevo** sin volver a evaluar la respuesta ni sumar recompensas.
 - Tras confirmar el guardado de una partida con cromos nuevos, el paquete aparece automáticamente una vez. Rasgar el sello o pulsar **Abrir paquete** revela sus cartas y **Omitir apertura** devuelve al resultado. Desde el resultado, **Ver tu nuevo cromo** o **Ver tus nuevos cromos** lleva directamente a las cartas de esa partida. [Plan de apertura del paquete](historial/plan-apertura-sobre-cromos.md).
 - Durante la partida, todos los juegos muestran arriba la línea del nivel con el enlace **Cambiar nivel** (`CabeceraNivel` en `lib/ui/componentes_juego.dart`). Volver al mundo lo hace la flecha de la barra superior; no se añade un botón «Volver a …» al final. Cuando hay que esperar, **Siguiente** sale fijo abajo, a todo lo ancho.
 - El reto diario ofrece **Volver al mapa** y **Armario de Natu**. No permite repetir ni cambiar la dificultad de una misión diaria ya completada.
@@ -71,7 +71,7 @@ El reto diario prepara un `GuardadoExpedicion` en [Progreso](../lib/datos/progre
 
 ## Integrar una pantalla propia
 
-Importa los componentes y añade `with FeedbackAcierto<TuPagina>` al `State<TuPagina>`. Toma [`HerbarioPage`](../lib/ui/herbario.dart), [`ViajePage`](../lib/ui/digestion.dart) o [`NacimientoPage`](../lib/ui/nacimiento.dart) como referencias completas.
+Importa los componentes y añade `with FeedbackAcierto<TuPagina>` al `State<TuPagina>`. Implementa `construirPantalla(context)` para presentar el ejercicio. Toma [`HerbarioPage`](../lib/ui/herbario.dart), [`ViajePage`](../lib/ui/digestion.dart) o [`NacimientoPage`](../lib/ui/nacimiento.dart) como referencias completas.
 
 El siguiente fragmento ilustra el caso del herbario dentro de su `State`. Los campos de partida y estadísticas pertenecen a cada juego; los métodos de feedback son la API compartida:
 
@@ -130,7 +130,7 @@ DatosFinJuego? construirFinJuego() {
 }
 ```
 
-`_empezar(nivel)` también debe llamar a `ocultarAcierto()` antes de limpiar la partida y sus estadísticas. Los callbacks se ejecutan después de cerrar el resultado; usa el contexto de la pantalla del juego para volver al mundo. Los callbacks opcionales permiten conservar restricciones como las del reto diario, sin inventar acciones que el juego no admite.
+`_empezar(nivel)` también debe llamar a `ocultarAcierto()` antes de limpiar la partida y sus estadísticas. Para volver al mundo, haz pop de la ruta del juego desde su contexto. Los callbacks opcionales permiten conservar restricciones como las del reto diario, sin inventar acciones que el juego no admite.
 
 ## Sincronización, accesibilidad y plataformas
 
@@ -154,7 +154,7 @@ Android tiene un canal nativo de vibración y el permiso `VIBRATE`; los demás c
 
 Extiende [`test/ui/cierres_juegos_test.dart`](../test/ui/cierres_juegos_test.dart) con el recorrido del nuevo juego y de todos sus niveles. Ese archivo recorre las actividades del catálogo con `jugarNivel`, de [`test/soporte/recorrido_juegos.dart`](../test/soporte/recorrido_juegos.dart); si incorporas una mecánica nueva, añade allí su caso. El mismo recorrido lo usa [`sin_pistas_test.dart`](../test/ui/sin_pistas_test.dart) para buscar pistas en las respuestas.
 
-Las pruebas del componente están en [`feedback_acierto_test.dart`](../test/ui/feedback_acierto_test.dart) y [`fin_juego_test.dart`](../test/ui/fin_juego_test.dart). Para las pruebas del contenido que continúan tras una victoria, [`soporte_cierre.dart`](../test/ui/soporte_cierre.dart) permite elegir seguir explorando; no lo uses para ocultar las comprobaciones específicas del cierre.
+Las pruebas del componente están en [`feedback_acierto_test.dart`](../test/ui/feedback_acierto_test.dart) y [`fin_juego_test.dart`](../test/ui/fin_juego_test.dart). [`soporte_cierre.dart`](../test/ui/soporte_cierre.dart) permite omitir el sobre de cromos antes de comprobar las acciones del resultado.
 
 ```bash
 dart analyze --fatal-infos

@@ -257,7 +257,7 @@ class _CarreraPageState extends State<CarreraPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget construirPantalla(BuildContext context) {
     final partida = _partida;
     return Scaffold(
       appBar: AppBar(

@@ -6,6 +6,7 @@ import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
@@ -319,6 +320,8 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
 
   DatosFinJuego? construirFinJuego() => null;
 
+  Widget construirPantalla(BuildContext context);
+
   /// Recupera un resultado ya aceptado que aún necesita guardarse, sin
   /// volver a celebrar, evaluar ni entregar su recompensa.
   void mostrarCierrePendiente() {
@@ -438,6 +441,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
 
   void _cancelarPaso({bool nuevaSesion = true}) {
     if (nuevaSesion) {
+      _finAbierto = false;
       _sesionGuardado++;
       _guardadosPaso = {};
       _fallosPaso = {};
@@ -459,7 +463,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     _acierto = null;
   }
 
-  Future<void> _mostrarFinJuego(int version) async {
+  void _mostrarFinJuego(int version) {
     if (!mounted ||
         version != _version ||
         _finAbierto ||
@@ -467,9 +471,16 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         construirFinJuego() == null) {
       return;
     }
-    _finAbierto = true;
-    var ultimosDatos = construirFinJuego()!;
-    final reducido = MediaQuery.disableAnimationsOf(context);
+    setState(() => _finAbierto = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final datos = _finAbierto ? construirFinJuego() : null;
+    if (datos == null) return construirPantalla(context);
+
+    // El resultado ocupa la ruta del juego, así que Atrás descubre el mundo
+    // también durante la transición interactiva de iOS y Android.
     final alcance = Alcance.maybeOf(context);
     final catalogo = alcance?.catalogo;
     final otroJuego = alcance == null
@@ -477,7 +488,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         : otroJuegoDeLaZona(
             alcance.catalogo,
             alcance.progreso,
-            ultimosDatos.actividad,
+            datos.actividad,
           );
     final nuevos = _cromosPartida;
     final concedidos = _cromosConcedidos;
@@ -490,34 +501,22 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
           if (nuevos.contains(ficha.id)) (ficha: ficha, nueva: true),
       ],
     ];
-    final accion = await showGeneralDialog<AccionFinJuego>(
-      context: context,
-      useRootNavigator: false,
-      transitionDuration: Duration(milliseconds: reducido ? 0 : 280),
-      pageBuilder: (_, _, _) => FinJuego(
-        // La ruta sigue montada mientras se desvanece, aunque el juego ya
-        // haya empezado otro nivel como respuesta a una de las acciones.
-        datos: () => ultimosDatos = construirFinJuego() ?? ultimosDatos,
-        guardado: _guardadoFinal ?? Future.value(true),
-        cromosDelSobre: cromos,
-        onGuardarDeNuevo: () => registrarGuardadoFinal(_guardarDeNuevo!),
-        otroJuego: otroJuego,
-      ),
-      transitionBuilder: (_, animacion, _, child) => FadeTransition(
-        opacity: animacion,
-        child: ScaleTransition(
-          scale: Tween(begin: .97, end: 1.0).animate(
-            CurvedAnimation(parent: animacion, curve: Curves.easeOutCubic),
-          ),
-          child: child,
-        ),
-      ),
+    return FinJuego(
+      datos: datos,
+      guardado: _guardadoFinal ?? Future.value(true),
+      cromosDelSobre: cromos,
+      onGuardarDeNuevo: () => registrarGuardadoFinal(_guardarDeNuevo!),
+      otroJuego: otroJuego,
+      onElegir: (accion) => _elegirFin(accion, datos, otroJuego),
     );
-    _finAbierto = false;
-    if (!mounted || version != _version) return;
-    setState(() => _fasePaso = FasePaso.interactivo);
-    final datos = construirFinJuego();
-    if (datos == null) return;
+  }
+
+  void _elegirFin(
+    AccionFinJuego accion,
+    DatosFinJuego datos,
+    Actividad? otroJuego,
+  ) {
+    if (!_finAbierto || ModalRoute.of(context)?.isCurrent != true) return;
     switch (accion) {
       case AccionFinJuego.repetir:
         datos.onRepetir?.call();
@@ -533,9 +532,6 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         datos.onVolver();
       case AccionFinJuego.extra:
         datos.onExtra?.call();
-      case AccionFinJuego.explorar:
-      case null:
-        break;
     }
   }
 

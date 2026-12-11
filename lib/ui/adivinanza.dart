@@ -141,9 +141,6 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
   }
 
   @override
-  Widget build(BuildContext context) => construirPagina(context);
-
-  @override
   Widget construirJuego(BuildContext context, double ancho) {
     final partida = _partida!;
     final nivel = partida.nivel;

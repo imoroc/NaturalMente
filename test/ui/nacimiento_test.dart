@@ -60,14 +60,13 @@ void main() {
   }
 
   Future<void> tocar(WidgetTester tester, String key) async {
-    await seguirExplorando(tester);
     final finder = find.byKey(Key(key));
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     // Con el texto ampliado una tarjeta puede ser más alta que la pantalla:
     // se toca su parte visible, como haría el niño.
     final rect = tester.getRect(finder);
-    final alto = tester.getSize(find.byType(Scaffold).first).height;
+    final alto = MediaQuery.sizeOf(tester.element(finder)).height;
     if (rect.center.dy > alto) {
       await tester.tapAt(rect.topLeft + const Offset(24, 24));
     } else {
@@ -154,13 +153,13 @@ void main() {
       await tocar(tester, 'nido-${nacimiento.animal(id).respuesta}');
     }
     await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
+    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
     expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
     expect(progreso.fichaDesbloqueada('huevo'), isTrue);
     expect(progreso.fichaDesbloqueada('renacuajo'), isFalse);
     expect(progreso.medallaConseguida(catalogo.actividades), isFalse);
 
-    await tocar(tester, 'nacimiento-otra-vez');
+    await tocar(tester, 'fin-repetir');
     expect(find.text('Animales colocados: 0 de 6'), findsOneWidget);
     await tocar(tester, 'nacimiento-cambiar-nivel');
     expect(find.text('✓ Nivel superado'), findsOneWidget);
@@ -239,7 +238,6 @@ void main() {
       await tocar(tester, 'adulto-mariposa');
       await tocar(tester, 'cria-cachorro');
       await tocar(tester, 'adulto-perro');
-      await seguirExplorando(tester);
 
       // Después, el ciclo de la rana.
       expect(find.text('Ciclo 1 de 1: La rana'), findsOneWidget);
@@ -264,7 +262,7 @@ void main() {
       expect(progreso.nivelJuegoHecho(actividad, 'medio'), isFalse);
       await tocar(tester, 'respuesta-rana-agua');
       await omitirSobreSiAparece(tester);
-      expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
+      expect(find.byKey(const Key('fin-juego')), findsOneWidget);
       expect(progreso.nivelJuegoHecho(actividad, 'medio'), isTrue);
       expect(progreso.fichaDesbloqueada('renacuajo'), isTrue);
       expect(progreso.fichaDesbloqueada('mariposa'), isFalse);
@@ -285,7 +283,6 @@ void main() {
     await tocar(tester, 'tipo-mariposa-directo');
     expect(find.textContaining('cambia por completo'), findsOneWidget);
     await tocar(tester, 'tipo-mariposa-completa');
-    await seguirExplorando(tester);
     expect(find.text('Animal 2 de 3: El saltamontes'), findsOneWidget);
     // La mariposa queda a la vista para compararla.
     expect(find.byKey(const Key('comparado-mariposa')), findsOneWidget);
@@ -308,7 +305,7 @@ void main() {
       await tocar(tester, 'nido-${ser.respuesta}');
     }
     await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
+    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
     expect(progreso.fichaDesbloqueada('mariposa'), isTrue);
     expect(progreso.nivelesSuperadosDe(actividad), 1);
   });
@@ -369,7 +366,7 @@ void main() {
       await tocar(tester, 'nivel-dificil');
       await resolverDificil(tester);
       await omitirSobreSiAparece(tester);
-      expect(find.byKey(const Key('nacimiento-completo')), findsOneWidget);
+      expect(find.byKey(const Key('fin-juego')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos_natu.dart';
+import 'package:naturalmente/ui/tema.dart';
 
 /// Tarjeta táctil de estilo táctil/3D uniforme para actividades y opciones.
 class TarjetaJuego extends StatelessWidget {
@@ -193,26 +192,26 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
     final gradienteCombo = !activo
         ? const [Color(0xFFF1F5F9), Color(0xFFE2E8F0)]
         : supernova
-            ? const [Color(0xFFFFE4E6), Color(0xFFFDE68A), Color(0xFFFFEDD5)]
-            : enFuego
-                ? const [Color(0xFFFFEDD5), Color(0xFFFED7AA)]
-                : const [Color(0xFFFEF9C3), Color(0xFFFEF08A)];
+        ? const [Color(0xFFFFE4E6), Color(0xFFFDE68A), Color(0xFFFFEDD5)]
+        : enFuego
+        ? const [Color(0xFFFFEDD5), Color(0xFFFED7AA)]
+        : const [Color(0xFFFEF9C3), Color(0xFFFEF08A)];
 
     final colorBorde = !activo
         ? const Color(0xFFCBD5E1)
         : supernova
-            ? const Color(0xFFE11D48)
-            : enFuego
-                ? const Color(0xFFEA580C)
-                : const Color(0xFFD97706);
+        ? const Color(0xFFE11D48)
+        : enFuego
+        ? const Color(0xFFEA580C)
+        : const Color(0xFFD97706);
 
     final colorTexto = !activo
         ? const Color(0xFF64748B)
         : supernova
-            ? const Color(0xFF9F1239)
-            : enFuego
-                ? const Color(0xFF9A3412)
-                : const Color(0xFF92400E);
+        ? const Color(0xFF9F1239)
+        : enFuego
+        ? const Color(0xFF9A3412)
+        : const Color(0xFF92400E);
 
     // Durante la partida, sin el rótulo del hito: el título necesita el sitio
     // en pantallas estrechas. La llama, el número y la animación se quedan.
@@ -352,8 +351,8 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: ([
-                        Color(0xFFECFDF5),
-                        Color(0xFFD1FAE5),
+                        const Color(0xFFECFDF5),
+                        const Color(0xFFD1FAE5),
                       ]).map(context.coloresNaturales.superficie).toList(),
                     ),
                     borderRadius: BorderRadius.circular(999),
@@ -366,9 +365,9 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: context.coloresNaturales.sombra(
-                          Color(0x33059669),
+                          const Color(0x33059669),
                         ),
-                        offset: Offset(0, 3),
+                        offset: const Offset(0, 3),
                         blurRadius: 0,
                       ),
                     ],
@@ -384,7 +383,7 @@ class InsigniaPrecisionAppBar extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w900,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF065F46),
+                            const Color(0xFF065F46),
                           ),
                         ),
                       ),
@@ -421,10 +420,9 @@ class _PintorExplosionRacha extends CustomPainter {
     final ondaPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2 * opacidad
-      ..color = (intensidad >= 2
-              ? const Color(0xFFF43F5E)
-              : const Color(0xFFF97316))
-          .withValues(alpha: opacidad * 0.55);
+      ..color =
+          (intensidad >= 2 ? const Color(0xFFF43F5E) : const Color(0xFFF97316))
+              .withValues(alpha: opacidad * 0.55);
     canvas.drawCircle(centro, radioMax * 0.78, ondaPaint);
 
     for (var i = 0; i < numChispas; i++) {
@@ -482,9 +480,9 @@ class CelebracionRachaDiariaDuolingo extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: ([
-                Color(0xFFFFF7ED),
-                Color(0xFFFEF3C7),
-                Color(0xFFFFEDD5),
+                const Color(0xFFFFF7ED),
+                const Color(0xFFFEF3C7),
+                const Color(0xFFFFEDD5),
               ]).map(context.coloresNaturales.superficie).toList(),
             ),
             borderRadius: BorderRadius.circular(24),
@@ -494,8 +492,8 @@ class CelebracionRachaDiariaDuolingo extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: context.coloresNaturales.sombra(Color(0x38EA580C)),
-                offset: Offset(0, 4),
+                color: context.coloresNaturales.sombra(const Color(0x38EA580C)),
+                offset: const Offset(0, 4),
                 blurRadius: 0,
               ),
             ],
@@ -521,9 +519,9 @@ class CelebracionRachaDiariaDuolingo extends StatelessWidget {
                           gradient: RadialGradient(
                             colors:
                                 ([
-                                      Color(0xFFFEF08A),
-                                      Color(0xFFFED7AA),
-                                      Color(0x00FED7AA),
+                                      const Color(0xFFFEF08A),
+                                      const Color(0xFFFED7AA),
+                                      const Color(0x00FED7AA),
                                     ])
                                     .map(context.coloresNaturales.superficie)
                                     .toList(),
@@ -595,7 +593,7 @@ class CelebracionRachaDiariaDuolingo extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: context.coloresNaturales.contenido(
-                              Color(0xFF7C2D12),
+                              const Color(0xFF7C2D12),
                             ),
                           ),
                         ),
@@ -681,8 +679,8 @@ class _CapsulaDiaRacha extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: ([
-                      Color(0xFFFB923C),
-                      Color(0xFFEA580C),
+                      const Color(0xFFFB923C),
+                      const Color(0xFFEA580C),
                     ]).map(context.coloresNaturales.superficie).toList(),
                   )
                 : null,
@@ -705,12 +703,16 @@ class _CapsulaDiaRacha extends StatelessWidget {
               ? Icon(
                   Icons.local_fire_department_rounded,
                   size: 15,
-                  color: context.coloresNaturales.contenido(Color(0xFFFEF08A)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFFFEF08A),
+                  ),
                 )
               : Icon(
                   Icons.circle,
                   size: 6,
-                  color: context.coloresNaturales.contenido(Color(0xFFCBD5E1)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFFCBD5E1),
+                  ),
                 ),
         ),
       ],
@@ -741,9 +743,10 @@ class ResumenPrecisionFinal extends StatelessWidget {
     if (aciertosALaPrimera != null && totalPasos != null && totalPasos! > 0) {
       // Pasos acertados a la primera entre pasos totales: sin pistas ni
       // fallos sale 100 %, y baja con cada paso que costó más de un intento.
-      porcentaje = ((aciertosALaPrimera! / totalPasos!) * 100)
-          .round()
-          .clamp(0, 100);
+      porcentaje = ((aciertosALaPrimera! / totalPasos!) * 100).round().clamp(
+        0,
+        100,
+      );
     } else {
       porcentaje = (sinPistas ?? true) ? 100 : 85;
     }
@@ -814,7 +817,9 @@ class ResumenPrecisionFinal extends StatelessWidget {
                 icono: Icon(
                   Icons.gps_fixed_rounded,
                   size: 18,
-                  color: context.coloresNaturales.contenido(Color(0xFF15803D)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF15803D),
+                  ),
                 ),
                 etiqueta: context.tr('Precisión'),
                 valor: '$porcentaje %',
@@ -828,7 +833,6 @@ class ResumenPrecisionFinal extends StatelessWidget {
               _PildoraEstadisticaDuolingo(
                 icono: IconoLlamaRacha(
                   tamano: 18,
-                  activa: true,
                   intensa: mejorComboSesion >= 3,
                 ),
                 etiqueta: context.tr('Mejor racha'),
@@ -913,7 +917,7 @@ class _PildoraEstadisticaDuolingo extends StatelessWidget {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFF64748B),
+                      const Color(0xFF64748B),
                     ),
                   ),
                 ),

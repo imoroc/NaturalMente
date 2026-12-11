@@ -46,10 +46,10 @@ class _PintorIconoSemilla extends CustomPainter {
     canvas.drawPath(
       cuerpoPath,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: const [Color(0xFFF59E0B), Color(0xFFB45309)],
+          colors: [Color(0xFFF59E0B), Color(0xFFB45309)],
         ).createShader(Rect.fromLTWH(0, 0, w, h)),
     );
     canvas.drawPath(
@@ -734,10 +734,10 @@ class PintorAccesorioNatu extends CustomPainter {
     canvas.drawPath(
       copa,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: const [Color(0xFF854D0E), Color(0xFF422006)],
+          colors: [Color(0xFF854D0E), Color(0xFF422006)],
         ).createShader(Rect.fromLTWH(0, 0, w, h * 0.24)),
     );
     canvas.drawPath(
@@ -1284,10 +1284,10 @@ class PintorAccesorioNatu extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: const [Color(0xFFFDE047), Color(0xFFF59E0B)],
+            colors: [Color(0xFFFDE047), Color(0xFFF59E0B)],
           ).createShader(Rect.fromLTWH(0, 0, w, h * 0.25)),
       );
       canvas.drawPath(
@@ -1321,10 +1321,10 @@ class PintorAccesorioNatu extends CustomPainter {
     canvas.drawPath(
       manto,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: const [Color(0xFF047857), Color(0xFF064E3B)],
+          colors: [Color(0xFF047857), Color(0xFF064E3B)],
         ).createShader(Rect.fromLTWH(0, h * 0.68, w, h * 0.30)),
     );
     canvas.drawPath(
@@ -1727,7 +1727,6 @@ class LogoNaturalMente extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
           width: anchoHojas,
@@ -1758,8 +1757,10 @@ class LogoNaturalMente extends StatelessWidget {
                   height: 1.02,
                   shadows: [
                     Shadow(
-                      color: context.coloresNaturales.sombra(Color(0xFFFDF6E2)),
-                      offset: Offset(0, 1.5),
+                      color: context.coloresNaturales.sombra(
+                        const Color(0xFFFDF6E2),
+                      ),
+                      offset: const Offset(0, 1.5),
                       blurRadius: 0,
                     ),
                   ],

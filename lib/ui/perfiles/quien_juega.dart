@@ -1,11 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/aula/escenas.dart';
+import 'dart:async';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
+import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
-import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/ui/perfiles/candado.dart';
 import 'package:naturalmente/ui/perfiles/llave_page.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -148,7 +149,7 @@ class _HojaQuienJuegaState extends State<_HojaQuienJuega> {
                         etiqueta: 'Nuevo jugador',
                         activo: false,
                         habilitada: !_ocupada,
-                        onTap: () => _abrirEditor(),
+                        onTap: _abrirEditor,
                         dibujo: Container(
                           width: 72,
                           height: 72,
@@ -180,7 +181,7 @@ class _HojaQuienJuegaState extends State<_HojaQuienJuega> {
                       ? null
                       : () => _abrirEditor(perfil: perfiles.activo),
                   icon: const Icon(Icons.palette_rounded),
-                  label: Texto('Cambiar mi Natu'),
+                  label: const Texto('Cambiar mi Natu'),
                 ),
                 if (AulaScope.maybeOf(context) case final aula?
                     when aula.disponible && !perfiles.lleno) ...[
@@ -200,7 +201,7 @@ class _HojaQuienJuegaState extends State<_HojaQuienJuega> {
                             );
                           },
                     icon: const Text('🔑', style: TextStyle(fontSize: 18)),
-                    label: Texto('Tengo una llave de otro dispositivo'),
+                    label: const Texto('Tengo una llave de otro dispositivo'),
                   ),
                 ],
               ],
@@ -315,6 +316,10 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
   int? _curso;
   bool _guardando = false;
   String? _aviso;
+  bool _avisoBueno = false;
+
+  /// Los avisos de quitar o borrar salen junto a esos botones, al final.
+  bool _avisoAbajo = false;
 
   bool get _nuevo => widget.perfil == null;
 
@@ -355,12 +360,40 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     setState(() {
       _guardando = true;
       _aviso = null;
+      _avisoAbajo = false;
     });
+    var aviso = 'No se ha podido guardar. Inténtalo de nuevo.';
+    var renombrado = false;
     final bool ok;
-    if (widget.perfil case final perfil?) {
-      ok = await widget.perfiles.actualizar(
-        perfil.copiar(animal: _animal, adjetivo: _adjetivo, color: _color),
+    // Se compara con lo guardado ahora, no con lo que había al abrir.
+    final guardado = widget.perfiles.lista
+        .where((p) => p.id == widget.perfil?.id)
+        .firstOrNull;
+    if (guardado case final perfil?) {
+      final nuevo = perfil.copiar(
+        animal: _animal,
+        adjetivo: _adjetivo,
+        color: _color,
       );
+      final aula = AulaScope.maybeOf(context);
+      final conLlave = aula?.perfilNube(perfil.id) != null;
+      final otroNombre =
+          perfil.animal != _animal || perfil.adjetivo != _adjetivo;
+      if (aula != null && conLlave && otroNombre) {
+        // El nombre es parte de la llave: se avisa antes de cambiarlo.
+        if (!await _confirmarNombreNuevo()) {
+          if (mounted) setState(() => _guardando = false);
+          return;
+        }
+        ok = await aula.renombrar(nuevo);
+        renombrado = ok;
+        aviso = 'Para cambiar el nombre de un Natu con llave hace falta conexión. Inténtalo luego.';
+      } else {
+        ok = await widget.perfiles.actualizar(nuevo);
+        if (ok && conLlave && perfil.color != _color) {
+          unawaited(aula!.subirPerfil(perfil.id));
+        }
+      }
     } else {
       ok =
           await widget.perfiles.crear(
@@ -372,6 +405,16 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
           null;
     }
     if (!mounted) return;
+    if (renombrado) {
+      // Se queda aquí para que vea su llave nueva y le haga una foto.
+      context.sonidoAcierto();
+      setState(() {
+        _guardando = false;
+        _avisoBueno = true;
+        _aviso = '¡Hecho! Abajo tienes tu llave nueva. Hazle una foto.';
+      });
+      return;
+    }
     if (ok) {
       context.sonidoAcierto();
       Navigator.of(context).pop();
@@ -379,8 +422,42 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     }
     setState(() {
       _guardando = false;
-      _aviso = 'No se ha podido guardar. Inténtalo de nuevo.';
+      _avisoBueno = false;
+      _aviso = aviso;
     });
+  }
+
+  Widget _textoAviso(String aviso, ColoresNaturales colores) => Texto(
+    aviso,
+    key: const Key('aviso-perfil'),
+    style: TextStyle(
+      color: _avisoBueno ? colores.tinta : colores.pista,
+      fontWeight: _avisoBueno ? FontWeight.w800 : null,
+    ),
+  );
+
+  Future<bool> _confirmarNombreNuevo() async {
+    final seguro = await showDialog<bool>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        title: const Texto('¿Cambiar tu nombre?'),
+        content: const Texto(
+          'Tu nombre es parte de tu llave mágica. Si lo cambias, tendrás una llave nueva. Hazle otra foto, porque en tus otros dispositivos tendrás que escribir el nombre nuevo y la llave nueva. Tu progreso no se pierde.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogo).pop(false),
+            child: const Texto('Cancelar'),
+          ),
+          TextButton(
+            key: const Key('confirmar-nombre-nuevo'),
+            onPressed: () => Navigator.of(dialogo).pop(true),
+            child: const Texto('Cambiar nombre'),
+          ),
+        ],
+      ),
+    );
+    return seguro == true;
   }
 
   Future<void> _quitar() async {
@@ -391,7 +468,9 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (dialogo) => AlertDialog(
-        title: Texto('¿Quitar a ${moteDe(context, perfil)} de este dispositivo?'),
+        title: Texto(
+          '¿Quitar a ${moteDe(context, perfil)} de este dispositivo?',
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -427,6 +506,8 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     }
     setState(() {
       _guardando = false;
+      _avisoAbajo = true;
+      _avisoBueno = false;
       _aviso = resultado == ResultadoQuitar.pendientes
           ? 'Tiene partidas sin enviar. Conéctate a internet y vuelve a intentarlo.'
           : 'No se ha podido quitar. Inténtalo de nuevo.';
@@ -440,19 +521,19 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
       context: context,
       builder: (dialogo) => AlertDialog(
         title: Texto('¿Borrar a ${moteDe(context, perfil)}?'),
-        content: Texto(
+        content: const Texto(
           'Se borrarán su progreso, sus semillas, sus cromos y sus resultados de Aula.',
         ),
         actions: [
           TextButton(
             key: const Key('cancelar-borrar-perfil'),
             onPressed: () => Navigator.of(dialogo).pop(false),
-            child: Texto('Cancelar'),
+            child: const Texto('Cancelar'),
           ),
           TextButton(
             key: const Key('confirmar-borrar-perfil'),
             onPressed: () => Navigator.of(dialogo).pop(true),
-            child: Texto('Borrar'),
+            child: const Texto('Borrar'),
           ),
         ],
       ),
@@ -465,6 +546,8 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
       if (!mounted) return;
       setState(() {
         _guardando = false;
+        _avisoAbajo = true;
+        _avisoBueno = false;
         _aviso = 'Para borrar a este jugador hace falta conexión, porque también se borran sus resultados de Aula.';
       });
       return;
@@ -477,6 +560,8 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
     }
     setState(() {
       _guardando = false;
+      _avisoAbajo = true;
+      _avisoBueno = false;
       _aviso = 'No se ha podido borrar. Inténtalo de nuevo.';
     });
   }
@@ -509,9 +594,9 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
       body: FondoEscena(
         escena: 'jardin',
         child: SafeArea(
-        child: TarjetaSobreEscena(
-          anchoMaximo: 600,
-          child: ListView(
+          child: TarjetaSobreEscena(
+            anchoMaximo: 600,
+            child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
                 Center(
@@ -542,7 +627,7 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                     key: const Key('otro-mote'),
                     onPressed: _guardando ? null : _otroMote,
                     icon: const Icon(Icons.casino_rounded),
-                    label: Texto('Otro nombre'),
+                    label: const Texto('Otro nombre'),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -620,9 +705,9 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                     style: TextStyle(color: colores.tenue, fontSize: 12.5),
                   ),
                 ],
-                if (_aviso case final aviso?) ...[
+                if ((_aviso, _avisoAbajo) case (final aviso?, false)) ...[
                   const SizedBox(height: 14),
-                  Texto(aviso, style: TextStyle(color: colores.pista)),
+                  _textoAviso(aviso, colores),
                 ],
                 const SizedBox(height: 26),
                 FilledButton(
@@ -641,7 +726,10 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                 ),
                 if (widget.perfil case final perfil?) ...[
                   const SizedBox(height: 26),
-                  SeccionCandado(perfiles: widget.perfiles, perfilId: perfil.id),
+                  SeccionCandado(
+                    perfiles: widget.perfiles,
+                    perfilId: perfil.id,
+                  ),
                 ],
                 if ((widget.perfil, AulaScope.maybeOf(context))
                     case (final perfil?, final aula?) when aula.disponible) ...[
@@ -658,7 +746,7 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                       key: const Key('quitar-perfil'),
                       onPressed: _guardando ? null : _quitar,
                       icon: const Icon(Icons.logout_rounded),
-                      label: Texto('Quitar de este dispositivo'),
+                      label: const Texto('Quitar de este dispositivo'),
                     ),
                   TextButton.icon(
                     key: const Key('borrar-perfil'),
@@ -670,6 +758,10 @@ class _EditorPerfilPageState extends State<EditorPerfilPage> {
                           : 'Borrar este jugador',
                     ),
                   ),
+                  if ((_aviso, _avisoAbajo) case (final aviso?, true)) ...[
+                    const SizedBox(height: 8),
+                    _textoAviso(aviso, colores),
+                  ],
                 ],
               ],
             ),

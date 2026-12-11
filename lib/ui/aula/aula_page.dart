@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/aula/escenas.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:naturalmente/ui/aula/escenas.dart';
 import 'package:naturalmente/ui/aula/juego_aula_page.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/perfiles/quien_juega.dart';
@@ -64,77 +64,77 @@ class _AulaPageState extends State<AulaPage> {
       body: FondoEscena(
         escena: 'bosque',
         child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1400),
-            child: aula == null || !aula.disponible
-                ? const _Mensaje(
-                    clave: 'aula-no-disponible',
-                    gesto: 'pensando',
-                    texto: 'Aula todavía no está disponible en esta versión de la app.',
-                  )
-                : curso == null
-                ? _Mensaje(
-                    clave: 'aula-sin-curso',
-                    gesto: 'hola',
-                    texto: 'Dime en qué curso estás y te enseño los juegos de tu profe.',
-                    accion: FilledButton.icon(
-                      key: const Key('aula-elegir-curso'),
-                      onPressed: () => mostrarSelectorCurso(context),
-                      icon: const Icon(Icons.school_rounded),
-                      label: const Texto('Elegir curso'),
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                        child: SegmentedButton<bool>(
-                          showSelectedIcon: false,
-                          segments: [
-                            ButtonSegment(
-                              value: false,
-                              icon: const Icon(Icons.extension_rounded),
-                              label: Texto(
-                                'Juegos de $cursoº',
-                                key: const Key('aula-pestana-juegos'),
-                              ),
-                            ),
-                            const ButtonSegment(
-                              value: true,
-                              icon: Icon(Icons.emoji_events_rounded),
-                              label: Texto(
-                                'Ranking',
-                                key: Key('aula-pestana-ranking'),
-                              ),
-                            ),
-                          ],
-                          selected: {_verRanking},
-                          onSelectionChanged: (s) {
-                            context.sonidoSeleccion();
-                            setState(() => _verRanking = s.first);
-                          },
-                        ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1400),
+              child: aula == null || !aula.disponible
+                  ? const _Mensaje(
+                      clave: 'aula-no-disponible',
+                      gesto: 'pensando',
+                      texto: 'Aula todavía no está disponible en esta versión de la app.',
+                    )
+                  : curso == null
+                  ? _Mensaje(
+                      clave: 'aula-sin-curso',
+                      gesto: 'hola',
+                      texto: 'Dime en qué curso estás y te enseño los juegos de tu profe.',
+                      accion: FilledButton.icon(
+                        key: const Key('aula-elegir-curso'),
+                        onPressed: () => mostrarSelectorCurso(context),
+                        icon: const Icon(Icons.school_rounded),
+                        label: const Texto('Elegir curso'),
                       ),
-                      Expanded(
-                        child: _verRanking
-                            ? Align(
-                                alignment: Alignment.topCenter,
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 640,
-                                  ),
-                                  child: _Ranking(aula: aula, curso: curso),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          child: SegmentedButton<bool>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment(
+                                value: false,
+                                icon: const Icon(Icons.extension_rounded),
+                                label: Texto(
+                                  'Juegos de $cursoº',
+                                  key: const Key('aula-pestana-juegos'),
                                 ),
-                              )
-                            : _ListaJuegos(aula: aula, curso: curso),
-                      ),
-                    ],
-                  ),
+                              ),
+                              const ButtonSegment(
+                                value: true,
+                                icon: Icon(Icons.emoji_events_rounded),
+                                label: Texto(
+                                  'Ranking',
+                                  key: Key('aula-pestana-ranking'),
+                                ),
+                              ),
+                            ],
+                            selected: {_verRanking},
+                            onSelectionChanged: (s) {
+                              context.sonidoSeleccion();
+                              setState(() => _verRanking = s.first);
+                            },
+                          ),
+                        ),
+                        Expanded(
+                          child: _verRanking
+                              ? Align(
+                                  alignment: Alignment.topCenter,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 640,
+                                    ),
+                                    child: _Ranking(aula: aula, curso: curso),
+                                  ),
+                                )
+                              : _ListaJuegos(aula: aula, curso: curso),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -196,7 +196,7 @@ class _ListaJuegos extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           if (estado == EstadoAula.sinConexion)
-            _Banda(
+            const _Banda(
               clave: 'aula-sin-conexion',
               icono: Icons.cloud_off_rounded,
               texto: 'Sin conexión, puedes jugar a los juegos guardados.',
@@ -375,7 +375,8 @@ class _RankingState extends State<_Ranking> {
     if (activo != true) return (activo, const <FilaRanking>[]);
     try {
       return (true, await widget.aula.ranking(widget.curso, semana: _semana));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_RankingState._cargar');
       return (null, const <FilaRanking>[]);
     }
   }

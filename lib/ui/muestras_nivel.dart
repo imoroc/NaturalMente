@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/dibujos_habitats.dart';
 import 'package:naturalmente/ui/dibujos_huerto.dart';
 import 'package:naturalmente/ui/dibujos_porte.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 
 /// Dibujos de la tarjeta de cada nivel en los juegos de tipo `lugar` y
@@ -71,10 +71,7 @@ class MuestraNivelLugar extends StatelessWidget {
     }
     return SizedBox.square(
       dimension: tamano,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: Criatura(id: id),
-      ),
+      child: FittedBox(child: Criatura(id: id)),
     );
   }
 

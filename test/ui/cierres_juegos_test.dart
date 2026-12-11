@@ -1,50 +1,46 @@
-import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/aula/aula.dart';
 import 'package:naturalmente/datos/catalogo.dart';
+import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/reglas/digestion.dart';
+import 'package:naturalmente/ui/adivinanza.dart';
+import 'package:naturalmente/ui/aula/juego_aula_page.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
-import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
+import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
+import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/herbario.dart';
 import 'package:naturalmente/ui/juego.dart';
-import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/memoria.dart';
 import 'package:naturalmente/ui/nacimiento.dart';
 import 'package:naturalmente/ui/recogida_cromos.dart';
 import 'package:naturalmente/ui/rescate.dart';
-import 'package:naturalmente/ui/adivinanza.dart';
-import 'package:naturalmente/ui/memoria.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/vida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../soporte/preferencias_controladas.dart';
-import 'soporte_cierre.dart';
 import '../soporte/jugar_aula.dart';
-import '../soporte/repositorio_aula_falso.dart';
-
-import 'package:naturalmente/datos/aula/aula.dart';
-import 'package:naturalmente/datos/perfiles.dart';
-import 'package:naturalmente/modelo/aula/juego_aula.dart';
-import 'package:naturalmente/ui/aula/juego_aula_page.dart';
-
-import 'package:naturalmente/ui/feedback_acierto.dart';
-
+import '../soporte/preferencias_controladas.dart';
 import '../soporte/recorrido_juegos.dart';
+import '../soporte/repositorio_aula_falso.dart';
+import 'soporte_cierre.dart';
 
 Widget _pagina(Actividad actividad) => paginaJuego(actividad);
-
 
 /// Resuelve un paso del reto diario según su formato.
 Future<void> _resolverPasoDiario(
@@ -320,61 +316,71 @@ void main() {
     expect(find.byKey(const Key('cromo-nuevo-siguiente')), findsNothing);
   });
 
-  testWidgets('la legendaria sigue brillando y su último gesto recoge el sobre', (
-    tester,
-  ) async {
-    final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');
-    await abrir(
-      tester,
-      FinJuego(
-        datos: DatosFinJuego(
-          actividad: 'Cada uno a su hogar',
-          nivel: 'Difícil',
-          resumen: const SizedBox.shrink(),
-          onVolver: () {},
-          onRepetir: () {},
+  testWidgets(
+    'la legendaria sigue brillando y su último gesto recoge el sobre',
+    (tester) async {
+      final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');
+      await abrir(
+        tester,
+        FinJuego(
+          datos: DatosFinJuego(
+            actividad: 'Cada uno a su hogar',
+            nivel: 'Difícil',
+            resumen: const SizedBox.shrink(),
+            onVolver: () {},
+            onRepetir: () {},
+          ),
+          guardado: Future.value(true),
+          onGuardarDeNuevo: () async => true,
+          onElegir: (_) {},
+          cromosDelSobre: () => [(ficha: pulpo, nueva: true)],
         ),
-        guardado: Future.value(true),
-        onGuardarDeNuevo: () async => true,
-        onElegir: (_) {},
-        cromosDelSobre: () => [(ficha: pulpo, nueva: true)],
-      ),
-      Brightness.light,
-    );
+        Brightness.light,
+      );
 
-    await tester.tap(find.byKey(const Key('abrir-sobre-cromos')));
-    for (var i = 0; i < 20 && find.text('Legendaria').evaluate().isEmpty; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Legendaria'), findsOneWidget);
-    expect(find.text('Pulpo'), findsOneWidget);
-    final marco = tester.widget<CromoColeccionable>(
-      find.byType(CromoColeccionable),
-    );
-    expect(marco.barrido, isNotNull);
-    final inicio = marco.barrido!.value;
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(marco.barrido!.value, inExclusiveRange(inicio, 1));
-    expect(find.byKey(const Key('celebracion-recoger-cromos')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('abrir-sobre-cromos')));
+      for (
+        var i = 0;
+        i < 20 && find.text('Legendaria').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Legendaria'), findsOneWidget);
+      expect(find.text('Pulpo'), findsOneWidget);
+      final marco = tester.widget<CromoColeccionable>(
+        find.byType(CromoColeccionable),
+      );
+      expect(marco.barrido, isNotNull);
+      final inicio = marco.barrido!.value;
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(marco.barrido!.value, inExclusiveRange(inicio, 1));
+      expect(
+        find.byKey(const Key('celebracion-recoger-cromos')),
+        findsOneWidget,
+      );
 
-    await tester.drag(
-      find.byKey(const Key('escena-sobre-cromos')),
-      const Offset(-130, 0),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 220));
-    await tester.pump(const Duration(milliseconds: 450));
-    final recogida = tester.widget<RecogidaCromos>(find.byType(RecogidaCromos));
-    expect(recogida.cromos.map((cromo) => cromo.ficha.id), ['pulpo']);
-    final fotograma = recogida.progreso.value;
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    await tester.pump(const Duration(seconds: 4));
-    expect(recogida.progreso.value, fotograma);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
-    expect(find.byType(RecogidaCromos), findsNothing);
-    expect(find.byType(FinJuego), findsOneWidget);
-  });
+      await tester.drag(
+        find.byKey(const Key('escena-sobre-cromos')),
+        const Offset(-130, 0),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 220));
+      await tester.pump(const Duration(milliseconds: 450));
+      final recogida = tester.widget<RecogidaCromos>(
+        find.byType(RecogidaCromos),
+      );
+      expect(recogida.cromos.map((cromo) => cromo.ficha.id), ['pulpo']);
+      final fotograma = recogida.progreso.value;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 4));
+      expect(recogida.progreso.value, fotograma);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.byType(RecogidaCromos), findsNothing);
+      expect(find.byType(FinJuego), findsOneWidget);
+    },
+  );
 
   for (final reducido in [false, true]) {
     testWidgets(
@@ -445,7 +451,9 @@ void main() {
         testWidgets('$id: carga el WebP en la partida y al repetir', (
           tester,
         ) async {
-          final recurso = AssetImage('assets/ilustraciones/$grupo/$dibujo.webp');
+          final recurso = AssetImage(
+            'assets/ilustraciones/$grupo/$dibujo.webp',
+          );
           final actividad = catalogo.actividades.firstWhere((a) => a.id == id);
           await abrir(tester, _pagina(actividad), brillo);
 
@@ -908,10 +916,7 @@ void main() {
           final prefs = PreferenciasControladas()..bloqueo = bloqueo;
           progreso = Progreso(prefs, {});
           final fecha = DateTime(2026, 11, 16);
-          final mision = ExpedicionDiariaPage.generarMisionDelDia(
-            fecha,
-            'facil',
-          );
+          final mision = ExpedicionDiariaPage.generarMisionDelDia(fecha);
           await abrir(
             tester,
             ExpedicionDiariaPage(progreso: progreso, fechaReferencia: fecha),
@@ -968,10 +973,7 @@ void main() {
           final prefs = PreferenciasControladas()..falloEnClave = 'hechos';
           progreso = Progreso(prefs, {});
           final fecha = DateTime(2026, 11, 16);
-          final mision = ExpedicionDiariaPage.generarMisionDelDia(
-            fecha,
-            'facil',
-          );
+          final mision = ExpedicionDiariaPage.generarMisionDelDia(fecha);
           await abrir(
             tester,
             ExpedicionDiariaPage(progreso: progreso, fechaReferencia: fecha),
@@ -996,49 +998,54 @@ void main() {
       );
 
       for (final id in ['hogar', 'herbario']) {
-        testWidgets('$id: salir en la victoria cancela el efecto, pero conserva el guardado aceptado', (tester) async {
-          final prefs = PreferenciasControladas();
-          progreso = Progreso(prefs, {});
-          final actividad = catalogo.actividades.firstWhere((a) => a.id == id);
-          await abrir(tester, _pagina(actividad), brillo);
-          await _tocar(tester, 'nivel-facil');
-          late String ultimaAccion;
-          if (id == 'hogar') {
-            final retos = actividad.nivelesLugar.first.retos;
-            for (final reto in retos.take(retos.length - 1)) {
-              await _tocar(tester, 'sitio-${reto.respuesta}');
+        testWidgets(
+          '$id: salir en la victoria cancela el efecto, pero conserva el guardado aceptado',
+          (tester) async {
+            final prefs = PreferenciasControladas();
+            progreso = Progreso(prefs, {});
+            final actividad = catalogo.actividades.firstWhere(
+              (a) => a.id == id,
+            );
+            await abrir(tester, _pagina(actividad), brillo);
+            await _tocar(tester, 'nivel-facil');
+            late String ultimaAccion;
+            if (id == 'hogar') {
+              final retos = actividad.nivelesLugar.first.retos;
+              for (final reto in retos.take(retos.length - 1)) {
+                await _tocar(tester, 'sitio-${reto.respuesta}');
+              }
+              ultimaAccion = 'sitio-${retos.last.respuesta}';
+            } else {
+              final nivel = actividad.herbario!.niveles.first;
+              for (var i = 0; i < nivel.retos.length; i++) {
+                // Los retos salen barajados: se mira cuál está a la vista.
+                final reto = nivel.retos.whereType<RetoPrueba>().firstWhere(
+                  (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
+                );
+                await _tocar(tester, 'pieza-${reto.eleccion.respuesta}');
+                await _tocar(tester, 'probar');
+              }
+              ultimaAccion = 'final-herbario-${nivel.pregunta.respuesta}';
+              await tester.ensureVisible(find.byKey(Key(ultimaAccion)));
+              await tester.pumpAndSettle();
             }
-            ultimaAccion = 'sitio-${retos.last.respuesta}';
-          } else {
-            final nivel = actividad.herbario!.niveles.first;
-            for (var i = 0; i < nivel.retos.length; i++) {
-              // Los retos salen barajados: se mira cuál está a la vista.
-              final reto = nivel.retos.whereType<RetoPrueba>().firstWhere(
-                (r) => find.byKey(Key('reto-${r.id}')).evaluate().isNotEmpty,
-              );
-              await _tocar(tester, 'pieza-${reto.eleccion.respuesta}');
-              await _tocar(tester, 'probar');
-            }
-            ultimaAccion = 'final-herbario-${nivel.pregunta.respuesta}';
-            await tester.ensureVisible(find.byKey(Key(ultimaAccion)));
+            final bloqueo = Completer<void>();
+            prefs.bloqueo = bloqueo;
+            await tester.tap(find.byKey(Key(ultimaAccion)));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(find.byKey(const Key('check-acierto')), findsOneWidget);
+            await tester.binding.handlePopRoute();
             await tester.pumpAndSettle();
-          }
-          final bloqueo = Completer<void>();
-          prefs.bloqueo = bloqueo;
-          await tester.tap(find.byKey(Key(ultimaAccion)));
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 400));
-          expect(find.byKey(const Key('check-acierto')), findsOneWidget);
-          await tester.binding.handlePopRoute();
-          await tester.pumpAndSettle();
-          expect(find.text('Mapa de prueba'), findsOneWidget);
-          bloqueo.complete();
-          await tester.pumpAndSettle();
-          expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
-          expect(find.byType(FinJuego), findsNothing);
-          expect(find.byKey(const Key('check-acierto')), findsNothing);
-          expect(tester.takeException(), isNull);
-        });
+            expect(find.text('Mapa de prueba'), findsOneWidget);
+            bloqueo.complete();
+            await tester.pumpAndSettle();
+            expect(progreso.nivelJuegoHecho(actividad, 'facil'), isTrue);
+            expect(find.byType(FinJuego), findsNothing);
+            expect(find.byKey(const Key('check-acierto')), findsNothing);
+            expect(tester.takeException(), isNull);
+          },
+        );
       }
 
       testWidgets(
@@ -1178,13 +1185,14 @@ void main() {
         aula = Aula(repositorio: repositorio, perfiles: perfiles, prefs: prefs);
       });
 
-      Widget pagina(JuegoAula juego, {bool vistaPrevia = false}) => PerfilesScope(
-        perfiles: perfiles,
-        child: AulaScope(
-          aula: aula,
-          child: JuegoAulaPage(juego: juego, vistaPrevia: vistaPrevia),
-        ),
-      );
+      Widget pagina(JuegoAula juego, {bool vistaPrevia = false}) =>
+          PerfilesScope(
+            perfiles: perfiles,
+            child: AulaScope(
+              aula: aula,
+              child: JuegoAulaPage(juego: juego, vistaPrevia: vistaPrevia),
+            ),
+          );
 
       Future<void> responderBien(WidgetTester tester, JuegoAula juego) async {
         for (final reto in juego.preguntas) {
@@ -1196,57 +1204,72 @@ void main() {
         }
       }
 
-      testWidgets('opción múltiple: pista, explicación, cierre, repetir y volver', (
+      testWidgets(
+        'opción múltiple: pista, explicación, cierre, repetir y volver',
+        (tester) async {
+          final juego = juegoDePrueba();
+          await abrir(tester, pagina(juego), brillo);
+          expect(
+            find.text('¡Vamos a repasar los vertebrados!'),
+            findsOneWidget,
+          );
+
+          // Un fallo no celebra ni avanza: enseña la pista del profesor.
+          await _tocar(tester, 'opcion-aula-1');
+          expect(find.byKey(const Key('check-acierto')), findsNothing);
+          expect(
+            find.text('Piensa en cuál respira por pulmones.'),
+            findsOneWidget,
+          );
+          expect(find.text(juego.preguntas.first.enunciado), findsOneWidget);
+
+          // El acierto espera a Continuar para que se lea la explicación.
+          await _tocar(tester, 'opcion-aula-0');
+          expect(
+            find.text('El delfín respira aire y amamanta a sus crías.'),
+            findsOneWidget,
+          );
+          expect(find.text(juego.preguntas.first.enunciado), findsOneWidget);
+          await _tocar(tester, 'continuar-paso');
+          await _tocar(tester, 'opcion-aula-1');
+          expect(find.byType(FinJuego), findsNothing);
+          await _tocar(tester, 'opcion-aula-0');
+
+          expect(find.byType(FinJuego), findsOneWidget);
+          expect(find.byKey(const Key('check-acierto')), findsNothing);
+          expect(find.byKey(const Key('fin-repetir')), findsOneWidget);
+          expect(find.byKey(const Key('fin-volver')), findsOneWidget);
+          expect(find.byKey(const Key('fin-nivel')), findsNothing);
+          expect(progreso.juegoAulaHecho(juego.id, juego.version), isTrue);
+          final semillas = progreso.semillas;
+          expect(semillas, greaterThan(0));
+          expect(
+            aula.pendientes(Perfiles.idPrincipal),
+            isEmpty,
+            reason: 'con conexión el resultado ya se ha enviado',
+          );
+          expect(repositorio.totalRecibidos, 1);
+          final enviado = repositorio.recibidos.values.single.values.single;
+          expect((enviado.aciertos, enviado.total), (2, 3));
+          expect(enviado.respuestas, [false, true, true]);
+
+          // Repetir se puede, pero las semillas solo se dan la primera vez.
+          await _tocar(tester, 'fin-repetir');
+          expect(find.byType(FinJuego), findsNothing);
+          await responderBien(tester, juego);
+          expect(find.byType(FinJuego), findsOneWidget);
+          expect(progreso.semillas, semillas);
+          expect(repositorio.totalRecibidos, 2);
+
+          await _tocar(tester, 'fin-volver');
+          expect(find.text('Mapa de prueba'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets('una versión nueva del juego vuelve a dar semillas', (
         tester,
       ) async {
-        final juego = juegoDePrueba();
-        await abrir(tester, pagina(juego), brillo);
-        expect(find.text('¡Vamos a repasar los vertebrados!'), findsOneWidget);
-
-        // Un fallo no celebra ni avanza: enseña la pista del profesor.
-        await _tocar(tester, 'opcion-aula-1');
-        expect(find.byKey(const Key('check-acierto')), findsNothing);
-        expect(find.text('Piensa en cuál respira por pulmones.'), findsOneWidget);
-        expect(find.text(juego.preguntas.first.enunciado), findsOneWidget);
-
-        // El acierto espera a Continuar para que se lea la explicación.
-        await _tocar(tester, 'opcion-aula-0');
-        expect(find.text('El delfín respira aire y amamanta a sus crías.'), findsOneWidget);
-        expect(find.text(juego.preguntas.first.enunciado), findsOneWidget);
-        await _tocar(tester, 'continuar-paso');
-        await _tocar(tester, 'opcion-aula-1');
-        expect(find.byType(FinJuego), findsNothing);
-        await _tocar(tester, 'opcion-aula-0');
-
-        expect(find.byType(FinJuego), findsOneWidget);
-        expect(find.byKey(const Key('check-acierto')), findsNothing);
-        expect(find.byKey(const Key('fin-repetir')), findsOneWidget);
-        expect(find.byKey(const Key('fin-volver')), findsOneWidget);
-        expect(find.byKey(const Key('fin-nivel')), findsNothing);
-        expect(progreso.juegoAulaHecho(juego.id, juego.version), isTrue);
-        final semillas = progreso.semillas;
-        expect(semillas, greaterThan(0));
-        expect(aula.pendientes(Perfiles.idPrincipal), isEmpty,
-            reason: 'con conexión el resultado ya se ha enviado');
-        expect(repositorio.totalRecibidos, 1);
-        final enviado = repositorio.recibidos.values.single.values.single;
-        expect((enviado.aciertos, enviado.total), (2, 3));
-        expect(enviado.respuestas, [false, true, true]);
-
-        // Repetir se puede, pero las semillas solo se dan la primera vez.
-        await _tocar(tester, 'fin-repetir');
-        expect(find.byType(FinJuego), findsNothing);
-        await responderBien(tester, juego);
-        expect(find.byType(FinJuego), findsOneWidget);
-        expect(progreso.semillas, semillas);
-        expect(repositorio.totalRecibidos, 2);
-
-        await _tocar(tester, 'fin-volver');
-        expect(find.text('Mapa de prueba'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('una versión nueva del juego vuelve a dar semillas', (tester) async {
         final juego = juegoDePrueba();
         await progreso.marcarJuegoAula(juego.id, 1);
         await abrir(tester, pagina(juegoDePrueba(version: 2)), brillo);
@@ -1283,24 +1306,27 @@ void main() {
         expect(repositorio.perfilesCreados, hasLength(1));
       });
 
-      testWidgets('un guardado fallido se reintenta sin duplicar semillas ni resultados', (
+      testWidgets(
+        'un guardado fallido se reintenta sin duplicar semillas ni resultados',
+        (tester) async {
+          final juego = juegoDePrueba();
+          await abrir(tester, pagina(juego), brillo);
+          prefs.falloEnClave = 'aula/pendientes';
+          await responderBien(tester, juego);
+          expect(find.byKey(const Key('fin-guardar')), findsOneWidget);
+          final semillas = progreso.semillas;
+          prefs.falloEnClave = null;
+          await _tocar(tester, 'fin-guardar');
+          expect(find.byKey(const Key('fin-guardar')), findsNothing);
+          expect(progreso.semillas, semillas);
+          await tester.runAsync(aula.enviarPendientes);
+          expect(repositorio.totalRecibidos, 1);
+        },
+      );
+
+      testWidgets('la vista previa del panel no guarda ni da semillas', (
         tester,
       ) async {
-        final juego = juegoDePrueba();
-        await abrir(tester, pagina(juego), brillo);
-        prefs.falloEnClave = 'aula/pendientes';
-        await responderBien(tester, juego);
-        expect(find.byKey(const Key('fin-guardar')), findsOneWidget);
-        final semillas = progreso.semillas;
-        prefs.falloEnClave = null;
-        await _tocar(tester, 'fin-guardar');
-        expect(find.byKey(const Key('fin-guardar')), findsNothing);
-        expect(progreso.semillas, semillas);
-        await tester.runAsync(aula.enviarPendientes);
-        expect(repositorio.totalRecibidos, 1);
-      });
-
-      testWidgets('la vista previa del panel no guarda ni da semillas', (tester) async {
         final juego = juegoDePrueba();
         await abrir(tester, pagina(juego, vistaPrevia: true), brillo);
         await responderBien(tester, juego);
@@ -1311,90 +1337,107 @@ void main() {
         expect(find.text('Volver al editor'), findsOneWidget);
       });
 
-      testWidgets('un juego con los 10 tipos de reto se juega entero y se cierra', (
-        tester,
-      ) async {
-        await tester.binding.setSurfaceSize(const Size(430, 1400));
-        final juego = juegoConTodosLosTipos();
-        await abrir(tester, pagina(juego), brillo);
-        await tester.binding.setSurfaceSize(const Size(430, 1400));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('lectura-texto')), findsOneWidget);
-        await responderBien(tester, juego);
+      testWidgets(
+        'un juego con los 10 tipos de reto se juega entero y se cierra',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(430, 1400));
+          final juego = juegoConTodosLosTipos();
+          await abrir(tester, pagina(juego), brillo);
+          await tester.binding.setSurfaceSize(const Size(430, 1400));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('lectura-texto')), findsOneWidget);
+          await responderBien(tester, juego);
 
-        expect(find.byType(FinJuego), findsOneWidget);
-        expect(find.byKey(const Key('check-acierto')), findsNothing);
-        expect(progreso.juegoAulaHecho(juego.id, juego.version), isTrue);
-        final enviado = repositorio.recibidos.values.single.values.single;
-        expect((enviado.aciertos, enviado.total), (9, 9),
-            reason: 'la tarjeta para leer no se puntúa');
-        expect(tester.takeException(), isNull);
-      });
+          expect(find.byType(FinJuego), findsOneWidget);
+          expect(find.byKey(const Key('check-acierto')), findsNothing);
+          expect(progreso.juegoAulaHecho(juego.id, juego.version), isTrue);
+          final enviado = repositorio.recibidos.values.single.values.single;
+          expect(
+            (enviado.aciertos, enviado.total),
+            (9, 9),
+            reason: 'la tarjeta para leer no se puntúa',
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
 
-      testWidgets('los fallos en ordenar, número y parejas dan pista sin avanzar', (
-        tester,
-      ) async {
-        await tester.binding.setSurfaceSize(const Size(430, 1400));
-        const juego = JuegoAula(
-          id: 'fallos',
-          titulo: 'Fallos',
-          plantilla: PlantillaAula.libre,
-          version: 1,
-          cursos: [3],
-          preguntas: [
-            OrdenarAula(
-              enunciado: 'Ciclo de la rana',
-              pasos: [
-                OpcionAula(texto: 'Huevo'),
-                OpcionAula(texto: 'Renacuajo'),
-                OpcionAula(texto: 'Rana'),
-              ],
-              pista: 'Empieza por el huevo.',
-            ),
-            NumeroAula(enunciado: '¿Patas de una araña?', respuesta: 8),
-            ParejasAula(
-              enunciado: 'Une',
-              parejas: [
-                (OpcionAula(texto: 'Vaca'), OpcionAula(texto: 'Hierba')),
-                (OpcionAula(texto: 'León'), OpcionAula(texto: 'Carne')),
-              ],
-            ),
-          ],
-        );
-        await abrir(tester, pagina(juego), brillo);
-        await tester.binding.setSurfaceSize(const Size(430, 1400));
-        await tester.pumpAndSettle();
+      testWidgets(
+        'los fallos en ordenar, número y parejas dan pista sin avanzar',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(430, 1400));
+          const juego = JuegoAula(
+            id: 'fallos',
+            titulo: 'Fallos',
+            plantilla: PlantillaAula.libre,
+            version: 1,
+            cursos: [3],
+            preguntas: [
+              OrdenarAula(
+                enunciado: 'Ciclo de la rana',
+                pasos: [
+                  OpcionAula(texto: 'Huevo'),
+                  OpcionAula(texto: 'Renacuajo'),
+                  OpcionAula(texto: 'Rana'),
+                ],
+                pista: 'Empieza por el huevo.',
+              ),
+              NumeroAula(enunciado: '¿Patas de una araña?', respuesta: 8),
+              ParejasAula(
+                enunciado: 'Une',
+                parejas: [
+                  (OpcionAula(texto: 'Vaca'), OpcionAula(texto: 'Hierba')),
+                  (OpcionAula(texto: 'León'), OpcionAula(texto: 'Carne')),
+                ],
+              ),
+            ],
+          );
+          await abrir(tester, pagina(juego), brillo);
+          await tester.binding.setSurfaceSize(const Size(430, 1400));
+          await tester.pumpAndSettle();
 
-        // Ordenar al revés: pista, sin check ni avance.
-        for (final i in [2, 1, 0]) {
-          await _tocar(tester, 'ordenar-paso-$i');
-        }
-        await _tocar(tester, 'comprobar-aula');
-        expect(find.text('Empieza por el huevo.'), findsOneWidget);
-        expect(find.byKey(const Key('check-acierto')), findsNothing);
-        expect(find.text('Ciclo de la rana'), findsOneWidget);
-        await _tocar(tester, 'ordenado-0');
-        await resolverReto(tester, juego.preguntas[0], (c) => _tocar(tester, c));
+          // Ordenar al revés: pista, sin check ni avance.
+          for (final i in [2, 1, 0]) {
+            await _tocar(tester, 'ordenar-paso-$i');
+          }
+          await _tocar(tester, 'comprobar-aula');
+          expect(find.text('Empieza por el huevo.'), findsOneWidget);
+          expect(find.byKey(const Key('check-acierto')), findsNothing);
+          expect(find.text('Ciclo de la rana'), findsOneWidget);
+          await _tocar(tester, 'ordenado-0');
+          await resolverReto(
+            tester,
+            juego.preguntas[0],
+            (c) => _tocar(tester, c),
+          );
 
-        // Número equivocado y luego el bueno.
-        await _tocar(tester, 'numero-tecla-6');
-        await _tocar(tester, 'comprobar-aula');
-        expect(find.byKey(const Key('pista-aula')), findsOneWidget);
-        await _tocar(tester, 'numero-borrar');
-        await resolverReto(tester, juego.preguntas[1], (c) => _tocar(tester, c));
+          // Número equivocado y luego el bueno.
+          await _tocar(tester, 'numero-tecla-6');
+          await _tocar(tester, 'comprobar-aula');
+          expect(find.byKey(const Key('pista-aula')), findsOneWidget);
+          await _tocar(tester, 'numero-borrar');
+          await resolverReto(
+            tester,
+            juego.preguntas[1],
+            (c) => _tocar(tester, c),
+          );
 
-        // Pareja equivocada.
-        await _tocar(tester, 'pareja-a-0');
-        await _tocar(tester, 'pareja-b-1');
-        expect(find.byKey(const Key('pista-aula')), findsOneWidget);
-        expect(find.byType(FinJuego), findsNothing);
-        await resolverReto(tester, juego.preguntas[2], (c) => _tocar(tester, c));
+          // Pareja equivocada.
+          await _tocar(tester, 'pareja-a-0');
+          await _tocar(tester, 'pareja-b-1');
+          expect(find.byKey(const Key('pista-aula')), findsOneWidget);
+          expect(find.byType(FinJuego), findsNothing);
+          await resolverReto(
+            tester,
+            juego.preguntas[2],
+            (c) => _tocar(tester, c),
+          );
 
-        expect(find.byType(FinJuego), findsOneWidget);
-        final enviado = repositorio.recibidos.values.single.values.single;
-        expect(enviado.respuestas, [false, false, false]);
-        expect(tester.takeException(), isNull);
-      });
+          expect(find.byType(FinJuego), findsOneWidget);
+          final enviado = repositorio.recibidos.values.single.values.single;
+          expect(enviado.respuestas, [false, false, false]);
+          expect(tester.takeException(), isNull);
+        },
+      );
     });
   }
 }

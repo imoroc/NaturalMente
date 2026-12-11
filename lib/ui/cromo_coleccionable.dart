@@ -4,11 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -816,6 +817,7 @@ class _MaterialOro extends StatelessWidget {
             'assets/cromos/textura-oro.webp',
             fit: BoxFit.fill,
             excludeFromSemantics: true,
+            frameBuilder: aparicionSuave,
           ),
           RepaintBoundary(
             child: ValueListenableBuilder<Offset>(
@@ -840,6 +842,7 @@ class _MaterialOro extends StatelessWidget {
                 color: const Color(0xFFFFF6D2),
                 colorBlendMode: BlendMode.modulate,
                 excludeFromSemantics: true,
+                frameBuilder: aparicionSuave,
               ),
             ),
           ),
@@ -1294,7 +1297,6 @@ class _ContenidoCromo extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 5),
                       child: FittedBox(
-                        fit: BoxFit.contain,
                         child: conseguida
                             ? _FiguraPlastico(
                                 luz: luz,

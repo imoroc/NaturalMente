@@ -1,9 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
@@ -19,18 +16,20 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/huerto_plantas.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/laboratorio_temperatura.dart';
 import 'package:naturalmente/ui/lupa_laboratorio.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/tarjeta_nivel.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 part 'juego/clasificar.dart';
-part 'juego/ordenar.dart';
 part 'juego/datos_tarjetas.dart';
 part 'juego/inspector_porte.dart';
+part 'juego/ordenar.dart';
 
 class JuegoPage extends StatefulWidget {
   const JuegoPage({required this.actividad, super.key});

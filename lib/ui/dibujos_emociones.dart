@@ -49,10 +49,10 @@ class DibujoEmocion extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
     child: IlustracionEstatica(
-        grupo: 'emociones',
-        id: id,
-        respaldo: CustomPaint(painter: _PintorCara(id)),
-      ),
+      grupo: 'emociones',
+      id: id,
+      respaldo: CustomPaint(painter: _PintorCara(id)),
+    ),
   );
 }
 

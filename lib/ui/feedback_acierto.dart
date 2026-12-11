@@ -1,17 +1,19 @@
-import 'dart:math' as math;
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/idiomas/idioma.dart';
-import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/zona.dart';
-import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/estilos_juego.dart';
-import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
+import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/atencion_paso.dart';
+import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/zona.dart';
+
 export 'package:naturalmente/ui/atencion_paso.dart';
 
 enum FasePaso {
@@ -115,7 +117,12 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
         bool guardado;
         try {
           guardado = await guardarConCromos();
-        } catch (_) {
+        } catch (error, pila) {
+          registrarError(
+            error,
+            pila,
+            'FeedbackAcierto.registrarGuardadoIntermedio',
+          );
           guardado = false;
         }
         if (guardado) {
@@ -136,7 +143,7 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
     final sesion = _sesionGuardado;
     for (final fallo in Map.of(_fallosPaso).entries) {
       if (sesion != _sesionGuardado) return false;
-      _guardadosPaso.remove(fallo.key);
+      unawaited(_guardadosPaso.remove(fallo.key));
       if (!await registrarGuardadoIntermedio(fallo.key, fallo.value)) {
         return false;
       }
@@ -337,7 +344,8 @@ mixin FeedbackAcierto<T extends StatefulWidget> on State<T> {
           guardados[fallo.key] = Future.value(true);
         }
         return await guardarConCromos();
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'FeedbackAcierto.registrarGuardadoFinal');
         return false;
       }
     });

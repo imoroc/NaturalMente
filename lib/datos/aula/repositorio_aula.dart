@@ -1,7 +1,7 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Perfil de un niño en la nube: su id y la llave mágica para recuperarlo.
 class PerfilNube {
@@ -261,7 +261,10 @@ class RepositorioAulaSupabase implements RepositorioAula {
   Future<void> desvincular(String perfilNube) async {
     await _sesion();
     // Las reglas solo dejan borrar los vínculos de este dispositivo.
-    await _cliente.from('dispositivo_perfil').delete().eq('perfil_id', perfilNube);
+    await _cliente
+        .from('dispositivo_perfil')
+        .delete()
+        .eq('perfil_id', perfilNube);
   }
 
   @override
@@ -338,7 +341,8 @@ abstract final class Nube {
         publishableKey: claveAnonima,
       );
       return RepositorioAulaSupabase(supabase.client);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Nube.abrir');
       return null;
     }
   }

@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
-import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _JuegoFinal extends StatefulWidget {
@@ -217,7 +217,9 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(AnimacionAcierto), findsNothing);
           expect(find.byType(FinJuego), findsOneWidget);
-          final zonaVisible = tester.getRect(find.byType(SingleChildScrollView));
+          final zonaVisible = tester.getRect(
+            find.byType(SingleChildScrollView),
+          );
           final inicio = tester
               .getTopLeft(
                 find
@@ -380,7 +382,9 @@ void main() {
       );
 
       for (final plataforma in [TargetPlatform.android, TargetPlatform.iOS]) {
-        testWidgets('Atrás en ${plataforma.name} vuelve al mundo', (tester) async {
+        testWidgets('Atrás en ${plataforma.name} vuelve al mundo', (
+          tester,
+        ) async {
           final guardado = Completer<bool>();
           await abrir(
             tester,

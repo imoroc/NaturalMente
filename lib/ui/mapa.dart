@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/zona.dart';
-import 'package:naturalmente/ui/boton_con_relieve.dart';
-import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/aula/aula_page.dart';
+import 'package:naturalmente/ui/boton_con_relieve.dart';
+import 'package:naturalmente/ui/cromos_zona.dart';
+import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:naturalmente/ui/perfiles/quien_juega.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
-import 'package:naturalmente/ui/cromos_zona.dart';
 
 class MapaPage extends StatelessWidget {
   const MapaPage({super.key});
@@ -243,21 +243,17 @@ class MapaPage extends StatelessWidget {
                             vertical: 16,
                           ),
                           onTap: () => abrir(const AulaPage()),
-                          child: Row(
+                          child: const Row(
                             children: [
-                              const _IlustracionInicio(
-                                'aula',
-                                ancho: 76,
-                                alto: 54,
-                              ),
-                              const SizedBox(width: 12),
-                              const Expanded(
+                              _IlustracionInicio('aula', ancho: 76, alto: 54),
+                              SizedBox(width: 12),
+                              Expanded(
                                 child: _TextoAcceso(
                                   titulo: 'Aula',
                                   descripcion: 'Los juegos de tu profe',
                                 ),
                               ),
-                              const _FlechaInicio(tono: Color(0xFFE3F1FB)),
+                              _FlechaInicio(tono: Color(0xFFE3F1FB)),
                             ],
                           ),
                         ),
@@ -634,6 +630,7 @@ class _IlustracionInicio extends StatelessWidget {
     height: alto,
     fit: BoxFit.contain,
     excludeFromSemantics: true,
+    frameBuilder: aparicionSuave,
   );
 }
 

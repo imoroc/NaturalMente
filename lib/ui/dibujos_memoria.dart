@@ -753,7 +753,7 @@ class PintorCartaMemoria extends CustomPainter {
       1.8,
       const Color(0xFF7C5A3A),
     );
-    _hoja(c, const Offset(53, 21), -.5, 22, color: const Color(0xFF4CAF50));
+    _hoja(c, const Offset(53, 21), -.5, 22);
   }
 
   void _tallo(Canvas c) {
@@ -1020,7 +1020,7 @@ class PintorCartaMemoria extends CustomPainter {
       estambres ? 2 : 2.8,
       colorPistilo,
     );
-    final estigma = const Offset(50, 33);
+    const estigma = Offset(50, 33);
     c.drawCircle(
       estigma,
       estambres ? 3 : 4.5,
@@ -1187,7 +1187,7 @@ class PintorCartaMemoria extends CustomPainter {
       _gota(c, Offset(x, y), 11);
     }
     _tierra(c, 42, 96);
-    final mojado = Rect.fromLTRB(6, 42, 94, 70);
+    const mojado = Rect.fromLTRB(6, 42, 94, 70);
     c.drawRect(
       mojado,
       _g(mojado, const [Color(0x6638BDF8), Color(0x0038BDF8)]),
@@ -1490,7 +1490,7 @@ class PintorCartaMemoria extends CustomPainter {
 
   void _campo(Canvas c) {
     // Un ribazo con hierbas y flores silvestres que nadie ha sembrado.
-    final cielo = const Rect.fromLTRB(4, 6, 96, 62);
+    const cielo = Rect.fromLTRB(4, 6, 96, 62);
     c.drawRRect(
       RRect.fromRectAndRadius(cielo, const Radius.circular(10)),
       _g(cielo, const [Color(0xFFBAE6FD), Color(0xFFF0F9FF)]),
@@ -1716,7 +1716,7 @@ class PintorDorsoMemoria extends CustomPainter {
       20,
       color: const Color(0xFF43A047),
     );
-    _hoja(canvas, const Offset(0, -6), -.5, 22, color: const Color(0xFF4CAF50));
+    _hoja(canvas, const Offset(0, -6), -.5, 22);
     canvas.drawArc(
       Rect.fromCenter(center: const Offset(0, 20), width: 30, height: 8),
       _pi,

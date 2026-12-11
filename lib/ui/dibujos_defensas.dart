@@ -1597,7 +1597,7 @@ class PintorEscenaDefensa extends CustomPainter {
     // El virus, con su interrogación.
     pintarVirus(canvas, Offset(156, alto * .55), 20);
     // Una interrogación: ¿qué pasará cuando llegue?
-    final pregunta = _trazo(4.4, _contorno);
+    final pregunta = _trazo(4.4);
     canvas.drawPath(
       Path()
         ..moveTo(176, 16)
@@ -2006,7 +2006,7 @@ class PintorCorte extends CustomPainter {
         const Offset(100, 14),
         _trazo(.8, const Color(0xFFC2410C)),
       );
-      final dermis = const Rect.fromLTWH(0, 23, 100, 37);
+      const dermis = Rect.fromLTWH(0, 23, 100, 37);
       canvas.drawRect(dermis, _relleno(const Color(0xFFFDE2D2)));
       final fibra = _trazo(.5, const Color(0xFFF5C0A8));
       for (var y = 26.0; y < 58; y += 4) {
@@ -2106,7 +2106,7 @@ class PintorCorte extends CustomPainter {
       final ultima = i == colocadas - 1;
       final p = ultima
           ? Offset.lerp(
-              Offset(50, -6),
+              const Offset(50, -6),
               destino,
               Curves.easeOut.transform(llegada),
             )!

@@ -118,30 +118,6 @@ Color colorSangre(double oxigeno) =>
 /// Cuántos latidos caben en la tira de cada ritmo.
 const golpesLatido = {'lento': 2, 'normal': 4, 'rapido': 7};
 
-/// Un corazón con forma de corazón, centrado en [c] y de ancho [a].
-Path caminoCorazon(Offset c, double a) {
-  final m = a / 2;
-  return Path()
-    ..moveTo(c.dx, c.dy + m * .95)
-    ..cubicTo(
-      c.dx - m * 1.4,
-      c.dy + m * .1,
-      c.dx - m * .9,
-      c.dy - m * 1.05,
-      c.dx,
-      c.dy - m * .45,
-    )
-    ..cubicTo(
-      c.dx + m * .9,
-      c.dy - m * 1.05,
-      c.dx + m * 1.4,
-      c.dy + m * .1,
-      c.dx,
-      c.dy + m * .95,
-    )
-    ..close();
-}
-
 /// Lo que crece un corazón en cada latido, con [fase] de 0 a 1 y [golpes]
 /// latidos en ese tiempo.
 double escalaLatido(double fase, int golpes) {
@@ -262,7 +238,7 @@ void globuloRojo(Canvas canvas, Offset c, double r, Color color) {
     Paint()
       ..shader = RadialGradient(
         colors: [
-          _oscuro(color, .2),
+          _oscuro(color),
           color,
           _claro(color, .25),
           color,
@@ -332,7 +308,7 @@ void _ninoPerfil(
     _pintar(
       canvas,
       _capsula(Offset.zero, rodilla, .085 * k),
-      lejos ? _oscuro(_pantalon, .2) : _pantalon,
+      lejos ? _oscuro(_pantalon) : _pantalon,
     );
     _pintar(canvas, _capsula(rodilla, tobillo, .07 * k), piel);
     // La zapatilla, apuntando hacia delante.
@@ -357,7 +333,7 @@ void _ninoPerfil(
     final codo = hombro + dir(a, brazo);
     final mano = codo + dir(a + doblezCodo, antebrazo);
     final piel = lejos ? _oscuro(_piel, .14) : _piel;
-    final manga = lejos ? _oscuro(camiseta, .2) : camiseta;
+    final manga = lejos ? _oscuro(camiseta) : camiseta;
     _pintar(canvas, _capsula(codo, mano, .058 * k), piel);
     _pintar(canvas, _circ(mano, .036 * k), piel);
     _pintar(canvas, _capsula(hombro, codo, .07 * k), manga);
@@ -1449,7 +1425,7 @@ void _pulmones(Canvas canvas, Offset c, double a, {double llenado = 1}) {
     cisura,
   );
   // Tráquea con sus anillos y el árbol de los bronquios.
-  final via = const Color(0xFFCBD5E1);
+  const via = Color(0xFFCBD5E1);
   _pintar(
     canvas,
     _capsula(Offset(0, -a * .62), Offset(0, -a * .16), a * .09),
@@ -1492,7 +1468,7 @@ void _pulmones(Canvas canvas, Offset c, double a, {double llenado = 1}) {
 /// Un músculo con forma de huso: tendones arriba y abajo y las fibras en
 /// haces.
 void _musculoPierna(Canvas canvas, Offset c, double a) {
-  final tendon = const Color(0xFFF5F0E6);
+  const tendon = Color(0xFFF5F0E6);
   _pintar(
     canvas,
     _capsula(c + Offset(0, -a * .5), c + Offset(0, -a * .3), a * .12),
@@ -1937,7 +1913,7 @@ class PintorIntercambio extends CustomPainter {
     }
     // La pared del capilar: células planas con su núcleo, muy finas.
     final grueso = h * .028;
-    final celulas = 7;
+    const celulas = 7;
     for (var i = 0; i < celulas; i++) {
       final x0 = w * i / celulas;
       final x1 = w * (i + 1) / celulas - w * .006;

@@ -266,7 +266,10 @@ void main() {
           sobresSinLegendario: 10,
           catalogo: const [legendario, comun, otroComun],
         );
-        expect(antes.any((p) => p.objeto.rareza == RarezaNatu.legendario), isFalse);
+        expect(
+          antes.any((p) => p.objeto.rareza == RarezaNatu.legendario),
+          isFalse,
+        );
         final garantizado = sortearSobre(
           config: config,
           yaTiene: const {},

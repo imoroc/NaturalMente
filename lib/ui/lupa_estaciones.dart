@@ -1207,7 +1207,7 @@ extension _LupaEstaciones on _L {
       _r(colores[0]),
     );
     // Iconos de las estaciones.
-    final yi = base + .095;
+    const yi = base + .095;
     final xs = [
       izquierda + .5 * paso,
       izquierda + 3.5 * paso,

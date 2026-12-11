@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
-import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
+import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,7 +105,9 @@ void main() {
     expect(boton.onPressed, isNull);
   });
 
-  testWidgets('el aviso del sobre se puede cancelar sin gastar', (tester) async {
+  testWidgets('el aviso del sobre se puede cancelar sin gastar', (
+    tester,
+  ) async {
     final progreso = await _abrirArmario(tester, semillas: 500);
     await _tocar(tester, 'abrir-sobre-natu');
     expect(find.byKey(const Key('confirmar-sobre')), findsOneWidget);

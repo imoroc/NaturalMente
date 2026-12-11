@@ -170,6 +170,102 @@ void main() {
     },
   );
 
+  test('la sincronización automática solo actúa con llave y no se repite enseguida', () async {
+    final clase = _Dispositivo('clase', nube);
+    final perfil = clase.perfiles.activo;
+    final ahora = DateTime.now();
+    // Sin llave no hay nada que juntar.
+    expect(await clase.aula.sincronizarEnSegundoPlano(perfil.id), isFalse);
+
+    await clase.aula.crearLlave(perfil.id);
+    final despues = ahora.add(Aula.pausaSincronizacion * 2);
+    expect(
+      await clase.aula.sincronizarEnSegundoPlano(perfil.id, ahora: despues),
+      isTrue,
+    );
+    // Abrir y cerrar la app enseguida no vuelve a llamar a la nube.
+    expect(
+      await clase.aula.sincronizarEnSegundoPlano(
+        perfil.id,
+        ahora: despues.add(const Duration(minutes: 1)),
+      ),
+      isFalse,
+    );
+    expect(
+      await clase.aula.sincronizarEnSegundoPlano(
+        perfil.id,
+        ahora: despues.add(Aula.pausaSincronizacion),
+      ),
+      isTrue,
+    );
+  });
+
+  test(
+    'varias sincronizaciones a la vez del mismo niño se hacen una sola vez',
+    () async {
+      final clase = _Dispositivo('clase', nube);
+      final perfil = clase.perfiles.activo;
+      await clase.aula.crearLlave(perfil.id);
+      final antes = clase.repo.sincronizaciones;
+      // La automática, la de Aula y el botón, todas a la vez.
+      final resultados = await Future.wait([
+        clase.aula.sincronizar(perfil.id),
+        clase.aula.sincronizar(perfil.id),
+        clase.aula.sincronizarEnSegundoPlano(
+          perfil.id,
+          ahora: DateTime.now().add(const Duration(days: 1)),
+        ),
+      ]);
+      expect(resultados, everyElement(isTrue));
+      expect(clase.repo.sincronizaciones - antes, 1);
+    },
+  );
+
+  test('cambiar el nombre con llave da una llave nueva y el otro dispositivo la recupera con el nombre nuevo', () async {
+    final clase = _Dispositivo(
+      'clase',
+      nube,
+      valores: {'economia/semillas': 10},
+    );
+    final perfil = clase.perfiles.activo;
+    final llave = Llave.leer((await clase.aula.crearLlave(perfil.id))!.llave)!;
+    final casa = _Dispositivo('casa', nube);
+    await casa.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave);
+    final enCasa = casa.perfiles.activo.id;
+    final jugadoresEnCasa = casa.perfiles.lista.length;
+
+    // Sin conexión no se cambia nada, ni aquí ni en la nube.
+    clase.repo.sinConexion = true;
+    final renombrado = perfil.copiar(animal: 'nutria', adjetivo: 'tenaz');
+    expect(await clase.aula.renombrar(renombrado), isFalse);
+    expect(clase.perfiles.activo.animal, perfil.animal);
+    clase.repo.sinConexion = false;
+
+    // Con conexión: nombre nuevo aquí y en la nube, y llave nueva.
+    expect(await clase.aula.renombrar(renombrado), isTrue);
+    expect(clase.perfiles.activo.animal, 'nutria');
+    final llaveNueva = Llave.leer(clase.aula.perfilNube(perfil.id)!.llave)!;
+    expect(llaveNueva, isNot(llave));
+
+    // La tablet de casa pierde el acceso y lo recupera con nombre y llave
+    // nuevos, sin crear otro jugador y con el nombre al día.
+    expect(await casa.aula.sincronizar(enCasa), isFalse);
+    expect(casa.aula.desvinculado(enCasa), isTrue);
+    expect(
+      await casa.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave),
+      ResultadoCanje.noCoincide,
+    );
+    expect(
+      await casa.aula.canjearLlave('nutria', 'tenaz', llaveNueva),
+      ResultadoCanje.recuperado,
+    );
+    expect(casa.perfiles.lista, hasLength(jugadoresEnCasa));
+    expect(casa.perfiles.activo.id, enCasa);
+    expect(casa.perfiles.activo.animal, 'nutria');
+    expect(casa.perfiles.activo.adjetivo, 'tenaz');
+    expect(casa.aula.desvinculado(enCasa), isFalse);
+  });
+
   test('la llave se lee y se escribe en el formato de la base de datos', () {
     expect(Llave.leer(' Zorro-Pino-Nube-07 ')?.texto, 'zorro-pino-nube-07');
     expect(Llave.leer('zorro-pino-07'), isNull);
@@ -179,7 +275,11 @@ void main() {
   });
 
   test('si se cambia la llave en otro dispositivo, este lo avisa y no duplica al niño', () async {
-    final clase = _Dispositivo('clase', nube, valores: {'economia/semillas': 10});
+    final clase = _Dispositivo(
+      'clase',
+      nube,
+      valores: {'economia/semillas': 10},
+    );
     final perfil = clase.perfiles.activo;
     final llave = Llave.leer((await clase.aula.crearLlave(perfil.id))!.llave)!;
     final casa = _Dispositivo('casa', nube);
@@ -209,47 +309,81 @@ void main() {
 
     // Con la llave nueva vuelve a su mismo Natu y se envía lo pendiente.
     expect(
-      await casa.aula.canjearLlave(perfil.animal, perfil.adjetivo, Llave.leer(nueva!.llave)!),
+      await casa.aula.canjearLlave(
+        perfil.animal,
+        perfil.adjetivo,
+        Llave.leer(nueva!.llave)!,
+      ),
       ResultadoCanje.recuperado,
     );
     await casa.aula.enviarPendientes();
-    expect(casa.perfiles.lista, hasLength(2), reason: 'el mismo Natu, no uno nuevo');
+    expect(
+      casa.perfiles.lista,
+      hasLength(2),
+      reason: 'el mismo Natu, no uno nuevo',
+    );
     expect(casa.aula.desvinculado(enCasa), isFalse);
     expect(casa.aula.pendientes(enCasa), isEmpty);
     expect(nube.totalRecibidos, 1);
   });
 
-  test('quitar un jugador de un dispositivo no borra su progreso de la nube', () async {
-    final clase = _Dispositivo('clase', nube, valores: {'economia/semillas': 30});
-    final perfil = clase.perfiles.activo;
-    final llave = Llave.leer((await clase.aula.crearLlave(perfil.id))!.llave)!;
-    final tablet = _Dispositivo('tablet-cole', nube);
-    await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave);
-    final enTablet = tablet.perfiles.activo.id;
+  test(
+    'quitar un jugador de un dispositivo no borra su progreso de la nube',
+    () async {
+      final clase = _Dispositivo(
+        'clase',
+        nube,
+        valores: {'economia/semillas': 30},
+      );
+      final perfil = clase.perfiles.activo;
+      final llave = Llave.leer(
+        (await clase.aula.crearLlave(perfil.id))!.llave,
+      )!;
+      final tablet = _Dispositivo('tablet-cole', nube);
+      await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave);
+      final enTablet = tablet.perfiles.activo.id;
 
-    expect(await tablet.aula.quitarDeEsteDispositivo(enTablet), ResultadoQuitar.quitado);
-    expect(tablet.perfiles.lista, hasLength(1));
-    expect(nube.perfilesBorrados, isEmpty);
-    // En la otra tablet sigue igual y esta puede volver a traerlo.
-    expect(await clase.aula.sincronizar(perfil.id), isTrue);
-    expect(clase.semillas, 30);
-    expect(
-      await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave),
-      ResultadoCanje.recuperado,
-    );
-    expect(tablet.semillas, 30);
-  });
+      expect(
+        await tablet.aula.quitarDeEsteDispositivo(enTablet),
+        ResultadoQuitar.quitado,
+      );
+      expect(tablet.perfiles.lista, hasLength(1));
+      expect(nube.perfilesBorrados, isEmpty);
+      // En la otra tablet sigue igual y esta puede volver a traerlo.
+      expect(await clase.aula.sincronizar(perfil.id), isTrue);
+      expect(clase.semillas, 30);
+      expect(
+        await tablet.aula.canjearLlave(perfil.animal, perfil.adjetivo, llave),
+        ResultadoCanje.recuperado,
+      );
+      expect(tablet.semillas, 30);
+    },
+  );
 
   test('no se quita un jugador con partidas sin enviar', () async {
     final clase = _Dispositivo('clase', nube);
-    final otro = await clase.perfiles.crear(animal: 'lobo', adjetivo: 'feliz', color: 'azul');
+    final otro = await clase.perfiles.crear(
+      animal: 'lobo',
+      adjetivo: 'feliz',
+      color: 'azul',
+    );
     await clase.aula.crearLlave(otro!.id);
     clase.repo.sinConexion = true;
     await clase.aula.guardarResultado(
       otro.id,
-      ResultadoAula(idLocal: 'p1', juegoId: 'j', version: 1, aciertos: 1, total: 1, jugado: DateTime(2026)),
+      ResultadoAula(
+        idLocal: 'p1',
+        juegoId: 'j',
+        version: 1,
+        aciertos: 1,
+        total: 1,
+        jugado: DateTime(2026),
+      ),
     );
-    expect(await clase.aula.quitarDeEsteDispositivo(otro.id), ResultadoQuitar.pendientes);
+    expect(
+      await clase.aula.quitarDeEsteDispositivo(otro.id),
+      ResultadoQuitar.pendientes,
+    );
     expect(clase.perfiles.lista, hasLength(2));
   });
 }

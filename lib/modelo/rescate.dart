@@ -144,8 +144,7 @@ class Especie {
   final List<ElementoMapa> elementos;
   final List<Medida> medidas;
 
-  List<ElementoMapa> get amenazas =>
-      elementos.where((e) => e.amenaza).toList();
+  List<ElementoMapa> get amenazas => elementos.where((e) => e.amenaza).toList();
 
   factory Especie.desdeMapa(Map<String, dynamic> mapa) {
     List<T> lista<T>(String clave, T Function(Map<String, dynamic>) crear) =>
@@ -283,7 +282,9 @@ class Rescate {
             usadas.toSet().length == usadas.length &&
             usadas.every(medidas.contains) &&
             especie.amenazas.every((a) => a.resuelto.isNotEmpty) &&
-            especie.medidas.every((m) => m.nombre.isNotEmpty && m.mal.isNotEmpty) &&
+            especie.medidas.every(
+              (m) => m.nombre.isNotEmpty && m.mal.isNotEmpty,
+            ) &&
             especie.elementos.every(
               (e) =>
                   e.frase.isNotEmpty &&
@@ -292,7 +293,9 @@ class Rescate {
                   e.y >= 0 &&
                   e.y <= 1,
             );
-        if (!bien) throw ArgumentError('El mapa de ${especie.id} está incompleto.');
+        if (!bien) {
+          throw ArgumentError('El mapa de ${especie.id} está incompleto.');
+        }
       }
     }
   }

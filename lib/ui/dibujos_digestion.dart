@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -137,8 +138,8 @@ class DiagramaDigestivo extends StatelessWidget {
           Widget ilustracion(String ruta) => Image.asset(
             ruta,
             fit: BoxFit.fill,
-            filterQuality: FilterQuality.medium,
             excludeFromSemantics: true,
+            frameBuilder: aparicionSuave,
           );
           void elegirEn(Offset local) {
             final zona = zonaDigestiva(local, tamano, activas);

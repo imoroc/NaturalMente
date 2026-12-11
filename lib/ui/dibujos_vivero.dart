@@ -71,9 +71,9 @@ class DibujoVivero extends StatelessWidget {
         color: fase == 'seca' ? const Color(0x88766344) : null,
         colorBlendMode: BlendMode.srcATop,
         excludeFromSemantics: true,
-        frameBuilder: (context, imagen, frame, _) {
-          if (frame == null) return respaldo;
-          return Stack(
+        frameBuilder: (context, imagen, frame, sincrona) {
+          if (frame == null) return huecoIlustracion(respaldo);
+          final escena = Stack(
             fit: StackFit.expand,
             children: [
               CustomPaint(
@@ -94,6 +94,7 @@ class DibujoVivero extends StatelessWidget {
               ),
             ],
           );
+          return sincrona ? escena : AparecerSuave(child: escena);
         },
         errorBuilder: (context, error, stackTrace) => respaldo,
       ),
@@ -645,7 +646,7 @@ void _adulta(Canvas canvas, String planta) {
         Offset(8, -35),
         Offset(-1, -33),
       ]) {
-        canvas.drawLine(Offset(0, -30), p, _trazo(_tallo, .6));
+        canvas.drawLine(const Offset(0, -30), p, _trazo(_tallo, .6));
         _florPatata(canvas, p, 2.8);
       }
     case 'fresa':
@@ -1171,15 +1172,7 @@ void _tulipa(Canvas canvas, Offset c, double escala) {
 
 /// Una hoja de tulipán: larga, ancha y un poco azulada.
 void _hojaTulipan(Canvas canvas, Offset base, double angulo, double largo) {
-  _hoja(
-    canvas,
-    base,
-    angulo,
-    largo,
-    const Color(0xFF3F9E6A),
-    ancho: .2,
-    nervios: false,
-  );
+  _hoja(canvas, base, angulo, largo, const Color(0xFF3F9E6A), ancho: .2);
 }
 
 void _bulbo(Canvas canvas, Offset c, double escala) {

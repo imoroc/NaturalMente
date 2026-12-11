@@ -249,12 +249,7 @@ class _ClaroPainter extends CustomPainter {
       canvas.save();
       canvas.translate(r.left * 600, r.top * 360);
       canvas.scale(r.width * 600 / 130, r.height * 360 / 130);
-      _animal(
-        canvas,
-        id,
-        menosHierba: menosHierba,
-        menosConejos: menosConejos,
-      );
+      _animal(canvas, id, menosHierba: menosHierba, menosConejos: menosConejos);
       canvas.restore();
     }
     // Flores pequeñas, fuera de los destinos.
@@ -326,13 +321,33 @@ class _ClaroPainter extends CustomPainter {
       borde: const Color(0xFF6C543A),
     );
     final hojas = [
-      (26.0, -24.0, 44.0, seca ? const Color(0xFFC2A353) : const Color(0xFF47783D)),
+      (
+        26.0,
+        -24.0,
+        44.0,
+        seca ? const Color(0xFFC2A353) : const Color(0xFF47783D),
+      ),
       (36.0, -8.0, 62.0, const Color(0xFF639949)),
-      (49.0, -19.0, 58.0, seca ? const Color(0xFFCBB062) : const Color(0xFF4E8440)),
+      (
+        49.0,
+        -19.0,
+        58.0,
+        seca ? const Color(0xFFCBB062) : const Color(0xFF4E8440),
+      ),
       (61.0, 5.0, 74.0, const Color(0xFF79AE55)),
-      (73.0, -9.0, 63.0, seca ? const Color(0xFFC2A353) : const Color(0xFF568B43)),
+      (
+        73.0,
+        -9.0,
+        63.0,
+        seca ? const Color(0xFFC2A353) : const Color(0xFF568B43),
+      ),
       (86.0, 16.0, 67.0, const Color(0xFF6EA34E)),
-      (98.0, 24.0, 48.0, seca ? const Color(0xFFCBB062) : const Color(0xFF4B7D3E)),
+      (
+        98.0,
+        24.0,
+        48.0,
+        seca ? const Color(0xFFCBB062) : const Color(0xFF4B7D3E),
+      ),
     ];
     for (var i = 0; i < hojas.length; i++) {
       if (seca && i.isOdd) continue;
@@ -341,8 +356,18 @@ class _ClaroPainter extends CustomPainter {
         c,
         Path()
           ..moveTo(b.$1 - 5, 113)
-          ..quadraticBezierTo(b.$1 + b.$2 * .45, 111 - b.$3 * .58, b.$1 + b.$2, 113 - b.$3)
-          ..quadraticBezierTo(b.$1 + b.$2 * .32 + 7, 113 - b.$3 * .48, b.$1 + 6, 113)
+          ..quadraticBezierTo(
+            b.$1 + b.$2 * .45,
+            111 - b.$3 * .58,
+            b.$1 + b.$2,
+            113 - b.$3,
+          )
+          ..quadraticBezierTo(
+            b.$1 + b.$2 * .32 + 7,
+            113 - b.$3 * .48,
+            b.$1 + 6,
+            113,
+          )
           ..close(),
         b.$4,
         borde: tinta,

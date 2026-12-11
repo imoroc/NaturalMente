@@ -10,7 +10,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'como-viven-animales',
     pregunta: '¿Qué animal vuela de noche y es un mamífero?',
     opciones: ['El murciélago', 'El gorrión', 'La mariposa'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! El murciélago tiene pelo y sus crías toman leche, así que es un mamífero que vuela.',
   ),
   PreguntaExpedicion(
@@ -23,7 +22,6 @@ const _masFacil = <PreguntaExpedicion>[
       'Viaja al desierto',
       'Vive dentro del río',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El oso duerme casi todo el invierno en su osera y vive de la grasa que guardó en otoño.',
   ),
   PreguntaExpedicion(
@@ -32,7 +30,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'trucha-arroyo',
     pregunta: '¿Con qué respiran los peces dentro del agua?',
     opciones: ['Con branquias', 'Con pulmones', 'Con la nariz'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Genial! Las branquias toman el oxígeno que hay disuelto en el agua.',
   ),
@@ -42,7 +39,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'herbivoro',
     pregunta: '¿Qué toma el ternero, la cría de la vaca, cuando es pequeño?',
     opciones: ['Leche de su madre', 'Néctar de las flores', 'Agua de mar'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! Las crías de los mamíferos toman la leche de su madre.',
   ),
@@ -52,7 +48,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'claro-bosque',
     pregunta: '¿Cuántas patas tiene una araña?',
     opciones: ['Ocho', 'Seis', 'Cuatro'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Bien contado! Las arañas tienen ocho patas; los insectos, seis.',
   ),
@@ -63,7 +58,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'La gallina tiene el cuerpo cubierto de plumas.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Todas las aves tienen plumas.',
   ),
   PreguntaExpedicion(
@@ -94,7 +88,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las abejas fabrican miel con el néctar de las flores.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Las abejas recogen néctar y lo convierten en miel dentro de la colmena.',
   ),
   PreguntaExpedicion(
@@ -104,7 +97,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El caracol lleva su concha a cuestas.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! La concha protege su cuerpo blando y crece con él.',
   ),
@@ -180,7 +172,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Tengo el cuello muy largo y como las hojas de lo alto de los árboles. ¿Quién soy?',
     opciones: ['La jirafa', 'La cebra', 'El camello'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Con su cuello largo, la jirafa llega a las hojas que otros no alcanzan.',
   ),
   PreguntaExpedicion(
@@ -190,7 +181,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Nací en el agua con cola y sin patas; ahora salto y croo en la charca. ¿Quién soy?',
     opciones: ['La rana', 'El pato', 'El pez'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! La rana empieza siendo renacuajo y después le salen las patas.',
   ),
   PreguntaExpedicion(
@@ -200,7 +190,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Tengo ocho brazos con ventosas y vivo en el mar. ¿Quién soy?',
     opciones: ['El pulpo', 'La estrella de mar', 'El cangrejo'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! El pulpo se agarra a las rocas con las ventosas de sus ocho brazos.',
   ),
   PreguntaExpedicion(
@@ -210,7 +199,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los mamíferos tienen el cuerpo cubierto de ___.',
     opciones: ['pelo', 'escamas', 'plumas'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! El pelo abriga a los mamíferos, como el perro o el oso.',
   ),
@@ -221,7 +209,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los peces mueven sus ___ para nadar.',
     opciones: ['aletas', 'alas', 'patas'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Con las aletas y la cola, los peces avanzan y giran en el agua.',
   ),
   PreguntaExpedicion(
@@ -231,7 +218,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los animales que solo comen plantas se llaman ___.',
     opciones: ['herbívoros', 'carnívoros', 'omnívoros'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! La vaca, el conejo y la jirafa son herbívoros.',
   ),
   PreguntaExpedicion(
@@ -240,7 +226,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'planta-y-luz',
     pregunta: '¿Hacia dónde se gira la flor del girasol joven durante el día?',
     opciones: ['Hacia el sol', 'Hacia el suelo', 'Hacia la luna'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! El girasol joven sigue al sol de este a oeste.',
   ),
   PreguntaExpedicion(
@@ -249,7 +234,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'huerto',
     pregunta: '¿Qué le pasa a una planta si nadie la riega en muchos días?',
     opciones: ['Se marchita', 'Crece más deprisa', 'Da más flores'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Sin agua, la planta se pone mustia y puede secarse.',
   ),
   PreguntaExpedicion(
@@ -262,7 +246,6 @@ const _masFacil = <PreguntaExpedicion>[
       'Unas hojas pequeñas',
       'Una raíz',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Las pepitas son las semillas de la manzana.',
   ),
   PreguntaExpedicion(
@@ -271,7 +254,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'claro-bosque',
     pregunta: '¿En qué estación se caen las hojas de muchos árboles?',
     opciones: ['En otoño', 'En verano', 'En primavera'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! En otoño las hojas cambian de color y caen.',
   ),
   PreguntaExpedicion(
@@ -281,7 +263,6 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta:
         '¿Qué parte de la planta suele ser verde y recoge la luz del sol?',
     opciones: ['La hoja', 'La raíz', 'La semilla'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Las hojas usan la luz del sol para fabricar el alimento de la planta.',
   ),
   PreguntaExpedicion(
@@ -291,7 +272,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El cactus guarda agua en su tallo gordo.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! Así aguanta mucho tiempo sin lluvia en el desierto.',
   ),
@@ -314,7 +294,6 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta:
         'Las plantas son seres vivos, porque nacen, crecen y se reproducen.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Las plantas también son seres vivos, aunque no se muevan de sitio.',
   ),
   PreguntaExpedicion(
@@ -324,7 +303,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los colores y los olores de las flores atraen a las abejas.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Las abejas visitan las flores y llevan su polen de una a otra.',
   ),
   PreguntaExpedicion(
@@ -415,7 +393,6 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta:
         'Soy una flor muy grande y amarilla, y de mí salen pipas. ¿Quién soy?',
     opciones: ['El girasol', 'La amapola', 'La margarita'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Las pipas son las semillas del girasol.',
   ),
   PreguntaExpedicion(
@@ -425,7 +402,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Vivo en el desierto, tengo pinchos y casi no necesito agua. ¿Quién soy?',
     opciones: ['El cactus', 'El helecho', 'El nenúfar'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Los pinchos del cactus son hojas transformadas que pierden muy poca agua.',
   ),
   PreguntaExpedicion(
@@ -435,7 +411,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy naranja, crezco bajo tierra y a los conejos les encanto. ¿Quién soy?',
     opciones: ['La zanahoria', 'El tomate', 'La naranja'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! De la zanahoria comemos su raíz.',
   ),
   PreguntaExpedicion(
@@ -445,7 +420,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'La ___ sujeta la planta al suelo.',
     opciones: ['raíz', 'flor', 'hoja'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! La raíz sujeta la planta y bebe el agua de la tierra.',
   ),
@@ -456,7 +430,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Las abejas llevan el ___ de una flor a otra.',
     opciones: ['polen', 'agua', 'tallo'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Gracias al polen, la flor puede formar el fruto.',
   ),
   PreguntaExpedicion(
@@ -467,7 +440,6 @@ const _masFacil = <PreguntaExpedicion>[
     pregunta:
         'Dentro del fruto están las ___, que pueden dar una planta nueva.',
     opciones: ['semillas', 'hojas', 'raíces'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! El fruto protege las semillas y las ayuda a viajar.',
   ),
   PreguntaExpedicion(
@@ -476,7 +448,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'partes-del-cuerpo',
     pregunta: '¿Qué parte del cuerpo es dura y nos sostiene por dentro?',
     opciones: ['Los huesos', 'La piel', 'El pelo'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Los huesos forman el esqueleto, que nos sostiene.',
   ),
   PreguntaExpedicion(
@@ -485,7 +456,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'descanso',
     pregunta: '¿Cuántas horas necesita dormir cada noche un niño de tu edad?',
     opciones: ['Entre 9 y 12 horas', 'Entre 3 y 4 horas', 'Más de 18 horas'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Eso es! Dormir bastante te ayuda a crecer, aprender y tener energía.',
   ),
@@ -495,7 +465,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'avisos',
     pregunta: '¿Con qué parte del cuerpo notamos si algo quema o está frío?',
     opciones: ['Con la piel', 'Con los ojos', 'Con el pelo'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! La piel es el órgano del tacto y nota el calor, el frío y el dolor.',
   ),
   PreguntaExpedicion(
@@ -504,7 +473,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'partes-del-cuerpo',
     pregunta: '¿Para qué sudamos cuando corremos mucho?',
     opciones: ['Para refrescar el cuerpo', 'Para crecer más', 'Para ver mejor'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! El sudor se evapora de la piel y nos refresca.',
   ),
   PreguntaExpedicion(
@@ -513,7 +481,6 @@ const _masFacil = <PreguntaExpedicion>[
     fichaIlustracion: 'merienda',
     pregunta: '¿Qué es lo mejor para beber cuando tenemos sed?',
     opciones: ['Agua', 'Un refresco con azúcar', 'Un batido de chocolate'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El agua quita la sed sin azúcar añadido.',
   ),
   PreguntaExpedicion(
@@ -523,7 +490,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Cuando corremos, el corazón late más deprisa.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Así lleva más sangre a los músculos que trabajan.',
   ),
   PreguntaExpedicion(
@@ -533,7 +499,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los dientes de leche se caen y salen otros nuevos.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Los dientes nuevos son para toda la vida, así que hay que cuidarlos.',
   ),
   PreguntaExpedicion(
@@ -554,7 +519,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Mientras dormimos, el cuerpo descansa y crece.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Por eso es tan importante dormir bien.',
   ),
   PreguntaExpedicion(
@@ -649,7 +613,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Somos dos, estamos en la cara y nos cerramos para dormir. ¿Quiénes somos?',
     opciones: ['Los ojos', 'Las orejas', 'Las manos'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! Los párpados cierran los ojos al dormir y los protegen.',
   ),
@@ -660,7 +623,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Estoy en tu pecho y hago pum, pum sin parar. ¿Quién soy?',
     opciones: ['El corazón', 'El estómago', 'El cerebro'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! El corazón late todo el día, también mientras duermes.',
   ),
@@ -671,7 +633,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Somos blancos, vivimos en la boca y cortamos y masticamos. ¿Quiénes somos?',
     opciones: ['Los dientes', 'Los labios', 'La lengua'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! Los dientes trocean la comida para tragarla mejor.',
   ),
@@ -682,7 +643,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Oímos los sonidos con los ___.',
     opciones: ['oídos', 'ojos', 'pies'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! El oído recoge los sonidos y avisa al cerebro.',
   ),
   PreguntaExpedicion(
@@ -692,7 +652,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'La comida que tragamos llega al ___.',
     opciones: ['estómago', 'pulmón', 'corazón'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Eso es! En el estómago la comida se mezcla con jugos y se deshace.',
   ),
@@ -703,7 +662,6 @@ const _masFacil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Al respirar, el aire entra en los ___.',
     opciones: ['pulmones', 'huesos', 'ojos'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Los pulmones toman el oxígeno del aire.',
   ),
 ];
@@ -719,7 +677,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Tienen el cuerpo cubierto de plumas',
       'Respiran por branquias toda su vida',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Los reptiles tienen escamas, respiran con pulmones y casi todos ponen huevos.',
   ),
   PreguntaExpedicion(
@@ -732,7 +689,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Para respirar debajo del agua',
       'Para digerir los insectos',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Cambia de color según su ánimo, la luz y la temperatura, y así también se confunde con el entorno.',
   ),
   PreguntaExpedicion(
@@ -745,7 +701,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Para poner los huevos en el mar',
       'Para cambiar las plumas por pelo',
     ],
-    indiceCorrecto: 0,
     explicacion:
         '¡Genial! Ese viaje de ida y vuelta cada año se llama migración.',
   ),
@@ -759,7 +714,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Boca para comer',
       'Células',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Los invertebrados no tienen columna vertebral; son la mayoría de los animales.',
   ),
   PreguntaExpedicion(
@@ -772,7 +726,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Dos: cabeza y cola',
       'Cinco: una por cada ala y pata',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Las seis patas y las alas salen del tórax.',
   ),
   PreguntaExpedicion(
@@ -792,7 +745,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El tiburón es un pez que respira por branquias.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! A diferencia del delfín, el tiburón es un pez.',
   ),
   PreguntaExpedicion(
@@ -802,7 +754,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los anfibios tienen la piel desnuda y húmeda.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Por eso necesitan vivir cerca del agua o en sitios húmedos.',
   ),
   PreguntaExpedicion(
@@ -822,7 +773,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El buitre se alimenta sobre todo de animales muertos.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Es un carroñero y ayuda a limpiar el campo.',
   ),
   PreguntaExpedicion(
@@ -899,7 +849,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy un mamífero, vuelo de noche y me oriento con los ecos de mis chillidos. ¿Quién soy?',
     opciones: ['El murciélago', 'El búho', 'La polilla'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! El murciélago oye cómo rebotan sus chillidos y así «ve» en la oscuridad.',
   ),
   PreguntaExpedicion(
@@ -909,7 +858,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Tengo el lomo lleno de púas y, si me asusto, me hago una bola. ¿Quién soy?',
     opciones: ['El erizo', 'El topo', 'La ardilla'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Las púas del erizo son pelos duros y huecos.',
   ),
   PreguntaExpedicion(
@@ -919,7 +867,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy el animal más grande del planeta, vivo en el mar y respiro aire por un orificio en la cabeza. ¿Quién soy?',
     opciones: ['La ballena azul', 'El tiburón ballena', 'El calamar gigante'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! La ballena azul es un mamífero y puede medir unos 30 metros.',
   ),
   PreguntaExpedicion(
@@ -929,7 +876,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los animales que nacen de un huevo se llaman ___.',
     opciones: ['ovíparos', 'vivíparos', 'invertebrados'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Las aves, casi todos los reptiles y muchos peces e insectos son ovíparos.',
   ),
   PreguntaExpedicion(
@@ -940,7 +886,6 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta:
         'Las aves tienen el cuerpo cubierto de ___ y un pico sin dientes.',
     opciones: ['plumas', 'escamas', 'pelo'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Las plumas les dan calor y les sirven para volar.',
   ),
   PreguntaExpedicion(
@@ -950,7 +895,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Un animal que come plantas y también otros animales es ___.',
     opciones: ['omnívoro', 'herbívoro', 'carnívoro'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! El jabalí, el oso y las personas somos omnívoros.',
   ),
   PreguntaExpedicion(
@@ -963,7 +907,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Solo tierra',
       'Oscuridad y frío',
     ],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! Con eso la hoja hace la fotosíntesis y suelta oxígeno.',
   ),
@@ -977,7 +920,6 @@ const _masMedio = <PreguntaExpedicion>[
       'La caída de las hojas en otoño',
       'Cuando la raíz bebe agua',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El polen viaja con los insectos o con el viento.',
   ),
   PreguntaExpedicion(
@@ -986,7 +928,6 @@ const _masMedio = <PreguntaExpedicion>[
     fichaIlustracion: 'bosque-clima',
     pregunta: '¿Cómo es la hoja del pino, que sigue verde todo el invierno?',
     opciones: ['Perenne', 'Caduca', 'No tiene hojas'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Las agujas del pino son hojas perennes, que se renuevan poco a poco, nunca todas a la vez.',
   ),
   PreguntaExpedicion(
@@ -999,7 +940,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Pegado al pelo de los animales',
       'Volando con el viento',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! El coco tiene una capa de fibra con aire que lo hace flotar.',
   ),
   PreguntaExpedicion(
@@ -1012,7 +952,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Fabrica el polen',
       'Absorbe el agua del suelo',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Por dentro del tallo hay vasos que llevan la savia.',
   ),
   PreguntaExpedicion(
@@ -1022,7 +961,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los musgos no tienen flores ni raíces verdaderas.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! Se sujetan con unos pelitos y se reproducen por esporas.',
   ),
@@ -1033,7 +971,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las raíces absorben agua y sales minerales del suelo.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Esa mezcla es la savia bruta.',
   ),
   PreguntaExpedicion(
@@ -1053,7 +990,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El viento también puede llevar el polen de una planta a otra.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Así se polinizan el trigo, el maíz y el pino.',
   ),
   PreguntaExpedicion(
@@ -1147,7 +1083,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'No tengo flores ni semillas; debajo de mis hojas hay puntitos marrones llenos de esporas. ¿Quién soy?',
     opciones: ['El helecho', 'El pino', 'El rosal'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! Esos puntitos se llaman soros y guardan las esporas.',
   ),
@@ -1158,7 +1093,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy un árbol del monte mediterráneo, mis hojas duran todo el año y mi fruto es la bellota. ¿Quién soy?',
     opciones: ['La encina', 'El haya', 'El chopo'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! La encina aguanta los veranos secos con sus hojas duras.',
   ),
@@ -1169,7 +1103,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Vivo en charcas y mis hojas anchas y redondas flotan sobre el agua. ¿Quién soy?',
     opciones: ['El nenúfar', 'El cactus', 'La lavanda'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! Las hojas del nenúfar tienen aire dentro para flotar.',
   ),
@@ -1180,7 +1113,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'La ___ es el líquido que circula por dentro de la planta.',
     opciones: ['savia', 'sangre', 'leche'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! La savia lleva el agua y el alimento por toda la planta.',
   ),
@@ -1191,7 +1123,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Cuando una semilla empieza a crecer, decimos que está ___.',
     opciones: ['germinando', 'floreciendo', 'marchitándose'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Primero sale la raíz y después el tallo.',
   ),
   PreguntaExpedicion(
@@ -1201,7 +1132,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'El polen se fabrica en los ___ de la flor.',
     opciones: ['estambres', 'pétalos', 'sépalos'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Los estambres son la parte masculina de la flor.',
   ),
   PreguntaExpedicion(
@@ -1214,7 +1144,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Limpia los pulmones',
       'Hace latir el corazón',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! La digestión empieza en la boca, con los dientes y la saliva.',
   ),
   PreguntaExpedicion(
@@ -1227,7 +1156,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Porque así se cansan antes',
       'Porque juntos fabrican la sangre',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El bíceps dobla el brazo y el tríceps lo estira.',
   ),
   PreguntaExpedicion(
@@ -1236,7 +1164,6 @@ const _masMedio = <PreguntaExpedicion>[
     fichaIlustracion: 'merienda',
     pregunta: '¿Qué dientes usamos para cortar, como al dar un mordisco a un bocadillo?',
     opciones: ['Los incisivos', 'Las muelas', 'Los colmillos'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Los incisivos cortan, los colmillos desgarran y las muelas trituran.',
   ),
   PreguntaExpedicion(
@@ -1249,7 +1176,6 @@ const _masMedio = <PreguntaExpedicion>[
       'Aire y comida sin digerir',
       'Solo agua',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Y de vuelta recoge los desechos de las células.',
   ),
   PreguntaExpedicion(
@@ -1258,7 +1184,6 @@ const _masMedio = <PreguntaExpedicion>[
     fichaIlustracion: 'sentidos',
     pregunta: '¿Qué le pasa a la pupila del ojo cuando hay mucha luz?',
     opciones: ['Se hace más pequeña', 'Se hace más grande', 'Cambia de color'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Así entra menos luz y el ojo se protege.',
   ),
   PreguntaExpedicion(
@@ -1268,7 +1193,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El cráneo protege el cerebro.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! El cráneo es como un casco de hueso.',
   ),
   PreguntaExpedicion(
@@ -1278,7 +1202,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Al espirar, expulsamos dióxido de carbono.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Tomamos oxígeno al inspirar y soltamos dióxido de carbono al espirar.',
   ),
   PreguntaExpedicion(
@@ -1308,7 +1231,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los huesos están vivos y se pueden curar si se rompen.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! Por eso una escayola sujeta el hueso mientras se suelda.',
   ),
@@ -1386,7 +1308,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy el órgano más grande de dentro del cuerpo, estoy bajo las costillas de la derecha y fabrico la bilis. ¿Quién soy?',
     opciones: ['El hígado', 'El riñón', 'El corazón'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! La bilis del hígado ayuda a digerir las grasas.',
   ),
   PreguntaExpedicion(
@@ -1396,7 +1317,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy un músculo con forma de cúpula debajo de los pulmones; cuando bajo, entra el aire. ¿Quién soy?',
     opciones: ['El diafragma', 'El corazón', 'El estómago'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! El hipo son saltitos del diafragma.',
   ),
   PreguntaExpedicion(
@@ -1406,7 +1326,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy el órgano más grande del cuerpo, te cubro entero y te aviso del frío y del calor. ¿Quién soy?',
     opciones: ['La piel', 'El hígado', 'El cerebro'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! La piel nos protege de los microbios y del sol.',
   ),
   PreguntaExpedicion(
@@ -1416,7 +1335,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Las ___ llevan la sangre desde el corazón a todo el cuerpo.',
     opciones: ['arterias', 'venas', 'neuronas'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! Las arterias salen del corazón y las venas vuelven a él.',
   ),
@@ -1427,7 +1345,6 @@ const _masMedio = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los ___ unen los músculos a los huesos.',
     opciones: ['tendones', 'dientes', 'pulmones'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El tendón de Aquiles une el músculo de la pantorrilla al talón.',
   ),
   PreguntaExpedicion(
@@ -1438,7 +1355,6 @@ const _masMedio = <PreguntaExpedicion>[
     pregunta:
         'Las ___ entrenan a nuestras defensas para reconocer un microbio.',
     opciones: ['vacunas', 'vitaminas', 'tiritas'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Así, si llega el microbio de verdad, el cuerpo lo vence deprisa.',
   ),
 ];
@@ -1454,7 +1370,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Los reptiles y los anfibios',
       'Los peces y los reptiles',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Son de sangre caliente, y el pelo y las plumas les ayudan a no perder calor.',
   ),
   PreguntaExpedicion(
@@ -1464,7 +1379,6 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta:
         '¿A qué grupo de invertebrados pertenecen la medusa y la anémona?',
     opciones: ['A los cnidarios', 'A los moluscos', 'A los artrópodos'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Los cnidarios tienen tentáculos con células urticantes que pican.',
   ),
   PreguntaExpedicion(
@@ -1473,7 +1387,6 @@ const _masDificil = <PreguntaExpedicion>[
     fichaIlustracion: 'delfin',
     pregunta: 'La estrella de mar y el erizo de mar tienen el cuerpo en forma de estrella o de disco y la piel con espinas. ¿Qué son?',
     opciones: ['Equinodermos', 'Gusanos', 'Poríferos'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! «Equinodermo» quiere decir «piel con espinas».',
   ),
   PreguntaExpedicion(
@@ -1486,7 +1399,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Es venenoso para las personas',
       'Se come los árboles de la orilla',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Las especies invasoras rompen el equilibrio de los ecosistemas donde llegan.',
   ),
   PreguntaExpedicion(
@@ -1499,7 +1411,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Porque cambian de estación',
       'Porque así cambian de color',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Sueltan el exoesqueleto viejo y fabrican uno nuevo más grande.',
   ),
   PreguntaExpedicion(
@@ -1509,7 +1420,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Hay mamíferos que ponen huevos, como el ornitorrinco.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Pone huevos, pero sus crías toman leche, por eso es un mamífero.',
   ),
   PreguntaExpedicion(
@@ -1529,7 +1439,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Los hongos y las bacterias descomponen los restos de los seres vivos y devuelven nutrientes al suelo.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Son los descomponedores; sin ellos los restos se amontonarían.',
   ),
   PreguntaExpedicion(
@@ -1539,7 +1448,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'El esqueleto del tiburón es de cartílago, no de hueso.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! El cartílago es más flexible, como el de nuestras orejas.',
   ),
@@ -1622,7 +1530,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy un felino con pinceles negros en las orejas, cazo conejos en el monte mediterráneo y estuve a punto de desaparecer. ¿Quién soy?',
     opciones: ['El lince ibérico', 'El gato montés', 'El zorro'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Gracias a su protección, hoy hay muchos más linces que hace veinte años.',
   ),
   PreguntaExpedicion(
@@ -1632,7 +1539,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Parezco una roca o una planta, pero soy un animal que vive en colonias y forma arrecifes. ¿Quién soy?',
     opciones: ['El coral', 'El alga', 'La anémona'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! El coral es un cnidario, pariente de las medusas.',
   ),
@@ -1643,7 +1549,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'No tengo patas ni huesos, mi cuerpo está dividido en anillos y remuevo la tierra para airearla. ¿Quién soy?',
     opciones: ['La lombriz de tierra', 'La serpiente', 'La babosa'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! La lombriz es un anélido, un gusano de anillos.',
   ),
   PreguntaExpedicion(
@@ -1653,7 +1558,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los artrópodos tienen un esqueleto por fuera llamado ___.',
     opciones: ['exoesqueleto', 'columna vertebral', 'caparazón de hueso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! El exoesqueleto los protege y sujeta sus músculos.',
   ),
@@ -1664,7 +1568,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Algunos animales, como el lirón, pasan el invierno en un sueño profundo llamado ___.',
     opciones: ['hibernación', 'migración', 'metamorfosis'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Al hibernar, el corazón late más despacio y el cuerpo gasta muy poca energía.',
   ),
   PreguntaExpedicion(
@@ -1674,7 +1577,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Todos los individuos de la misma especie que viven en un lugar forman una ___.',
     opciones: ['población', 'comunidad', 'cadena alimentaria'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Varias poblaciones juntas forman una comunidad.',
   ),
   PreguntaExpedicion(
@@ -1687,7 +1589,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Hacer la fotosíntesis',
       'Germinar',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! La fotosíntesis solo ocurre con luz, pero la respiración no para nunca.',
   ),
   PreguntaExpedicion(
@@ -1700,7 +1601,6 @@ const _masDificil = <PreguntaExpedicion>[
       'El pino no tiene raíces',
       'El manzano no hace la fotosíntesis',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El pino es una gimnosperma; el manzano, una angiosperma con flores y frutos.',
   ),
   PreguntaExpedicion(
@@ -1709,7 +1609,6 @@ const _masDificil = <PreguntaExpedicion>[
     fichaIlustracion: 'hoja-fabrica',
     pregunta: '¿Qué sustancia verde de las hojas capta la luz del sol?',
     opciones: ['La clorofila', 'La savia bruta', 'El néctar'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! La clorofila está en los cloroplastos de las células de la hoja.',
   ),
   PreguntaExpedicion(
@@ -1722,7 +1621,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Porque la raíz lo empuja',
       'Porque pesa más por un lado',
     ],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! Así sus hojas reciben más luz para hacer la fotosíntesis.',
   ),
@@ -1736,7 +1634,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Con esporas que vuelan',
       'Con el polen de sus flores',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! Es una reproducción asexual, y la planta hija es igual que la madre.',
   ),
   PreguntaExpedicion(
@@ -1746,7 +1643,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las plantas carnívoras atrapan insectos porque viven en suelos pobres en nutrientes.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Los insectos les dan el nitrógeno que no encuentran en el suelo; el resto lo fabrican con la luz.',
   ),
   PreguntaExpedicion(
@@ -1766,7 +1662,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'La savia elaborada lleva el alimento desde las hojas al resto de la planta.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Viaja por los vasos liberianos hasta la raíz, el tallo y los frutos.',
   ),
   PreguntaExpedicion(
@@ -1776,7 +1671,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las plantas pierden agua en forma de vapor por los estomas de las hojas.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! Es la transpiración, y ayuda a que la savia bruta suba.',
   ),
@@ -1867,7 +1761,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy el gas que las plantas sueltan al hacer la fotosíntesis y el que tú respiras. ¿Quién soy?',
     opciones: ['El oxígeno', 'El dióxido de carbono', 'El nitrógeno'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Gracias a las plantas y a las algas hay oxígeno en el aire.',
   ),
   PreguntaExpedicion(
@@ -1877,7 +1770,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy un árbol mediterráneo de hojas perennes y plateadas, y de mi fruto se saca aceite. ¿Quién soy?',
     opciones: ['El olivo', 'El almendro', 'El castaño'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! El olivo puede vivir cientos de años.',
   ),
   PreguntaExpedicion(
@@ -1887,7 +1779,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy la unión de un hongo y un alga; crezco sobre rocas y troncos, y solo vivo donde el aire está limpio. ¿Quién soy?',
     opciones: ['El liquen', 'El musgo', 'El moho'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! El alga fabrica alimento y el hongo da cobijo y agua, así que se ayudan.',
   ),
   PreguntaExpedicion(
@@ -1897,7 +1788,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Las plantas con flores y semillas protegidas dentro de un fruto se llaman ___.',
     opciones: ['angiospermas', 'gimnospermas', 'helechos'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! El manzano, el trigo y la encina son angiospermas.',
   ),
@@ -1908,7 +1798,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'La savia ___ sube por los vasos leñosos desde la raíz hasta las hojas.',
     opciones: ['bruta', 'elaborada', 'dulce'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! La savia bruta es agua con sales minerales.',
   ),
   PreguntaExpedicion(
@@ -1918,7 +1807,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los ___ son las primeras hojas de la semilla y guardan alimento para la plantita.',
     opciones: ['cotiledones', 'estambres', 'sépalos'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! La judía tiene dos cotiledones; el trigo, uno solo.',
   ),
   PreguntaExpedicion(
@@ -1931,7 +1819,6 @@ const _masDificil = <PreguntaExpedicion>[
       'En la tráquea',
       'En el estómago',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Los alvéolos son saquitos rodeados de capilares.',
   ),
   PreguntaExpedicion(
@@ -1944,7 +1831,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Fabrican la saliva',
       'Bombean la sangre',
     ],
-    indiceCorrecto: 0,
     explicacion:
         '¡Eso es! Quitan de la sangre los desechos y el agua que sobra.',
   ),
@@ -1954,7 +1840,6 @@ const _masDificil = <PreguntaExpedicion>[
     fichaIlustracion: 'higiene',
     pregunta: '¿Qué células de la sangre nos defienden de los microbios?',
     opciones: ['Los glóbulos blancos', 'Los glóbulos rojos', 'Las plaquetas'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! Algunos se comen a los microbios y otros fabrican anticuerpos.',
   ),
   PreguntaExpedicion(
@@ -1967,7 +1852,6 @@ const _masDificil = <PreguntaExpedicion>[
       'Porque tenemos dos corazones',
       'Porque la sangre va y vuelve por el mismo vaso',
     ],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Un circuito lleva la sangre a los pulmones y el otro al resto del cuerpo.',
   ),
   PreguntaExpedicion(
@@ -1977,7 +1861,6 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta:
         '¿Qué parte del encéfalo coordina los movimientos y el equilibrio?',
     opciones: ['El cerebelo', 'El bulbo raquídeo', 'La médula espinal'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Eso es! Gracias al cerebelo podemos montar en bici sin caernos.',
   ),
@@ -1988,7 +1871,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las plaquetas ayudan a cerrar las heridas formando un coágulo.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Correcto! El coágulo tapa la herida y luego se convierte en costra.',
   ),
@@ -1999,7 +1881,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'Las venas llevan la sangre hacia el corazón.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Muy bien! Las arterias salen del corazón y las venas vuelven a él.',
   ),
@@ -2010,7 +1891,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.verdaderoFalso,
     pregunta: 'La médula espinal va protegida dentro de la columna vertebral.',
     opciones: ['Verdadero', 'Falso'],
-    indiceCorrecto: 0,
     explicacion: '¡Correcto! Las vértebras forman el canal vertebral, un conducto de hueso que la protege.',
   ),
   PreguntaExpedicion(
@@ -2116,7 +1996,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy una célula con muchas ramitas y una prolongación larga; llevo mensajes eléctricos. ¿Quién soy?',
     opciones: ['La neurona', 'El glóbulo rojo', 'La célula de la piel'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Las neuronas se pasan los mensajes unas a otras.',
   ),
   PreguntaExpedicion(
@@ -2126,7 +2005,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy una tapita de la garganta. Cuando tragas, cierro la tráquea para que la comida no se vaya por mal camino. ¿Quién soy?',
     opciones: ['La epiglotis', 'La campanilla', 'La amígdala'],
-    indiceCorrecto: 0,
     explicacion: '¡Adivinado! Por eso no conviene hablar con la boca llena.',
   ),
   PreguntaExpedicion(
@@ -2136,7 +2014,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.adivinanza,
     pregunta: 'Soy una célula de la sangre con forma de disco y llevo el oxígeno gracias a la hemoglobina. ¿Quién soy?',
     opciones: ['El glóbulo rojo', 'El glóbulo blanco', 'La plaqueta'],
-    indiceCorrecto: 0,
     explicacion:
         '¡Adivinado! La hemoglobina es la que da el color rojo a la sangre.',
   ),
@@ -2147,7 +2024,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'Los ___ son los vasos más finos, donde la sangre deja el oxígeno a las células.',
     opciones: ['capilares', 'bronquios', 'uréteres'],
-    indiceCorrecto: 0,
     explicacion: '¡Muy bien! Son tan finos que los glóbulos rojos pasan en fila de uno en uno.',
   ),
   PreguntaExpedicion(
@@ -2157,7 +2033,6 @@ const _masDificil = <PreguntaExpedicion>[
     tipo: FormatoRetoDiario.completa,
     pregunta: 'El ___ es la parte líquida y amarillenta de la sangre, donde flotan los glóbulos.',
     opciones: ['plasma', 'jugo gástrico', 'bilis'],
-    indiceCorrecto: 0,
     explicacion: '¡Eso es! El plasma es casi todo agua y lleva disueltos los nutrientes.',
   ),
   PreguntaExpedicion(
@@ -2168,7 +2043,6 @@ const _masDificil = <PreguntaExpedicion>[
     pregunta:
         'Los músculos que movemos cuando queremos, como el bíceps, son ___.',
     opciones: ['voluntarios', 'involuntarios', 'tendones'],
-    indiceCorrecto: 0,
     explicacion: '¡Genial! El corazón y el estómago, en cambio, tienen músculos involuntarios.',
   ),
 ];

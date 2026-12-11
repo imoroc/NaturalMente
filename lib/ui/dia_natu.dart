@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/dia_natu.dart';
 import 'package:naturalmente/reglas/dia_natu.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_dia_natu.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Un día con Natu»: lo que hace Natu en cada momento del día cambia sus
 /// medidores; en Medio se reparte el tiempo y en Difícil se investiga una
@@ -171,7 +171,8 @@ class _DiaNatuPageState extends State<DiaNatuPage>
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_DiaNatuPageState._guardar');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {

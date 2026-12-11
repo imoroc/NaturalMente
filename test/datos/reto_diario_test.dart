@@ -7,7 +7,7 @@ import 'package:naturalmente/ui/expedicion_diaria.dart';
 void main() {
   const niveles = ['facil', 'medio', 'dificil'];
   final fechas = [
-    for (var d = 0; d < 60; d++) DateTime(2026, 11, 1).add(Duration(days: d)),
+    for (var d = 0; d < 60; d++) DateTime(2026, 11).add(Duration(days: d)),
   ];
 
   test('cada día hay cinco retos variados y el último es la sorpresa', () {
@@ -74,7 +74,8 @@ void main() {
       final vistas = <String, Set<String>>{};
       // Se cuenta desde el primer día del reparto, cuando empiezan las vueltas.
       final inicio = ExpedicionDiariaPage.inicioReparto;
-      DateTime dia(int d) => DateTime(inicio.year, inicio.month, inicio.day + d);
+      DateTime dia(int d) =>
+          DateTime(inicio.year, inicio.month, inicio.day + d);
       final porDia = [
         for (var d = 0; d < 400; d++)
           ExpedicionDiariaPage.generarMisionDelDia(dia(d), nivel),
@@ -107,8 +108,9 @@ void main() {
   });
 
   test('el banco tiene ids únicos, todos los formatos y dibujos del álbum', () {
-    final catalogo = jsonDecode(File('content/catalog.json').readAsStringSync())
-        as Map<String, dynamic>;
+    final catalogo = jsonDecode(
+      File('content/catalog.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final fichas = {
       for (final f in catalogo['fichas'] as List) (f as Map)['id'] as String,
     };

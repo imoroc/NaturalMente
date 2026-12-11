@@ -1,12 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
-
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos_oscuras.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 // Las partes animadas de «El laboratorio de la luz»: la regadera del cuarto,
 // con gotas que caen por su peso, y la elodea, que suelta burbujas más o

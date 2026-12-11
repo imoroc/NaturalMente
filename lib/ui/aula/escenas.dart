@@ -926,7 +926,7 @@ class _Dibujo {
 
   void jardin() {
     cielo(const [Color(0xFFFFC2E0), Color(0xFFFFF4FA)]);
-    nube(Offset(w * 0.72, h * 0.14), 20 * u, color: const Color(0xFFFFFFFF));
+    nube(Offset(w * 0.72, h * 0.14), 20 * u);
     colina(0.66, 3, const Color(0xFF8FD27A), fase: 0.9);
     final azar = math.Random(13);
     final colores = [

@@ -30,13 +30,6 @@ String viajeSemilla(String id) => switch (id) {
   _ => 'animal',
 };
 
-/// Grupo de cada planta de «Polen y semillas viajeras», Difícil.
-String grupoPlanta(String id) => switch (id) {
-  'manzano-flor' || 'trigo-espiga' => 'angiosperma',
-  'pino-pina' || 'abeto-cono' || 'enebro-galbulo' => 'gimnosperma',
-  _ => 'esporas',
-};
-
 extension _LupaPlantas on _L {
   Color _a(Color color, bool vivo) =>
       vivo ? color : Color.lerp(color, Colors.white, .7)!;

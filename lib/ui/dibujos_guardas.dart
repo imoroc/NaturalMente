@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
 /// Dibujos de «Guardas de la reserva» (Cuida la reserva, Difícil): lo que hay
@@ -86,6 +87,7 @@ class _ConejosEnElMapa extends StatelessWidget {
               'assets/ilustraciones/$ruta.webp',
               fit: BoxFit.contain,
               excludeFromSemantics: true,
+              frameBuilder: aparicionSuave,
             ),
           ),
         ),

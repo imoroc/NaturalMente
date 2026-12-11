@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -58,6 +59,7 @@ class AccionNatu extends StatelessWidget {
                         width: 62,
                         height: 49,
                         excludeFromSemantics: true,
+                        frameBuilder: aparicionSuave,
                       )
                     else
                       Padding(

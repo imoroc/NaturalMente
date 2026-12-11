@@ -2,15 +2,14 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/vivo.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/vivo.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_vivo.dart';
 import 'package:naturalmente/ui/escenas_vivo.dart';
@@ -18,9 +17,10 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «¿Vivo o no vivo?»: un detective de la vida que hace pruebas antes de
 /// decidir.
@@ -168,7 +168,8 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_VivoPageState._guardar');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {
@@ -422,10 +423,10 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
             color: context.coloresNaturales.contenido(const Color(0xFF0369A1)),
           ),
           const SizedBox(width: 6),
-          Expanded(
+          const Expanded(
             child: Texto(
               'Pasa el tiempo',
-              style: const TextStyle(fontWeight: FontWeight.w900),
+              style: TextStyle(fontWeight: FontWeight.w900),
             ),
           ),
           Texto(
@@ -448,7 +449,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
         key: const Key('vivo-tiempo'),
         value: _tiempo,
         divisions: 30,
-        label: null,
         semanticFormatterCallback: (v) => context.traducir(
           v < .34
               ? 'Hoy'
@@ -491,10 +491,10 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                 Transform.scale(
                   scale: 1 - t * .7,
                   alignment: const Alignment(0, .24),
-                  child: IlustracionEstatica(
+                  child: const IlustracionEstatica(
                     grupo: 'vivo',
                     id: 'parque-charco',
-                    respaldo: const CustomPaint(painter: PintorCharco(0)),
+                    respaldo: CustomPaint(painter: PintorCharco(0)),
                   ),
                 ),
                 CustomPaint(painter: PintorCharco(t, soloVapor: true)),
@@ -547,11 +547,11 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                   child: Transform.scale(
                     alignment: Alignment.bottomCenter,
                     scale: brote,
-                    child: IlustracionEstatica(
+                    child: const IlustracionEstatica(
                       grupo: 'germinacion',
                       id: 'plantula',
                       ajuste: BoxFit.contain,
-                      respaldo: const CustomPaint(painter: PintorBrote(1)),
+                      respaldo: CustomPaint(painter: PintorBrote(1)),
                     ),
                   ),
                 ),
@@ -602,11 +602,11 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
                     child: SizedBox(
                       width: tamano * .6,
                       height: tamano * .3,
-                      child: IlustracionEstatica(
+                      child: const IlustracionEstatica(
                         grupo: 'vivo',
                         id: 'parque-huevos',
                         ajuste: BoxFit.contain,
-                        respaldo: const CustomPaint(painter: _PintorHuevos()),
+                        respaldo: CustomPaint(painter: _PintorHuevos()),
                       ),
                     ),
                   ),
@@ -900,7 +900,7 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
         Icon(Icons.center_focus_strong_rounded, color: azul),
         if (!movil) ...[
           const SizedBox(width: 4),
-          Texto('Enfoque', style: const TextStyle(fontWeight: FontWeight.w900)),
+          const Texto('Enfoque', style: TextStyle(fontWeight: FontWeight.w900)),
         ],
         Expanded(
           child: Semantics(
@@ -932,7 +932,6 @@ class _VivoPageState extends State<VivoPage> with FeedbackAcierto<VivoPage> {
     return [
       if (movil)
         Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             visor(),
             const SizedBox(width: 8),

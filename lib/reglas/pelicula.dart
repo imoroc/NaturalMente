@@ -88,10 +88,7 @@ class PartidaPelicula {
     final rollo = rolloActual;
     if (rollo == null || rollo.vivero) return false;
     if (rollo.fotogramas[indice].dado) return true;
-    return rollo.fotogramas
-        .take(indice + 1)
-        .where((f) => !f.dado)
-        .length <=
+    return rollo.fotogramas.take(indice + 1).where((f) => !f.dado).length <=
         _puestas.length;
   }
 
@@ -205,12 +202,7 @@ class PartidaPelicula {
     final frase = pregunta.frases[opcionId]!;
     if (opcionId != pregunta.respuesta) {
       fallada = opcionId;
-      resultado = Resultado(
-        acierto: false,
-        frase: frase,
-        estado: 'fallo',
-        gesto: 'pensando',
-      );
+      resultado = Resultado(acierto: false, frase: frase, estado: 'fallo');
       return JugadaPelicula.fallo;
     }
     fallada = null;

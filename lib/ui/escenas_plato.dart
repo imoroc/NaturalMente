@@ -416,7 +416,7 @@ class PintorTerrones extends CustomPainter {
     if (!soloTerrones) {
       // El platito donde se van poniendo.
       _sombra(canvas, const Rect.fromLTRB(4, 38, 96, 45), opacidad: .14);
-      final platito = Rect.fromLTRB(3, 31, 97, 43);
+      const platito = Rect.fromLTRB(3, 31, 97, 43);
       canvas.drawOval(
         platito,
         _degradado(platito, const [Colors.white, Color(0xFFDDE3EA)]),

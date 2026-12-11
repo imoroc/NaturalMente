@@ -35,14 +35,50 @@ class VistaReto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (reto) {
-    final PreguntaAula r => _VistaPregunta(reto: r, resuelto: resuelto, evaluar: evaluar),
-    final ClasificarAula r => _VistaClasificar(reto: r, resuelto: resuelto, evaluar: evaluar, semilla: semilla),
-    final OrdenarAula r => _VistaOrdenar(reto: r, resuelto: resuelto, evaluar: evaluar, semilla: semilla),
-    final ParejasAula r => _VistaParejas(reto: r, evaluar: evaluar, semilla: semilla),
-    final HuecosAula r => _VistaHuecos(reto: r, resuelto: resuelto, evaluar: evaluar, semilla: semilla),
-    final BuscarAula r => _VistaBuscar(reto: r, resuelto: resuelto, evaluar: evaluar),
-    final NumeroAula r => _VistaNumero(reto: r, resuelto: resuelto, evaluar: evaluar),
-    final PalabraAula r => _VistaPalabra(reto: r, resuelto: resuelto, evaluar: evaluar, semilla: semilla),
+    final PreguntaAula r => _VistaPregunta(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+    ),
+    final ClasificarAula r => _VistaClasificar(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+      semilla: semilla,
+    ),
+    final OrdenarAula r => _VistaOrdenar(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+      semilla: semilla,
+    ),
+    final ParejasAula r => _VistaParejas(
+      reto: r,
+      evaluar: evaluar,
+      semilla: semilla,
+    ),
+    final HuecosAula r => _VistaHuecos(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+      semilla: semilla,
+    ),
+    final BuscarAula r => _VistaBuscar(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+    ),
+    final NumeroAula r => _VistaNumero(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+    ),
+    final PalabraAula r => _VistaPalabra(
+      reto: r,
+      resuelto: resuelto,
+      evaluar: evaluar,
+      semilla: semilla,
+    ),
     LecturaAula() => const SizedBox.shrink(),
   };
 }
@@ -87,14 +123,26 @@ class FichaAula extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     final (fondo, borde, icono) = switch (estado) {
-      EstadoFicha.bien => (colores.fondoAcierto, colores.acierto, Icons.check_circle_rounded),
-      EstadoFicha.mal => (colores.fondoPista, colores.pista, Icons.close_rounded),
+      EstadoFicha.bien => (
+        colores.fondoAcierto,
+        colores.acierto,
+        Icons.check_circle_rounded,
+      ),
+      EstadoFicha.mal => (
+        colores.fondoPista,
+        colores.pista,
+        Icons.close_rounded,
+      ),
       EstadoFicha.elegida => (
         colores.superficie(const Color(0xFFE3F1FB)),
         colores.borde(const Color(0xFF2F78B7)),
         null,
       ),
-      EstadoFicha.usada => (colores.fondo, colores.contorno.withValues(alpha: 0.4), null),
+      EstadoFicha.usada => (
+        colores.fondo,
+        colores.contorno.withValues(alpha: 0.4),
+        null,
+      ),
       EstadoFicha.normal => (colores.tarjeta, colores.contorno, null),
     };
     final texto = traducir ? context.tr(opcion.texto) : opcion.texto;
@@ -114,10 +162,16 @@ class FichaAula extends StatelessWidget {
               onTap: onTap,
               child: Container(
                 constraints: BoxConstraints(minHeight: compacta ? 44 : 54),
-                padding: EdgeInsets.symmetric(horizontal: compacta ? 10 : 14, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: compacta ? 10 : 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: borde, width: estado == EstadoFicha.normal ? 2 : 3),
+                  border: Border.all(
+                    color: borde,
+                    width: estado == EstadoFicha.normal ? 2 : 3,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: compacta ? MainAxisSize.min : MainAxisSize.max,
@@ -128,7 +182,11 @@ class FichaAula extends StatelessWidget {
                         backgroundColor: borde,
                         child: Text(
                           prefijo!,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -136,7 +194,11 @@ class FichaAula extends StatelessWidget {
                     if (opcion.imagen case final imagen?) ...[
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: SizedBox(width: imagenLado, height: imagenLado, child: ImagenDeAula(imagen)),
+                        child: SizedBox(
+                          width: imagenLado,
+                          height: imagenLado,
+                          child: ImagenDeAula(imagen),
+                        ),
                       ),
                       if (texto.isNotEmpty) const SizedBox(width: 10),
                     ],
@@ -152,7 +214,10 @@ class FichaAula extends StatelessWidget {
                           ),
                         ),
                       ),
-                    if (icono != null) ...[const SizedBox(width: 6), Icon(icono, color: borde)],
+                    if (icono != null) ...[
+                      const SizedBox(width: 6),
+                      Icon(icono, color: borde),
+                    ],
                   ],
                 ),
               ),
@@ -176,7 +241,10 @@ class _BotonComprobar extends StatelessWidget {
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
       onPressed: onPressed,
       icon: const Icon(Icons.check_rounded),
-      label: const Texto('Comprobar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+      label: const Texto(
+        'Comprobar',
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+      ),
     ),
   );
 }
@@ -196,7 +264,11 @@ Widget _titulo(BuildContext context, String texto) => Padding(
 // --- Elegir la respuesta y verdadero o falso --------------------------------
 
 class _VistaPregunta extends StatefulWidget {
-  const _VistaPregunta({required this.reto, required this.resuelto, required this.evaluar});
+  const _VistaPregunta({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+  });
   final PreguntaAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -222,7 +294,9 @@ class _VistaPreguntaState extends State<_VistaPregunta> {
             traducir: r.tipo == TipoReto.verdaderoFalso,
             estado: widget.resuelto && i == r.correcta
                 ? EstadoFicha.bien
-                : (_descartadas.contains(i) ? EstadoFicha.mal : EstadoFicha.normal),
+                : (_descartadas.contains(i)
+                      ? EstadoFicha.mal
+                      : EstadoFicha.normal),
             onTap: widget.resuelto || _descartadas.contains(i)
                 ? null
                 : () {
@@ -241,7 +315,12 @@ class _VistaPreguntaState extends State<_VistaPregunta> {
 // --- Clasificar en grupos ---------------------------------------------------
 
 class _VistaClasificar extends StatefulWidget {
-  const _VistaClasificar({required this.reto, required this.resuelto, required this.evaluar, required this.semilla});
+  const _VistaClasificar({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+    required this.semilla,
+  });
   final ClasificarAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -252,7 +331,10 @@ class _VistaClasificar extends StatefulWidget {
 }
 
 class _VistaClasificarState extends State<_VistaClasificar> {
-  late final List<int> _orden = _barajar(widget.reto.elementos.length, widget.semilla);
+  late final List<int> _orden = _barajar(
+    widget.reto.elementos.length,
+    widget.semilla,
+  );
 
   /// Elemento → grupo donde lo ha puesto el niño.
   final Map<int, int> _colocados = {};
@@ -275,19 +357,29 @@ class _VistaClasificarState extends State<_VistaClasificar> {
       for (final MapEntry(key: e, value: g) in _colocados.entries)
         if (widget.reto.elementos[e].grupo != g) e,
     };
-    if (widget.evaluar(mal.isEmpty) && mal.isNotEmpty) setState(() => _mal = mal);
+    if (widget.evaluar(mal.isEmpty) && mal.isNotEmpty) {
+      setState(() => _mal = mal);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final r = widget.reto;
     final colores = context.coloresNaturales;
-    final sueltos = [for (final i in _orden) if (!_colocados.containsKey(i)) i];
+    final sueltos = [
+      for (final i in _orden)
+        if (!_colocados.containsKey(i)) i,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (sueltos.isNotEmpty) ...[
-          _titulo(context, _elegido == null ? 'Toca una tarjeta y luego su grupo' : 'Ahora toca su grupo'),
+          _titulo(
+            context,
+            _elegido == null
+                ? 'Toca una tarjeta y luego su grupo'
+                : 'Ahora toca su grupo',
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -297,11 +389,15 @@ class _VistaClasificarState extends State<_VistaClasificar> {
                   key: Key('clasificar-elemento-$i'),
                   compacta: true,
                   opcion: r.elementos[i].elemento,
-                  estado: _elegido == i ? EstadoFicha.elegida : EstadoFicha.normal,
-                  onTap: widget.resuelto ? null : () {
-                    context.sonidoToque();
-                    setState(() => _elegido = _elegido == i ? null : i);
-                  },
+                  estado: _elegido == i
+                      ? EstadoFicha.elegida
+                      : EstadoFicha.normal,
+                  onTap: widget.resuelto
+                      ? null
+                      : () {
+                          context.sonidoToque();
+                          setState(() => _elegido = _elegido == i ? null : i);
+                        },
                 ),
             ],
           ),
@@ -311,11 +407,15 @@ class _VistaClasificarState extends State<_VistaClasificar> {
           if (g > 0) const SizedBox(height: 10),
           Material(
             key: Key('clasificar-grupo-$g'),
-            color: _elegido != null ? colores.superficie(const Color(0xFFE3F1FB)) : colores.tarjeta,
+            color: _elegido != null
+                ? colores.superficie(const Color(0xFFE3F1FB))
+                : colores.tarjeta,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: _elegido == null || widget.resuelto ? null : () => _colocar(g),
+              onTap: _elegido == null || widget.resuelto
+                  ? null
+                  : () => _colocar(g),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -323,7 +423,9 @@ class _VistaClasificarState extends State<_VistaClasificar> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: _elegido != null ? colores.borde(const Color(0xFF2F78B7)) : colores.contorno,
+                    color: _elegido != null
+                        ? colores.borde(const Color(0xFF2F78B7))
+                        : colores.contorno,
                     width: 2.5,
                   ),
                 ),
@@ -333,13 +435,21 @@ class _VistaClasificarState extends State<_VistaClasificar> {
                     Row(
                       children: [
                         if (r.grupos[g].imagen case final imagen?) ...[
-                          SizedBox(width: 36, height: 36, child: ImagenDeAula(imagen)),
+                          SizedBox(
+                            width: 36,
+                            height: 36,
+                            child: ImagenDeAula(imagen),
+                          ),
                           const SizedBox(width: 8),
                         ],
                         Expanded(
                           child: Text(
                             r.grupos[g].texto,
-                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: colores.tinta),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 18,
+                              color: colores.tinta,
+                            ),
                           ),
                         ),
                       ],
@@ -357,14 +467,18 @@ class _VistaClasificarState extends State<_VistaClasificar> {
                               opcion: r.elementos[i].elemento,
                               estado: widget.resuelto
                                   ? EstadoFicha.bien
-                                  : (_mal.contains(i) ? EstadoFicha.mal : EstadoFicha.normal),
-                              onTap: widget.resuelto ? null : () {
-                                context.sonidoQuitar();
-                                setState(() {
-                                  _colocados.remove(i);
-                                  _mal = {};
-                                });
-                              },
+                                  : (_mal.contains(i)
+                                        ? EstadoFicha.mal
+                                        : EstadoFicha.normal),
+                              onTap: widget.resuelto
+                                  ? null
+                                  : () {
+                                      context.sonidoQuitar();
+                                      setState(() {
+                                        _colocados.remove(i);
+                                        _mal = {};
+                                      });
+                                    },
                             ),
                       ],
                     ),
@@ -384,7 +498,12 @@ class _VistaClasificarState extends State<_VistaClasificar> {
 // --- Ordenar ----------------------------------------------------------------
 
 class _VistaOrdenar extends StatefulWidget {
-  const _VistaOrdenar({required this.reto, required this.resuelto, required this.evaluar, required this.semilla});
+  const _VistaOrdenar({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+    required this.semilla,
+  });
   final OrdenarAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -395,7 +514,11 @@ class _VistaOrdenar extends StatefulWidget {
 }
 
 class _VistaOrdenarState extends State<_VistaOrdenar> {
-  late final List<int> _orden = _barajar(widget.reto.pasos.length, widget.semilla, distintoDelOrden: true);
+  late final List<int> _orden = _barajar(
+    widget.reto.pasos.length,
+    widget.semilla,
+    distintoDelOrden: true,
+  );
   final List<int> _elegidos = [];
   Set<int> _mal = {};
 
@@ -404,7 +527,9 @@ class _VistaOrdenarState extends State<_VistaOrdenar> {
       for (var pos = 0; pos < _elegidos.length; pos++)
         if (_elegidos[pos] != pos) pos,
     };
-    if (widget.evaluar(mal.isEmpty) && mal.isNotEmpty) setState(() => _mal = mal);
+    if (widget.evaluar(mal.isEmpty) && mal.isNotEmpty) {
+      setState(() => _mal = mal);
+    }
   }
 
   @override
@@ -423,13 +548,15 @@ class _VistaOrdenarState extends State<_VistaOrdenar> {
             estado: widget.resuelto
                 ? EstadoFicha.bien
                 : (_mal.contains(pos) ? EstadoFicha.mal : EstadoFicha.elegida),
-            onTap: widget.resuelto ? null : () {
-              context.sonidoQuitar();
-              setState(() {
-                _elegidos.removeRange(pos, _elegidos.length);
-                _mal = {};
-              });
-            },
+            onTap: widget.resuelto
+                ? null
+                : () {
+                    context.sonidoQuitar();
+                    setState(() {
+                      _elegidos.removeRange(pos, _elegidos.length);
+                      _mal = {};
+                    });
+                  },
           ),
           const SizedBox(height: 8),
         ],
@@ -456,7 +583,8 @@ class _VistaOrdenarState extends State<_VistaOrdenar> {
             ],
           ),
         ],
-        if (!widget.resuelto) _BotonComprobar(onPressed: completo ? _comprobar : null),
+        if (!widget.resuelto)
+          _BotonComprobar(onPressed: completo ? _comprobar : null),
       ],
     );
   }
@@ -465,7 +593,11 @@ class _VistaOrdenarState extends State<_VistaOrdenar> {
 // --- Unir parejas -------------------------------------------------------------
 
 class _VistaParejas extends StatefulWidget {
-  const _VistaParejas({required this.reto, required this.evaluar, required this.semilla});
+  const _VistaParejas({
+    required this.reto,
+    required this.evaluar,
+    required this.semilla,
+  });
   final ParejasAula reto;
   final EvaluarReto evaluar;
   final int semilla;
@@ -475,8 +607,15 @@ class _VistaParejas extends StatefulWidget {
 }
 
 class _VistaParejasState extends State<_VistaParejas> {
-  late final List<int> _izquierda = _barajar(widget.reto.parejas.length, widget.semilla);
-  late final List<int> _derecha = _barajar(widget.reto.parejas.length, widget.semilla + 7, distintoDelOrden: true);
+  late final List<int> _izquierda = _barajar(
+    widget.reto.parejas.length,
+    widget.semilla,
+  );
+  late final List<int> _derecha = _barajar(
+    widget.reto.parejas.length,
+    widget.semilla + 7,
+    distintoDelOrden: true,
+  );
   final Set<int> _unidas = {};
   int? _a;
   int? _b;
@@ -492,7 +631,8 @@ class _VistaParejasState extends State<_VistaParejas> {
     final ia = _a, ib = _b;
     if (ia == null || ib == null) return;
     final correcto = ia == ib;
-    final completa = correcto && _unidas.length + 1 == widget.reto.parejas.length;
+    final completa =
+        correcto && _unidas.length + 1 == widget.reto.parejas.length;
     if (!widget.evaluar(correcto, completa: completa)) return;
     setState(() {
       if (correcto) {
@@ -524,7 +664,9 @@ class _VistaParejasState extends State<_VistaParejas> {
             compacta: true,
             opcion: izquierda ? r.parejas[i].$1 : r.parejas[i].$2,
             estado: estado(i, izquierda ? _a : _b, izquierda),
-            onTap: _unidas.contains(i) ? null : () => izquierda ? _tocar(a: i) : _tocar(b: i),
+            onTap: _unidas.contains(i)
+                ? null
+                : () => izquierda ? _tocar(a: i) : _tocar(b: i),
           ),
           const SizedBox(height: 8),
         ],
@@ -551,7 +693,12 @@ class _VistaParejasState extends State<_VistaParejas> {
 // --- Completar la frase -------------------------------------------------------
 
 class _VistaHuecos extends StatefulWidget {
-  const _VistaHuecos({required this.reto, required this.resuelto, required this.evaluar, required this.semilla});
+  const _VistaHuecos({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+    required this.semilla,
+  });
   final HuecosAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -562,11 +709,17 @@ class _VistaHuecos extends StatefulWidget {
 }
 
 class _VistaHuecosState extends State<_VistaHuecos> {
-  late final List<String> _banco = [...widget.reto.respuestas, ...widget.reto.distractores];
+  late final List<String> _banco = [
+    ...widget.reto.respuestas,
+    ...widget.reto.distractores,
+  ];
   late final List<int> _orden = _barajar(_banco.length, widget.semilla);
 
   /// Hueco → palabra del banco que ha puesto el niño.
-  late final List<int?> _puestas = List.filled(widget.reto.respuestas.length, null);
+  late final List<int?> _puestas = List.filled(
+    widget.reto.respuestas.length,
+    null,
+  );
   Set<int> _mal = {};
 
   static String _normal(String s) => s.trim().toLowerCase();
@@ -577,13 +730,20 @@ class _VistaHuecosState extends State<_VistaHuecos> {
       for (var h = 0; h < respuestas.length; h++)
         if (_normal(_banco[_puestas[h]!]) != _normal(respuestas[h])) h,
     };
-    if (widget.evaluar(mal.isEmpty) && mal.isNotEmpty) setState(() => _mal = mal);
+    if (widget.evaluar(mal.isEmpty) && mal.isNotEmpty) {
+      setState(() => _mal = mal);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
-    final estilo = TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colores.tinta, height: 1.6);
+    final estilo = TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      color: colores.tinta,
+      height: 1.6,
+    );
     var hueco = 0;
     final piezas = <Widget>[];
     for (final parte in widget.reto.partes) {
@@ -601,17 +761,25 @@ class _VistaHuecosState extends State<_VistaHuecos> {
           child: FichaAula(
             key: Key('hueco-$h'),
             compacta: true,
-            opcion: OpcionAula(texto: puesta == null ? '      ' : _banco[puesta]),
+            opcion: OpcionAula(
+              texto: puesta == null ? '      ' : _banco[puesta],
+            ),
             estado: widget.resuelto
                 ? EstadoFicha.bien
-                : (_mal.contains(h) ? EstadoFicha.mal : (puesta == null ? EstadoFicha.normal : EstadoFicha.elegida)),
-            onTap: puesta == null || widget.resuelto ? null : () {
-              context.sonidoQuitar();
-              setState(() {
-                _puestas[h] = null;
-                _mal = {};
-              });
-            },
+                : (_mal.contains(h)
+                      ? EstadoFicha.mal
+                      : (puesta == null
+                            ? EstadoFicha.normal
+                            : EstadoFicha.elegida)),
+            onTap: puesta == null || widget.resuelto
+                ? null
+                : () {
+                    context.sonidoQuitar();
+                    setState(() {
+                      _puestas[h] = null;
+                      _mal = {};
+                    });
+                  },
           ),
         ),
       );
@@ -622,8 +790,14 @@ class _VistaHuecosState extends State<_VistaHuecos> {
       children: [
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: colores.tarjeta, borderRadius: BorderRadius.circular(16)),
-          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: piezas),
+          decoration: BoxDecoration(
+            color: colores.tarjeta,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: piezas,
+          ),
         ),
         if (!widget.resuelto) ...[
           const SizedBox(height: 14),
@@ -637,14 +811,18 @@ class _VistaHuecosState extends State<_VistaHuecos> {
                   key: Key('hueco-palabra-$i'),
                   compacta: true,
                   opcion: OpcionAula(texto: _banco[i]),
-                  estado: _puestas.contains(i) ? EstadoFicha.usada : EstadoFicha.normal,
-                  onTap: _puestas.contains(i) || completo ? null : () {
-                    context.sonidoToque();
-                    setState(() {
-                      _puestas[_puestas.indexOf(null)] = i;
-                      _mal = {};
-                    });
-                  },
+                  estado: _puestas.contains(i)
+                      ? EstadoFicha.usada
+                      : EstadoFicha.normal,
+                  onTap: _puestas.contains(i) || completo
+                      ? null
+                      : () {
+                          context.sonidoToque();
+                          setState(() {
+                            _puestas[_puestas.indexOf(null)] = i;
+                            _mal = {};
+                          });
+                        },
                 ),
             ],
           ),
@@ -658,7 +836,11 @@ class _VistaHuecosState extends State<_VistaHuecos> {
 // --- Tocar en la imagen -------------------------------------------------------
 
 class _VistaBuscar extends StatefulWidget {
-  const _VistaBuscar({required this.reto, required this.resuelto, required this.evaluar});
+  const _VistaBuscar({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+  });
   final BuscarAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -700,18 +882,22 @@ class _VistaBuscarState extends State<_VistaBuscar> {
             child: LayoutBuilder(
               builder: (context, medidas) {
                 final tamano = medidas.biggest;
-                Widget marca(Offset p, Color color, IconData icono) => Positioned(
-                  left: p.dx * tamano.width - 18,
-                  top: p.dy * tamano.height - 18,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                      child: Icon(icono, color: Colors.white),
-                    ),
-                  ),
-                );
+                Widget marca(Offset p, Color color, IconData icono) =>
+                    Positioned(
+                      left: p.dx * tamano.width - 18,
+                      top: p.dy * tamano.height - 18,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(icono, color: Colors.white),
+                        ),
+                      ),
+                    );
                 return GestureDetector(
                   key: const Key('buscar-imagen'),
                   behavior: HitTestBehavior.opaque,
@@ -719,8 +905,10 @@ class _VistaBuscarState extends State<_VistaBuscar> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (imagen != null) ImagenDeAula(imagen, ajuste: BoxFit.cover),
-                      for (final f in _fallos) marca(f, colores.pista, Icons.close_rounded),
+                      if (imagen != null)
+                        ImagenDeAula(imagen, ajuste: BoxFit.cover),
+                      for (final f in _fallos)
+                        marca(f, colores.pista, Icons.close_rounded),
                       if (_acertada case final z?)
                         Positioned(
                           left: (z.x - z.radio) * tamano.width,
@@ -731,7 +919,10 @@ class _VistaBuscarState extends State<_VistaBuscar> {
                               height: z.radio * 2 * tamano.width,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: colores.acierto, width: 5),
+                                border: Border.all(
+                                  color: colores.acierto,
+                                  width: 5,
+                                ),
                               ),
                             ),
                           ),
@@ -751,7 +942,11 @@ class _VistaBuscarState extends State<_VistaBuscar> {
 // --- Adivinar el número -------------------------------------------------------
 
 class _VistaNumero extends StatefulWidget {
-  const _VistaNumero({required this.reto, required this.resuelto, required this.evaluar});
+  const _VistaNumero({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+  });
   final NumeroAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -772,7 +967,10 @@ class _VistaNumeroState extends State<_VistaNumero> {
       height: 56,
       child: FilledButton.tonal(
         key: key,
-        style: FilledButton.styleFrom(padding: EdgeInsets.zero, textStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+        style: FilledButton.styleFrom(
+          padding: EdgeInsets.zero,
+          textStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+        ),
         onPressed: widget.resuelto ? null : onTap,
         child: Text(texto),
       ),
@@ -785,16 +983,25 @@ class _VistaNumeroState extends State<_VistaNumero> {
           height: 72,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: widget.resuelto ? colores.fondoAcierto : (_mal ? colores.fondoPista : colores.tarjeta),
+            color: widget.resuelto
+                ? colores.fondoAcierto
+                : (_mal ? colores.fondoPista : colores.tarjeta),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: widget.resuelto ? colores.acierto : (_mal ? colores.pista : colores.contorno),
+              color: widget.resuelto
+                  ? colores.acierto
+                  : (_mal ? colores.pista : colores.contorno),
               width: 3,
             ),
           ),
           child: Text(
             _cifras.isEmpty ? '?' : _cifras,
-            style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: colores.tinta, fontFamily: 'NunitoInicio'),
+            style: TextStyle(
+              fontSize: 38,
+              fontWeight: FontWeight.w900,
+              color: colores.tinta,
+              fontFamily: 'NunitoInicio',
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -804,26 +1011,34 @@ class _VistaNumeroState extends State<_VistaNumero> {
           runSpacing: 8,
           children: [
             for (final d in [1, 2, 3, 4, 5, 6, 7, 8, 9, 0])
-              tecla('$d', _cifras.length >= 4 ? null : () {
-                context.sonidoToque();
-                setState(() {
-                  _cifras = _cifras == '0' ? '$d' : '$_cifras$d';
-                  _mal = false;
-                });
-              }, key: Key('numero-tecla-$d')),
+              tecla(
+                '$d',
+                _cifras.length >= 4
+                    ? null
+                    : () {
+                        context.sonidoToque();
+                        setState(() {
+                          _cifras = _cifras == '0' ? '$d' : '$_cifras$d';
+                          _mal = false;
+                        });
+                      },
+                key: Key('numero-tecla-$d'),
+              ),
             SizedBox(
               width: 64,
               height: 56,
               child: IconButton.filledTonal(
                 key: const Key('numero-borrar'),
                 tooltip: context.tr('Borrar'),
-                onPressed: _cifras.isEmpty || widget.resuelto ? null : () {
-                  context.sonidoQuitar();
-                  setState(() {
-                    _cifras = _cifras.substring(0, _cifras.length - 1);
-                    _mal = false;
-                  });
-                },
+                onPressed: _cifras.isEmpty || widget.resuelto
+                    ? null
+                    : () {
+                        context.sonidoQuitar();
+                        setState(() {
+                          _cifras = _cifras.substring(0, _cifras.length - 1);
+                          _mal = false;
+                        });
+                      },
                 icon: const Icon(Icons.backspace_rounded),
               ),
             ),
@@ -831,10 +1046,15 @@ class _VistaNumeroState extends State<_VistaNumero> {
         ),
         if (!widget.resuelto)
           _BotonComprobar(
-            onPressed: _cifras.isEmpty ? null : () {
-              final correcto = int.parse(_cifras) == widget.reto.respuesta;
-              if (widget.evaluar(correcto) && !correcto) setState(() => _mal = true);
-            },
+            onPressed: _cifras.isEmpty
+                ? null
+                : () {
+                    final correcto =
+                        int.parse(_cifras) == widget.reto.respuesta;
+                    if (widget.evaluar(correcto) && !correcto) {
+                      setState(() => _mal = true);
+                    }
+                  },
           ),
       ],
     );
@@ -844,7 +1064,12 @@ class _VistaNumeroState extends State<_VistaNumero> {
 // --- Formar la palabra --------------------------------------------------------
 
 class _VistaPalabra extends StatefulWidget {
-  const _VistaPalabra({required this.reto, required this.resuelto, required this.evaluar, required this.semilla});
+  const _VistaPalabra({
+    required this.reto,
+    required this.resuelto,
+    required this.evaluar,
+    required this.semilla,
+  });
   final PalabraAula reto;
   final bool resuelto;
   final EvaluarReto evaluar;
@@ -856,7 +1081,11 @@ class _VistaPalabra extends StatefulWidget {
 
 class _VistaPalabraState extends State<_VistaPalabra> {
   late final List<String> _letras = widget.reto.letras;
-  late final List<int> _orden = _barajar(_letras.length, widget.semilla, distintoDelOrden: true);
+  late final List<int> _orden = _barajar(
+    _letras.length,
+    widget.semilla,
+    distintoDelOrden: true,
+  );
   final List<int> _puestas = [];
   bool _mal = false;
 
@@ -864,7 +1093,12 @@ class _VistaPalabraState extends State<_VistaPalabra> {
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     final completa = _puestas.length == _letras.length;
-    Widget casilla(String letra, EstadoFicha estado, VoidCallback? onTap, Key key) => SizedBox(
+    Widget casilla(
+      String letra,
+      EstadoFicha estado,
+      VoidCallback? onTap,
+      Key key,
+    ) => SizedBox(
       width: 46,
       height: 54,
       child: Material(
@@ -897,7 +1131,9 @@ class _VistaPalabraState extends State<_VistaPalabra> {
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w900,
-                color: estado == EstadoFicha.usada ? colores.contorno : colores.tinta,
+                color: estado == EstadoFicha.usada
+                    ? colores.contorno
+                    : colores.tinta,
               ),
             ),
           ),
@@ -915,7 +1151,9 @@ class _VistaPalabraState extends State<_VistaPalabra> {
             for (var pos = 0; pos < _letras.length; pos++)
               casilla(
                 pos < _puestas.length ? _letras[_puestas[pos]] : '',
-                widget.resuelto ? EstadoFicha.bien : (_mal ? EstadoFicha.mal : EstadoFicha.normal),
+                widget.resuelto
+                    ? EstadoFicha.bien
+                    : (_mal ? EstadoFicha.mal : EstadoFicha.normal),
                 pos < _puestas.length && !widget.resuelto
                     ? () {
                         context.sonidoQuitar();
@@ -940,13 +1178,15 @@ class _VistaPalabraState extends State<_VistaPalabra> {
                 casilla(
                   _letras[i],
                   _puestas.contains(i) ? EstadoFicha.usada : EstadoFicha.normal,
-                  _puestas.contains(i) || completa ? null : () {
-                    context.sonidoToque();
-                    setState(() {
-                      _puestas.add(i);
-                      _mal = false;
-                    });
-                  },
+                  _puestas.contains(i) || completa
+                      ? null
+                      : () {
+                          context.sonidoToque();
+                          setState(() {
+                            _puestas.add(i);
+                            _mal = false;
+                          });
+                        },
                   Key('letra-$i'),
                 ),
             ],
@@ -954,9 +1194,12 @@ class _VistaPalabraState extends State<_VistaPalabra> {
           _BotonComprobar(
             onPressed: completa
                 ? () {
-                    final palabra = [for (final i in _puestas) _letras[i]].join();
+                    final palabra = [for (final i in _puestas) _letras[i]]
+                        .join();
                     final correcto = palabra == _letras.join();
-                    if (widget.evaluar(correcto) && !correcto) setState(() => _mal = true);
+                    if (widget.evaluar(correcto) && !correcto) {
+                      setState(() => _mal = true);
+                    }
                   }
                 : null,
           ),

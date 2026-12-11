@@ -106,10 +106,7 @@ void main() {
     // Una carta de otra planta es un fallo que se explica.
     expect(partida.poner('brote'), JugadaPelicula.acierto);
     expect(partida.poner('tomatera'), JugadaPelicula.fallo);
-    expect(
-      partida.resultado!.frase,
-      girasol.carta('tomatera')!.aviso,
-    );
+    expect(partida.resultado!.frase, girasol.carta('tomatera')!.aviso);
     expect(partida.poner('planta'), JugadaPelicula.acierto);
     expect(partida.proyectando, isTrue);
 

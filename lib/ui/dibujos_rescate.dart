@@ -27,10 +27,10 @@ class DibujoContenedor extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
     child: IlustracionEstatica(
-        grupo: 'contenedores',
-        id: id,
-        respaldo: CustomPaint(painter: _PintorContenedor(id)),
-      ),
+      grupo: 'contenedores',
+      id: id,
+      respaldo: CustomPaint(painter: _PintorContenedor(id)),
+    ),
   );
 }
 
@@ -114,10 +114,10 @@ class DibujoResiduo extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: tamano,
     child: IlustracionEstatica(
-        grupo: 'residuos',
-        id: id,
-        respaldo: CustomPaint(painter: _PintorResiduo(id)),
-      ),
+      grupo: 'residuos',
+      id: id,
+      respaldo: CustomPaint(painter: _PintorResiduo(id)),
+    ),
   );
 }
 

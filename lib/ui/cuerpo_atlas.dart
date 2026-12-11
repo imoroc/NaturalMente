@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/atencion_paso.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 

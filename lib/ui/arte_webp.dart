@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 
 /// Dibujos que ya existen como ilustración webp en `assets/cromos/`.
 /// Cada pieza que aparece aquí se muestra con su webp; las que no, se siguen
@@ -159,6 +160,6 @@ Widget arteWebp(String id, {double? ancho, double? alto}) => Image.asset(
   width: ancho,
   height: alto,
   fit: BoxFit.contain,
-  filterQuality: FilterQuality.medium,
   excludeFromSemantics: true,
+  frameBuilder: aparicionSuave,
 );

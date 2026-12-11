@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/apariencia.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -117,7 +118,8 @@ class _PanelAjustesState extends State<_PanelAjustes> {
     var guardado = false;
     try {
       guardado = await accion();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_PanelAjustesState._guardar');
       guardado = false;
     }
     if (!mounted) return;
@@ -321,7 +323,9 @@ class _PanelAjustesState extends State<_PanelAjustes> {
                                   () => widget.idioma.cambiarVolumenEfectos(v),
                                 );
                                 if (mounted) {
-                                  setState(() => _volumenEfectosArrastre = null);
+                                  setState(
+                                    () => _volumenEfectosArrastre = null,
+                                  );
                                 }
                               },
                             ),
@@ -543,7 +547,8 @@ class _HojaCursoState extends State<_HojaCurso> {
     var guardado = false;
     try {
       guardado = await widget.progreso.guardarCurso(curso);
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, '_HojaCursoState._elegir');
       guardado = false;
     }
     if (!mounted) return;

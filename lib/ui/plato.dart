@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/plato.dart';
@@ -13,6 +11,7 @@ import 'package:naturalmente/ui/dibujos_plato.dart';
 import 'package:naturalmente/ui/escenas_plato.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/juego_propio.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
 import 'package:naturalmente/ui/tema.dart';

@@ -1,15 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/sentidos.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/reglas/sentidos.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_laboratorio_sentidos.dart';
 import 'package:naturalmente/ui/dibujos_sentidos.dart';
@@ -17,11 +16,12 @@ import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Los cinco sentidos»: un laboratorio con pruebas de verdad.
 class SentidosPage extends StatefulWidget {
@@ -316,7 +316,8 @@ class _SentidosPageState extends State<SentidosPage>
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_SentidosPageState._guardar');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {
@@ -670,7 +671,7 @@ class _SentidosPageState extends State<SentidosPage>
                   final destinoCentro = elegido == null
                       ? Offset.zero
                       : centrosCabeza[organoDeSentido[elegido]]! * s;
-                  final origen = const Offset(tamano / 2 + 2, tamano / 2 + 2);
+                  const origen = Offset(tamano / 2 + 2, tamano / 2 + 2);
                   final centro = Offset.lerp(origen, destinoCentro, t)!;
                   final medida = tamano * (1 - .45 * t);
                   if (p.hecho) return const SizedBox.shrink();
@@ -1891,11 +1892,11 @@ class _SentidosPageState extends State<SentidosPage>
                 alignment: Alignment.topRight,
                 child: SizedBox.square(
                   dimension: alto * .62,
-                  child: IlustracionEstatica(
+                  child: const IlustracionEstatica(
                     grupo: 'sentidos',
                     id: 'mano-espera',
                     ajuste: BoxFit.contain,
-                    respaldo: const CustomPaint(painter: PintorMano()),
+                    respaldo: CustomPaint(painter: PintorMano()),
                   ),
                 ),
               ),

@@ -1,27 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/accion_natu.dart';
-import 'package:naturalmente/ui/carta_cromo.dart';
-import 'package:naturalmente/ui/tema.dart';
-
-import 'package:naturalmente/idiomas/idioma.dart';
-import 'package:naturalmente/ui/dibujos.dart';
-import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/modelo/ficha.dart';
-import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/modelo/actividad.dart';
+import 'package:naturalmente/modelo/ficha.dart';
+import 'package:naturalmente/ui/accion_natu.dart';
+import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/cromos_zona.dart';
+import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/texto.dart';
 
-enum AccionFinJuego {
-  repetir,
-  siguiente,
-  otroJuego,
-  nivel,
-  volver,
-  extra,
-}
+enum AccionFinJuego { repetir, siguiente, otroJuego, nivel, volver, extra }
 
 typedef SiguienteNivel = ({String nombre, VoidCallback empezar});
 
@@ -203,7 +195,7 @@ class _FinJuegoState extends State<FinJuego> {
                               fontSize: 28,
                               fontWeight: FontWeight.w900,
                               color: context.coloresNaturales.contenido(
-                                Color(0xFF157347),
+                                const Color(0xFF157347),
                               ),
                             ),
                           ),
@@ -220,7 +212,7 @@ class _FinJuegoState extends State<FinJuego> {
                             avatar: Icon(
                               Icons.check_circle_rounded,
                               color: context.coloresNaturales.contenido(
-                                Color(0xFF16864B),
+                                const Color(0xFF16864B),
                               ),
                               size: 20,
                             ),
@@ -296,8 +288,6 @@ class _FinJuegoState extends State<FinJuego> {
                                   arte: 'siguiente',
                                   titulo: 'Probar el siguiente nivel',
                                   detalle: siguiente.nombre,
-                                  fondo: const Color(0xFFE5F5D8),
-                                  borde: const Color(0xFF24A85D),
                                   onTap: habilitado
                                       ? () => _elegir(AccionFinJuego.siguiente)
                                       : null,
@@ -309,8 +299,6 @@ class _FinJuegoState extends State<FinJuego> {
                                   arte: 'siguiente',
                                   titulo: 'Prueba otro juego',
                                   detalle: otroJuego.titulo,
-                                  fondo: const Color(0xFFE5F5D8),
-                                  borde: const Color(0xFF24A85D),
                                   onTap: habilitado
                                       ? () => _elegir(AccionFinJuego.otroJuego)
                                       : null,
@@ -321,8 +309,6 @@ class _FinJuegoState extends State<FinJuego> {
                                   key: const Key('fin-nivel'),
                                   arte: 'siguiente',
                                   titulo: 'Elegir nivel',
-                                  fondo: const Color(0xFFE5F5D8),
-                                  borde: const Color(0xFF24A85D),
                                   onTap: habilitado
                                       ? () => _elegir(AccionFinJuego.nivel)
                                       : null,

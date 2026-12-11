@@ -26,7 +26,9 @@ class _CabeceraNivel extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: context.coloresNaturales.contenido(Color(0xFF64748B)),
+              color: context.coloresNaturales.contenido(
+                const Color(0xFF64748B),
+              ),
             ),
           ),
         ),
@@ -207,8 +209,8 @@ class _Lugar extends StatelessWidget {
         final progresoValor =
             progresoPresentado ??
             (organosColocados.length +
-                (retoCompleto ? 0.0 : (lugarAcertado ? 0.65 : 0.25))) /
-            total;
+                    (retoCompleto ? 0.0 : (lugarAcertado ? 0.65 : 0.25))) /
+                total;
 
         Widget cabeceraReto() {
           // En «Cada uno a su hogar» el animal va sin subtítulo: las pistas
@@ -218,7 +220,9 @@ class _Lugar extends StatelessWidget {
               ? 'Pieza'
               : (actividad.id == 'sentidos'
                     ? 'Estímulo'
-                    : ((esPortePlanta || esJuegoInspector) ? 'Espécimen' : 'Reto'));
+                    : ((esPortePlanta || esJuegoInspector)
+                          ? 'Espécimen'
+                          : 'Reto'));
           return AnuncioPaso(
             anunciar: resultado?.acierto != false,
             child: AnimatedContainer(
@@ -348,7 +352,7 @@ class _Lugar extends StatelessWidget {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: context.coloresNaturales.contenido(
-                                    Color(0xFF64748B),
+                                    const Color(0xFF64748B),
                                   ),
                                 ),
                               ),
@@ -405,21 +409,21 @@ class _Lugar extends StatelessWidget {
                       ),
                     )
                   : SizedBox(
-                height: alto,
-                child: _InspectorPorteBotanico(
-                  reto: reto,
-                  nivel: nivelActual?.id ?? 'facil',
-                  opciones: opciones,
-                  retosNivel: retosNivel,
-                  organosColocados: organosColocados,
-                  sitioElegido: sitioElegido,
-                  lugarAcertado: lugarAcertado,
-                  bloqueado: true,
-                  conGrupos: false,
-                  onElegirSitio: onSoltar,
-                  onSeleccionarReto: onSeleccionarReto,
-                ),
-              );
+                      height: alto,
+                      child: _InspectorPorteBotanico(
+                        reto: reto,
+                        nivel: nivelActual?.id ?? 'facil',
+                        opciones: opciones,
+                        retosNivel: retosNivel,
+                        organosColocados: organosColocados,
+                        sitioElegido: sitioElegido,
+                        lugarAcertado: lugarAcertado,
+                        bloqueado: true,
+                        conGrupos: false,
+                        onElegirSitio: onSoltar,
+                        onSeleccionarReto: onSeleccionarReto,
+                      ),
+                    );
               return LayoutBuilder(
                 builder: (context, c) {
                   if (c.maxWidth >= 700) {
@@ -604,7 +608,7 @@ class _Lugar extends StatelessWidget {
                                     Icons.check_circle_rounded,
                                     size: 14,
                                     color: context.coloresNaturales.contenido(
-                                      Color(0xFF16A34A),
+                                      const Color(0xFF16A34A),
                                     ),
                                   ),
                                 ],
@@ -1078,8 +1082,8 @@ class _TableroCuerpoHerbario extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: context.coloresNaturales.sombra(Color(0xFFD6CFC0)),
-            offset: Offset(0, 4),
+            color: context.coloresNaturales.sombra(const Color(0xFFD6CFC0)),
+            offset: const Offset(0, 4),
             blurRadius: 0,
           ),
         ],
@@ -1098,8 +1102,7 @@ class _TableroCuerpoHerbario extends StatelessWidget {
                 aciertoZona: lugarAcertado,
                 opciones: opciones,
                 bloqueado: bloqueado,
-                onColocarEnZona: (zonaId, {organoArrastrado}) =>
-                    onElegirSitio(zonaId, organoArrastrado: organoArrastrado),
+                onColocarEnZona: onElegirSitio,
               ),
             ),
             // Bandeja inferior de órganos arrastrables estilo Herbario
@@ -1111,7 +1114,9 @@ class _TableroCuerpoHerbario extends StatelessWidget {
                 ),
                 border: Border(
                   top: BorderSide(
-                    color: context.coloresNaturales.borde(Color(0xFFE2D9C5)),
+                    color: context.coloresNaturales.borde(
+                      const Color(0xFFE2D9C5),
+                    ),
                     width: 1.5,
                   ),
                 ),
@@ -1131,7 +1136,7 @@ class _TableroCuerpoHerbario extends StatelessWidget {
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.5,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF5C4B3B),
+                            const Color(0xFF5C4B3B),
                           ),
                         ),
                       ),
@@ -1141,7 +1146,7 @@ class _TableroCuerpoHerbario extends StatelessWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w900,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF15803D),
+                            const Color(0xFF15803D),
                           ),
                         ),
                       ),
@@ -1159,7 +1164,8 @@ class _TableroCuerpoHerbario extends StatelessWidget {
                             colocado: organosColocados.contains(r.id),
                             activo: r.id == organoActual,
                             bloqueado: bloqueado,
-                            oculto: misterio &&
+                            oculto:
+                                misterio &&
                                 !organosColocados.contains(r.id) &&
                                 !(r.id == organoActual && bloqueado),
                             numero: retosNivel.indexOf(r) + 1,
@@ -1232,8 +1238,10 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
             boxShadow: activo && !colocado
                 ? [
                     BoxShadow(
-                      color: context.coloresNaturales.sombra(Color(0x330284C7)),
-                      offset: Offset(0, 2),
+                      color: context.coloresNaturales.sombra(
+                        const Color(0x330284C7),
+                      ),
+                      offset: const Offset(0, 2),
                       blurRadius: 4,
                     ),
                   ]
@@ -1265,7 +1273,9 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
                 Icon(
                   Icons.check_circle_rounded,
                   size: 14,
-                  color: context.coloresNaturales.contenido(Color(0xFF16A34A)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF16A34A),
+                  ),
                 )
               else
                 Icon(
@@ -1303,9 +1313,9 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: context.coloresNaturales.sombra(Color(0x330F172A)),
+                color: context.coloresNaturales.sombra(const Color(0x330F172A)),
                 blurRadius: 10,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -1321,7 +1331,9 @@ class _FichaMiniOrganoHerbario extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  color: context.coloresNaturales.contenido(Color(0xFF0F172A)),
+                  color: context.coloresNaturales.contenido(
+                    const Color(0xFF0F172A),
+                  ),
                 ),
               ),
             ],
@@ -1394,7 +1406,11 @@ class _Sitio extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (context, medidas) {
                     final lado = medidas.hasBoundedHeight
-                        ? math.min(medidas.maxWidth * .62, medidas.maxHeight * .46)
+                        ? math
+                              .min(
+                                medidas.maxWidth * .62,
+                                medidas.maxHeight * .46,
+                              )
                               .clamp(44.0, 120.0)
                         : 62.0;
                     return Center(

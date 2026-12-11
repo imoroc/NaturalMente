@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
@@ -12,6 +11,7 @@ import 'package:naturalmente/ui/arte_webp.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/explorar/lugares_explorar.dart';
 import 'package:naturalmente/ui/explorar/mapa_explorar.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 

@@ -54,17 +54,26 @@ extension on _PintorNuevoJuego {
     // Patas.
     for (final x in const [36.0, 44.0, 56.0, 63.0]) {
       c.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(x, 66, 6, 18), const Radius.circular(3)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, 66, 6, 18),
+          const Radius.circular(3),
+        ),
         _fill(const Color(0xFFE2B878)),
       );
       c.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(x, 66, 6, 18), const Radius.circular(3)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, 66, 6, 18),
+          const Radius.circular(3),
+        ),
         _stroke(_tinta, 1.5),
       );
     }
     // Cuerpo.
     const cuerpo = Rect.fromLTWH(30, 50, 40, 24);
-    c.drawOval(cuerpo, _grad(cuerpo, const Color(0xFFF6DDB0), const Color(0xFFDDAE6C)));
+    c.drawOval(
+      cuerpo,
+      _grad(cuerpo, const Color(0xFFF6DDB0), const Color(0xFFDDAE6C)),
+    );
     c.drawOval(cuerpo, _stroke(_tinta, 2));
     // Orejas: muy grandes, para soltar calor.
     for (final oreja in [
@@ -114,16 +123,19 @@ extension on _PintorNuevoJuego {
 
   /// Oso polar: pelo blanco y espeso, cabeza alargada y nariz negra.
   void _osoPolar(Canvas c) {
-    _sombraSuelo(c, 50, 86, 36, 6.5);
+    _sombraSuelo(c, 50, 86, 36);
     const borde = Color(0xFF64748B);
     for (final x in const [20.0, 32.0, 58.0, 70.0]) {
-      final pata = RRect.fromRectAndRadius(Rect.fromLTWH(x, 62, 11, 22), const Radius.circular(5));
+      final pata = RRect.fromRectAndRadius(
+        Rect.fromLTWH(x, 62, 11, 22),
+        const Radius.circular(5),
+      );
       c.drawRRect(pata, _fill(const Color(0xFFF1F5F9)));
       c.drawRRect(pata, _stroke(borde, 1.8));
     }
     const cuerpo = Rect.fromLTWH(12, 36, 66, 36);
     c.drawOval(cuerpo, _grad(cuerpo, Colors.white, const Color(0xFFE2E8F0)));
-    c.drawOval(cuerpo, _stroke(borde, 2.1));
+    c.drawOval(cuerpo, _stroke(borde));
     // Cuello y cabeza, hacia delante y un poco abajo.
     final cabeza = Path()
       ..moveTo(66, 42)
@@ -212,9 +224,17 @@ extension on _PintorNuevoJuego {
       ..quadraticBezierTo(86, 66, 70, 74)
       ..quadraticBezierTo(40, 80, 10, 72)
       ..close();
-    c.drawPath(cuerpo, _grad(const Rect.fromLTWH(10, 40, 76, 40), const Color(0xFFCBD5E1), gris));
+    c.drawPath(
+      cuerpo,
+      _grad(const Rect.fromLTWH(10, 40, 76, 40), const Color(0xFFCBD5E1), gris),
+    );
     // Manchas.
-    for (final p in const [Offset(36, 64), Offset(48, 58), Offset(56, 68), Offset(26, 68)]) {
+    for (final p in const [
+      Offset(36, 64),
+      Offset(48, 58),
+      Offset(56, 68),
+      Offset(26, 68),
+    ]) {
       c.drawCircle(p, 2.4, _fill(const Color(0xFF64748B)));
     }
     c.drawPath(cuerpo, _stroke(borde, 2));
@@ -237,16 +257,27 @@ extension on _PintorNuevoJuego {
     _ojo(c, 76, 50, 2.8);
     c.drawCircle(const Offset(84, 56), 1.8, _fill(const Color(0xFF0F172A)));
     for (final dy in const [-2.0, 1.0, 4.0]) {
-      c.drawLine(Offset(84, 57), Offset(94, 56 + dy * 1.4), _stroke(borde, .9));
+      c.drawLine(
+        const Offset(84, 57),
+        Offset(94, 56 + dy * 1.4),
+        _stroke(borde, .9),
+      );
     }
   }
 
   /// Perezoso: colgado de una rama con sus garras largas.
   void _perezoso(Canvas c) {
     // Rama con hojas.
-    c.drawLine(const Offset(4, 20), const Offset(96, 16), _stroke(const Color(0xFF78350F), 5));
+    c.drawLine(
+      const Offset(4, 20),
+      const Offset(96, 16),
+      _stroke(const Color(0xFF78350F), 5),
+    );
     for (final x in const [14.0, 84.0]) {
-      c.drawOval(Rect.fromCenter(center: Offset(x, 12), width: 14, height: 7), _fill(const Color(0xFF22C55E)));
+      c.drawOval(
+        Rect.fromCenter(center: Offset(x, 12), width: 14, height: 7),
+        _fill(const Color(0xFF22C55E)),
+      );
     }
     const pelo = Color(0xFFA8896A);
     const borde = Color(0xFF4A3524);
@@ -263,22 +294,36 @@ extension on _PintorNuevoJuego {
       c.drawPath(
         Path()
           ..moveTo(arriba.dx - 3, arriba.dy + 2)
-          ..quadraticBezierTo(arriba.dx, arriba.dy - 9, arriba.dx + 5, arriba.dy - 1),
+          ..quadraticBezierTo(
+            arriba.dx,
+            arriba.dy - 9,
+            arriba.dx + 5,
+            arriba.dy - 1,
+          ),
         _stroke(const Color(0xFF292524), 1.8),
       );
     }
     // Cuerpo colgando.
     const cuerpo = Rect.fromLTWH(30, 36, 40, 40);
-    c.drawOval(cuerpo, _grad(cuerpo, const Color(0xFFBFA07E), const Color(0xFF8A6B4C)));
+    c.drawOval(
+      cuerpo,
+      _grad(cuerpo, const Color(0xFFBFA07E), const Color(0xFF8A6B4C)),
+    );
     c.drawOval(cuerpo, _stroke(borde, 2));
     // Cara con su antifaz.
     c.drawCircle(const Offset(50, 70), 12, _fill(const Color(0xFFF5E6D3)));
     c.drawCircle(const Offset(50, 70), 12, _stroke(borde, 1.8));
     for (final x in const [44.0, 56.0]) {
-      c.drawOval(Rect.fromCenter(center: Offset(x, 68), width: 8, height: 5), _fill(const Color(0xFF4A3524)));
+      c.drawOval(
+        Rect.fromCenter(center: Offset(x, 68), width: 8, height: 5),
+        _fill(const Color(0xFF4A3524)),
+      );
       c.drawCircle(Offset(x, 68), 1.6, _fill(Colors.white));
     }
-    c.drawOval(Rect.fromCenter(center: const Offset(50, 74), width: 5, height: 3.4), _fill(const Color(0xFF292524)));
+    c.drawOval(
+      Rect.fromCenter(center: const Offset(50, 74), width: 5, height: 3.4),
+      _fill(const Color(0xFF292524)),
+    );
     c.drawPath(
       Path()
         ..moveTo(46, 78)
@@ -299,8 +344,11 @@ extension on _PintorNuevoJuego {
       ..quadraticBezierTo(90, 52, 84, 70)
       ..quadraticBezierTo(70, 86, 40, 86)
       ..close();
-    c.drawPath(cuerpo, _grad(const Rect.fromLTWH(8, 30, 84, 56), const Color(0xFFC99877), piel));
-    c.drawPath(cuerpo, _stroke(borde, 2.1));
+    c.drawPath(
+      cuerpo,
+      _grad(const Rect.fromLTWH(8, 30, 84, 56), const Color(0xFFC99877), piel),
+    );
+    c.drawPath(cuerpo, _stroke(borde));
     // Aleta delantera.
     final aleta = Path()
       ..moveTo(52, 74)
@@ -324,7 +372,13 @@ extension on _PintorNuevoJuego {
       c.drawCircle(Offset(x, 54), 6.5, _fill(const Color(0xFFD7AE8E)));
       c.drawCircle(Offset(x, 54), 6.5, _stroke(borde, 1.4));
     }
-    for (final (x, y) in const [(66.0, 53.0), (69.0, 56.0), (79.0, 53.0), (82.0, 56.0), (74.0, 55.0)]) {
+    for (final (x, y) in const [
+      (66.0, 53.0),
+      (69.0, 56.0),
+      (79.0, 53.0),
+      (82.0, 56.0),
+      (74.0, 55.0),
+    ]) {
       c.drawCircle(Offset(x, y), .9, _fill(borde));
     }
     _ojo(c, 68, 44, 2.2);
@@ -344,7 +398,10 @@ extension on _PintorNuevoJuego {
     c.drawPath(duna, _fill(const Color(0xFFF2CC8F)));
     // Niebla.
     for (final (x, y) in const [(18.0, 16.0), (52.0, 10.0), (80.0, 20.0)]) {
-      c.drawOval(Rect.fromCenter(center: Offset(x, y), width: 30, height: 9), _fill(const Color(0x88CBD5E1)));
+      c.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: 30, height: 9),
+        _fill(const Color(0x88CBD5E1)),
+      );
     }
     c.save();
     c.translate(52, 58);
@@ -357,7 +414,11 @@ extension on _PintorNuevoJuego {
     }
     const lomo = Rect.fromLTWH(-20, -12, 34, 24);
     c.drawOval(lomo, _grad(lomo, const Color(0xFF57534E), negro));
-    c.drawLine(const Offset(-20, 0), const Offset(14, 0), _stroke(const Color(0xFF78716C), 1.2));
+    c.drawLine(
+      const Offset(-20, 0),
+      const Offset(14, 0),
+      _stroke(const Color(0xFF78716C), 1.2),
+    );
     c.drawCircle(const Offset(19, 0), 6, _fill(negro));
     // Gotas en el lomo.
     for (final p in const [Offset(-12, -5), Offset(-4, 5), Offset(4, -6)]) {

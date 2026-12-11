@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/boton_con_relieve.dart';
 import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
@@ -312,6 +313,7 @@ class _PaginaMundos extends StatelessWidget {
               'assets/mundos/paisaje-reserva.webp',
               fit: BoxFit.contain,
               excludeFromSemantics: true,
+              frameBuilder: aparicionSuave,
             ),
           ),
         ),
@@ -500,6 +502,7 @@ class _DibujoInicio extends StatelessWidget {
     height: alto,
     fit: BoxFit.contain,
     excludeFromSemantics: true,
+    frameBuilder: aparicionSuave,
   );
 }
 
@@ -535,6 +538,7 @@ class _PaginaCurso extends StatelessWidget {
                 height: 94,
                 fit: BoxFit.contain,
                 excludeFromSemantics: true,
+                frameBuilder: aparicionSuave,
               ),
             ),
           ],

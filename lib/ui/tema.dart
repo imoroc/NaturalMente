@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colores de interfaz de NaturalMente. Las ilustraciones conservan su paleta.
 @immutable
@@ -94,10 +94,6 @@ class ColoresNaturales extends ThemeExtension<ColoresNaturales> {
 
   Color? superficieOpcional(Color? color) =>
       color == null ? null : superficie(color);
-  Color? contenidoOpcional(Color? color) =>
-      color == null ? null : contenido(color);
-  Color? bordeOpcional(Color? color) => color == null ? null : borde(color);
-  Color? sombraOpcional(Color? color) => color == null ? null : sombra(color);
 
   Color sombra(Color color) =>
       _mezclar(color, const Color(0xFF050E09).withValues(alpha: color.a * .7));

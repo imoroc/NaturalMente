@@ -447,12 +447,12 @@ void _romero(Canvas canvas) {
       final norm = Offset(-dir.dy, dir.dx) / dir.distance;
       canvas.drawLine(
         p,
-        p + norm * 6.5 - Offset(0, 3),
+        p + norm * 6.5 - const Offset(0, 3),
         _trazo(const Color(0xFF15803D), 2.4),
       );
       canvas.drawLine(
         p,
-        p - norm * 6.5 - Offset(0, 3),
+        p - norm * 6.5 - const Offset(0, 3),
         _trazo(const Color(0xFF16A34A), 2.4),
       );
       if (t > 0.45) {
@@ -523,7 +523,12 @@ void _cesped(Canvas canvas) {
   for (final (xBase, xPunta, yPunta, color) in briznas) {
     final brizna = Path()
       ..moveTo(xBase - 2.5, 92)
-      ..quadraticBezierTo((xBase + xPunta) / 2, (92 + yPunta) / 2, xPunta, yPunta)
+      ..quadraticBezierTo(
+        (xBase + xPunta) / 2,
+        (92 + yPunta) / 2,
+        xPunta,
+        yPunta,
+      )
       ..quadraticBezierTo(
         (xBase + xPunta) / 2 + 2.5,
         (92 + yPunta) / 2 + 2,
@@ -585,7 +590,11 @@ void _amapola(Canvas canvas) {
     canvas.drawOval(rect, _relleno(const Color(0xFFEF4444)));
     canvas.drawOval(rect, _trazo(const Color(0xFF991B1B), 1.4));
   }
-  canvas.drawCircle(const Offset(48, 28), 6.5, _relleno(const Color(0xFF1E293B)));
+  canvas.drawCircle(
+    const Offset(48, 28),
+    6.5,
+    _relleno(const Color(0xFF1E293B)),
+  );
   for (var i = 0; i < 8; i++) {
     final a = i * math.pi / 4;
     canvas.drawCircle(
@@ -611,8 +620,18 @@ void _trigo(Canvas canvas) {
     // Hoja envainadora dorada
     final hoja = Path()
       ..moveTo((xBase + xEspiga) / 2, 68)
-      ..quadraticBezierTo(xEspiga + (inclinacion >= 0 ? 14 : -14), 56, xEspiga + (inclinacion >= 0 ? 18 : -18), 62)
-      ..quadraticBezierTo(xEspiga + (inclinacion >= 0 ? 8 : -8), 70, (xBase + xEspiga) / 2, 72)
+      ..quadraticBezierTo(
+        xEspiga + (inclinacion >= 0 ? 14 : -14),
+        56,
+        xEspiga + (inclinacion >= 0 ? 18 : -18),
+        62,
+      )
+      ..quadraticBezierTo(
+        xEspiga + (inclinacion >= 0 ? 8 : -8),
+        70,
+        (xBase + xEspiga) / 2,
+        72,
+      )
       ..close();
     canvas.drawPath(hoja, _relleno(const Color(0xFFF59E0B)));
 
@@ -648,11 +667,7 @@ void _trigo(Canvas canvas) {
   }
 }
 
-void _dibujarHojaTomatera(
-  Canvas canvas,
-  Offset base,
-  Offset punta,
-) {
+void _dibujarHojaTomatera(Canvas canvas, Offset base, Offset punta) {
   final dir = punta - base;
   final norm = Offset(-dir.dy, dir.dx) / (dir.distance == 0 ? 1 : dir.distance);
   // Raquis central de la hoja compuesta

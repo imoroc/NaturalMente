@@ -117,7 +117,7 @@ class BandejaHabitosInteractiva extends StatelessWidget {
                       Icons.favorite_rounded,
                       size: 12,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF16A34A),
+                        const Color(0xFF16A34A),
                       ),
                     ),
                     const SizedBox(width: 3),
@@ -127,7 +127,7 @@ class BandejaHabitosInteractiva extends StatelessWidget {
                         fontSize: 10.5,
                         fontWeight: FontWeight.w900,
                         color: context.coloresNaturales.contenido(
-                          Color(0xFF15803D),
+                          const Color(0xFF15803D),
                         ),
                       ),
                     ),
@@ -185,7 +185,7 @@ class BandejaHabitosInteractiva extends StatelessWidget {
                                   Icons.check_circle_rounded,
                                   size: 12,
                                   color: context.coloresNaturales.contenido(
-                                    Color(0xFF16A34A),
+                                    const Color(0xFF16A34A),
                                   ),
                                 ),
                                 const SizedBox(width: 3),

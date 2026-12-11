@@ -1,25 +1,25 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/cuidados.dart';
 import 'package:naturalmente/reglas/cuidados.dart';
 import 'package:naturalmente/reglas/resolver.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_defensas.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
-import 'package:naturalmente/ui/tema.dart';
-import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/muestras_nivel.dart';
 import 'package:naturalmente/ui/tarjeta_nivel.dart';
+import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/texto.dart';
 
 /// «Las defensas del cuerpo»: buscar microbios, lavarse, curar una herida
 /// por dentro y frenar un contagio en clase.
@@ -361,7 +361,8 @@ class _CuidadosPageState extends State<CuidadosPage>
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_CuidadosPageState._guardar');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {
@@ -1109,10 +1110,10 @@ class _CuidadosPageState extends State<CuidadosPage>
           ),
         ),
         const SizedBox(height: 8),
-        Texto(
+        const Texto(
           'Toca en orden lo que hay que hacer',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
         ),
         const SizedBox(height: 8),
         for (final o in visibles)

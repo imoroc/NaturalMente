@@ -4,13 +4,13 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
-
 import 'package:naturalmente/datos/aula/llave.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 enum EstadoAula { sinCargar, cargando, listo, sinConexion }
 
@@ -39,6 +39,13 @@ class Aula extends ChangeNotifier {
   final Random _azar;
 
   final Map<int, List<JuegoAula>> _juegos = {};
+  final Map<String, DateTime> _ultimaSincronizacion = {};
+  final Map<String, Future<bool>> _sincronizando = {};
+
+  /// Tiempo mínimo entre dos sincronizaciones automáticas del mismo jugador.
+  /// Cada una son pocos KB, pero así abrir y cerrar la app muchas veces no
+  /// gasta la cuota gratuita de Supabase.
+  static const pausaSincronizacion = Duration(minutes: 15);
   final Map<int, EstadoAula> _estados = {};
   Future<void>? _envio;
 
@@ -62,7 +69,8 @@ class Aula extends ChangeNotifier {
         for (final fila in jsonDecode(texto) as List<dynamic>)
           ?JuegoAula.desdeFila(fila as Map<String, dynamic>),
       ];
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._leerCache');
       return const [];
     }
   }
@@ -82,11 +90,13 @@ class Aula extends ChangeNotifier {
           _claveCache(curso),
           jsonEncode([for (final j in nuevos) j.toFila()]),
         );
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Aula.refrescar');
         // Sin caché solo se pierde poder jugar sin conexión la próxima vez.
       }
       unawaited(_precargar(nuevos));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.refrescar');
       _estados[curso] = EstadoAula.sinConexion;
     }
     notifyListeners();
@@ -106,7 +116,9 @@ class Aula extends ChangeNotifier {
     for (final url in urls) {
       try {
         await precargar(url);
-      } catch (_) {}
+      } catch (error, pila) {
+        registrarError(error, pila, 'Aula._precargar');
+      }
     }
   }
 
@@ -129,7 +141,8 @@ class Aula extends ChangeNotifier {
         for (final r in jsonDecode(texto) as List<dynamic>)
           ResultadoAula.desdeJson(r as Map<String, dynamic>),
       ];
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.pendientes');
       return const [];
     }
   }
@@ -145,7 +158,8 @@ class Aula extends ChangeNotifier {
             _clavePendientes,
             jsonEncode([for (final r in lista) r.toJson()]),
           );
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._escribirPendientes');
       return false;
     }
   }
@@ -170,7 +184,8 @@ class Aula extends ChangeNotifier {
     try {
       final texto = perfiles.preferenciasDe(perfilId).getString(_claveNube);
       return texto == null ? null : PerfilNube.desdeJson(jsonDecode(texto));
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.perfilNube');
       return null;
     }
   }
@@ -232,8 +247,12 @@ class Aula extends ChangeNotifier {
 
   Future<void> _marcarDesvinculado(String perfilId, bool valor) async {
     try {
-      await perfiles.preferenciasDe(perfilId).setBool(_claveDesvinculado, valor);
-    } catch (_) {}
+      await perfiles
+          .preferenciasDe(perfilId)
+          .setBool(_claveDesvinculado, valor);
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._marcarDesvinculado');
+    }
     notifyListeners();
   }
 
@@ -247,7 +266,8 @@ class Aula extends ChangeNotifier {
     if (nube != null && repo != null) {
       try {
         await repo.desvincular(nube.id);
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, 'Aula.quitarDeEsteDispositivo');
         // Sin conexión el vínculo se queda en la nube, pero sin el perfil en
         // este dispositivo no sirve para nada.
       }
@@ -266,8 +286,57 @@ class Aula extends ChangeNotifier {
       final nube = await _asegurarPerfilNube(repo, perfil);
       await sincronizar(perfilId);
       return nube;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.crearLlave');
       return null;
+    }
+  }
+
+  /// Cambia el nombre de un Natu que tiene llave.
+  ///
+  /// El nombre forma parte de la llave (se entra con los dos), así que hace
+  /// falta conexión: primero se cambia en la nube, después aquí y por último
+  /// se crea una llave nueva, que la nube elige sin repetir la de otro Natu
+  /// con ese mismo nombre. Los otros dispositivos piden la llave nueva. Si la
+  /// llave nueva no llega, la de antes sigue sirviendo con el nombre nuevo.
+  Future<bool> renombrar(Perfil nuevo) async {
+    final repo = repositorio;
+    final nube = perfilNube(nuevo.id);
+    if (repo == null || nube == null || desvinculado(nuevo.id)) return false;
+    final progreso = perfiles.progresoDe(nuevo.id);
+    try {
+      await repo.actualizarPerfil(
+        nube.id,
+        nuevo,
+        curso: progreso.curso,
+        traje: progreso.trajeEquipado,
+        pose: progreso.poseEquipada,
+      );
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.renombrar');
+      if (_esPerfilAjeno(error)) await _marcarDesvinculado(nuevo.id, true);
+      return false;
+    }
+    if (!await perfiles.actualizar(nuevo)) return false;
+    await cambiarLlave(nuevo.id);
+    return true;
+  }
+
+  /// Lleva a la nube el color del pañuelo y la ropa, para el ranking. Sin
+  /// conexión no pasa nada: se vuelve a subir al enviar la próxima partida.
+  Future<void> subirPerfil(String perfilId) async {
+    final repo = repositorio;
+    final perfil = perfiles.lista.where((p) => p.id == perfilId).firstOrNull;
+    if (repo == null ||
+        perfil == null ||
+        perfilNube(perfilId) == null ||
+        desvinculado(perfilId)) {
+      return;
+    }
+    try {
+      await _asegurarPerfilNube(repo, perfil);
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.subirPerfil');
     }
   }
 
@@ -284,7 +353,8 @@ class Aula extends ChangeNotifier {
           .setString(_claveNube, jsonEncode(nuevo.toJson()));
       notifyListeners();
       return nuevo;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.cambiarLlave');
       return null;
     }
   }
@@ -303,7 +373,8 @@ class Aula extends ChangeNotifier {
       encontrado = await repo.canjearLlave(animal, adjetivo, llave.texto);
     } on LlaveBloqueada {
       return ResultadoCanje.bloqueado;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.canjearLlave');
       return ResultadoCanje.sinConexion;
     }
     if (encontrado == null) return ResultadoCanje.noCoincide;
@@ -314,11 +385,26 @@ class Aula extends ChangeNotifier {
         .firstOrNull;
     if (yaEsta != null) {
       await _marcarDesvinculado(yaEsta.id, false);
+      // Si en otro dispositivo le cambiaron el nombre o el color, aquí también.
+      final deNube = encontrado.perfil;
+      if (yaEsta.animal != deNube.animal ||
+          yaEsta.adjetivo != deNube.adjetivo ||
+          yaEsta.color != deNube.color) {
+        await perfiles.actualizar(
+          yaEsta.copiar(
+            animal: deNube.animal,
+            adjetivo: deNube.adjetivo,
+            color: deNube.color,
+          ),
+        );
+      }
       await perfiles
           .preferenciasDe(yaEsta.id)
           .setString(
             _claveNube,
-            jsonEncode(PerfilNube(id: encontrado.id, llave: llave.texto).toJson()),
+            jsonEncode(
+              PerfilNube(id: encontrado.id, llave: llave.texto).toJson(),
+            ),
           );
       await sincronizar(yaEsta.id);
       unawaited(enviarPendientes());
@@ -344,12 +430,50 @@ class Aula extends ChangeNotifier {
     return ResultadoCanje.recuperado;
   }
 
-  /// Junta el progreso de este dispositivo con el de la nube.
+  /// Sincroniza sin que se note, al abrir la app, al volver a ella o al
+  /// cambiar de jugador. Solo si el jugador tiene llave y, como mucho, una vez
+  /// cada [pausaSincronizacion]. Sin conexión no pasa nada: se intenta luego.
+  Future<bool> sincronizarEnSegundoPlano(
+    String perfilId, {
+    DateTime? ahora,
+  }) async {
+    if (repositorio == null ||
+        perfilNube(perfilId) == null ||
+        desvinculado(perfilId)) {
+      return false;
+    }
+    final momento = ahora ?? DateTime.now();
+    final ultima = _ultimaSincronizacion[perfilId];
+    if (ultima != null && momento.difference(ultima) < pausaSincronizacion) {
+      return false;
+    }
+    _ultimaSincronizacion[perfilId] = momento;
+    final ok = await sincronizar(perfilId);
+    if (ok) unawaited(enviarPendientes());
+    return ok;
+  }
+
+  /// Junta el progreso de este dispositivo con el de la nube y, a través de
+  /// ella, con el de los demás dispositivos del niño.
   ///
   /// Las semillas se cuentan por dispositivo: lo ganado o gastado aquí desde
   /// la última vez se suma a sus totales, que solo crecen. Si falla, se
   /// reintenta otro día sin contar nada dos veces.
-  Future<bool> sincronizar(String perfilId) async {
+  ///
+  /// Si ya hay una en marcha para ese jugador (la automática, la de Aula o la
+  /// del botón), se espera a esa en vez de lanzar otra a la vez.
+  Future<bool> sincronizar(String perfilId) {
+    final enMarcha = _sincronizando[perfilId];
+    if (enMarcha != null) return enMarcha;
+    // Con llaves y no con `=>`: `remove` devuelve esta misma tarea y
+    // whenComplete se quedaría esperándola para siempre.
+    final tarea = _sincronizarAhora(perfilId).whenComplete(() {
+      _sincronizando.remove(perfilId);
+    });
+    return _sincronizando[perfilId] = tarea;
+  }
+
+  Future<bool> _sincronizarAhora(String perfilId) async {
     final repo = repositorio;
     final nube = perfilNube(perfilId);
     if (repo == null || nube == null) return false;
@@ -388,7 +512,8 @@ class Aula extends ChangeNotifier {
     final Map<String, dynamic> respuesta;
     try {
       respuesta = await repo.sincronizar(nube.id, local);
-    } catch (e) {
+    } catch (e, pila) {
+      registrarError(e, pila, 'Aula.sincronizar');
       if (_esPerfilAjeno(e)) await _marcarDesvinculado(perfilId, true);
       return false;
     }
@@ -427,7 +552,8 @@ class Aula extends ChangeNotifier {
           'curso': respuesta['curso'],
         }),
       );
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.sincronizar');
       return false;
     }
     notifyListeners();
@@ -446,7 +572,8 @@ class Aula extends ChangeNotifier {
             e as String,
         ],
       };
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula._leerUltimo');
       return const {};
     }
   }
@@ -461,7 +588,8 @@ class Aula extends ChangeNotifier {
     try {
       await repo.borrarPerfil(nube.id);
       return true;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.borrarPerfilNube');
       return false;
     }
   }
@@ -486,7 +614,8 @@ class Aula extends ChangeNotifier {
           lista = lista.sublist(1);
           if (!await _escribirPendientes(perfil.id, lista)) break;
         }
-      } catch (e) {
+      } catch (e, pila) {
+        registrarError(e, pila, 'Aula._enviar');
         if (_esPerfilAjeno(e)) await _marcarDesvinculado(perfil.id, true);
         // Sin conexión: se reintentará al volver a abrir Aula.
       }
@@ -500,7 +629,8 @@ class Aula extends ChangeNotifier {
     if (repo == null) return false;
     try {
       return await repo.rankingActivo();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Aula.rankingActivo');
       return null;
     }
   }

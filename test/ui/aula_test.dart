@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/main.dart';
@@ -285,6 +285,51 @@ void main() {
     expect(find.text('🦊'), findsOneWidget);
     expect(find.text('07'), findsOneWidget);
     expect(repositorio.perfilesCreados, hasLength(1));
+
+    // Con la llave ya creada, se puede juntar el progreso a mano.
+    await tocar(tester, 'sincronizar-progreso');
+    expect(
+      find.text('¡Listo! Tu progreso está al día en todos tus dispositivos.'),
+      findsOneWidget,
+    );
+    repositorio.sinConexion = true;
+    await tocar(tester, 'sincronizar-progreso');
+    expect(
+      find.text('Para sincronizar hace falta conexión. Inténtalo luego.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cambiar el nombre con llave avisa y enseña la llave nueva', (
+    tester,
+  ) async {
+    final repositorio = RepositorioAulaFalso();
+    await abrirInicio(tester, repositorio);
+    await tocar(tester, 'abrir-quien-juega');
+    await tocar(tester, 'editar-perfil');
+    await tocar(tester, 'crear-llave');
+    expect(find.text('07'), findsOneWidget);
+    final antes = tester
+        .widget<Text>(find.byKey(const Key('mote-perfil'), skipOffstage: false))
+        .data;
+
+    // Al guardar otro nombre se explica que cambia la llave.
+    await tocar(tester, 'otro-mote');
+    await tocar(tester, 'guardar-perfil');
+    expect(find.text('¿Cambiar tu nombre?'), findsOneWidget);
+    await tocar(tester, 'confirmar-nombre-nuevo');
+
+    // Se queda en la pantalla con la llave nueva a la vista.
+    expect(
+      find.text('¡Hecho! Abajo tienes tu llave nueva. Hazle una foto.'),
+      findsOneWidget,
+    );
+    expect(find.text('42'), findsOneWidget);
+    final despues = tester
+        .widget<Text>(find.byKey(const Key('mote-perfil'), skipOffstage: false))
+        .data;
+    expect(despues, isNot(antes));
+    expect(repositorio.actualizaciones, greaterThan(0));
   });
 
   testWidgets('traer un Natu de otro dispositivo con su nombre y su llave', (
@@ -344,7 +389,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('con la voz activada, la pregunta tiene botón para escucharla', (tester) async {
+  testWidgets('con la voz activada, la pregunta tiene botón para escucharla', (
+    tester,
+  ) async {
     await abrirAula(
       tester,
       repositorio: RepositorioAulaFalso(),

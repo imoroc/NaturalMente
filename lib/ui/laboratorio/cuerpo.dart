@@ -1479,9 +1479,9 @@ class _LeyendaTrabajo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Texto(
+            const Texto(
               'Cuánto trabaja:',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w900,
                 color: Color(0xFFE2E8F0),

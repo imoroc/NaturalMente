@@ -338,9 +338,14 @@ class PartidaEquilibrio extends PartidaClaro {
 
   @override
   double get progreso {
-    final total = nivel.sucesos.fold<int>(0, (s, e) => s + e.predicciones.length);
+    final total = nivel.sucesos.fold<int>(
+      0,
+      (s, e) => s + e.predicciones.length,
+    );
     final hechas =
-        nivel.sucesos.take(_suceso).fold<int>(0, (s, e) => s + e.predicciones.length) +
+        nivel.sucesos
+            .take(_suceso)
+            .fold<int>(0, (s, e) => s + e.predicciones.length) +
         (_viendo ? sucesoActual?.predicciones.length ?? 0 : acertadas.length);
     return hechas / total;
   }

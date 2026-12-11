@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
-import 'package:image/image.dart' as img;
 import 'package:naturalmente/panel/editor_juego.dart';
 import 'package:naturalmente/panel/ejemplos.dart';
 import 'package:naturalmente/panel/imagenes_panel.dart';
@@ -204,10 +204,7 @@ void main() {
       await abrirPanel(tester);
       await tocar(tester, find.byKey(const Key('panel-nuevo')));
       await tester.pumpAndSettle();
-      await tocar(
-        tester,
-        find.byKey(const Key('editor-tipo-opcion_multiple')),
-      );
+      await tocar(tester, find.byKey(const Key('editor-tipo-opcion_multiple')));
       await tester.pumpAndSettle();
 
       // Publicar a medias explica qué falta y no publica.
@@ -312,10 +309,7 @@ void main() {
     await abrirPanel(tester, tamano: const Size(800, 1000));
     await tocar(tester, find.byKey(const Key('panel-nuevo')));
     await tester.pumpAndSettle();
-    await tocar(
-      tester,
-      find.byKey(const Key('editor-tipo-verdadero_falso')),
-    );
+    await tocar(tester, find.byKey(const Key('editor-tipo-verdadero_falso')));
     await tester.pumpAndSettle();
     await escribir(
       tester,
@@ -341,7 +335,11 @@ void main() {
     expect(juego.estado, EstadoJuego.publicado);
     expect((juego.juego.preguntas.single as PreguntaAula).correcta, 1);
     expect(juego.juego.contenidoJson()['preguntas'], [
-      {'tipo': 'verdadero_falso', 'enunciado': 'La ballena es un pez.', 'correcta': false},
+      {
+        'tipo': 'verdadero_falso',
+        'enunciado': 'La ballena es un pez.',
+        'correcta': false,
+      },
     ]);
   });
 
@@ -477,76 +475,104 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('un juego mezclado: ordenar, tocar en la imagen y completar la frase', (
+  testWidgets(
+    'un juego mezclado: ordenar, tocar en la imagen y completar la frase',
+    (tester) async {
+      repo.sesion = 'Luis';
+      await abrirPanel(tester);
+      await tester.tap(find.byKey(const Key('panel-nuevo')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('editor-tipo-ordenar')));
+      await tester.pumpAndSettle();
+      await escribir(tester, find.byKey(const Key('editor-titulo')), 'La rana');
+      await tocar(tester, find.byKey(const Key('editor-curso-2')));
+      for (final (i, paso) in ['Huevo', 'Renacuajo', 'Rana'].indexed) {
+        await escribir(tester, find.byKey(Key('editor-paso-1-$i')), paso);
+      }
+
+      // Segundo reto: tocar en una foto de la app.
+      await tocar(tester, find.byKey(const Key('editor-anadir-pregunta')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('editor-tipo-buscar')));
+      await tester.pumpAndSettle();
+      await escribir(
+        tester,
+        find.byKey(const Key('editor-enunciado-2')),
+        'Toca la planta',
+      );
+      await tocar(tester, find.byKey(const Key('editor-buscar-imagen-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('imagen-galeria-plantas')));
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('editor-zonas-2')));
+      await tester.pumpAndSettle();
+
+      // Tercero: completar la frase.
+      await tocar(tester, find.byKey(const Key('editor-anadir-pregunta')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('editor-tipo-huecos')));
+      await tester.pumpAndSettle();
+      await escribir(
+        tester,
+        find.byKey(const Key('editor-frase-3')),
+        'La rana es un [anfibio].',
+      );
+      await escribir(
+        tester,
+        find.byKey(const Key('editor-distractores-3')),
+        'pez, reptil',
+      );
+
+      await tocar(tester, find.byKey(const Key('editor-publicar')));
+      await tester.pumpAndSettle();
+      final ficha = repo.juegos.values.single;
+      expect(
+        ficha.estado,
+        EstadoJuego.publicado,
+        reason: '${ficha.juego.errores()}',
+      );
+      expect(ficha.juego.plantilla, PlantillaAula.libre);
+      expect(ficha.juego.preguntas.map((r) => r.tipo), [
+        TipoReto.ordenar,
+        TipoReto.buscar,
+        TipoReto.huecos,
+      ]);
+      final buscar = ficha.juego.preguntas[1] as BuscarAula;
+      expect(buscar.imagen, const ImagenGaleria('plantas'));
+      expect(buscar.zonas, hasLength(1));
+      final huecos = ficha.juego.preguntas[2] as HuecosAula;
+      expect(huecos.respuestas, ['anfibio']);
+      expect(huecos.distractores, ['pez', 'reptil']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('el panel avisa cuando se acaba el espacio para fotos', (
     tester,
   ) async {
-    repo.sesion = 'Luis';
-    await abrirPanel(tester);
-    await tester.tap(find.byKey(const Key('panel-nuevo')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('editor-tipo-ordenar')));
-    await tester.pumpAndSettle();
-    await escribir(tester, find.byKey(const Key('editor-titulo')), 'La rana');
-    await tocar(tester, find.byKey(const Key('editor-curso-2')));
-    for (final (i, paso) in ['Huevo', 'Renacuajo', 'Rana'].indexed) {
-      await escribir(tester, find.byKey(Key('editor-paso-1-$i')), paso);
-    }
-
-    // Segundo reto: tocar en una foto de la app.
-    await tocar(tester, find.byKey(const Key('editor-anadir-pregunta')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('editor-tipo-buscar')));
-    await tester.pumpAndSettle();
-    await escribir(tester, find.byKey(const Key('editor-enunciado-2')), 'Toca la planta');
-    await tocar(tester, find.byKey(const Key('editor-buscar-imagen-2')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('imagen-galeria-plantas')));
-    await tester.pumpAndSettle();
-    await tocar(tester, find.byKey(const Key('editor-zonas-2')));
-    await tester.pumpAndSettle();
-
-    // Tercero: completar la frase.
-    await tocar(tester, find.byKey(const Key('editor-anadir-pregunta')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('editor-tipo-huecos')));
-    await tester.pumpAndSettle();
-    await escribir(tester, find.byKey(const Key('editor-frase-3')), 'La rana es un [anfibio].');
-    await escribir(tester, find.byKey(const Key('editor-distractores-3')), 'pez, reptil');
-
-    await tocar(tester, find.byKey(const Key('editor-publicar')));
-    await tester.pumpAndSettle();
-    final ficha = repo.juegos.values.single;
-    expect(ficha.estado, EstadoJuego.publicado, reason: '${ficha.juego.errores()}');
-    expect(ficha.juego.plantilla, PlantillaAula.libre);
-    expect(ficha.juego.preguntas.map((r) => r.tipo), [
-      TipoReto.ordenar,
-      TipoReto.buscar,
-      TipoReto.huecos,
-    ]);
-    final buscar = ficha.juego.preguntas[1] as BuscarAula;
-    expect(buscar.imagen, const ImagenGaleria('plantas'));
-    expect(buscar.zonas, hasLength(1));
-    final huecos = ficha.juego.preguntas[2] as HuecosAula;
-    expect(huecos.respuestas, ['anfibio']);
-    expect(huecos.distractores, ['pez', 'reptil']);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('el panel avisa cuando se acaba el espacio para fotos', (tester) async {
     repo
       ..sesion = 'Luis'
       ..fotosBytes = (1073741824 * 0.85).round();
     await abrirPanel(tester);
     expect(find.byKey(const Key('panel-estado')), findsOneWidget);
-    expect(find.textContaining('Queda poco espacio para fotos'), findsOneWidget);
-    expect(find.textContaining('Esta semana han jugado 12 niños'), findsOneWidget);
+    expect(
+      find.textContaining('Queda poco espacio para fotos'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Esta semana han jugado 12 niños'),
+      findsOneWidget,
+    );
 
     repo.fotosBytes = 1073741824;
     await tester.pumpWidget(const SizedBox());
     await abrirPanel(tester);
-    expect(find.textContaining('El espacio para fotos está lleno'), findsOneWidget);
     expect(
-      EstadoPanel(
+      find.textContaining('El espacio para fotos está lleno'),
+      findsOneWidget,
+    );
+    expect(
+      const EstadoPanel(
         fotosBytes: 1073741824,
         fotosLimite: 1073741824,
         fotosNumero: 1,
@@ -562,25 +588,30 @@ void main() {
     );
   });
 
-  testWidgets('un ejemplo se abre como borrador con su título y se puede publicar', (
-    tester,
-  ) async {
-    repo.sesion = 'Luis';
-    await abrirPanel(tester);
-    await tester.tap(find.byKey(const Key('panel-ejemplo')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('panel-ejemplo-1')));
-    await tester.pumpAndSettle();
-    expect(find.text(juegosDeEjemplo[1].titulo), findsWidgets);
-    await tocar(tester, find.byKey(const Key('editor-publicar')));
-    await tester.pumpAndSettle();
-    final ficha = repo.juegos.values.single;
-    expect(ficha.estado, EstadoJuego.publicado, reason: '${ficha.juego.errores()}');
-    expect(ficha.juego.titulo, juegosDeEjemplo[1].titulo);
-    for (final ejemplo in juegosDeEjemplo) {
-      expect(ejemplo.errores(), isEmpty, reason: ejemplo.titulo);
-    }
-  });
+  testWidgets(
+    'un ejemplo se abre como borrador con su título y se puede publicar',
+    (tester) async {
+      repo.sesion = 'Luis';
+      await abrirPanel(tester);
+      await tester.tap(find.byKey(const Key('panel-ejemplo')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('panel-ejemplo-1')));
+      await tester.pumpAndSettle();
+      expect(find.text(juegosDeEjemplo[1].titulo), findsWidgets);
+      await tocar(tester, find.byKey(const Key('editor-publicar')));
+      await tester.pumpAndSettle();
+      final ficha = repo.juegos.values.single;
+      expect(
+        ficha.estado,
+        EstadoJuego.publicado,
+        reason: '${ficha.juego.errores()}',
+      );
+      expect(ficha.juego.titulo, juegosDeEjemplo[1].titulo);
+      for (final ejemplo in juegosDeEjemplo) {
+        expect(ejemplo.errores(), isEmpty, reason: ejemplo.titulo);
+      }
+    },
+  );
 
   test('las fechas indican si un juego publicado se ve ahora', () {
     final hoy = DateTime.now();
@@ -592,8 +623,14 @@ void main() {
       hasta: hasta,
     );
     expect(ficha(null, null).fueraDeFecha, isFalse);
-    expect(ficha(hoy.subtract(const Duration(days: 1)), hoy).fueraDeFecha, isFalse);
+    expect(
+      ficha(hoy.subtract(const Duration(days: 1)), hoy).fueraDeFecha,
+      isFalse,
+    );
     expect(ficha(hoy.add(const Duration(days: 2)), null).fueraDeFecha, isTrue);
-    expect(ficha(null, hoy.subtract(const Duration(days: 3))).fueraDeFecha, isTrue);
+    expect(
+      ficha(null, hoy.subtract(const Duration(days: 3))).fueraDeFecha,
+      isTrue,
+    );
   });
 }

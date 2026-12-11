@@ -148,7 +148,8 @@ const catalogoTrajesNatu = <InfoTrajeNatu>[
   InfoTrajeNatu(
     id: 'leyenda_natu',
     nombre: 'Manto de Leyenda',
-    descripcion: 'Capa real bordada en oro y gran medallón solar de la naturaleza.',
+    descripcion:
+        'Capa real bordada en oro y gran medallón solar de la naturaleza.',
     slotEtiqueta: 'Logro · Emblema',
     coste: 0,
     logroRequerido: 'Completa el 100 % de los juegos y niveles de NaturalMente',
@@ -156,7 +157,8 @@ const catalogoTrajesNatu = <InfoTrajeNatu>[
   InfoTrajeNatu(
     id: 'birrete_aula',
     nombre: 'Birrete de la Clase',
-    descripcion: 'Gorro de graduado con borla dorada para quien aprende en el aula.',
+    descripcion:
+        'Gorro de graduado con borla dorada para quien aprende en el aula.',
     slotEtiqueta: 'Logro · Cabeza',
     coste: 0,
     logroRequerido: 'Completa 3 juegos de Aula',

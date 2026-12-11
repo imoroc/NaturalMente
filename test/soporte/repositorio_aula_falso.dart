@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
-
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/datos/perfiles.dart';
 import 'package:naturalmente/modelo/aula/juego_aula.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 /// Aula en memoria: juegos publicados, perfiles y resultados recibidos.
 class RepositorioAulaFalso implements RepositorioAula {
@@ -72,7 +71,19 @@ class RepositorioAulaFalso implements RepositorioAula {
     int? curso,
     required String traje,
     required String pose,
-  }) async => _red();
+  }) async {
+    _red();
+    _exigirVinculo(perfilNube);
+    final (_, llave, cursoAntes) = nube[perfilNube]!;
+    nube[perfilNube] = (perfil, llave, curso ?? cursoAntes);
+    actualizaciones++;
+  }
+
+  /// Veces que se ha subido el nombre, el color o la ropa de un perfil.
+  int actualizaciones = 0;
+
+  /// Veces que se ha llamado a `sincronizar_progreso`.
+  int sincronizaciones = 0;
 
   /// Perfiles de la nube: id → (perfil, llave, curso).
   final Map<String, (Perfil, String, int?)> nube;
@@ -137,6 +148,7 @@ class RepositorioAulaFalso implements RepositorioAula {
   ) async {
     _red();
     _exigirVinculo(perfilNube);
+    sincronizaciones++;
     final g = progresoNube.putIfAbsent(
       perfilNube,
       () => {'hechos': <String>{}, 'mejorCombo': 0, 'equipados': <String>[]},

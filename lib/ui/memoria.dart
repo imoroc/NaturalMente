@@ -1,9 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/memoria.dart';
@@ -15,8 +12,10 @@ import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/dibujos_plantas.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/juego_propio.dart';
 import 'package:naturalmente/ui/planta.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 const _partesPlanta = {'raiz', 'tallo', 'hoja', 'flor', 'fruto'};
@@ -292,7 +291,9 @@ class _Carta extends StatelessWidget {
               fontSize: 11.5,
               height: 1.15,
               fontWeight: FontWeight.w800,
-              color: context.coloresNaturales.contenido(Color(0xFF1E293B)),
+              color: context.coloresNaturales.contenido(
+                const Color(0xFF1E293B),
+              ),
             ),
           ),
         ],
@@ -309,8 +310,8 @@ class _Carta extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: context.coloresNaturales.sombra(Color(0xFF166534)),
-            offset: Offset(0, 3),
+            color: context.coloresNaturales.sombra(const Color(0xFF166534)),
+            offset: const Offset(0, 3),
           ),
         ],
       ),

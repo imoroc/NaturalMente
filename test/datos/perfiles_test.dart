@@ -29,31 +29,33 @@ void main() {
     expect(prefs.getInt('economia/semillas'), 40);
   });
 
-  test('cada perfil nuevo empieza de cero y no toca el progreso de otros',
-      () async {
-    final perfiles = Perfiles.leer(prefs, azar: Random(2));
-    final (animal, adjetivo) = perfiles.proponerMote();
-    final nuevo = await perfiles.crear(
-      animal: animal,
-      adjetivo: adjetivo,
-      color: 'azul',
-      curso: 5,
-    );
-    expect(nuevo, isNotNull);
-    expect(perfiles.activo, nuevo);
-    expect(perfiles.progreso.semillas, 0);
-    expect(perfiles.progreso.curso, 5);
-    expect(perfiles.progreso.bienvenidaVista, isTrue);
+  test(
+    'cada perfil nuevo empieza de cero y no toca el progreso de otros',
+    () async {
+      final perfiles = Perfiles.leer(prefs, azar: Random(2));
+      final (animal, adjetivo) = perfiles.proponerMote();
+      final nuevo = await perfiles.crear(
+        animal: animal,
+        adjetivo: adjetivo,
+        color: 'azul',
+        curso: 5,
+      );
+      expect(nuevo, isNotNull);
+      expect(perfiles.activo, nuevo);
+      expect(perfiles.progreso.semillas, 0);
+      expect(perfiles.progreso.curso, 5);
+      expect(perfiles.progreso.bienvenidaVista, isTrue);
 
-    perfiles.progreso.aplicarAciertoPrecision(aLaPrimera: true);
-    expect(await perfiles.progreso.guardarPrecision(), isTrue);
-    expect(prefs.getInt('perfiles/${nuevo!.id}/economia/semillas'), 1);
-    expect(prefs.getInt('economia/semillas'), 40);
+      perfiles.progreso.aplicarAciertoPrecision(aLaPrimera: true);
+      expect(await perfiles.progreso.guardarPrecision(), isTrue);
+      expect(prefs.getInt('perfiles/${nuevo!.id}/economia/semillas'), 1);
+      expect(prefs.getInt('economia/semillas'), 40);
 
-    await perfiles.elegir(Perfiles.idPrincipal);
-    expect(perfiles.progreso.semillas, 40);
-    expect(perfiles.progreso.curso, 3);
-  });
+      await perfiles.elegir(Perfiles.idPrincipal);
+      expect(perfiles.progreso.semillas, 40);
+      expect(perfiles.progreso.curso, 3);
+    },
+  );
 
   test('los perfiles y el jugador activo se recuerdan al reabrir', () async {
     final perfiles = Perfiles.leer(prefs, azar: Random(3));
@@ -72,32 +74,64 @@ void main() {
     expect(reabiertos.activo.mote('en'), 'Swift Fox');
   });
 
-  test('borrar un perfil elimina solo su progreso y vuelve al principal',
-      () async {
+  test(
+    'borrar un perfil elimina solo su progreso y vuelve al principal',
+    () async {
+      final perfiles = Perfiles.leer(prefs, azar: Random(4));
+      final nuevo = await perfiles.crear(
+        animal: 'rana',
+        adjetivo: 'feliz',
+        color: 'rosa',
+        curso: 1,
+      );
+      expect(
+        prefs.getKeys().any((k) => k.startsWith('perfiles/${nuevo!.id}/')),
+        isTrue,
+      );
+      expect(await perfiles.eliminar(nuevo!.id), isTrue);
+      expect(perfiles.lista, hasLength(1));
+      expect(perfiles.activo.principal, isTrue);
+      expect(
+        prefs.getKeys().any((k) => k.startsWith('perfiles/${nuevo.id}/')),
+        isFalse,
+      );
+      expect(prefs.getInt('economia/semillas'), 40);
+      expect(await perfiles.eliminar(Perfiles.idPrincipal), isFalse);
+    },
+  );
+
+  test('el candado se vuelve a pedir al cambiar de jugador', () async {
     final perfiles = Perfiles.leer(prefs, azar: Random(4));
+    final (animal, adjetivo) = perfiles.proponerMote();
     final nuevo = await perfiles.crear(
-      animal: 'rana',
-      adjetivo: 'feliz',
-      color: 'rosa',
-      curso: 1,
+      animal: animal,
+      adjetivo: adjetivo,
+      color: 'azul',
+      curso: 4,
     );
-    expect(prefs.getKeys().any((k) => k.startsWith('perfiles/${nuevo!.id}/')),
-        isTrue);
-    expect(await perfiles.eliminar(nuevo!.id), isTrue);
-    expect(perfiles.lista, hasLength(1));
-    expect(perfiles.activo.principal, isTrue);
-    expect(prefs.getKeys().any((k) => k.startsWith('perfiles/${nuevo.id}/')),
-        isFalse);
-    expect(prefs.getInt('economia/semillas'), 40);
-    expect(await perfiles.eliminar(Perfiles.idPrincipal), isFalse);
+    // Recién puesto, el candado queda abierto para quien lo ha puesto.
+    expect(
+      await perfiles.fijarCandado(nuevo!.id, ['zorro', 'sol', 'pez']),
+      isTrue,
+    );
+    expect(perfiles.necesitaCandado(nuevo.id), isFalse);
+
+    // Otro coge la tablet y elige ese Natu: tiene que abrir el candado.
+    await perfiles.elegir(Perfiles.idPrincipal);
+    await perfiles.elegir(nuevo.id);
+    expect(perfiles.necesitaCandado(nuevo.id), isTrue);
+    expect(perfiles.abrirCandado(nuevo.id, ['zorro', 'sol', 'pez']), isTrue);
+    expect(perfiles.necesitaCandado(nuevo.id), isFalse);
   });
 
   test('no se crean más perfiles de los permitidos', () async {
     final perfiles = Perfiles.leer(prefs, azar: Random(5));
     while (!perfiles.lleno) {
       final (a, b) = perfiles.proponerMote();
-      expect(await perfiles.crear(animal: a, adjetivo: b, color: 'azul'),
-          isNotNull);
+      expect(
+        await perfiles.crear(animal: a, adjetivo: b, color: 'azul'),
+        isNotNull,
+      );
     }
     expect(perfiles.lista, hasLength(Perfiles.maximo));
     final motes = perfiles.lista.map((p) => (p.animal, p.adjetivo)).toSet();

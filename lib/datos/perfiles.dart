@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:naturalmente/datos/preferencias_perfil.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Animales del mote. Se guardan por id para poder mostrarlos en ES o EN.
 const animalesMote = <String, (String, String)>{
@@ -135,6 +135,7 @@ class Perfiles extends ChangeNotifier {
   Perfiles._(this._prefs, this._lista, this._activoId, this._azar);
 
   static const idPrincipal = 'principal';
+
   /// Una tablet de clase la comparten muchos niños.
   static const maximo = 30;
   static const _claveLista = 'perfiles/lista';
@@ -160,7 +161,8 @@ class Perfiles extends ChangeNotifier {
             Perfil.desdeJson(item as Map<String, dynamic>),
         ];
       }
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.leer');
       lista = [];
     }
     if (!lista.any((p) => p.principal)) {
@@ -234,7 +236,8 @@ class Perfiles extends ChangeNotifier {
           ? await prefs.remove(_claveCandado)
           : await prefs.setString(_claveCandado, dibujos.join('-'));
       if (!ok) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.fijarCandado');
       return false;
     }
     _desbloqueados.add(id);
@@ -301,7 +304,8 @@ class Perfiles extends ChangeNotifier {
     final nueva = [..._lista, perfil];
     try {
       if (!await _prefs.setString(_claveLista, _codificar(nueva))) return null;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.crear');
       return null;
     }
     _lista = nueva;
@@ -331,7 +335,8 @@ class Perfiles extends ChangeNotifier {
     final nueva = [..._lista, perfil];
     try {
       if (!await _prefs.setString(_claveLista, _codificar(nueva))) return null;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.crearDesdeNube');
       return null;
     }
     _lista = nueva;
@@ -347,10 +352,14 @@ class Perfiles extends ChangeNotifier {
     if (id == _activoId) return true;
     try {
       if (!await _prefs.setString(_claveActivo, id)) return false;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.elegir');
       return false;
     }
     _activoId = id;
+    // Quien llega con candado tiene que abrirlo, aunque ya lo hubiera abierto
+    // antes en esta sesión: si no, bastaba con que otro eligiera su Natu.
+    _desbloqueados.clear();
     notifyListeners();
     return true;
   }
@@ -363,7 +372,8 @@ class Perfiles extends ChangeNotifier {
       if (!await _prefs.setString(_claveLista, _codificar(nueva))) {
         return false;
       }
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.actualizar');
       return false;
     }
     _lista = nueva;
@@ -383,7 +393,8 @@ class Perfiles extends ChangeNotifier {
         await _prefs.setString(_claveActivo, idPrincipal);
       }
       await PreferenciasConPrefijo(_prefs, 'perfiles/$id/').clear();
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'Perfiles.eliminar');
       return false;
     }
     _lista = nueva;

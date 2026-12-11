@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/adivinanza.dart';
@@ -14,6 +12,7 @@ import 'package:naturalmente/ui/dibujos_nuevos_juegos.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/juego_propio.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 class AdivinanzaPage extends StatefulWidget {
@@ -194,10 +193,10 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                       Icons.help_rounded,
                       size: 20,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF15803D),
+                        const Color(0xFF15803D),
                       ),
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Flexible(
                       flex: 2,
                       child: Texto(
@@ -206,7 +205,7 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                           fontWeight: FontWeight.w900,
                           fontSize: 17,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF15803D),
+                            const Color(0xFF15803D),
                           ),
                         ),
                       ),
@@ -219,18 +218,18 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                       child: Align(
                         alignment: Alignment.centerRight,
                         child: OutlinedButton.icon(
-                      key: const Key('otra-pista'),
-                      style: OutlinedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      onPressed: partida.quedanPistas ? _otraPista : null,
-                      icon: const Icon(Icons.lightbulb_rounded, size: 18),
-                      label: Texto(
-                        'Otra pista (${partida.pistasVistas} de ${ronda.pistas.length})',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                          key: const Key('otra-pista'),
+                          style: OutlinedButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                          onPressed: partida.quedanPistas ? _otraPista : null,
+                          icon: const Icon(Icons.lightbulb_rounded, size: 18),
+                          label: Texto(
+                            'Otra pista (${partida.pistasVistas} de ${ronda.pistas.length})',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -267,7 +266,7 @@ class _AdivinanzaPageState extends State<AdivinanzaPage>
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: context.coloresNaturales.contenido(
-                                Color(0xFF14532D),
+                                const Color(0xFF14532D),
                               ),
                             ),
                           ),
@@ -744,7 +743,7 @@ class _OpcionAnimal extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                         fontSize: 13.5,
                         color: context.coloresNaturales.contenido(
-                          Color(0xFF1E293B),
+                          const Color(0xFF1E293B),
                         ),
                       ),
                     ),

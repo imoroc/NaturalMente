@@ -302,7 +302,9 @@ class Nacimiento {
               p.frase.isEmpty ||
               p.pista.isEmpty,
         )) {
-      throw ArgumentError('Las parejas del nivel ${nivel.id} están incompletas.');
+      throw ArgumentError(
+        'Las parejas del nivel ${nivel.id} están incompletas.',
+      );
     }
   }
 
@@ -344,7 +346,9 @@ class Nacimiento {
       }
     }
     if (!grupos.every((g) => nivel.seres.any((s) => s.respuesta == g))) {
-      throw ArgumentError('Cada grupo del nivel ${nivel.id} necesita animales.');
+      throw ArgumentError(
+        'Cada grupo del nivel ${nivel.id} necesita animales.',
+      );
     }
   }
 

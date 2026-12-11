@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 
 /// Cómo se guardan los retos de un juego. Los juegos nuevos son libres:
 /// cada reto puede ser de un tipo distinto. Los antiguos eran de un solo tipo.
@@ -389,7 +390,11 @@ sealed class RetoAula {
     for (final o in opciones) ?o.imagen,
   ];
 
-  static List<String> _repetidas(int n, Iterable<OpcionAula> opciones, String que) {
+  static List<String> _repetidas(
+    int n,
+    Iterable<OpcionAula> opciones,
+    String que,
+  ) {
     final textos = [
       for (final o in opciones)
         if (o.imagen == null && o.texto.isNotEmpty) o.texto.toLowerCase(),
@@ -424,7 +429,8 @@ class PreguntaAula extends RetoAula {
     if (opciones.length < 2 || opciones.length > 4)
       'La pregunta $n necesita entre 2 y 4 respuestas.',
     ...RetoAula._repetidas(n, opciones, 'respuestas'),
-    if (opciones.any((o) => o.vacia)) 'Hay una respuesta vacía en la pregunta $n.',
+    if (opciones.any((o) => o.vacia))
+      'Hay una respuesta vacía en la pregunta $n.',
     if (correcta < 0 || correcta >= opciones.length)
       tipo == TipoReto.verdaderoFalso
           ? 'Elige si la frase $n es verdadera o falsa.'
@@ -432,7 +438,10 @@ class PreguntaAula extends RetoAula {
   ];
 
   @override
-  Iterable<ImagenAula> get imagenes => [...super.imagenes, ...RetoAula._de(opciones)];
+  Iterable<ImagenAula> get imagenes => [
+    ...super.imagenes,
+    ...RetoAula._de(opciones),
+  ];
 
   @override
   Map<String, dynamic> camposJson() => tipo == TipoReto.verdaderoFalso
@@ -481,7 +490,8 @@ class ClasificarAula extends RetoAula {
   List<String> errores(int n) => [
     if (grupos.length < 2 || grupos.length > 4)
       'La pregunta $n necesita entre 2 y 4 grupos.',
-    if (grupos.any((g) => g.vacia)) 'Hay un grupo sin nombre en la pregunta $n.',
+    if (grupos.any((g) => g.vacia))
+      'Hay un grupo sin nombre en la pregunta $n.',
     ...RetoAula._repetidas(n, grupos, 'grupos'),
     if (elementos.length < 2 || elementos.length > 12)
       'La pregunta $n necesita entre 2 y 12 cosas para clasificar.',
@@ -530,7 +540,10 @@ class OrdenarAula extends RetoAula {
   ];
 
   @override
-  Iterable<ImagenAula> get imagenes => [...super.imagenes, ...RetoAula._de(pasos)];
+  Iterable<ImagenAula> get imagenes => [
+    ...super.imagenes,
+    ...RetoAula._de(pasos),
+  ];
 
   @override
   Map<String, dynamic> camposJson() => {
@@ -622,10 +635,12 @@ class HuecosAula extends RetoAula {
     if (respuestas.isEmpty)
       'Pon entre corchetes las palabras que faltan en la pregunta $n, por ejemplo: El [corazón] bombea la sangre.',
     if (respuestas.length > 6) 'Como mucho 6 huecos en la pregunta $n.',
-    if (respuestas.any((r) => r.isEmpty)) 'Hay un hueco vacío en la pregunta $n.',
+    if (respuestas.any((r) => r.isEmpty))
+      'Hay un hueco vacío en la pregunta $n.',
     if (distractores.any((d) => d.isEmpty))
       'Hay una palabra de más vacía en la pregunta $n.',
-    if (distractores.length > 6) 'Como mucho 6 palabras de más en la pregunta $n.',
+    if (distractores.length > 6)
+      'Como mucho 6 palabras de más en la pregunta $n.',
   ];
 
   @override
@@ -746,7 +761,11 @@ class PalabraAula extends RetoAula {
 
 /// Una tarjeta para leer: no se puntúa.
 class LecturaAula extends RetoAula {
-  const LecturaAula({required super.enunciado, required this.texto, super.imagen});
+  const LecturaAula({
+    required super.enunciado,
+    required this.texto,
+    super.imagen,
+  });
 
   @override
   TipoReto get tipo => TipoReto.lectura;
@@ -801,14 +820,18 @@ class JuegoAula {
           ..sort(),
         preguntas: [
           for (final p in contenido['preguntas'] as List<dynamic>)
-            RetoAula.desdeJson(p as Map<String, dynamic>, plantilla.tipoPorDefecto),
+            RetoAula.desdeJson(
+              p as Map<String, dynamic>,
+              plantilla.tipoPorDefecto,
+            ),
         ],
         intro: (contenido['intro'] as String?)?.trim() ?? '',
         fondo: ImagenAula.desdeJson(tema['fondo']),
         mostrarNatu: tema['natu'] as bool? ?? true,
       );
       return !validar || juego.errores().isEmpty ? juego : null;
-    } catch (_) {
+    } catch (error, pila) {
+      registrarError(error, pila, 'JuegoAula.desdeFila');
       return null;
     }
   }
@@ -883,7 +906,11 @@ class JuegoAula {
     'preguntas': [
       for (final p in preguntas)
         // En las plantillas antiguas el tipo se deduce de la plantilla.
-        p.toJson(conTipo: p.tipo != plantilla.tipoPorDefecto || plantilla == PlantillaAula.libre),
+        p.toJson(
+          conTipo:
+              p.tipo != plantilla.tipoPorDefecto ||
+              plantilla == PlantillaAula.libre,
+        ),
     ],
   };
 

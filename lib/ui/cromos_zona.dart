@@ -4,19 +4,19 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/zona.dart';
-import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/accion_natu.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
-import 'package:naturalmente/ui/sobre_cromos.dart';
 import 'package:naturalmente/ui/recogida_cromos.dart';
+import 'package:naturalmente/ui/sobre_cromos.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
 
@@ -97,7 +97,7 @@ class ResumenCromosZona extends StatelessWidget {
                       Icons.auto_stories_rounded,
                       size: 20,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFFB45309),
+                        const Color(0xFFB45309),
                       ),
                     ),
                   ),
@@ -117,14 +117,14 @@ class ResumenCromosZona extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFFB45309),
+                        const Color(0xFFB45309),
                       ),
                     ),
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
                     color: context.coloresNaturales.contenido(
-                      Color(0xFFB45309),
+                      const Color(0xFFB45309),
                     ),
                   ),
                 ],
@@ -222,7 +222,9 @@ class _Miniatura extends StatelessWidget {
           : Icon(
               Icons.lock_rounded,
               size: 18,
-              color: context.coloresNaturales.contenido(Color(0xFF64748B)),
+              color: context.coloresNaturales.contenido(
+                const Color(0xFF64748B),
+              ),
             ),
     );
   }
@@ -248,6 +250,7 @@ class AlbumPage extends StatelessWidget {
             'assets/inicio/cromos.webp',
             height: 78,
             excludeFromSemantics: true,
+            frameBuilder: aparicionSuave,
           ),
           const SizedBox(height: 8),
           Texto('Elige un mundo', style: _tituloAlbum(context, 28)),
@@ -591,6 +594,7 @@ class _VistaCromo extends StatelessWidget {
                 'assets/mundos/paisaje-${zona.id}.webp',
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
+                frameBuilder: aparicionSuave,
               ),
             ),
           const Positioned.fill(
@@ -1052,9 +1056,8 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, medidas) => _construirCelebracion(context, medidas),
-  );
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: _construirCelebracion);
 
   void _precargarCartas(double ancho) {
     final medidas = (ancho, MediaQuery.devicePixelRatioOf(context));

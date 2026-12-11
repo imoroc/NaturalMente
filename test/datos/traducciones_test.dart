@@ -7,119 +7,122 @@ import 'package:naturalmente/ui/dibujos_natu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('todos los textos visibles del catálogo tienen traducción al inglés', () {
-    final catalogo = jsonDecode(
-      File('content/catalog.json').readAsStringSync(),
-    );
-    final traducciones = jsonDecode(
-      File('content/en.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
+  test(
+    'todos los textos visibles del catálogo tienen traducción al inglés',
+    () {
+      final catalogo = jsonDecode(
+        File('content/catalog.json').readAsStringSync(),
+      );
+      final traducciones = jsonDecode(
+        File('content/en.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
 
-    // Estos campos almacenan identificadores, no texto que se muestre.
-    const camposTecnicos = {
-      'id',
-      'numero',
-      'postura',
-      'zona',
-      'tipo',
-      'respuesta',
-      'medalla',
-      'preguntaAdaptacion',
-      'correcta',
-      'orden',
-      'nivel',
-      'dibujo',
-      'icono',
-      'clase',
-      'color',
-      'widget',
-      'mecanica',
-      'mecanicaId',
-      'animales',
-      'despistes',
-      'partes',
-      'contenedor',
-      'habitat',
-      'medida',
-      'ser',
-      'de',
-      'a',
-      'recurso',
-      'papel',
-      'pruebas',
-      'valor',
-      'celulas',
-      'alimento',
-      'reino',
-      'cambio',
-      'candidatos',
-      'tramo',
-      'herramienta',
-      'planta',
-      'fase',
-      'montaje',
-      'meta',
-      'acabado',
-      'problema',
-      'escena',
-      'hora',
-      'momento',
-      'medidor',
-      'despertar',
-      'desde',
-      'hasta',
-      'lado',
-      'respuestasColor',
-      'actividad',
-      'lugar',
-      'cargaInicial',
-      'entran',
-      'salen',
-      'organo',
-      'carga',
-      'hacia',
-      'estimulo',
-      'prueba',
-      'siguiente',
-      'grupo',
-    };
+      // Estos campos almacenan identificadores, no texto que se muestre.
+      const camposTecnicos = {
+        'id',
+        'numero',
+        'postura',
+        'zona',
+        'tipo',
+        'respuesta',
+        'medalla',
+        'preguntaAdaptacion',
+        'correcta',
+        'orden',
+        'nivel',
+        'dibujo',
+        'icono',
+        'clase',
+        'color',
+        'widget',
+        'mecanica',
+        'mecanicaId',
+        'animales',
+        'despistes',
+        'partes',
+        'contenedor',
+        'habitat',
+        'medida',
+        'ser',
+        'de',
+        'a',
+        'recurso',
+        'papel',
+        'pruebas',
+        'valor',
+        'celulas',
+        'alimento',
+        'reino',
+        'cambio',
+        'candidatos',
+        'tramo',
+        'herramienta',
+        'planta',
+        'fase',
+        'montaje',
+        'meta',
+        'acabado',
+        'problema',
+        'escena',
+        'hora',
+        'momento',
+        'medidor',
+        'despertar',
+        'desde',
+        'hasta',
+        'lado',
+        'respuestasColor',
+        'actividad',
+        'lugar',
+        'cargaInicial',
+        'entran',
+        'salen',
+        'organo',
+        'carga',
+        'hacia',
+        'estimulo',
+        'prueba',
+        'siguiente',
+        'grupo',
+      };
 
-    final sinTraduccion = <String>{};
+      final sinTraduccion = <String>{};
 
-    void revisar(dynamic valor, [String campo = '']) {
-      if (valor is String) {
-        if (valor.isEmpty || camposTecnicos.contains(campo)) return;
-        final existeExacta = traducciones.containsKey(valor);
-        final existeSinMayusculas = traducciones.keys.any(
-          (clave) => clave.toLowerCase() == valor.toLowerCase(),
-        );
-        if (!existeExacta && !existeSinMayusculas) {
-          sinTraduccion.add(valor);
+      void revisar(dynamic valor, [String campo = '']) {
+        if (valor is String) {
+          if (valor.isEmpty || camposTecnicos.contains(campo)) return;
+          final existeExacta = traducciones.containsKey(valor);
+          final existeSinMayusculas = traducciones.keys.any(
+            (clave) => clave.toLowerCase() == valor.toLowerCase(),
+          );
+          if (!existeExacta && !existeSinMayusculas) {
+            sinTraduccion.add(valor);
+          }
+          return;
         }
-        return;
-      }
-      if (valor is List) {
-        for (final elemento in valor) {
-          revisar(elemento, campo);
+        if (valor is List) {
+          for (final elemento in valor) {
+            revisar(elemento, campo);
+          }
+          return;
         }
-        return;
-      }
-      if (valor is Map) {
-        for (final entrada in valor.entries) {
-          if (!camposTecnicos.contains(entrada.key)) {
-            revisar(entrada.value, entrada.key.toString());
+        if (valor is Map) {
+          for (final entrada in valor.entries) {
+            if (!camposTecnicos.contains(entrada.key)) {
+              revisar(entrada.value, entrada.key.toString());
+            }
           }
         }
       }
-    }
 
-    revisar(catalogo);
-    expect(
-      sinTraduccion,
-      isEmpty,
-      reason: 'Faltan traducciones para: ${sinTraduccion.join(' | ')}',
-    );
-  });
+      revisar(catalogo);
+      expect(
+        sinTraduccion,
+        isEmpty,
+        reason: 'Faltan traducciones para: ${sinTraduccion.join(' | ')}',
+      );
+    },
+  );
 
   test('las plantillas de mensajes dinámicos del juego están traducidas', () {
     final traducciones = jsonDecode(
@@ -246,17 +249,16 @@ void main() {
     }
   });
 
-  test('las frases compuestas conservan el punto y traducen sus dos partes', () async {
-    SharedPreferences.setMockInitialValues({'idioma': 'en'});
-    final preferencias = await SharedPreferences.getInstance();
-    final idioma = Idioma(preferencias, {
-      'La flor': 'The flower',
-      'El fruto': 'The fruit',
-    });
-    expect(
-      idioma.traducir('La flor • El fruto.'),
-      'The flower • The fruit.',
-    );
-  });
-
+  test(
+    'las frases compuestas conservan el punto y traducen sus dos partes',
+    () async {
+      SharedPreferences.setMockInitialValues({'idioma': 'en'});
+      final preferencias = await SharedPreferences.getInstance();
+      final idioma = Idioma(preferencias, {
+        'La flor': 'The flower',
+        'El fruto': 'The fruit',
+      });
+      expect(idioma.traducir('La flor • El fruto.'), 'The flower • The fruit.');
+    },
+  );
 }

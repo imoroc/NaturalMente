@@ -123,8 +123,9 @@ void main() {
       expect(preguntas.length, greaterThan(90));
       for (final p in preguntas) {
         final opciones = (p['opciones'] as List).cast<Map<String, dynamic>>();
-        final correcta = opciones
-            .firstWhere((o) => o['id'] == p['respuesta'])['nombre'] as String;
+        final correcta =
+            opciones.firstWhere((o) => o['id'] == p['respuesta'])['nombre']
+                as String;
         final otras = [
           for (final o in opciones)
             if (o['id'] != p['respuesta']) (o['nombre'] as String).length,
@@ -141,7 +142,12 @@ void main() {
 
     test('las tarjetas de clasificar no llevan un dibujo de los ejemplos', () {
       const juegos = {
-        'dieta', 'grupos', 'polinizacion', 'estaciones', 'huerta', 'vivo',
+        'dieta',
+        'grupos',
+        'polinizacion',
+        'estaciones',
+        'huerta',
+        'vivo',
       };
       for (final actividad in catalogo.actividades) {
         if (!juegos.contains(actividad.id)) continue;
@@ -183,7 +189,8 @@ void main() {
             expect(
               eco,
               isEmpty,
-              reason: '${actividad.id}/${reto.id}: «$descriptor» → «${correcta.nombre}»',
+              reason:
+                  '${actividad.id}/${reto.id}: «$descriptor» → «${correcta.nombre}»',
             );
           }
         }

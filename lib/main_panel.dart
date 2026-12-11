@@ -5,11 +5,10 @@
 //
 //   flutter build web -t lib/main_panel.dart --dart-define=...
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:naturalmente/datos/aula/repositorio_aula.dart';
 import 'package:naturalmente/panel/panel_app.dart';
 import 'package:naturalmente/panel/repositorio_panel.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

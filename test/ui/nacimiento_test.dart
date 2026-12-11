@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/catalogo.dart';
 import 'package:naturalmente/datos/progreso.dart';
@@ -186,80 +186,88 @@ void main() {
     expect(find.byKey(const Key('colocado-pinguino')), findsOneWidget);
   });
 
-  testWidgets('Medio: empareja crías, descubre quién cambia y ordena el ciclo', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 740));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await abrir(tester);
-    await tocar(tester, 'nivel-medio');
-    expect(find.text('Parejas: 0 de 4'), findsOneWidget);
+  testWidgets(
+    'Medio: empareja crías, descubre quién cambia y ordena el ciclo',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 740));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await abrir(tester);
+      await tocar(tester, 'nivel-medio');
+      expect(find.text('Parejas: 0 de 4'), findsOneWidget);
 
-    // Tocar un adulto sin cría elegida solo avisa.
-    await tocar(tester, 'adulto-gallina');
-    expect(find.text('Elige primero una cría.'), findsOneWidget);
+      // Tocar un adulto sin cría elegida solo avisa.
+      await tocar(tester, 'adulto-gallina');
+      expect(find.text('Elige primero una cría.'), findsOneWidget);
 
-    await tocar(tester, 'cria-pollito');
-    await tocar(tester, 'adulto-perro');
-    expect(find.textContaining('pico y plumas'), findsOneWidget);
-    expect(find.text('Parejas: 0 de 4'), findsOneWidget);
-    await tocar(tester, 'adulto-gallina');
-    expect(find.text('Parejas: 1 de 4'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('columna-se-parece')),
-        matching: find.byKey(const Key('pareja-pollito')),
-      ),
-      findsOneWidget,
-    );
+      await tocar(tester, 'cria-pollito');
+      await tocar(tester, 'adulto-perro');
+      expect(find.textContaining('pico y plumas'), findsOneWidget);
+      expect(find.text('Parejas: 0 de 4'), findsOneWidget);
+      await tocar(tester, 'adulto-gallina');
+      expect(find.text('Parejas: 1 de 4'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('columna-se-parece')),
+          matching: find.byKey(const Key('pareja-pollito')),
+        ),
+        findsOneWidget,
+      );
 
-    // También se puede arrastrar la cría hasta su adulto.
-    await tester.ensureVisible(find.byKey(const Key('cria-renacuajo')));
-    await tester.pumpAndSettle();
-    final gesto = await tester.startGesture(
-      tester.getCenter(find.byKey(const Key('cria-renacuajo'))),
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    await gesto.moveTo(tester.getCenter(find.byKey(const Key('adulto-rana'))));
-    await tester.pump();
-    await gesto.up();
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('columna-cambia')),
-        matching: find.byKey(const Key('pareja-renacuajo')),
-      ),
-      findsOneWidget,
-    );
+      // También se puede arrastrar la cría hasta su adulto.
+      await tester.ensureVisible(find.byKey(const Key('cria-renacuajo')));
+      await tester.pumpAndSettle();
+      final gesto = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('cria-renacuajo'))),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await gesto.moveTo(
+        tester.getCenter(find.byKey(const Key('adulto-rana'))),
+      );
+      await tester.pump();
+      await gesto.up();
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('columna-cambia')),
+          matching: find.byKey(const Key('pareja-renacuajo')),
+        ),
+        findsOneWidget,
+      );
 
-    await tocar(tester, 'cria-oruga');
-    await tocar(tester, 'adulto-mariposa');
-    await tocar(tester, 'cria-cachorro');
-    await tocar(tester, 'adulto-perro');
+      await tocar(tester, 'cria-oruga');
+      await tocar(tester, 'adulto-mariposa');
+      await tocar(tester, 'cria-cachorro');
+      await tocar(tester, 'adulto-perro');
 
-    // Después, el ciclo de la rana.
-    expect(find.text('Ciclo 1 de 1: La rana'), findsOneWidget);
-    await tocar(tester, 'comprobar-ciclo');
-    expect(find.textContaining('Faltan pasos'), findsOneWidget);
-    await ordenarCiclo(tester, ['renacuajo', 'huevos-rana', 'ranita', 'rana']);
-    expect(find.textContaining('muchos huevos blanditos'), findsOneWidget);
-    await tocar(tester, 'hueco-0');
-    await tocar(tester, 'hueco-1');
-    expect(find.text('Pasos colocados: 2 de 4'), findsOneWidget);
-    await tocar(tester, 'paso-huevos-rana');
-    await tocar(tester, 'paso-renacuajo');
-    await tocar(tester, 'comprobar-ciclo');
-    expect(find.byKey(const Key('pregunta-rana')), findsOneWidget);
-    await tocar(tester, 'respuesta-rana-arbol');
-    expect(find.textContaining('Aún no tiene patas'), findsOneWidget);
-    expect(progreso.nivelJuegoHecho(actividad, 'medio'), isFalse);
-    await tocar(tester, 'respuesta-rana-agua');
-    await omitirSobreSiAparece(tester);
-    expect(find.byKey(const Key('fin-juego')), findsOneWidget);
-    expect(progreso.nivelJuegoHecho(actividad, 'medio'), isTrue);
-    expect(progreso.fichaDesbloqueada('renacuajo'), isTrue);
-    expect(progreso.fichaDesbloqueada('mariposa'), isFalse);
-  });
+      // Después, el ciclo de la rana.
+      expect(find.text('Ciclo 1 de 1: La rana'), findsOneWidget);
+      await tocar(tester, 'comprobar-ciclo');
+      expect(find.textContaining('Faltan pasos'), findsOneWidget);
+      await ordenarCiclo(tester, [
+        'renacuajo',
+        'huevos-rana',
+        'ranita',
+        'rana',
+      ]);
+      expect(find.textContaining('muchos huevos blanditos'), findsOneWidget);
+      await tocar(tester, 'hueco-0');
+      await tocar(tester, 'hueco-1');
+      expect(find.text('Pasos colocados: 2 de 4'), findsOneWidget);
+      await tocar(tester, 'paso-huevos-rana');
+      await tocar(tester, 'paso-renacuajo');
+      await tocar(tester, 'comprobar-ciclo');
+      expect(find.byKey(const Key('pregunta-rana')), findsOneWidget);
+      await tocar(tester, 'respuesta-rana-arbol');
+      expect(find.textContaining('Aún no tiene patas'), findsOneWidget);
+      expect(progreso.nivelJuegoHecho(actividad, 'medio'), isFalse);
+      await tocar(tester, 'respuesta-rana-agua');
+      await omitirSobreSiAparece(tester);
+      expect(find.byKey(const Key('fin-juego')), findsOneWidget);
+      expect(progreso.nivelJuegoHecho(actividad, 'medio'), isTrue);
+      expect(progreso.fichaDesbloqueada('renacuajo'), isTrue);
+      expect(progreso.fichaDesbloqueada('mariposa'), isFalse);
+    },
+  );
 
   testWidgets('Difícil: tipos de desarrollo, tres grupos y el último cromo', (
     tester,
@@ -285,7 +293,10 @@ void main() {
     expect(find.text('¿Cómo nace cada animal?'), findsOneWidget);
     await tocar(tester, 'animal-serpiente');
     await tocar(tester, 'nido-huevo');
-    expect(find.textContaining('Muchas serpientes ponen huevos'), findsOneWidget);
+    expect(
+      find.textContaining('Muchas serpientes ponen huevos'),
+      findsOneWidget,
+    );
     await tocar(tester, 'nido-ovoviviparo');
     expect(find.text('Animales colocados: 1 de 6'), findsOneWidget);
     for (final ser in actividad.nacimiento!.niveles[2].seres) {

@@ -1,21 +1,21 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/progreso.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/pelicula.dart';
 import 'package:naturalmente/reglas/pelicula.dart';
 import 'package:naturalmente/ui/burbuja.dart';
-import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/componentes_juego.dart';
 import 'package:naturalmente/ui/dibujos_pelicula.dart';
 import 'package:naturalmente/ui/dibujos_vivero.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/nivel_recomendado.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
@@ -223,7 +223,8 @@ class _PeliculaPageState extends State<PeliculaPage>
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_PeliculaPageState._guardarSiCompleta');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {
@@ -298,10 +299,7 @@ class _PeliculaPageState extends State<PeliculaPage>
                       ),
                     ),
                   )
-                : _juego(
-                          partida,
-                          math.min(constraints.maxWidth - 32, 640),
-                        ),
+                : _juego(partida, math.min(constraints.maxWidth - 32, 640)),
           ),
         ),
       ),
@@ -565,70 +563,70 @@ class _PeliculaPageState extends State<PeliculaPage>
       centro: (context, ancho, altoCentro) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        Row(
-          children: [
-            Texto(
-              'Rollos: ${partida.rollosHechos} de ${nivel.rollos.length}',
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(width: 12),
-            // El título va a la derecha y se acorta si no cabe.
-            if (rollo != null)
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Icon(
-                      Icons.movie_creation_rounded,
-                      size: 18,
-                      color: context.coloresNaturales.contenido(
-                        const Color(0xFFB45309),
+          Row(
+            children: [
+              Texto(
+                'Rollos: ${partida.rollosHechos} de ${nivel.rollos.length}',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(width: 12),
+              // El título va a la derecha y se acorta si no cabe.
+              if (rollo != null)
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Icon(
+                        Icons.movie_creation_rounded,
+                        size: 18,
+                        color: context.coloresNaturales.contenido(
+                          const Color(0xFFB45309),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Texto(
-                        rollo.titulo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w900),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Texto(
+                          rollo.titulo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w900),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        if (rollo != null) ...[
-          // La pantalla deja sitio a la tira y a las cartas.
-          Center(
-            child: _pantalla(
-              partida,
-              rollo,
-              math.min(
-                math.min(ancho, 320),
-                altoCentro == null
-                    ? double.infinity
-                    : math.max(180.0, altoCentro * .25 / .62),
-              ),
-            ),
+            ],
           ),
           const SizedBox(height: 8),
-          // En el vivero, la tira solo hace falta mientras se proyecta: antes
-          // se eligen los trozos.
-          if (rollo.vivero && partida.proyectando)
-            _tiraVivero(partida, rollo, ancho)
-          else if (rollo.vivero)
-            _vivero(partida, rollo)
-          else ...[
-            _tira(partida, rollo, ancho),
+          if (rollo != null) ...[
+            // La pantalla deja sitio a la tira y a las cartas.
+            Center(
+              child: _pantalla(
+                partida,
+                rollo,
+                math.min(
+                  math.min(ancho, 320),
+                  altoCentro == null
+                      ? double.infinity
+                      : math.max(180.0, altoCentro * .25 / .62),
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
-            _bandeja(partida, rollo, ancho),
-          ],
-        ] else if (partida.enPregunta)
-          _preguntaFinal(partida, nivel.preguntaFinal!),
-        const SizedBox(height: 12),
+            // En el vivero, la tira solo hace falta mientras se proyecta: antes
+            // se eligen los trozos.
+            if (rollo.vivero && partida.proyectando)
+              _tiraVivero(partida, rollo, ancho)
+            else if (rollo.vivero)
+              _vivero(partida, rollo)
+            else ...[
+              _tira(partida, rollo, ancho),
+              const SizedBox(height: 8),
+              _bandeja(partida, rollo, ancho),
+            ],
+          ] else if (partida.enPregunta)
+            _preguntaFinal(partida, nivel.preguntaFinal!),
+          const SizedBox(height: 12),
         ],
       ),
       abajo: [
@@ -666,12 +664,7 @@ class _PeliculaPageState extends State<PeliculaPage>
         builder: (context, _) {
           final i = _fotogramaProyectado(rollo);
           if (rollo.vivero) return _imagenVivero(rollo, i, alto);
-          return _imagenPantalla(
-            rollo,
-            i,
-            alto,
-            etiqueta: '${i + 1} / $total',
-          );
+          return _imagenPantalla(rollo, i, alto, etiqueta: '${i + 1} / $total');
         },
       );
     } else if (rollo.vivero) {
@@ -863,30 +856,30 @@ class _PeliculaPageState extends State<PeliculaPage>
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _perforaciones(total, lado, separacion),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < total; i++) ...[
-                    _fotograma(
-                      partida,
-                      rollo,
-                      i,
-                      lado,
-                      lleno: partida.lleno(i),
-                      actual: i == hueco,
-                    ),
-                    if (i < total - 1) const SizedBox(width: separacion),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _perforaciones(total, lado, separacion),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < total; i++) ...[
+                      _fotograma(
+                        partida,
+                        rollo,
+                        i,
+                        lado,
+                        lleno: partida.lleno(i),
+                        actual: i == hueco,
+                      ),
+                      if (i < total - 1) const SizedBox(width: separacion),
+                    ],
                   ],
-                ],
-              ),
-              const SizedBox(height: 4),
-              _perforaciones(total, lado, separacion),
-            ],
-          ),
+                ),
+                const SizedBox(height: 4),
+                _perforaciones(total, lado, separacion),
+              ],
+            ),
           ),
         ),
       ],
@@ -1253,9 +1246,9 @@ class _PeliculaPageState extends State<PeliculaPage>
             ],
           ),
           const SizedBox(height: 2),
-          Texto(
+          const Texto(
             'Igual que su madre',
-            style: const TextStyle(
+            style: TextStyle(
               color: Color(0xFFFACC15),
               fontWeight: FontWeight.w900,
               fontSize: 13,

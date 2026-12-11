@@ -1,13 +1,12 @@
-import 'package:naturalmente/ui/arte_webp.dart';
-import 'package:naturalmente/ui/atencion_paso.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/ui/arte_webp.dart';
+import 'package:naturalmente/ui/atencion_paso.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
+import 'package:naturalmente/ui/tema.dart';
 
 // Una sola ilustración: las piezas y sus huecos comparten trazos y escala.
 const _lienzo = Size(400, 440);
@@ -62,8 +61,8 @@ class PlantaHerbario extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: context.coloresNaturales.sombra(Color(0x0C344E41)),
-              offset: Offset(0, 4),
+              color: context.coloresNaturales.sombra(const Color(0x0C344E41)),
+              offset: const Offset(0, 4),
               blurRadius: 12,
             ),
           ],
@@ -613,8 +612,8 @@ class _PlantaPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFF9FBF1),
-            Color(0xFFE9F0DC),
+            const Color(0xFFF9FBF1),
+            const Color(0xFFE9F0DC),
           ].map(colores.superficie).toList(),
         ).createShader(fondo),
     );
@@ -642,8 +641,8 @@ class _PlantaPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFE6D8BC),
-            Color(0xFFD8C39F),
+            const Color(0xFFE6D8BC),
+            const Color(0xFFD8C39F),
           ].map(colores.superficie).toList(),
         ).createShader(const Rect.fromLTWH(0, 315, 400, 125)),
     );

@@ -1,8 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/accion_natu.dart';
-import 'package:naturalmente/ui/tema.dart';
-
 import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/datos/curiosidades.dart';
 import 'package:naturalmente/datos/progreso.dart';
@@ -10,34 +7,37 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/zona.dart';
+import 'package:naturalmente/ui/accion_natu.dart';
+import 'package:naturalmente/ui/adivinanza.dart';
+import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/burbuja.dart';
+import 'package:naturalmente/ui/carrera.dart';
+import 'package:naturalmente/ui/circulacion.dart';
 import 'package:naturalmente/ui/cromos_zona.dart';
+import 'package:naturalmente/ui/cuidados.dart';
+import 'package:naturalmente/ui/dia_natu.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/digestion.dart';
 import 'package:naturalmente/ui/ecosistema.dart';
 import 'package:naturalmente/ui/explorar/paisaje_explorar.dart';
+import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/ui/herbario.dart';
 import 'package:naturalmente/ui/juego.dart';
 import 'package:naturalmente/ui/laboratorio_zona.dart';
-import 'package:naturalmente/ui/nacimiento.dart';
-import 'package:naturalmente/ui/rescate.dart';
-import 'package:naturalmente/ui/carrera.dart';
 import 'package:naturalmente/ui/linterna.dart';
+import 'package:naturalmente/ui/memoria.dart';
+import 'package:naturalmente/ui/nacimiento.dart';
 import 'package:naturalmente/ui/oscuras.dart';
-import 'package:naturalmente/ui/germinacion.dart';
 import 'package:naturalmente/ui/pelicula.dart';
 import 'package:naturalmente/ui/plato.dart';
-import 'package:naturalmente/ui/vida.dart';
-import 'package:naturalmente/ui/adivinanza.dart';
-import 'package:naturalmente/ui/cuidados.dart';
-import 'package:naturalmente/ui/dia_natu.dart';
-import 'package:naturalmente/ui/circulacion.dart';
+import 'package:naturalmente/ui/rescate.dart';
+import 'package:naturalmente/ui/respiracion.dart';
 import 'package:naturalmente/ui/savia.dart';
 import 'package:naturalmente/ui/sentidos.dart';
-import 'package:naturalmente/ui/respiracion.dart';
-import 'package:naturalmente/ui/vivo.dart';
-import 'package:naturalmente/ui/memoria.dart';
+import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/vida.dart';
+import 'package:naturalmente/ui/vivo.dart';
 
 /// Abre el juego de [actividad]. Con [reemplazar], ocupa el sitio del juego
 /// actual (al recomendar otro desde el cierre), sin volver a sonar.
@@ -661,6 +661,7 @@ class _ArteMundo extends StatelessWidget {
     width: ancho,
     fit: fit,
     excludeFromSemantics: true,
+    frameBuilder: aparicionSuave,
   );
 }
 
@@ -754,7 +755,7 @@ void mostrarDetalleFicha(
                           Icons.lock_rounded,
                           size: 34,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF64748B),
+                            const Color(0xFF64748B),
                           ),
                         ),
                 ),
@@ -811,7 +812,7 @@ void mostrarDetalleFicha(
                     Icon(
                       Icons.menu_book_rounded,
                       color: context.coloresNaturales.contenido(
-                        Color(0xFF16A34A),
+                        const Color(0xFF16A34A),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -821,7 +822,7 @@ void mostrarDetalleFicha(
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: context.coloresNaturales.contenido(
-                            Color(0xFF1E293B),
+                            const Color(0xFF1E293B),
                           ),
                           height: 1.35,
                         ),

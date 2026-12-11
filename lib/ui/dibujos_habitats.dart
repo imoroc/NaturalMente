@@ -107,15 +107,30 @@ class _PintorHabitat extends CustomPainter {
         final cactus = Path()
           ..addRRect(
             RRect.fromLTRBR(
-              w * .22, h * .38, w * .32, h * .74, Radius.circular(w * .05)),
+              w * .22,
+              h * .38,
+              w * .32,
+              h * .74,
+              Radius.circular(w * .05),
+            ),
           )
           ..addRRect(
             RRect.fromLTRBR(
-              w * .12, h * .46, w * .2, h * .6, Radius.circular(w * .04)),
+              w * .12,
+              h * .46,
+              w * .2,
+              h * .6,
+              Radius.circular(w * .04),
+            ),
           )
           ..addRRect(
             RRect.fromLTRBR(
-              w * .34, h * .42, w * .42, h * .56, Radius.circular(w * .04)),
+              w * .34,
+              h * .42,
+              w * .42,
+              h * .56,
+              Radius.circular(w * .04),
+            ),
           )
           ..addRect(Rect.fromLTRB(w * .18, h * .56, w * .24, h * .6))
           ..addRect(Rect.fromLTRB(w * .3, h * .52, w * .36, h * .56));
@@ -147,14 +162,24 @@ class _PintorHabitat extends CustomPainter {
           canvas.drawPath(
             Path()
               ..moveTo(w * x, h * y)
-              ..quadraticBezierTo(w * (x + .06), h * (y - .05), w * (x + .12), h * y),
+              ..quadraticBezierTo(
+                w * (x + .06),
+                h * (y - .05),
+                w * (x + .12),
+                h * y,
+              ),
             ola,
           );
         }
         // Pez
         final pez = Path()
-          ..addOval(Rect.fromCenter(
-            center: Offset(w * .62, h * .7), width: w * .2, height: h * .11))
+          ..addOval(
+            Rect.fromCenter(
+              center: Offset(w * .62, h * .7),
+              width: w * .2,
+              height: h * .11,
+            ),
+          )
           ..moveTo(w * .72, h * .7)
           ..lineTo(w * .8, h * .64)
           ..lineTo(w * .8, h * .76)
@@ -176,21 +201,42 @@ class _PintorHabitat extends CustomPainter {
         }
         forma(
           cimas([
-            (.08, .72), (.2, .44), (.3, .5), (.44, .24), (.56, .4),
-            (.66, .34), (.8, .56), (.92, .72),
+            (.08, .72),
+            (.2, .44),
+            (.3, .5),
+            (.44, .24),
+            (.56, .4),
+            (.66, .34),
+            (.8, .56),
+            (.92, .72),
           ]),
           const Color(0xFFF8FAFC),
         );
         forma(
-          cimas([(.44, .24), (.56, .4), (.66, .34), (.8, .56), (.92, .72), (.5, .72)]),
+          cimas([
+            (.44, .24),
+            (.56, .4),
+            (.66, .34),
+            (.8, .56),
+            (.92, .72),
+            (.5, .72),
+          ]),
           const Color(0xFFBFDBFE),
         );
         final brillo = Paint()
           ..color = Colors.white.withValues(alpha: .9)
           ..strokeWidth = w * .02
           ..strokeCap = StrokeCap.round;
-        canvas.drawLine(Offset(w * .2, h * .84), Offset(w * .36, h * .84), brillo);
-        canvas.drawLine(Offset(w * .58, h * .9), Offset(w * .78, h * .9), brillo);
+        canvas.drawLine(
+          Offset(w * .2, h * .84),
+          Offset(w * .36, h * .84),
+          brillo,
+        );
+        canvas.drawLine(
+          Offset(w * .58, h * .9),
+          Offset(w * .78, h * .9),
+          brillo,
+        );
         final copo = Paint()
           ..color = const Color(0xFF60A5FA)
           ..strokeWidth = w * .02
@@ -216,12 +262,17 @@ class _PintorHabitat extends CustomPainter {
         );
         void arbol(double x, double y, double r, Color copa) {
           forma(
-            Path()..addRect(Rect.fromLTRB(
-                w * (x - .03), h * y, w * (x + .03), h * (y + .22))),
+            Path()..addRect(
+              Rect.fromLTRB(w * (x - .03), h * y, w * (x + .03), h * (y + .22)),
+            ),
             const Color(0xFF92400E),
           );
-          forma(Path()..addOval(Rect.fromCircle(
-              center: Offset(w * x, h * y), radius: w * r)), copa);
+          forma(
+            Path()..addOval(
+              Rect.fromCircle(center: Offset(w * x, h * y), radius: w * r),
+            ),
+            copa,
+          );
         }
         arbol(.24, .44, .16, const Color(0xFF22C55E));
         arbol(.72, .4, .18, const Color(0xFF16A34A));
@@ -264,15 +315,22 @@ class _PintorHabitat extends CustomPainter {
         for (var i = 0; i < 5; i++) {
           final a = i * 2 * math.pi / 5;
           forma(
-            Path()..addOval(Rect.fromCircle(
-                center: Offset(w * .48, h * .58) +
+            Path()..addOval(
+              Rect.fromCircle(
+                center:
+                    Offset(w * .48, h * .58) +
                     Offset(math.cos(a), math.sin(a)) * w * .07,
-                radius: w * .055)),
+                radius: w * .055,
+              ),
+            ),
             const Color(0xFFF472B6),
           );
         }
         canvas.drawCircle(
-          Offset(w * .48, h * .58), w * .045, relleno(const Color(0xFFFDE047)));
+          Offset(w * .48, h * .58),
+          w * .045,
+          relleno(const Color(0xFFFDE047)),
+        );
       case 'rio':
         cielo(const Color(0xFFE0F2FE), const Color(0xFFBBF7D0));
         canvas.drawRect(
@@ -295,23 +353,37 @@ class _PintorHabitat extends CustomPainter {
           ..strokeCap = StrokeCap.round;
         for (final (x, y) in [(.42, .58), (.4, .78), (.5, .92)]) {
           canvas.drawLine(
-            Offset(w * x, h * y), Offset(w * (x + .08), h * y), corriente);
+            Offset(w * x, h * y),
+            Offset(w * (x + .08), h * y),
+            corriente,
+          );
         }
         // Juncos y piedra
         for (final x in [.12, .18, .84, .9]) {
-          canvas.drawLine(Offset(w * x, h * .8), Offset(w * (x + .02), h * .5),
-              linea..color = _trazo);
+          canvas.drawLine(
+            Offset(w * x, h * .8),
+            Offset(w * (x + .02), h * .5),
+            linea..color = _trazo,
+          );
           forma(
-            Path()..addOval(Rect.fromCenter(
+            Path()..addOval(
+              Rect.fromCenter(
                 center: Offset(w * (x + .02), h * .52),
                 width: w * .05,
-                height: h * .12)),
+                height: h * .12,
+              ),
+            ),
             const Color(0xFF92400E),
           );
         }
         forma(
-          Path()..addOval(Rect.fromCenter(
-              center: Offset(w * .78, h * .9), width: w * .2, height: h * .1)),
+          Path()..addOval(
+            Rect.fromCenter(
+              center: Offset(w * .78, h * .9),
+              width: w * .2,
+              height: h * .1,
+            ),
+          ),
           const Color(0xFF94A3B8),
         );
     }

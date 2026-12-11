@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/datos/alcance.dart';
+import 'package:naturalmente/datos/registro_errores.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/modelo/herbario.dart';
@@ -14,12 +14,13 @@ import 'package:naturalmente/ui/dibujos_herbario.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/pregunta_primero.dart';
 import 'package:naturalmente/ui/pregunta_test.dart';
+import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
-import 'package:naturalmente/ui/tarjeta_nivel.dart';
 
 /// «Herbario desmontable»: plantas que se montan pieza a pieza para descubrir
 /// para qué sirve cada raíz, tallo y hoja. Fácil pone a prueba una parte cada
@@ -304,7 +305,8 @@ class _HerbarioPageState extends State<HerbarioPage>
           setState(() => _guardado = true);
         }
         return true;
-      } catch (_) {
+      } catch (error, pila) {
+        registrarError(error, pila, '_HerbarioPageState._guardar');
         return false;
       } finally {
         if (mounted && identical(partida, _partida)) {
@@ -1195,10 +1197,10 @@ class _HerbarioPageState extends State<HerbarioPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Texto(
+        const Texto(
           'Mira de cerca:',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
         ),
         const SizedBox(height: 4),
         Row(

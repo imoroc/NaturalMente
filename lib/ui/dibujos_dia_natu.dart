@@ -92,7 +92,11 @@ class IconoMomentoDia extends StatelessWidget {
         ),
         border: Border.all(color: _contorno, width: 2),
       ),
-      child: CustomPaint(painter: PintorEmblemaMomento(momento)),
+      child: IlustracionEstatica.pintada(
+        grupo: 'habitos',
+        id: 'emblema-${momento == 'cole' ? 'recreo' : momento}',
+        pintor: PintorEmblemaMomento(momento),
+      ),
     );
   }
 }

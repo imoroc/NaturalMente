@@ -123,6 +123,12 @@ Future<void> jugarNivel(
   switch (actividad.tipo) {
     case 'lugar':
       final nivel = actividad.nivelesLugar.firstWhere((n) => n.id == nivelId);
+      if (actividad.id == 'piezas') {
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/cuerpo/atlas-silueta.webp',
+        );
+      }
       for (final reto in nivel.retos) {
         final especie = reto.id;
         final dieta = reto.respuesta.replaceFirst('dieta-', '');
@@ -474,9 +480,22 @@ Future<void> jugarNivel(
     case 'dia':
       final nivel = actividad.dia!.niveles.firstWhere((n) => n.id == nivelId);
       final elegidas = <OpcionDia>[];
+      final primerPaso = nivel.pasos.first;
+      if (primerPaso.tipo == 'momento' || primerPaso.tipo == 'tarde') {
+        await _comprobarWebp(
+          tester,
+          'assets/ilustraciones/habitos/emblema-${primerPaso.momento}.webp',
+        );
+      }
       for (final paso in nivel.pasos) {
         switch (paso.tipo) {
           case 'momento':
+            for (final opcion in paso.opciones) {
+              await _comprobarWebp(
+                tester,
+                'assets/ilustraciones/habitos/${opcion.dibujo ?? opcion.id}.webp',
+              );
+            }
             final mejor = paso.opciones.firstWhere((o) => o.mejor);
             elegidas.add(mejor);
             await tocarClave(tester, 'opcion-${mejor.id}');

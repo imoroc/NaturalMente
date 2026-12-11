@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/actividad.dart';
 import 'package:naturalmente/ui/arte_webp.dart';
@@ -10,9 +11,8 @@ import 'package:naturalmente/ui/texto.dart';
 
 // El atlas del cuerpo de «Cada pieza en su sitio»: un niño de frente con el
 // tronco y la cabeza abiertos como en una lámina, donde se van colocando los
-// órganos. Los que tienen ilustración (los mismos dibujos que sus cromos) se
-// ponen con su webp; el hígado, los riñones y los huesos de las extremidades
-// se pintan con código.
+// órganos. La silueta y los órganos con ilustración usan WebP. Las guías y
+// los resaltados se dibujan en las mismas coordenadas que las zonas táctiles.
 
 /// Tamaño del lienzo en el que se dibuja el cuerpo.
 const lienzoCuerpo = Size(400, 440);
@@ -247,16 +247,25 @@ class _CuerpoHerbarioState extends State<CuerpoHerbario> {
         );
         final zonas = {for (final o in widget.opciones) o.id};
         final zonaActiva = _zonaEncima ?? widget.zonaDestacada;
+        _PintorCuerpo pintar(_CapaAtlas capa) => _PintorCuerpo(
+          vista: vista,
+          zonaActiva: zonaActiva,
+          acierto: _zonaEncima == null && widget.aciertoZona,
+          guias: widget.etiquetas ? zonas : const {},
+          capa: capa,
+        );
         return Stack(
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: CustomPaint(
-                painter: _PintorCuerpo(
-                  vista: vista,
-                  zonaActiva: zonaActiva,
-                  acierto: _zonaEncima == null && widget.aciertoZona,
-                  guias: widget.etiquetas ? zonas : const {},
+              child: ClipRect(
+                child: IlustracionEstatica.pintada(
+                  grupo: 'cuerpo',
+                  id: 'atlas-silueta',
+                  marco: escalar(Offset.zero & lienzoCuerpo),
+                  pintor: pintar(_CapaAtlas.completa),
+                  fondo: pintar(_CapaAtlas.fondo),
+                  capa: pintar(_CapaAtlas.guias),
                 ),
               ),
             ),
@@ -510,22 +519,26 @@ Rect _vistaDe(String? zona) => switch (zona) {
   _ => Offset.zero & lienzoCuerpo,
 };
 
+enum _CapaAtlas { completa, fondo, guias }
+
 class _PintorCuerpo extends CustomPainter {
   const _PintorCuerpo({
     required this.vista,
     required this.zonaActiva,
     required this.acierto,
     required this.guias,
+    required this.capa,
   });
 
   final Rect vista;
   final String? zonaActiva;
   final bool acierto;
   final Set<String> guias;
+  final _CapaAtlas capa;
 
   @override
   void paint(Canvas canvas, Size size) {
-    _fondo(canvas, size);
+    if (capa != _CapaAtlas.guias) _fondo(canvas, size);
     canvas.clipRect(Offset.zero & size);
     final escala = math.min(
       size.width / vista.width,
@@ -537,10 +550,12 @@ class _PintorCuerpo extends CustomPainter {
     );
     canvas.scale(escala);
     // Las extremidades brillan por detrás; las demás zonas, por encima.
-    if (zonaActiva == 'extremidades') _halo(canvas);
-    _cuerpo(canvas);
-    _guias(canvas);
-    if (zonaActiva != 'extremidades') _halo(canvas);
+    if (capa != _CapaAtlas.guias && zonaActiva == 'extremidades') _halo(canvas);
+    if (capa == _CapaAtlas.completa) _cuerpo(canvas);
+    if (capa != _CapaAtlas.fondo) {
+      _guias(canvas);
+      if (zonaActiva != 'extremidades') _halo(canvas);
+    }
   }
 
   void _fondo(Canvas canvas, Size size) {
@@ -807,7 +822,8 @@ class _PintorCuerpo extends CustomPainter {
       old.vista != vista ||
       old.zonaActiva != zonaActiva ||
       old.acierto != acierto ||
-      old.guias.length != guias.length;
+      old.capa != capa ||
+      !setEquals(old.guias, guias);
 }
 
 // --- Los órganos pintados con código, en coordenadas del lienzo ---

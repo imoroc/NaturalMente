@@ -1,6 +1,6 @@
 # Ilustraciones de los juegos
 
-Esta lista recoge solo las ilustraciones que **de verdad hay que generar**: piezas sueltas y fijas que hoy se ven con un dibujo provisional al lado de otras que ya son WebP, o cuyo dibujo con código se queda corto. No se piden:
+Este inventario reúne las ilustraciones estáticas de los juegos y los cromos, sus referencias visuales y el estado de su migración:
 
 - los dibujos con código que ya están bien, o que se animan, se tocan por partes o cambian de forma mientras se juega (un WebP no puede hacerlo); están en «[Lo que se queda con código](#lo-que-se-queda-con-código)»;
 - las piezas que ya tienen un WebP que dibuja lo mismo: se reutiliza (ver «[Reutilizadas](#reutilizadas)»).
@@ -19,7 +19,7 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 - **Migración de recursos ya incluidos:** Explorar carga los tres fondos WebP y superpone las conexiones del cuerpo y los efectos del mapa. El laboratorio de la luz usa WebP para el cuarto, el laberinto, las etapas de las judías, la elodea y las imágenes de referencia. Las defensas del cuerpo usa WebP en el lavabo, el corte y las piezas estáticas. El viaje de la sangre usa las texturas de intercambio y los dibujos de sustancias, órganos y actividad. Los sentidos, Explora el cuerpo y El viaje de la savia reutilizan WebP en miniaturas, utensilios y escenas compatibles con el encuadre.
 - Las escenas táctiles de Explora el cuerpo y el brazo conservan su dibujo calibrado. Para sustituirlo, las ilustraciones y las zonas de detección deben compartir el mismo encuadre y las piezas articuladas deben girar sobre el mismo codo.
-- **Arte fijo exportado desde Flutter:** los fotogramas y objetos estáticos de Así empieza una vida, las cartas de Memoria de las plantas, los retratos de Árbol, arbusto o hierba, las piezas sueltas y los pliegos del Herbario, y los fondos del Aula cargan WebP. También se exportaron las ilustraciones de hígado y riñones del atlas, las capas fijas de la fiambrera y el tarro, los platos, las insignias y las hojas del logotipo. Flutter sigue dibujando los resaltados, el crecimiento, los elementos que se mueven y la personalización de Natu.
+- **Arte fijo exportado desde Flutter:** los fotogramas y objetos estáticos de Así empieza una vida, las cartas de Memoria de las plantas, los retratos de Árbol, arbusto o hierba, las piezas sueltas y los pliegos del Herbario, y los fondos del Aula cargan WebP. También se exportaron la silueta, el hígado y los riñones del atlas, las capas fijas de la fiambrera y el tarro, los platos, los emblemas del día, las insignias y las hojas del logotipo. Flutter sigue dibujando los resaltados, el crecimiento, los elementos que se mueven y la personalización de Natu.
 
 - **Del huerto a la mesa:** las 18 plantas usan capas transparentes en `assets/ilustraciones/huerto/`. El fondo y las capas comparten las coordenadas del tablero. Los resaltados de la cosecha se calculan con las formas que sirven para tocar las partes.
 - **¿Vivo o no vivo?:** el parque, los dos aumentos de cada muestra, los emblemas y los iconos de alimentación usan WebP.
@@ -29,19 +29,19 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 
 ## Inventario de ilustraciones
 
-Cada línea dice dónde va el fichero y en qué sección está la descripción. Mientras no estén, la app usa el dibujo provisional, así que se pueden ir añadiendo de uno en uno.
+Cada línea indica la ubicación de los archivos y la sección que describe las ilustraciones.
 
 **Cromos del álbum**
 
 - [x] **Cromos previstos en la sección 1:** todos tienen ilustración propia en `assets/cromos/<id>.webp`.
 - [x] **Generados con código, para sustituir (2):** `aparato-excretor` y `transpiracion` (sección 1).
-- [x] **Para rehacer (3):** `herbivoro`, `pico-garra` y `recursos-plantas` (sección 2).
-- [ ] **Enciclopedia de Natu (24):** los cromos extra de la sección 17 → `assets/cromos/<id>.webp`.
+- [x] **Ajustados a su nivel (3):** `herbivoro`, `pico-garra` y `recursos-plantas` (sección 2).
+- [x] **Enciclopedia de Natu (24):** cada cromo de la sección 17 tiene su propio WebP.
 
 **La reserva (animales)**
 
 - [x] **Animales nuevos de «Cada uno a su hogar» (7):** `fenec-desierto`, `oso-polar`, `escorpion-desierto`, `foca-hielo`, `perezoso-selva`, `morsa-hielo`, `escarabajo-niebla` → `assets/ilustraciones/retos/<id>.webp` (sección 4).
-- [x] **Guardas de la reserva:** los mapas `mapa-monte`, `mapa-bosque`, `mapa-dehesa`, `mapa-rio` y el fondo `bosque-rio` → `assets/ilustraciones/reserva/` (nueva carpeta, hay que declararla en `pubspec.yaml`) (sección 5).
+- [x] **Guardas de la reserva:** los mapas `mapa-monte`, `mapa-bosque`, `mapa-dehesa`, `mapa-rio` y el fondo `bosque-rio` → `assets/ilustraciones/reserva/` (sección 5).
 - [x] **Monta el ecosistema:** el fondo del claro, los 8 recursos, los seres de la red y el visón americano (sección 6).
 - [x] **¿Vivo o no vivo?:** `vivo-alga` → `assets/ilustraciones/vivo/vivo-alga.webp` (sección 7).
 - [x] **¿Cómo respira?:** `ballena` y `tortuga-marina` (sección 8).
@@ -54,22 +54,23 @@ Cada línea dice dónde va el fichero y en qué sección está la descripción. 
 
 **Dentro de mí (cuerpo humano)**
 
-- [ ] **¿Cómo me siento?:** las 12 situaciones nuevas y rehacer el símbolo `verguenza` (sección 12).
-- [ ] **Un día con Natu:** las 7 escenas del día y las 11 opciones sin dibujo (sección 13).
+- [x] **¿Cómo me siento?:** las 12 situaciones tienen WebP (sección 12).
+- [x] **Símbolo de vergüenza:** se ajustó la expresión de la ilustración WebP (sección 12).
+- [x] **Un día con Natu:** los fondos del día, las 11 opciones y los emblemas usan WebP (sección 13).
 - [x] **El viaje de la comida:** los bocados `nutrientes` y `restos` (sección 14).
 - [x] **Así empieza una vida:** las escenas fijas, los objetos y las frutas se exportaron a WebP desde Flutter (sección 15).
-- [ ] **Un plato que cuida:** `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo`, `plato-mantequilla`, `plato-manteca` → `assets/ilustraciones/plato/<id>.webp` (sección 16).
+- [x] **Un plato que cuida:** `plato-agua`, `plato-huevo`, `plato-patata`, `plato-avena`, `plato-zumo`, `plato-cepillo`, `plato-mantequilla`, `plato-manteca` → `assets/ilustraciones/plato/<id>.webp` (sección 16).
 
 **Portadas**
 
 - [x] Rehacer `assets/mundos/hogar.webp`, `assets/mundos/grupos.webp` y las de Carrera de relevos, Explora el cuerpo y El laboratorio de la luz (sección 3).
 
-## 1. Cromos con dibujo provisional (21)
+## 1. Cromos incorporados (21)
 
-Estos cromos han cambiado de contenido para que encajen con lo que enseña su nivel, o son nuevos. Mientras tanto se ven con un dibujo provisional hecho con código (`lib/ui/cromos_provisionales.dart`). Conservan su id para no perder el progreso guardado.
+Estos cromos tienen ilustración propia en WebP. Los cromos que cambiaron de tema conservan su id y el progreso guardado.
 
 - **Dónde:** `assets/cromos/<id>.webp`, con el estilo común de arriba.
-- **Al tenerla:** quitar el id de `cromosConArtePendiente` y de `cromoProvisional` en `lib/ui/cromos_provisionales.dart`, añadirlo a `_cromosConWebp` en `lib/ui/arte_webp.dart` y poner `"arteCromo": true` en su ficha de `content/catalog.json`.
+- Para añadir un cromo, registra su id en `_cromosConWebp`, en [arte_webp.dart](../lib/ui/arte_webp.dart), y marca `"arteCromo": true` en su ficha del [catálogo](../content/catalog.json).
 
 | id | Juego y nivel | Título | Qué dibujar |
 | --- | --- | --- | --- |
@@ -93,34 +94,34 @@ Estos cromos han cambiado de contenido para que encajen con lo que enseña su ni
 | `necesidades-seres-vivos` | Monta el ecosistema, Fácil | Lo que necesitan los seres vivos | Un claro con sol, una charca, hierba verde, un conejo comiendo y la entrada de una madriguera. |
 | `especie-invasora` | Monta el ecosistema, Difícil | El equilibrio del claro | Un claro con hierba, conejos y zorros en una balanza de madera; en la orilla del río, un visón americano oscuro llega y la desequilibra. |
 
-**Generados con código, para sustituir.** Tienen un WebP provisional hecho a partir del dibujo del juego para que el álbum tenga su imagen. Basta con sustituir el fichero.
+**Cromos regenerados.** Estas ilustraciones sustituyeron las exportaciones provisionales del dibujo del juego.
 
 | id | Qué dibujar |
 | --- | --- |
 | `aparato-excretor` | Como el cromo del aparato circulatorio: la silueta de un niño de frente y, dentro, los dos riñones con forma de judía, los dos tubitos (uréteres) que bajan y la vejiga con un poco de orina amarilla. |
 | `transpiracion` | Una hoja grande al sol con unos estomas como boquitas abiertas y volutas de vapor de agua que suben de ellos. |
 
-## 2. Cromos que conviene rehacer (3)
+## 2. Cromos ajustados a su nivel (3)
 
-Tienen ilustración, pero no encajan con su nivel. Se sustituye el fichero `assets/cromos/<id>.webp` y no hay que tocar el código.
+Las ilustraciones de estos cromos se sustituyeron en `assets/cromos/<id>.webp` para reflejar ejemplos de cada nivel.
 
 | id | Juego y nivel | Título | Qué dibujar |
 | --- | --- | --- | --- |
-| `herbivoro` | Picos, dientes y huellas, Fácil | Herbívoros, carnívoros y omnívoros | Un ciervo comiendo hierba, un lobo con un hueso y un jabalí hozando bellotas, juntos en un claro del bosque. (La actual tiene un búho, que no sale en el nivel.) |
-| `pico-garra` | Picos, dientes y huellas, Medio | Picos, dientes y garras | Un águila real con el pico en gancho, una garza real con el pico largo en el agua y una ardilla roja royendo una piña. (La actual tiene un martín pescador, que no sale en el nivel.) |
-| `recursos-plantas` | Del huerto a la mesa, Difícil | De la planta al producto | El trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta. (La actual tiene trigo, cebolla, patata y algodón.) |
+| `herbivoro` | Picos, dientes y huellas, Fácil | Herbívoros, carnívoros y omnívoros | Un ciervo comiendo hierba, un lobo con un hueso y un jabalí hozando bellotas, juntos en un claro del bosque. |
+| `pico-garra` | Picos, dientes y huellas, Medio | Picos, dientes y garras | Un águila real con el pico en gancho, una garza real con el pico largo en el agua y una ardilla roja royendo una piña. |
+| `recursos-plantas` | Del huerto a la mesa, Difícil | De la planta al producto | El trigo y el pan, el olivo y el aceite, la remolacha y el azúcar, y el algodón y una camiseta. |
 
 ## 3. Portadas
 
 Están en `assets/mundos/`. Mantienen el formato de libro abierto y llevan ilustraciones con el estilo de los cromos en las páginas.
 
-- **Cada uno a su hogar** (`hogar.webp`): la actual muestra un cervatillo con una flecha hacia una madriguera, pero los ciervos no viven en madrigueras. Por ejemplo, un zorro entrando en su madriguera al pie de una ladera del bosque y, en la otra página, un pingüino junto al hielo y un camello en las dunas, con flechas suaves de cada animal a su hogar.
-- **Grupos de animales** (`grupos.webp`): es provisional, compuesta con dibujos que ya había. A la izquierda, vertebrados con su esqueleto asomando; a la derecha, invertebrados.
+- **Cada uno a su hogar** (`hogar.webp`): un zorro junto a su madriguera, un pingüino junto al hielo y un camello en las dunas.
+- **Grupos de animales** (`grupos.webp`): vertebrados en la página izquierda e invertebrados en la derecha.
 - **Carrera de relevos**, **Explora el cuerpo** (antes Linterna y microscopio: sin la linterna) y **El laboratorio de la luz** (antes La planta a oscuras: con las dos macetas, una en la ventana y otra en el armario).
 
 ## 4. Animales nuevos de «Cada uno a su hogar» (7)
 
-Se ven con un dibujo provisional hecho con código (`lib/ui/dibujos_nuevos_juegos/pintor_hogar.dart`), al lado de los demás animales, que ya son WebP. La ilustración va en `assets/ilustraciones/retos/<id>.webp`, de 100 × 100 y sin el hábitat detrás (salvo lo que se indica), para no dar la respuesta:
+Los siete animales usan ilustraciones WebP de `assets/ilustraciones/retos/`, con fondos transparentes para que el hábitat lo indique el tablero.
 
 | Id | Nivel | Qué dibujar |
 | --- | --- | --- |
@@ -134,9 +135,9 @@ Se ven con un dibujo provisional hecho con código (`lib/ui/dibujos_nuevos_juego
 
 ## 5. Guardas de la reserva: mapas y fondo
 
-Son fondos fijos: hoy se pintan con código (`lib/ui/dibujos_guardas.dart` y `PintorBosqueRio`). Las fichas de las amenazas y las medidas se quedan con código, porque cada una cambia de cómo está la amenaza a cómo queda con su medida.
+Los mapas y los fondos fijos usan WebP. Flutter actualiza las fichas de amenazas y medidas cuando se aplica una intervención.
 
-- **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima. Al añadir la carpeta hay que declararla en `pubspec.yaml`.
+- **Mapas:** `assets/ilustraciones/reserva/mapa-<habitat>.webp`, apaisados (1200 × 820 px), sin animales ni elementos del juego, porque estos se colocan encima.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -149,16 +150,16 @@ Son fondos fijos: hoy se pintan con código (`lib/ui/dibujos_guardas.dart` y `Pi
 
 ## 6. Monta el ecosistema
 
-Los animales ya son WebP; lo que va con ellos se pinta hoy con código y con iconos. Las escenas de la red y del equilibrio se quedan con código, porque cambian con lo que hace el niño (la hierba crece o se seca, las estaciones pasan).
+Los fondos, animales y recursos fijos usan WebP. Flutter representa los cambios de la red, incluidos el crecimiento de la hierba y el paso de las estaciones.
 
 - **Fondo del claro** (`assets/ilustraciones/claro/fondo.webp`, 1200 × 750 px): pradera con unos árboles al fondo, sin animales, sin sol ni charca (se añaden encima cuando el niño los da).
 - **Recursos** (cuadrados, 240 × 240 px): sol, nube de lluvia, charca, mata de hierba, conejo, madriguera, piedra, bolsa de patatas fritas.
 - **Seres de la red**: hierba verde y hierba pálida, encina con bellotas, hojas caídas y setas sobre la hojarasca. El búho debe ser un búho real (orejas de plumas, ojos naranjas).
-- **Visón americano** (`claro:vison`, hoy dibujado con código en `lib/ui/ecosistema/dibujos_claro.dart`): de perfil, cuerpo alargado marrón muy oscuro, patas cortas, cola larga y una mancha blanca en la barbilla. Mejor como animal detallado (`animal:vison`), con el mismo estilo que el conejo y el zorro.
+- **Visón americano** (`claro:vison`): de perfil, cuerpo alargado marrón muy oscuro, patas cortas, cola larga y una mancha blanca en la barbilla. Mejor como animal detallado (`animal:vison`), con el mismo estilo que el conejo y el zorro.
 
 ## 7. ¿Vivo o no vivo?
 
-Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, salvo una:
+Las cosas y muestras tienen ilustración en `assets/ilustraciones/vivo/`. Aquí se incluye la ficha del alga.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -166,7 +167,7 @@ Las cosas y muestras ya tienen ilustración en `assets/ilustraciones/vivo/`, sal
 
 ## 8. ¿Cómo respira?
 
-Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con código (`PintorAnimalMarino` en `lib/ui/lupa_respiracion.dart`):
+La ballena y la tortuga marina usan sus ilustraciones de `assets/ilustraciones/retos/`. Flutter dibuja los movimientos de las vistas de lupa.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -175,7 +176,7 @@ Los animales usan los dibujos que ya hay, salvo dos que hoy se pintan con códig
 
 ## 9. ¿Huevo o barriga? (Medio y Difícil)
 
-Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo marco redondeado que los demás pasos, que ya son WebP. La ilustración va en `assets/ilustraciones/nacimiento/<id>.webp`, cuadrada y sin fondo.
+Las ilustraciones tienen formato cuadrado y fondo transparente en `assets/ilustraciones/nacimiento/`. La interfaz les aplica el mismo marco redondeado que al resto de los pasos.
 
 | Id | Qué dibujar |
 | --- | --- |
@@ -193,13 +194,13 @@ Hoy se dibujan con código en `lib/ui/dibujos_nacimiento.dart`, con el mismo mar
 
 | id | Dónde sale | Qué dibujar |
 | --- | --- | --- |
-| `temp-sangre` (`assets/ilustraciones/retos/temp-sangre.webp`, cuadrado) | Grupos de animales, Difícil, y dibujo provisional del cromo `artropodo` | Dos termómetros juntos: uno rojo y alto con un sol pequeño encima (sangre caliente) y otro azul, más bajo, con una flecha que sube y baja (sangre fría). |
+| `temp-sangre` (`assets/ilustraciones/retos/temp-sangre.webp`, cuadrado) | Grupos de animales, Difícil | Dos termómetros juntos: uno rojo y alto con un sol pequeño encima (sangre caliente) y otro azul, más bajo, con una flecha que sube y baja (sangre fría). |
 
 Las tarjetas de «Monta el ecosistema» (`lluvia`, `setas`, `sequia`, `invasora`) salen de los recursos y seres de la sección 6.
 
 ## 11. Polen y semillas viajeras
 
-Ejemplares nuevos (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cadillo-pelo.webp` o `abeto-cono.webp`). Hoy se ven con un dibujo provisional de `lib/ui/dibujos_nuevos_juegos/iconos_polinizacion.dart`.
+Ejemplares nuevos (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cadillo-pelo.webp` o `abeto-cono.webp`).
 
 | id | Qué dibujar |
 | --- | --- |
@@ -208,7 +209,7 @@ Ejemplares nuevos (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cad
 
 ## 12. Situaciones de «¿Cómo me siento?»
 
-- **Dónde:** `assets/ilustraciones/emociones/<id>.webp`, cuadrado de 400 × 400 px. Mientras faltan, el juego usa su icono.
+- **Dónde:** `assets/ilustraciones/emociones/<id>.webp`, cuadrado de 400 × 400 px.
 - **Cuidado:** la cara del niño no debe dar la respuesta. Que se entienda la situación y que sea el niño quien piense cómo se siente.
 
 | id | Nivel | Qué dibujar |
@@ -226,11 +227,11 @@ Ejemplares nuevos (`assets/ilustraciones/retos/<id>.webp`, mismo estilo que `cad
 | `castigo-injusto` | Difícil | Un niño sentado en la clase vacía mirando por la ventana cómo juegan los demás en el recreo. |
 | `concurso-dibujo` | Difícil | Un tablón del cole con dibujos y una niña junto al suyo, que lleva una escarapela de premio. |
 
-**Símbolo que hay que rehacer.** La cara de la emoción `verguenza` (`assets/ilustraciones/emociones/verguenza.webp`, la que se ve en el botón de la respuesta) parece tranquila o a gusto, y no transmite vergüenza. Rehacerla con el mismo estilo, tamaño, trazo y colores que las otras cinco caras (`alegria`, `tristeza`, `enfado`, `miedo` y `nervios`): mejillas muy rojas, la mirada baja o hacia un lado, una sonrisa apretada o torcida y, si se quiere, una mano tapando un poco la cara. Que no parezca triste ni con miedo.
+**Símbolo de vergüenza.** El botón de respuesta usa `assets/ilustraciones/emociones/verguenza.webp`. La cara conserva el círculo rosa y la textura de las otras emociones. Las mejillas más rojas, la mirada baja y ladeada y la sonrisa tensa ayudan a reconocer la vergüenza.
 
 ## 13. Un día con Natu
 
-Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habitos/`) cuando encajan con lo que dicen; las demás, y las escenas, se pintan hoy con código en `lib/ui/escenas_dia_natu.dart`. Los emblemas de la línea del día, los bloques de la tarde, el reloj y los medidores se quedan con código: son iconos planos que cambian de color o se mueven. Ninguna escena debe mostrar cuál es la mejor opción.
+Los fondos fijos, las ilustraciones de las opciones, los emblemas y el arte de los bloques de la tarde se cargan desde `assets/ilustraciones/habitos/`. Flutter controla la selección, el estado de cada emblema, el reloj y los medidores. Ninguna escena debe mostrar cuál es la mejor opción.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -255,7 +256,7 @@ Las opciones usan los dibujos de hábitos que ya hay (`assets/ilustraciones/habi
 
 ## 14. El viaje de la comida: bocados
 
-Los bocados que ya están (`bola`, `entero`, `papilla`, `trozos`) son WebP; faltan dos → `assets/ilustraciones/bocados/<id>.webp`:
+Los bocados se cargan desde `assets/ilustraciones/bocados/<id>.webp`. A `bola`, `entero`, `papilla` y `trozos` se añadieron:
 
 - `nutrientes`: bolitas de colores brillantes, como cuentas, con un halo suave;
 - `restos`: tres grumos pardos, sin nada que dé asco.
@@ -299,7 +300,7 @@ Las piezas fijas de `PintorVida` y las miniaturas de `DibujoPasoVida` se exporta
 
 ## 16. Un plato que cuida
 
-Los alimentos van en `assets/ilustraciones/plato/<id>.webp` y la app los usa en cuanto existen (`IlustracionEstatica`); mientras tanto se dibujan con código en `lib/ui/dibujos_plato.dart`, al lado de los que ya son WebP. Mismo estilo que `plato-manzana` o `plato-yogur`: un alimento solo, centrado, con algo de sombra debajo, sin cara ni ojos. Las escenas (la fiambrera, el tarro, el plato que cuida, los terrones y las marcas) se quedan con código, porque los alimentos se colocan dentro y por capas.
+Los alimentos y las capas fijas del plato, el tarro y la fiambrera se cargan como WebP desde `assets/ilustraciones/plato/`. Flutter coloca los alimentos por capas, resalta las porciones y representa la cantidad de terrones. Las referencias de estilo son `plato-manzana` y `plato-yogur`, con un alimento solo, centrado y con una sombra debajo.
 
 | id | Qué dibujar |
 | --- | --- |
@@ -314,34 +315,34 @@ Los alimentos van en `assets/ilustraciones/plato/<id>.webp` y la app los usa en 
 
 ## 17. Enciclopedia de Natu (24)
 
-Cromos extra de temas que no trata ningún juego; se consiguen en sobres (ver `docs/decisiones.md`). Mientras tanto enseñan una ilustración que ya existe, puesta en `_arteEnciclopedia`, o un dibujo hecho con código en `cromoProvisional` (`lib/ui/cromos_provisionales.dart`). Al tener la suya, se hace lo mismo que en la sección 1: quitar el id de `cromosConArtePendiente` y de `_arteEnciclopedia`, añadirlo a `_cromosConWebp` y poner `"arteCromo": true` en su ficha de la lista `enciclopedia` de `content/catalog.json`.
+Los 24 cromos se consiguen en sobres y cargan su propia ilustración desde `assets/cromos/`. Sus fichas están en la lista `enciclopedia` del [catálogo](../content/catalog.json). El [registro de decisiones](decisiones.md) explica cómo se desbloquean.
 
-| id | Título | Provisional | Qué dibujar |
-| --- | --- | --- | --- |
-| `domesticos-salvajes` | Domésticos y salvajes | `retos/caballo-prado` | A la izquierda, un perro junto a una caseta y una gallina; a la derecha, un lobo en el monte. Una valla de madera separa las dos mitades. |
-| `insectos` | Los insectos | `vivo/vivo-mariquita` | Una hormiga grande vista de lado sobre una hoja, con las tres partes del cuerpo, las seis patas y las dos antenas bien visibles. |
-| `aracnidos` | Arañas y escorpiones | `retos/arana-tela` | Una araña en su tela y, abajo, un escorpión sobre una piedra; se cuentan las ocho patas de cada uno. |
-| `moluscos` | Los moluscos | `retos/caracol-huerta` | Un caracol, una almeja abierta y un pulpo pequeño sobre una roca de la orilla. |
-| `migracion` | Animales que viajan | `retos/ciguena-nido` | Una bandada de cigüeñas en V volando sobre el mar, con la costa al fondo. |
-| `hibernacion` | Dormir el invierno | `retos/oso-pardo` | Un lirón enroscado y dormido dentro de un hueco de árbol con hojas secas, con nieve fuera. |
-| `camuflaje` | Esconderse o avisar | `retos/salamandra-musgo` | Una rama con un insecto palo casi invisible entre ramitas y, al lado, una salamandra negra y amarilla sobre el musgo. |
-| `vida-en-grupo` | Animales que viven en grupo | `retos/abeja-colmena` | Un panal con abejas trabajando: unas llevan polen, otras cuidan las celdas con larvas. |
-| `anillos-arbol` | Los anillos del árbol | `retos/roble-bosque` | El corte de un tronco visto de frente, con los anillos marcados y unos más anchos que otros, y la corteza alrededor. |
-| `plantas-venenosas` | Mirar y no tocar | `vivo/vivo-seta` | Una adelfa con flores rosas y unas setas rojas con puntos blancos en el suelo, con una señal de mano abierta de «no tocar». |
-| `setas-mohos` | Setas y mohos | `vivo/vivo-champinon` | Un grupo de setas sobre la tierra del bosque, con los hilos blancos del hongo bajo el suelo en corte, y al lado una rebanada de pan con moho verde. |
-| `aromaticas` | Plantas aromáticas | `plantas/tomillo` | Una maceta de barro con tomillo, otra con menta y un ramito de lavanda, con unas líneas suaves de olor. |
-| `compost` | El compost | `retos/lombriz-tierra` | Un compostador de madera abierto con cáscaras, hojas y una lombriz, y una pala con tierra oscura delante. |
-| `trepadoras` | Plantas que trepan | `retos/guisante-vaina` | Una mata de guisantes subiendo por una caña, con los zarcillos enroscados y alguna vaina. |
-| `algas` | Las algas | `vivo/vivo-alga` | Algas verdes y pardas meciéndose bajo el agua del mar, con burbujas de oxígeno y rayos de sol que entran desde arriba. |
-| `banco-semillas` | Guardar las semillas | `retos/guisante-semilla` | Estanterías con sobres y tarros de semillas etiquetados en un almacén frío, con escarcha en el borde. |
-| `piel-pelo-unas` | Piel, pelo y uñas | `sentidos/piel` | Una mano y un antebrazo con la piel en corte: el pelo saliendo de su raíz, una gota de sudor y la uña del dedo. |
-| `huellas-dactilares` | Huellas únicas | con código | La yema de un dedo muy ampliada con las líneas de su huella y, al lado, una huella estampada en tinta azul. |
-| `fiebre` | La fiebre | `habitos/dormir-diez-horas` | Un niño en la cama con una manta, un termómetro en la mesilla y un vaso de agua. |
-| `cuerpos-distintos` | Todos los cuerpos son distintos | `habitos/jugar-parque` | Un grupo de niños y niñas diferentes jugando juntos: alturas y colores de piel distintos, uno con gafas y otra en silla de ruedas. |
-| `la-voz` | La voz | `sentidos/nombre` | Un niño cantando con la mano en el cuello, con unas ondas que salen de su boca. |
-| `hormonas` | Las hormonas | `emociones/miedo` | Una silueta de un cuerpo con las glándulas como puntos de colores y unas flechas pequeñas que viajan por la sangre. |
-| `pubertad` | El cuerpo cambia | `cromos/etapas-vida` | Siluetas de un mismo niño a distintas edades, de los 8 a los 15 años, cada vez más alto. Sin detalle del cuerpo. |
-| `tabaco-alcohol` | Lo que daña el cuerpo | `sentidos/humo` | Un cigarrillo y una copa tachados, con unos pulmones sanos y rosados al lado. |
+| id | Título | Ilustración |
+| --- | --- | --- |
+| `domesticos-salvajes` | Domésticos y salvajes | A la izquierda, un perro junto a una caseta y una gallina; a la derecha, un lobo en el monte. Una valla de madera separa las dos mitades. |
+| `insectos` | Los insectos | Una hormiga grande vista de lado sobre una hoja, con las tres partes del cuerpo, las seis patas y las dos antenas bien visibles. |
+| `aracnidos` | Arañas y escorpiones | Una araña en su tela y, abajo, un escorpión sobre una piedra; se cuentan las ocho patas de cada uno. |
+| `moluscos` | Los moluscos | Un caracol, una almeja abierta y un pulpo pequeño sobre una roca de la orilla. |
+| `migracion` | Animales que viajan | Una bandada de cigüeñas en V volando sobre el mar, con la costa al fondo. |
+| `hibernacion` | Dormir el invierno | Un lirón enroscado y dormido dentro de un hueco de árbol con hojas secas, con nieve fuera. |
+| `camuflaje` | Esconderse o avisar | Una rama con un insecto palo casi invisible entre ramitas y, al lado, una salamandra negra y amarilla sobre el musgo. |
+| `vida-en-grupo` | Animales que viven en grupo | Un panal con abejas trabajando: unas llevan polen, otras cuidan las celdas con larvas. |
+| `anillos-arbol` | Los anillos del árbol | El corte de un tronco visto de frente, con los anillos marcados y unos más anchos que otros, y la corteza alrededor. |
+| `plantas-venenosas` | Mirar y no tocar | Una adelfa con flores rosas y unas setas rojas con puntos blancos en el suelo, con una señal de mano abierta de «no tocar». |
+| `setas-mohos` | Setas y mohos | Un grupo de setas sobre la tierra del bosque, con los hilos blancos del hongo bajo el suelo en corte, y al lado una rebanada de pan con moho verde. |
+| `aromaticas` | Plantas aromáticas | Una maceta de barro con tomillo, otra con menta y un ramito de lavanda, con unas líneas suaves de olor. |
+| `compost` | El compost | Un compostador de madera abierto con cáscaras, hojas y una lombriz, y una pala con tierra oscura delante. |
+| `trepadoras` | Plantas que trepan | Una mata de guisantes subiendo por una caña, con los zarcillos enroscados y alguna vaina. |
+| `algas` | Las algas | Algas verdes y pardas meciéndose bajo el agua del mar, con burbujas de oxígeno y rayos de sol que entran desde arriba. |
+| `banco-semillas` | Guardar las semillas | Estanterías con sobres y tarros de semillas etiquetados en un almacén frío, con escarcha en el borde. |
+| `piel-pelo-unas` | Piel, pelo y uñas | Una mano y un antebrazo con la piel en corte: el pelo saliendo de su raíz, una gota de sudor y la uña del dedo. |
+| `huellas-dactilares` | Huellas únicas | La yema de un dedo muy ampliada con las líneas de su huella y, al lado, una huella estampada en tinta azul. |
+| `fiebre` | La fiebre | Un niño en la cama con una manta, un termómetro en la mesilla y un vaso de agua. |
+| `cuerpos-distintos` | Todos los cuerpos son distintos | Un grupo de niños y niñas diferentes jugando juntos: alturas y colores de piel distintos, uno con gafas y otra en silla de ruedas. |
+| `la-voz` | La voz | Un niño cantando con la mano en el cuello, con unas ondas que salen de su boca. |
+| `hormonas` | Las hormonas | Hipófisis, tiroides y páncreas. Las flechas muestran el recorrido de los mensajeros por la sangre. |
+| `pubertad` | El cuerpo cambia | Siluetas de un mismo niño a distintas edades, de los 8 a los 15 años, cada vez más alto. Sin detalle del cuerpo. |
+| `tabaco-alcohol` | Lo que daña el cuerpo | Un cigarrillo y una copa tachados, con unos pulmones sanos y rosados al lado. |
 
 ## Reutilizadas
 
@@ -381,6 +382,6 @@ Estos dibujos no se piden como WebP. O ya tienen volumen y se ven bien, o se ani
 | Herbario desmontable | `lib/ui/dibujos_herbario.dart` | Las piezas encajan unas con otras en la escena y la planta se estropea o florece al probarla. |
 | Árbol, arbusto o hierba | `lib/ui/dibujos_porte.dart`, `lib/ui/dibujos_porte_especies.dart` | Cada planta se pone a escala real junto al niño. |
 | Memoria de las plantas | `lib/ui/dibujos_memoria.dart` | Las cartas se dan la vuelta; los dibujos ya están hechos para no parecerse a su pareja. |
-| Cada pieza en su sitio | `lib/ui/cuerpo_atlas.dart` | El hígado, los riñones y los músculos de las extremidades encajan en su sitio del lienzo; los músculos se mueven en el escáner. |
+| Cada pieza en su sitio | `lib/ui/cuerpo_atlas.dart` | Las guías y los halos cambian al colocar órganos sobre la silueta WebP. Los músculos se mueven en el escáner. |
 | El escáner del cuerpo (laboratorio) | `lib/ui/laboratorio/cuerpo.dart` | Todo se anima: los órganos laten y respiran, la sangre va y vuelve, el diafragma sube y baja, la comida baja por el esófago, los mensajes recorren los nervios y la orina baja a la vejiga. |
 | Guardas de la reserva (fichas) | `lib/ui/dibujos_guardas.dart` | Cada ficha pasa de la amenaza a cómo queda con su medida. |

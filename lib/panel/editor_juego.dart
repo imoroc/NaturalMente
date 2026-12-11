@@ -897,7 +897,12 @@ class _VistaPrevia extends StatelessWidget {
                       : Navigator(
                           // Al cambiar el contenido, la vista previa empieza de nuevo.
                           key: ValueKey(jsonEncode(juego.toFila())),
+                          // Sin esto, cada letra que cambia el juego crea una
+                          // vista previa nueva que se queda con el foco, y el
+                          // profe tiene que volver a tocar el campo.
+                          requestFocus: false,
                           onGenerateRoute: (_) => MaterialPageRoute<void>(
+                            requestFocus: false,
                             builder: (_) => JuegoAulaPage(
                               key: const Key('vista-previa'),
                               juego: juego.titulo.isEmpty

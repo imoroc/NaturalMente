@@ -20,6 +20,7 @@ import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/perfiles/candado.dart';
 import 'package:naturalmente/ui/perfiles/sincronizacion_automatica.dart';
 import 'package:naturalmente/ui/tema.dart';
+import 'package:naturalmente/ui/visita_guiada.dart';
 import 'package:naturalmente/web/audio_stub.dart'
     if (dart.library.js_interop) 'package:naturalmente/web/audio_web.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,6 +82,8 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
   Perfiles? _perfiles;
   Aula? _aula;
   bool _cerrada = false;
+  final _navegador = GlobalKey<NavigatorState>();
+  late final _visita = VisitaGuiada(_navegador);
 
   Future<_Carga> _abrir() async {
     await _apariencia;
@@ -115,6 +118,7 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
     _idioma?.dispose();
     _perfiles?.dispose();
     _aula?.dispose();
+    _visita.dispose();
     super.dispose();
   }
 
@@ -135,6 +139,7 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
               listenable: Listenable.merge([apariencia, ?_idioma, ?_perfiles]),
               builder: (context, _) => MaterialApp(
                 title: 'NaturalMente',
+                navigatorKey: _navegador,
                 debugShowCheckedModeBanner: false,
                 scrollBehavior: const MaterialScrollBehavior().copyWith(
                   scrollbars: false,
@@ -156,6 +161,11 @@ class _NaturalmenteAppState extends State<NaturalmenteApp> {
                 builder: (context, child) {
                   Widget contenido = child!;
                   if (carga != null) {
+                    // Natu enseña la app encima de cualquier pantalla.
+                    contenido = CapaVisitaGuiada(
+                      visita: _visita,
+                      child: contenido,
+                    );
                     // El candado de cada jugador tapa toda la app.
                     contenido = GuardiaCandado(
                       perfiles: carga.perfiles,

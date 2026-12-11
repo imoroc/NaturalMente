@@ -302,6 +302,51 @@ void main() {
     },
   );
 
+  testWidgets(
+    'escribir en un campo opcional no pierde el foco aunque cambie la vista previa',
+    (tester) async {
+      repo.sesion = 'Luis';
+      await abrirPanel(tester);
+      await tocar(tester, find.byKey(const Key('panel-nuevo')));
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('editor-tipo-opcion_multiple')));
+      await tester.pumpAndSettle();
+      await escribir(tester, find.byKey(const Key('editor-titulo')), 'Test');
+      await tocar(tester, find.byKey(const Key('editor-curso-3')));
+      await escribir(
+        tester,
+        find.byKey(const Key('editor-enunciado-1')),
+        '¿Cuál es un mamífero?',
+      );
+      await escribir(tester, find.byKey(const Key('editor-opcion-1-0')), 'Pez');
+      await escribir(
+        tester,
+        find.byKey(const Key('editor-opcion-1-1')),
+        'Delfín',
+      );
+      await tocar(tester, find.byKey(const Key('editor-correcta-1-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('vista-previa')), findsOneWidget);
+
+      // Se escribe letra a letra, como con el teclado, sin volver a tocar.
+      final pista = find.byKey(const Key('editor-pista-1'));
+      await buscar(tester, pista);
+      await tester.tap(pista);
+      await tester.pumpAndSettle();
+      var texto = '';
+      for (final letra in 'Piensa'.split('')) {
+        texto += letra;
+        tester.testTextInput.enterText(texto);
+        await tester.pumpAndSettle();
+      }
+      final campo = tester.widget<EditableText>(
+        find.descendant(of: pista, matching: find.byType(EditableText)),
+      );
+      expect(campo.focusNode.hasFocus, isTrue);
+      expect(campo.controller.text, 'Piensa');
+    },
+  );
+
   testWidgets('verdadero o falso pide elegir si la frase es verdadera', (
     tester,
   ) async {

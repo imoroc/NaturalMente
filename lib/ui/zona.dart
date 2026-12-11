@@ -49,36 +49,62 @@ void abrirActividad(
   if (!reemplazar) context.sonidoToque();
   final navegador = Navigator.of(context);
   final ruta = MaterialPageRoute<void>(
-    builder: (_) => switch (actividad.tipo) {
-      'ecosistema' => EcosistemaPage(actividad: actividad),
-      'herbario' => HerbarioPage(actividad: actividad),
-      'nacimiento' => NacimientoPage(actividad: actividad),
-      'viaje' => ViajePage(actividad: actividad),
-      'rescate' => RescatePage(actividad: actividad),
-      'carrera' => CarreraPage(actividad: actividad),
-      'linterna' => LinternaPage(actividad: actividad),
-      'pelicula' => PeliculaPage(actividad: actividad),
-      'oscuras' => OscurasPage(actividad: actividad),
-      'germinacion' => GerminacionPage(actividad: actividad),
-      'memoria' => MemoriaPage(actividad: actividad),
-      'adivinanza' => AdivinanzaPage(actividad: actividad),
-      'vivo' => VivoPage(actividad: actividad),
-      'respiracion' => RespiracionPage(actividad: actividad),
-      'cuidados' => CuidadosPage(actividad: actividad),
-      'dia' => DiaNatuPage(actividad: actividad),
-      'circulacion' => CirculacionPage(actividad: actividad),
-      'savia' => SaviaPage(actividad: actividad),
-      'sentidos' => SentidosPage(actividad: actividad),
-      'vida' => VidaPage(actividad: actividad),
-      'plato' => PlatoPage(actividad: actividad),
-      _ => JuegoPage(actividad: actividad),
-    },
+    builder: (_) => paginaDeActividad(actividad),
   );
   if (reemplazar) {
     navegador.pushReplacement(ruta);
   } else {
     navegador.push(ruta);
   }
+}
+
+/// La pantalla del juego de [actividad], según su tipo.
+Widget paginaDeActividad(Actividad actividad) => switch (actividad.tipo) {
+  'ecosistema' => EcosistemaPage(actividad: actividad),
+  'herbario' => HerbarioPage(actividad: actividad),
+  'nacimiento' => NacimientoPage(actividad: actividad),
+  'viaje' => ViajePage(actividad: actividad),
+  'rescate' => RescatePage(actividad: actividad),
+  'carrera' => CarreraPage(actividad: actividad),
+  'linterna' => LinternaPage(actividad: actividad),
+  'pelicula' => PeliculaPage(actividad: actividad),
+  'oscuras' => OscurasPage(actividad: actividad),
+  'germinacion' => GerminacionPage(actividad: actividad),
+  'memoria' => MemoriaPage(actividad: actividad),
+  'adivinanza' => AdivinanzaPage(actividad: actividad),
+  'vivo' => VivoPage(actividad: actividad),
+  'respiracion' => RespiracionPage(actividad: actividad),
+  'cuidados' => CuidadosPage(actividad: actividad),
+  'dia' => DiaNatuPage(actividad: actividad),
+  'circulacion' => CirculacionPage(actividad: actividad),
+  'savia' => SaviaPage(actividad: actividad),
+  'sentidos' => SentidosPage(actividad: actividad),
+  'vida' => VidaPage(actividad: actividad),
+  'plato' => PlatoPage(actividad: actividad),
+  _ => JuegoPage(actividad: actividad),
+};
+
+const _destacadosReserva = [
+  'hogar',
+  'nacimiento',
+  'ecosistemas',
+  'cuida-reserva',
+];
+
+/// Los juegos de un mundo en el orden en que se enseñan. En la reserva van
+/// primero los destacados.
+List<Actividad> ordenarActividadesMundo(
+  String zona,
+  List<Actividad> actividades,
+) {
+  if (zona != 'reserva') return actividades;
+  return [
+    for (final id in _destacadosReserva)
+      ...actividades.where((actividad) => actividad.id == id),
+    ...actividades.where(
+      (actividad) => !_destacadosReserva.contains(actividad.id),
+    ),
+  ];
 }
 
 class ZonaPage extends StatefulWidget {
@@ -91,12 +117,6 @@ class ZonaPage extends StatefulWidget {
 }
 
 class _ZonaPageState extends State<ZonaPage> {
-  static const _destacados = [
-    'hogar',
-    'nacimiento',
-    'ecosistemas',
-    'cuida-reserva',
-  ];
   static const _duracionCambio = Duration(milliseconds: 180);
   bool _explorar = false;
   bool _haCambiadoPestana = false;
@@ -110,15 +130,6 @@ class _ZonaPageState extends State<ZonaPage> {
     });
   }
 
-  List<Actividad> _ordenar(List<Actividad> actividades) {
-    if (widget.zona.id != 'reserva') return actividades;
-    return [
-      for (final id in _destacados)
-        ...actividades.where((actividad) => actividad.id == id),
-      ...actividades.where((actividad) => !_destacados.contains(actividad.id)),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final zona = widget.zona;
@@ -127,7 +138,10 @@ class _ZonaPageState extends State<ZonaPage> {
     final reducido = MediaQuery.disableAnimationsOf(context);
     final duracion = reducido ? Duration.zero : _duracionCambio;
     final animarContenido = _haCambiadoPestana && !reducido;
-    final actividades = _ordenar(alcance.catalogo.actividadesDe(zona.id));
+    final actividades = ordenarActividadesMundo(
+      zona.id,
+      alcance.catalogo.actividadesDe(zona.id),
+    );
     final fichas = alcance.catalogo.fichasDe(zona.id);
 
     return Scaffold(

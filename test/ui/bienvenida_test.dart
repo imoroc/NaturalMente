@@ -69,6 +69,12 @@ void main() {
     await _tocar(tester, const Key('bienvenida-siguiente'));
     await _hasta(tester, find.byKey(const Key('zona-reserva')));
 
+    // Al acabar la bienvenida, Natu enseña la app. Aquí se salta.
+    await _hasta(tester, find.byKey(const Key('visita-bocadillo')));
+    expect(find.text('¡Te enseño la app!'), findsOneWidget);
+    await _tocar(tester, const Key('visita-saltar'));
+    expect(find.byKey(const Key('visita-bocadillo')), findsNothing);
+
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('perfil/curso'), 4);
     expect(prefs.getBool('perfil/bienvenida-vista'), isTrue);
@@ -148,6 +154,7 @@ void main() {
     await _tocar(tester, const Key('bienvenida-curso-6'));
     await _tocar(tester, siguiente);
     await _hasta(tester, find.byKey(const Key('zona-reserva')));
+    await _hasta(tester, find.text('Let me show you the app!'));
     expect(tester.takeException(), isNull);
   });
 
@@ -161,6 +168,8 @@ void main() {
     await _hasta(tester, find.byKey(const Key('bienvenida')));
     await _tocar(tester, const Key('bienvenida-saltar'));
     await _hasta(tester, find.byKey(const Key('zona-reserva')));
+    // Quien salta la bienvenida tampoco recibe la visita.
+    expect(find.byKey(const Key('visita-bocadillo')), findsNothing);
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('perfil/curso'), isNull);

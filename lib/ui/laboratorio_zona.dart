@@ -6,6 +6,7 @@ import 'package:naturalmente/modelo/zona.dart';
 import 'package:naturalmente/ui/cuerpo_atlas.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/explorar/mapa_explorar.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 

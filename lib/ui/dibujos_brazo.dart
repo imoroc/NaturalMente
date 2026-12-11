@@ -145,13 +145,9 @@ Offset? rotuloParteBrazo(String parte, double codo) {
   };
 }
 
-/// El brazo por dentro, de perfil. Los dos músculos tienen el mismo color:
-/// el que se encoge solo se distingue porque cambia de forma, así que hay
-/// que mirarlo para saber cuál es.
-class PintorBrazo extends CustomPainter {
-  const PintorBrazo({required this.codo});
-
-  final double codo;
+/// La placa y las costillas permanecen en el mismo sitio al doblar el codo.
+class PintorFondoBrazo extends CustomPainter {
+  const PintorFondoBrazo();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -169,11 +165,6 @@ class PintorBrazo extends CustomPainter {
         ).createShader(lienzo),
     );
 
-    final d = _direccion(codo);
-    final delante = _delante(codo);
-    final muneca = codoBrazo + d * _largoAntebrazo;
-    final mano = manoBrazo(codo);
-
     // El tronco a la izquierda, con las costillas en suave.
     final carne = Paint()..color = _silueta;
     canvas.drawRRect(
@@ -189,6 +180,35 @@ class PintorBrazo extends CustomPainter {
         costilla,
       );
     }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PintorFondoBrazo oldDelegate) => false;
+}
+
+/// El brazo por dentro, de perfil. Los dos músculos tienen el mismo color:
+/// el que se encoge solo se distingue porque cambia de forma, así que hay
+/// que mirarlo para saber cuál es.
+class PintorBrazo extends CustomPainter {
+  const PintorBrazo({required this.codo, this.conFondo = true});
+
+  final double codo;
+  final bool conFondo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 300, size.height / 400);
+    const lienzo = Rect.fromLTWH(0, 0, 300, 400);
+    canvas.clipRect(lienzo);
+    if (conFondo) const PintorFondoBrazo().paint(canvas, lienzo.size);
+
+    final d = _direccion(codo);
+    final delante = _delante(codo);
+    final muneca = codoBrazo + d * _largoAntebrazo;
+    final mano = manoBrazo(codo);
+    final carne = Paint()..color = _silueta;
     // La piel del brazo.
     final piel = _capsula(hombroBrazo, codoBrazo, 70);
     final antebrazo = _capsula(codoBrazo, muneca, 46);
@@ -322,7 +342,8 @@ class PintorBrazo extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PintorBrazo old) => old.codo != codo;
+  bool shouldRepaint(PintorBrazo old) =>
+      old.codo != codo || old.conFondo != conFondo;
 }
 
 Paint _linea(Color color, double ancho) => Paint()

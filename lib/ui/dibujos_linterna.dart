@@ -5,12 +5,9 @@ import 'package:naturalmente/modelo/linterna.dart';
 import 'package:naturalmente/ui/dibujos_brazo.dart';
 import 'package:naturalmente/ui/ilustracion_estatica.dart';
 
-// Dibujos de «Explora el cuerpo»: las escenas y la forma de cada parte que
-// se busca. Se hacen con código porque cada parte se encuentra por su forma
-// (ver docs/ilustraciones-pendientes.md), con volumen (luz arriba a la izquierda).
-// Todas las escenas se dibujan sobre 300 × 400 puntos; las zonas del catálogo
-// usan esas mismas medidas (x = puntos / 300, y = puntos / 400,
-// r = puntos / 300).
+// Los dibujos y las formas táctiles de «Explora el cuerpo» comparten
+// un lienzo de 300 × 400 puntos. Los WebP conservan el encuadre completo
+// de ese lienzo; el catálogo usa x / 300, y / 400 y r / 300.
 //
 // El niño de Fácil y el de la radiografía de Medio son el mismo cuerpo, con
 // las articulaciones en el mismo sitio: por eso los huesos caen dentro de la
@@ -144,18 +141,12 @@ const _haciaMano = Offset(-.284, .959);
 /// El centro de la mano.
 const _mano = Offset(71.5, 267.3);
 
-/// Dibuja una escena entera. En la radiografía, [dentro] pinta los huesos
-/// (lo que se ve con el escáner) y, si no, el niño por fuera con una ventana
-/// de radiografía en cada parte [encontrados].
+/// Original de las escenas WebP y respaldo si no puede cargar la imagen.
+/// En la radiografía, [dentro] elige entre los huesos y el niño por fuera.
 class EscenaLinternaPintor extends CustomPainter {
-  const EscenaLinternaPintor(
-    this.dibujo, {
-    this.encontrados = const {},
-    this.dentro = false,
-  });
+  const EscenaLinternaPintor(this.dibujo, {this.dentro = false});
 
   final String dibujo;
-  final Set<String> encontrados;
   final bool dentro;
 
   @override
@@ -178,7 +169,6 @@ class EscenaLinternaPintor extends CustomPainter {
         } else {
           _consulta(canvas);
           _ninoFuera(canvas);
-          _ventanas(canvas);
         }
       case 'celula-animal':
         _portaobjetos(canvas);
@@ -195,26 +185,87 @@ class EscenaLinternaPintor extends CustomPainter {
     canvas.restore();
   }
 
-  /// En cada parte encontrada se abre una ventana de radiografía.
-  void _ventanas(Canvas canvas) {
-    final formas = [
-      for (final id in encontrados) ?formaObjetivoLinterna(dibujo, id),
-    ];
-    if (formas.isEmpty) return;
-    final ventana = _juntar(formas);
-    canvas.save();
-    canvas.clipPath(ventana);
-    _rayos(canvas);
-    canvas.restore();
-    canvas.drawPath(ventana, _trazo(const Color(0xFF22D3EE), 2.2));
+  @override
+  bool shouldRepaint(EscenaLinternaPintor old) =>
+      old.dibujo != dibujo || old.dentro != dentro;
+}
+
+/// La misma ilustración calibrada sirve para el tablero y para el visor.
+class IlustracionLinterna extends StatelessWidget {
+  const IlustracionLinterna({
+    required this.dibujo,
+    this.dentro = false,
+    this.encontrados = const {},
+    super.key,
+  });
+
+  final String dibujo;
+  final bool dentro;
+  final Set<String> encontrados;
+
+  @override
+  Widget build(BuildContext context) {
+    final rayos = escenasRayosLinterna.contains(dibujo);
+    final imagen = _imagen(rayos ? (dentro ? 'rayos' : 'consulta') : dibujo);
+    if (!rayos || dentro || encontrados.isEmpty) return imagen;
+
+    final ventana = _VentanaRayos(
+      _juntar([
+        for (final id in encontrados) ?formaObjetivoLinterna(dibujo, id),
+      ]),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        imagen,
+        ClipPath(clipper: ventana, child: _imagen('rayos')),
+        CustomPaint(painter: _BordeVentanaRayos(ventana)),
+      ],
+    );
+  }
+
+  Widget _imagen(String id) => IlustracionEstatica.pintada(
+    grupo: 'cuerpo',
+    id: 'linterna-$id',
+    ajuste: BoxFit.fill,
+    pintor: EscenaLinternaPintor(dibujo, dentro: id == 'rayos'),
+  );
+}
+
+class _VentanaRayos extends CustomClipper<Path> {
+  const _VentanaRayos(this.forma);
+
+  final Path forma;
+
+  @override
+  Path getClip(Size size) => forma.transform(
+    Matrix4.diagonal3Values(
+      size.width / _ancho,
+      size.height / _alto,
+      1,
+    ).storage,
+  );
+
+  @override
+  bool shouldReclip(_VentanaRayos oldClipper) => forma != oldClipper.forma;
+}
+
+class _BordeVentanaRayos extends CustomPainter {
+  const _BordeVentanaRayos(this.ventana);
+
+  final _VentanaRayos ventana;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      ventana.getClip(size),
+      _trazo(const Color(0xFF22D3EE), 2.2 * size.width / _ancho),
+    );
   }
 
   @override
-  bool shouldRepaint(EscenaLinternaPintor old) =>
-      old.dibujo != dibujo ||
-      old.dentro != dentro ||
-      old.encontrados.length != encontrados.length ||
-      !old.encontrados.containsAll(encontrados);
+  bool shouldRepaint(_BordeVentanaRayos oldDelegate) =>
+      ventana.shouldReclip(oldDelegate.ventana);
 }
 
 // --- Fondos ---

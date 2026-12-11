@@ -18,7 +18,8 @@ Como referencia del estilo sirven `assets/cromos/abeja-polen.webp`, `assets/crom
 ## Ilustraciones incorporadas
 
 - **Migración de recursos ya incluidos:** Explorar carga los tres fondos WebP y superpone las conexiones del cuerpo y los efectos del mapa. El laboratorio de la luz usa WebP para el cuarto, el laberinto, las etapas de las judías, la elodea y las imágenes de referencia. Las defensas del cuerpo usa WebP en el lavabo, el corte y las piezas estáticas. El viaje de la sangre usa las texturas de intercambio y los dibujos de sustancias, órganos y actividad. Los sentidos, Explora el cuerpo y El viaje de la savia reutilizan WebP en miniaturas, utensilios y escenas compatibles con el encuadre.
-- Las escenas táctiles de Explora el cuerpo y el brazo conservan su dibujo calibrado. Para sustituirlo, las ilustraciones y las zonas de detección deben compartir el mismo encuadre y las piezas articuladas deben girar sobre el mismo codo.
+- **Explora el cuerpo:** las escenas táctiles y el fondo del brazo se han exportado desde Flutter a los WebP `linterna-*.webp` de `assets/ilustraciones/cuerpo/`. Los archivos miden 900 × 1200 px y conservan el encuadre de 300 × 400 puntos de las zonas táctiles. La consulta y la radiografía comparten la posición del cuerpo. El visor amplía estos WebP y Flutter recorta la radiografía al descubrir cada parte.
+- **Laboratorios:** el escáner del cuerpo usa una silueta WebP en las coordenadas del atlas. El simulador de fotosíntesis usa una capa WebP para la mesa y la maceta, y la expedición usa otra para el terreno. Flutter ajusta la iluminación, mueve las partículas y los animales, y pinta los efectos del escáner y la linterna.
 - **Arte fijo exportado desde Flutter:** los fotogramas y objetos estáticos de Así empieza una vida, las cartas de Memoria de las plantas, los retratos de Árbol, arbusto o hierba, las piezas sueltas y los pliegos del Herbario, y los fondos del Aula cargan WebP. También se exportaron la silueta, el hígado y los riñones del atlas, las capas fijas de la fiambrera y el tarro, los platos, los emblemas del día, las insignias y las hojas del logotipo. Flutter sigue dibujando los resaltados, el crecimiento, los elementos que se mueven y la personalización de Natu.
 
 - **Del huerto a la mesa:** las 18 plantas usan capas transparentes en `assets/ilustraciones/huerto/`. El fondo y las capas comparten las coordenadas del tablero. Los resaltados de la cosecha se calculan con las formas que sirven para tocar las partes.
@@ -369,13 +370,13 @@ Estos dibujos no se piden como WebP. O ya tienen volumen y se ven bien, o se ani
 | El viaje de la savia | `lib/ui/dibujos_savia.dart` | El agua sube teñida por el tallo, las bolsas se empañan, los estomas se abren y cierran. |
 | Los cinco sentidos | `lib/ui/dibujos_laboratorio_sentidos.dart` | El niño se pone el antifaz y la pinza, la regla cae, el compás toca la piel. |
 | Plantas sin semillas | `lib/ui/dibujos_vivero.dart` | Cada trozo se planta y crece en el vaso en varios fotogramas. |
-| El brazo por dentro | `lib/ui/dibujos_brazo.dart` | El antebrazo gira en el codo y los músculos cambian de forma al arrastrar. |
+| El brazo por dentro | `lib/ui/dibujos_brazo.dart` | El antebrazo gira en el codo y los músculos cambian de forma al arrastrar, sobre un fondo WebP. |
 | Del huerto a la mesa | `lib/ui/dibujos_huerto.dart` | Las capas WebP comparten las formas con las que se detectan los toques y se resaltan las partes. |
 | Picos, dientes y huellas; Grupos de animales | `lib/ui/lupa_laboratorio.dart`, `lib/ui/lupa_dieta.dart`, `lib/ui/dibujos_grupos.dart`, `lib/ui/laboratorio_temperatura.dart` | Los primeros planos de la lupa y los rayos X se animan al abrirse; los termómetros y la gráfica cambian con la hora. |
 | ¿Cómo respira? | `lib/ui/lupa_respiracion.dart` | Las vistas de la lupa se mueven (branquias, chorro, piel que respira). |
 | ¿Vivo o no vivo? | `lib/ui/escenas_vivo.dart` | El parque cambia con el tiempo (la semilla brota, el charco se seca), el microscopio enfoca y aumenta. |
 | Carrera de relevos | `lib/ui/dibujos_carrera.dart` | Los tramos se encadenan según los elija el niño y los corredores avanzan por encima. |
-| Explora el cuerpo | `lib/ui/dibujos_linterna.dart` | Cada parte se encuentra por su forma real, con el visor que amplía encima. |
+| Explora el cuerpo | `lib/ui/dibujos_linterna.dart` | Las formas táctiles, el recorte de las ventanas de radiografía y la retícula del visor se calculan sobre los WebP. |
 | La película de la planta | `lib/ui/dibujos_pelicula.dart` | 28 fotogramas que se pasan como una película, con el mismo encuadre. |
 | Paisajes de Explorar | `lib/ui/explorar/mapa_explorar.dart`, `lib/ui/dibujos_natu/paisajes_explorar.dart` | Cambian con la hora del día y dejan libre el sitio de cada cromo. |
 | Los árboles y las estaciones; Polen y semillas viajeras | `lib/ui/lupa_estaciones.dart`, `lib/ui/lupa_plantas.dart` | Los elementos que se mueven y el climograma se dibujan con código. |
@@ -383,5 +384,5 @@ Estos dibujos no se piden como WebP. O ya tienen volumen y se ven bien, o se ani
 | Árbol, arbusto o hierba | `lib/ui/dibujos_porte.dart`, `lib/ui/dibujos_porte_especies.dart` | Cada planta se pone a escala real junto al niño. |
 | Memoria de las plantas | `lib/ui/dibujos_memoria.dart` | Las cartas se dan la vuelta; los dibujos ya están hechos para no parecerse a su pareja. |
 | Cada pieza en su sitio | `lib/ui/cuerpo_atlas.dart` | Las guías y los halos cambian al colocar órganos sobre la silueta WebP. Los músculos se mueven en el escáner. |
-| El escáner del cuerpo (laboratorio) | `lib/ui/laboratorio/cuerpo.dart` | Todo se anima: los órganos laten y respiran, la sangre va y vuelve, el diafragma sube y baja, la comida baja por el esófago, los mensajes recorren los nervios y la orina baja a la vejiga. |
+| El escáner del cuerpo (laboratorio) | `lib/ui/laboratorio/cuerpo.dart` | Sobre la silueta WebP se animan los órganos, la respiración, el latido, la circulación, la digestión y los demás procesos. |
 | Guardas de la reserva (fichas) | `lib/ui/dibujos_guardas.dart` | Cada ficha pasa de la amenaza a cómo queda con su medida. |

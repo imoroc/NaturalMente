@@ -44,6 +44,34 @@ class PintorMapaExplorar extends CustomPainter {
       old.fiesta != fiesta;
 }
 
+enum CapaReserva { cielo, terreno, ambiente }
+
+/// Capas del paisaje que el laboratorio compone alrededor del terreno WebP.
+class PintorCapaReserva extends CustomPainter {
+  const PintorCapaReserva(this.capa, {this.momento = 1, this.fase = 0});
+
+  final CapaReserva capa;
+  final int momento;
+  final double fase;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final reserva = _Reserva(canvas, size, fase, momento, false);
+    switch (capa) {
+      case CapaReserva.cielo:
+        reserva.pintarCielo();
+      case CapaReserva.terreno:
+        reserva.pintarTerreno(animar: false);
+      case CapaReserva.ambiente:
+        reserva.pintarAmbiente();
+    }
+  }
+
+  @override
+  bool shouldRepaint(PintorCapaReserva old) =>
+      capa != old.capa || momento != old.momento || fase != old.fase;
+}
+
 /// Utilidades comunes a los dos mapas.
 abstract class _Mapa {
   _Mapa(this.c, Size size, this.t, this.momento, this.fiesta)
@@ -345,6 +373,12 @@ class _Reserva extends _Mapa {
   _Reserva(super.c, super.size, super.t, super.momento, super.fiesta);
 
   void pintar() {
+    pintarCielo();
+    pintarTerreno();
+    veloTarde();
+  }
+
+  void pintarCielo() {
     cielo(
       const [Color(0xFF38BDF8), Color(0xFFBAE6FD)],
       const [Color(0xFFFB923C), Color(0xFFFDE68A)],
@@ -355,14 +389,27 @@ class _Reserva extends _Mapa {
     nube(p(.74, .12), w * .026);
     pajaro(p(.40, .09), w * .018);
     pajaro(p(.45, .12), w * .013);
+  }
+
+  void pintarTerreno({bool animar = true}) {
     _montanas();
     _hielo();
-    _selva();
-    _praderas();
+    _selva(animar);
+    _praderas(animar);
     _desierto();
-    _bosque();
-    _charca();
-    _mar();
+    _bosque(animar);
+    _charca(animar);
+    _mar(animar);
+  }
+
+  void pintarAmbiente() {
+    _lianas();
+    _floresPradera();
+    _arbolesBosque();
+    _ondasCharca();
+    _matasCharca();
+    _olas();
+    _algas();
     veloTarde();
   }
 
@@ -430,7 +477,7 @@ class _Reserva extends _Mapa {
     );
   }
 
-  void _selva() {
+  void _selva(bool animar) {
     // Árbol de la selva a la izquierda, con su rama y lianas.
     final tronco = Path()
       ..moveTo(0, h * .44)
@@ -458,6 +505,10 @@ class _Reserva extends _Mapa {
         relleno(const Color(0xFF22C55E)),
       );
     }
+    if (animar) _lianas();
+  }
+
+  void _lianas() {
     for (final x in const [.09, .15]) {
       final balanceo = math.sin(t * 2 * math.pi + x * 10) * w * .006 * amp;
       c.drawPath(
@@ -469,7 +520,7 @@ class _Reserva extends _Mapa {
     }
   }
 
-  void _praderas() {
+  void _praderas(bool animar) {
     final lomas = loma(.42, .06, const [.6, 1, .4, .8, .5], .75);
     c.drawPath(
       lomas,
@@ -483,6 +534,10 @@ class _Reserva extends _Mapa {
       Rect.fromCenter(center: p(.30, .44), width: w * .16, height: h * .06),
       relleno(const Color(0xFFBBF7D0)),
     );
+    if (animar) _floresPradera();
+  }
+
+  void _floresPradera() {
     for (final (x, y, col) in const [
       (.48, .45, Color(0xFFF472B6)),
       (.56, .43, Color(0xFFFDE047)),
@@ -526,11 +581,10 @@ class _Reserva extends _Mapa {
     );
   }
 
-  void _bosque() {
+  void _bosque(bool animar) {
     pino(p(.24, .56), w * .07);
     pino(p(.40, .55), w * .06);
-    arbol(p(.37, .66), w * .06, const Color(0xFF15803D));
-    arbol(p(.23, .70), w * .055, const Color(0xFF16A34A));
+    if (animar) _arbolesBosque();
     // La cueva del oso.
     c.drawPath(
       Path()
@@ -548,7 +602,12 @@ class _Reserva extends _Mapa {
     );
   }
 
-  void _charca() {
+  void _arbolesBosque() {
+    arbol(p(.37, .66), w * .06, const Color(0xFF15803D));
+    arbol(p(.23, .70), w * .055, const Color(0xFF16A34A));
+  }
+
+  void _charca(bool animar) {
     final charca = Rect.fromCenter(
       center: p(.68, .60),
       width: w * .26,
@@ -559,6 +618,29 @@ class _Reserva extends _Mapa {
       charca,
       degradado(charca, const [Color(0xFF38BDF8), Color(0xFF0369A1)]),
     );
+    if (animar) _ondasCharca();
+    for (final (x, y) in const [(.74, .58), (.61, .64)]) {
+      c.drawOval(
+        Rect.fromCenter(center: p(x, y), width: w * .035, height: h * .016),
+        relleno(const Color(0xFF22C55E)),
+      );
+    }
+    if (animar) _matasCharca();
+    // El arroyo baja de la charca hasta el mar.
+    final arroyo = Path()
+      ..moveTo(w * .80, h * .60)
+      ..cubicTo(w * .92, h * .58, w * .84, h * .68, w * .94, h * .76);
+    c.drawPath(arroyo, trazo(const Color(0xFF0EA5E9), w * .025));
+    c.drawPath(arroyo, trazo(const Color(0xFFBAE6FD), w * .006));
+  }
+
+  void _matasCharca() {
+    for (final x in const [.56, .58, .80, .82]) {
+      mata(p(x, .62), w * .025, const Color(0xFF3F6212));
+    }
+  }
+
+  void _ondasCharca() {
     for (var i = 0; i < 3; i++) {
       final r = (t + i / 3) % 1;
       c.drawOval(
@@ -570,44 +652,15 @@ class _Reserva extends _Mapa {
         trazo(const Color(0xFFFFFFFF).withValues(alpha: .5 * (1 - r)), 1),
       );
     }
-    for (final (x, y) in const [(.74, .58), (.61, .64)]) {
-      c.drawOval(
-        Rect.fromCenter(center: p(x, y), width: w * .035, height: h * .016),
-        relleno(const Color(0xFF22C55E)),
-      );
-    }
-    for (final x in const [.56, .58, .80, .82]) {
-      mata(p(x, .62), w * .025, const Color(0xFF3F6212));
-    }
-    // El arroyo baja de la charca hasta el mar.
-    final arroyo = Path()
-      ..moveTo(w * .80, h * .60)
-      ..cubicTo(w * .92, h * .58, w * .84, h * .68, w * .94, h * .76);
-    c.drawPath(arroyo, trazo(const Color(0xFF0EA5E9), w * .025));
-    c.drawPath(arroyo, trazo(const Color(0xFFBAE6FD), w * .006));
   }
 
-  void _mar() {
+  void _mar(bool animar) {
     final playa = loma(.73, .02, const [.5, 1, .6, .9], 1);
     c.drawPath(playa, relleno(const Color(0xFFFDE68A)));
     final r = Rect.fromLTWH(0, h * .76, w, h * .24);
     final mar = Path()..addRect(r);
     c.drawPath(mar, degradado(r, const [Color(0xFF0EA5E9), Color(0xFF075985)]));
-    // Olas que se mueven.
-    for (var fila = 0; fila < 3; fila++) {
-      final y = h * (.79 + fila * .06);
-      final ola = Path()..moveTo(0, y);
-      for (var x = 0.0; x <= w; x += w / 24) {
-        ola.lineTo(
-          x,
-          y + math.sin(x / w * 12 + t * 2 * math.pi + fila) * 2.2 * amp,
-        );
-      }
-      c.drawPath(
-        ola,
-        trazo(const Color(0xFFFFFFFF).withValues(alpha: .25), 1.4),
-      );
-    }
+    if (animar) _olas();
     // Rocas de la playa y arrecife con coral.
     roca(p(.37, .80), w * .05, color: const Color(0xFF64748B));
     roca(p(.30, .82), w * .03, color: const Color(0xFF475569));
@@ -631,6 +684,28 @@ class _Reserva extends _Mapa {
         );
       }
     }
+    if (animar) _algas();
+  }
+
+  void _olas() {
+    // Olas que se mueven.
+    for (var fila = 0; fila < 3; fila++) {
+      final y = h * (.79 + fila * .06);
+      final ola = Path()..moveTo(0, y);
+      for (var x = 0.0; x <= w; x += w / 24) {
+        ola.lineTo(
+          x,
+          y + math.sin(x / w * 12 + t * 2 * math.pi + fila) * 2.2 * amp,
+        );
+      }
+      c.drawPath(
+        ola,
+        trazo(const Color(0xFFFFFFFF).withValues(alpha: .25), 1.4),
+      );
+    }
+  }
+
+  void _algas() {
     // Algas.
     for (final x in const [.05, .22, .50, .70]) {
       final mecer = math.sin(t * 2 * math.pi + x * 7) * w * .01 * amp;

@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/dibujos_linterna.dart';
 import 'package:naturalmente/ui/estilos_juego.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
+import 'package:naturalmente/ui/ilustracion_estatica.dart';
 import 'package:naturalmente/ui/marco_juego.dart';
 import 'package:naturalmente/ui/tarjeta_nivel.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -877,14 +878,18 @@ class _LinternaPageState extends State<LinternaPage>
           child: Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(
-                  painter: escena.brazo
-                      ? PintorBrazo(codo: partida.codo)
-                      : EscenaLinternaPintor(
-                          escena.dibujo,
-                          encontrados: partida.encontrados,
-                        ),
-                ),
+                child: escena.brazo
+                    ? IlustracionEstatica.pintada(
+                        grupo: 'cuerpo',
+                        id: 'linterna-brazo-fondo',
+                        ajuste: BoxFit.fill,
+                        pintor: PintorBrazo(codo: partida.codo),
+                        capa: PintorBrazo(codo: partida.codo, conFondo: false),
+                      )
+                    : IlustracionLinterna(
+                        dibujo: escena.dibujo,
+                        encontrados: partida.encontrados,
+                      ),
               ),
               if (!escena.brazo) _lupa(escena, size),
               // Lo encontrado se rotula: el dibujo se va convirtiendo en un
@@ -909,6 +914,7 @@ class _LinternaPageState extends State<LinternaPage>
   /// que hay debajo (el escáner, los huesos que hay bajo la piel) y marca con
   /// una cruz el punto que se señala.
   Widget _lupa(EscenaLinterna escena, Size size) {
+    const aumento = 2.2;
     final lado = (size.width * .32).clamp(84.0, 128.0);
     final centro = Offset(_visor.dx * size.width, _visor.dy * size.height);
     final color = switch (_partida?.nivel.herramienta) {
@@ -932,14 +938,25 @@ class _LinternaPageState extends State<LinternaPage>
               border: Border.all(color: color, width: 5),
             ),
             child: ClipOval(
-              child: CustomPaint(
-                painter: _PintorLupa(
-                  dibujo: escena.dibujo,
-                  visor: _visor,
-                  escena: size,
-                  color: color,
-                  encontrados: _partida?.encontrados ?? const {},
-                ),
+              child: Stack(
+                // El óvalo recorta el lienzo ampliado. Su origen se mueve
+                // para que el mismo punto quede bajo la cruz y bajo el dedo.
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: lado / 2 - centro.dx * aumento,
+                    top: lado / 2 - centro.dy * aumento,
+                    width: size.width * aumento,
+                    height: size.height * aumento,
+                    child: IlustracionLinterna(
+                      dibujo: escena.dibujo,
+                      dentro: escenasRayosLinterna.contains(escena.dibujo),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: CustomPaint(painter: _PintorCruzVisor(color)),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1052,38 +1069,14 @@ class _LinternaPageState extends State<LinternaPage>
   }
 }
 
-/// Lo que se ve dentro del visor: la escena ampliada alrededor del punto,
-/// con una cruz en el centro.
-class _PintorLupa extends CustomPainter {
-  const _PintorLupa({
-    required this.dibujo,
-    required this.visor,
-    required this.escena,
-    required this.color,
-    required this.encontrados,
-  });
+/// Retícula fija en el centro del visor.
+class _PintorCruzVisor extends CustomPainter {
+  const _PintorCruzVisor(this.color);
 
-  final String dibujo;
-  final Offset visor;
-  final Size escena;
   final Color color;
-  final Set<String> encontrados;
-
-  static const _aumento = 2.2;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.save();
-    // Lleva el punto señalado al centro del visor y amplía.
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(_aumento);
-    canvas.translate(-visor.dx * escena.width, -visor.dy * escena.height);
-    EscenaLinternaPintor(
-      dibujo,
-      encontrados: encontrados,
-      dentro: escenasRayosLinterna.contains(dibujo),
-    ).paint(canvas, escena);
-    canvas.restore();
     final cruz = Paint()
       ..color = color
       ..strokeWidth = 2.5
@@ -1096,9 +1089,5 @@ class _PintorLupa extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorLupa old) =>
-      old.visor != visor ||
-      old.dibujo != dibujo ||
-      old.escena != escena ||
-      old.encontrados.length != encontrados.length;
+  bool shouldRepaint(_PintorCruzVisor old) => old.color != color;
 }

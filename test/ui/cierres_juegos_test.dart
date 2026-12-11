@@ -441,12 +441,39 @@ void main() {
     );
   }
 
+  testWidgets('linterna: reintentar el guardado no duplica las semillas', (
+    tester,
+  ) async {
+    final prefs = PreferenciasControladas()..falloEnClave = 'hechos';
+    progreso = Progreso(prefs, {});
+    final actividad = catalogo.actividades.firstWhere(
+      (a) => a.id == 'linterna',
+    );
+    await abrir(tester, _pagina(actividad), Brightness.light);
+    await _tocar(tester, 'nivel-facil');
+    await _jugar(tester, actividad, 'facil');
+    expect(find.byKey(const Key('fin-guardar')), findsOneWidget);
+    final semillas = progreso.semillas;
+
+    await _tocar(tester, 'fin-guardar');
+    expect(find.byKey(const Key('fin-guardar')), findsOneWidget);
+    expect(progreso.semillas, semillas);
+
+    prefs.falloEnClave = null;
+    await _tocar(tester, 'fin-guardar');
+    await omitirSobreSiAparece(tester);
+    expect(find.byType(FinJuego), findsOneWidget);
+    expect(find.byKey(const Key('fin-guardar')), findsNothing);
+    expect(progreso.semillas, semillas);
+  });
+
   for (final brillo in Brightness.values) {
     group(brillo.name, () {
       for (final (id, grupo, dibujo) in [
         ('vivo', 'vivo', 'vivo-gato'),
         ('emociones', 'emociones', 'columpio'),
         ('hogar', 'habitats', 'desierto'),
+        ('linterna', 'cuerpo', 'linterna-nino'),
       ]) {
         testWidgets('$id: carga el WebP en la partida y al repetir', (
           tester,
@@ -467,12 +494,16 @@ void main() {
                   widget.image is AssetImage &&
                   (widget.image as AssetImage).assetName == recurso.assetName,
             );
-            expect(imagen, findsOneWidget);
-            final fotograma = find.descendant(
+            // La linterna muestra el mismo archivo en el tablero y el visor.
+            expect(imagen, findsNWidgets(id == 'linterna' ? 2 : 1));
+            final fotogramas = find.descendant(
               of: imagen,
               matching: find.byType(RawImage),
             );
-            expect(tester.widget<RawImage>(fotograma).image, isNotNull);
+            expect(fotogramas, findsNWidgets(id == 'linterna' ? 2 : 1));
+            for (final fotograma in tester.widgetList<RawImage>(fotogramas)) {
+              expect(fotograma.image, isNotNull);
+            }
           }
 
           await _tocar(tester, 'nivel-facil');

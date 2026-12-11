@@ -381,10 +381,23 @@ class _SimuladorLinternaReservaState extends State<_SimuladorLinternaReserva>
                         children: [
                           Positioned.fill(
                             child: CustomPaint(
-                              painter: PintorMapaExplorar(
-                                zonaId: 'reserva',
-                                t: _vida.value,
+                              painter: PintorCapaReserva(
+                                CapaReserva.cielo,
+                                fase: _vida.value,
                                 momento: _momento,
+                              ),
+                              foregroundPainter: PintorCapaReserva(
+                                CapaReserva.ambiente,
+                                fase: _vida.value,
+                                momento: _momento,
+                              ),
+                              child: IlustracionEstatica.pintada(
+                                grupo: 'reserva',
+                                id: 'laboratorio-terreno',
+                                ajuste: BoxFit.fill,
+                                pintor: const PintorCapaReserva(
+                                  CapaReserva.terreno,
+                                ),
                               ),
                             ),
                           ),

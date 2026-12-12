@@ -8,6 +8,7 @@ import 'package:naturalmente/ui/aula/aula_page.dart';
 import 'package:naturalmente/ui/boton_con_relieve.dart';
 import 'package:naturalmente/ui/cromos_zona.dart';
 import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/entrada_inicio.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:naturalmente/ui/perfiles/quien_juega.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
@@ -70,7 +71,13 @@ class MapaPage extends StatelessWidget {
               // Siempre el dibujo: refleja el color, el traje y la pose del
               // jugador, igual que en «¿Quién juega?», el armario y el ranking.
               final natu = ExcludeSemantics(
-                child: DibujoMascota(gesto: progreso.poseEquipada, tamano: 58),
+                child: EntradaInicio(
+                  mascota: true,
+                  child: DibujoMascota(
+                    gesto: progreso.poseEquipada,
+                    tamano: 58,
+                  ),
+                ),
               );
               final marca = Row(
                 children: [
@@ -98,17 +105,20 @@ class MapaPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Texto(
-                            'NaturalMente',
-                            maxLines: 1,
-                            style: TextStyle(
-                              color: colores.tinta,
-                              fontFamily: 'NunitoInicio',
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
+                        EntradaInicio(
+                          retraso: const Duration(milliseconds: 45),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Texto(
+                              'NaturalMente',
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: colores.tinta,
+                                fontFamily: 'NunitoInicio',
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                           ),
                         ),
@@ -170,16 +180,19 @@ class MapaPage extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: espacioTitulo),
-                        Semantics(
-                          header: true,
-                          child: Texto(
-                            '¿A qué jugamos?',
-                            style: TextStyle(
-                              color: colores.tinta,
-                              fontFamily: 'NunitoInicio',
-                              fontSize: 36,
-                              fontWeight: FontWeight.w900,
-                              height: 1.15,
+                        EntradaInicio(
+                          retraso: const Duration(milliseconds: 125),
+                          child: Semantics(
+                            header: true,
+                            child: Texto(
+                              '¿A qué jugamos?',
+                              style: TextStyle(
+                                color: colores.tinta,
+                                fontFamily: 'NunitoInicio',
+                                fontSize: 36,
+                                fontWeight: FontWeight.w900,
+                                height: 1.15,
+                              ),
                             ),
                           ),
                         ),

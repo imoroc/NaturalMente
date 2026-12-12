@@ -19,17 +19,48 @@ class BienvenidaPage extends StatefulWidget {
   State<BienvenidaPage> createState() => _BienvenidaPageState();
 }
 
-class _BienvenidaPageState extends State<BienvenidaPage> {
+class _BienvenidaPageState extends State<BienvenidaPage>
+    with TickerProviderStateMixin {
   static const _paginas = 3;
 
   final _controlador = PageController();
+  // PageView puede preparar la página vecina antes de que se vea.
+  // El progreso de cada título se conserva también al volver atrás.
+  late final _entradas = [
+    for (final ms in [1000, 1050, 1200])
+      AnimationController(
+        vsync: this,
+        duration: Duration(milliseconds: ms),
+      ),
+  ];
+
   int _pagina = 0;
   int? _curso;
   bool _saliendo = false;
   bool _error = false;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      for (final entrada in _entradas) {
+        entrada.value = 1;
+      }
+    } else if (_entradas[_pagina].isDismissed) {
+      _entradas[_pagina].forward();
+    }
+  }
+
+  void _cambiarPagina(int pagina) {
+    setState(() => _pagina = pagina);
+    if (_entradas[pagina].isDismissed) _entradas[pagina].forward();
+  }
+
+  @override
   void dispose() {
+    for (final entrada in _entradas) {
+      entrada.dispose();
+    }
     _controlador.dispose();
     super.dispose();
   }
@@ -155,11 +186,12 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
                     physics: _saliendo
                         ? const NeverScrollableScrollPhysics()
                         : null,
-                    onPageChanged: (p) => setState(() => _pagina = p),
+                    onPageChanged: _cambiarPagina,
                     children: [
-                      const _PaginaMundos(),
-                      const _PaginaRecompensas(),
+                      _PaginaMundos(_entradas[0]),
+                      _PaginaRecompensas(_entradas[1]),
                       _PaginaCurso(
+                        entrada: _entradas[2],
                         curso: _curso,
                         onElegir: _saliendo ? null : _elegirCurso,
                       ),
@@ -263,37 +295,91 @@ class _ContenidoPaso extends StatelessWidget {
   );
 }
 
-class _TituloPaso extends StatelessWidget {
-  const _TituloPaso(this.titulo);
+TextStyle _estiloTitulo(BuildContext context) => TextStyle(
+  color: context.coloresNaturales.tinta,
+  fontFamily: 'NunitoInicio',
+  fontSize: 31,
+  fontWeight: FontWeight.w900,
+  height: 1.08,
+  letterSpacing: -.5,
+);
 
-  final String titulo;
+class _Saludo extends StatelessWidget {
+  const _Saludo(this.entrada);
+
+  // El primer contacto de bounceOut con el suelo ocurre al 36 %.
+  static double _escalaSaludo(double t) {
+    const impacto = .36;
+    if (t < impacto) {
+      return .84 + .31 * Curves.easeInOut.transform(t / impacto);
+    }
+    return 1 +
+        .15 * (1 - Curves.easeInOut.transform((t - impacto) / (1 - impacto)));
+  }
+
+  final Animation<double> entrada;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Texto(
-      titulo,
-      style: TextStyle(
-        color: context.coloresNaturales.tinta,
-        fontFamily: 'NunitoInicio',
-        fontSize: 31,
-        fontWeight: FontWeight.w900,
-        height: 1.08,
-        letterSpacing: -.5,
+  Widget build(BuildContext context) {
+    final saludo = context.tr('¡Hola! Soy Natu');
+    final corte = saludo.indexOf(' ');
+    final estilo = _estiloTitulo(context);
+
+    Widget caida(String texto, Interval tramo, {bool destacar = false}) =>
+        AnimatedBuilder(
+          animation: entrada,
+          child: Text(texto, style: estilo),
+          builder: (context, hijo) {
+            final t = tramo.transform(entrada.value);
+            return Opacity(
+              opacity: const Interval(
+                0,
+                .28,
+                curve: Curves.easeOut,
+              ).transform(t),
+              child: Transform.translate(
+                offset: Offset(0, -32 * (1 - Curves.bounceOut.transform(t))),
+                child: destacar
+                    ? Transform.scale(
+                        alignment: Alignment.bottomLeft,
+                        scale: _escalaSaludo(t),
+                        child: hijo,
+                      )
+                    : hijo,
+              ),
+            );
+          },
+        );
+
+    return Semantics(
+      header: true,
+      label: saludo,
+      excludeSemantics: true,
+      child: Wrap(
+        spacing: MediaQuery.textScalerOf(context).scale(8),
+        children: [
+          caida(
+            saludo.substring(0, corte),
+            const Interval(0, .5),
+            destacar: true,
+          ),
+          caida(saludo.substring(corte + 1), const Interval(.5, 1)),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _PaginaMundos extends StatelessWidget {
-  const _PaginaMundos();
+  const _PaginaMundos(this.entrada);
+  final Animation<double> entrada;
 
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     return _ContenidoPaso(
       hijos: [
-        const _TituloPaso('¡Hola! Soy Natu'),
+        _Saludo(entrada),
         const SizedBox(height: 9),
         const Texto(
           'Vamos a explorar la naturaleza, el cuerpo humano y los animales jugando.',
@@ -379,21 +465,39 @@ class _Mundos extends StatelessWidget {
 }
 
 class _PaginaRecompensas extends StatelessWidget {
-  const _PaginaRecompensas();
+  const _PaginaRecompensas(this.entrada);
+  final Animation<double> entrada;
 
   @override
-  Widget build(BuildContext context) => const _ContenidoPaso(
+  Widget build(BuildContext context) => _ContenidoPaso(
     hijos: [
-      _TituloPaso('Gana cromos y semillas'),
-      SizedBox(height: 20),
-      _Recompensa(
+      Semantics(
+        header: true,
+        child: AnimatedBuilder(
+          animation: entrada,
+          child: Texto('Gana cromos y semillas', style: _estiloTitulo(context)),
+          builder: (context, hijo) {
+            final t = Curves.easeInOutSine.transform(entrada.value);
+            return Opacity(
+              opacity: t,
+              alwaysIncludeSemantics: true,
+              child: Transform.translate(
+                offset: Offset(-32 * (1 - t), 0),
+                child: hijo,
+              ),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 20),
+      const _Recompensa(
         titulo: 'Mis cromos',
         texto: 'Cada nivel que superas te da cromos para tu álbum.',
         dibujo: 'cromos',
         paleta: _PaletaBienvenida.reserva,
       ),
-      SizedBox(height: 12),
-      _Recompensa(
+      const SizedBox(height: 12),
+      const _Recompensa(
         titulo: 'Vestir a Natu',
         texto: 'Con las semillas puedes vestir a Natu en su armario.',
         dibujo: 'armario',
@@ -507,7 +611,13 @@ class _DibujoInicio extends StatelessWidget {
 }
 
 class _PaginaCurso extends StatelessWidget {
-  const _PaginaCurso({required this.curso, required this.onElegir});
+  const _PaginaCurso({
+    required this.entrada,
+    required this.curso,
+    required this.onElegir,
+  });
+
+  final Animation<double> entrada;
 
   final int? curso;
   final ValueChanged<int>? onElegir;
@@ -517,31 +627,30 @@ class _PaginaCurso extends StatelessWidget {
     final colores = context.coloresNaturales;
     return _ContenidoPaso(
       hijos: [
-        Row(
-          children: [
-            const Expanded(
-              flex: 5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _TituloPaso('¿En qué curso estás?'),
-                  SizedBox(height: 9),
-                  Texto('Así te recomiendo el nivel de cada juego.'),
-                ],
-              ),
+        Image.asset(
+          'assets/cromos/natu-victoria.webp',
+          height: 80,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+          frameBuilder: aparicionSuave,
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          header: true,
+          child: FadeTransition(
+            opacity: entrada.drive(CurveTween(curve: Curves.easeInOut)),
+            alwaysIncludeSemantics: true,
+            child: Texto(
+              '¿En qué curso estás?',
+              textAlign: TextAlign.center,
+              style: _estiloTitulo(context),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 2,
-              child: Image.asset(
-                'assets/cromos/natu-victoria.webp',
-                height: 94,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-                frameBuilder: aparicionSuave,
-              ),
-            ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 9),
+        const Texto(
+          'Así te recomiendo el nivel de cada juego.',
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 20),
         LayoutBuilder(
@@ -575,18 +684,29 @@ class _PaginaCurso extends StatelessWidget {
               color: curso == null ? colores.tarjeta : colores.fondoAcierto,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Texto(
-              curso == null
-                  ? 'Puedes jugar todos los niveles.'
-                  : textoCursoRecomendado(curso),
+            // Reserva la altura del mensaje más largo en el idioma actual.
+            child: IndexedStack(
               key: const Key('bienvenida-recomendacion'),
-              style: TextStyle(color: colores.tinta, fontSize: 14),
+              alignment: Alignment.center,
+              index: curso == null ? 0 : (curso! + 1) ~/ 2,
+              children: [
+                for (final mensaje in [
+                  'Puedes jugar todos los niveles.',
+                  for (final c in [1, 3, 5]) textoCursoRecomendado(c),
+                ])
+                  Texto(
+                    mensaje,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: colores.tinta, fontSize: 14),
+                  ),
+              ],
             ),
           ),
         ),
         const SizedBox(height: 7),
         const Texto(
           'Podrás cambiarlo en Ajustes de Natu.',
+          textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13),
         ),
       ],
@@ -615,68 +735,81 @@ class _BotonCurso extends StatelessWidget {
     };
     final color = colores.borde(tono);
     final radio = BorderRadius.circular(15);
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      selected: seleccionado,
-      inMutuallyExclusiveGroup: true,
-      label: context.tr('$cursoº de primaria'),
-      child: Material(
-        color: seleccionado
-            ? colores.superficie(tono.withValues(alpha: .16))
-            : colores.tarjeta,
-        shape: RoundedRectangleBorder(
-          borderRadius: radio,
-          side: BorderSide(color: color, width: seleccionado ? 3 : 2),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: Key('bienvenida-curso-$curso'),
-          borderRadius: radio,
-          onTap: onTap,
-          child: ExcludeSemantics(
-            child: Stack(
-              children: [
-                Container(
-                  alignment: Alignment.center,
-                  constraints: const BoxConstraints(minHeight: 70),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 8,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Texto(
-                        '$cursoº',
-                        style: TextStyle(
-                          color: color,
-                          fontFamily: 'NunitoInicio',
-                          fontSize: 25,
-                          fontWeight: FontWeight.w900,
-                          height: 1,
+    final reducido = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: seleccionado ? 1.0 : 0.0),
+      duration: reducido ? Duration.zero : const Duration(milliseconds: 320),
+      builder: (context, t, hijo) {
+        final impulso = seleccionado && !reducido ? math.sin(math.pi * t) : 0.0;
+        return Transform.scale(
+          scale: 1 + .045 * impulso,
+          transformHitTests: false,
+          child: hijo,
+        );
+      },
+      child: Semantics(
+        button: true,
+        enabled: onTap != null,
+        selected: seleccionado,
+        inMutuallyExclusiveGroup: true,
+        label: context.tr('$cursoº de primaria'),
+        child: Material(
+          color: seleccionado
+              ? colores.superficie(tono.withValues(alpha: .16))
+              : colores.tarjeta,
+          shape: RoundedRectangleBorder(
+            borderRadius: radio,
+            side: BorderSide(color: color, width: seleccionado ? 3 : 2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: Key('bienvenida-curso-$curso'),
+            borderRadius: radio,
+            onTap: onTap,
+            child: ExcludeSemantics(
+              child: Stack(
+                children: [
+                  Container(
+                    alignment: Alignment.center,
+                    constraints: const BoxConstraints(minHeight: 70),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Texto(
+                          '$cursoº',
+                          style: TextStyle(
+                            color: color,
+                            fontFamily: 'NunitoInicio',
+                            fontSize: 25,
+                            fontWeight: FontWeight.w900,
+                            height: 1,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Texto(
-                        'de primaria',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                if (seleccionado)
-                  PositionedDirectional(
-                    top: 5,
-                    end: 5,
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      size: 16,
-                      color: color,
+                        const SizedBox(height: 4),
+                        const Texto(
+                          'de primaria',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ],
                     ),
                   ),
-              ],
+                  if (seleccionado)
+                    PositionedDirectional(
+                      top: 5,
+                      end: 5,
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        size: 16,
+                        color: color,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

@@ -110,6 +110,7 @@ class CromoColeccionable extends StatefulWidget {
     Ficha ficha,
     double ancho,
   ) {
+    if (ficha.acabado == AcabadoCromo.epica) _RecursosCristal.cargar();
     final anchoPapel = _anchoPapel(ancho);
     final anchoInterior = anchoPapel - 2 * _rellenoCromo(anchoPapel);
     return IlustracionCromo.precargar(
@@ -296,6 +297,7 @@ class _CromoColeccionableState extends State<CromoColeccionable>
     final acabado = conseguida ? ficha.acabado : null;
     final contenido = _MarcoCromo(
       key: _carta,
+      inclinable: _puedeInclinar,
       acabado: acabado,
       reflejo: _posicion,
       barrido: MediaQuery.disableAnimationsOf(context) ? null : widget.barrido,
@@ -304,6 +306,7 @@ class _CromoColeccionableState extends State<CromoColeccionable>
           carta: _carta,
           child: _ContenidoCromo(
             ficha: ficha,
+            inclinable: _puedeInclinar,
             conseguida: conseguida,
             mundo: widget.mundo,
             nueva: widget.nueva,
@@ -399,6 +402,7 @@ class _CromoColeccionableState extends State<CromoColeccionable>
 /// Las capas del material se pueden usar sin ilustración ni rótulo.
 class _MarcoCromo extends StatelessWidget {
   const _MarcoCromo({
+    required this.inclinable,
     required this.acabado,
     required this.reflejo,
     this.barrido,
@@ -407,6 +411,7 @@ class _MarcoCromo extends StatelessWidget {
   });
 
   final AcabadoCromo? acabado;
+  final bool inclinable;
   final ValueListenable<Offset> reflejo;
   final Animation<double>? barrido;
   final Widget? child;
@@ -517,9 +522,16 @@ class _MarcoCromo extends StatelessWidget {
               ),
             if (acabado == AcabadoCromo.legendaria)
               RepaintBoundary(
-                child: CustomPaint(
-                  painter: _PurpurinaMarco(reflejo, margen, cara.topLeft),
-                ),
+                child: inclinable
+                    ? CustomPaint(
+                        painter: _PurpurinaMarco(reflejo, margen, cara.topLeft),
+                      )
+                    : _CapaFija(
+                        medidas.biggest,
+                        MediaQuery.devicePixelRatioOf(context),
+                        _PurpurinaMarco(reflejo, margen, cara.topLeft),
+                        mezcla: BlendMode.plus,
+                      ),
               ),
             // Algún destello grande escapa del marco y sale fuera de la carta.
             if (acabado == AcabadoCromo.legendaria)
@@ -658,6 +670,110 @@ class _ReflejoMarco extends CustomPainter {
       anterior.radio != radio ||
       anterior.acabado != acabado ||
       anterior.barrido != barrido;
+}
+
+/// Texturas que no varían al mover la carta. Se componen a resolución
+/// nativa una sola vez por tamaño y se liberan al retirar la carta.
+/// El barniz, el barrido y el contenido se pintan de forma independiente.
+class _CapaFija extends StatefulWidget {
+  const _CapaFija(
+    this.size,
+    this.densidad,
+    this.pintor, {
+    this.mezcla = BlendMode.srcOver,
+    this.grabado,
+    this.child,
+  });
+  final BlendMode mezcla;
+  final Widget? child;
+
+  final Size size;
+  final double densidad;
+  final CustomPainter pintor;
+  final _GrabadoDeCampo? grabado;
+
+  @override
+  State<_CapaFija> createState() => _CapaFijaState();
+}
+
+class _CapaFijaState extends State<_CapaFija> {
+  ui.Image? _imagen;
+
+  @override
+  void didUpdateWidget(_CapaFija oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.size != widget.size ||
+        oldWidget.densidad != widget.densidad ||
+        oldWidget.pintor.runtimeType != widget.pintor.runtimeType ||
+        (widget.grabado == null) != (oldWidget.grabado == null) ||
+        (widget.grabado != null &&
+            widget.grabado!.shouldRepaint(oldWidget.grabado!)) ||
+        widget.pintor.shouldRepaint(oldWidget.pintor)) {
+      _imagen?.dispose();
+      _imagen = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _imagen?.dispose();
+    super.dispose();
+  }
+
+  ui.Image _componer() {
+    final escala = widget.densidad;
+    final grabador = ui.PictureRecorder();
+    final lienzo = Canvas(grabador)..scale(escala);
+    widget.pintor.paint(lienzo, widget.size);
+    widget.grabado?.paint(lienzo, widget.size);
+    final dibujo = grabador.endRecording();
+    try {
+      return dibujo.toImageSync(
+        (widget.size.width * escala).ceil(),
+        (widget.size.height * escala).ceil(),
+      );
+    } finally {
+      dibujo.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.size.isEmpty) return const SizedBox.shrink();
+    return CustomPaint(
+      painter: _ImagenCapa(
+        _imagen ??= _componer(),
+        widget.densidad,
+        widget.mezcla,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+class _ImagenCapa extends CustomPainter {
+  const _ImagenCapa(this.imagen, this.densidad, this.mezcla);
+  final BlendMode mezcla;
+  final ui.Image imagen;
+  final double densidad;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(1 / densidad);
+    canvas.drawImage(
+      imagen,
+      Offset.zero,
+      Paint()
+        ..blendMode = mezcla
+        ..filterQuality = FilterQuality.medium,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ImagenCapa anterior) =>
+      imagen != anterior.imagen || mezcla != anterior.mezcla;
 }
 
 /// Purpurina del marco de Nácar: destellos irisados que se encienden y se
@@ -897,8 +1013,12 @@ abstract final class _RecursosCristal {
         final codec = await ui.instantiateImageCodec(
           datos.buffer.asUint8List(),
         );
-        final normales = (await codec.getNextFrame()).image;
-        listo.value = (programa, normales);
+        try {
+          final normales = (await codec.getNextFrame()).image;
+          listo.value = (programa, normales);
+        } finally {
+          codec.dispose();
+        }
       } catch (error) {
         // Sin sombreador (p. ej. en algunas pruebas) queda el violeta liso.
         debugPrint('Cuarzo sin sombreador: $error');
@@ -1163,6 +1283,7 @@ class _Destello {
 
 class _ContenidoCromo extends StatelessWidget {
   const _ContenidoCromo({
+    required this.inclinable,
     required this.ficha,
     required this.conseguida,
     required this.mundo,
@@ -1174,6 +1295,7 @@ class _ContenidoCromo extends StatelessWidget {
   });
 
   final Widget? ilustracion;
+  final bool inclinable;
   final Ficha ficha;
   final bool conseguida;
   final String? mundo;
@@ -1201,15 +1323,25 @@ class _ContenidoCromo extends StatelessWidget {
         );
         final relleno = _rellenoCromo(medidas.maxWidth);
         final anchoInterior = medidas.maxWidth - 2 * relleno;
-        return CustomPaint(
-          painter: _TexturaDelPapel(textura, acento),
+        // Papel y marco son concéntricos. La carta sin inclinación no
+        // necesita recorrer el árbol de renderizado para localizar el foco.
+        final margen =
+            1 + _margenMarco((medidas.maxWidth + 2) / _anchoPapel(1));
+        final grabado = _GrabadoDeCampo(
+          acento,
+          conContornos: conseguida,
+          luz: conseguida ? luz : null,
+          rectCarta: inclinable
+              ? () => _rectCartaDesde(context)
+              : () => (Offset.zero & medidas.biggest).inflate(margen),
+        );
+        return _CapaFija(
+          medidas.biggest,
+          MediaQuery.devicePixelRatioOf(context),
+          _TexturaDelPapel(textura, acento),
+          grabado: inclinable ? null : grabado,
           child: CustomPaint(
-            painter: _GrabadoDeCampo(
-              acento,
-              conContornos: conseguida,
-              luz: conseguida ? luz : null,
-              rectCarta: () => _rectCartaDesde(context),
-            ),
+            painter: inclinable ? grabado : null,
             child: Padding(
               padding: EdgeInsets.all(relleno),
               child: Column(

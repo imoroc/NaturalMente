@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
+import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -352,6 +353,46 @@ void main() {
             find.ancestor(of: getCheck(), matching: find.byType(Opacity)).first,
           )
           .opacity;
+
+      testWidgets('cada acabado tiene su propio audio y respeta los ajustes', (
+        tester,
+      ) async {
+        final idioma = Idioma(await SharedPreferences.getInstance(), const {});
+        await tester.runAsync(idioma.prepararEfectos);
+        idioma.reproducirRasgado();
+        for (final acabado in AcabadoCromo.values) {
+          idioma.reproducirCromo(acabado);
+        }
+        await tester.pump();
+        expect(llamadas.map((l) => l.arguments['id']), [
+          'rasgado',
+          'comun',
+          'especial',
+          'epica',
+          'legendaria',
+        ]);
+        for (final llamada in llamadas) {
+          expect(llamada.method, 'reproducirArchivo');
+          expect(llamada.arguments['ext'], 'mp3');
+          expect(
+            llamada.arguments['cortar'],
+            containsAll([
+              'rasgado',
+              'comun',
+              'especial',
+              'epica',
+              'legendaria',
+            ]),
+          );
+        }
+        llamadas.clear();
+        vibraciones.clear();
+        await idioma.cambiarSonido(false);
+        idioma.reproducirCromo(AcabadoCromo.epica);
+        await tester.pump();
+        expect(llamadas, isEmpty);
+        expect(vibraciones, ['HapticFeedbackType.mediumImpact']);
+      });
 
       testWidgets('aparece con audio y vibración, aguanta y se desvanece', (
         tester,

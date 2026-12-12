@@ -6,6 +6,7 @@ import 'dart:typed_data' show Endian;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:naturalmente/modelo/ficha.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Preferencias locales de idioma, efectos sonoros, música y vibración.
@@ -211,6 +212,25 @@ class Idioma extends ChangeNotifier {
     }
   }
 
+  void reproducirRasgado() {
+    _secuenciaSonido++;
+    if (_sonido) _SintetizadorMelodico.reproducir(_EfectoSonoro.rasgado);
+    if (_vibracion) HapticFeedback.selectionClick();
+  }
+
+  void reproducirCromo(AcabadoCromo acabado) {
+    _secuenciaSonido++;
+    if (_sonido) {
+      _SintetizadorMelodico.reproducir(switch (acabado) {
+        AcabadoCromo.comun => _EfectoSonoro.comun,
+        AcabadoCromo.especial => _EfectoSonoro.especial,
+        AcabadoCromo.epica => _EfectoSonoro.epica,
+        AcabadoCromo.legendaria => _EfectoSonoro.legendaria,
+      });
+    }
+    if (_vibracion) HapticFeedback.mediumImpact();
+  }
+
   void reproducirAcierto() {
     _secuenciaSonido++;
     if (_sonido) {
@@ -357,6 +377,9 @@ extension TraduccionContext on BuildContext {
   void sonidoQuitar() => IdiomaScope.of(this)?.reproducirQuitar();
   void sonidoDescubrimiento() =>
       IdiomaScope.of(this)?.reproducirDescubrimiento();
+  void sonidoRasgado() => IdiomaScope.of(this)?.reproducirRasgado();
+  void sonidoCromo(AcabadoCromo acabado) =>
+      IdiomaScope.of(this)?.reproducirCromo(acabado);
   void sonidoAcierto() => IdiomaScope.of(this)?.reproducirAcierto();
   void sonidoPista() => IdiomaScope.of(this)?.reproducirPista();
   void sonidoCelebracion() => IdiomaScope.of(this)?.reproducirCelebracion();
@@ -401,6 +424,11 @@ enum _EfectoSonoro {
   acierto,
   pista,
   celebracion,
+  rasgado,
+  comun,
+  especial,
+  epica,
+  legendaria,
 }
 
 class _NotaMelodica {
@@ -409,25 +437,17 @@ class _NotaMelodica {
     required this.inicioSeg,
     required this.duracionSeg,
     required this.volumen,
-    this.frecuenciaFinal,
-    this.decaimiento = 11.0,
-    this.brillo = 0.30,
-    this.ataqueSeg = 0.0035,
+    required this.decaimiento,
   });
 
   final double frecuencia;
-  final double? frecuenciaFinal;
   final double inicioSeg;
   final double duracionSeg;
   final double volumen;
   final double decaimiento;
-  final double brillo;
-  final double ataqueSeg;
 }
 
-/// Sintetizador PCM de 16 bits a 44.1 kHz sin dependencias externas para
-/// efectos sonoros estilo Duolingo (pops con barrido de tono, escala ascendente
-/// de combos, «ba-DING» de acierto y fanfarria de victoria).
+/// Reproduce los archivos de tool/sonidos.py con respaldo local en PCM.
 class _SintetizadorMelodico {
   static const MethodChannel _canal = MethodChannel('naturalmente/audio');
   static double volumenEfectos = 1.0;
@@ -483,13 +503,19 @@ class _SintetizadorMelodico {
     _EfectoSonoro.pista || _EfectoSonoro.descubrimiento => 2,
     _EfectoSonoro.acierto => 3,
     _EfectoSonoro.celebracion => 4,
+    _EfectoSonoro.rasgado ||
+    _EfectoSonoro.comun ||
+    _EfectoSonoro.especial ||
+    _EfectoSonoro.epica ||
+    _EfectoSonoro.legendaria => 5,
   };
 
-  static List<String> _efectosQueCorta(String nombre) {
-    final efecto = _EfectoSonoro.values.byName(nombre);
+  static List<String> _efectosQueCorta(_EfectoSonoro efecto) {
+    // Solo puede sonar un premio a la vez, también al pasar muy deprisa.
+    final deSobre = _peso(efecto) == _peso(_EfectoSonoro.rasgado);
     return [
       for (final otro in _EfectoSonoro.values)
-        if (otro == efecto || _peso(otro) < _peso(efecto)) otro.name,
+        if (deSobre || otro == efecto || _peso(otro) < _peso(efecto)) otro.name,
     ];
   }
 
@@ -545,7 +571,7 @@ class _SintetizadorMelodico {
         'bytes': personalizado.$1,
         'ext': personalizado.$2,
         'volumen': volumenEfectos,
-        'cortar': _efectosQueCorta(efecto.name),
+        'cortar': _efectosQueCorta(efecto),
       }).ignore();
       return;
     }
@@ -555,7 +581,7 @@ class _SintetizadorMelodico {
       'pcm': pcm,
       'sampleRate': _frecuenciaMuestreo,
       'volumen': volumenEfectos,
-      'cortar': _efectosQueCorta(efecto.name),
+      'cortar': _efectosQueCorta(efecto),
     }).ignore();
   }
 
@@ -585,282 +611,39 @@ class _SintetizadorMelodico {
     }).ignore();
   }
 
-  static List<_NotaMelodica> _notasEscalaCombo(double baseHz) => [
-    _NotaMelodica(
-      frecuencia: baseHz * 0.94,
-      frecuenciaFinal: baseHz,
-      inicioSeg: 0.0,
-      duracionSeg: 0.14,
-      volumen: 0.62,
-      decaimiento: 15.0,
-      brillo: 0.38,
-      ataqueSeg: 0.0025,
-    ),
-    _NotaMelodica(
-      frecuencia: baseHz * 2.0,
-      inicioSeg: 0.006,
-      duracionSeg: 0.11,
-      volumen: 0.28,
-      decaimiento: 20.0,
-      brillo: 0.22,
-      ataqueSeg: 0.0025,
-    ),
-  ];
-
+  // Versión ligera de los motivos originales si falta un archivo del paquete.
   static Uint8List _generarEfecto(_EfectoSonoro efecto) {
-    return switch (efecto) {
-      // Pop táctil estilo Duolingo con barrido ascendente rápido al tocar botones.
-      _EfectoSonoro.toque => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 430.0,
-          frecuenciaFinal: 690.0,
-          inicioSeg: 0.0,
-          duracionSeg: 0.052,
-          volumen: 0.56,
-          decaimiento: 32.0,
-          brillo: 0.22,
-          ataqueSeg: 0.002,
-        ),
-        _NotaMelodica(
-          frecuencia: 860.0,
-          frecuenciaFinal: 1180.0,
-          inicioSeg: 0.008,
-          duracionSeg: 0.042,
-          volumen: 0.26,
-          decaimiento: 38.0,
-          brillo: 0.15,
-          ataqueSeg: 0.002,
-        ),
-      ]),
-      // Pop elástico brillante al elegir una ficha, pieza o cuidado.
-      _EfectoSonoro.seleccion => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 523.25, // Do5
-          frecuenciaFinal: 587.33,
-          inicioSeg: 0.0,
-          duracionSeg: 0.065,
-          volumen: 0.54,
-          decaimiento: 22.0,
-          ataqueSeg: 0.002,
-        ),
-        _NotaMelodica(
-          frecuencia: 783.99, // Sol5
-          frecuenciaFinal: 830.61,
-          inicioSeg: 0.032,
-          duracionSeg: 0.095,
-          volumen: 0.52,
-          decaimiento: 18.0,
-          brillo: 0.34,
-          ataqueSeg: 0.002,
-        ),
-      ]),
-      // Escala ascendente de combo (Do5 -> Re5 -> Mi5 -> Sol5 -> La5 -> Do6)
-      // al colocar pasos seguidos, masticar o avanzar etapas.
-      _EfectoSonoro.paso1 => _sintetizarNotas(_notasEscalaCombo(523.25)), // Do5
-      _EfectoSonoro.paso2 => _sintetizarNotas(_notasEscalaCombo(587.33)), // Re5
-      _EfectoSonoro.paso3 => _sintetizarNotas(_notasEscalaCombo(659.25)), // Mi5
-      _EfectoSonoro.paso4 => _sintetizarNotas(
-        _notasEscalaCombo(783.99),
-      ), // Sol5
-      _EfectoSonoro.paso5 => _sintetizarNotas(_notasEscalaCombo(880.00)), // La5
-      _EfectoSonoro.paso6 => _sintetizarNotas(
-        _notasEscalaCombo(1046.50),
-      ), // Do6
-      // Pop descendente suave al devolver un paso o retroceder.
-      _EfectoSonoro.quitar => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 740.0,
-          frecuenciaFinal: 440.0,
-          inicioSeg: 0.0,
-          duracionSeg: 0.085,
-          volumen: 0.48,
-          decaimiento: 20.0,
-          brillo: 0.18,
-          ataqueSeg: 0.0025,
-        ),
-      ]),
-      // Destello mágico de glockenspiel al abrir un cromo o curiosidad de Natu.
-      _EfectoSonoro.descubrimiento => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 783.99, // Sol5
-          inicioSeg: 0.0,
-          duracionSeg: 0.12,
-          volumen: 0.46,
-          decaimiento: 14.0,
-          brillo: 0.42,
-        ),
-        _NotaMelodica(
-          frecuencia: 987.77, // Si5
-          inicioSeg: 0.055,
-          duracionSeg: 0.13,
-          volumen: 0.50,
-          decaimiento: 13.0,
-          brillo: 0.44,
-        ),
-        _NotaMelodica(
-          frecuencia: 1174.66, // Re6
-          inicioSeg: 0.11,
-          duracionSeg: 0.16,
-          volumen: 0.54,
-          brillo: 0.46,
-        ),
-        _NotaMelodica(
-          frecuencia: 1567.98, // Sol6
-          inicioSeg: 0.165,
-          duracionSeg: 0.34,
-          volumen: 0.62,
-          decaimiento: 7.5,
-          brillo: 0.50,
-        ),
-      ]),
-      // Icónico «ba-DING!» de Duolingo (Fa5 -> acorde brillante de Si♭ Mayor).
-      _EfectoSonoro.acierto => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 698.46, // Fa5
-          inicioSeg: 0.0,
-          duracionSeg: 0.11,
-          volumen: 0.64,
-          decaimiento: 14.0,
-          brillo: 0.38,
-          ataqueSeg: 0.0025,
-        ),
-        _NotaMelodica(
-          frecuencia: 349.23, // Cuerpo Fa4
-          inicioSeg: 0.0,
-          duracionSeg: 0.09,
-          volumen: 0.28,
-          decaimiento: 16.0,
-          brillo: 0.18,
-          ataqueSeg: 0.0025,
-        ),
-        _NotaMelodica(
-          frecuencia: 932.33, // Si♭5 principal
-          inicioSeg: 0.088,
-          duracionSeg: 0.38,
-          volumen: 0.72,
-          decaimiento: 6.8,
-          brillo: 0.46,
-          ataqueSeg: 0.0025,
-        ),
-        _NotaMelodica(
-          frecuencia: 1174.66, // Re6 tercera mayor brillante
-          inicioSeg: 0.088,
-          duracionSeg: 0.36,
-          volumen: 0.42,
-          decaimiento: 7.5,
-          brillo: 0.40,
-          ataqueSeg: 0.003,
-        ),
-        _NotaMelodica(
-          frecuencia: 1396.91, // Fa6 quinta cristalina
-          inicioSeg: 0.092,
-          duracionSeg: 0.34,
-          volumen: 0.34,
-          decaimiento: 8.2,
-          brillo: 0.35,
-          ataqueSeg: 0.003,
-        ),
-      ]),
-      // Doble toque grave y amable de madera cálida estilo Duolingo al dar pista.
-      _EfectoSonoro.pista => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 349.23, // Fa4
-          frecuenciaFinal: 329.63,
-          inicioSeg: 0.0,
-          duracionSeg: 0.11,
-          volumen: 0.54,
-          decaimiento: 16.0,
-          brillo: 0.14,
-          ataqueSeg: 0.003,
-        ),
-        _NotaMelodica(
-          frecuencia: 261.63, // Do4
-          frecuenciaFinal: 246.94,
-          inicioSeg: 0.092,
-          duracionSeg: 0.22,
-          volumen: 0.52,
-          decaimiento: 12.0,
-          brillo: 0.12,
-          ataqueSeg: 0.003,
-        ),
-      ]),
-      // Fanfarria triunfal de fin de lección estilo Duolingo.
-      _EfectoSonoro.celebracion => _sintetizarNotas(const [
-        _NotaMelodica(
-          frecuencia: 523.25, // Do5
-          inicioSeg: 0.0,
-          duracionSeg: 0.11,
-          volumen: 0.58,
-          decaimiento: 13.0,
-          brillo: 0.40,
-        ),
-        _NotaMelodica(
-          frecuencia: 659.25, // Mi5
-          inicioSeg: 0.082,
-          duracionSeg: 0.11,
-          volumen: 0.60,
-          decaimiento: 13.0,
-          brillo: 0.42,
-        ),
-        _NotaMelodica(
-          frecuencia: 783.99, // Sol5
-          inicioSeg: 0.164,
-          duracionSeg: 0.13,
-          volumen: 0.64,
-          decaimiento: 11.5,
-          brillo: 0.44,
-        ),
-        _NotaMelodica(
-          frecuencia: 1046.50, // Do6
-          inicioSeg: 0.246,
-          duracionSeg: 0.11,
-          volumen: 0.66,
-          decaimiento: 12.0,
-          brillo: 0.46,
-        ),
-        _NotaMelodica(
-          frecuencia: 783.99, // Sol5 apoyo rítmico
-          inicioSeg: 0.34,
-          duracionSeg: 0.10,
-          volumen: 0.56,
-          decaimiento: 13.0,
-          brillo: 0.42,
-        ),
-        // Gran acorde final de Do Mayor brillante
-        _NotaMelodica(
-          frecuencia: 1046.50, // Do6
-          inicioSeg: 0.43,
-          duracionSeg: 0.54,
-          volumen: 0.72,
-          decaimiento: 5.2,
-          brillo: 0.48,
-        ),
-        _NotaMelodica(
-          frecuencia: 1318.51, // Mi6
-          inicioSeg: 0.43,
-          duracionSeg: 0.52,
-          volumen: 0.42,
-          decaimiento: 5.8,
-          brillo: 0.40,
-        ),
-        _NotaMelodica(
-          frecuencia: 783.99, // Sol5
-          inicioSeg: 0.43,
-          duracionSeg: 0.52,
-          volumen: 0.40,
-          decaimiento: 5.8,
-          brillo: 0.36,
-        ),
-        _NotaMelodica(
-          frecuencia: 523.25, // Do5 bajo
-          inicioSeg: 0.43,
-          duracionSeg: 0.50,
-          volumen: 0.36,
-          decaimiento: 6.0,
-          brillo: 0.28,
-        ),
-      ]),
+    final notas = switch (efecto) {
+      _EfectoSonoro.toque => const [62],
+      _EfectoSonoro.seleccion => const [69, 76],
+      _EfectoSonoro.quitar => const [54],
+      _EfectoSonoro.paso1 => const [57],
+      _EfectoSonoro.paso2 => const [62],
+      _EfectoSonoro.paso3 => const [66],
+      _EfectoSonoro.paso4 => const [69],
+      _EfectoSonoro.paso5 => const [71],
+      _EfectoSonoro.paso6 => const [76],
+      _EfectoSonoro.pista => const [71, 66],
+      _EfectoSonoro.descubrimiento => const [64, 69, 78],
+      _EfectoSonoro.acierto => const [74, 78, 81],
+      _EfectoSonoro.celebracion => const [57, 69, 64, 66, 71, 69, 74, 62],
+      _EfectoSonoro.rasgado => const [67, 55],
+      _EfectoSonoro.comun => const [69, 76],
+      _EfectoSonoro.especial => const [69, 76, 78],
+      _EfectoSonoro.epica => const [69, 76, 78, 83, 81],
+      _EfectoSonoro.legendaria => const [69, 76, 78, 83, 81, 86, 74],
     };
+    final corto = _peso(efecto) <= 1;
+    return _sintetizarNotas([
+      for (var i = 0; i < notas.length; i++)
+        _NotaMelodica(
+          frecuencia: 440 * math.pow(2, (notas[i] - 69) / 12).toDouble(),
+          inicioSeg: i * (corto ? .025 : .095),
+          duracionSeg: corto ? .16 : .48,
+          volumen: corto ? .20 : .28,
+          decaimiento: corto ? 28 : 10,
+        ),
+    ]);
   }
 
   /// Genera un bucle pentatónico tranquilo de 8 segundos estilo cuaderno de naturaleza.
@@ -940,29 +723,14 @@ class _SintetizadorMelodico {
       for (final nota in notas) {
         final dt = t - nota.inicioSeg;
         if (dt < 0 || dt > nota.duracionSeg) continue;
-        final ataque = (dt / nota.ataqueSeg).clamp(0.0, 1.0);
+        final ataque = (dt / .0035).clamp(0.0, 1.0);
         final caida = math.exp(-dt * nota.decaimiento);
         final cierre = ((nota.duracionSeg - dt) / 0.010).clamp(0.0, 1.0);
         final envolvente = ataque * caida * cierre;
 
-        final f0 = nota.frecuencia;
-        final f1 = nota.frecuenciaFinal ?? f0;
-        final fase =
-            2 *
-            math.pi *
-            (f0 * dt + ((f1 - f0) / (2 * nota.duracionSeg)) * dt * dt);
-
-        final fundamental = math.sin(fase);
-        final armonico2 = nota.brillo * math.sin(2 * fase);
-        final armonico3 = (nota.brillo * 0.35) * math.sin(3 * fase);
-        final golpe = dt < 0.009
-            ? 0.22 * math.exp(-dt * 260.0) * math.sin(4.2 * fase)
-            : 0.0;
-
-        muestra +=
-            nota.volumen *
-            envolvente *
-            (fundamental + armonico2 + armonico3 + golpe);
+        final fase = 2 * math.pi * nota.frecuencia * dt;
+        final madera = .42 * math.sin(3.92 * fase) * math.exp(-23 * dt);
+        muestra += nota.volumen * envolvente * (math.sin(fase) + madera);
       }
       final saturada = muestra / (1.0 + 0.22 * muestra.abs());
       final valorPcm = (saturada.clamp(-1.0, 1.0) * 32767).round();

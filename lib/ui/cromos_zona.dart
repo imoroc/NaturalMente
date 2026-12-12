@@ -14,6 +14,7 @@ import 'package:naturalmente/ui/accion_natu.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
 import 'package:naturalmente/ui/cromo_coleccionable.dart';
+import 'package:naturalmente/ui/luz_sobre.dart';
 import 'package:naturalmente/ui/recogida_cromos.dart';
 import 'package:naturalmente/ui/sobre_cromos.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -586,36 +587,7 @@ class _VistaCromo extends StatelessWidget {
       titulo: 'Mis cromos',
       anchoMaximo: 480,
       centrarContenido: true,
-      fondo: Stack(
-        children: [
-          if (zona != null)
-            Positioned.fill(
-              child: Image.asset(
-                'assets/mundos/paisaje-${zona.id}.webp',
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-                frameBuilder: aparicionSuave,
-              ),
-            ),
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, .36, .76, 1],
-                  colors: [
-                    Color(0xCA15392B),
-                    Color(0x83173628),
-                    Color(0xC810291D),
-                    Color(0xFF10251D),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      fondo: _paisajeAlbum(zona?.id),
       construir: (medidas) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -693,6 +665,37 @@ class _VistaCromo extends StatelessWidget {
     );
   }
 }
+
+Widget _paisajeAlbum(String? zona) => Stack(
+  children: [
+    if (zona != null)
+      Positioned.fill(
+        child: Image.asset(
+          'assets/mundos/paisaje-$zona.webp',
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+          frameBuilder: aparicionSuave,
+        ),
+      ),
+    const Positioned.fill(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0, .36, .76, 1],
+            colors: [
+              Color(0xCA15392B),
+              Color(0x83173628),
+              Color(0xC810291D),
+              Color(0xFF10251D),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ],
+);
 
 double _anchoCarta(BoxConstraints medidas) => math.min(
   // La perspectiva necesita margen adicional respecto al panel.
@@ -846,7 +849,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     value: 0,
   );
 
-  late final _iridiscencia = AnimationController(vsync: this, value: 1);
+  late final _estela = AnimationController(vsync: this, value: 1);
   late final _recogida = AnimationController(vsync: this);
 
   final _animaciones = <AnimationController>{};
@@ -923,7 +926,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     if (_reducido || !widget.conSobre) {
       _entrada.value = 1;
     } else {
-      unawaited(_animar(_entrada, 1, 240, curva: Curves.easeOutCubic));
+      unawaited(_animar(_entrada, 1, 820));
     }
   }
 
@@ -932,7 +935,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     WidgetsBinding.instance.removeObserver(this);
     _reanudar?.complete();
     _recogida.dispose();
-    _iridiscencia.dispose();
+    _estela.dispose();
     _entrada.dispose();
     _rasgado.dispose();
     _revelacion.dispose();
@@ -949,7 +952,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
   Future<void> _abrir() async {
     if (_abierto || _animando) return;
     final reducido = _reducido;
-    context.sonidoToque();
+    if (!reducido) context.sonidoRasgado();
     setState(() => _animando = true);
     if (!reducido) {
       if (_rasgado.value < 1 &&
@@ -980,19 +983,28 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
   Future<void> _mostrarCarta(bool reducido) async {
     final cromo = widget.cromos[_indice];
     final acabado = cromo.ficha.acabado;
+    if (reducido && _desdeSobre) context.sonidoCromo(acabado);
     if (!reducido) {
-      final duracion = !_desdeSobre
+      final duracionBase = !_desdeSobre
           ? 220
           : switch (acabado) {
-              AcabadoCromo.comun => 520,
-              AcabadoCromo.especial => 650,
-              AcabadoCromo.epica => 760,
-              AcabadoCromo.legendaria => cromo.nueva ? 950 : 680,
+              AcabadoCromo.comun => 900,
+              AcabadoCromo.especial => 1300,
+              AcabadoCromo.epica => 1700,
+              AcabadoCromo.legendaria => cromo.nueva ? 2300 : 1250,
             };
-      if (!await _animar(_revelacion, 1, duracion)) return;
-      if (_desdeSobre && acabado == AcabadoCromo.legendaria) {
-        _iridiscencia.value = 0;
-        unawaited(_animar(_iridiscencia, 1, 1600));
+      final duracion = _desdeSobre && _indice > 0
+          ? (duracionBase * .68).round()
+          : duracionBase;
+      final giro = _desdeSobre ? (duracion * finGiroCromo).round() : 0;
+      if (_desdeSobre) {
+        if (!await _animar(_revelacion, finGiroCromo, giro) || !mounted) return;
+        context.sonidoCromo(acabado);
+      }
+      if (!await _animar(_revelacion, 1, duracion - giro)) return;
+      if (_desdeSobre) {
+        _estela.value = 0;
+        unawaited(_animar(_estela, 1, 1600));
       }
     }
     setState(() => _animando = false);
@@ -1011,7 +1023,12 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     final recoger = paso == 1 && _puedeRecoger;
     final direccion = paso.sign;
     final reducido = _reducido;
-    context.sonidoToque();
+    if (!reducido ||
+        recoger ||
+        !widget.conSobre ||
+        _indice + paso <= _ultimoRevelado) {
+      context.sonidoToque();
+    }
     setState(() => _animando = true);
     if (!reducido &&
         !await _animar(
@@ -1022,7 +1039,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
         )) {
       return;
     }
-    _iridiscencia.value = 1;
+    _estela.value = 1;
     if (recoger) {
       setState(() => _recogiendo = true);
       if (!reducido && await _animar(_recogida, 1, 1725) && mounted) {
@@ -1056,8 +1073,12 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      LayoutBuilder(builder: _construirCelebracion);
+  Widget build(BuildContext context) {
+    final escena = LayoutBuilder(builder: _construirCelebracion);
+    return widget.conSobre
+        ? Theme(data: TemaNatural.crear(Brightness.dark), child: escena)
+        : escena;
+  }
 
   void _precargarCartas(double ancho) {
     final medidas = (ancho, MediaQuery.devicePixelRatioOf(context));
@@ -1071,10 +1092,11 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
     });
   }
 
-  Widget _construirRecogida() {
+  Widget _construirRecogida(BuildContext context) {
     final nuevos = widget.cromos.where((cromo) => cromo.nueva).length;
     return _PantallaAlbum(
       key: const Key('recogida-cromos'),
+      fondo: _paisajeAlbum(widget.cromos.first.ficha.zona),
       titulo: 'Mis cromos',
       anchoMaximo: 480,
       centrarContenido: true,
@@ -1111,7 +1133,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
   }
 
   Widget _construirCelebracion(BuildContext context, BoxConstraints pantalla) {
-    if (_recogiendo) return _construirRecogida();
+    if (_recogiendo) return _construirRecogida(context);
     final cromo = widget.cromos[_indice];
     final ficha = cromo.ficha;
     final acabado = ficha.acabado;
@@ -1138,6 +1160,24 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
       anchoMaximo: 480,
       centrarContenido: true,
       key: const Key('celebracion-cromos'),
+      fondo: widget.conSobre
+          ? RepaintBoundary(
+              child: CustomPaint(
+                foregroundPainter: LuzSobreCromos(
+                  zona: ficha.zona,
+                  acabado: acabado,
+                  entrada: _entrada,
+                  rasgado: _rasgado,
+                  revelacion: _revelacion,
+                  estela: _estela,
+                  desdeSobre: _desdeSobre,
+                  abierto: _abierto,
+                  reducido: _reducido,
+                ),
+                child: RepaintBoundary(child: _paisajeAlbum(zona?.id)),
+              ),
+            )
+          : null,
       pie: _abierto
           ? null
           : Padding(
@@ -1185,6 +1225,11 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
             GestureDetector(
               key: const Key('escena-sobre-cromos'),
               behavior: HitTestBehavior.opaque,
+              onTap: !_abierto && !_animando
+                  ? _abrir
+                  : widget.conSobre && puedeDeslizar && _hayCarta(1)
+                  ? () => _mover(1)
+                  : null,
               excludeFromSemantics: true,
               dragStartBehavior: DragStartBehavior.down,
               onHorizontalDragUpdate: puedeDeslizar
@@ -1218,6 +1263,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
               child: ExcludeSemantics(
                 excluding: _animando || !_abierto,
                 child: EscenaSobreCromos(
+                  cinematica: widget.conSobre,
                   anchoCarta: ancho,
                   entrada: _entrada,
                   rasgado: _rasgado,
@@ -1249,12 +1295,15 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                     barrido: !_desdeSobre
                         ? null
                         : acabado == AcabadoCromo.legendaria
-                        ? _iridiscencia
+                        ? _estela
                         : _revelacion,
                   ),
                 ),
               ),
             ),
+            // Compensar el espacio de las acciones al retirarse el pie del sobre.
+            if (!_abierto && !controlesEnContenido && !_reducido)
+              SizedBox(height: total == 1 ? 80 : 60),
             if (_abierto) ...[
               if (rotuloExterior)
                 RotuloExteriorCromo(
@@ -1265,7 +1314,9 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                 ),
               if (rotuloExterior && !_animando && cromo.nueva)
                 const Center(child: EtiquetaCromoNuevo()),
-              if (!_animando)
+              if (!_animando && widget.conSobre)
+                Center(child: _EtiquetaAcabado(acabado))
+              else if (!_animando)
                 ExcludeSemantics(
                   child: Center(
                     child: Texto(
@@ -1276,7 +1327,9 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                       ),
                     ),
                   ),
-                ),
+                )
+              else
+                const SizedBox(height: 27),
               if (total > 1)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1305,6 +1358,7 @@ class _CelebracionCromosState extends State<_CelebracionCromos>
                   ],
                 ),
               const SizedBox(height: 8),
+              if (_animando && _puedeRecoger) const SizedBox(height: 68),
               if (!_animando && _puedeRecoger) ...[
                 if (!_reducido)
                   const Texto(

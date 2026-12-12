@@ -1,6 +1,6 @@
 # Procedencia de los recursos
 
-Inventario de lo que la app muestra o hace sonar y de dónde sale. Actualizado el 1 de diciembre de 2026.
+Inventario de lo que la app muestra o hace sonar y de dónde sale. Actualizado el 12 de diciembre de 2026.
 
 ## Ilustraciones dibujadas con código
 
@@ -37,7 +37,7 @@ Las ilustraciones vectoriales de Natu, los juegos y las fichas se dibujaron expr
 | Otras 81 ilustraciones de ficha en `assets/cromos/` | 25 de noviembre de 2026 | OpenAI ImageGen generó las ilustraciones en nueve láminas con el Camello original como referencia de estilo. Se revisaron por tema y se exportaron como WebP individuales con transparencia. Los IDs que las usan están en [el catálogo](catalog.json). |
 | 12 cromos de Linterna y microscopio, La película de la planta, La planta a oscuras y Carrera de relevos en `assets/cromos/` | 1 de diciembre de 2026 | Ilustraciones individuales de OpenAI ImageGen con el Camello como referencia de estilo. Se exportaron como WebP con transparencia y se asociaron por ID en [el catálogo](catalog.json). |
 | `assets/cromos/paquete-{reserva,invernadero,cuerpo,sello-dorado}.webp` | 1 de diciembre de 2026 | OpenAI ImageGen generó tres sobres a partir de la maqueta satinada de NaturalMente. Los frontales y el sello dorado se recortaron y exportaron como WebP con transparencia para animarlos por separado en Flutter. |
-| `assets/sonidos/*.mp3` (acierto, celebracion, descubrimiento, musica, paso1 a paso6, pista, quitar, seleccion, toque) | 23 y 26 de octubre de 2026 (Iván) | Pendiente de confirmar origen y licencia |
+| `assets/sonidos/*.mp3` (18 efectos y música ambiental) | 12 de diciembre de 2026 | Composiciones y síntesis originales para NaturalMente. [Generador](../tool/sonidos.py) con osciladores y ruido, sin grabaciones ni muestras externas. |
 | `assets/inicio/*.webp` | 18 de noviembre de 2026 | Ilustraciones creadas con OpenAI ImageGen a partir del boceto aprobado de NaturalMente, incluida la llama de racha. Siluetas recortadas y exportadas a WebP con transparencia para ambos temas. |
 | `assets/inicio/aula.webp` | 1 de diciembre de 2026 | Ilustración de OpenAI ImageGen basada en el motivo original de Aula y el estilo del icono del reto diario. Exportada a WebP con transparencia. |
 | `assets/ilustraciones/*/*.webp` | 27 de noviembre de 2026 | Ilustraciones estáticas de OpenAI ImageGen con los cromos de NaturalMente como referencia de estilo y los dibujos Flutter como guía de contenido. Revisadas y exportadas a WebP con transparencia para los minijuegos. |
@@ -48,6 +48,6 @@ Las ilustraciones vectoriales de Natu, los juegos y las fichas se dibujaron expr
 | WebP del [inventario de ilustraciones](../docs/ilustraciones-pendientes.md) exportados desde Flutter | 11 de diciembre de 2026 | Arte original de NaturalMente rasterizado para los fondos de Aula, las fichas de Vida y Memoria, Herbario, los retratos de Porte, el atlas de órganos, las escenas calibradas de Explora el cuerpo, las capas fijas de los laboratorios, las capas fijas del plato, los emblemas del día y las insignias. |
 | `assets/fuentes/Nunito-*.ttf` | 18 de noviembre de 2026 | Nunito, descargada del repositorio Google Fonts y convertida en pesos estáticos 600 y 900 para el inicio. SIL Open Font License 1.1, incluida en [Nunito-OFL.txt](../assets/fuentes/Nunito-OFL.txt). |
 
-Antes de subir la app a las tiendas hay que completar las dos filas pendientes: de dónde salen el icono y los sonidos, con qué licencia y si piden atribución.
+Antes de subir la app a las tiendas hay que completar la procedencia del icono, su licencia y los requisitos de atribución.
 
 Las imágenes `assets/imagenes/brote_*.png` que citaba la versión anterior de este archivo se retiraron el 23 de octubre de 2026, al rediseñar a Natu con código.

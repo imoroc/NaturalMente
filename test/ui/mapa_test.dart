@@ -13,6 +13,44 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  for (final reducido in [false, true]) {
+    testWidgets('entrada de los títulos con movimiento reducido $reducido', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: reducido);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+      final tarjeta = find.byKey(const Key('zona-reserva'));
+      await _hasta(tester, tarjeta);
+      final posicion = tester.getRect(tarjeta);
+      final marca = find.text('NaturalMente');
+      final pregunta = find.text('¿A qué jugamos?');
+      final inicioMarca = tester.getCenter(marca);
+      final inicioPregunta = tester.getCenter(pregunta);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.getCenter(pregunta), inicioPregunta);
+      if (reducido) {
+        expect(tester.getCenter(marca), inicioMarca);
+      } else {
+        expect(tester.getCenter(marca).dy, lessThan(inicioMarca.dy));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      final rebote = tester.getCenter(pregunta);
+      expect(tester.getRect(tarjeta), posicion);
+      await tester.pump(const Duration(milliseconds: 300));
+      final reposo = tester.getCenter(pregunta);
+      if (reducido) {
+        expect(reposo, inicioPregunta);
+        expect(rebote, reposo);
+      } else {
+        expect(rebote.dy, lessThan(reposo.dy));
+        expect(reposo.dy, lessThan(inicioPregunta.dy));
+      }
+      expect(tester.getRect(tarjeta), posicion);
+    });
+  }
+
   for (final idioma in ['es', 'en']) {
     testWidgets('los tres mundos se abren sin desplazar ($idioma)', (
       tester,

@@ -133,7 +133,7 @@ class _EscenaSobreNatuState extends State<_EscenaSobreNatu>
   Future<void> _abrir() async {
     if (_abierto || _animando) return;
     final reducido = _reducido;
-    context.sonidoToque();
+    if (!reducido) context.sonidoRasgado();
     setState(() => _animando = true);
     if (!reducido) {
       if (_rasgado.value < 1 &&
@@ -177,7 +177,9 @@ class _EscenaSobreNatuState extends State<_EscenaSobreNatu>
         unawaited(_animar(_iridiscencia, 1, 1600));
       }
     }
-    if (mounted) setState(() => _animando = false);
+    if (!mounted) return;
+    if (_desdeSobre) context.sonidoCromo(acabado);
+    setState(() => _animando = false);
   }
 
   bool _hayCarta(int paso) =>
@@ -186,7 +188,7 @@ class _EscenaSobreNatuState extends State<_EscenaSobreNatu>
   Future<void> _mover(int paso) async {
     if (_animando || !_hayCarta(paso)) return;
     final reducido = _reducido;
-    context.sonidoToque();
+    if (!reducido || _indice + paso <= _ultimoRevelado) context.sonidoToque();
     setState(() => _animando = true);
     if (!reducido &&
         !await _animar(

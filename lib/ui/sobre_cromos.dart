@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
+import 'package:naturalmente/ui/luz_sobre.dart';
 import 'package:naturalmente/ui/texto.dart';
 
 /// Escena compartida entre la apertura y la navegación de las cartas.
@@ -27,6 +28,7 @@ class EscenaSobreCromos extends StatelessWidget {
     this.onRasgar,
     this.acabado,
     this.pausaLegendaria = false,
+    this.cinematica = false,
     super.key,
   });
 
@@ -46,6 +48,7 @@ class EscenaSobreCromos extends StatelessWidget {
   final Widget carta;
   final ValueChanged<double>? onRasgar;
   final AcabadoCromo? acabado;
+  final bool cinematica;
   final bool pausaLegendaria;
 
   static final _asomar = TweenSequence<double>([
@@ -100,7 +103,11 @@ class EscenaSobreCromos extends StatelessWidget {
         ),
         builder: (_, carta) {
           final pulso = reducido ? 1.0 : revelacion.value;
-          final fase = pausaLegendaria ? _asomar.transform(pulso) : pulso;
+          final estreno = cinematica && desdeSobre && !reducido;
+          final avance = estreno
+              ? const Interval(0, finGiroCromo).transform(pulso)
+              : pulso;
+          final fase = pausaLegendaria ? _asomar.transform(avance) : avance;
           final mov = reducido ? 0.0 : desplazamiento.value;
           final estaSaliendo = conSobre && desdeSobre && !reducido && fase < 1;
           const finSalida = .65;
@@ -113,13 +120,18 @@ class EscenaSobreCromos extends StatelessWidget {
             ((fase - comienzoGiro) / (1 - comienzoGiro)).clamp(0, 1),
           );
           final pose = Curves.easeOutCubic.transform(fase);
-          final llegada = reducido ? 0.0 : 22 * (1 - entrada.value);
+          final llegada = reducido
+              ? 0.0
+              : cinematica
+              ? 48 * (1 - Curves.easeOutBack.transform(entrada.value))
+              : 22 * (1 - entrada.value);
           final bocaCerrada = (alto - altoPaquete + altoSello) / 2;
           final bajarPaquete = !abierto ? 0.0 : (primeraSalida ? salida : 1.0);
           final apartarPaquete = !abierto ? 0.0 : (primeraSalida ? plano : 1.0);
           final boca =
               lerpDouble(bocaCerrada, alto * .49, bajarPaquete)! + llegada;
-          final paqueteX = anchoCarta * .385 * apartarPaquete;
+          final paqueteX =
+              anchoCarta * (cinematica ? .31 : .385) * apartarPaquete;
           final escalaPaquete = lerpDouble(1, .55, bajarPaquete)!;
           final despliegue = reducido ? 0.0 : rasgado.value;
           final corte = despliegue.clamp(0.0, 1.0);
@@ -128,6 +140,9 @@ class EscenaSobreCromos extends StatelessWidget {
           final retroceso = math.sin(2 * math.pi * caida) * (1 - caida);
           final tiron = tension * 5 - retroceso * 3;
           final reflejo = estaSaliendo ? 1 - plano : 0.0;
+          final impacto = estreno
+              ? math.sin(math.pi * const Interval(.67, .88).transform(pulso))
+              : 0.0;
           final escala = estaSaliendo
               ? lerpDouble(.32, 1, plano)!
               : 1 - mov.abs() * .10;
@@ -139,7 +154,9 @@ class EscenaSobreCromos extends StatelessWidget {
 
           final acabado = this.acabado;
           final iluminar =
-              acabado != null && acabado != AcabadoCromo.comun && estaSaliendo;
+              acabado != null &&
+              (cinematica || acabado != AcabadoCromo.comun) &&
+              estaSaliendo;
           final colorInterior = iluminar && acabado == AcabadoCromo.epica
               ? Color.lerp(
                   tinta,
@@ -160,14 +177,15 @@ class EscenaSobreCromos extends StatelessWidget {
             ],
           );
 
-          Widget colocarPaquete(Widget cara) => Positioned(
-            top: boca,
+          Widget colocarPaquete(String clave, Widget cara) => Positioned(
+            key: ValueKey(clave),
+            top: 0,
             width: anchoPaquete,
             height: altoPaquete,
             child: Transform(
               alignment: Alignment.topCenter,
               transform: Matrix4.identity()
-                ..translateByDouble(paqueteX + tiron, 0, 0, 1)
+                ..translateByDouble(paqueteX + tiron, boca, 0, 1)
                 ..setEntry(3, 2, .0013)
                 ..rotateY(inclinacion)
                 ..rotateZ(tension * .035 - retroceso * .025)
@@ -183,6 +201,7 @@ class EscenaSobreCromos extends StatelessWidget {
               children: [
                 if (conSobre)
                   colocarPaquete(
+                    'interior',
                     CustomPaint(painter: _InteriorPaquete(colorInterior)),
                   ),
                 if (iluminar)
@@ -191,36 +210,57 @@ class EscenaSobreCromos extends StatelessWidget {
                       child: CustomPaint(
                         painter: _LuzDeRevelacion(
                           acabado,
-                          pulso,
+                          avance,
                           boca,
                           anchoCarta,
                           pausaLegendaria,
+                          cinematica,
                         ),
                       ),
                     ),
                   ),
-                if (conSobre && !detrasDelBorde) colocarPaquete(frente),
-                // Cargar la ilustración del primer cromo mientras se ve el paquete.
-                if (!abierto) Offstage(child: carta),
-                if (abierto)
-                  Positioned(
-                    top: estaSaliendo ? lerpDouble(boca + 3, 6, salida)! : 6,
+                if (conSobre && !detrasDelBorde)
+                  colocarPaquete('frente', frente),
+                // La misma carta se prepara bajo el sobre y cambia de orden
+                // al salir. Posición y perspectiva solo afectan a la pintura.
+                Positioned(
+                  key: const ValueKey('carta-del-sobre'),
+                  top: 0,
+                  child: Offstage(
+                    offstage: !abierto,
                     child: Transform.translate(
-                      offset: Offset(x, 0),
+                      offset: Offset(
+                        x,
+                        estaSaliendo ? lerpDouble(boca + 3, 6, salida)! : 6,
+                      ),
                       child: Transform(
                         alignment: Alignment.topCenter,
                         transformHitTests: false,
                         transform: Matrix4.identity()
                           ..setEntry(3, 2, .0012)
                           ..rotateX(-.20 * reflejo)
-                          ..rotateY(-.26 * reflejo + .22 * mov)
+                          ..rotateY(
+                            (estreno ? -1.12 : -.26) * reflejo + .22 * mov,
+                          )
                           ..rotateZ(-.055 * reflejo + .13 * mov)
-                          ..scaleByDouble(escala, escala, 1, 1),
-                        child: carta,
+                          ..scaleByDouble(
+                            escala + .026 * impacto,
+                            escala + .026 * impacto,
+                            1,
+                            1,
+                          ),
+                        child: CustomPaint(
+                          foregroundPainter: estreno && pulso > .65 && pulso < 1
+                              ? _Barniz(const Interval(.65, 1).transform(pulso))
+                              : null,
+                          child: carta,
+                        ),
                       ),
                     ),
                   ),
-                if (conSobre && detrasDelBorde) colocarPaquete(frente),
+                ),
+                if (conSobre && detrasDelBorde)
+                  colocarPaquete('frente', frente),
                 if (conSobre && (!abierto || corte == 1) && caida < 1)
                   Positioned(
                     key: const Key('tira-sello-cromos'),
@@ -250,6 +290,15 @@ class EscenaSobreCromos extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
+                  ),
+                if (cinematica && !reducido && corte > 0 && caida < 1)
+                  Positioned(
+                    top: bocaCerrada + llegada + tiron * .1,
+                    width: anchoPaquete,
+                    height: 1,
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: _ChispasSello(corte, caida)),
                     ),
                   ),
                 if (onRasgar case final avanzar?)
@@ -526,6 +575,79 @@ class _SelloAdherido extends CustomClipper<Path> {
   bool shouldReclip(_SelloAdherido oldClipper) => oldClipper.corte != corte;
 }
 
+class _Barniz extends CustomPainter {
+  const _Barniz(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final x = size.width * (2.4 * t - .7);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(size.width * .065)),
+      Paint()
+        ..shader =
+            const LinearGradient(
+              begin: Alignment(-1, .12),
+              end: Alignment(1, -.12),
+              colors: [
+                Colors.transparent,
+                Color(0x19FFE797),
+                Color(0x66FFFFFF),
+                Color(0x27B2FFF1),
+                Colors.transparent,
+              ],
+              stops: [0, .32, .42, .53, 1],
+            ).createShader(
+              Rect.fromCenter(
+                center: Offset(x, size.height / 2),
+                width: size.width * .85,
+                height: size.height,
+              ),
+            ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Barniz old) => old.t != t;
+}
+
+class _ChispasSello extends CustomPainter {
+  const _ChispasSello(this.corte, this.caida);
+  final double corte, caida;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width * corte;
+    final luz = const Color(0xFFFFE08D).withValues(alpha: 1 - caida);
+    final rect = Rect.fromLTRB(0, -16, x, 16);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, luz, Colors.transparent],
+        ).createShader(rect),
+    );
+    for (var i = 0; i < 12; i++) {
+      final edad = ((corte + i / 12) % 1 + caida).clamp(0.0, 1.0);
+      canvas.drawCircle(
+        Offset(
+          x - edad * math.min(x, 58),
+          -math.sin(edad * math.pi) * (12 + i % 4 * 6),
+        ),
+        2 * (1 - edad),
+        Paint()..color = luz,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChispasSello old) =>
+      old.corte != corte || old.caida != caida;
+}
+
 class _LuzDeRevelacion extends CustomPainter {
   const _LuzDeRevelacion(
     this.acabado,
@@ -533,6 +655,7 @@ class _LuzDeRevelacion extends CustomPainter {
     this.boca,
     this.anchoCarta,
     this.pausaLegendaria,
+    this.cinematica,
   );
 
   final AcabadoCromo acabado;
@@ -540,6 +663,7 @@ class _LuzDeRevelacion extends CustomPainter {
   final double boca;
   final double anchoCarta;
   final bool pausaLegendaria;
+  final bool cinematica;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -554,9 +678,16 @@ class _LuzDeRevelacion extends CustomPainter {
             : epica
             ? .75
             : .53);
-    final color = epica ? const Color(0xFFB36AFF) : acabado.luz;
-    final halo = Rect.fromCircle(center: centro, radius: radio);
-    if (pausaLegendaria) {
+    final color = cinematica
+        ? acabado.resplandor
+        : epica
+        ? const Color(0xFFB36AFF)
+        : acabado.luz;
+    final radioLuz = cinematica
+        ? math.min(radio, math.min(boca, size.width / 2))
+        : radio;
+    final halo = Rect.fromCircle(center: centro, radius: radioLuz);
+    if (pausaLegendaria && !cinematica) {
       final superficie = Offset.zero & size;
       canvas.drawRect(
         superficie,
@@ -571,7 +702,7 @@ class _LuzDeRevelacion extends CustomPainter {
     }
     canvas.drawCircle(
       centro,
-      radio,
+      radioLuz,
       Paint()
         ..shader = RadialGradient(
           colors: [
@@ -662,5 +793,6 @@ class _LuzDeRevelacion extends CustomPainter {
       anterior.acabado != acabado ||
       anterior.boca != boca ||
       anterior.anchoCarta != anchoCarta ||
+      anterior.cinematica != cinematica ||
       anterior.pausaLegendaria != pausaLegendaria;
 }

@@ -28,7 +28,6 @@ abstract final class EstilosJuego {
           sombra ?? borde.withValues(alpha: .55),
         ),
         offset: const Offset(0, 4),
-        blurRadius: 0,
       ),
     ],
   );

@@ -68,7 +68,6 @@ class Burbuja extends StatelessWidget {
               colorSombra.withValues(alpha: 0.32),
             ),
             offset: const Offset(0, 4),
-            blurRadius: 0,
           ),
         ],
       ),

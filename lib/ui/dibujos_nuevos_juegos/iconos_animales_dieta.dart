@@ -7,7 +7,7 @@ extension on _PintorNuevoJuego {
       // ==================== ANIMALES DIETA ====================
       case 'ciervo-bellota':
         // Ciervo ibérico detallado con pelaje leonado, pecho crema y gran cornamenta ramificada
-        _sombraSuelo(c, 50, 88, 31);
+        _sombraSuelo(c, 50, 88);
         // Patas traseras
         for (final x in [24.0, 50.0]) {
           final p = RRect.fromRectAndRadius(

@@ -673,7 +673,7 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
         elevation: 0,
         title: Row(
           children: [
-            const IconoLlamaRacha(tamano: 22, intensa: true),
+            const IconoLlamaRacha(intensa: true),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -1149,7 +1149,6 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
                     const Color(0xFFD0C9B8),
                   ),
                   offset: const Offset(0, 4),
-                  blurRadius: 0,
                 ),
               ],
             ),
@@ -1410,7 +1409,6 @@ class _ExpedicionDiariaPageState extends State<ExpedicionDiariaPage>
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0x33F59E0B)),
               offset: const Offset(0, 6),
-              blurRadius: 0,
             ),
           ],
         ),

@@ -695,7 +695,7 @@ class _ViajePageState extends State<ViajePage> with FeedbackAcierto<ViajePage> {
                   width: 1.8,
                 ),
               ),
-              child: DibujoBocado(estado: partida.estadoBocado, tamano: 40),
+              child: DibujoBocado(estado: partida.estadoBocado),
             ),
           const SizedBox(width: 10),
           Expanded(

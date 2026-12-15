@@ -759,7 +759,6 @@ class _TarjetaPasoVida extends StatelessWidget {
               BoxShadow(
                 color: context.coloresNaturales.sombra(const Color(0xFFE2E8F0)),
                 offset: const Offset(0, 2),
-                blurRadius: 0,
               ),
             ],
           ),

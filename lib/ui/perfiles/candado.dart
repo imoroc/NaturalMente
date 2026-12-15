@@ -314,7 +314,7 @@ class _PantallaCandadoState extends State<PantallaCandado> {
                     width: 100,
                     child: Column(
                       children: [
-                        NatuDePerfil(perfiles: perfiles, perfil: p, tamano: 64),
+                        NatuDePerfil(perfiles: perfiles, perfil: p),
                         const SizedBox(height: 4),
                         Text(
                           moteDe(context, p),

@@ -226,7 +226,6 @@ class TarjetaAccesoLaboratorio extends StatelessWidget {
                   colorBorde.withValues(alpha: 0.22),
                 ),
                 offset: const Offset(0, 4),
-                blurRadius: 0,
               ),
             ],
           ),

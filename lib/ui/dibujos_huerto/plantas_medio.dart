@@ -267,16 +267,16 @@ List<_Trazo>? _trazosPlantaMedio(String planta) {
           _verde,
           hojuela: 19,
         ),
-        ..._hojaCompuesta(
-          const [Offset(151, 126), Offset(124, 112), Offset(100, 96)],
-          const Color(0xFF36A350),
-          hojuela: 16,
-        ),
-        ..._hojaCompuesta(
-          const [Offset(151, 110), Offset(178, 98), Offset(200, 82)],
-          const Color(0xFF36A350),
-          hojuela: 16,
-        ),
+        ..._hojaCompuesta(const [
+          Offset(151, 126),
+          Offset(124, 112),
+          Offset(100, 96),
+        ], const Color(0xFF36A350)),
+        ..._hojaCompuesta(const [
+          Offset(151, 110),
+          Offset(178, 98),
+          Offset(200, 82),
+        ], const Color(0xFF36A350)),
         // El ramillete de flores, con su centro amarillo en punta.
         for (final c in const [
           Offset(134, 46),

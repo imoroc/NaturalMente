@@ -435,7 +435,6 @@ class _RescatePageState extends State<RescatePage>
   Widget _juego(PartidaRescate partida, double ancho) {
     final nivel = partida.nivel;
     return MarcoJuego(
-      anchoMaximo: 780,
       claveDesplazamiento: ValueKey('${partida.nivel.id}-$_vuelta'),
       arriba: [
         CabeceraNivel(

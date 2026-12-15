@@ -65,7 +65,6 @@ class _BotonOpcionExpedicion extends StatelessWidget {
                   borde.withValues(alpha: 0.25),
                 ),
                 offset: const Offset(0, 3),
-                blurRadius: 0,
               ),
             ],
           ),
@@ -138,7 +137,6 @@ class _TarjetaTemaDelDia extends StatelessWidget {
           BoxShadow(
             color: colores.sombra(tema.color.withValues(alpha: 0.25)),
             offset: const Offset(0, 4),
-            blurRadius: 0,
           ),
         ],
       ),

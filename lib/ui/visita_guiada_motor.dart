@@ -519,13 +519,12 @@ class _Bocadillo extends StatelessWidget {
     final ultimo = indice == total - 1;
     final gesto = Alcance.maybeOf(context)?.progreso.poseEquipada ?? 'hola';
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440, minHeight: 0),
+      constraints: const BoxConstraints(maxWidth: 440),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Material(
           key: const Key('visita-bocadillo'),
           color: colores.tarjeta,
-          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
             side: BorderSide(color: colores.acierto, width: 2),

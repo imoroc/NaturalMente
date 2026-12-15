@@ -749,7 +749,7 @@ extension on _PintorNuevoJuego {
       case 'lince-huella':
       case 'lince-cazador':
         // Lince ibérico detallado: pelaje ocre moteado, patillas blancas y pinceles negros en las orejas
-        _sombraSuelo(c, 50, 87, 31);
+        _sombraSuelo(c);
         // Cola corta con borla negra característica del lince
         final colaLince = RRect.fromRectAndRadius(
           const Rect.fromLTWH(10, 50, 14, 7),

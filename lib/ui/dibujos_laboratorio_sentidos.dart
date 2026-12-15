@@ -636,7 +636,7 @@ class PintorCabeza extends CustomPainter {
     canvas.save();
     canvas.translate(50.2, 37);
     canvas.rotate(.5);
-    PintorPinza.pintarPinza(canvas, largo: 14, ancho: 2.5, abierta: 0);
+    PintorPinza.pintarPinza(canvas, largo: 14, ancho: 2.5);
     canvas.restore();
   }
 
@@ -927,7 +927,7 @@ class PintorPinza extends CustomPainter {
     canvas.scale(s);
     canvas.translate(12, 70);
     canvas.rotate(-.55);
-    pintarPinza(canvas, largo: 86, ancho: 15, abierta: 0);
+    pintarPinza(canvas, largo: 86, ancho: 15);
     canvas.restore();
   }
 

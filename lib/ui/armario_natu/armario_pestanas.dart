@@ -392,7 +392,6 @@ class _VistaDesbloquearNatuState extends State<VistaDesbloquearNatu> {
                         _Etiqueta(
                           'Trae de 2 a 5 objetos al azar. Si ya tienes alguno, te devolvemos semillas.',
                           colores.tenue,
-                          tamano: 12,
                           negrita: false,
                         ),
                       ],
@@ -847,7 +846,7 @@ class _TarjetaObjeto extends StatelessWidget {
       _EstadoObjeto.bloqueado => 'Sin conseguir',
       _ => null,
     };
-    Widget dibujo = DibujoObjetoNatu(objeto, tamano: 52);
+    Widget dibujo = DibujoObjetoNatu(objeto);
     if (bloqueado) {
       dibujo = Opacity(
         opacity: .55,

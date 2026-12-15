@@ -98,8 +98,12 @@ void main() {
     expect(find.byKey(const Key('abrir-sobre-cromos')), findsOneWidget);
     await tester.tap(find.byKey(const Key('abrir-sobre-cromos')));
     await esperar(tester);
-    await tester.ensureVisible(find.byKey(const Key('celebracion-continuar')));
-    await tester.tap(find.byKey(const Key('celebracion-continuar')));
+    await tester.ensureVisible(
+      find.byKey(const Key('celebracion-recoger-cromos')),
+    );
+    await tester.tap(find.byKey(const Key('celebracion-recoger-cromos')));
+    await esperar(tester);
+    await tester.tap(find.text('Continuar'));
     await esperar(tester);
 
     expect(find.text('No tienes sobres por abrir.'), findsOneWidget);
@@ -126,8 +130,12 @@ void main() {
     expect(progreso.semillas, 100 - Progreso.precioSobreEnciclopedia);
     await tester.tap(find.byKey(const Key('abrir-sobre-cromos')));
     await esperar(tester);
-    await tester.ensureVisible(find.byKey(const Key('celebracion-continuar')));
-    await tester.tap(find.byKey(const Key('celebracion-continuar')));
+    await tester.ensureVisible(
+      find.byKey(const Key('celebracion-recoger-cromos')),
+    );
+    await tester.tap(find.byKey(const Key('celebracion-recoger-cromos')));
+    await esperar(tester);
+    await tester.tap(find.text('Continuar'));
     await esperar(tester);
 
     expect(

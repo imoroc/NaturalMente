@@ -866,7 +866,7 @@ class _CirculacionPageState extends State<CirculacionPage>
                       padding: const EdgeInsets.all(10),
                       child: Row(
                         children: [
-                          IconoLugarSangre(lugar: o.id, tamano: 40),
+                          IconoLugarSangre(lugar: o.id),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Texto(
@@ -1314,7 +1314,6 @@ class _CirculacionPageState extends State<CirculacionPage>
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
-          runSpacing: 0,
           alignment: WrapAlignment.center,
           children: [
             for (final a in p.nivel.aparatos)

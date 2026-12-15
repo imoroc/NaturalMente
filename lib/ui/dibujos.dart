@@ -84,7 +84,6 @@ class DibujoMascota extends StatelessWidget {
               colorBorde.withValues(alpha: 0.28),
             ),
             offset: const Offset(0, 3),
-            blurRadius: 0,
           ),
         ],
       ),
@@ -370,7 +369,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -417,7 +415,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -457,7 +454,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -481,7 +477,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -505,7 +500,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -529,7 +523,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -553,7 +546,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -577,7 +569,6 @@ class Criatura extends StatelessWidget {
             BoxShadow(
               color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
               offset: const Offset(0, 4),
-              blurRadius: 0,
             ),
           ],
         ),
@@ -622,7 +613,6 @@ class Criatura extends StatelessWidget {
           BoxShadow(
             color: context.coloresNaturales.sombra(const Color(0xFFD0C9B8)),
             offset: const Offset(0, 4),
-            blurRadius: 0,
           ),
         ],
       ),

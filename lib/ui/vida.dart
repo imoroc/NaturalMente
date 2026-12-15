@@ -1122,7 +1122,7 @@ class _ElementoArrastrable extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (conDibujo) ...[
-              DibujoVida(id: elemento.dibujo, tamano: 64),
+              DibujoVida(id: elemento.dibujo),
               const SizedBox(width: 10),
             ] else ...[
               Icon(

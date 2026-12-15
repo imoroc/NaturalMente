@@ -97,7 +97,11 @@ class AccionNatu extends StatelessWidget {
                           if (detalle case final nivel?)
                             Texto(
                               nivel,
-                              style: TextStyle(color: colores.tenue),
+                              style: TextStyle(
+                                fontFamily: 'NunitoInicio',
+                                fontWeight: FontWeight.w600,
+                                color: colores.tenue,
+                              ),
                             ),
                         ],
                       ),

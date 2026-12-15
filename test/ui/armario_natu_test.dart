@@ -8,6 +8,7 @@ import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/modelo/objeto_natu.dart';
 import 'package:naturalmente/reglas/sobre_natu.dart';
 import 'package:naturalmente/ui/armario_natu/armario_pestanas.dart';
+import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/expedicion_diaria.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -82,6 +83,25 @@ Future<void> _tocarTarjeta(WidgetTester tester, String clave) async {
 }
 
 void main() {
+  testWidgets('el retrato cambia de pose sin mover los controles', (
+    tester,
+  ) async {
+    final progreso = await _abrirArmario(tester);
+    final pose = find.text('Celebración');
+    final origen = tester.getCenter(pose);
+    await tester.tap(pose);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 70));
+    final retrato = find.byKey(const ValueKey(('feliz', 'ninguno')));
+    final ancho =
+        tester.getTopRight(retrato).dx - tester.getTopLeft(retrato).dx;
+    expect(ancho, lessThan(tester.getSize(retrato).width));
+    await tester.pumpAndSettle();
+    expect(tester.widget<DibujoMascota>(retrato).gesto, progreso.poseEquipada);
+    expect(tester.getCenter(pose).dy, origen.dy);
+    expect(find.byKey(const ValueKey(('hola', 'ninguno'))), findsNothing);
+  });
+
   testWidgets('el armario abre en Desbloquear y cambia a Colección', (
     tester,
   ) async {

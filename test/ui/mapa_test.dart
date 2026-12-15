@@ -13,6 +13,75 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  for (final reducido in [false, true]) {
+    testWidgets('entrada de los títulos con movimiento reducido $reducido', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: reducido);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+      final tarjeta = find.byKey(const Key('zona-reserva'));
+      await _hasta(tester, tarjeta);
+      final posicion = tester.getRect(tarjeta);
+      final marca = find.text('NaturalMente');
+      final pregunta = find.text('¿A qué jugamos?');
+      final inicioMarca = tester.getCenter(marca);
+      final inicioPregunta = tester.getCenter(pregunta);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.getCenter(pregunta), inicioPregunta);
+      if (reducido) {
+        expect(tester.getCenter(marca), inicioMarca);
+      } else {
+        expect(tester.getCenter(marca).dy, lessThan(inicioMarca.dy));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      final rebote = tester.getCenter(pregunta);
+      expect(tester.getRect(tarjeta), posicion);
+      await tester.pump(const Duration(milliseconds: 300));
+      final reposo = tester.getCenter(pregunta);
+      if (reducido) {
+        expect(reposo, inicioPregunta);
+        expect(rebote, reposo);
+      } else {
+        expect(rebote.dy, lessThan(reposo.dy));
+        expect(reposo.dy, lessThan(inicioPregunta.dy));
+      }
+      expect(tester.getRect(tarjeta), posicion);
+    });
+  }
+
+  testWidgets('el libro viaja a la cabecera y vuelve a su botón', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+    final boton = find.byKey(const Key('tarjeta-album-principal'));
+    await _hasta(tester, boton);
+    await tester.ensureVisible(boton);
+    await tester.pumpAndSettle();
+    final libro = find.byWidgetPredicate(
+      (w) =>
+          w is Image &&
+          w.image == const AssetImage('assets/inicio/cromos.webp'),
+    );
+    final origen = tester.getCenter(libro);
+    await tester.tap(boton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 190));
+    final ida = tester.getCenter(libro);
+    await tester.pumpAndSettle();
+    final arriba = tester.getCenter(libro);
+    expect(ida.dy, inExclusiveRange(arriba.dy, origen.dy));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(tester.getCenter(libro).dy, inExclusiveRange(arriba.dy, origen.dy));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(libro), origen);
+  });
+
   for (final idioma in ['es', 'en']) {
     testWidgets('los tres mundos se abren sin desplazar ($idioma)', (
       tester,
@@ -39,6 +108,81 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final escala in [1.0, 1.6]) {
+    testWidgets(
+      'los juegos entran por filas solo en la primera visita (escala $escala)',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+        final mundo = find.byKey(const Key('zona-reserva'));
+        await _hasta(tester, mundo);
+        await tester.tap(mundo);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+
+        final contexto = tester.element(find.byType(ZonaPage));
+        final juegos = Alcance.of(contexto).catalogo.actividadesDe('reserva');
+        final entradas = <FadeTransition>[
+          for (final juego in juegos)
+            tester.widget<FadeTransition>(
+              find.byKey(Key('entrada-juego-${juego.id}')),
+            ),
+        ];
+        // El orden visual incluye los destacados de la reserva.
+        entradas.sort((a, b) {
+          final pa = tester.getTopLeft(find.byKey(a.key!));
+          final pb = tester.getTopLeft(find.byKey(b.key!));
+          return pa.dy == pb.dy
+              ? pa.dx.compareTo(pb.dx)
+              : pa.dy.compareTo(pb.dy);
+        });
+        await tester.pump(const Duration(milliseconds: 45));
+        for (var i = 0; i < entradas.length; i++) {
+          expect(entradas[i].opacity.value, inExclusiveRange(0, 1));
+          for (final siguiente in entradas.skip(i + 1)) {
+            expect(siguiente.opacity.value, 0);
+          }
+          await tester.pump(const Duration(milliseconds: 90));
+        }
+        await tester.pumpAndSettle();
+        expect(entradas.map((e) => e.opacity.value), everyElement(1));
+        await _tocar(tester, const Key('mundo-explorar'));
+        await _tocar(tester, const Key('mundo-jugar'));
+        final primera = find.byKey(const Key('entrada-juego-hogar'));
+        expect(primera, findsNothing);
+        await _atras(tester);
+        await tester.tap(mundo);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byKey(const Key('juego-hogar')), findsOneWidget);
+        expect(primera, findsNothing);
+      },
+    );
+  }
+
+  testWidgets(
+    'con movimiento reducido todos los juegos se muestran al entrar',
+    (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tester.pumpWidget(const NaturalmenteApp(conBienvenida: false));
+      final mundo = find.byKey(const Key('zona-reserva'));
+      await _hasta(tester, mundo);
+      await tester.tap(mundo);
+      await tester.pump();
+      expect(
+        find.byKey(const Key('juego-hogar')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('entrada-juego-hogar')), findsNothing);
+      expect(find.byKey(const Key('entrada-juego-carrera')), findsNothing);
+    },
+  );
 
   testWidgets('se puede abrir un juego a los 180 ms de entrar al mundo', (
     tester,

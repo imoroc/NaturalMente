@@ -108,7 +108,9 @@ List<Actividad> ordenarActividadesMundo(
 }
 
 class ZonaPage extends StatefulWidget {
-  const ZonaPage({required this.zona, super.key});
+  const ZonaPage({required this.zona, this.primeraVisita = true, super.key});
+
+  final bool primeraVisita;
 
   final Zona zona;
 
@@ -116,13 +118,54 @@ class ZonaPage extends StatefulWidget {
   State<ZonaPage> createState() => _ZonaPageState();
 }
 
-class _ZonaPageState extends State<ZonaPage> {
+class _ZonaPageState extends State<ZonaPage>
+    with SingleTickerProviderStateMixin {
   static const _duracionCambio = Duration(milliseconds: 180);
+  static const _paso = Duration(milliseconds: 90);
+  static const _aparicion = Duration(milliseconds: 420);
+  late final _entrada = AnimationController(vsync: this);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.primeraVisita || MediaQuery.disableAnimationsOf(context)) {
+      _entrada.value = 1;
+    } else if (_entrada.isDismissed) {
+      final total = Alcance.of(context).catalogo
+          .actividadesDe(widget.zona.id)
+          .length;
+      _entrada.duration = _aparicion + _paso * (total - 1);
+      _entrada.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _entrada.dispose();
+    super.dispose();
+  }
+
+  // Un único reloj para todas las tarjetas, en el mismo orden que el Wrap.
+  Animation<double> _aparicionJuego(int indice) {
+    final total = _entrada.duration!.inMilliseconds;
+    final inicio = _paso.inMilliseconds * indice;
+    return _entrada.drive(
+      CurveTween(
+        curve: Interval(
+          inicio / total,
+          (inicio + _aparicion.inMilliseconds) / total,
+          curve: Curves.easeOutCubic,
+        ),
+      ),
+    );
+  }
+
   bool _explorar = false;
   bool _haCambiadoPestana = false;
 
   void _seleccionar(bool explorar) {
     if (_explorar == explorar) return;
+    _entrada.value = 1;
     context.sonidoToque();
     setState(() {
       _explorar = explorar;
@@ -199,10 +242,15 @@ class _ZonaPageState extends State<ZonaPage> {
                           zona: zona,
                           explorar: _explorar,
                           actividades: actividades,
+                          entrada: _entrada.isCompleted
+                              ? null
+                              : _aparicionJuego,
                           fichas: fichas,
                           progreso: alcance.progreso,
-                          abrirJuego: (actividad) =>
-                              abrirActividad(context, actividad),
+                          abrirJuego: (actividad) {
+                            _entrada.value = 1;
+                            abrirActividad(context, actividad);
+                          },
                         ),
                       ),
                     ),
@@ -395,6 +443,7 @@ class _ContenidoMundo extends StatelessWidget {
     required this.zona,
     required this.explorar,
     required this.actividades,
+    required this.entrada,
     required this.fichas,
     required this.progreso,
     required this.abrirJuego,
@@ -403,6 +452,7 @@ class _ContenidoMundo extends StatelessWidget {
   final Zona zona;
   final bool explorar;
   final List<Actividad> actividades;
+  final Animation<double> Function(int)? entrada;
   final List<Ficha> fichas;
   final Progreso progreso;
   final ValueChanged<Actividad> abrirJuego;
@@ -436,39 +486,28 @@ class _ContenidoMundo extends StatelessWidget {
               )
             : Column(
                 children: [
-                  Texto(
-                    zona.id == 'reserva'
-                        ? 'Juega y aprende con retos de la reserva.'
-                        : 'Elige un juego para empezar.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colores.tenue,
-                      fontFamily: 'NunitoInicio',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 14),
+                    child: Wrap(
+                      spacing: 22,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        _IndicadorMundo(
+                          icono: Icons.star_rounded,
+                          color: const Color(0xFFD9A21B),
+                          texto:
+                              'Estrellas: ${progreso.totalNivelesSuperados(actividades)}/${progreso.totalMaxNiveles(actividades)}',
+                        ),
+                        _IndicadorMundo(
+                          icono: Icons.flag_rounded,
+                          color: colores.acierto,
+                          texto:
+                              'Misiones: ${actividades.where(progreso.actividadHecha).length}/${actividades.length}',
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      Chip(
-                        avatar: const Icon(Icons.star_rounded, size: 18),
-                        label: Texto(
-                          'Estrellas: ${progreso.totalNivelesSuperados(actividades)}/${progreso.totalMaxNiveles(actividades)}',
-                        ),
-                      ),
-                      Chip(
-                        avatar: const Icon(Icons.flag_rounded, size: 18),
-                        label: Texto(
-                          'Misiones: ${actividades.where(progreso.actividadHecha).length}/${actividades.length}',
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
                   LayoutBuilder(
                     builder: (context, medidas) {
                       const hueco = 9.0;
@@ -489,6 +528,7 @@ class _ContenidoMundo extends StatelessWidget {
                               width: ancho,
                               height: alto,
                               child: _TarjetaJuegoMundo(
+                                entrada: entrada?.call(i),
                                 actividad: actividades[i],
                                 orden: i,
                                 altoArte: arte,
@@ -515,8 +555,43 @@ class _ContenidoMundo extends StatelessWidget {
   }
 }
 
+class _IndicadorMundo extends StatelessWidget {
+  const _IndicadorMundo({
+    required this.icono,
+    required this.color,
+    required this.texto,
+  });
+
+  final IconData icono;
+  final Color color;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, color: color, size: 19),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Texto(
+            texto,
+            style: TextStyle(
+              color: context.coloresNaturales.tenue,
+              fontFamily: 'NunitoInicio',
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _TarjetaJuegoMundo extends StatefulWidget {
   const _TarjetaJuegoMundo({
+    required this.entrada,
     required this.actividad,
     required this.orden,
     required this.altoArte,
@@ -525,6 +600,7 @@ class _TarjetaJuegoMundo extends StatefulWidget {
   });
 
   final Actividad actividad;
+  final Animation<double>? entrada;
   final int orden;
   final double altoArte;
 
@@ -570,7 +646,7 @@ class _TarjetaJuegoMundoState extends State<_TarjetaJuegoMundo> {
     final (fondo, borde) = paletas[widget.orden % paletas.length];
     final radio = BorderRadius.circular(20);
     const recorrido = 3.0;
-    return Stack(
+    final tarjeta = Stack(
       fit: StackFit.expand,
       children: [
         Positioned.fill(
@@ -651,6 +727,20 @@ class _TarjetaJuegoMundoState extends State<_TarjetaJuegoMundo> {
           ),
         ),
       ],
+    );
+    final entrada = widget.entrada;
+    if (entrada == null) return tarjeta;
+    return FadeTransition(
+      key: Key('entrada-juego-${widget.actividad.id}'),
+      opacity: entrada,
+      alwaysIncludeSemantics: true,
+      child: SlideTransition(
+        position: entrada.drive(
+          Tween(begin: const Offset(0, .085), end: Offset.zero),
+        ),
+        transformHitTests: false,
+        child: tarjeta,
+      ),
     );
   }
 }

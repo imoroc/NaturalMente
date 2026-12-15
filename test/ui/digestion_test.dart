@@ -160,6 +160,7 @@ void main() {
     // La curiosidad se lee en el álbum, con el cromo.
     expect(find.byKey(const Key('curiosidad-viaje')), findsNothing);
 
+    await tocar(tester, 'fin-opciones');
     await tocar(tester, 'fin-repetir');
     expect(find.text('Paradas recorridas: 0 de 3'), findsOneWidget);
     await tocar(tester, 'viaje-cambiar-nivel');
@@ -293,6 +294,7 @@ void main() {
       await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('fin-juego')), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await tocar(tester, 'fin-opciones');
       await tocar(tester, 'fin-nivel');
       await tocar(tester, 'nivel-dificil');
       await tocar(tester, 'destino-pulmones');
@@ -300,6 +302,7 @@ void main() {
       await recorrer(tester, 'dificil');
       await omitirSobreSiAparece(tester);
       expect(find.byKey(const Key('fin-juego')), findsOneWidget);
+      await tocar(tester, 'fin-opciones');
       await tocar(tester, 'fin-nivel');
       await tocar(tester, 'nivel-medio');
       await recorrer(tester, 'medio');

@@ -438,6 +438,7 @@ void main() {
         await omitirSobreSiAparece(tester);
         expect(find.byType(FinJuego), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await tocar(tester, 'fin-opciones');
         await tocar(tester, 'fin-nivel');
       }
     });

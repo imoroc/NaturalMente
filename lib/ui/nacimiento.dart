@@ -1235,7 +1235,6 @@ class _NacimientoPageState extends State<NacimientoPage>
                   : Colors.white,
             ),
             destacada: encima || fallo,
-            radio: 18,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 72),
               child: Padding(
@@ -1329,7 +1328,6 @@ class _NacimientoPageState extends State<NacimientoPage>
         claveAccion: clave,
         onTap: onTap,
         borde: context.coloresNaturales.borde(const Color(0xFFBAE6FD)),
-        radio: 18,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
           child: Padding(

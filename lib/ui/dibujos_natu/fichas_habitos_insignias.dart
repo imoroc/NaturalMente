@@ -773,7 +773,6 @@ class InsigniaIlustradaZona extends StatelessWidget {
               borde.withValues(alpha: 0.22),
             ),
             offset: const Offset(0, 3),
-            blurRadius: 0,
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
+import 'package:naturalmente/ui/luz_sobre.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 
@@ -181,9 +182,24 @@ class RecogidaCromos extends StatelessWidget {
         excluding: vuelo > 0,
         child: Opacity(
           opacity: visible,
-          child: Transform.rotate(
-            angle: .18 * math.sin(math.pi * vuelo),
-            child: Transform.scale(scale: escala, child: tarjeta),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              boxShadow: [
+                if (vuelo > 0 && vuelo < 1)
+                  BoxShadow(
+                    color: cromos[i].ficha.acabado.resplandor.withValues(
+                      alpha: .72 * math.sin(math.pi * vuelo),
+                    ),
+                    blurRadius: 16,
+                    offset: (desde - destino) * (.18 * vuelo),
+                  ),
+              ],
+            ),
+            child: Transform.rotate(
+              angle: .18 * math.sin(math.pi * vuelo),
+              child: Transform.scale(scale: escala, child: tarjeta),
+            ),
           ),
         ),
       ),

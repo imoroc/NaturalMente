@@ -289,7 +289,6 @@ class _DiaNatuPageState extends State<DiaNatuPage>
                     'medio' => 'noche',
                     _ => 'semana',
                   },
-                  tamano: 40,
                 ),
                 DibujoOpcionDia(
                   id: switch (niveles[i].id) {

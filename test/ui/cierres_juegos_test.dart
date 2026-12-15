@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/alcance.dart';
@@ -15,6 +16,7 @@ import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/reglas/digestion.dart';
+import 'package:naturalmente/ui/accion_natu.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/aula/juego_aula_page.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
@@ -26,6 +28,7 @@ import 'package:naturalmente/ui/feedback_acierto.dart';
 import 'package:naturalmente/ui/fin_juego.dart';
 import 'package:naturalmente/ui/herbario.dart';
 import 'package:naturalmente/ui/juego.dart';
+import 'package:naturalmente/ui/luz_sobre.dart';
 import 'package:naturalmente/ui/memoria.dart';
 import 'package:naturalmente/ui/nacimiento.dart';
 import 'package:naturalmente/ui/recogida_cromos.dart';
@@ -68,6 +71,13 @@ void main() {
     File('content/catalog.json').readAsStringSync(),
   );
   late Progreso progreso;
+
+  // La precarga compartida debe terminar antes de entrar al reloj simulado.
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    final idioma = Idioma(await SharedPreferences.getInstance(), const {});
+    await idioma.prepararEfectos();
+  });
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({
@@ -132,6 +142,12 @@ void main() {
     await tester.pumpAndSettle();
     await _tocar(tester, 'abrir');
   }
+
+  LuzSobreCromos iluminacion(WidgetTester tester) => tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((p) => p.foregroundPainter)
+      .whereType<LuzSobreCromos>()
+      .single;
 
   testWidgets('cromos nuevos se muestran tras guardar y no se repiten', (
     tester,
@@ -201,6 +217,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
     expect(tira, findsOneWidget);
     expect(find.text('Camello'), findsOneWidget);
+    expect(iluminacion(tester).acabado, AcabadoCromo.comun);
+    expect(iluminacion(tester).desdeSobre, isTrue);
     final album = find.byKey(const Key('celebracion-abrir-album'));
     final sacarOtro = find.byKey(const Key('celebracion-sacar-cromo'));
     expect(album, findsNothing);
@@ -216,11 +234,18 @@ void main() {
     expect(marco.ficha.acabado, AcabadoCromo.comun);
     expect(marco.inclinable, isFalse);
     expect(sacarOtro, findsOneWidget);
+    expect(find.byKey(const Key('cromo-nuevo-anterior')), findsNothing);
+    expect(find.byKey(const Key('cromo-nuevo-siguiente')), findsNothing);
+    final centroAccion = tester.getCenter(sacarOtro);
     await tester.drag(escena, const Offset(-110, 0));
     await tester.pumpAndSettle();
     expect(find.text('Delfín'), findsOneWidget);
+    expect(tester.getCenter(sacarOtro), centroAccion);
     expect(album, findsNothing);
     await _tocar(tester, 'cromo-nuevo-anterior');
+    expect(iluminacion(tester).desdeSobre, isFalse);
+    await _tocar(tester, 'celebracion-sacar-cromo');
+    expect(find.text('Cromo 2 de 4'), findsOneWidget);
     await _tocar(tester, 'celebracion-sacar-cromo');
     expect(find.text('Cromo 3 de 4'), findsOneWidget);
     expect(album, findsNothing);
@@ -232,8 +257,15 @@ void main() {
     expect(find.text('Cromo 4 de 4'), findsOneWidget);
     expect(album, findsNothing);
     await tester.pumpAndSettle();
-    expect(album, findsOneWidget);
+    expect(album, findsNothing);
     expect(sacarOtro, findsNothing);
+    expect(find.byKey(const Key('celebracion-continuar')), findsNothing);
+    await _tocar(tester, 'celebracion-recoger-cromos');
+    await _tocar(tester, 'fin-cromos-nuevos');
+    expect(album, findsOneWidget);
+    await _tocar(tester, 'cromo-nuevo-siguiente');
+    await _tocar(tester, 'cromo-nuevo-siguiente');
+    await _tocar(tester, 'cromo-nuevo-siguiente');
     await _tocar(tester, 'cromo-nuevo-anterior');
     await _tocar(tester, 'cromo-nuevo-anterior');
     expect(find.text('Delfín'), findsOneWidget);
@@ -269,11 +301,11 @@ void main() {
 
     expect(find.text('Omitir apertura'), findsOneWidget);
     expect(progreso.fichaDesbloqueada('camello'), isTrue);
-    await _tocar(tester, 'abrir-sobre-cromos');
+    await _tocar(tester, 'escena-sobre-cromos');
     expect(find.text('Delfín'), findsOneWidget);
     expect(find.text('¡Nueva!'), findsNothing);
     for (final titulo in ['Pingüino emperador', 'Oso pardo']) {
-      await _tocar(tester, 'celebracion-sacar-cromo');
+      await _tocar(tester, 'escena-sobre-cromos');
       expect(find.text(titulo), findsOneWidget);
       expect(find.text('¡Nueva!'), findsNothing);
     }
@@ -320,6 +352,18 @@ void main() {
     'la legendaria sigue brillando y su último gesto recoge el sobre',
     (tester) async {
       final pulpo = catalogo.fichas.firstWhere((ficha) => ficha.id == 'pulpo');
+      const canal = MethodChannel('naturalmente/audio');
+      final sonidos = <String>[];
+      final mensajero = tester.binding.defaultBinaryMessenger;
+      mensajero.setMockMethodCallHandler(canal, (llamada) async {
+        if (llamada.method == 'reproducirArchivo') {
+          sonidos.add(llamada.arguments['id'] as String);
+        }
+        return null;
+      });
+      addTearDown(() => mensajero.setMockMethodCallHandler(canal, null));
+      final preferencias = await SharedPreferences.getInstance();
+      await preferencias.setBool('sonido', true);
       await abrir(
         tester,
         FinJuego(
@@ -338,15 +382,27 @@ void main() {
         Brightness.light,
       );
 
+      final preparada = tester.state(
+        find.descendant(
+          of: find.byKey(const Key('escena-sobre-cromos')),
+          matching: find.byType(CromoColeccionable, skipOffstage: false),
+          skipOffstage: false,
+        ),
+      );
+      sonidos.clear();
       await tester.tap(find.byKey(const Key('abrir-sobre-cromos')));
+      await tester.pump();
+      expect(sonidos, ['rasgado']);
       for (
         var i = 0;
-        i < 20 && find.text('Legendaria').evaluate().isEmpty;
+        i < 33 && find.text('Legendaria').evaluate().isEmpty;
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Legendaria'), findsOneWidget);
+      expect(sonidos, ['rasgado', 'legendaria']);
+      expect(tester.state(find.byType(CromoColeccionable)), same(preparada));
       expect(find.text('Pulpo'), findsOneWidget);
       final marco = tester.widget<CromoColeccionable>(
         find.byType(CromoColeccionable),
@@ -400,6 +456,7 @@ void main() {
         );
         await _tocar(tester, 'nivel-facil');
         await _jugar(tester, actividad, 'facil');
+        expect(iluminacion(tester).reducido, reducido);
         expect(find.text('Skip opening'), findsOneWidget);
         expect(find.text('Open pack'), findsOneWidget);
         final sello = find.byKey(const Key('rasgar-sello-cromos'));
@@ -419,13 +476,13 @@ void main() {
           await tester.pumpAndSettle();
         }
         expect(find.text('Camel'), findsOneWidget);
-        await _tocar(tester, 'cromo-nuevo-siguiente');
+        await _tocar(tester, 'celebracion-sacar-cromo');
         expect(find.text('Sticker 2 of 4'), findsOneWidget);
         await _tocar(tester, 'cromo-nuevo-anterior');
         expect(find.text('Sticker 1 of 4'), findsOneWidget);
         if (reducido) {
           for (var i = 1; i < 4; i++) {
-            await _tocar(tester, 'cromo-nuevo-siguiente');
+            await _tocar(tester, 'celebracion-sacar-cromo');
           }
           await _tocar(tester, 'celebracion-recoger-cromos');
           expect(find.text('4 new stickers'), findsOneWidget);
@@ -433,7 +490,8 @@ void main() {
           await tester.tap(find.text('Continue'));
           await tester.pumpAndSettle();
         } else {
-          await _tocar(tester, 'celebracion-continuar');
+          await tester.pageBack();
+          await tester.pumpAndSettle();
         }
         expect(find.byType(FinJuego), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -527,6 +585,18 @@ void main() {
               await omitirSobreSiAparece(tester);
               expect(find.byType(FinJuego), findsOneWidget);
               expect(find.byKey(const Key('check-acierto')), findsNothing);
+              expect(find.byKey(const Key('fin-repetir')), findsNothing);
+              final volver = find.byKey(const Key('fin-volver'));
+              final secundaria = find.byKey(
+                Key(nivel == 'dificil' ? 'fin-otro-juego' : 'fin-siguiente'),
+              );
+              expect(tester.widget<AccionNatu>(volver).arte, 'volver');
+              expect(tester.widget<AccionNatu>(secundaria).arte, 'siguiente');
+              expect(
+                tester.getBottomLeft(volver).dy,
+                lessThan(tester.getTopLeft(secundaria).dy),
+              );
+              await _tocar(tester, 'fin-opciones');
               for (final clave in ['fin-nivel', 'fin-repetir', 'fin-volver']) {
                 expect(find.byKey(Key(clave)), findsOneWidget);
               }
@@ -1268,6 +1338,7 @@ void main() {
 
           expect(find.byType(FinJuego), findsOneWidget);
           expect(find.byKey(const Key('check-acierto')), findsNothing);
+          await _tocar(tester, 'fin-opciones');
           expect(find.byKey(const Key('fin-repetir')), findsOneWidget);
           expect(find.byKey(const Key('fin-volver')), findsOneWidget);
           expect(find.byKey(const Key('fin-nivel')), findsNothing);

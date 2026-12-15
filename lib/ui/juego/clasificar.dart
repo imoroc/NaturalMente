@@ -249,7 +249,6 @@ class _Lugar extends StatelessWidget {
                           : const Color(0xFFD6CFC0),
                     ),
                     offset: const Offset(0, 3),
-                    blurRadius: 0,
                   ),
                 ],
               ),
@@ -1084,7 +1083,6 @@ class _TableroCuerpoHerbario extends StatelessWidget {
           BoxShadow(
             color: context.coloresNaturales.sombra(const Color(0xFFD6CFC0)),
             offset: const Offset(0, 4),
-            blurRadius: 0,
           ),
         ],
       ),

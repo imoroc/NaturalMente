@@ -907,10 +907,7 @@ class _CarreraPageState extends State<CarreraPage>
                         decoration: BoxDecoration(
                           color: const Color(0xFFF59E0B),
                           borderRadius: BorderRadius.circular(3),
-                          border: Border.all(
-                            color: const Color(0xFF92400E),
-                            width: 1,
-                          ),
+                          border: Border.all(color: const Color(0xFF92400E)),
                         ),
                       ),
                     ),

@@ -36,10 +36,7 @@ void main() {
     );
 
     await _tocar(tester, 'zona-reserva');
-    expect(
-      find.text('Play and learn with nature reserve challenges.'),
-      findsOneWidget,
-    );
+    expect(find.text('A home for everyone'), findsOneWidget);
     expect(find.byKey(const Key('selector-idioma')), findsNothing);
     await _tocar(tester, 'juego-hogar');
     expect(find.text('Easy'), findsOneWidget);

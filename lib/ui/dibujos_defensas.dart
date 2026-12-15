@@ -317,14 +317,7 @@ class _PintorObjeto extends CustomPainter {
     switch (id) {
       case 'manos':
         _sombra(canvas, const Offset(50, 92), 70, 8);
-        _dibujarMano(
-          canvas,
-          const Offset(32, 76),
-          .95,
-          -.18,
-          pulgar: 1,
-          sucia: true,
-        );
+        _dibujarMano(canvas, const Offset(32, 76), .95, -.18, sucia: true);
         _dibujarMano(
           canvas,
           const Offset(68, 76),
@@ -492,7 +485,7 @@ class _PintorObjeto extends CustomPainter {
       );
     }
     final atras = _caja(26, 14, 74, 40, 3);
-    _pintar(canvas, atras, const Color(0xFF0EA5E9), grosor: 2);
+    _pintar(canvas, atras, const Color(0xFF0EA5E9));
     final delante = Path()
       ..moveTo(24, 18)
       ..lineTo(76, 18)
@@ -744,7 +737,7 @@ class PintorLavado extends CustomPainter {
       }
     }
     // Las manos, frotándose.
-    _dibujarMano(canvas, Offset(43 + mueve * 2.4, 66), .66, -.42, pulgar: 1);
+    _dibujarMano(canvas, Offset(43 + mueve * 2.4, 66), .66, -.42);
     _dibujarMano(canvas, Offset(57 - mueve * 2.4, 66), .66, .42, pulgar: -1);
     // Espuma.
     if (herramienta == 'jabon' && frotes > 0) {
@@ -2298,12 +2291,7 @@ class _PintorAlumno extends CustomPainter {
       const Color(0xFFD9A066),
       grosor: 2.2,
     );
-    _pintar(
-      canvas,
-      _caja(9, 79, 91, 97, 1.5),
-      const Color(0xFFB7794A),
-      grosor: 2,
-    );
+    _pintar(canvas, _caja(9, 79, 91, 97, 1.5), const Color(0xFFB7794A));
     if (enfermo) {
       _panuelo(canvas, const Offset(78, 70), .22);
     } else {
@@ -2329,7 +2317,7 @@ class _PintorAlumno extends CustomPainter {
           ..quadraticBezierTo(96, 22, 84, 28)
           ..quadraticBezierTo(72, 22, 72, 8)
           ..close();
-        _pintar(canvas, escudo, const Color(0xFF22C55E), grosor: 2);
+        _pintar(canvas, escudo, const Color(0xFF22C55E));
         canvas.drawPath(
           Path()
             ..moveTo(78.5, 15)
@@ -2342,7 +2330,6 @@ class _PintorAlumno extends CustomPainter {
           canvas,
           _circ(const Offset(85, 14), 10),
           const Color(0xFFE0F2FE),
-          grosor: 2,
         );
         canvas.drawPath(
           Path()

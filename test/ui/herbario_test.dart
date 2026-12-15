@@ -408,6 +408,7 @@ void main() {
         await tocar(tester, 'final-herbario-${nivel(id).pregunta.respuesta}');
         expect(tester.takeException(), isNull, reason: id);
         await omitirSobreSiAparece(tester);
+        await tocar(tester, 'fin-opciones');
         await tocar(tester, 'fin-nivel');
       }
     });

@@ -498,7 +498,6 @@ class _RespiracionPageState extends State<RespiracionPage>
               color.withValues(alpha: encima ? .28 : .08),
             ),
             destacada: encima || fallo || acierto,
-            radio: 18,
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Column(

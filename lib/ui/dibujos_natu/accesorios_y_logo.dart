@@ -1761,7 +1761,6 @@ class LogoNaturalMente extends StatelessWidget {
                         const Color(0xFFFDF6E2),
                       ),
                       offset: const Offset(0, 1.5),
-                      blurRadius: 0,
                     ),
                   ],
                 ),

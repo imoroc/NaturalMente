@@ -7,6 +7,7 @@ import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/dibujos.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/visita_guiada.dart';
 
 /// Abre los ajustes del mapa, incluido el selector de idioma.
 class SelectorIdioma extends StatelessWidget {
@@ -406,8 +407,28 @@ class _PanelAjustesState extends State<_PanelAjustes> {
                 padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
                 child: _AvisoAjustes(_error!),
               ),
+            if (VisitaGuiadaScope.maybeOf(context) case final visita?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+                child: OutlinedButton.icon(
+                  key: const Key('repetir-visita'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () {
+                    context.sonidoToque();
+                    // Cierra los ajustes y empieza desde el mapa.
+                    visita.iniciar();
+                  },
+                  icon: const Icon(Icons.tour_rounded, size: 20),
+                  label: const Texto('Repetir la visita de Natu'),
+                ),
+              ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(

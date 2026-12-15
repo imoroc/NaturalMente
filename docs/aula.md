@@ -9,7 +9,7 @@ La decisión y su alcance están en [decisiones.md](decisiones.md) (25 de noviem
 | Perfiles | `lib/datos/perfiles.dart`, `lib/ui/perfiles/` | «¿Quién juega?» se abre tocando a Natu en el inicio. Cada niño tiene su Natu (color del pañuelo, trajes y pose), un mote generado y su propio progreso. El primer perfil usa las claves de siempre. |
 | Aula en la app | `lib/datos/aula/`, `lib/ui/aula/` | Juegos que el profe publica para el curso elegido, con caché para jugar sin conexión, cola de resultados pendientes y ranking por curso. |
 | Tipos de reto | `lib/modelo/aula/juego_aula.dart` | Diez tipos (ver abajo), en el orden que quiera el profe. La validación es la misma en el panel y en la app. |
-| Panel del profe | `lib/main_panel.dart`, `lib/panel/` | Web en Flutter: entrar, crear, publicar, ver resultados y apagar el ranking. La vista previa es la pantalla real del juego. |
+| Panel del profe | `lib/main_panel.dart`, `lib/panel/` | Web en Flutter: entrar, crear, publicar, ver resultados y apagar el ranking. La vista previa es la pantalla real del juego. La guía «¿Cómo funciona?» sale sola mientras el profe no tiene juegos. |
 | Base de datos | `supabase/migrations/` | Tablas, permisos (RLS), llave mágica y ranking. |
 | Pruebas de la base | `supabase/tests/aula_test.sql` | 61 comprobaciones de permisos, versiones, fotos, vínculos, sincronización y limpieza con pgTAP. |
 

@@ -11,6 +11,7 @@ import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
 import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
+import 'package:naturalmente/ui/visita_guiada.dart';
 
 /// Primera vez en la app: Natu presenta el mapa, los cromos y las semillas,
 /// y el niño elige su curso. Se puede saltar en cualquier momento.
@@ -123,7 +124,8 @@ class _BienvenidaPageState extends State<BienvenidaPage>
         !reducido &&
         _scrollCurso.hasClients &&
         _scrollCurso.offset <= 14;
-    await Navigator.of(context).pushReplacement(
+    final visita = VisitaGuiadaScope.maybeOf(context);
+    final mapa = Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: Duration(
           milliseconds: reducido
@@ -144,6 +146,10 @@ class _BienvenidaPageState extends State<BienvenidaPage>
         },
       ),
     );
+    // Quien ha seguido la bienvenida hasta el final recibe la visita por la
+    // app. Quien la salta ya sabe moverse y puede verla desde los ajustes.
+    if (!saltar) visita?.iniciar();
+    await mapa;
   }
 
   @override

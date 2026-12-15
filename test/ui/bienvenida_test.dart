@@ -122,8 +122,12 @@ void main() {
     await tester.tap(find.byKey(siguiente));
     await _hasta(tester, find.byKey(const Key('zona-reserva')));
     await tester.pump(const Duration(milliseconds: 280));
+    final visita = find.byKey(const Key('visita-bocadillo'));
+    expect(visita, findsNothing);
     final vuelo = tester.getCenter(natu);
     await tester.pumpAndSettle();
+    expect(visita, findsOneWidget);
+    await _tocar(tester, const Key('visita-saltar'));
     final destino = tester.getCenter(natu);
     expect(vuelo.dx, inExclusiveRange(destino.dx, origen.dx));
     expect(vuelo.dy, inExclusiveRange(destino.dy, origen.dy));

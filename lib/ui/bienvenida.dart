@@ -125,30 +125,46 @@ class _BienvenidaPageState extends State<BienvenidaPage>
         _scrollCurso.hasClients &&
         _scrollCurso.offset <= 14;
     final visita = VisitaGuiadaScope.maybeOf(context);
-    final mapa = Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: Duration(
-          milliseconds: reducido
-              ? 0
-              : viajar
-              ? 620
-              : 260,
-        ),
-        pageBuilder: (_, _, _) => MapaPage(desdeCurso: viajar),
-        transitionsBuilder: (context, animacion, _, child) {
-          if (!viajar) return FadeTransition(opacity: animacion, child: child);
-          final colores = context.coloresNaturales;
-          return FundidoPantalla(
-            animacion: animacion,
-            fondo: colores.oscuro ? colores.fondo : const Color(0xFFFAF5EC),
-            child: child,
-          );
-        },
+    final rutaMapa = PageRouteBuilder<void>(
+      transitionDuration: Duration(
+        milliseconds: reducido
+            ? 0
+            : viajar
+            ? 620
+            : 260,
       ),
+      pageBuilder: (_, _, _) => MapaPage(desdeCurso: viajar),
+      transitionsBuilder: (context, animacion, _, child) {
+        if (!viajar) return FadeTransition(opacity: animacion, child: child);
+        final colores = context.coloresNaturales;
+        return FundidoPantalla(
+          animacion: animacion,
+          fondo: colores.oscuro ? colores.fondo : const Color(0xFFFAF5EC),
+          child: child,
+        );
+      },
     );
-    // Quien ha seguido la bienvenida hasta el final recibe la visita por la
-    // app. Quien la salta ya sabe moverse y puede verla desde los ajustes.
-    if (!saltar) visita?.iniciar();
+    final mapa = Navigator.of(context).pushReplacement(rutaMapa);
+    if (!saltar && visita != null) {
+      // Flutter prepara el vuelo de Natu fuera de pantalla en el primer
+      // fotograma. Después se puede esperar a que termine la entrada.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!rutaMapa.isCurrent) return;
+        final animacion = rutaMapa.animation;
+        if (animacion == null || animacion.isCompleted) {
+          visita.iniciar();
+          return;
+        }
+
+        void alTerminar(AnimationStatus estado) {
+          if (estado != AnimationStatus.completed) return;
+          animacion.removeStatusListener(alTerminar);
+          if (rutaMapa.isCurrent) visita.iniciar();
+        }
+
+        animacion.addStatusListener(alTerminar);
+      });
+    }
     await mapa;
   }
 

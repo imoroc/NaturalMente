@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naturalmente/datos/progreso.dart';
 import 'package:naturalmente/main.dart';
 import 'package:naturalmente/ui/boton_con_relieve.dart';
+import 'package:naturalmente/ui/dibujos.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -57,18 +58,83 @@ void main() {
     expect(altura(hola), lessThan(aterrizaje));
     await tester.pump(const Duration(milliseconds: 230));
     expect(anchoHola(), closeTo(anchoFinal, .01));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(opacidad(natu), 0);
     expect(altura(natu), inicioNatu);
     await tester.pump(const Duration(milliseconds: 100));
     expect(opacidad(natu), greaterThan(0));
     expect(altura(natu), greaterThan(inicioNatu));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(altura(hola), altura(natu));
     expect(opacidad(natu), 1);
     expect(tester.getTopLeft(cuerpo), origen);
   });
 
-  testWidgets('los títulos entran al llegar y solo rebota el curso elegido', (
+  testWidgets('los mundos se pueden explorar sin mover las tarjetas', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const NaturalmenteApp());
+    await _hasta(tester, find.byKey(const Key('bienvenida')));
+    await tester.pumpAndSettle();
+    final origen = tester.getCenter(find.text('La reserva'));
+    for (final (id, texto) in [
+      ('animales', 'Conoce a los animales'),
+      ('plantas', 'Mira cómo crecen'),
+      ('cuerpo', 'Descubre tu cuerpo'),
+    ]) {
+      final boton = find.byKey(Key('bienvenida-$id'));
+      final dibujo = find.descendant(of: boton, matching: find.byType(Image));
+      final reposo = tester.getTopLeft(dibujo);
+      await tester.tap(boton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 140));
+      expect(find.text(texto), findsOneWidget);
+      expect(tester.getTopLeft(dibujo), isNot(reposo));
+      expect(tester.getCenter(find.text('La reserva')), origen);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(dibujo).dx, closeTo(reposo.dx, .01));
+      expect(tester.getTopLeft(dibujo).dy, closeTo(reposo.dy, .01));
+    }
+  });
+
+  testWidgets('Natu se queda quieto al elegir curso y luego viaja al mapa', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const NaturalmenteApp());
+    const siguiente = Key('bienvenida-siguiente');
+    await _hasta(tester, find.byKey(siguiente));
+    await _tocar(tester, siguiente);
+    await _tocar(tester, siguiente);
+    await tester.pumpAndSettle();
+    final natu = find.byType(DibujoMascota);
+    final origen = tester.getCenter(natu);
+    final gesto = tester.widget<DibujoMascota>(natu).gesto;
+    await tester.tap(find.byKey(const Key('bienvenida-curso-3')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 260));
+    expect(tester.getCenter(natu), origen);
+    expect(tester.widget<DibujoMascota>(natu).gesto, gesto);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(siguiente));
+    await _hasta(tester, find.byKey(const Key('zona-reserva')));
+    await tester.pump(const Duration(milliseconds: 280));
+    final vuelo = tester.getCenter(natu);
+    await tester.pumpAndSettle();
+    final destino = tester.getCenter(natu);
+    expect(vuelo.dx, inExclusiveRange(destino.dx, origen.dx));
+    expect(vuelo.dy, inExclusiveRange(destino.dy, origen.dy));
+    expect(find.byKey(const Key('bienvenida')), findsNothing);
+    expect(
+      find.byKey(const Key('abrir-quien-juega')).hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('los títulos entran al llegar y el curso rebota en cada toque', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -82,7 +148,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 330));
     final premios = find.text('Gana cromos y semillas');
     final inicio = tester.getTopLeft(premios);
-    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pump(const Duration(milliseconds: 650));
     final intermedio = tester.getTopLeft(premios);
     expect(intermedio.dx, greaterThan(inicio.dx));
     await tester.pumpAndSettle();
@@ -105,13 +171,16 @@ void main() {
     final vecino = find.byKey(const Key('bienvenida-curso-2'));
     final origen = tester.getTopLeft(curso).dx;
     final fijo = tester.getTopLeft(vecino);
-    await tester.tap(curso);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 160));
-    expect(tester.getTopLeft(curso).dx, lessThan(origen));
-    expect(tester.getTopLeft(vecino), fijo);
-    await tester.pump(const Duration(milliseconds: 160));
-    expect(tester.getTopLeft(curso).dx, origen);
+    expect(tester.widget<InkWell>(curso).enableFeedback, isFalse);
+    for (var toque = 0; toque < 2; toque++) {
+      await tester.tap(curso);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(tester.getTopLeft(curso).dx, lessThan(origen));
+      expect(tester.getTopLeft(vecino), fijo);
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(tester.getTopLeft(curso).dx, origen);
+    }
   });
 
   testWidgets('la primera vez Natu da la bienvenida y se elige el curso', (

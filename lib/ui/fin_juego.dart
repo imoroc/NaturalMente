@@ -154,10 +154,6 @@ class _FinJuegoState extends State<FinJuego> {
     final datos = widget.datos;
     final color = Theme.of(context).colorScheme.primary;
     final esPartida = datos.onRepetir != null;
-    final siguiente = datos.siguiente;
-    final otroJuego = siguiente == null && datos.recomendarOtroJuego
-        ? widget.otroJuego
-        : null;
     final nuevos = _nuevos;
     final habilitado = _guardado && !_guardando;
     return PopScope(
@@ -201,32 +197,47 @@ class _FinJuegoState extends State<FinJuego> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Texto(
-                          datos.actividad,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        if (datos.nivel.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Chip(
-                            avatar: Icon(
-                              Icons.check_circle_rounded,
-                              color: context.coloresNaturales.contenido(
-                                const Color(0xFF16864B),
-                              ),
-                              size: 20,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Texto(
+                              datos.actividad,
+                              textAlign: TextAlign.center,
+                              style: _textoAccion,
                             ),
-                            label: Texto(datos.nivel),
-                            backgroundColor: context.coloresNaturales
-                                .superficie(const Color(0xFFDCF5E4)),
-                            side: BorderSide.none,
-                          ),
-                        ],
+                            if (datos.nivel.isNotEmpty)
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: context.coloresNaturales.superficie(
+                                    const Color(0xFFDCF5E4),
+                                  ),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  child: Texto(
+                                    datos.nivel,
+                                    style: TextStyle(
+                                      color: color,
+                                      fontFamily: 'NunitoInicio',
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         const SizedBox(height: 18),
                         if (nuevos.isNotEmpty) ...[
-                          FilledButton.tonalIcon(
+                          TextButton.icon(
                             key: const Key('fin-cromos-nuevos'),
-                            style: FilledButton.styleFrom(
+                            style: TextButton.styleFrom(
                               minimumSize: const Size(64, 56),
                             ),
                             icon: _IconoCromosNuevos(
@@ -266,92 +277,21 @@ class _FinJuegoState extends State<FinJuego> {
                                 textAlign: TextAlign.center,
                               ),
                             ),
-                            TextButton.icon(
+                            const SizedBox(height: 12),
+                            AccionNatu(
                               key: const Key('fin-guardar'),
-                              onPressed: () {
+                              onTap: () {
                                 setState(() => _guardando = true);
                                 _esperarGuardado(widget.onGuardarDeNuevo());
                               },
-                              icon: const Icon(Icons.refresh_rounded),
-                              label: const Texto('Guardar de nuevo'),
+                              icono: Icons.refresh_rounded,
+                              titulo: 'Guardar de nuevo',
                             ),
                           ],
                           if (esPartida) const SizedBox(height: 14),
                         ],
-                        if (esPartida) ...[
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (siguiente != null) ...[
-                                AccionNatu(
-                                  key: const Key('fin-siguiente'),
-                                  arte: 'siguiente',
-                                  titulo: 'Probar el siguiente nivel',
-                                  detalle: siguiente.nombre,
-                                  onTap: habilitado
-                                      ? () => _elegir(AccionFinJuego.siguiente)
-                                      : null,
-                                ),
-                                const SizedBox(height: 9),
-                              ] else if (otroJuego != null) ...[
-                                AccionNatu(
-                                  key: const Key('fin-otro-juego'),
-                                  arte: 'siguiente',
-                                  titulo: 'Prueba otro juego',
-                                  detalle: otroJuego.titulo,
-                                  onTap: habilitado
-                                      ? () => _elegir(AccionFinJuego.otroJuego)
-                                      : null,
-                                ),
-                                const SizedBox(height: 9),
-                              ] else if (datos.onCambiarNivel != null) ...[
-                                AccionNatu(
-                                  key: const Key('fin-nivel'),
-                                  arte: 'siguiente',
-                                  titulo: 'Elegir nivel',
-                                  onTap: habilitado
-                                      ? () => _elegir(AccionFinJuego.nivel)
-                                      : null,
-                                ),
-                                const SizedBox(height: 9),
-                              ],
-                              AccionNatu(
-                                key: const Key('fin-repetir'),
-                                arte: 'repetir',
-                                titulo: 'Jugar otra vez',
-                                fondo: const Color(0xFFFFEAD0),
-                                borde: const Color(0xFFE49029),
-                                onTap: habilitado
-                                    ? () => _elegir(AccionFinJuego.repetir)
-                                    : null,
-                              ),
-                              const SizedBox(height: 9),
-                              AccionNatu(
-                                key: const Key('fin-volver'),
-                                arte: 'volver',
-                                titulo: datos.textoVolver,
-                                fondo: const Color(0xFFDDF2FC),
-                                borde: const Color(0xFF249ACD),
-                                onTap: !_guardando
-                                    ? () => _elegir(AccionFinJuego.volver)
-                                    : null,
-                              ),
-                              if ((siguiente != null || otroJuego != null) &&
-                                  datos.onCambiarNivel != null)
-                                TextButton(
-                                  key: const Key('fin-nivel'),
-                                  onPressed: habilitado
-                                      ? () => _elegir(AccionFinJuego.nivel)
-                                      : null,
-                                  child: const Texto('Elegir nivel'),
-                                ),
-                            ],
-                          ),
-                          ExpansionTile(
-                            title: const Texto('Resumen de la partida'),
-                            children: [datos.resumen],
-                          ),
-                        ],
+                        if (esPartida && !_guardando)
+                          _accionesPartida(habilitado),
                       ],
                     ),
                   ),
@@ -378,17 +318,6 @@ class _FinJuegoState extends State<FinJuego> {
                                   : null,
                               icon: const Icon(Icons.explore_rounded),
                               label: const Texto('Cambiar nivel'),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                          if (datos.onRepetir != null) ...[
-                            OutlinedButton.icon(
-                              key: const Key('fin-repetir'),
-                              onPressed: _guardado && !_guardando
-                                  ? () => _elegir(AccionFinJuego.repetir)
-                                  : null,
-                              icon: const Icon(Icons.replay_rounded),
-                              label: const Texto('Otra vez'),
                             ),
                             const SizedBox(height: 8),
                           ],
@@ -420,6 +349,96 @@ class _FinJuegoState extends State<FinJuego> {
           ),
         ),
       ),
+    );
+  }
+
+  static const _textoAccion = TextStyle(
+    fontFamily: 'NunitoInicio',
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
+
+  Widget _accionesPartida(bool habilitado) {
+    final datos = widget.datos;
+    final siguiente = datos.siguiente;
+    final otroJuego = siguiente == null && datos.recomendarOtroJuego
+        ? widget.otroJuego
+        : null;
+    final hayRecomendacion = siguiente != null || otroJuego != null;
+    return Column(
+      children: [
+        const SizedBox(height: 10),
+        if (habilitado)
+          AccionNatu(
+            key: const Key('fin-volver'),
+            arte: 'volver',
+            titulo: datos.textoVolver,
+            onTap: () => _elegir(AccionFinJuego.volver),
+          )
+        else
+          TextButton.icon(
+            key: const Key('fin-volver'),
+            onPressed: () => _elegir(AccionFinJuego.volver),
+            icon: const Icon(Icons.arrow_back_rounded),
+            label: Texto(datos.textoVolver, style: _textoAccion),
+          ),
+        if (habilitado && hayRecomendacion) ...[
+          const SizedBox(height: 10),
+          AccionNatu(
+            key: Key(siguiente != null ? 'fin-siguiente' : 'fin-otro-juego'),
+            arte: 'siguiente',
+            titulo: siguiente != null ? 'Siguiente nivel' : 'Prueba otro juego',
+            detalle: siguiente?.nombre ?? otroJuego!.titulo,
+            fondo: const Color(0xFFF0F8FC),
+            borde: const Color(0xFF7FAFC6),
+            onTap: () => _elegir(
+              siguiente != null
+                  ? AccionFinJuego.siguiente
+                  : AccionFinJuego.otroJuego,
+            ),
+          ),
+        ],
+        if (habilitado)
+          ExpansionTile(
+            key: const Key('fin-opciones'),
+            tilePadding: EdgeInsets.zero,
+            title: const Padding(
+              padding: EdgeInsets.only(left: 40),
+              child: Texto(
+                'Más opciones',
+                textAlign: TextAlign.center,
+                style: _textoAccion,
+              ),
+            ),
+            children: [
+              AccionNatu(
+                key: const Key('fin-repetir'),
+                arte: 'repetir',
+                titulo: 'Jugar otra vez',
+                fondo: const Color(0xFFFFEAD0),
+                borde: const Color(0xFFE49029),
+                onTap: () => _elegir(AccionFinJuego.repetir),
+              ),
+              if (datos.onCambiarNivel != null) ...[
+                const SizedBox(height: 10),
+                AccionNatu(
+                  key: const Key('fin-nivel'),
+                  icono: Icons.tune_rounded,
+                  titulo: 'Elegir nivel',
+                  fondo: const Color(0xFFDDF2FC),
+                  borde: const Color(0xFF249ACD),
+                  onTap: () => _elegir(AccionFinJuego.nivel),
+                ),
+              ],
+              const SizedBox(height: 12),
+              const Texto(
+                'Resumen de la partida',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              datos.resumen,
+            ],
+          ),
+      ],
     );
   }
 }

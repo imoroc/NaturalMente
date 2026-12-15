@@ -5,6 +5,8 @@ import 'package:naturalmente/datos/alcance.dart';
 import 'package:naturalmente/idiomas/idioma.dart';
 import 'package:naturalmente/ui/aparicion_imagen.dart';
 import 'package:naturalmente/ui/boton_con_relieve.dart';
+import 'package:naturalmente/ui/dibujos.dart';
+import 'package:naturalmente/ui/fundido_pantalla.dart';
 import 'package:naturalmente/ui/mapa.dart';
 import 'package:naturalmente/ui/selector_idioma.dart';
 import 'package:naturalmente/ui/tema.dart';
@@ -24,10 +26,11 @@ class _BienvenidaPageState extends State<BienvenidaPage>
   static const _paginas = 3;
 
   final _controlador = PageController();
+  final _scrollCurso = ScrollController();
   // PageView puede preparar la página vecina antes de que se vea.
   // El progreso de cada título se conserva también al volver atrás.
   late final _entradas = [
-    for (final ms in [1000, 1050, 1200])
+    for (final ms in [1000, 900, 1000])
       AnimationController(
         vsync: this,
         duration: Duration(milliseconds: ms),
@@ -61,6 +64,7 @@ class _BienvenidaPageState extends State<BienvenidaPage>
     for (final entrada in _entradas) {
       entrada.dispose();
     }
+    _scrollCurso.dispose();
     _controlador.dispose();
     super.dispose();
   }
@@ -82,7 +86,6 @@ class _BienvenidaPageState extends State<BienvenidaPage>
   }
 
   void _elegirCurso(int curso) {
-    context.sonidoSeleccion();
     setState(() {
       _curso = curso;
       _error = false;
@@ -114,12 +117,31 @@ class _BienvenidaPageState extends State<BienvenidaPage>
       return;
     }
     final reducido = MediaQuery.disableAnimationsOf(context);
+    // Si Natu ya ha quedado fuera de la vista, evita que entre por arriba.
+    final viajar =
+        !saltar &&
+        !reducido &&
+        _scrollCurso.hasClients &&
+        _scrollCurso.offset <= 14;
     await Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        transitionDuration: Duration(milliseconds: reducido ? 0 : 260),
-        pageBuilder: (_, _, _) => const MapaPage(),
-        transitionsBuilder: (_, animacion, _, child) =>
-            FadeTransition(opacity: animacion, child: child),
+        transitionDuration: Duration(
+          milliseconds: reducido
+              ? 0
+              : viajar
+              ? 620
+              : 260,
+        ),
+        pageBuilder: (_, _, _) => MapaPage(desdeCurso: viajar),
+        transitionsBuilder: (context, animacion, _, child) {
+          if (!viajar) return FadeTransition(opacity: animacion, child: child);
+          final colores = context.coloresNaturales;
+          return FundidoPantalla(
+            animacion: animacion,
+            fondo: colores.oscuro ? colores.fondo : const Color(0xFFFAF5EC),
+            child: child,
+          );
+        },
       ),
     );
   }
@@ -192,6 +214,7 @@ class _BienvenidaPageState extends State<BienvenidaPage>
                       _PaginaRecompensas(_entradas[1]),
                       _PaginaCurso(
                         entrada: _entradas[2],
+                        scroll: _scrollCurso,
                         curso: _curso,
                         onElegir: _saliendo ? null : _elegirCurso,
                       ),
@@ -273,13 +296,16 @@ class _BienvenidaPageState extends State<BienvenidaPage>
 
 /// Centra el contenido mientras cabe y permite recorrerlo en pantallas bajas.
 class _ContenidoPaso extends StatelessWidget {
-  const _ContenidoPaso({required this.hijos});
+  const _ContenidoPaso({required this.hijos, this.scroll});
+
+  final ScrollController? scroll;
 
   final List<Widget> hijos;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, espacio) => SingleChildScrollView(
+      controller: scroll,
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -363,7 +389,7 @@ class _Saludo extends StatelessWidget {
             const Interval(0, .5),
             destacar: true,
           ),
-          caida(saludo.substring(corte + 1), const Interval(.5, 1)),
+          caida(saludo.substring(corte + 1), const Interval(.6, 1)),
         ],
       ),
     );
@@ -405,61 +431,165 @@ class _PaginaMundos extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         const _Mundos(),
-        const SizedBox(height: 13),
-        const Texto('Toca un mundo del mapa para ver sus juegos.'),
       ],
     );
   }
 }
 
-class _Mundos extends StatelessWidget {
+class _Mundos extends StatefulWidget {
   const _Mundos();
 
   @override
-  Widget build(BuildContext context) {
-    const mundos = [
-      ('La reserva', 'animales', _PaletaBienvenida.reserva),
-      ('El invernadero', 'plantas', _PaletaBienvenida.invernadero),
-      ('Cuerpo humano', 'cuerpo', _PaletaBienvenida.cuerpo),
-    ];
+  State<_Mundos> createState() => _MundosState();
+}
+
+class _MundosState extends State<_Mundos> with SingleTickerProviderStateMixin {
+  static const _mundos = [
+    (
+      'La reserva',
+      'animales',
+      _PaletaBienvenida.reserva,
+      'Conoce a los animales',
+    ),
+    (
+      'El invernadero',
+      'plantas',
+      _PaletaBienvenida.invernadero,
+      'Mira cómo crecen',
+    ),
+    ('Cuerpo humano', 'cuerpo', _PaletaBienvenida.cuerpo, 'Descubre tu cuerpo'),
+  ];
+  late final _gesto = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 560),
+  );
+  int? _activo;
+
+  @override
+  void dispose() {
+    _gesto.dispose();
+    super.dispose();
+  }
+
+  void _explorar(int i) {
+    context.sonidoToque();
+    setState(() => _activo = i);
+    if (!MediaQuery.disableAnimationsOf(context)) _gesto.forward(from: 0);
+  }
+
+  Widget _tarjeta(int i) {
+    final (nombre, dibujo, paleta, _) = _mundos[i];
     final colores = context.coloresNaturales;
-    final tarjetas = [
-      for (final (nombre, dibujo, paleta) in mundos)
-        _TarjetaIlustrada(
-          paleta: paleta,
-          radio: 16,
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 9),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _DibujoInicio(dibujo, alto: 40),
-              const SizedBox(height: 5),
-              Texto(
-                nombre,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: colores.tinta,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
+    final activo = _activo == i;
+    final animar = activo && !MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      button: true,
+      selected: activo,
+      child: Material(
+        color: colores.superficie(paleta.fondo),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: colores.borde(paleta.borde),
+            width: activo ? 2.5 : 1,
+          ),
+        ),
+        child: InkWell(
+          key: Key('bienvenida-$dibujo'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _explorar(i),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedBuilder(
+                  animation: _gesto,
+                  child: _DibujoInicio(dibujo, alto: 40),
+                  builder: (context, hijo) {
+                    if (!animar) return hijo!;
+                    final t = _gesto.value;
+                    final impulso = math.sin(math.pi * t);
+                    return switch (dibujo) {
+                      'animales' => Transform.translate(
+                        offset: Offset(0, -9 * 4 * t * (1 - t)),
+                        child: Transform.rotate(
+                          angle: -.14 * impulso,
+                          child: hijo,
+                        ),
+                      ),
+                      'plantas' => Transform.scale(
+                        alignment: Alignment.bottomCenter,
+                        scale: 1 + .2 * impulso,
+                        child: Transform.rotate(
+                          alignment: Alignment.bottomCenter,
+                          angle: .13 * math.sin(2 * math.pi * t),
+                          child: hijo,
+                        ),
+                      ),
+                      _ => Transform.scale(
+                        scale:
+                            1 +
+                            .14 *
+                                math.pow(math.sin(2 * math.pi * t), 2) *
+                                (1 - .5 * t),
+                        child: hijo,
+                      ),
+                    };
+                  },
                 ),
-              ),
+                const SizedBox(height: 5),
+                Texto(
+                  nombre,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colores.tinta,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tarjetas = [for (var i = 0; i < _mundos.length; i++) _tarjeta(i)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (MediaQuery.textScalerOf(context).scale(12) > 18)
+          Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: tarjetas,
+          )
+        else
+          IntrinsicHeight(
+            child: Row(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final tarjeta in tarjetas) Expanded(child: tarjeta),
+              ],
+            ),
+          ),
+        const SizedBox(height: 13),
+        Semantics(
+          liveRegion: true,
+          child: IndexedStack(
+            index: (_activo ?? -1) + 1,
+            children: [
+              const Texto('Toca un mundo del mapa para ver sus juegos.'),
+              for (final mundo in _mundos) Texto(mundo.$4),
             ],
           ),
         ),
-    ];
-    if (MediaQuery.textScalerOf(context).scale(12) > 18) {
-      return Column(
-        spacing: 8,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: tarjetas,
-      );
-    }
-    return IntrinsicHeight(
-      child: Row(
-        spacing: 8,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [for (final tarjeta in tarjetas) Expanded(child: tarjeta)],
-      ),
+      ],
     );
   }
 }
@@ -567,26 +697,19 @@ enum _PaletaBienvenida {
 }
 
 class _TarjetaIlustrada extends StatelessWidget {
-  const _TarjetaIlustrada({
-    required this.paleta,
-    required this.child,
-    this.radio = 20,
-    this.padding = const EdgeInsets.all(14),
-  });
+  const _TarjetaIlustrada({required this.paleta, required this.child});
 
   final _PaletaBienvenida paleta;
   final Widget child;
-  final double radio;
-  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     return Container(
-      padding: padding,
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colores.superficie(paleta.fondo),
-        borderRadius: BorderRadius.circular(radio),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colores.borde(paleta.borde)),
       ),
       child: child,
@@ -612,11 +735,13 @@ class _DibujoInicio extends StatelessWidget {
 
 class _PaginaCurso extends StatelessWidget {
   const _PaginaCurso({
+    required this.scroll,
     required this.entrada,
     required this.curso,
     required this.onElegir,
   });
 
+  final ScrollController scroll;
   final Animation<double> entrada;
 
   final int? curso;
@@ -626,13 +751,18 @@ class _PaginaCurso extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = context.coloresNaturales;
     return _ContenidoPaso(
+      scroll: scroll,
       hijos: [
-        Image.asset(
-          'assets/cromos/natu-victoria.webp',
-          height: 80,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-          frameBuilder: aparicionSuave,
+        Center(
+          child: ExcludeSemantics(
+            child: Hero(
+              tag: MapaPage.heroeNatu,
+              child: DibujoMascota(
+                gesto: Alcance.of(context).progreso.poseEquipada,
+                tamano: 80,
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         Semantics(
@@ -714,7 +844,7 @@ class _PaginaCurso extends StatelessWidget {
   }
 }
 
-class _BotonCurso extends StatelessWidget {
+class _BotonCurso extends StatefulWidget {
   const _BotonCurso({
     required this.curso,
     required this.seleccionado,
@@ -726,7 +856,25 @@ class _BotonCurso extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_BotonCurso> createState() => _BotonCursoState();
+}
+
+class _BotonCursoState extends State<_BotonCurso>
+    with SingleTickerProviderStateMixin {
+  late final _pulso = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
+
+  @override
+  void dispose() {
+    _pulso.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _BotonCurso(:curso, :seleccionado, :onTap) = widget;
     final colores = context.coloresNaturales;
     final tono = switch (curso) {
       1 || 2 => const Color(0xFF16A34A),
@@ -736,11 +884,10 @@ class _BotonCurso extends StatelessWidget {
     final color = colores.borde(tono);
     final radio = BorderRadius.circular(15);
     final reducido = MediaQuery.disableAnimationsOf(context);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: seleccionado ? 1.0 : 0.0),
-      duration: reducido ? Duration.zero : const Duration(milliseconds: 320),
-      builder: (context, t, hijo) {
-        final impulso = seleccionado && !reducido ? math.sin(math.pi * t) : 0.0;
+    return AnimatedBuilder(
+      animation: _pulso,
+      builder: (context, hijo) {
+        final impulso = reducido ? 0.0 : math.sin(math.pi * _pulso.value);
         return Transform.scale(
           scale: 1 + .045 * impulso,
           transformHitTests: false,
@@ -765,7 +912,13 @@ class _BotonCurso extends StatelessWidget {
           child: InkWell(
             key: Key('bienvenida-curso-$curso'),
             borderRadius: radio,
-            onTap: onTap,
+            enableFeedback: false,
+            onTap: onTap == null
+                ? null
+                : () {
+                    if (!reducido) _pulso.forward(from: 0);
+                    onTap();
+                  },
             child: ExcludeSemantics(
               child: Stack(
                 children: [

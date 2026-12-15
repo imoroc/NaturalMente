@@ -235,12 +235,15 @@ void main() {
           final margenInferior = zonaVisible.bottom - fin;
           expect(margenSuperior, greaterThan(8));
           expect(margenSuperior, closeTo(margenInferior, 1));
+          expect(find.byKey(const Key('fin-repetir')), findsNothing);
+          await tester.tap(find.text('Más opciones'));
+          await tester.pumpAndSettle();
           await tester.tap(find.byKey(const Key('fin-repetir')));
           await tester.pumpAndSettle();
           expect(find.byType(FinJuego), findsNothing);
           await completar(tester);
           expect(find.byType(FinJuego), findsOneWidget);
-          final resumen = find.text('Resumen de la partida');
+          final resumen = find.text('Más opciones');
           await tester.ensureVisible(resumen);
           await tester.tap(resumen);
           await tester.pumpAndSettle();
@@ -266,30 +269,10 @@ void main() {
               .mostrarAcierto(finalDeNivel: true);
           await tester.pumpAndSettle();
           expect(find.byType(FinJuego), findsOneWidget);
-          expect(
-            tester
-                .widget<InkWell>(
-                  find.descendant(
-                    of: find.byKey(const Key('fin-nivel')),
-                    matching: find.byType(InkWell),
-                  ),
-                )
-                .onTap,
-            isNull,
-          );
+          expect(find.byKey(const Key('fin-opciones')), findsNothing);
           guardado.complete(true);
           await tester.pumpAndSettle();
-          expect(
-            tester
-                .widget<InkWell>(
-                  find.descendant(
-                    of: find.byKey(const Key('fin-nivel')),
-                    matching: find.byType(InkWell),
-                  ),
-                )
-                .onTap,
-            isNotNull,
-          );
+          expect(find.byKey(const Key('fin-opciones')), findsOneWidget);
         },
       );
 
@@ -307,31 +290,11 @@ void main() {
           );
           await completar(tester);
           expect(find.text('Guardando tu progreso…'), findsOneWidget);
-          expect(
-            tester
-                .widget<InkWell>(
-                  find.descendant(
-                    of: find.byKey(const Key('fin-nivel')),
-                    matching: find.byType(InkWell),
-                  ),
-                )
-                .onTap,
-            isNull,
-          );
+          expect(find.byKey(const Key('fin-opciones')), findsNothing);
           guardado.complete(false);
           await tester.pumpAndSettle();
           expect(find.byKey(const Key('fin-guardar')), findsOneWidget);
-          expect(
-            tester
-                .widget<InkWell>(
-                  find.descendant(
-                    of: find.byKey(const Key('fin-repetir')),
-                    matching: find.byType(InkWell),
-                  ),
-                )
-                .onTap,
-            isNull,
-          );
+          expect(find.byKey(const Key('fin-opciones')), findsNothing);
           await tester.tap(find.byKey(const Key('fin-guardar')));
           await tester.pumpAndSettle();
           expect(intentos, 2);
@@ -343,17 +306,7 @@ void main() {
                 .aciertos,
             1,
           );
-          expect(
-            tester
-                .widget<InkWell>(
-                  find.descendant(
-                    of: find.byKey(const Key('fin-nivel')),
-                    matching: find.byType(InkWell),
-                  ),
-                )
-                .onTap,
-            isNotNull,
-          );
+          expect(find.byKey(const Key('fin-opciones')), findsOneWidget);
           await tester.tap(find.byKey(const Key('fin-volver')));
           await tester.pumpAndSettle();
           expect(find.byType(FinJuego), findsNothing);
@@ -435,6 +388,9 @@ void main() {
             expect(find.text('Level complete!'), findsOneWidget);
             expect(find.text('Your progress is saved.'), findsNothing);
             expect(find.text('What would you like to do?'), findsNothing);
+            await tester.ensureVisible(find.text('More options'));
+            await tester.tap(find.text('More options'));
+            await tester.pumpAndSettle();
             for (final key in ['fin-nivel', 'fin-repetir', 'fin-volver']) {
               final accion = find.byKey(Key(key));
               await tester.ensureVisible(accion);

@@ -75,6 +75,10 @@ Widget paginaJuego(Actividad actividad) => switch (actividad.tipo) {
 };
 
 Future<void> tocarClave(WidgetTester tester, String clave) async {
+  if ((clave == 'fin-repetir' || clave == 'fin-nivel') &&
+      find.byKey(Key(clave)).evaluate().isEmpty) {
+    await tocarClave(tester, 'fin-opciones');
+  }
   final finder = find.byKey(Key(clave));
   if (finder.evaluate().isEmpty && clave.startsWith('paso-')) {
     await tester.scrollUntilVisible(

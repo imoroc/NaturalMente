@@ -171,9 +171,17 @@ void main() {
         tester.getTopLeft(conseguida).dy,
         lessThan(tester.getTopLeft(pendiente).dy),
       );
+      final origen = tester.getCenter(conseguida);
       await tester.tap(conseguida);
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 180));
+      final ampliada = find.byType(CromoColeccionable);
+      final vuelo = tester.getCenter(ampliada);
       await tester.pumpAndSettle();
+      expect(
+        vuelo.dx,
+        inExclusiveRange(origen.dx, tester.getCenter(ampliada).dx),
+      );
       expect(find.text('Común'), findsOneWidget);
       expect(find.text('Arrastra para inclinar'), findsOneWidget);
       expect(find.text('¡Nuevo cromo!'), findsNothing);
@@ -186,6 +194,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
+      expect(tester.getCenter(conseguida), origen);
       await tester.ensureVisible(pendiente);
       await tester.tap(pendiente);
       await tester.pumpAndSettle();

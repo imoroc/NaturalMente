@@ -15,6 +15,38 @@ Future<void> mostrarArmarioNatu(BuildContext context, [Progreso? progreso]) {
   );
 }
 
+class _RetratoArmario extends StatelessWidget {
+  const _RetratoArmario({required this.pose, required this.traje});
+
+  final String pose;
+  final String traje;
+
+  @override
+  Widget build(BuildContext context) {
+    final retrato = DibujoMascota(
+      key: ValueKey((pose, traje)),
+      gesto: pose,
+      tamano: 84,
+      traje: traje,
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return retrato;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 360),
+      reverseDuration: const Duration(milliseconds: 130),
+      transitionBuilder: (child, animacion) => FadeTransition(
+        opacity: animacion.drive(CurveTween(curve: const Interval(0, .45))),
+        child: ScaleTransition(
+          scale: animacion
+              .drive(CurveTween(curve: Curves.easeOutBack))
+              .drive(Tween(begin: .82, end: 1.0)),
+          child: child,
+        ),
+      ),
+      child: retrato,
+    );
+  }
+}
+
 class _HojaArmarioNatu extends StatefulWidget {
   const _HojaArmarioNatu({required this.progreso, this.catalogo});
 
@@ -102,9 +134,8 @@ class _HojaArmarioNatuState extends State<_HojaArmarioNatu> {
                       children: [
                         Row(
                           children: [
-                            DibujoMascota(
-                              gesto: poseActual,
-                              tamano: 84,
+                            _RetratoArmario(
+                              pose: poseActual,
                               traje: progreso.trajeEquipado,
                             ),
                             const SizedBox(width: 12),

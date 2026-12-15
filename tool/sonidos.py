@@ -1,8 +1,7 @@
-"""Regenera los MP3 de NaturalMente. Requiere Python 3, NumPy y FFmpeg.
+"""Regenera los efectos de NaturalMente. Requiere Python 3, NumPy y FFmpeg.
 
 Todo parte de osciladores y ruido con semilla fija, sin muestras externas.
-Las alturas se indican en notas MIDI. La música y los premios comparten
-la escala pentatónica de re mayor y el motivo la, mi, fa sostenido.
+Las alturas se indican en notas MIDI.
 """
 from pathlib import Path
 import subprocess
@@ -138,27 +137,6 @@ def sobres():
         p.guardar(nombre, .48 + nivel * .035, .12 + .034 * nivel)
 
 
-def musica():
-    # 16 compases de 4 tiempos a 72 ppm. Las frases dejan espacio para la voz.
-    pulso = 60 / 72
-    p = Pista(64 * pulso)
-    acordes = [(50, 57, 66), (47, 54, 62), (43, 50, 59), (45, 52, 62)]
-    frases = [(69, 64, 66), (62, 66, 71), (69, 66, 62), (64, 62),
-              (66, 69, 76), (74, 71), (69, 62, 66), (64,)]
-    for i in range(16):
-        inicio = i * 4 * pulso
-        acorde = acordes[i % 4]
-        for j, tono in enumerate(acorde):
-            p.nota(inicio, tono, 4 * pulso, .20 - .034 * j, "aire")
-            p.nota(inicio + (.5 + j) * pulso, tono + 12, 1.17, .11)
-        for j, tono in enumerate(frases[i % 8]):
-            if i < 8 or i % 2 == 0:
-                p.nota(inicio + (.14, 1.63, 2.22)[j] * pulso, tono, 1.35,
-                       .19, "vidrio" if i >= 8 else "madera")
-    p.guardar("musica", .29, .22)
-
-
 if __name__ == "__main__":
     interfaz()
     sobres()
-    musica()

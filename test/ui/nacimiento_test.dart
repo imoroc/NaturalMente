@@ -159,6 +159,7 @@ void main() {
     expect(progreso.fichaDesbloqueada('renacuajo'), isFalse);
     expect(progreso.medallaConseguida(catalogo.actividades), isFalse);
 
+    await tocar(tester, 'fin-opciones');
     await tocar(tester, 'fin-repetir');
     expect(find.text('Animales colocados: 0 de 6'), findsOneWidget);
     await tocar(tester, 'nacimiento-cambiar-nivel');

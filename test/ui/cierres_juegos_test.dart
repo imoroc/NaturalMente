@@ -16,6 +16,7 @@ import 'package:naturalmente/modelo/aula/juego_aula.dart';
 import 'package:naturalmente/modelo/ficha.dart';
 import 'package:naturalmente/modelo/herbario.dart';
 import 'package:naturalmente/reglas/digestion.dart';
+import 'package:naturalmente/ui/accion_natu.dart';
 import 'package:naturalmente/ui/adivinanza.dart';
 import 'package:naturalmente/ui/aula/juego_aula_page.dart';
 import 'package:naturalmente/ui/carta_cromo.dart';
@@ -233,12 +234,18 @@ void main() {
     expect(marco.ficha.acabado, AcabadoCromo.comun);
     expect(marco.inclinable, isFalse);
     expect(sacarOtro, findsOneWidget);
+    expect(find.byKey(const Key('cromo-nuevo-anterior')), findsNothing);
+    expect(find.byKey(const Key('cromo-nuevo-siguiente')), findsNothing);
+    final centroAccion = tester.getCenter(sacarOtro);
     await tester.drag(escena, const Offset(-110, 0));
     await tester.pumpAndSettle();
     expect(find.text('Delfín'), findsOneWidget);
+    expect(tester.getCenter(sacarOtro), centroAccion);
     expect(album, findsNothing);
     await _tocar(tester, 'cromo-nuevo-anterior');
     expect(iluminacion(tester).desdeSobre, isFalse);
+    await _tocar(tester, 'celebracion-sacar-cromo');
+    expect(find.text('Cromo 2 de 4'), findsOneWidget);
     await _tocar(tester, 'celebracion-sacar-cromo');
     expect(find.text('Cromo 3 de 4'), findsOneWidget);
     expect(album, findsNothing);
@@ -250,8 +257,15 @@ void main() {
     expect(find.text('Cromo 4 de 4'), findsOneWidget);
     expect(album, findsNothing);
     await tester.pumpAndSettle();
-    expect(album, findsOneWidget);
+    expect(album, findsNothing);
     expect(sacarOtro, findsNothing);
+    expect(find.byKey(const Key('celebracion-continuar')), findsNothing);
+    await _tocar(tester, 'celebracion-recoger-cromos');
+    await _tocar(tester, 'fin-cromos-nuevos');
+    expect(album, findsOneWidget);
+    await _tocar(tester, 'cromo-nuevo-siguiente');
+    await _tocar(tester, 'cromo-nuevo-siguiente');
+    await _tocar(tester, 'cromo-nuevo-siguiente');
     await _tocar(tester, 'cromo-nuevo-anterior');
     await _tocar(tester, 'cromo-nuevo-anterior');
     expect(find.text('Delfín'), findsOneWidget);
@@ -462,13 +476,13 @@ void main() {
           await tester.pumpAndSettle();
         }
         expect(find.text('Camel'), findsOneWidget);
-        await _tocar(tester, 'cromo-nuevo-siguiente');
+        await _tocar(tester, 'celebracion-sacar-cromo');
         expect(find.text('Sticker 2 of 4'), findsOneWidget);
         await _tocar(tester, 'cromo-nuevo-anterior');
         expect(find.text('Sticker 1 of 4'), findsOneWidget);
         if (reducido) {
           for (var i = 1; i < 4; i++) {
-            await _tocar(tester, 'cromo-nuevo-siguiente');
+            await _tocar(tester, 'celebracion-sacar-cromo');
           }
           await _tocar(tester, 'celebracion-recoger-cromos');
           expect(find.text('4 new stickers'), findsOneWidget);
@@ -476,7 +490,8 @@ void main() {
           await tester.tap(find.text('Continue'));
           await tester.pumpAndSettle();
         } else {
-          await _tocar(tester, 'celebracion-continuar');
+          await tester.pageBack();
+          await tester.pumpAndSettle();
         }
         expect(find.byType(FinJuego), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -570,6 +585,18 @@ void main() {
               await omitirSobreSiAparece(tester);
               expect(find.byType(FinJuego), findsOneWidget);
               expect(find.byKey(const Key('check-acierto')), findsNothing);
+              expect(find.byKey(const Key('fin-repetir')), findsNothing);
+              final volver = find.byKey(const Key('fin-volver'));
+              final secundaria = find.byKey(
+                Key(nivel == 'dificil' ? 'fin-otro-juego' : 'fin-siguiente'),
+              );
+              expect(tester.widget<AccionNatu>(volver).arte, 'volver');
+              expect(tester.widget<AccionNatu>(secundaria).arte, 'siguiente');
+              expect(
+                tester.getBottomLeft(volver).dy,
+                lessThan(tester.getTopLeft(secundaria).dy),
+              );
+              await _tocar(tester, 'fin-opciones');
               for (final clave in ['fin-nivel', 'fin-repetir', 'fin-volver']) {
                 expect(find.byKey(Key(clave)), findsOneWidget);
               }
@@ -1311,6 +1338,7 @@ void main() {
 
           expect(find.byType(FinJuego), findsOneWidget);
           expect(find.byKey(const Key('check-acierto')), findsNothing);
+          await _tocar(tester, 'fin-opciones');
           expect(find.byKey(const Key('fin-repetir')), findsOneWidget);
           expect(find.byKey(const Key('fin-volver')), findsOneWidget);
           expect(find.byKey(const Key('fin-nivel')), findsNothing);

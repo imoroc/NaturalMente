@@ -16,8 +16,19 @@ import 'package:naturalmente/ui/tema.dart';
 import 'package:naturalmente/ui/texto.dart';
 import 'package:naturalmente/ui/zona.dart';
 
-class MapaPage extends StatelessWidget {
-  const MapaPage({super.key});
+class MapaPage extends StatefulWidget {
+  const MapaPage({this.desdeCurso = false, super.key});
+
+  static const heroeNatu = 'natu-bienvenida';
+  final bool desdeCurso;
+
+  @override
+  State<MapaPage> createState() => _MapaPageState();
+}
+
+class _MapaPageState extends State<MapaPage> {
+  // Cada perfil ve la entrada una vez por mundo mientras dure la sesión.
+  final _visitados = <(String?, String)>{};
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +54,15 @@ class MapaPage extends StatelessWidget {
                 titulo: 'Mis cromos',
                 fondo: const Color(0xFFEDF2DE),
                 borde: const Color(0xFFF59E0B),
-                dibujo: const _IlustracionInicio(
-                  'cromos',
-                  ancho: 112,
-                  alto: 76,
-                ),
-                onTap: () => abrir(const AlbumPage()),
+                dibujo: const LibroAlbum(enMapa: true),
+                onTap: () {
+                  context.sonidoToque();
+                  Navigator.of(context).push(
+                    _RutaAlbum(
+                      reducido: MediaQuery.disableAnimationsOf(context),
+                    ),
+                  );
+                },
               );
               final armario = _AccesoSecundario(
                 key: const Key('abrir-armario-natu'),
@@ -70,14 +84,14 @@ class MapaPage extends StatelessWidget {
               final perfil = perfiles?.activo;
               // Siempre el dibujo: refleja el color, el traje y la pose del
               // jugador, igual que en «¿Quién juega?», el armario y el ranking.
+              final retrato = DibujoMascota(
+                gesto: progreso.poseEquipada,
+                tamano: 58,
+              );
               final natu = ExcludeSemantics(
-                child: EntradaInicio(
-                  mascota: true,
-                  child: DibujoMascota(
-                    gesto: progreso.poseEquipada,
-                    tamano: 58,
-                  ),
-                ),
+                child: widget.desdeCurso
+                    ? Hero(tag: MapaPage.heroeNatu, child: retrato)
+                    : EntradaInicio(mascota: true, child: retrato),
               );
               final marca = Row(
                 children: [
@@ -206,6 +220,10 @@ class MapaPage extends StatelessWidget {
                               Navigator.of(context).push(
                                 _RutaMundo(
                                   zona: zona,
+                                  primeraVisita: _visitados.add((
+                                    perfil?.id,
+                                    zona.id,
+                                  )),
                                   movimientoReducido:
                                       MediaQuery.disableAnimationsOf(context),
                                 ),
@@ -310,9 +328,29 @@ class MapaPage extends StatelessWidget {
   }
 }
 
+class _RutaAlbum extends MaterialPageRoute<void> {
+  _RutaAlbum({required this.reducido})
+    : super(builder: (_) => const AlbumPage());
+
+  final bool reducido;
+
+  @override
+  Duration get transitionDuration =>
+      reducido ? Duration.zero : const Duration(milliseconds: 490);
+
+  @override
+  Duration get reverseTransitionDuration =>
+      reducido ? Duration.zero : const Duration(milliseconds: 380);
+}
+
 class _RutaMundo extends MaterialPageRoute<void> {
-  _RutaMundo({required Zona zona, required this.movimientoReducido})
-    : super(builder: (_) => ZonaPage(zona: zona));
+  _RutaMundo({
+    required Zona zona,
+    required bool primeraVisita,
+    required this.movimientoReducido,
+  }) : super(
+         builder: (_) => ZonaPage(zona: zona, primeraVisita: primeraVisita),
+       );
 
   final bool movimientoReducido;
 
